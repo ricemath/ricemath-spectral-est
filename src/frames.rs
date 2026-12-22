@@ -1,0 +1,499 @@
+//! Whole-frame Fourier transforms and periodic analytic signals.
+use crate::frame_fft::{complex, finite, overflow, real, transform};
+use crate::{Complex, ComplexVariance, Error, Float};
+
+fn invalid(name: &'static str, reason: &'static str) -> Error {
+    Error::InvalidInput { name, reason }
+}
+
+fn buffer(name: &'static str, needed: usize, found: usize) -> Result<(), Error> {
+    if found < needed {
+        Err(Error::Length {
+            name,
+            expected: needed,
+            found,
+        })
+    } else {
+        Ok(())
+    }
+}
+
+fn prefix<T>(data: &mut [T], n: usize) -> Result<&mut [T], Error> {
+    data.get_mut(..n).ok_or_else(overflow)
+}
+
+fn size(name: &'static str, n: usize) -> Result<(), Error> {
+    if n == 0 || u32::try_from(n).is_err() {
+        Err(invalid(name, "length must be in 1..=u32::MAX"))
+    } else {
+        Ok(())
+    }
+}
+
+fn samples<T: Float>(name: &'static str, x: &[T]) -> Result<(), Error> {
+    if x.iter().all(|v| v.is_finite()) {
+        Ok(())
+    } else {
+        Err(invalid(name, "each value must be finite"))
+    }
+}
+
+fn window_hop<T: Float>(window: &[T], hop: usize) -> Result<(), Error> {
+    size("window", window.len())?;
+    samples("window", window)?;
+    if hop == 0 {
+        return Err(invalid("hop", "must be positive"));
+    }
+    Ok(())
+}
+
+fn work_size(n: usize, factor: usize) -> Result<usize, Error> {
+    n.checked_mul(factor).ok_or_else(overflow)
+}
+
+fn layout<T: Float>(
+    x: &[T],
+    window: &[T],
+    hop: usize,
+    out: usize,
+    scratch: usize,
+) -> Result<usize, Error> {
+    window_hop(window, hop)?;
+    buffer("x", window.len(), x.len())?;
+    samples("x", x)?;
+    let count = 1 + (x.len() - window.len()) / hop;
+    buffer("out", work_size(count, window.len() / 2 + 1)?, out)?;
+    buffer("scratch", work_size(window.len(), 2)?, scratch)?;
+    Ok(count)
+}
+
+fn load_frame<T: Float>(x: &[T], window: &[T], data: &mut [Complex<T>]) -> Result<(), Error> {
+    for ((out, x), w) in data.iter_mut().zip(x).zip(window) {
+        *out = complex(x.to_f64() * w.to_f64(), 0.0)?;
+    }
+    Ok(())
+}
+
+/// Computes raw one-sided DFTs of real, windowed, whole frames.
+///
+/// Frames start at `0, hop, ...`. There is no padding or scale factor.
+/// Returns the frame count. `out` holds frames in time order, each with
+/// `window.len()/2 + 1` bins in frequency order. Unused output stays unchanged.
+/// `scratch` needs `2 * window.len()` complex entries. Powers of two use an FFT;
+/// other lengths use a direct Fourier sum.
+///
+/// # Errors
+/// Names `window` for an empty, too large, or non-finite window, `hop` for zero,
+/// and `x` for non-finite samples or fewer samples than one frame.
+/// Short buffers name `out` or `scratch`. Input errors leave `out` unchanged.
+/// An unrepresentable result gives [`Error::Overflow`] and can leave partial output.
+///
+/// # Examples
+/// ```
+/// use ricemath_spectral_est::{stft, Complex};
+/// let mut out = [Complex::ZERO; 2];
+/// assert_eq!(stft(&[1.0, 3.0], &[1.0; 2], 2, &mut out, &mut [Complex::ZERO; 4])?, 1);
+/// assert_eq!(out, [Complex::new(4.0, 0.0), Complex::new(-2.0, 0.0)]);
+/// # Ok::<(), ricemath_spectral_est::Error>(())
+/// ```
+pub fn stft<T: Float>(
+    x: &[T],
+    window: &[T],
+    hop: usize,
+    out: &mut [Complex<T>],
+    scratch: &mut [Complex<T>],
+) -> Result<usize, Error> {
+    let count = layout(x, window, hop, out.len(), scratch.len())?;
+    let n = window.len();
+    let (data, work) = prefix(scratch, work_size(n, 2)?)?.split_at_mut(n);
+    for (frame, target) in out.chunks_exact_mut(n / 2 + 1).take(count).enumerate() {
+        let start = frame * hop;
+        let input = x.get(start..start + n).ok_or_else(overflow)?;
+        load_frame(input, window, data)?;
+        transform(data, work, false)?;
+        for (out, v) in target.iter_mut().zip(data.iter()) {
+            *out = *v;
+        }
+    }
+    Ok(count)
+}
+
+fn inverse_layout<T: Float>(
+    x: &[Complex<T>],
+    window: &[T],
+    hop: usize,
+    out: usize,
+    scratch: usize,
+) -> Result<(usize, usize), Error> {
+    window_hop(window, hop)?;
+    let n = window.len();
+    let bins = n / 2 + 1;
+    if x.is_empty() || x.len() % bins != 0 {
+        return Err(invalid("x", "must contain whole one-sided frames"));
+    }
+    if !x.iter().all(|v| v.re.is_finite() && v.im.is_finite()) {
+        return Err(invalid("x", "each part must be finite"));
+    }
+    if hop > n && x.len() > bins {
+        return Err(invalid("hop", "leaves samples without a frame"));
+    }
+    let count = x.len() / bins;
+    let covered = (count - 1)
+        .checked_mul(hop)
+        .and_then(|v| v.checked_add(n))
+        .ok_or_else(overflow)?;
+    buffer("out", covered, out)?;
+    buffer("scratch", work_size(n, 2)?, scratch)?;
+    for i in 0..covered {
+        let weight = weight(window, hop, count, i);
+        if weight == 0.0 {
+            return Err(invalid(
+                "window",
+                "window and hop leave a sample with zero weight",
+            ));
+        }
+        if !weight.is_finite() {
+            return Err(overflow());
+        }
+    }
+    Ok((count, covered))
+}
+
+fn weight<T: Float>(window: &[T], hop: usize, count: usize, i: usize) -> f64 {
+    let first = (i + 1).saturating_sub(window.len()).div_ceil(hop);
+    let last = (i / hop).min(count - 1);
+    (first..=last)
+        .filter_map(|frame| window.get(i - frame * hop))
+        .fold(0.0, |sum, w| sum + w.to_f64() * w.to_f64())
+}
+
+fn inverse_frame<T: Float>(frame: &[Complex<T>], data: &mut [Complex<T>]) -> Result<(), Error> {
+    let n = data.len();
+    for (k, v) in data.iter_mut().enumerate() {
+        let bin = if k <= n / 2 { k } else { n - k };
+        let z = frame.get(bin).ok_or_else(overflow)?;
+        let im = if k == 0 || (n % 2 == 0 && k == n / 2) {
+            0.0
+        } else if k > n / 2 {
+            -z.im.to_f64()
+        } else {
+            z.im.to_f64()
+        };
+        *v = complex(z.re.to_f64(), im)?;
+    }
+    Ok(())
+}
+
+/// Inverts one-sided frames with normalized overlap-add.
+///
+/// `x` holds whole frames in the layout of [`stft`]. The result has
+/// `(frames - 1) * hop + window.len()` real samples. Returns that length.
+/// Each inverse frame is divided by the frame length, multiplied by the window,
+/// then added and divided by the sum of squared windows at each sample.
+/// DC and Nyquist imaginary parts are ignored. Unused output stays unchanged.
+/// `scratch` needs `2 * window.len()` complex entries.
+///
+/// # Errors
+/// Names `x` for empty, incomplete, or non-finite frames, `hop` for zero or gaps,
+/// and `window` for an invalid window or any sample with zero total weight.
+/// Short buffers name `out` or `scratch`. Input errors leave `out` unchanged.
+/// An unrepresentable result gives [`Error::Overflow`] and can leave partial output.
+///
+/// # Examples
+/// ```
+/// use ricemath_spectral_est::{istft, Complex};
+/// let mut out = [0.0; 2];
+/// let frames = [Complex::new(4.0, 0.0), Complex::new(-2.0, 0.0)];
+/// assert_eq!(istft(&frames, &[1.0; 2], 2, &mut out, &mut [Complex::ZERO; 4])?, 2);
+/// assert_eq!(out, [1.0, 3.0]);
+/// # Ok::<(), ricemath_spectral_est::Error>(())
+/// ```
+pub fn istft<T: Float>(
+    x: &[Complex<T>],
+    window: &[T],
+    hop: usize,
+    out: &mut [T],
+    scratch: &mut [Complex<T>],
+) -> Result<usize, Error> {
+    let (count, covered) = inverse_layout(x, window, hop, out.len(), scratch.len())?;
+    let n = window.len();
+    let out = prefix(out, covered)?;
+    out.fill(T::ZERO);
+    let (data, work) = prefix(scratch, work_size(n, 2)?)?.split_at_mut(n);
+    for (index, frame) in x.chunks_exact(n / 2 + 1).enumerate() {
+        inverse_frame(frame, data)?;
+        transform(data, work, true)?;
+        let start = index * hop;
+        let target = out.get_mut(start..start + n).ok_or_else(overflow)?;
+        for (j, ((v, z), w)) in target.iter_mut().zip(data.iter()).zip(window).enumerate() {
+            *v = finite(
+                v.to_f64() + z.re.to_f64() * w.to_f64() / weight(window, hop, count, start + j),
+            )?;
+        }
+    }
+    Ok(covered)
+}
+
+fn analytic_layout<T: Float>(
+    x: &[T],
+    out: usize,
+    scratch: usize,
+    factor: usize,
+) -> Result<(), Error> {
+    size("x", x.len())?;
+    samples("x", x)?;
+    buffer("out", x.len(), out)?;
+    buffer("scratch", work_size(x.len(), factor)?, scratch)
+}
+
+/// Computes the periodic analytic signal of real samples.
+///
+/// Keeps DC and even-length Nyquist, doubles positive frequencies, and removes
+/// negative frequencies. The real part equals `x`; the imaginary part is its
+/// periodic Hilbert transform. `out` needs `x.len()` entries and `scratch` needs
+/// `2 * x.len()` complex entries. Unused output stays unchanged.
+/// Powers of two use an FFT; other lengths use direct Fourier sums.
+///
+/// # Errors
+/// Names `x` for an empty, too large, or non-finite input. Short buffers name
+/// `out` or `scratch`. Input errors leave `out` unchanged.
+/// An unrepresentable result gives [`Error::Overflow`] and can leave partial output.
+///
+/// # Examples
+/// ```
+/// use ricemath_spectral_est::{analytic_signal, Complex};
+/// let mut out = [Complex::ZERO; 4];
+/// analytic_signal(&[1.0, 0.0, -1.0, 0.0], &mut out, &mut [Complex::ZERO; 8])?;
+/// assert_eq!(out[1], Complex::new(0.0, 1.0));
+/// # Ok::<(), ricemath_spectral_est::Error>(())
+/// ```
+pub fn analytic_signal<T: Float>(
+    x: &[T],
+    out: &mut [Complex<T>],
+    scratch: &mut [Complex<T>],
+) -> Result<(), Error> {
+    analytic_layout(x, out.len(), scratch.len(), 2)?;
+    let n = x.len();
+    let (data, work) = prefix(scratch, work_size(n, 2)?)?.split_at_mut(n);
+    for (v, x) in data.iter_mut().zip(x) {
+        *v = Complex::new(*x, T::ZERO);
+    }
+    transform(data, work, false)?;
+    for (k, v) in data.iter_mut().enumerate() {
+        let factor = if k == 0 || (n % 2 == 0 && k == n / 2) {
+            1.0
+        } else if k <= (n - 1) / 2 {
+            2.0
+        } else {
+            0.0
+        };
+        *v = complex(v.re.to_f64() * factor, v.im.to_f64() * factor)?;
+    }
+    transform(data, work, true)?;
+    for ((v, x), z) in out.iter_mut().zip(x).zip(data.iter()) {
+        *v = Complex::new(*x, z.im);
+    }
+    Ok(())
+}
+
+fn noise<T: Float>(std_dev: &[T], n: usize) -> Result<(), Error> {
+    if std_dev.len() != 1 && std_dev.len() != n {
+        return Err(Error::Length {
+            name: "std_dev",
+            expected: n,
+            found: std_dev.len(),
+        });
+    }
+    if !std_dev.iter().all(|v| v.is_finite() && *v >= T::ZERO) {
+        return Err(invalid(
+            "std_dev",
+            "each value must be finite and nonnegative",
+        ));
+    }
+    Ok(())
+}
+
+fn sigma<T: Float>(std_dev: &[T], j: usize) -> f64 {
+    std_dev
+        .get(if std_dev.len() == 1 { 0 } else { j })
+        .map_or(0.0, |v| v.to_f64())
+}
+
+fn stft_variance<T: Float>(
+    data: &[Complex<T>],
+    out: &mut [ComplexVariance<T>],
+    total: f64,
+) -> Result<(), Error> {
+    let n = data.len();
+    for (k, out) in out.iter_mut().enumerate() {
+        let index = if k * 2 == n { 0 } else { k * 2 };
+        let v = data.get(index).ok_or_else(overflow)?;
+        let endpoint = k == 0 || (n % 2 == 0 && k == n / 2);
+        let (re, im, covariance) = if endpoint {
+            (total, 0.0, 0.0)
+        } else {
+            (
+                (0.5 * (total + v.re.to_f64())).max(0.0),
+                (0.5 * (total - v.re.to_f64())).max(0.0),
+                0.5 * v.im.to_f64(),
+            )
+        };
+        *out = ComplexVariance {
+            re: finite(re)?,
+            im: finite(im)?,
+            covariance: finite(covariance)?,
+        };
+    }
+    Ok(())
+}
+
+/// Computes [`stft`] with exact variances for independent real input errors.
+///
+/// `std_dev` holds one finite nonnegative value, or one for each input sample.
+/// `variance` has the same layout and minimum length as `out`. Each entry gives
+/// the real variance, imaginary variance, and their covariance. Frames that
+/// overlap can be correlated; this function reports each bin's marginal moments.
+/// A DFT of `window^2 * std_dev^2` at twice each frequency gives the moments.
+/// The values have the same bits as [`stft`]. Zero noise gives zero moments.
+/// `scratch` needs `2 * window.len()` complex entries.
+///
+/// # Errors
+/// The errors of [`stft`] apply. Bad noise names `std_dev`; a short moment buffer
+/// names `variance`. Input errors leave outputs unchanged. Overflow can leave
+/// partial output.
+///
+/// # Examples
+/// ```
+/// use ricemath_spectral_est::{stft_u, Complex, ComplexVariance};
+/// let mut out = [Complex::ZERO; 2];
+/// let mut variance = [ComplexVariance::ZERO; 2];
+/// stft_u(&[1.0, 3.0], &[0.5], &[1.0; 2], 2, &mut out,
+///        &mut variance, &mut [Complex::ZERO; 4])?;
+/// assert_eq!(variance[0].re, 0.5);
+/// # Ok::<(), ricemath_spectral_est::Error>(())
+/// ```
+pub fn stft_u<T: Float>(
+    x: &[T],
+    std_dev: &[T],
+    window: &[T],
+    hop: usize,
+    out: &mut [Complex<T>],
+    variance: &mut [ComplexVariance<T>],
+    scratch: &mut [Complex<T>],
+) -> Result<usize, Error> {
+    noise(std_dev, x.len())?;
+    let count = layout(x, window, hop, out.len(), scratch.len())?;
+    let n = window.len();
+    let bins = n / 2 + 1;
+    buffer("variance", work_size(count, bins)?, variance.len())?;
+    stft(x, window, hop, out, scratch)?;
+    let (data, work) = prefix(scratch, work_size(n, 2)?)?.split_at_mut(n);
+    for (frame, target) in variance.chunks_exact_mut(bins).take(count).enumerate() {
+        let mut total = 0.0;
+        for (j, (v, w)) in data.iter_mut().zip(window).enumerate() {
+            let s = sigma(std_dev, frame * hop + j) * w.to_f64();
+            let square = s * s;
+            total += square;
+            *v = complex(square, 0.0)?;
+        }
+        transform(data, work, false)?;
+        stft_variance(data, target, total)?;
+    }
+    Ok(count)
+}
+
+fn hilbert(j: usize, n: usize) -> f64 {
+    if j == 0 || (n % 2 == 0 && j % 2 == 0) {
+        return 0.0;
+    }
+    // The finite sine sum of the positive-frequency mask.
+    // Reflect to keep the angle away from pi and preserve odd symmetry.
+    if j > n / 2 {
+        return -hilbert(n - j, n);
+    }
+    let angle = core::f64::consts::PI * real(j) / real(n);
+    let (s, c) = libm::sincos(angle);
+    if n % 2 == 0 {
+        2.0 * c / (real(n) * s)
+    } else if j % 2 == 0 {
+        -libm::tan(angle / 2.0) / real(n)
+    } else {
+        1.0 / (real(n) * libm::tan(angle / 2.0))
+    }
+}
+
+fn analytic_variance<T: Float>(
+    std_dev: &[T],
+    variance: &mut [ComplexVariance<T>],
+    scratch: &mut [Complex<T>],
+    n: usize,
+) -> Result<(), Error> {
+    let (used, saved) = prefix(scratch, work_size(n, 3)?)?.split_at_mut(work_size(n, 2)?);
+    let (data, work) = used.split_at_mut(n);
+    for (j, v) in data.iter_mut().enumerate() {
+        let s = sigma(std_dev, j);
+        *v = complex(s * s, 0.0)?;
+    }
+    transform(data, work, false)?;
+    saved.copy_from_slice(data);
+    for (j, v) in data.iter_mut().enumerate() {
+        let h = hilbert(j, n);
+        *v = complex(h * h, 0.0)?;
+    }
+    transform(data, work, false)?;
+    for (a, b) in data.iter_mut().zip(saved.iter()) {
+        *a = complex(
+            a.re.to_f64() * b.re.to_f64() - a.im.to_f64() * b.im.to_f64(),
+            a.re.to_f64() * b.im.to_f64() + a.im.to_f64() * b.re.to_f64(),
+        )?;
+    }
+    transform(data, work, true)?;
+    for (j, (v, z)) in variance.iter_mut().zip(data.iter()).enumerate() {
+        let s = sigma(std_dev, j);
+        *v = ComplexVariance {
+            re: finite(s * s)?,
+            im: finite(z.re.to_f64().max(0.0))?,
+            covariance: T::ZERO,
+        };
+    }
+    Ok(())
+}
+
+/// Computes [`analytic_signal`] and exact moments for independent real errors.
+///
+/// `std_dev` holds one finite nonnegative value, or one for each input sample.
+/// `variance` needs `x.len()` entries. Real variance is `std_dev[j]^2`;
+/// imaginary variance is the circular convolution of input variances with the
+/// squared periodic Hilbert kernel. Covariance is zero because that kernel is
+/// zero at lag zero. Convolution uses Fourier transforms. The values have the
+/// same bits as [`analytic_signal`]. Zero noise gives zero moments.
+/// `scratch` needs `3 * x.len()` complex entries. Unused outputs stay unchanged.
+///
+/// # Errors
+/// The errors of [`analytic_signal`] apply. Bad noise names `std_dev`; a short
+/// moment buffer names `variance`. Input errors leave outputs unchanged.
+/// Overflow can leave partial output.
+///
+/// # Examples
+/// ```
+/// use ricemath_spectral_est::{analytic_signal_u, Complex, ComplexVariance};
+/// let mut out = [Complex::ZERO; 4];
+/// let mut variance = [ComplexVariance::ZERO; 4];
+/// analytic_signal_u(&[1.0; 4], &[0.5], &mut out, &mut variance,
+///                   &mut [Complex::ZERO; 12])?;
+/// assert_eq!(variance[0], ComplexVariance { re: 0.25, im: 0.125, covariance: 0.0 });
+/// # Ok::<(), ricemath_spectral_est::Error>(())
+/// ```
+pub fn analytic_signal_u<T: Float>(
+    x: &[T],
+    std_dev: &[T],
+    out: &mut [Complex<T>],
+    variance: &mut [ComplexVariance<T>],
+    scratch: &mut [Complex<T>],
+) -> Result<(), Error> {
+    noise(std_dev, x.len())?;
+    analytic_layout(x, out.len(), scratch.len(), 3)?;
+    buffer("variance", x.len(), variance.len())?;
+    analytic_signal(x, out, scratch)?;
+    analytic_variance(std_dev, prefix(variance, x.len())?, scratch, x.len())
+}
