@@ -99,3 +99,162 @@ fn invalid_inputs_name_arguments_and_leave_power_unchanged() {
     named(welch(&[1.0; 4], 1.0, &[1.0; 4], options, &mut out, &mut []), "scratch");
     assert_eq!(out, [42.0; 3]);
 }
+
+#[cfg(test)]
+fn uncertain<T: Float>(x: &[T], sigma: &[T], window: &[T], options: WelchOptions) -> (Vec<T>, Vec<T>, Vec<T>, Vec<T>) {
+    let bins = window.len() / 2 + 1;
+    let mut p = vec![T::ZERO; bins];
+    let mut u = p.clone();
+    let mut bias = p.clone();
+    let mut dof = p.clone();
+    welch_u(x, sigma, T::from_f64(2.0), window, options, &mut p,
+        WelchUncertainty { std_dev: &mut u, bias: &mut bias, degrees_of_freedom: &mut dof },
+        &mut vec![T::ZERO; x.len() + 2 * window.len()]).unwrap();
+    (p, u, bias, dof)
+}
+
+#[cfg(test)]
+fn value_bits<T: Float>() {
+    let x: Vec<T> = (0..19).map(|i| T::from_f64((f64::from(i) * 0.43).cos())).collect();
+    let w = [T::ONE; 7];
+    for detrend in [Detrend::None, Detrend::Constant] {
+        let options = WelchOptions { overlap: 5, detrend, scaling: Scaling::Spectrum };
+        let mut p = vec![T::ZERO; 4];
+        welch(&x, T::from_f64(2.0), &w, options, &mut p, &mut [T::ZERO; 7]).unwrap();
+        let (got, u, bias, _) = uncertain(&x, &[T::ZERO], &w, options);
+        assert_eq!(got, p);
+        assert!(u.iter().chain(&bias).all(|v| *v == T::ZERO));
+        let scalar = uncertain(&x, &[T::from_f64(0.03)], &w, options);
+        let list = uncertain(&x, &vec![T::from_f64(0.03); x.len()], &w, options);
+        assert_eq!(scalar, list);
+        assert_eq!(scalar.0, p);
+    }
+}
+
+#[test]
+fn uncertainty_values_have_batch_bits_and_zero_noise_is_zero() {
+    value_bits::<f64>();
+    value_bits::<f32>();
+}
+
+#[test]
+fn uncertainty_rejects_invalid_std_dev_and_short_buffers() {
+    let options = WelchOptions::default();
+    for sigma in [vec![], vec![0.1; 2], vec![-0.1], vec![f64::NAN], vec![f64::INFINITY], vec![0.1, 0.1, -0.1, 0.1]] {
+        let mut p = [42.0; 3];
+        let mut u = [42.0; 3];
+        let mut b = [42.0; 3];
+        let mut d = [42.0; 3];
+        named(welch_u(&[1.0; 4], &sigma, 1.0, &[1.0; 4], options, &mut p,
+            WelchUncertainty { std_dev: &mut u, bias: &mut b, degrees_of_freedom: &mut d }, &mut [0.0; 12]), "std_dev");
+        assert_eq!((p, u, b, d), ([42.0; 3], [42.0; 3], [42.0; 3], [42.0; 3]));
+    }
+    for short in 0..5 {
+        let mut p = vec![42.0; if short == 0 { 2 } else { 3 }];
+        let mut u = vec![42.0; if short == 1 { 2 } else { 3 }];
+        let mut b = vec![42.0; if short == 2 { 2 } else { 3 }];
+        let mut d = vec![42.0; if short == 3 { 2 } else { 3 }];
+        let mut scratch = vec![0.0; if short == 4 { 11 } else { 12 }];
+        named(welch_u(&[1.0; 4], &[0.1], 1.0, &[1.0; 4], options, &mut p,
+            WelchUncertainty { std_dev: &mut u, bias: &mut b, degrees_of_freedom: &mut d }, &mut scratch),
+            ["power", "uncertainty.std_dev", "uncertainty.bias", "uncertainty.degrees_of_freedom", "scratch"][short]);
+        assert!(p.iter().chain(&u).chain(&b).chain(&d).all(|v| *v == 42.0));
+    }
+}
+
+#[test]
+fn overlap_derivatives_match_finite_differences_and_bias_is_quadratic() {
+    let x: Vec<f64> = (0..13).map(|i| (f64::from(i) * 0.61).sin() + 0.4).collect();
+    let sigma: Vec<f64> = (0..13).map(|i| 0.01 + f64::from(i) * 0.001).collect();
+    let w = [0.2, 0.7, 1.0, 0.8, 0.3];
+    for detrend in [Detrend::None, Detrend::Constant] {
+        for scaling in [Scaling::Density, Scaling::Spectrum] {
+            let options = WelchOptions { overlap: 4, detrend, scaling };
+            let (p, u, bias, _) = uncertain(&x, &sigma, &w, options);
+            let mut variance = [0.0; 3];
+            let mut direct_bias = [0.0; 3];
+            for j in 0..x.len() {
+                let mut plus = x.clone();
+                let mut minus = x.clone();
+                plus[j] += 1e-5;
+                minus[j] -= 1e-5;
+                let mut a = [0.0; 3];
+                let mut b = [0.0; 3];
+                welch(&plus, 2.0, &w, options, &mut a, &mut [0.0; 5]).unwrap();
+                welch(&minus, 2.0, &w, options, &mut b, &mut [0.0; 5]).unwrap();
+                let mut impulse = vec![0.0; x.len()];
+                impulse[j] = sigma[j];
+                let mut noise = [0.0; 3];
+                welch(&impulse, 2.0, &w, options, &mut noise, &mut [0.0; 5]).unwrap();
+                for k in 0..3 {
+                    variance[k] += ((a[k] - b[k]) / 2e-5 * sigma[j]).powi(2);
+                    direct_bias[k] += noise[k];
+                }
+            }
+            for k in 0..3 {
+                assert!((u[k].powi(2) - variance[k]).abs() < 1e-12);
+                assert!((bias[k] - direct_bias[k]).abs() < 1e-16);
+                assert!(p[k] >= 0.0);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+fn normal(seed: &mut u64) -> f64 {
+    let mut uniform = || {
+        *seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+        (f64::from(u32::try_from(*seed >> 32).unwrap()) + 0.5) / 4_294_967_296.0
+    };
+    let a = uniform();
+    let b = uniform();
+    (-2.0 * a.ln()).sqrt() * (core::f64::consts::TAU * b).cos()
+}
+
+#[test]
+fn fixed_seed_monte_carlo_checks_scatter_bias_and_degrees_of_freedom() {
+    let x: Vec<f64> = (0..17).map(|i| (f64::from(i) * 0.7).sin() + 0.5).collect();
+    let sigma: Vec<f64> = (0..17).map(|i| 0.002 + f64::from(i) * 0.0001).collect();
+    let w = [0.3, 0.8, 1.0, 0.8, 0.3, 0.1];
+    let runs = 6000;
+    let mut seed = 97;
+    for detrend in [Detrend::None, Detrend::Constant] {
+        let options = WelchOptions { overlap: 4, detrend, scaling: Scaling::Density };
+        let (p, u, bias, dof) = uncertain(&x, &sigma, &w, options);
+        let mut sum = [0.0; 4];
+        let mut square = [0.0; 4];
+        let mut noise_sum = [0.0; 4];
+        let mut white_sum = [0.0; 4];
+        let mut white_square = [0.0; 4];
+        for _ in 0..runs {
+            let noise: Vec<f64> = sigma.iter().map(|s| s * normal(&mut seed)).collect();
+            let measured: Vec<f64> = x.iter().zip(&noise).map(|(v, e)| v + e).collect();
+            let white: Vec<f64> = x.iter().map(|_| normal(&mut seed)).collect();
+            let mut measured_power = [0.0; 4];
+            let mut noise_power = [0.0; 4];
+            let mut white_power = [0.0; 4];
+            welch(&measured, 2.0, &w, options, &mut measured_power, &mut [0.0; 6]).unwrap();
+            welch(&noise, 2.0, &w, options, &mut noise_power, &mut [0.0; 6]).unwrap();
+            welch(&white, 2.0, &w, options, &mut white_power, &mut [0.0; 6]).unwrap();
+            for k in 0..4 {
+                let difference = measured_power[k] - p[k];
+                sum[k] += difference;
+                square[k] += difference * difference;
+                noise_sum[k] += noise_power[k];
+                white_sum[k] += white_power[k];
+                white_square[k] += white_power[k].powi(2);
+            }
+        }
+        for k in 0..4 {
+            let mean = sum[k] / f64::from(runs);
+            let variance = square[k] / f64::from(runs) - mean * mean;
+            assert!((variance.sqrt() / u[k] - 1.0).abs() < 0.06, "scatter bin {k}");
+            assert!((mean - bias[k]).abs() < 5.0 * u[k] / f64::from(runs).sqrt());
+            assert!((noise_sum[k] / f64::from(runs) / bias[k] - 1.0).abs() < 0.06);
+            let white_mean = white_sum[k] / f64::from(runs);
+            let white_variance = white_square[k] / f64::from(runs) - white_mean.powi(2);
+            let observed_dof = 2.0 * white_mean.powi(2) / white_variance;
+            assert!((observed_dof / dof[k] - 1.0).abs() < 0.09, "dof bin {k}: {observed_dof}, {}", dof[k]);
+        }
+    }
+}
