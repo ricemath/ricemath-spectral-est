@@ -86,7 +86,7 @@ fn load_frame<T: Float>(x: &[T], window: &[T], data: &mut [Complex<T>]) -> Resul
 /// Names `window` for an empty, too large, or non-finite window, `hop` for zero,
 /// and `x` for non-finite samples or fewer samples than one frame.
 /// Short buffers name `out` or `scratch`. Input errors leave `out` unchanged.
-/// An unrepresentable result gives [`Error::Overflow`] and can leave partial output.
+/// An unrepresentable intermediate or result gives [`Error::Overflow`] and can leave partial output.
 ///
 /// # Examples
 /// ```
@@ -197,7 +197,7 @@ fn inverse_frame<T: Float>(frame: &[Complex<T>], data: &mut [Complex<T>]) -> Res
 /// Names `x` for empty, incomplete, or non-finite frames, `hop` for zero or gaps,
 /// and `window` for an invalid window or any sample with zero total weight.
 /// Short buffers name `out` or `scratch`. Input errors leave `out` unchanged.
-/// An unrepresentable result gives [`Error::Overflow`] and can leave partial output.
+/// An unrepresentable intermediate or result gives [`Error::Overflow`] and can leave partial output.
 ///
 /// # Examples
 /// ```
@@ -257,7 +257,7 @@ fn analytic_layout<T: Float>(
 /// # Errors
 /// Names `x` for an empty, too large, or non-finite input. Short buffers name
 /// `out` or `scratch`. Input errors leave `out` unchanged.
-/// An unrepresentable result gives [`Error::Overflow`] and can leave partial output.
+/// An unrepresentable intermediate or result gives [`Error::Overflow`] and can leave partial output.
 ///
 /// # Examples
 /// ```

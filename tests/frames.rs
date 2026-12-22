@@ -11,7 +11,7 @@ use ricemath_spectral_est::{
 fn replay<T: Float>() {
     for function in ["stft", "analytic_signal"] {
         for row in common::rows(function) {
-            assert!(row.error.is_empty());
+            assert_eq!(row.error, "");
             let input = if function == "stft" {
                 row.args[2]
             } else {
@@ -176,14 +176,15 @@ fn input_errors_name_arguments_and_preserve_output() {
 #[cfg(test)]
 fn uncertainties<T: Float>() {
     for n in [1, 2, 3, 5, 8, 11, 16] {
-        let x: Vec<T> = (0..(2 * n + 1))
+        let x: Vec<T> = (0..=(2 * n))
             .map(|i| T::from_f64(f64::from(u32::try_from(i).unwrap()).sin()))
             .collect();
         let sigma: Vec<T> = (0..x.len())
             .map(|i| T::from_f64(0.01 * f64::from(u32::try_from(i + 1).unwrap())))
             .collect();
         let window = vec![T::from_f64(0.75); n];
-        let count = 1 + (x.len() - n) / n;
+        let hop = n.div_ceil(2);
+        let count = 1 + (x.len() - n) / hop;
         for analytic in [false, true] {
             let input = if analytic { &x[..n] } else { &x[..] };
             let noise = &sigma[..input.len()];
@@ -195,7 +196,7 @@ fn uncertainties<T: Float>() {
             if analytic {
                 analytic_signal(input, &mut plain, &mut scratch).unwrap();
             } else {
-                stft(input, &window, n, &mut plain, &mut scratch).unwrap();
+                stft(input, &window, hop, &mut plain, &mut scratch).unwrap();
             }
             for std_dev in [noise, &[T::ZERO], &[T::from_f64(0.2)]] {
                 if analytic {
@@ -206,7 +207,7 @@ fn uncertainties<T: Float>() {
                         input,
                         std_dev,
                         &window,
-                        n,
+                        hop,
                         &mut out,
                         &mut variance,
                         &mut scratch,
@@ -228,7 +229,7 @@ fn uncertainties<T: Float>() {
                     if analytic {
                         analytic_signal(&impulse, &mut out, &mut scratch).unwrap();
                     } else {
-                        stft(&impulse, &window, n, &mut out, &mut scratch).unwrap();
+                        stft(&impulse, &window, hop, &mut out, &mut scratch).unwrap();
                     }
                     for (v, y) in direct.iter_mut().zip(&out) {
                         v.re += y.re.to_f64().powi(2);
@@ -339,4 +340,86 @@ fn uncertainty_errors_name_std_dev_and_short_buffers() {
         ),
         "scratch",
     );
+}
+
+#[test]
+fn analytic_harmonics_at_other_odd_and_even_lengths() {
+    for n in [3_usize, 5, 7, 12, 31, 64] {
+        for k in [1, (n - 1) / 2] {
+            let x: Vec<f64> = (0..n)
+                .map(|j| {
+                    let angle = core::f64::consts::TAU * f64::from(u32::try_from(k * j).unwrap())
+                        / f64::from(u32::try_from(n).unwrap());
+                    angle.cos()
+                })
+                .collect();
+            let mut out = vec![Complex::new(42.0, 42.0); n + 1];
+            analytic_signal(&x, &mut out, &mut vec![Complex::ZERO; 2 * n]).unwrap();
+            for (j, value) in out[..n].iter().enumerate() {
+                let angle = core::f64::consts::TAU * f64::from(u32::try_from(k * j).unwrap())
+                    / f64::from(u32::try_from(n).unwrap());
+                assert_eq!(value.re.to_bits(), x[j].to_bits());
+                assert!(
+                    (value.im - angle.sin()).abs()
+                        < 128.0 * f64::EPSILON * f64::from(u32::try_from(n).unwrap())
+                );
+            }
+            assert_eq!(out[n], Complex::new(42.0, 42.0));
+        }
+    }
+}
+
+#[test]
+fn all_zero_windows_gaps_and_extreme_values_return_errors_without_panics() {
+    let mut real = [42.0_f64; 8];
+    let mut scratch = [Complex::ZERO; 16];
+    for (window, hop) in [(&[0.0, 0.0, 0.0][..], 1), (&[1.0, 0.0, 1.0][..], 2)] {
+        named(
+            istft(&[Complex::ZERO; 4], window, hop, &mut real, &mut scratch),
+            "window",
+        );
+    }
+    named(istft(&[], &[1.0; 4], 1, &mut real, &mut scratch), "x");
+    named(
+        istft(&[Complex::ZERO; 3], &[1.0; 4], 0, &mut real, &mut scratch),
+        "hop",
+    );
+    assert!(real.iter().all(|v| v.to_bits() == 42.0_f64.to_bits()));
+    let mut out = [Complex::ZERO; 4];
+    let mut variance = [ComplexVariance::ZERO; 4];
+    assert!(matches!(
+        stft(&[f64::MAX; 4], &[1.0; 4], 1, &mut out, &mut scratch),
+        Err(Error::Overflow { .. })
+    ));
+    assert!(matches!(
+        analytic_signal(&[f64::MAX; 4], &mut out, &mut scratch),
+        Err(Error::Overflow { .. })
+    ));
+    assert!(matches!(
+        stft_u(
+            &[1.0; 4],
+            &[f64::MAX],
+            &[1.0; 4],
+            1,
+            &mut out,
+            &mut variance,
+            &mut scratch
+        ),
+        Err(Error::Overflow { .. })
+    ));
+    assert!(matches!(
+        analytic_signal_u(
+            &[1.0; 4],
+            &[f64::MAX],
+            &mut out,
+            &mut variance,
+            &mut scratch
+        ),
+        Err(Error::Overflow { .. })
+    ));
+    assert_eq!(
+        stft(&[1.0; 4], &[0.0; 4], usize::MAX, &mut out, &mut scratch).unwrap(),
+        1
+    );
+    assert!(out[..3].iter().all(|v| *v == Complex::ZERO));
 }
