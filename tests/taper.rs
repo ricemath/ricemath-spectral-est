@@ -134,3 +134,56 @@ fn close<T: Float>(got: T, want: f64, scale: f64, ulps: f64) {
         "got {got}, want {want}"
     );
 }
+
+#[test]
+fn bandwidth_boundaries_and_singleton() {
+    for n in [1, 4, 11, 24] {
+        let size = f64::from(u32::try_from(n).unwrap());
+        for half in [1e-10, 0.2 * size, (0.5 - 1e-10) * size] {
+            let mut out = vec![0.0; n * n];
+            let mut ratios = vec![0.0; n + 1];
+            ratios[n] = 42.0;
+            let mut work = vec![0.0; 3 * n + 1];
+            work[3 * n] = 42.0;
+            dpss(half, n, &mut out, &mut ratios, &mut work).unwrap();
+            assert_eq!(ratios[n], 42.0);
+            assert_eq!(work[3 * n], 42.0);
+            for (i, a) in out.chunks_exact(n).enumerate() {
+                let mut rayleigh = 0.0;
+                let cosine = (core::f64::consts::TAU * half / size).cos();
+                for (j, x) in a.iter().enumerate() {
+                    let pos = f64::from(u32::try_from(j).unwrap());
+                    let diagonal = ((size - 1.0) / 2.0 - pos).powi(2) * cosine;
+                    rayleigh += diagonal * x * x;
+                    if j + 1 < n {
+                        rayleigh += (pos + 1.0) * (size - pos - 1.0) * x * a[j + 1];
+                    }
+                }
+                for (j, x) in a.iter().enumerate() {
+                    let pos = f64::from(u32::try_from(j).unwrap());
+                    let mut residual = (((size - 1.0) / 2.0 - pos).powi(2) * cosine - rayleigh) * x;
+                    if j > 0 {
+                        residual += pos * (size - pos) / 2.0 * a[j - 1];
+                    }
+                    if j + 1 < n {
+                        residual += (pos + 1.0) * (size - pos - 1.0) / 2.0 * a[j + 1];
+                    }
+                    assert!(
+                        residual.abs() < 1e-11,
+                        "n={n}, half={half}, k={i}: {residual}"
+                    );
+                }
+                for (j, b) in out.chunks_exact(n).enumerate() {
+                    let dot: f64 = a.iter().zip(b).map(|(x, y)| x * y).sum();
+                    assert!((dot - f64::from(i == j)).abs() < 1e-12);
+                }
+            }
+            let total: f64 = ratios.iter().take(n).sum();
+            assert!((total - 2.0 * half).abs() < 1e-12);
+            if n == 1 {
+                assert_eq!(out, [1.0]);
+                assert!((ratios[0] - 2.0 * half).abs() < 1e-15);
+            }
+        }
+    }
+}
