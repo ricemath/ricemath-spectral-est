@@ -440,3 +440,229 @@ fn fixed_seed_monte_carlo_checks_scatter_bias_and_degrees_of_freedom() {
         }
     }
 }
+
+#[test]
+fn singleton_and_zero_detrended_filters_have_zero_uncertainty_bias_and_degrees() {
+    for n in [1, 2, 3, 9] {
+        let x = vec![2.0; 3 * n];
+        let w = vec![1.0; n];
+        let (p, u, bias, dof) = uncertain(&x, &[0.1], &w, WelchOptions::default());
+        assert_eq!((p[0], u[0], bias[0], dof[0]), (0.0, 0.0, 0.0, 0.0));
+        let options = WelchOptions {
+            detrend: Detrend::None,
+            ..WelchOptions::default()
+        };
+        let (_, _, _, degrees) = uncertain(&x, &[0.1], &w, options);
+        for (k, d) in degrees.iter().enumerate() {
+            let expected = if k == 0 || (n % 2 == 0 && k == n / 2) {
+                3.0
+            } else {
+                6.0
+            };
+            assert!((d - expected).abs() < 1e-12);
+        }
+    }
+}
+
+#[test]
+fn density_obeys_parseval_and_spectrum_has_the_window_gain() {
+    for n in [1, 2, 3, 5, 11, 25] {
+        let mut w = vec![0.0; n];
+        cosine_window(CosineWindow::Hamming, Symmetry::Periodic, &mut w).unwrap();
+        let x: Vec<f64> = (0..(3 * n + n / 2))
+            .map(|i| (f64::from(u32::try_from(i).unwrap()) * 0.79).cos())
+            .collect();
+        let energy: f64 = w.iter().map(|v| v * v).sum();
+        let gain: f64 = w.iter().sum();
+        for detrend in [Detrend::None, Detrend::Constant] {
+            let options = WelchOptions {
+                overlap: n / 2,
+                detrend,
+                scaling: Scaling::Density,
+            };
+            let mut density = vec![0.0; n / 2 + 1];
+            let mut spectrum = density.clone();
+            welch(&x, 2.0, &w, options, &mut density, &mut vec![0.0; n]).unwrap();
+            welch(
+                &x,
+                2.0,
+                &w,
+                WelchOptions {
+                    scaling: Scaling::Spectrum,
+                    ..options
+                },
+                &mut spectrum,
+                &mut vec![0.0; n],
+            )
+            .unwrap();
+            let hop = n - options.overlap;
+            let mut total = 0.0;
+            let mut count = 0;
+            for frame in x.windows(n).step_by(hop) {
+                let mean = if detrend == Detrend::Constant {
+                    frame.iter().sum::<f64>() / f64::from(u32::try_from(n).unwrap())
+                } else {
+                    0.0
+                };
+                total += frame
+                    .iter()
+                    .zip(&w)
+                    .map(|(v, w)| ((v - mean) * w).powi(2))
+                    .sum::<f64>()
+                    / energy;
+                count += 1;
+            }
+            let integrated =
+                density.iter().sum::<f64>() * 2.0 / f64::from(u32::try_from(n).unwrap());
+            assert!((integrated - total / f64::from(count)).abs() < 1e-12);
+            for (d, s) in density.iter().zip(spectrum) {
+                assert!((s - d * 2.0 * energy / (gain * gain)).abs() < 1e-12);
+            }
+        }
+    }
+}
+
+#[test]
+fn invalid_stream_blocks_are_atomic_and_incomplete_streams_return_an_error() {
+    let mut p = [42.0; 3];
+    let mut scratch = [0.0; 4];
+    let mut state = Welch::new(
+        1.0,
+        &[1.0; 4],
+        WelchOptions::default(),
+        &mut p,
+        &mut scratch,
+    )
+    .unwrap();
+    state.push(&[1.0, 2.0]).unwrap();
+    named(state.push(&[3.0, 4.0, f64::NAN]), "x");
+    named(state.push(&[f64::INFINITY]), "x");
+    state.push(&[3.0, 4.0]).unwrap();
+    assert_eq!(state.finish().unwrap(), 1);
+    let mut expected = [0.0; 3];
+    welch(
+        &[1.0, 2.0, 3.0, 4.0],
+        1.0,
+        &[1.0; 4],
+        WelchOptions::default(),
+        &mut expected,
+        &mut [0.0; 4],
+    )
+    .unwrap();
+    assert_eq!(p, expected);
+    for amount in 0..4 {
+        let mut state = Welch::new(
+            1.0,
+            &[1.0; 4],
+            WelchOptions::default(),
+            &mut p,
+            &mut scratch,
+        )
+        .unwrap();
+        state.push(&[1.0; 4][..amount]).unwrap();
+        named(state.finish(), "x");
+    }
+}
+
+#[test]
+fn uncertainty_preserves_buffer_tails_and_ignores_incomplete_segments() {
+    let options = WelchOptions {
+        overlap: 1,
+        detrend: Detrend::None,
+        scaling: Scaling::Density,
+    };
+    let x = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 100.0];
+    let mut p = [42.0; 4];
+    let mut u = [42.0; 4];
+    let mut b = [42.0; 4];
+    let mut d = [42.0; 4];
+    let mut scratch = [42.0; 17];
+    welch_u(
+        &x,
+        &[0.1],
+        2.0,
+        &[1.0; 4],
+        options,
+        &mut p,
+        WelchUncertainty {
+            std_dev: &mut u,
+            bias: &mut b,
+            degrees_of_freedom: &mut d,
+        },
+        &mut scratch,
+    )
+    .unwrap();
+    assert_eq!(
+        (p[3], u[3], b[3], d[3], scratch[16]),
+        (42.0, 42.0, 42.0, 42.0, 42.0)
+    );
+    let (expected, std, bias, degrees) = uncertain(&x[..7], &[0.1], &[1.0; 4], options);
+    assert_eq!(p[..3], expected);
+    assert_eq!(u[..3], std);
+    assert_eq!(b[..3], bias);
+    assert_eq!(d[..3], degrees);
+}
+
+#[test]
+fn extreme_finite_inputs_return_overflow_without_panics() {
+    let options = WelchOptions {
+        detrend: Detrend::None,
+        ..WelchOptions::default()
+    };
+    assert!(matches!(
+        welch(
+            &[f64::MAX; 2],
+            1.0,
+            &[1.0; 2],
+            options,
+            &mut [0.0; 2],
+            &mut [0.0; 2]
+        ),
+        Err(Error::Overflow { .. })
+    ));
+    assert!(matches!(
+        welch_u(
+            &[1.0; 2],
+            &[f64::MAX],
+            1.0,
+            &[1.0; 2],
+            options,
+            &mut [0.0; 2],
+            WelchUncertainty {
+                std_dev: &mut [0.0; 2],
+                bias: &mut [0.0; 2],
+                degrees_of_freedom: &mut [0.0; 2]
+            },
+            &mut [0.0; 6]
+        ),
+        Err(Error::Overflow { .. })
+    ));
+    named(
+        welch(
+            &[1.0; 2],
+            1.0,
+            &[1.0, -1.0],
+            WelchOptions {
+                scaling: Scaling::Spectrum,
+                ..options
+            },
+            &mut [0.0; 2],
+            &mut [0.0; 2],
+        ),
+        "window",
+    );
+    named(
+        welch(
+            &[1.0; 2],
+            1.0,
+            &[1.0; 2],
+            WelchOptions {
+                overlap: usize::MAX,
+                ..options
+            },
+            &mut [0.0; 2],
+            &mut [0.0; 2],
+        ),
+        "overlap",
+    );
+}
