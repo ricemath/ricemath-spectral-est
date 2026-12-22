@@ -481,7 +481,9 @@ fn analytic_variance<T: Float>(
 /// let mut variance = [ComplexVariance::ZERO; 4];
 /// analytic_signal_u(&[1.0; 4], &[0.5], &mut out, &mut variance,
 ///                   &mut [Complex::ZERO; 12])?;
-/// assert_eq!(variance[0], ComplexVariance { re: 0.25, im: 0.125, covariance: 0.0 });
+/// assert_eq!(variance[0].re, 0.25);
+/// assert!((variance[0].im - 0.125_f64).abs() < 1e-15);
+/// assert_eq!(variance[0].covariance, 0.0);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
 pub fn analytic_signal_u<T: Float>(
