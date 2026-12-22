@@ -17,6 +17,8 @@ assert_eq!(w, [0.0, 0.5, 1.0, 0.5]);
 
 ## Functions
 
+- `stft`, `istft`, `stft_u`, `analytic_signal`, `analytic_signal_u`
+
 - `welch`, `welch_u`, `Welch`, `WelchOptions`, `WelchUncertainty`, `Scaling`, `Detrend`
 
 - `kaiser`, `dpss`, `noise_bandwidth`, `coherent_gain`

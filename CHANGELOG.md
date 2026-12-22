@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add whole-frame STFT, normalized inverse, and periodic analytic signals.
+- Add exact linear variances and covariance for independent sample errors.
+
 - Add one-sided Welch and periodogram spectra with density and spectrum scaling.
 - Add block input, first-derivative uncertainty, noise bias, and white Gaussian degrees of freedom.
 
