@@ -181,7 +181,7 @@ fn set_weights(work: &mut Work<'_>, s: f64, noise: f64) -> f64 {
     for (w, lambda) in work.weight.iter_mut().zip(work.ratios) {
         let denominator = lambda * s + (1.0 - lambda) * noise;
         *w = if denominator > 0.0 {
-            let d = lambda * s / denominator;
+            let d = libm::sqrt(*lambda) * s / denominator;
             d * d
         } else {
             0.0
