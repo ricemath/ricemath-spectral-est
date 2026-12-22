@@ -333,8 +333,8 @@ fn stft_variance<T: Float>(
             (total, 0.0, 0.0)
         } else {
             (
-                (0.5 * (total + v.re.to_f64())).max(0.0),
-                (0.5 * (total - v.re.to_f64())).max(0.0),
+                total.midpoint(v.re.to_f64()).max(0.0),
+                total.midpoint(-v.re.to_f64()).max(0.0),
                 0.5 * v.im.to_f64(),
             )
         };
