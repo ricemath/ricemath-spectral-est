@@ -25,7 +25,8 @@ fn replay<T: Float>() {
         let mut out = vec![T::ZERO; r.args[2].parse().unwrap()];
         cosine_window(window, symmetry, &mut out).unwrap();
         let expected: Vec<f64> = common::list(r.value);
-        let limit = 8.0 * T::EPSILON.to_f64();
+        let limit = 8.0 * T::EPSILON.to_f64() * r.scale.parse::<f64>().unwrap();
+        assert_eq!(out.len(), expected.len());
         for (g, e) in out.iter().zip(expected) {
             assert!((g.to_f64() - e).abs() <= limit, "{:?} {g} {e}", r.args);
         }

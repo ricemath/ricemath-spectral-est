@@ -7,11 +7,13 @@
 mod complex;
 mod error;
 mod float;
+mod taper;
 mod uncertainty;
 mod window;
 
 pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
+pub use taper::{coherent_gain, dpss, kaiser, noise_bandwidth};
 pub use uncertainty::{ComplexVariance, Polar, polar};
 pub use window::{CosineWindow, Symmetry, cosine_window};
