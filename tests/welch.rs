@@ -447,7 +447,9 @@ fn singleton_and_zero_detrended_filters_have_zero_uncertainty_bias_and_degrees()
         let x = vec![2.0_f64; 3 * n];
         let w = vec![1.0; n];
         let (p, u, bias, dof) = uncertain(&x, &[0.1], &w, WelchOptions::default());
-        assert_eq!((p[0], u[0], bias[0], dof[0]), (0.0, 0.0, 0.0, 0.0));
+        // Subtracting a computed mean can leave roundoff in the value.
+        assert!(p[0].abs() <= 64.0 * f64::EPSILON.powi(2) * f64::from(u32::try_from(n).unwrap()));
+        assert_eq!((u[0], bias[0], dof[0]), (0.0, 0.0, 0.0));
         let options = WelchOptions {
             detrend: Detrend::None,
             ..WelchOptions::default()
