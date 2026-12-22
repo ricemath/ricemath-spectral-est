@@ -316,7 +316,7 @@ fn uncertainty_rejects_invalid_std_dev_and_short_buffers() {
                 .chain(&u)
                 .chain(&b)
                 .chain(&d)
-                .all(|v| v.to_bits() == 42.0_f64.to_bits())
+                .all(|v| f64::to_bits(*v) == 42.0_f64.to_bits())
         );
     }
 }
