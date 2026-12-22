@@ -195,8 +195,8 @@ fn uncertain<T: Float>(
     window: &[T],
     options: WelchOptions,
 ) -> (Vec<T>, Vec<T>, Vec<T>, Vec<T>) {
-    let bins = window.len() / 2 + 1;
-    let mut p = vec![T::ZERO; bins];
+    let frequencies = window.len() / 2 + 1;
+    let mut p = vec![T::ZERO; frequencies];
     let mut u = p.clone();
     let mut bias = p.clone();
     let mut dof = p.clone();
@@ -311,7 +311,13 @@ fn uncertainty_rejects_invalid_std_dev_and_short_buffers() {
                 "scratch",
             ][short],
         );
-        assert!(p.iter().chain(&u).chain(&b).chain(&d).all(|v| *v == 42.0));
+        assert!(
+            p.iter()
+                .chain(&u)
+                .chain(&b)
+                .chain(&d)
+                .all(|v| v.to_bits() == 42.0_f64.to_bits())
+        );
     }
 }
 

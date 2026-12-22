@@ -129,6 +129,20 @@ fn phase(k: usize, j: usize, n: usize) -> (f64, f64) {
     let product =
         u64::from(u32::try_from(k).unwrap_or(0)) * u64::from(u32::try_from(j).unwrap_or(0));
     let remainder = product % u64::from(u32::try_from(n).unwrap_or(1));
+    let size = u64::from(u32::try_from(n).unwrap_or(1));
+    // Exact quadrant values keep DC and Nyquist filters real.
+    if remainder == 0 {
+        return (0.0, 1.0);
+    }
+    if 2 * remainder == size {
+        return (0.0, -1.0);
+    }
+    if 4 * remainder == size {
+        return (1.0, 0.0);
+    }
+    if 4 * remainder == 3 * size {
+        return (-1.0, 0.0);
+    }
     let position = f64::from(u32::try_from(remainder).unwrap_or(0));
     libm::sincos(core::f64::consts::TAU * position / real(n))
 }
