@@ -7,7 +7,6 @@
 mod complex;
 mod error;
 mod float;
-mod frame_fft;
 mod frames;
 mod taper;
 mod uncertainty;
