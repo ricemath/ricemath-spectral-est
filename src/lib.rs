@@ -1,0 +1,17 @@
+//! Spectrum estimation for f32 and f64 with stated statistics: windows, Welch, short-time Fourier transform, multitaper with F-test, Lomb-Scargle for uneven samples and precise frequency finding, each with uncertainties. `no_std`, no allocation, bit-identical on every platform through libm.
+//!
+//! The seed has `cosine_window`, `polar`, types `Complex`, `ComplexVariance`, `CosineWindow` and `Symmetry`. `PLAN.md` lists the functions that follow.
+#![no_std]
+#![forbid(unsafe_code)]
+
+mod complex;
+mod error;
+mod float;
+mod uncertainty;
+mod window;
+
+pub use complex::Complex;
+pub use error::Error;
+pub use float::Float;
+pub use uncertainty::{ComplexVariance, Polar, polar};
+pub use window::{CosineWindow, Symmetry, cosine_window};

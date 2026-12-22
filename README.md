@@ -1,0 +1,28 @@
+# ricemath-spectral-est
+
+Spectrum estimation for f32 and f64 with stated statistics: windows, Welch, short-time Fourier transform, multitaper with F-test, Lomb-Scargle for uneven samples and precise frequency finding, each with uncertainties. no_std, no allocation, bit-identical on every platform through libm.
+
+## Status
+
+Started. Nothing is published. `PLAN.md` lists the functions that follow.
+
+## Example
+
+```rust
+use ricemath_spectral_est::{CosineWindow, Symmetry, cosine_window};
+let mut w = [0.0; 4];
+cosine_window(CosineWindow::Hann, Symmetry::Periodic, &mut w).unwrap();
+assert_eq!(w, [0.0, 0.5, 1.0, 0.5]);
+```
+
+## Functions
+
+- `cosine_window`, `polar`, types `Complex`, `ComplexVariance`, `CosineWindow` and `Symmetry`
+
+## Limits
+
+No ARMA or other time-series models. The fast Lomb-Scargle method has its own private non-uniform transform, and does not use `ricemath-nufft`. Each library has its own private FFT: no library of this family depends on another.
+
+## Licence
+
+MIT OR Apache-2.0. See `PROVENANCE.md` for the sources.
