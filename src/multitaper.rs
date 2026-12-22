@@ -119,11 +119,7 @@ struct Work<'a> {
     weight: &'a mut [f64],
 }
 
-fn prepare<'a, T: Float>(
-    n: usize,
-    tapers: Tapers<T>,
-    scratch: &'a mut [f64],
-) -> Result<Work<'a>, Error> {
+fn prepare<T: Float>(n: usize, tapers: Tapers<T>, scratch: &mut [f64]) -> Result<Work<'_>, Error> {
     let count = tapers.count;
     let total = needed(n, count)?;
     buffer("scratch", total, scratch.len())?;
@@ -451,22 +447,23 @@ pub fn multitaper_u<T: Float>(
             "each value must be finite and nonnegative",
         ));
     }
-    buffer("uncertainty.std_dev", bins, uncertainty.std_dev.len())?;
-    buffer("uncertainty.bias", bins, uncertainty.bias.len())?;
-    buffer(
-        "uncertainty.degrees_of_freedom",
-        bins,
-        uncertainty.degrees_of_freedom.len(),
-    )?;
+    let MultitaperUncertainty {
+        std_dev: ustd,
+        bias: bias_out,
+        degrees_of_freedom: dof_out,
+    } = uncertainty;
+    buffer("uncertainty.std_dev", bins, ustd.len())?;
+    buffer("uncertainty.bias", bins, bias_out.len())?;
+    buffer("uncertainty.degrees_of_freedom", bins, dof_out.len())?;
     let mut work = prepare(n, tapers, scratch)?;
     let rate = rate.to_f64();
     let adaptive = weighting == Weighting::Adaptive;
     let noise = x.iter().map(|v| v.to_f64() * v.to_f64()).sum::<f64>() / real(n) / rate;
     for (k, (((p, u), b), d)) in power
         .iter_mut()
-        .zip(uncertainty.std_dev.iter_mut())
-        .zip(uncertainty.bias.iter_mut())
-        .zip(uncertainty.degrees_of_freedom.iter_mut())
+        .zip(ustd.iter_mut())
+        .zip(bias_out.iter_mut())
+        .zip(dof_out.iter_mut())
         .take(bins)
         .enumerate()
     {
