@@ -20,6 +20,7 @@ assert_eq!(w, [0.0, 0.5, 1.0, 0.5]);
 - `stft`, `istft`, `stft_u`, `analytic_signal`, `analytic_signal_u`
 
 - `welch`, `welch_u`, `Welch`, `WelchOptions`, `WelchUncertainty`, `Scaling`, `Detrend`
+- `multitaper`, `multitaper_adaptive`, `multitaper_f_test`, `multitaper_u`, `Tapers`, `Weighting`, `MultitaperUncertainty`
 
 - `kaiser`, `dpss`, `noise_bandwidth`, `coherent_gain`
 - `cosine_window`, `polar`, types `Complex`, `ComplexVariance`, `CosineWindow` and `Symmetry`
