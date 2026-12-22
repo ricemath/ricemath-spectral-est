@@ -8,6 +8,14 @@ use ricemath_spectral_est::{
 };
 
 #[cfg(test)]
+fn r(n: usize) -> f64 {
+    f64::from(u32::try_from(n).unwrap())
+}
+
+#[cfg(test)]
+type Four = (Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>);
+
+#[cfg(test)]
 fn scratch_len(n: usize, count: usize) -> usize {
     count * (n + 4) + 3 * n
 }
@@ -95,8 +103,8 @@ fn white_noise_has_mean_density_of_variance_over_rate() {
                 .for_each(|(t, p)| *t += p);
         }
         let trials = f64::from(trials);
-        let mean = total.iter().sum::<f64>() / trials / total.len() as f64;
-        let adaptive = total_adaptive.iter().sum::<f64>() / trials / total.len() as f64;
+        let mean = total.iter().sum::<f64>() / trials / r(total.len());
+        let adaptive = total_adaptive.iter().sum::<f64>() / trials / r(total.len());
         // Each bin average has about 2*count degrees of freedom: the error is a few percent.
         assert!((mean * rate - 1.0).abs() < 0.05, "n {n}: {}", mean * rate);
         assert!(
@@ -116,9 +124,7 @@ fn f_test_is_large_at_a_line_and_scale_free() {
     };
     let mut seed = 3;
     let x: Vec<f64> = (0..n)
-        .map(|j| {
-            5.0 * (core::f64::consts::TAU * 8.0 * j as f64 / 64.0).cos() + 0.1 * normal(&mut seed)
-        })
+        .map(|j| 5.0 * (core::f64::consts::TAU * 8.0 * r(j) / 64.0).cos() + 0.1 * normal(&mut seed))
         .collect();
     let scaled: Vec<f64> = x.iter().map(|v| 3.0 * v).collect();
     let mut scratch = vec![0.0; scratch_len(n, 7)];
@@ -208,7 +214,7 @@ fn run_u(
     std_dev: &[f64],
     weighting: Weighting,
     tapers: Tapers<f64>,
-) -> Result<(Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>), Error> {
+) -> Result<Four, Error> {
     let bins = x.len() / 2 + 1;
     let (mut p, mut u, mut b, mut d) = (
         vec![0.0; bins],
@@ -277,9 +283,9 @@ fn monte_carlo_scatter_and_bias_match_the_uncertainty() {
         count: 3,
     };
     let x: Vec<f64> = (0..n)
-        .map(|j| 4.0 * (0.9 * j as f64).cos() + 3.0 * (2.1 * j as f64).sin() + 2.0)
+        .map(|j| 4.0 * (0.9 * r(j)).cos() + 3.0 * (2.1 * r(j)).sin() + 2.0)
         .collect();
-    let sigma: Vec<f64> = (0..n).map(|j| 0.05 + 0.01 * j as f64).collect();
+    let sigma: Vec<f64> = (0..n).map(|j| 0.05 + 0.01 * r(j)).collect();
     let (_, u, b, _) = run_u(&x, &sigma, Weighting::Equal, tapers).unwrap();
     let bins = n / 2 + 1;
     let trials = 3000;
@@ -352,7 +358,7 @@ fn sizes_without_fixtures_give_finite_nonnegative_results_without_panics() {
         let mut scratch = vec![0.0; scratch_len(n, n.min(3))];
         let mut p = vec![0.0; n / 2 + 1];
         for count in 1..=n.min(3) {
-            for half in [0.6, 1.0, n as f64 / 2.0 - 0.1] {
+            for half in [0.6, 1.0, r(n) / 2.0 - 0.1] {
                 let tapers = Tapers {
                     half_bandwidth: half,
                     count,
