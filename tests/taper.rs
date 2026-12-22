@@ -34,10 +34,14 @@ fn replay<T: Float>() {
 }
 
 #[test]
-fn fixtures_f64() { replay::<f64>(); }
+fn fixtures_f64() {
+    replay::<f64>();
+}
 
 #[test]
-fn fixtures_f32() { replay::<f32>(); }
+fn fixtures_f32() {
+    replay::<f32>();
+}
 
 #[test]
 fn orthonormal_tapers_at_other_sizes() {
@@ -48,14 +52,20 @@ fn orthonormal_tapers_at_other_sizes() {
         dpss(0.75, count, &mut out, &mut ratios, &mut vec![0.0; 3 * n]).unwrap();
         for (i, a) in out.chunks_exact(n).enumerate() {
             for (j, b) in out.chunks_exact(n).enumerate() {
-                let dot: f64 = a.iter().zip(b).map(|(x,y)| x*y).sum();
-                assert!((dot - f64::from(i == j)).abs() < 1e-12, "n={n}, i={i}, j={j}: {dot}");
+                let dot: f64 = a.iter().zip(b).map(|(x, y)| x * y).sum();
+                assert!(
+                    (dot - f64::from(i == j)).abs() < 1e-12,
+                    "n={n}, i={i}, j={j}: {dot}"
+                );
             }
             for (x, y) in a.iter().zip(a.iter().rev()) {
                 assert!((x - if i % 2 == 0 { *y } else { -*y }).abs() < 1e-12);
             }
-            if i % 2 == 0 { assert!(a.iter().sum::<f64>() > 0.0); }
-            else { assert!(a[0] > 0.0); }
+            if i % 2 == 0 {
+                assert!(a.iter().sum::<f64>() > 0.0);
+            } else {
+                assert!(a[0] > 0.0);
+            }
         }
         assert!(ratios.iter().all(|r| (0.0..=1.0).contains(r)));
         assert!(ratios.windows(2).all(|r| r[0] + 1e-14 >= r[1]));
@@ -90,12 +100,17 @@ fn named<T: core::fmt::Debug>(result: Result<T, Error>, argument: &str) {
 #[test]
 fn invalid_inputs_name_the_argument_and_preserve_outputs() {
     let mut out = [42.0; 12];
-    for beta in [-1.0, f64::NAN, f64::INFINITY] { named(kaiser(beta, &mut out), "beta"); }
+    for beta in [-1.0, f64::NAN, f64::INFINITY] {
+        named(kaiser(beta, &mut out), "beta");
+    }
     named(kaiser(1.0, &mut []), "out");
     let mut ratios = [42.0; 3];
     let mut work = [0.0; 12];
     for half in [0.0, -1.0, 2.0, f64::NAN, f64::INFINITY] {
-        named(dpss(half, 3, &mut out, &mut ratios, &mut work), "half_bandwidth");
+        named(
+            dpss(half, 3, &mut out, &mut ratios, &mut work),
+            "half_bandwidth",
+        );
     }
     named(dpss(1.0, 0, &mut out, &mut ratios, &mut work), "count");
     named(dpss(0.25, 7, &mut out, &mut ratios, &mut work), "out");
@@ -114,5 +129,8 @@ fn invalid_inputs_name_the_argument_and_preserve_outputs() {
 
 #[cfg(test)]
 fn close<T: Float>(got: T, want: f64, scale: f64, ulps: f64) {
-    assert!((got.to_f64() - want).abs() <= ulps * T::EPSILON.to_f64() * scale, "got {got}, want {want}");
+    assert!(
+        (got.to_f64() - want).abs() <= ulps * T::EPSILON.to_f64() * scale,
+        "got {got}, want {want}"
+    );
 }

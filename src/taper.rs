@@ -11,7 +11,11 @@ fn invalid(name: &'static str, reason: &'static str) -> Error {
 }
 
 fn length(name: &'static str, expected: usize, found: usize) -> Error {
-    Error::Length { name, expected, found }
+    Error::Length {
+        name,
+        expected,
+        found,
+    }
 }
 
 // Log of exp(-x) I0(x). The positive series has no cancellation.
@@ -20,9 +24,12 @@ fn log_scaled_i0(x: f64) -> f64 {
         let mut term = 1.0;
         let mut sum = 1.0;
         for k in 1..1024_u32 {
-            term *= (x / (2.0 * f64::from(k))).powi(2);
+            let factor = x / (2.0 * f64::from(k));
+            term *= factor * factor;
             sum += term;
-            if term <= f64::EPSILON * sum { break; }
+            if term <= f64::EPSILON * sum {
+                break;
+            }
         }
         libm::log(sum) - x
     } else {
@@ -60,13 +67,19 @@ pub fn kaiser<T: Float>(beta: T, out: &mut [T]) -> Result<(), Error> {
         return Err(invalid("beta", "must be finite and nonnegative"));
     }
     let n = out.len();
-    if n == 0 || u32::try_from(n).is_err() { return Err(length("out", 1, n)); }
+    if n == 0 || u32::try_from(n).is_err() {
+        return Err(length("out", 1, n));
+    }
     let denominator = log_scaled_i0(beta);
     for (i, value) in out.iter_mut().enumerate() {
         let r = real(i.min(n - 1 - i)) * 2.0 / real((n - 1).max(1)) - 1.0;
         let root = libm::sqrt((1.0 - r) * (1.0 + r));
         let log_ratio = beta * (root - 1.0) + log_scaled_i0(beta * root) - denominator;
-        *value = T::from_f64(if n == 1 { 1.0 } else { libm::exp(log_ratio).min(1.0) });
+        *value = T::from_f64(if n == 1 {
+            1.0
+        } else {
+            libm::exp(log_ratio).min(1.0)
+        });
     }
     Ok(())
 }
@@ -78,7 +91,9 @@ fn window_sums<T: Float>(window: &[T]) -> Result<(f64, f64, f64), Error> {
     }
     let mut scale: f64 = 0.0;
     for x in window {
-        if !x.is_finite() { return Err(invalid("window", "each value must be finite")); }
+        if !x.is_finite() {
+            return Err(invalid("window", "each value must be finite"));
+        }
         scale = scale.max(x.to_f64().abs());
     }
     let mut sum = 0.0;
@@ -125,9 +140,15 @@ pub fn coherent_gain<T: Float>(window: &[T]) -> Result<T, Error> {
 /// ```
 pub fn noise_bandwidth<T: Float>(window: &[T]) -> Result<T, Error> {
     let (_, sum, squares) = window_sums(window)?;
-    if sum == 0.0 { return Err(invalid("window", "sum must be nonzero")); }
+    if sum == 0.0 {
+        return Err(invalid("window", "sum must be nonzero"));
+    }
     let result = T::from_f64((squares / sum) * (real(window.len()) / sum));
-    if !result.is_finite() { return Err(Error::Overflow { function: "noise_bandwidth" }); }
+    if !result.is_finite() {
+        return Err(Error::Overflow {
+            function: "noise_bandwidth",
+        });
+    }
     Ok(result)
 }
 
@@ -151,18 +172,34 @@ impl Tridiagonal {
         let mut lower = -1.0;
         let mut upper = 1.0;
         for _ in 0..64 {
-            let mid = 0.5 * (lower + upper);
-            if mid == lower || mid == upper { break; }
+            let mid = f64::midpoint(lower, upper);
+            if mid <= lower || mid >= upper {
+                break;
+            }
             let mut pivot = 0.0;
             let mut below = 0;
             for i in 0..self.n {
-                pivot = self.diagonal(i) - mid - if i == 0 { 0.0 } else { self.off(i).powi(2) / pivot };
-                if pivot.abs() < 1e-30 { pivot = -1e-30; }
-                if pivot < 0.0 { below += 1; }
+                pivot = self.diagonal(i)
+                    - mid
+                    - if i == 0 {
+                        0.0
+                    } else {
+                        self.off(i) * self.off(i) / pivot
+                    };
+                if pivot.abs() < 1e-30 {
+                    pivot = -1e-30;
+                }
+                if pivot < 0.0 {
+                    below += 1;
+                }
             }
-            if below <= rank { lower = mid; } else { upper = mid; }
+            if below <= rank {
+                lower = mid;
+            } else {
+                upper = mid;
+            }
         }
-        0.5 * (lower + upper)
+        f64::midpoint(lower, upper)
     }
 
     fn factor(&self, eigenvalue: f64, pivots: &mut [f64], upper: &mut [f64]) {
@@ -193,7 +230,9 @@ fn orthogonalize<T: Float>(vector: &mut [f64], previous: &[T], n: usize) {
     for _ in 0..2 {
         for other in previous.chunks_exact(n) {
             let dot: f64 = vector.iter().zip(other).map(|(x, y)| x * y.to_f64()).sum();
-            for (x, y) in vector.iter_mut().zip(other) { *x -= dot * y.to_f64(); }
+            for (x, y) in vector.iter_mut().zip(other) {
+                *x -= dot * y.to_f64();
+            }
         }
     }
 }
@@ -203,19 +242,25 @@ fn parity(vector: &mut [f64], odd: bool) {
     let (left, right) = vector.split_at_mut(n / 2);
     let sign = if odd { -1.0 } else { 1.0 };
     for (a, b) in left.iter_mut().zip(right.iter_mut().rev()) {
-        let mean = 0.5 * (*a + sign * *b);
+        let mean = f64::midpoint(*a, sign * *b);
         *a = mean;
         *b = sign * mean;
     }
     if odd && n % 2 == 1 {
-        if let Some(center) = right.first_mut() { *center = 0.0; }
+        if let Some(center) = right.first_mut() {
+            *center = 0.0;
+        }
     }
 }
 
 fn concentration(vector: &[f64], bandwidth: f64) -> f64 {
     let mut result = 2.0 * bandwidth;
     for lag in 1..vector.len() {
-        let corr: f64 = vector.iter().zip(vector.iter().skip(lag)).map(|(a,b)| a*b).sum();
+        let corr: f64 = vector
+            .iter()
+            .zip(vector.iter().skip(lag))
+            .map(|(a, b)| a * b)
+            .sum();
         let angle = core::f64::consts::TAU * bandwidth * real(lag);
         result += 2.0 * libm::sin(angle) / (core::f64::consts::PI * real(lag)) * corr;
     }
@@ -248,25 +293,45 @@ fn concentration(vector: &[f64], bandwidth: f64) -> f64 {
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
 pub fn dpss<T: Float>(
-    half_bandwidth: T, count: usize, out: &mut [T], ratios: &mut [T], work: &mut [f64],
+    half_bandwidth: T,
+    count: usize,
+    out: &mut [T],
+    ratios: &mut [T],
+    work: &mut [f64],
 ) -> Result<(), Error> {
-    if count == 0 { return Err(invalid("count", "must be positive")); }
+    if count == 0 {
+        return Err(invalid("count", "must be positive"));
+    }
     let n = out.len() / count;
     if n == 0 || out.len() % count != 0 || u32::try_from(n).is_err() {
-        return Err(invalid("out", "length must be count times a positive u32 length"));
+        return Err(invalid(
+            "out",
+            "length must be count times a positive u32 length",
+        ));
     }
-    if count > n { return Err(invalid("count", "must not exceed the taper length")); }
+    if count > n {
+        return Err(invalid("count", "must not exceed the taper length"));
+    }
     let half = half_bandwidth.to_f64();
     if !half.is_finite() || half <= 0.0 || half >= real(n) / 2.0 {
         return Err(invalid("half_bandwidth", "must be finite and in (0, n/2)"));
     }
-    if ratios.len() < count { return Err(length("ratios", count, ratios.len())); }
-    let needed = n.checked_mul(3).ok_or(Error::Overflow { function: "dpss" })?;
-    if work.len() < needed { return Err(length("work", needed, work.len())); }
+    if ratios.len() < count {
+        return Err(length("ratios", count, ratios.len()));
+    }
+    let needed = n
+        .checked_mul(3)
+        .ok_or(Error::Overflow { function: "dpss" })?;
+    if work.len() < needed {
+        return Err(length("work", needed, work.len()));
+    }
     let (vector, rest) = work.split_at_mut(n);
     let (pivots, rest) = rest.split_at_mut(n);
     let (upper, _) = rest.split_at_mut(n);
-    let matrix = Tridiagonal { n, cosine: libm::cos(core::f64::consts::TAU * half / real(n)) };
+    let matrix = Tridiagonal {
+        n,
+        cosine: libm::cos(core::f64::consts::TAU * half / real(n)),
+    };
     for (k, ratio) in ratios.iter_mut().take(count).enumerate() {
         let eigenvalue = matrix.eigenvalue(n - 1 - k);
         matrix.factor(eigenvalue, pivots, upper);
@@ -279,13 +344,23 @@ pub fn dpss<T: Float>(
             matrix.solve(vector, pivots, upper);
             parity(vector, k % 2 == 1);
             orthogonalize(vector, previous, n);
-            let norm = libm::sqrt(vector.iter().map(|x| x*x).sum());
-            if !norm.is_finite() || norm == 0.0 { return Err(Error::Overflow { function: "dpss" }); }
-            for x in vector.iter_mut() { *x /= norm; }
+            let norm = libm::sqrt(vector.iter().map(|x| x * x).sum());
+            if !norm.is_finite() || norm == 0.0 {
+                return Err(Error::Overflow { function: "dpss" });
+            }
+            for x in vector.iter_mut() {
+                *x /= norm;
+            }
         }
-        let sign_test = if k % 2 == 0 { vector.iter().sum() } else { vector.first().copied().unwrap_or(0.0) };
+        let sign_test = if k % 2 == 0 {
+            vector.iter().sum()
+        } else {
+            vector.first().copied().unwrap_or(0.0)
+        };
         let sign = if sign_test < 0.0 { -1.0 } else { 1.0 };
-        for (to, x) in target.iter_mut().zip(vector.iter()) { *to = T::from_f64(sign * x); }
+        for (to, x) in target.iter_mut().zip(vector.iter()) {
+            *to = T::from_f64(sign * x);
+        }
         *ratio = T::from_f64(concentration(vector, half / real(n)));
     }
     Ok(())

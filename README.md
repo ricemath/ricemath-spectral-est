@@ -17,6 +17,7 @@ assert_eq!(w, [0.0, 0.5, 1.0, 0.5]);
 
 ## Functions
 
+- `kaiser`, `dpss`, `noise_bandwidth`, `coherent_gain`
 - `cosine_window`, `polar`, types `Complex`, `ComplexVariance`, `CosineWindow` and `Symmetry`
 
 ## Limits
