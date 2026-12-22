@@ -12,7 +12,7 @@ fn replay<T: Float>() {
         let mut out = vec![T::ZERO; n];
         kaiser(beta, &mut out).unwrap();
         for (got, want) in out.iter().zip(common::list::<f64>(row.value)) {
-            common::close(*got, want, row.scale.parse().unwrap(), 128.0);
+            close(*got, want, row.scale.parse().unwrap(), 128.0);
         }
     }
     for function in ["dpss", "dpss_ratios"] {
@@ -27,7 +27,7 @@ fn replay<T: Float>() {
             let result = if function == "dpss" { out } else { ratios };
             assert_eq!(result.len(), common::list::<f64>(row.value).len());
             for (got, want) in result.iter().zip(common::list::<f64>(row.value)) {
-                common::close(*got, want, row.scale.parse().unwrap(), 256.0);
+                close(*got, want, row.scale.parse().unwrap(), 256.0);
             }
         }
     }
@@ -110,4 +110,9 @@ fn invalid_inputs_name_the_argument_and_preserve_outputs() {
     }
     named(noise_bandwidth(&[1.0, -1.0]), "window");
     named(noise_bandwidth(&[0.0]), "window");
+}
+
+#[cfg(test)]
+fn close<T: Float>(got: T, want: f64, scale: f64, ulps: f64) {
+    assert!((got.to_f64() - want).abs() <= ulps * T::EPSILON.to_f64() * scale, "got {got}, want {want}");
 }
