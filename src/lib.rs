@@ -7,6 +7,7 @@
 mod complex;
 mod error;
 mod float;
+mod frames;
 mod taper;
 mod uncertainty;
 mod welch;
@@ -15,6 +16,7 @@ mod window;
 pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
+pub use frames::{analytic_signal, analytic_signal_u, istft, stft, stft_u};
 pub use taper::{coherent_gain, dpss, kaiser, noise_bandwidth};
 pub use uncertainty::{ComplexVariance, Polar, polar};
 pub use welch::{Detrend, Scaling, Welch, WelchOptions, WelchUncertainty, welch, welch_u};
