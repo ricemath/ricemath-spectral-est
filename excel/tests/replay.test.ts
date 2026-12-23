@@ -265,11 +265,12 @@ await test('functions without a fixture equal the wrapper bit for bit', (): void
   const tone = wasm.toneFrequency(z, { stdDev: 0.01 });
   assert.deepEqual(fn.toneFrequencyU(pairs(z), [[0.01]]), [[tone.frequency, tone.stdDev]]);
   arrayEqual(fn.naff(pairs(z), 2).flat(), wasm.naff(z, 2));
-  const frames = wasm.stft(x, window, 4);
-  arrayEqual(fn.istft(pairs(Array.from(frames.values)), col(window), 4).flat(), wasm.istft(frames.values, window, 4));
+  const rect = Array.from(wasm.cosineWindow('rectangular', 'periodic', 8));
+  const frames = wasm.stft(x, rect, 4);
+  arrayEqual(fn.istft(pairs(Array.from(frames.values)), col(rect), 4).flat(), wasm.istft(frames.values, rect, 4));
   const su = wasm.stft(x, window, 4, { stdDev: std });
   arrayEqual(fn.stftU(col(x), col(std), col(window), 4).flat(), [
-    ...Array.from({ length: su.frames * 5 }, (_, k) => {
+    ...Array.from({ length: (su.values.length / 2) * 5 }, (_, k) => {
       const i = Math.floor(k / 5);
       const c = k % 5;
       return c < 2 ? (su.values[2 * i + c] ?? NaN) : (su.variance[3 * i + c - 2] ?? NaN);
