@@ -226,7 +226,7 @@ fn welch_row(args: &[&str], scale: &str, value: &str) -> Fail<Outcome> {
     cosine_window(kind, Symmetry::Periodic, &mut window).map_err(|e| failed("window", e))?;
     let x = list(at(args, 6)?)?;
     let mut power = vec![0.0; n / 2 + 1];
-    welch(&x, rate, &window, options, &mut power, &mut vec![0.0; n])
+    welch(&x, rate, &window, options, &mut power, &mut vec![0.0; 3 * n])
         .map_err(|e| failed("welch", e))?;
     // The fixture value is the frequencies, then the power.
     let expected = list(value)?;
