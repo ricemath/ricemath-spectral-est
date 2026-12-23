@@ -80,18 +80,18 @@
     integer(c_size_t), intent(in) :: count
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: ratios(:)
-    real(c_double), contiguous, target, intent(inout) :: work(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: work(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
     type(rm_dpssargs) :: a
     real(RM_REAL_KIND), target :: stage_out(size(out))
     real(RM_REAL_KIND), target :: stage_ratios(size(ratios))
-    real(c_double), target :: stage_work(size(work))
+    real(RM_REAL_KIND), target :: stage_work(size(work))
     a%half_bandwidth = half_bandwidth
     a%count = count
     a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
     a%ratios = RM_BUFFER_REAL(c_loc(ratios), size(ratios, kind=c_size_t), c_loc(stage_ratios))
-    a%work = RM_DOUBLE_BUFFER(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
+    a%work = RM_BUFFER_REAL(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
     status = rm_spectralest_dpss(a, detail)
   end function dpss
   ! Call rm_spectralest_welch. Return its status and argument detail; never stop.

@@ -89,7 +89,7 @@
     integer(c_size_t) :: count
     type(RM_BUFFER_REAL) :: out
     type(RM_BUFFER_REAL) :: ratios
-    type(RM_DOUBLE_BUFFER) :: work
+    type(RM_BUFFER_REAL) :: work
   end type rm_dpssargs
   type, bind(C), public :: rm_welchargs
     type(rm_view_f64) :: x

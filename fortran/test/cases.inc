@@ -76,7 +76,7 @@
     integer(c_size_t) :: count
     real(RM_REAL_KIND), target :: out(32)
     real(RM_REAL_KIND), target :: ratios(2)
-    real(c_double), target :: work(8192)
+    real(RM_REAL_KIND), target :: work(8192)
     half_bandwidth = real(2.5_c_double,RM_REAL_KIND)
     count = 2
     out = 0

@@ -52,6 +52,15 @@ def lines_call(prefix, args, ending=')'):
 
 EXPORTS_ALL = EXPORTS
 EXPORTS = [(e, r) for e, r in EXPORTS_ALL if not e.endswith('_f32')]
+OTHER_REQUEST = dict(zip((r for _, r in EXPORTS),
+                             (r for e, r in EXPORTS_ALL if e.endswith('_f32')), strict=True))
+
+def fixed_double(request, field):
+    """Keep fields that use double storage in both C precisions."""
+    other = dict(STRUCTS.get(OTHER_REQUEST.get(request, ''), []))
+    return other.get(field) == 'rm_buffer_f64'
+
+
 SHARED = {'rm_detail', 'rm_view_usize', 'rm_buffer_usize'}
 SINGLE = {r for e, r in EXPORTS_ALL if e.endswith('_f32')}
 SINGLE |= {n for n in STRUCTS if n.endswith('_f32')}
@@ -67,7 +76,7 @@ for name, fields in STRUCTS.items():
             code += [f'    type(c_ptr) :: {field.lstrip("*")}']
         else:
             field = re.sub(r'\[(\d+)\]', r'(\1)', field)
-            kind = 'type(RM_DOUBLE_BUFFER)' if field == 'work' and typ == 'rm_buffer_f64' else ftype(typ)
+            kind = 'type(RM_DOUBLE_BUFFER)' if fixed_double(name, field) else ftype(typ)
             code += [f'    {kind} :: {field}']
     code += [f'  end type {name}']
 code += ['  interface']
@@ -101,7 +110,7 @@ for export, request in EXPORTS:
         if typ.startswith(('rm_view_', 'rm_buffer_')):
             intent = 'inout' if typ.startswith('rm_buffer_') else 'in'
             opt = ', optional' if base == 'lomb_scargle_fast' and field == 'std_dev' else ''
-            kind = 'real(c_double)' if field == 'work' and element(typ) == 'double' else ftype(element(typ))
+            kind = 'real(c_double)' if fixed_double(request, field) else ftype(element(typ))
             code += [f'    {kind}, contiguous, target{opt}, intent({intent}) :: {field}(:)']
         else:
             code += [f'    {ftype(typ)}, intent(in) :: {field}']
@@ -111,14 +120,14 @@ for export, request in EXPORTS:
         code += [f'    {ftype("float" if op.endswith("f32") else "double")}, target :: unit_weight(1)']
     for typ, field in fields:
         if typ.startswith('rm_buffer_'):
-            kind = 'real(c_double)' if field == 'work' and element(typ) == 'double' else ftype(element(typ))
+            kind = 'real(c_double)' if fixed_double(request, field) else ftype(element(typ))
             code += [f'    {kind}, target :: stage_{field}(size({field}))']
     for typ, field in fields:
         if typ.startswith(('rm_view_', 'rm_buffer_')):
             if base == 'lomb_scargle_fast' and field == 'std_dev':
                 code += ['    unit_weight = 1', '    a%std_dev%data = c_loc(unit_weight)', '    a%std_dev%len = 1', '    if (present(std_dev)) then']
             record = typ
-            if field == 'work' and element(typ) == 'double':
+            if fixed_double(request, field):
                 record = 'RM_DOUBLE_BUFFER'
             values = [f'c_loc({field})', f'size({field}, kind=c_size_t)']
             if typ.startswith('rm_buffer_'):
@@ -153,7 +162,8 @@ for export, request in EXPORTS:
         if n == 'std_dev':
             continue
         if typ.startswith(('rm_view_', 'rm_buffer_')):
-            code += [f'    {ftype(element(typ))}, contiguous, target, intent({"inout" if "buffer" in typ else "in"}) :: {n}(:)']
+            kind = 'real(c_double)' if fixed_double(request, n) else ftype(element(typ))
+            code += [f'    {kind}, contiguous, target, intent({"inout" if "buffer" in typ else "in"}) :: {n}(:)']
         else:
             code += [f'    {ftype(typ)}, intent(in) :: {n}']
     for typ, n in extras:

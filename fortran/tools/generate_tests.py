@@ -51,7 +51,7 @@ for export, request in exports:
                 n = 8
             if name == 'x' and base in ('welch_new', 'welch_finish'):
                 n = 0
-            kind = 'real(c_double)' if name == 'work' and et == 'double' else g['ftype'](et)
+            kind = 'real(c_double)' if g['fixed_double'](request, name) else g['ftype'](et)
             code += [f'    {kind}, target :: {name}({n})']
             if not buf:
                 pass

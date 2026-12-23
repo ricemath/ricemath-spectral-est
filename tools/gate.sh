@@ -89,6 +89,8 @@ target/fortran-oracle > target/fortran-oracle.tsv
 (
   cd fortran
   export LD_LIBRARY_PATH="$PWD/../target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  # Rebuild shared preprocessor includes with each gate run.
+  fpm clean --skip
   fpm test --profile debug --flag '-Wall -Wextra -Werror -Wconversion-extra -fcheck=all -frecursive' --link-flag "-L$PWD/../target/release"
 )
 
