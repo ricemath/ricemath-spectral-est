@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate the MATLAB/Octave MEX gateway table and the wrappers from the C header.
 
 Usage: python3 -I tools/matlab/gen_mex.py [--check | --list | --list-skipped]
