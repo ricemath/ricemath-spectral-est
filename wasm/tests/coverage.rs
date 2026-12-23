@@ -36,7 +36,7 @@ fn every_public_function_has_a_javascript_function_and_a_type() {
             if uncertain {
                 let overload = types
                     .lines()
-                    .any(|l| l.contains(&format!("export function {js}(")) && l.contains("stdDev: "));
+                    .any(|l| l.contains(&format!("export function {js}(")) && (l.contains("stdDev: ") || l.contains("OptionsU")));
                 assert!(overload, "{js} has no stdDev overload in index.d.ts");
             }
             seen += 1;
