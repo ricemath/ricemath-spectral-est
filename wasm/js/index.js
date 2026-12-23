@@ -192,6 +192,16 @@ function call(exportName, schema, values) {
   }
 }
 
+/**
+ * The size of the WebAssembly memory in bytes. It does not grow when every call gives back its
+ * memory, so a test can use it to find a leak.
+ * @returns {number}
+ */
+export function memoryBytes() {
+  if (wasm === null) throw new SpectralEstError('init', 'memoryBytes', 'call init() or initSync() first');
+  return wasm.memory.buffer.byteLength;
+}
+
 const WINDOWS = ['rectangular', 'hann', 'hamming', 'blackman', 'blackmanHarris', 'flatTop'];
 
 /**

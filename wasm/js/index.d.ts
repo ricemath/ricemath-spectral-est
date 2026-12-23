@@ -19,6 +19,9 @@ export function initSync(source: BufferSource | WebAssembly.Module): void;
 /** Starts the library. Without a source it loads `ricemath_spectral_est.wasm` next to the module. */
 export function init(source?: BufferSource | WebAssembly.Module | Response | URL | string | Promise<Response>): Promise<void>;
 
+/** The size of the WebAssembly memory in bytes. It stays constant when each call frees its memory. */
+export function memoryBytes(): number;
+
 export type WindowName = 'rectangular' | 'hann' | 'hamming' | 'blackman' | 'blackmanHarris' | 'flatTop';
 
 export interface Complex { re: number; im: number }
