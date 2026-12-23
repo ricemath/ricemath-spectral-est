@@ -201,7 +201,7 @@ The [Welch method](https://en.wikipedia.org/wiki/Welch%27s_method) cuts a record
 - `window`: the weights. Its length `n` is the segment length, from 1 to `u32::MAX`. Use a periodic window. Each value is finite, and the normalization must be finite and above 0.
 - `options`: `overlap` (samples shared by two segments, less than `n`), `detrend` (`Constant`, the default, or `None`) and `scaling` (`Density`, the default, or `Spectrum`).
 - `power`: the output, `n/2 + 1` entries.
-- `scratch`: `n` entries of work space.
+- `scratch`: `3*n` entries of work space for `f64` and `7*n` for `f32`. The extra `2*n` (`f64`) or `6*n` (`f32`) entries hold a table of sine and cosine values.
 
 **Result:** In `power`, the one-sided power at the frequencies `k*rate/n`. With `Density` the unit is the unit of `x` squared for each unit of frequency. With `Spectrum` it is power in each bin. Interior bins are doubled. DC and an even-length Nyquist bin are not. Extra entries of `power` and `scratch` stay unchanged. Four samples of 1 with `rate` 2, a window of four ones and no detrending give `[2.0, 0.0, 0.0]`.
 
@@ -218,7 +218,7 @@ The [Welch method](https://en.wikipedia.org/wiki/Welch%27s_method) cuts a record
 **In plain words:** A state that adds up a Welch average from blocks of samples. Use it when the whole record does not fit in memory, or when data arrive over time.
 
 **Inputs:**
-- `Welch::new(rate, window, options, power, scratch)` starts it with the same settings as [welch](#welch). `power` needs `n/2 + 1` entries and `scratch` needs `n`.
+- `Welch::new(rate, window, options, power, scratch)` starts it with the same settings as [welch](#welch). `power` needs `n/2 + 1` entries and `scratch` needs `3*n` entries for `f64` and `7*n` for `f32`.
 - `push(x)` adds a block of samples in time order. A block can have any length, even zero.
 - `finish()` ends the run.
 
@@ -240,7 +240,7 @@ The [Welch method](https://en.wikipedia.org/wiki/Welch%27s_method) cuts a record
 - `x`, `rate`, `window`, `options`, `power`: as for [welch](#welch).
 - `std_dev`: the standard uncertainty of each sample, in the unit of `x`. It holds one value for all samples or one for each sample. Each value is finite and not negative. The errors of two samples are independent.
 - `uncertainty`: three output slices, `std_dev`, `bias` and `degrees_of_freedom`, each with `n/2 + 1` entries.
-- `scratch`: `x.len() + 2*n` entries.
+- `scratch`: `x.len() + 4*n` entries for `f64` and `x.len() + 8*n` for `f32`.
 
 **Result:** `power` has the same bits as [welch](#welch). `uncertainty.std_dev` is the first-order standard uncertainty of the power. `uncertainty.bias` is the expected power of the noise alone, and it is not subtracted. `uncertainty.degrees_of_freedom` is the equivalent degrees of freedom for white Gaussian input. A zero `std_dev` gives zero uncertainty and zero bias. In the doc example, `std_dev` 0.1 gives a bias of 0.01 and `[1.0; 2]` degrees of freedom.
 
@@ -360,7 +360,7 @@ These functions use whole [Fourier transforms](https://en.wikipedia.org/wiki/Dis
 
 The [multitaper method](https://en.wikipedia.org/wiki/Multitaper) of Thomson uses several [Slepian tapers](https://en.wikipedia.org/wiki/Window_function#DPSS_or_Slepian_window) on one short record, and averages the spectra. Each taper gives a nearly independent estimate.
 
-Every function here takes `tapers`, a `Tapers` value with two fields: `half_bandwidth` (the time-bandwidth product `n*W`, in `(0, n/2)`) and `count` (the number of tapers, from 1 to `n`). The `scratch` buffer holds `f64` values, `count*(n + 4) + 3*n` of them.
+Every function here takes `tapers`, a `Tapers` value with two fields: `half_bandwidth` (the time-bandwidth product `n*W`, in `(0, n/2)`) and `count` (the number of tapers, from 1 to `n`). The `scratch` buffer holds `f64` values, `count*(n + 4) + 5*n` of them.
 
 ### multitaper
 
@@ -371,7 +371,7 @@ Every function here takes `tapers`, a `Tapers` value with two fields: `half_band
 - `rate`: the sampling rate in samples per unit of time. It is finite and above 0.
 - `tapers`: `half_bandwidth` and `count`, as above.
 - `power`: `n/2 + 1` entries of output.
-- `scratch`: `count*(n + 4) + 3*n` `f64` values.
+- `scratch`: `count*(n + 4) + 5*n` `f64` values.
 
 **Result:** In `power`, the two-sided density at the `n/2 + 1` frequencies from 0 to `rate/2`. No mean is taken off. Eight ones with `rate` 2, `half_bandwidth` 2 and 2 tapers give a power at frequency 0 that is higher than at the Nyquist frequency.
 
