@@ -56,3 +56,8 @@ See [the C API](docs/c-api.md) for build steps, buffer rules, and an example.
 ## Python package
 
 The `python/` directory holds the package `pyrmathspectralest`. It calls the C library with `ctypes`, has no dependency, and is not published. See `python/README.md`.
+
+## Fortran package
+
+The `fortran/` directory has an `iso_c_binding` module and an fpm package.
+It calls every C function in both precisions. See [the Fortran page](fortran/README.md).
