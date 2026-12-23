@@ -97,11 +97,11 @@ contains
     type(rm_complex_f64) :: value
     type(rm_complexvariance_f64) :: variance
     type(rm_polar_f64), target :: result(1)
-    value%re = 3
-    value%im = 4
-    variance%re = 0.25
-    variance%im = 0.25
-    variance%covariance = 0
+    value%re = 3.0_c_double
+    value%im = 4.0_c_double
+    variance%re = 0.25_c_double
+    variance%im = 0.25_c_double
+    variance%covariance = 0.0_c_double
     result%amplitude = 0
     result%amplitude_std_dev = 0
     result%phase = 0
@@ -120,7 +120,7 @@ contains
     integer :: i
     real(c_double) :: beta
     real(c_double), target :: out(8)
-    beta = 2
+    beta = 2.0_c_double
     out = 0
     status = kaiser( &
     beta=beta, &
@@ -174,7 +174,7 @@ contains
     real(c_double), target :: out(32)
     real(c_double), target :: ratios(2)
     real(c_double), target :: work(8192)
-    half_bandwidth = 2.5
+    half_bandwidth = 2.5_c_double
     count = 2
     out = 0
     ratios = 0
@@ -206,7 +206,7 @@ contains
     do i=1, size(x)
       x(i) = sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double)
     end do
-    rate = 2
+    rate = 2.0_c_double
     window = 0
     do i=1, size(window)
       window(i) = 1.0_c_double
@@ -253,7 +253,7 @@ contains
     do i=1, size(std_dev)
       std_dev(i) = 0.1_c_double
     end do
-    rate = 2
+    rate = 2.0_c_double
     window = 0
     do i=1, size(window)
       window(i) = 1.0_c_double
@@ -479,8 +479,8 @@ contains
     do i=1, size(x)
       x(i) = sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double)
     end do
-    rate = 2
-    half_bandwidth = 2.5
+    rate = 2.0_c_double
+    half_bandwidth = 2.5_c_double
     taper_count = 3
     power = 0
     scratch = 0
@@ -509,8 +509,8 @@ contains
     do i=1, size(x)
       x(i) = sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double)
     end do
-    rate = 2
-    half_bandwidth = 2.5
+    rate = 2.0_c_double
+    half_bandwidth = 2.5_c_double
     taper_count = 3
     power = 0
     scratch = 0
@@ -539,8 +539,8 @@ contains
     do i=1, size(x)
       x(i) = sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double)
     end do
-    rate = 2
-    half_bandwidth = 2.5
+    rate = 2.0_c_double
+    half_bandwidth = 2.5_c_double
     taper_count = 3
     f = 0
     scratch = 0
@@ -578,8 +578,8 @@ contains
     do i=1, size(std_dev)
       std_dev(i) = 0.1_c_double
     end do
-    rate = 2
-    half_bandwidth = 2.5
+    rate = 2.0_c_double
+    half_bandwidth = 2.5_c_double
     taper_count = 3
     weighting = 1
     power = 0
@@ -773,7 +773,7 @@ contains
     integer(c_size_t) :: terms
     integer(c_int32_t) :: fit_mean
     real(c_double), target :: result(1)
-    power = 0.5
+    power = 0.5_c_double
     samples = 16
     terms = 1
     fit_mean = 1
@@ -887,7 +887,7 @@ contains
     integer(c_size_t), target :: result(1)
     real(c_double), target :: power(5)
     real(c_double), target :: scratch(8192)
-    rate = 2
+    rate = 2.0_c_double
     overlap = 4
     detrend = 1
     scaling = 0
@@ -934,7 +934,7 @@ contains
     integer(c_size_t), target :: result(1)
     real(c_double), target :: power(5)
     real(c_double), target :: scratch(8192)
-    rate = 2
+    rate = 2.0_c_double
     overlap = 4
     detrend = 1
     scaling = 0
@@ -985,7 +985,7 @@ contains
     real(c_double), target :: power(5)
     real(c_double), target :: scratch(8192)
     real(c_double), target :: block(16)
-    rate = 2
+    rate = 2.0_c_double
     overlap = 4
     detrend = 1
     scaling = 0
@@ -1060,11 +1060,11 @@ contains
     type(rm_complex_f32) :: value
     type(rm_complexvariance_f32) :: variance
     type(rm_polar_f32), target :: result(1)
-    value%re = 3
-    value%im = 4
-    variance%re = 0.25
-    variance%im = 0.25
-    variance%covariance = 0
+    value%re = 3.0_c_float
+    value%im = 4.0_c_float
+    variance%re = 0.25_c_float
+    variance%im = 0.25_c_float
+    variance%covariance = 0.0_c_float
     result%amplitude = 0
     result%amplitude_std_dev = 0
     result%phase = 0
@@ -1083,7 +1083,7 @@ contains
     integer :: i
     real(c_float) :: beta
     real(c_float), target :: out(8)
-    beta = 2
+    beta = 2.0_c_float
     out = 0
     status = kaiser_f32( &
     beta=beta, &
@@ -1137,7 +1137,7 @@ contains
     real(c_float), target :: out(32)
     real(c_float), target :: ratios(2)
     real(c_double), target :: work(8192)
-    half_bandwidth = 2.5
+    half_bandwidth = 2.5_c_float
     count = 2
     out = 0
     ratios = 0
@@ -1169,7 +1169,7 @@ contains
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),c_float)
     end do
-    rate = 2
+    rate = 2.0_c_float
     window = 0
     do i=1, size(window)
       window(i) = real(1.0_c_double,c_float)
@@ -1216,7 +1216,7 @@ contains
     do i=1, size(std_dev)
       std_dev(i) = real(0.1_c_double,c_float)
     end do
-    rate = 2
+    rate = 2.0_c_float
     window = 0
     do i=1, size(window)
       window(i) = real(1.0_c_double,c_float)
@@ -1442,8 +1442,8 @@ contains
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),c_float)
     end do
-    rate = 2
-    half_bandwidth = 2.5
+    rate = 2.0_c_float
+    half_bandwidth = 2.5_c_float
     taper_count = 3
     power = 0
     scratch = 0
@@ -1472,8 +1472,8 @@ contains
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),c_float)
     end do
-    rate = 2
-    half_bandwidth = 2.5
+    rate = 2.0_c_float
+    half_bandwidth = 2.5_c_float
     taper_count = 3
     power = 0
     scratch = 0
@@ -1502,8 +1502,8 @@ contains
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),c_float)
     end do
-    rate = 2
-    half_bandwidth = 2.5
+    rate = 2.0_c_float
+    half_bandwidth = 2.5_c_float
     taper_count = 3
     f = 0
     scratch = 0
@@ -1541,8 +1541,8 @@ contains
     do i=1, size(std_dev)
       std_dev(i) = real(0.1_c_double,c_float)
     end do
-    rate = 2
-    half_bandwidth = 2.5
+    rate = 2.0_c_float
+    half_bandwidth = 2.5_c_float
     taper_count = 3
     weighting = 1
     power = 0
@@ -1736,7 +1736,7 @@ contains
     integer(c_size_t) :: terms
     integer(c_int32_t) :: fit_mean
     real(c_float), target :: result(1)
-    power = 0.5
+    power = 0.5_c_float
     samples = 16
     terms = 1
     fit_mean = 1
@@ -1850,7 +1850,7 @@ contains
     integer(c_size_t), target :: result(1)
     real(c_float), target :: power(5)
     real(c_float), target :: scratch(8192)
-    rate = 2
+    rate = 2.0_c_float
     overlap = 4
     detrend = 1
     scaling = 0
@@ -1897,7 +1897,7 @@ contains
     integer(c_size_t), target :: result(1)
     real(c_float), target :: power(5)
     real(c_float), target :: scratch(8192)
-    rate = 2
+    rate = 2.0_c_float
     overlap = 4
     detrend = 1
     scaling = 0
@@ -1948,7 +1948,7 @@ contains
     real(c_float), target :: power(5)
     real(c_float), target :: scratch(8192)
     real(c_float), target :: block(16)
-    rate = 2
+    rate = 2.0_c_float
     overlap = 4
     detrend = 1
     scaling = 0
@@ -2023,7 +2023,8 @@ contains
     read(line(tab+1:), *, iostat=ios) expected
     if (ios /= 0) stop 5
     if (.not. all(ieee_is_finite(actual))) stop 6
-    if (any(abs(actual-expected) > 2e-5_c_double*max(1.0_c_double,abs(expected)))) then
+    if (any(abs(actual-expected) > &
+        merge(2e-5_c_double, 2e-12_c_double, index(op, '_f32') > 0)*max(1.0_c_double,abs(expected)))) then
       print *, op, name, maxval(abs(actual-expected))
       stop 7
     end if

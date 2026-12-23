@@ -86,11 +86,13 @@ for export, request in exports:
                      'count':2 if base == 'dpss' else 3 if base == 'fast_scratch_len' else 1,
                      'rate':2, 'overlap':4, 'detrend':1, 'scaling':0, 'hop':2, 'taper_count':3,
                      'weighting':1, 'terms':1, 'fit_mean':1, 'power':0.5, 'samples':16}[name]
+            if typ in ('double', 'float'):
+                value = f'{float(value)}_' + ('c_double' if typ == 'double' else 'c_float')
             init += [f'    {name} = {value}']
         else:
             code += [f'    {g["ftype"](typ)} :: {name}']
             for (_, member), value in zip(structs[typ], [3,4] if name == 'value' else [0.25,0.25,0]):
-                init += [f'    {name}%{member} = {value}']
+                init += [f'    {name}%{member} = {float(value)}_' + ('c_float' if typ.endswith('f32') else 'c_double')]
     if base == 'welch_finish':
         code += [f'    {g["ftype"]("float" if op.endswith("f32") else "double")}, target :: block(16)']
         init += ['    do i=1,16',
@@ -135,7 +137,8 @@ code += ['''  subroutine check_status(status, detail, name)
     read(line(tab+1:), *, iostat=ios) expected
     if (ios /= 0) stop 5
     if (.not. all(ieee_is_finite(actual))) stop 6
-    if (any(abs(actual-expected) > 2e-5_c_double*max(1.0_c_double,abs(expected)))) then
+    if (any(abs(actual-expected) > &
+        merge(2e-5_c_double, 2e-12_c_double, index(op, '_f32') > 0)*max(1.0_c_double,abs(expected)))) then
       print *, op, name, maxval(abs(actual-expected))
       stop 7
     end if
