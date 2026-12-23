@@ -27,8 +27,10 @@ my $script      = slurp($script_path);
 
 # Run the example with the same library path and the same module path as this test.
 my $lib = File::Spec->catdir( $dist, 'lib' );
-my $actual = qx{"$^X" "-I$lib" "$script_path"};
-is( $? >> 8, 0, 'the example exits with 0' );
+open my $pipe, '-|', $^X, "-I$lib", $script_path or croak "run: $!";
+my $actual = do { local $/ = undef; <$pipe> };
+my $closed = close $pipe;
+ok( $closed, 'the example exits with 0' );
 
 my $marker = '<!-- expected output of perl/examples/example.pl -->';
 my ($expected) = $doc =~ m{\Q$marker\E\s*```text\n(.*?)```}xms;

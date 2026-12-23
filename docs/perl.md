@@ -21,6 +21,8 @@ The module is not on CPAN. Build it from the source folder.
 Copy this script. Run it from the repository root. It also shows how to catch an error.
 
 ```perl
+package main;
+
 use strict;
 use warnings;
 use Math::RiceMath::SpectralEst qw(kaiser coherent_gain noise_bandwidth polar stft);
@@ -52,6 +54,8 @@ my $err = $@;
 if ( !$ok && ref $err && $err->isa('Math::RiceMath::SpectralEst::Error') ) {
     printf "error: %s (status %d)\n", ref($err) =~ s/.*:://xmsr, $err->status;
 }
+
+1;
 ```
 
 <!-- expected output of perl/examples/example.pl -->

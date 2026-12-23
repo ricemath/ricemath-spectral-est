@@ -10,11 +10,11 @@ use File::Find;
 use File::Path qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 
 my $dist = File::Spec->catdir( $Bin, File::Spec->updir );
 
-my $make = 'make';
+my $make      = 'make';
 my $have_make = grep { -x File::Spec->catfile( $_, $make ) } File::Spec->path;
 plan skip_all => 'make is not installed' if !$have_make;
 
@@ -36,12 +36,16 @@ find(
 my $start = getcwd();
 chdir $copy or croak "chdir: $!";
 my $perl = $^X;
-for my $step ( [ "\"$perl\" Makefile.PL", 'perl Makefile.PL' ], [ "$make distcheck", 'make distcheck' ],
-    [ "$make dist", 'make dist' ] )
+for my $step (
+    [ "\"$perl\" Makefile.PL", 'perl Makefile.PL' ],
+    [ "$make distcheck",       'make distcheck' ],
+    [ "$make dist",            'make dist' ]
+    )
 {
     my ( $cmd, $label ) = @{$step};
-    my $out = qx{$cmd 2>&1};
-    is( $? >> 8, 0, "$label works" ) or diag $out;
+    open my $pipe, '-|', "$cmd 2>&1" or croak "run: $!";
+    my $out = do { local $/ = undef; <$pipe> };
+    ok( close($pipe), "$label works" ) or diag $out;
 }
 my @tar = glob 'Math-RiceMath-SpectralEst-*.tar.gz';
 is( scalar @tar, 1, 'make dist wrote one tarball' );
