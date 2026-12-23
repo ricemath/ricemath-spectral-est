@@ -25,7 +25,7 @@ fn replay<T: Float>() {
                 Scaling::Spectrum
             },
         };
-        let mut window = vec![T::ZERO; 7 * n];
+        let mut window = vec![T::ZERO; n];
         let kind = if row.args[3] == "hann" {
             CosineWindow::Hann
         } else {
@@ -78,7 +78,7 @@ fn stream_properties<T: Float>() {
         let x: Vec<T> = (0..(4 * n + 3))
             .map(|i| T::from_f64((f64::from(u32::try_from(i).unwrap()) * 0.73).sin() + 0.3))
             .collect();
-        let mut window = vec![T::ZERO; 7 * n];
+        let mut window = vec![T::ZERO; n];
         cosine_window(CosineWindow::Hamming, Symmetry::Periodic, &mut window).unwrap();
         for overlap in [0, n / 2, n - 1] {
             for detrend in [Detrend::None, Detrend::Constant] {
@@ -212,7 +212,7 @@ fn uncertain<T: Float>(
             bias: &mut bias,
             degrees_of_freedom: &mut dof,
         },
-        &mut vec![T::ZERO; x.len() + 2 * window.len()],
+        &mut vec![T::ZERO; x.len() + 8 * window.len()],
     )
     .unwrap();
     (p, u, bias, dof)
@@ -231,7 +231,7 @@ fn value_bits<T: Float>() {
             scaling: Scaling::Spectrum,
         };
         let mut p = vec![T::ZERO; 4];
-        welch(&x, T::from_f64(2.0), &w, options, &mut p, &mut [T::ZERO; 7]).unwrap();
+        welch(&x, T::from_f64(2.0), &w, options, &mut p, &mut [T::ZERO; 80]).unwrap();
         let (got, u, bias, _) = uncertain(&x, &[T::ZERO], &w, options);
         assert_eq!(got, p);
         assert!(u.iter().chain(&bias).all(|v| *v == T::ZERO));
@@ -343,8 +343,8 @@ fn overlap_derivatives_match_finite_differences_and_bias_is_quadratic() {
                 minus[j] -= 1e-5;
                 let mut a = [0.0; 3];
                 let mut b = [0.0; 3];
-                welch(&plus, 2.0, &w, options, &mut a, &mut [0.0; 5]).unwrap();
-                welch(&minus, 2.0, &w, options, &mut b, &mut [0.0; 5]).unwrap();
+                welch(&plus, 2.0, &w, options, &mut a, &mut [0.0; 15]).unwrap();
+                welch(&minus, 2.0, &w, options, &mut b, &mut [0.0; 15]).unwrap();
                 let mut impulse = vec![0.0; x.len()];
                 impulse[j] = sigma[j];
                 let mut noise = [0.0; 3];
@@ -406,10 +406,10 @@ fn fixed_seed_monte_carlo_checks_scatter_bias_and_degrees_of_freedom() {
                 &w,
                 options,
                 &mut measured_power,
-                &mut [0.0; 6],
+                &mut [0.0; 18],
             )
             .unwrap();
-            welch(&noise, 2.0, &w, options, &mut noise_power, &mut [0.0; 6]).unwrap();
+            welch(&noise, 2.0, &w, options, &mut noise_power, &mut [0.0; 18]).unwrap();
             welch(&white, 2.0, &w, options, &mut white_power, &mut [0.0; 6]).unwrap();
             for k in 0..4 {
                 let difference = measured_power[k] - p[k];
@@ -548,7 +548,7 @@ fn invalid_stream_blocks_are_atomic_and_incomplete_streams_return_an_error() {
         &[1.0; 4],
         WelchOptions::default(),
         &mut expected,
-        &mut [0.0; 4],
+        &mut [0.0; 12],
     )
     .unwrap();
     assert_eq!(p, expected);
@@ -618,7 +618,7 @@ fn extreme_finite_inputs_return_overflow_without_panics() {
             &[1.0; 2],
             options,
             &mut [0.0; 2],
-            &mut [0.0; 2]
+            &mut [0.0; 6]
         ),
         Err(Error::Overflow { .. })
     ));
