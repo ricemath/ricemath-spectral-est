@@ -1443,7 +1443,7 @@ compare_precision!(
     MultitaperArgsF32,
     WelchUArgsF32,
     KaiserArgsF32,
-    ToneResultF32,
+    ToneResult,
     IstftArgsF32,
     WelchArgsF32,
     StftUArgsF32,

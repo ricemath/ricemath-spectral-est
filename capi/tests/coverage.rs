@@ -1,7 +1,7 @@
 //! Export coverage and header checks.
 #[test]
 fn every_public_function_has_both_precisions() {
-    let exports = include_str!("../src/lib.rs");
+    let exports = include_str!("../include/ricemath_spectral_est.h");
     for module in [
         "window",
         "uncertainty",
@@ -20,11 +20,11 @@ fn every_public_function_has_both_precisions() {
                 .next()
                 .unwrap();
             assert!(
-                exports.contains(&format!("fn rm_spectralest_{name}(")),
+                exports.contains(&format!("int32_t rm_spectralest_{name}(")),
                 "{name}"
             );
             assert!(
-                exports.contains(&format!("fn rm_spectralest_{name}_f32(")),
+                exports.contains(&format!("int32_t rm_spectralest_{name}_f32(")),
                 "{name}_f32"
             );
         }
@@ -33,10 +33,10 @@ fn every_public_function_has_both_precisions() {
 
 #[test]
 fn streaming_methods_have_both_precisions() {
-    let exports = include_str!("../src/lib.rs");
+    let exports = include_str!("../include/ricemath_spectral_est.h");
     for method in ["new", "push", "finish"] {
         for suffix in ["", "_f32"] {
-            assert!(exports.contains(&format!("fn rm_spectralest_welch_{method}{suffix}(")));
+            assert!(exports.contains(&format!("int32_t rm_spectralest_welch_{method}{suffix}(")));
         }
     }
 }

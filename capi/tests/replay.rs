@@ -1,31 +1,37 @@
 //! Replay the Rust acceptance suite through C and compare each call exactly.
 extern crate ricemath_spectral_est as rust;
-extern crate self as ricemath_spectral_est;
 #[cfg(test)]
 #[path = "support/mod.rs"]
 mod shim;
-pub(crate) use shim::*;
 #[cfg(test)]
-#[path = "../../tests/frames.rs"]
-mod frames;
+mod frames {
+    include!(concat!(env!("OUT_DIR"), "/frames.rs"));
+}
 #[cfg(test)]
-#[path = "../../tests/multitaper.rs"]
-mod multitaper;
+mod multitaper {
+    include!(concat!(env!("OUT_DIR"), "/multitaper.rs"));
+}
 #[cfg(test)]
-#[path = "../../tests/polar.rs"]
-mod polar;
+mod polar {
+    include!(concat!(env!("OUT_DIR"), "/polar.rs"));
+}
 #[cfg(test)]
-#[path = "../../tests/taper.rs"]
-mod taper;
+mod taper {
+    include!(concat!(env!("OUT_DIR"), "/taper.rs"));
+}
 #[cfg(test)]
-#[path = "../../tests/tone.rs"]
-mod tone;
+mod tone {
+    include!(concat!(env!("OUT_DIR"), "/tone.rs"));
+}
 #[cfg(test)]
-#[path = "../../tests/uneven.rs"]
-mod uneven;
+mod uneven {
+    include!(concat!(env!("OUT_DIR"), "/uneven.rs"));
+}
 #[cfg(test)]
-#[path = "../../tests/welch.rs"]
-mod welch;
+mod welch {
+    include!(concat!(env!("OUT_DIR"), "/welch.rs"));
+}
 #[cfg(test)]
-#[path = "../../tests/window.rs"]
-mod window;
+mod window {
+    include!(concat!(env!("OUT_DIR"), "/window.rs"));
+}
