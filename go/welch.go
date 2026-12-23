@@ -241,12 +241,9 @@ func welchFill[T Float](table []T, n int) {
 	for r := 0; r < n && (r+1)*2*count <= len(table); r++ {
 		entry := table[r*2*count : (r+1)*2*count]
 		sin, cos := welchExact(r, n)
-		for i, v := range welchSplit[T](sin)[:count] {
-			entry[i] = v
-		}
-		for i, v := range welchSplit[T](cos)[:count] {
-			entry[count+i] = v
-		}
+		s, c := welchSplit[T](sin), welchSplit[T](cos)
+		copy(entry[:count], s[:count])
+		copy(entry[count:], c[:count])
 	}
 }
 
