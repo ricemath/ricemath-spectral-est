@@ -23,20 +23,38 @@ fn every_public_function_has_a_javascript_function_and_a_type() {
     let code = fs::read_to_string("js/index.js").unwrap();
     let mut seen = 0;
     for module in [
-        "window", "uncertainty", "taper", "welch", "frames", "multitaper", "uneven", "tone",
+        "window",
+        "uncertainty",
+        "taper",
+        "welch",
+        "frames",
+        "multitaper",
+        "uneven",
+        "tone",
     ] {
         let source = fs::read_to_string(format!("../src/{module}.rs")).unwrap();
         for line in source.lines().filter(|l| l.starts_with("pub fn ")) {
-            let name = line.trim_start_matches("pub fn ").split(['<', '(']).next().unwrap();
+            let name = line
+                .trim_start_matches("pub fn ")
+                .split(['<', '('])
+                .next()
+                .unwrap();
             // A function `f_u` is the function `f` with the `stdDev` option in JavaScript.
             let (base, uncertain) = name.strip_suffix("_u").map_or((name, false), |b| (b, true));
             let js = camel(base);
-            assert!(code.contains(&format!("export function {js}(")), "{js} in index.js");
-            assert!(types.contains(&format!("export function {js}(")), "{js} in index.d.ts");
+            assert!(
+                code.contains(&format!("export function {js}(")),
+                "{js} in index.js"
+            );
+            assert!(
+                types.contains(&format!("export function {js}(")),
+                "{js} in index.d.ts"
+            );
             if uncertain {
-                let overload = types
-                    .lines()
-                    .any(|l| l.contains(&format!("export function {js}(")) && (l.contains("stdDev: ") || l.contains("OptionsU")));
+                let overload = types.lines().any(|l| {
+                    l.contains(&format!("export function {js}("))
+                        && (l.contains("stdDev: ") || l.contains("OptionsU"))
+                });
                 assert!(overload, "{js} has no stdDev overload in index.d.ts");
             }
             seen += 1;

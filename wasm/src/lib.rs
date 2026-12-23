@@ -2,7 +2,8 @@
 //! The JavaScript module in `wasm/js/` builds the request structs in this memory.
 //! There is no wasm-bindgen. Each export is a plain named wasm function.
 use core::ptr;
-use std::alloc::{Layout, alloc_zeroed, dealloc};
+extern crate alloc;
+use alloc::alloc::{Layout, alloc_zeroed, dealloc};
 
 pub use ricemath_spectral_est_capi::*;
 
