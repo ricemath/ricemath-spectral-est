@@ -9,6 +9,7 @@ use File::Basename ();
 use File::Spec     ();
 use FFI::Platypus 2.00;
 use FFI::Platypus::Buffer ();
+use FFI::Platypus::Record ();
 use Math::RiceMath::SpectralEst::Error;
 
 our $VERSION = '0.0.0';
@@ -50,7 +51,7 @@ sub _record_class {
     my $layout = join q{, }, map {"'$_->[0]' => '$_->[1]'"} @fields;
     ## no critic (BuiltinFunctions::ProhibitStringyEval) -- a record class needs a literal package
     ## no critic (ErrorHandling::RequireCheckingReturnValueOfEval) -- the value 1 is tested next line
-    my $ok = eval "package $class; \$ffi->record_layout_1($layout); 1";
+    my $ok = eval "package $class; FFI::Platypus::Record::record_layout_1(\$ffi, $layout); 1";
     Carp::croak("record layout of $class failed: $@") unless $ok;
     return $class;
 }
