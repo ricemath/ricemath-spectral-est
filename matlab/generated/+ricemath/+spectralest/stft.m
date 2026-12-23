@@ -1,6 +1,8 @@
-function [out, result] = stft(x, window, hop)
+function [out, result, err] = stft(x, window, hop)
 %STFT Call stft of the C library.
 %   [out, result] = ricemath.spectralest.stft(x, window, hop)
+%   [out, result, err] = ricemath.spectralest.stft(x, window, hop) gives the C status in err
+%   and does not throw for a C status (err is [] on success).
 %
 %   Slice inputs are real vectors (complex vectors where the C type is complex).
 %   A scalar input is one real number. An empty vector is allowed where the
@@ -17,5 +19,5 @@ function [out, result] = stft(x, window, hop)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out, result] = ricemath_spectralest_call('stft', x, window, hop);
+[out, result, err] = ricemath_spectralest_call(2, 'stft', x, window, hop);
 end

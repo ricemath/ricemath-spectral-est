@@ -1,6 +1,8 @@
-function out = kaiser(beta, n)
+function [out, err] = kaiser(beta, n)
 %KAISER Call kaiser of the C library.
 %   out = ricemath.spectralest.kaiser(beta, n)
+%   [out, err] = ricemath.spectralest.kaiser(beta, n) gives the C status in err
+%   and does not throw for a C status (err is [] on success).
 %
 %   Slice inputs are real vectors (complex vectors where the C type is complex).
 %   A scalar input is one real number. An empty vector is allowed where the
@@ -16,5 +18,5 @@ function out = kaiser(beta, n)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_spectralest_call('kaiser', beta, n);
+[out, err] = ricemath_spectralest_call(1, 'kaiser', beta, n);
 end

@@ -408,10 +408,13 @@ def render_vector_wrapper(fn: dict[str, Any]) -> str:
     args = ", ".join(names)
     outs = [f for f, _ in fn["buffers"] if RULES[name][f][2]]
     left = outs[0] if len(outs) == 1 else "[" + ", ".join(outs) + "]"
+    full = "[" + ", ".join([*outs, "err"]) + "]"
     lines = [
-        f"function {left} = {name}({args})",
+        f"function {full} = {name}({args})",
         f"%{name.upper()} Call {name} of the C library.",
         f"%   {left} = ricemath.spectralest.{name}({args})",
+        f"%   {full} = ricemath.spectralest.{name}({args}) gives the C status in err",
+        "%   and does not throw for a C status (err is [] on success).",
         "%",
         "%   Slice inputs are real vectors (complex vectors where the C type is complex).",
         "%   A scalar input is one real number. An empty vector is allowed where the",
@@ -429,7 +432,9 @@ def render_vector_wrapper(fn: dict[str, Any]) -> str:
         "%   :null_pointer and :internal, with the error detail text.",
         "%",
         f"%   {copyright_line()}",
-        f"{left} = ricemath_spectralest_call('{name}'" + "".join(f", {n}" for n in names) + ");",
+        f"{full} = ricemath_spectralest_call({len(outs)}, '{name}'"
+        + "".join(f", {n}" for n in names)
+        + ");",
         "end",
     ]
     return "\n".join(lines) + "\n"
@@ -637,9 +642,11 @@ def render_wrapper(fn: dict[str, Any]) -> str:
     names = [n for n, _, _ in fn["inputs"]]
     args = ", ".join(names)
     lines = [
-        f"function result = {name}({args})",
+        f"function [result, err] = {name}({args})",
         f"%{name.upper()} {summary}",
         f"%   result = ricemath.spectralest.{name}({args})",
+        f"%   [result, err] = ricemath.spectralest.{name}({args}) gives the C status in",
+        "%   err and does not throw for a C status (err is [] on success).",
         "%",
         "%   Inputs are real arrays. Scalars broadcast; other inputs have one size.",
         "%   A single input calls the f32 export and gives single.",
@@ -653,7 +660,9 @@ def render_wrapper(fn: dict[str, Any]) -> str:
         "%   :null_pointer and :internal, with the error detail text.",
         "%",
         f"%   {copyright_line()}",
-        f"result = ricemath_spectralest_call('{name}'" + "".join(f", {n}" for n in names) + ");",
+        f"[result, err] = ricemath_spectralest_call(1, '{name}'"
+        + "".join(f", {n}" for n in names)
+        + ");",
         "end",
     ]
     return "\n".join(lines) + "\n"

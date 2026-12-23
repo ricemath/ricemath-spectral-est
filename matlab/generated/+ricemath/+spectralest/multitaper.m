@@ -1,6 +1,8 @@
-function power = multitaper(x, rate, half_bandwidth, taper_count)
+function [power, err] = multitaper(x, rate, half_bandwidth, taper_count)
 %MULTITAPER Call multitaper of the C library.
 %   power = ricemath.spectralest.multitaper(x, rate, half_bandwidth, taper_count)
+%   [power, err] = ricemath.spectralest.multitaper(x, rate, half_bandwidth, taper_count) gives the C status in err
+%   and does not throw for a C status (err is [] on success).
 %
 %   Slice inputs are real vectors (complex vectors where the C type is complex).
 %   A scalar input is one real number. An empty vector is allowed where the
@@ -18,5 +20,5 @@ function power = multitaper(x, rate, half_bandwidth, taper_count)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-power = ricemath_spectralest_call('multitaper', x, rate, half_bandwidth, taper_count);
+[power, err] = ricemath_spectralest_call(1, 'multitaper', x, rate, half_bandwidth, taper_count);
 end

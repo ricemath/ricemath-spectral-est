@@ -1,6 +1,8 @@
-function result = coherent_gain(window)
+function [result, err] = coherent_gain(window)
 %COHERENT_GAIN Call coherent_gain of the C library.
 %   result = ricemath.spectralest.coherent_gain(window)
+%   [result, err] = ricemath.spectralest.coherent_gain(window) gives the C status in err
+%   and does not throw for a C status (err is [] on success).
 %
 %   Slice inputs are real vectors (complex vectors where the C type is complex).
 %   A scalar input is one real number. An empty vector is allowed where the
@@ -15,5 +17,5 @@ function result = coherent_gain(window)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-result = ricemath_spectralest_call('coherent_gain', window);
+[result, err] = ricemath_spectralest_call(1, 'coherent_gain', window);
 end

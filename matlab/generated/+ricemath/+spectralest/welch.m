@@ -1,6 +1,8 @@
-function power = welch(x, rate, window, overlap, detrend, scaling)
+function [power, err] = welch(x, rate, window, overlap, detrend, scaling)
 %WELCH Call welch of the C library.
 %   power = ricemath.spectralest.welch(x, rate, window, overlap, detrend, scaling)
+%   [power, err] = ricemath.spectralest.welch(x, rate, window, overlap, detrend, scaling) gives the C status in err
+%   and does not throw for a C status (err is [] on success).
 %
 %   Slice inputs are real vectors (complex vectors where the C type is complex).
 %   A scalar input is one real number. An empty vector is allowed where the
@@ -20,5 +22,5 @@ function power = welch(x, rate, window, overlap, detrend, scaling)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-power = ricemath_spectralest_call('welch', x, rate, window, overlap, detrend, scaling);
+[power, err] = ricemath_spectralest_call(1, 'welch', x, rate, window, overlap, detrend, scaling);
 end

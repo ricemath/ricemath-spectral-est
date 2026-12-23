@@ -1,6 +1,8 @@
-function [power, uncertainty_std_dev, bias, degrees_of_freedom] = welch_u(x, std_dev, rate, window, overlap, detrend, scaling)
+function [power, uncertainty_std_dev, bias, degrees_of_freedom, err] = welch_u(x, std_dev, rate, window, overlap, detrend, scaling)
 %WELCH_U Call welch_u of the C library.
 %   [power, uncertainty_std_dev, bias, degrees_of_freedom] = ricemath.spectralest.welch_u(x, std_dev, rate, window, overlap, detrend, scaling)
+%   [power, uncertainty_std_dev, bias, degrees_of_freedom, err] = ricemath.spectralest.welch_u(x, std_dev, rate, window, overlap, detrend, scaling) gives the C status in err
+%   and does not throw for a C status (err is [] on success).
 %
 %   Slice inputs are real vectors (complex vectors where the C type is complex).
 %   A scalar input is one real number. An empty vector is allowed where the
@@ -21,5 +23,5 @@ function [power, uncertainty_std_dev, bias, degrees_of_freedom] = welch_u(x, std
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[power, uncertainty_std_dev, bias, degrees_of_freedom] = ricemath_spectralest_call('welch_u', x, std_dev, rate, window, overlap, detrend, scaling);
+[power, uncertainty_std_dev, bias, degrees_of_freedom, err] = ricemath_spectralest_call(4, 'welch_u', x, std_dev, rate, window, overlap, detrend, scaling);
 end

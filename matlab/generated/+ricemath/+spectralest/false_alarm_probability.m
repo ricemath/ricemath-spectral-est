@@ -1,6 +1,8 @@
-function result = false_alarm_probability(power, samples, terms, fit_mean)
+function [result, err] = false_alarm_probability(power, samples, terms, fit_mean)
 %FALSE_ALARM_PROBABILITY False alarm probability of a normalized Lomb-Scargle power.
 %   result = ricemath.spectralest.false_alarm_probability(power, samples, terms, fit_mean)
+%   [result, err] = ricemath.spectralest.false_alarm_probability(power, samples, terms, fit_mean) gives the C status in
+%   err and does not throw for a C status (err is [] on success).
 %
 %   Inputs are real arrays. Scalars broadcast; other inputs have one size.
 %   A single input calls the f32 export and gives single.
@@ -15,5 +17,5 @@ function result = false_alarm_probability(power, samples, terms, fit_mean)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-result = ricemath_spectralest_call('false_alarm_probability', power, samples, terms, fit_mean);
+[result, err] = ricemath_spectralest_call(1, 'false_alarm_probability', power, samples, terms, fit_mean);
 end
