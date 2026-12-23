@@ -339,11 +339,22 @@ public final class ReplayTest {
     /**
      * Runs the tests.
      *
-     * @param args the path of the oracle file
+     * @param args the path of the oracle result file (.tsv), or of the oracle program
      * @throws Exception when a test fails
      */
     public static void main(String[] args) throws Exception {
-        for (String line : Files.readAllLines(Path.of(args[0]))) {
+        List<String> lines;
+        if (args[0].endsWith(".tsv")) {
+            lines = Files.readAllLines(Path.of(args[0]));
+        } else {
+            Process oracle = new ProcessBuilder(args[0]).redirectErrorStream(false).start();
+            lines = new String(oracle.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)
+                    .lines().toList();
+            if (oracle.waitFor() != 0) {
+                throw new AssertionError("the oracle program failed");
+            }
+        }
+        for (String line : lines) {
             String[] part = line.split("\t");
             if (part.length < 3) {
                 continue;

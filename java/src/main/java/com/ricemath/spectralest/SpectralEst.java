@@ -950,7 +950,7 @@ public final class SpectralEst {
      * @return the frequency in cycles per sample
      */
     public static double toneFrequency(Complex[] x) {
-        return call("tone_frequency", false).view("x", 'c', flat(x)).buffer("work", 'c', x.length / 2)
+        return call("tone_frequency", false).view("x", 'c', flat(x)).buffer("work", 'c', x.length)
                 .buffer("result", 'f', 1).run().get("result")[0];
     }
 
@@ -961,7 +961,7 @@ public final class SpectralEst {
      * @return the frequency in cycles per sample
      */
     public static float toneFrequency(ComplexF[] x) {
-        return (float) call("tone_frequency", true).view("x", 'c', flat(x)).buffer("work", 'c', x.length / 2)
+        return (float) call("tone_frequency", true).view("x", 'c', flat(x)).buffer("work", 'c', x.length)
                 .buffer("result", 'f', 1).run().get("result")[0];
     }
 
@@ -975,7 +975,7 @@ public final class SpectralEst {
      */
     public static ToneResult toneFrequencyU(Complex[] x, Complex[] stdDev) {
         double[] r = call("tone_frequency_u", false).view("x", 'c', flat(x)).view("std_dev", 'c', flat(stdDev))
-                .buffer("work", 'c', x.length / 2).buffer("result", 't', 1).run().get("result");
+                .buffer("work", 'c', x.length).buffer("result", 't', 1).run().get("result");
         return new ToneResult(r[0], r[1]);
     }
 
@@ -989,7 +989,7 @@ public final class SpectralEst {
      */
     public static ToneResultF toneFrequencyU(ComplexF[] x, ComplexF[] stdDev) {
         double[] r = call("tone_frequency_u", true).view("x", 'c', flat(x)).view("std_dev", 'c', flat(stdDev))
-                .buffer("work", 'c', x.length / 2).buffer("result", 't', 1).run().get("result");
+                .buffer("work", 'c', x.length).buffer("result", 't', 1).run().get("result");
         return new ToneResultF((float) r[0], (float) r[1]);
     }
 
@@ -1002,7 +1002,7 @@ public final class SpectralEst {
      */
     public static double[] naff(Complex[] x, int count) {
         return call("naff", false).view("x", 'c', flat(x)).size("count", count).buffer("out", 'f', count)
-                .buffer("work", 'c', x.length / 2).run().get("out");
+                .buffer("work", 'c', x.length).run().get("out");
     }
 
     /**
@@ -1014,7 +1014,7 @@ public final class SpectralEst {
      */
     public static float[] naff(ComplexF[] x, int count) {
         return narrow(call("naff", true).view("x", 'c', flat(x)).size("count", count).buffer("out", 'f', count)
-                .buffer("work", 'c', x.length / 2).run().get("out"));
+                .buffer("work", 'c', x.length).run().get("out"));
     }
 
     // ---- streaming Welch (used by WelchStream) ----
