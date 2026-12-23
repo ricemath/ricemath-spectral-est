@@ -93,3 +93,12 @@ test_that("Given independent sample errors, when transforms run, then values are
     expect_equal(s$finish(), welch(x, 2, w, 4, precision = precision), tolerance = 0)
   }
 })
+
+test_that("Given malformed scalar arguments, when called, then R reports a condition", {
+  for (p in c("double", "single")) {
+    expect_error(kaiser(c(1, 2), 4, p), class = "spectralest_error")
+    expect_error(welch(1:8, c(1, 2), rep(1, 4), precision = p), class = "spectralest_error")
+    expect_error(polar(c(1i, 2i), c(0, 0, 0), p), class = "spectralest_error")
+    expect_error(coherent_gain("bad", p), class = "spectralest_error")
+  }
+})
