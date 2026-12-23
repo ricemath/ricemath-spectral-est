@@ -30,18 +30,18 @@ func TestErrors(t *testing.T) {
 	sentinels := []error{ErrInvalidInput, ErrLength, ErrOverflow, ErrWrite}
 	cases := []struct {
 		err  error
-		own  error
+		own  int
 		text string
 	}{
-		{&InvalidInputError{Name: "n", Reason: "must be positive"}, ErrInvalidInput, "n: must be positive"},
-		{&LengthError{Name: "x", Expected: 8, Found: 3}, ErrLength, "x: length 3, expected 8"},
-		{&OverflowError{Function: "f"}, ErrOverflow, "f: the value does not fit"},
-		{&WriteError{}, ErrWrite, "the writer reported an error"},
+		{&InvalidInputError{Name: "n", Reason: "must be positive"}, 0, "n: must be positive"},
+		{&LengthError{Name: "x", Expected: 8, Found: 3}, 1, "x: length 3, expected 8"},
+		{&OverflowError{Function: "f"}, 2, "f: the value does not fit"},
+		{&WriteError{}, 3, "the writer reported an error"},
 	}
 	for _, c := range cases {
 		wrapped := fmt.Errorf("wrap: %w", c.err)
-		for _, s := range sentinels {
-			if got := errors.Is(wrapped, s); got != (s == c.own) {
+		for i, s := range sentinels {
+			if got := errors.Is(wrapped, s); got != (i == c.own) {
 				t.Errorf("%T Is %v = %v", c.err, s, got)
 			}
 		}
