@@ -24,17 +24,24 @@ def export_source() -> str:
         re.DOTALL,
     )
     if template is None:
-        raise ValueError("precision export template is missing")
+        message = "precision export template is missing"
+        raise ValueError(message)
     parameters = re.findall(r"\$(\w+):(?:ty|ident)", template[1])
     exports = []
     for invocation in re.findall(r"\nprecision!\((.*?)\n\);", source, re.DOTALL):
         arguments = [item.strip() for item in invocation.split(",")]
         if len(arguments) != len(parameters):
-            raise ValueError("precision argument count differs")
+            message = "precision argument count differs"
+            raise ValueError(message)
         values = dict(zip(parameters, arguments, strict=True))
-        exports.append(re.sub(r"\$(\w+)", lambda match: values[match[1]], template[2]))
+        exports.append(
+            re.sub(
+                r"\$(\w+)", lambda match, values=values: values[match[1]], template[2]
+            )
+        )
     if len(exports) != 2:
-        raise ValueError("both precisions are required")
+        message = "both precisions are required"
+        raise ValueError(message)
     return "\n".join(exports)
 
 
