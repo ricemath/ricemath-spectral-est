@@ -21,6 +21,7 @@ assert_eq!(w, [0.0, 0.5, 1.0, 0.5]);
 
 - `welch`, `welch_u`, `Welch`, `WelchOptions`, `WelchUncertainty`, `Scaling`, `Detrend`
 - `multitaper`, `multitaper_adaptive`, `multitaper_f_test`, `multitaper_u`, `Tapers`, `Weighting`, `MultitaperUncertainty`
+- `lomb_scargle`, `lomb_scargle_fast`, `fast_scratch_len`, `lomb_scargle_u`, `false_alarm_probability`, `LombScargle`, `LombScargleUncertainty`
 
 - `kaiser`, `dpss`, `noise_bandwidth`, `coherent_gain`
 - `cosine_window`, `polar`, types `Complex`, `ComplexVariance`, `CosineWindow` and `Symmetry`

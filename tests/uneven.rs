@@ -71,6 +71,11 @@ impl Chance {
         f64::from(u32::try_from(self.0 >> 40).unwrap()) / 16_777_216.0
     }
 
+    fn below(&mut self, n: u64) -> usize {
+        self.uniform();
+        usize::try_from((self.0 >> 33) % n).unwrap()
+    }
+
     fn gauss(&mut self) -> f64 {
         let (a, b) = (self.uniform().max(1e-12), self.uniform());
         (-2.0 * a.ln()).sqrt() * (core::f64::consts::TAU * b).cos()
@@ -103,8 +108,8 @@ fn fast_agrees_with_direct() {
         let step = 0.013;
         let f: Vec<f64> = (0..count).map(|k| 0.02 + step * f64::from(k)).collect();
         let o = options(terms, mean);
-        let mut direct = vec![0.0; count as usize];
-        let mut fast = vec![0.0; count as usize];
+        let mut direct = vec![0.0; f.len()];
+        let mut fast = vec![0.0; f.len()];
         lomb_scargle(&t, &y, &s, &f, o, &mut direct).unwrap();
         let mut scratch = vec![0.0; fast_scratch_len(f.len(), o).unwrap()];
         lomb_scargle_fast(&t, &y, &s, &f, o, &mut fast, &mut scratch).unwrap();
@@ -119,10 +124,10 @@ fn fast_f32_runs() {
     let mut chance = Chance(3);
     let (t, y) = series(&mut chance, 30);
     let (t, y): (Vec<f32>, Vec<f32>) = (
-        t.iter().map(|v| *v as f32).collect(),
-        y.iter().map(|v| *v as f32).collect(),
+        t.iter().map(|v| f32::from_f64(*v)).collect(),
+        y.iter().map(|v| f32::from_f64(*v)).collect(),
     );
-    let f: Vec<f32> = (1..9).map(|k| 0.05 * k as f32).collect();
+    let f: Vec<f32> = (1..9_u8).map(|k| 0.05 * f32::from(k)).collect();
     let o = options(1, true);
     let (mut a, mut b) = (vec![0.0_f32; 8], vec![0.0_f32; 8]);
     let mut scratch = vec![0.0; fast_scratch_len(8, o).unwrap()];
@@ -147,11 +152,23 @@ fn errors_name_the_argument() {
     assert_eq!(name(run(&t, &y[..5], &[1.0], &[0.1], o, &mut p)), "y");
     assert_eq!(name(run(&t[..3], &y[..3], &[1.0], &[0.1], o, &mut p)), "t");
     assert_eq!(name(run(&[], &[], &[1.0], &[0.1], o, &mut p)), "t");
-    assert_eq!(name(run(&t, &y, &[1.0], &[0.1], options(0, true), &mut p)), "options");
-    assert_eq!(name(run(&t, &y, &[1.0], &[0.1], options(5, true), &mut p)), "options");
-    assert_eq!(name(run(&t, &y, &[1.0], &[0.1, 0.2, 0.3], o, &mut p)), "power");
+    assert_eq!(
+        name(run(&t, &y, &[1.0], &[0.1], options(0, true), &mut p)),
+        "options"
+    );
+    assert_eq!(
+        name(run(&t, &y, &[1.0], &[0.1], options(5, true), &mut p)),
+        "options"
+    );
+    assert_eq!(
+        name(run(&t, &y, &[1.0], &[0.1, 0.2, 0.3], o, &mut p)),
+        "power"
+    );
     assert_eq!(name(run(&t, &y, &[1.0], &[-0.1], o, &mut p)), "frequencies");
-    assert_eq!(name(run(&t, &y, &[1.0], &[f64::NAN], o, &mut p)), "frequencies");
+    assert_eq!(
+        name(run(&t, &y, &[1.0], &[f64::NAN], o, &mut p)),
+        "frequencies"
+    );
     let mut bad_t = t;
     bad_t[2] = f64::INFINITY;
     assert_eq!(name(run(&bad_t, &y, &[1.0], &[0.1], o, &mut p)), "t");
@@ -161,8 +178,16 @@ fn errors_name_the_argument() {
     assert_eq!(name(run(&t, &[3.0; 6], &[1.0], &[0.1], o, &mut p)), "y");
     assert_eq!(p, [7.0; 2]);
     let mut scratch = [0.0; 10];
-    let mut fast = |f: &[f64], scratch: &mut [f64]| {
-        name(lomb_scargle_fast(&t, &y, &[1.0], f, o, &mut p, scratch))
+    let fast = |f: &[f64], scratch: &mut [f64]| {
+        name(lomb_scargle_fast(
+            &t,
+            &y,
+            &[1.0],
+            f,
+            o,
+            &mut [0.0; 4],
+            scratch,
+        ))
     };
     assert_eq!(fast(&[0.1, 0.2, 0.31], &mut scratch), "frequencies");
     assert_eq!(fast(&[0.1], &mut scratch), "frequencies");
@@ -176,7 +201,7 @@ fn errors_name_the_argument() {
     };
     let mut one = [0.0];
     let r = lomb_scargle_u(&t, &y, &[1.0], &[0.1, 0.2], o, &mut one, unc);
-    assert_eq!(name(r.map(|()| ())), "power");
+    assert_eq!(name(r), "power");
 }
 
 #[test]
@@ -196,14 +221,54 @@ fn std_dev_errors_name_std_dev() {
         vec![1.0, 1.0, f64::NAN, 1.0, 1.0, 1.0],
     ] {
         let e = lomb_scargle(&t, &y, &bad, &[0.2], o, &mut p).unwrap_err();
-        assert!(matches!(e, Error::InvalidInput { name: "std_dev", .. } | Error::Length { name: "std_dev", .. }), "{bad:?}: {e}");
+        assert!(
+            matches!(
+                e,
+                Error::InvalidInput {
+                    name: "std_dev",
+                    ..
+                } | Error::Length {
+                    name: "std_dev",
+                    ..
+                }
+            ),
+            "{bad:?}: {e}"
+        );
         let mut scratch = vec![0.0; 2000];
-        let e = lomb_scargle_fast(&t, &y, &bad, &[0.2, 0.3], o, &mut [0.0; 2], &mut scratch).unwrap_err();
-        assert!(matches!(e, Error::InvalidInput { name: "std_dev", .. } | Error::Length { name: "std_dev", .. }), "{bad:?}: {e}");
+        let e = lomb_scargle_fast(&t, &y, &bad, &[0.2, 0.3], o, &mut [0.0; 2], &mut scratch)
+            .unwrap_err();
+        assert!(
+            matches!(
+                e,
+                Error::InvalidInput {
+                    name: "std_dev",
+                    ..
+                } | Error::Length {
+                    name: "std_dev",
+                    ..
+                }
+            ),
+            "{bad:?}: {e}"
+        );
         let (mut u, mut b) = ([0.0], [0.0]);
-        let unc = LombScargleUncertainty { std_dev: &mut u, bias: &mut b };
+        let unc = LombScargleUncertainty {
+            std_dev: &mut u,
+            bias: &mut b,
+        };
         let e = lomb_scargle_u(&t, &y, &bad, &[0.2], o, &mut p, unc).unwrap_err();
-        assert!(matches!(e, Error::InvalidInput { name: "std_dev", .. } | Error::Length { name: "std_dev", .. }), "{bad:?}: {e}");
+        assert!(
+            matches!(
+                e,
+                Error::InvalidInput {
+                    name: "std_dev",
+                    ..
+                } | Error::Length {
+                    name: "std_dev",
+                    ..
+                }
+            ),
+            "{bad:?}: {e}"
+        );
     }
 }
 
@@ -211,8 +276,8 @@ fn std_dev_errors_name_std_dev() {
 fn no_input_panics() {
     let mut chance = Chance(5);
     for _ in 0..200 {
-        let n = 1 + (chance.uniform() * 12.0) as usize;
-        let pick = |c: &mut Chance| match (c.uniform() * 8.0) as u32 {
+        let n = 1 + chance.below(12);
+        let pick = |c: &mut Chance| match c.below(8) {
             0 => f64::NAN,
             1 => f64::INFINITY,
             2 => -1.0,
@@ -222,9 +287,9 @@ fn no_input_panics() {
         };
         let t: Vec<f64> = (0..n).map(|_| pick(&mut chance)).collect();
         let y: Vec<f64> = (0..n).map(|_| pick(&mut chance)).collect();
-        let s: Vec<f64> = (0..1 + n % 3).map(|_| pick(&mut chance)).collect();
+        let s: Vec<f64> = (0..=n % 3).map(|_| pick(&mut chance)).collect();
         let f: Vec<f64> = (0..3).map(|_| pick(&mut chance)).collect();
-        let o = options((chance.uniform() * 6.0) as usize, chance.uniform() > 0.5);
+        let o = options(chance.below(6), chance.uniform() > 0.5);
         let mut p = [0.0; 3];
         let mut scratch = vec![0.0; 4000];
         let _ = lomb_scargle(&t, &y, &s, &f, o, &mut p);
@@ -237,16 +302,21 @@ fn no_input_panics() {
 fn uncertainty_value_bits_and_scatter() {
     let n = 40;
     let mut chance = Chance(21);
-    let t: Vec<f64> = (0..n).map(|i| f64::from(i) * 1.1 + chance.uniform()).collect();
+    let t: Vec<f64> = (0..n)
+        .map(|i| f64::from(i) * 1.1 + chance.uniform())
+        .collect();
     let truth: Vec<f64> = t
         .iter()
-        .map(|v| 2.0 + 1.5 * (core::f64::consts::TAU * 0.13 * v).sin())
+        .map(|v| 2.0 + 1.5 * (core::f64::consts::TAU * 0.13 * v).sin() + 0.8 * chance.gauss())
         .collect();
-    let s: Vec<f64> = (0..n).map(|_| 0.6 + 0.8 * chance.uniform()).collect();
+    let s: Vec<f64> = (0..n).map(|_| 0.15 + 0.2 * chance.uniform()).collect();
     let f = [0.13, 0.2];
     let o = options(1, true);
     let (mut p, mut q, mut u, mut b) = ([0.0; 2], [0.0; 2], [0.0; 2], [0.0; 2]);
-    let unc = LombScargleUncertainty { std_dev: &mut u, bias: &mut b };
+    let unc = LombScargleUncertainty {
+        std_dev: &mut u,
+        bias: &mut b,
+    };
     lomb_scargle_u(&t, &truth, &s, &f, o, &mut p, unc).unwrap();
     lomb_scargle(&t, &truth, &s, &f, o, &mut q).unwrap();
     assert!(p.iter().zip(&q).all(|(a, c)| a.to_bits() == c.to_bits()));
@@ -274,21 +344,33 @@ fn uncertainty_value_bits_and_scatter() {
         let scatter = (sum_sq[k] / count - mean * mean).sqrt();
         let ratio = u[k] / scatter;
         // The sampling error of a standard deviation is 1 / sqrt(2 runs), about 1.1 percent.
-        assert!((ratio - 1.0).abs() < 0.12, "frequency {k}: {} vs {scatter}", u[k]);
+        assert!(
+            (ratio - 1.0).abs() < 0.06,
+            "frequency {k}: {} vs {scatter}",
+            u[k]
+        );
     }
 }
 
 #[test]
 fn uncertainty_is_exact_for_small_errors() {
     // With tiny errors the derivative is accurate: compare to a central difference.
-    let t: Vec<f64> = (0..15).map(|i| f64::from(i) * 0.9 + 0.1 * f64::from(i % 4)).collect();
-    let y: Vec<f64> = t.iter().map(|v| 1.0 + (0.9 * v).sin() + 0.1 * (3.1 * v).cos()).collect();
+    let t: Vec<f64> = (0..15)
+        .map(|i| f64::from(i) * 0.9 + 0.1 * f64::from(i % 4))
+        .collect();
+    let y: Vec<f64> = t
+        .iter()
+        .map(|v| 1.0 + (0.9 * v).sin() + 0.1 * (3.1 * v).cos())
+        .collect();
     for (terms, mean) in [(1, true), (2, false), (2, true)] {
         let o = options(terms, mean);
         let f = [0.15];
         let s = [1e-3];
         let (mut p, mut u, mut b) = ([0.0], [0.0], [0.0]);
-        let unc = LombScargleUncertainty { std_dev: &mut u, bias: &mut b };
+        let unc = LombScargleUncertainty {
+            std_dev: &mut u,
+            bias: &mut b,
+        };
         lomb_scargle_u(&t, &y, &s, &f, o, &mut p, unc).unwrap();
         let mut variance = 0.0;
         for j in 0..y.len() {
@@ -302,23 +384,28 @@ fn uncertainty_is_exact_for_small_errors() {
             let d = (pa[0] - pc[0]) / (2.0 * h);
             variance += d * d * 1e-6;
         }
-        assert!((u[0] - variance.sqrt()).abs() < 1e-6 * u[0].max(1e-3) + 1e-9, "{terms} {mean}: {} {}", u[0], variance.sqrt());
+        assert!(
+            (u[0] - variance.sqrt()).abs() < 1e-6 * u[0].max(1e-3) + 1e-9,
+            "{terms} {mean}: {} {}",
+            u[0],
+            variance.sqrt()
+        );
     }
 }
 
 #[test]
 fn false_alarm_closed_forms() {
     let o = options(1, true);
-    for (power, n) in [(0.0, 20), (0.3, 20), (0.9, 7), (1.0, 12)] {
+    for (power, n) in [(0.0, 20_u8), (0.3, 20), (0.9, 7), (1.0, 12)] {
         let want = (1.0_f64 - power).powf((f64::from(n) - 3.0) / 2.0);
-        let got = false_alarm_probability(power, n as usize, o).unwrap();
+        let got = false_alarm_probability(power, usize::from(n), o).unwrap();
         assert!((got - want).abs() < 1e-12, "{power} {n}: {got} {want}");
     }
     // Two terms without a mean and 6 samples: Beta(2, 1) has the tail 1 - p^2.
     let got = false_alarm_probability(0.4_f64, 6, options(2, false)).unwrap();
     assert!((got - (1.0 - 0.16)).abs() < 1e-12);
     // Two terms with a mean and 7 samples: shape numbers 2 and 1 again.
-    let got = false_alarm_probability(0.5_f32, 8, options(2, true)).unwrap();
+    let got = false_alarm_probability(0.5_f32, 7, options(2, true)).unwrap();
     assert!((got - 0.75).abs() < 1e-6);
     // The tail falls with the power.
     let mut last = 1.0;
@@ -347,5 +434,11 @@ fn false_alarm_errors() {
         }
     }
     let e = false_alarm_probability(0.5_f64, 10, options(9, true)).unwrap_err();
-    assert!(matches!(e, Error::InvalidInput { name: "options", .. }));
+    assert!(matches!(
+        e,
+        Error::InvalidInput {
+            name: "options",
+            ..
+        }
+    ));
 }

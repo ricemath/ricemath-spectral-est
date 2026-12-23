@@ -475,7 +475,7 @@ fn even_grid<T: Float>(frequencies: &[T]) -> Result<(f64, f64), Error> {
             "the frequencies must rise by an equal step",
         ));
     }
-    let limit = 1e-9 * step.max(last);
+    let limit = 16.0 * T::EPSILON.to_f64() * step.max(last);
     for (i, f) in frequencies.iter().enumerate() {
         if (f.to_f64() - (first + real(i) * step)).abs() > limit {
             return Err(invalid(
@@ -492,7 +492,7 @@ fn even_grid<T: Float>(frequencies: &[T]) -> Result<(f64, f64), Error> {
 /// The result agrees with [`lomb_scargle`] to about `1e-10` for well-posed input. The method
 /// spreads the weighted samples on a periodic grid with its own private code, applies an FFT,
 /// and builds the least-squares sums of every harmonic from them. `frequencies` must rise by
-/// an equal step (relative tolerance `1e-9`), at least 2 of them. `scratch` needs
+/// an equal step (to 16 times the machine epsilon of the type, relative to the larger of the step and the last one), at least 2 of them. `scratch` needs
 /// [`fast_scratch_len`] entries; its content on return is not defined. The cost is
 /// `O(samples + frequencies * log frequencies)` for each harmonic, against
 /// `O(samples * frequencies)` for the direct method.
@@ -527,8 +527,8 @@ pub fn lomb_scargle_fast<T: Float>(
     let count = frequencies.len();
     let needed = fast_scratch_len(count, options)?;
     check_power_len("power", count, power.len())?;
-    check_power_len("scratch", needed, scratch.len())?;
     let (first, step) = even_grid(frequencies)?;
+    check_power_len("scratch", needed, scratch.len())?;
     let grid = spread::grid_len(count)?;
     let (grids, rest) = scratch.split_at_mut(2 * grid);
     let (gre, gim) = grids.split_at_mut(grid);
