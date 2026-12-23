@@ -14,6 +14,7 @@ import difflib
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi" / "include" / "ricemath_spectral_est.h"
@@ -57,7 +58,7 @@ DOCS = {
 }
 
 
-def parse_structs(text):
+def parse_structs(text: str) -> dict[str, list[tuple[str, str]]]:
     """Return a map from struct type name to its list of (type, field name)."""
     out = {}
     for body, name in STRUCT_RE.findall(text):
