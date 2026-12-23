@@ -2,7 +2,6 @@ package spectralest
 
 import (
 	"math"
-	"math/bits"
 	"strconv"
 )
 
@@ -186,15 +185,12 @@ func welchTableLen[T Float](n int) (int, bool) {
 	return 2 * n * welchParts[T](), true
 }
 
-// welchReduce gives k*j mod n without overflow.
-func welchReduce(k, j, n int) int {
+// welchReduce gives k mod n, the position k*1 mod n of the Rust reduce.
+func welchReduce(k, n int) int {
 	if n <= 0 {
 		return 0
 	}
-	hi, lo := bits.Mul64(uint64(k), uint64(j)) //nolint:gosec // k and j are never negative
-	size := uint64(n)
-	_, rem := bits.Div64(hi%size, lo, size)
-	return int(rem) //nolint:gosec // rem is below n, which is an int
+	return k % n
 }
 
 func welchAdvance(r, step, n int) int {
@@ -206,8 +202,8 @@ func welchAdvance(r, step, n int) int {
 
 // welchExact gives sin and cos of 2 pi r / n, exact at the quarter turns.
 func welchExact(r, n int) (sin, cos float64) {
-	size := uint64(max(n, 1))
-	u := uint64(r) //nolint:gosec // r is never negative
+	size := int64(max(n, 1))
+	u := int64(r)
 	switch {
 	case u == 0:
 		return 0.0, 1.0
@@ -261,7 +257,7 @@ func welchLookup[T Float](table []T, r int) (sin, cos float64) {
 // welchTransform gives the real and imaginary part of the windowed sum of
 // one segment at bin k.
 func welchTransform[T Float](x, window []T, mean float64, table []T, k int) (re, im float64) {
-	step := welchReduce(k, 1, len(window))
+	step := welchReduce(k, len(window))
 	r := 0
 	for i, v := range x {
 		if i >= len(window) {
@@ -458,7 +454,7 @@ func ComputeWelch[T Float](x []T, rate T, window []T, options WelchOptions, powe
 func welchKernels[T Float](window []T, detrend Detrend, k int, table []T, a, b []T) error {
 	sumA, sumB := 0.0, 0.0
 	n := len(window)
-	step := welchReduce(k, 1, n)
+	step := welchReduce(k, n)
 	r := 0
 	for j, w := range window {
 		sin, cos := welchLookup(table, r)
