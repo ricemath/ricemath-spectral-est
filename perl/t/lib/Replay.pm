@@ -99,7 +99,7 @@ sub read_results {
 # One argument list: integer 'iN', text 'tHEX', list 'n<len>' then bits, number bits.
 sub _items {
     my ( $text, $name ) = @_;
-    my @raw = split /,/x, $text;
+    my @raw    = split /,/x, $text;
     my %is_int = map { $_ => 1 } @{ $INTEGER_AT{$name} };
     my @args;
     my $position = 0;
@@ -126,11 +126,20 @@ sub _items {
 
 sub _zeros { my ($n) = @_; return [ (0) x $n ] }
 
-sub _flat { my ($items) = @_; return map { ( $_->{re}, $_->{im} ) } @{$items} }
+sub _flat {
+    my ($items) = @_;
+    return map { ( $_->{re}, $_->{im} ) } @{$items};
+}
 
-sub _complex { my ($n) = @_; return [ map { { re => 0, im => 0 } } 1 .. $n ] }
+sub _complex {
+    my ($n) = @_;
+    return [ map { { re => 0, im => 0 } } 1 .. $n ];
+}
 
-sub _hex { my ($list) = @_; return map { dbits($_) } @{$list} }
+sub _hex {
+    my ($list) = @_;
+    return map { dbits($_) } @{$list};
+}
 
 # The value of a fixture row, by its line number in the fixture file.
 sub fixture_value {
@@ -165,7 +174,7 @@ sub _run_welch {
     my $power   = _zeros( int( $n / 2 ) + 1 );
     my $options = {
         overlap => $overlap,
-        detrend => ( $detrend eq 'none' ? 0 : 1 ),
+        detrend => ( $detrend eq 'none'    ? 0 : 1 ),
         scaling => ( $scaling eq 'density' ? 0 : 1 ),
     };
     welch( $x, $rate, $window, $options, $power, _zeros($n) );
@@ -200,7 +209,7 @@ sub _run_taper {
         kaiser( $a[0], $out );
         return _hex($out);
     }
-    my ( $n, $nw, $k ) = @a;
+    my ( $n,   $nw,     $k )    = @a;
     my ( $out, $ratios, $work ) = ( _zeros( $n * $k ), _zeros($k), _zeros( 3 * $n ) );
     dpss( $nw, $k, $out, $ratios, $work );
     return _hex( $name eq 'dpss' ? $out : $ratios );
@@ -224,11 +233,12 @@ sub _run {
     my @a    = _items( $row->{args}, $name );
     my $want = scalar split /,/x, $row->{result};
     croak "no replay for $name" unless $SUB{$name};
-    return _run_taper( $name, @a )        if $name =~ /^(?:cosine_window|kaiser|dpss)/x;
-    return _run_welch(@a)                 if $name eq 'welch';
-    return _run_frames( $name, $want, @a ) if $name eq 'stft' || $name eq 'analytic_signal';
-    return _run_multitaper( $name, @a )   if $name =~ /^multitaper/x;
+    return _run_taper( $name, @a )          if $name =~ /^(?:cosine_window|kaiser|dpss)/x;
+    return _run_welch(@a)                   if $name eq 'welch';
+    return _run_frames( $name, $want, @a )  if $name eq 'stft' || $name eq 'analytic_signal';
+    return _run_multitaper( $name, @a )     if $name =~ /^multitaper/x;
     return _run_tone( $row, $fixtures, @a ) if $name eq 'tone';
+
     if ( $name eq 'lomb_scargle' ) {
         my ( $terms, $fit, $t, $y, $s, $f ) = @a;
         my $power = _zeros( scalar @{$f} );
