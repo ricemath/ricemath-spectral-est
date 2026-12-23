@@ -3,7 +3,6 @@ fixtures <- read.delim(file.path(Sys.getenv("RICEMATH_SPECTRAL_EST_ROOT"), "test
                        skip = 1, quote = "", comment.char = "", stringsAsFactors = FALSE)
 rows <- function(name) fixtures[fixtures$function. == name, , drop = FALSE]
 nums <- function(x) as.double(strsplit(x, ",", fixed = TRUE)[[1]])
-flat <- function(z) as.double(rbind(Re(z), Im(z)))
 check_rows <- function(name, run, factor = 256) {
   cases <- rows(name)
   expect_gt(nrow(cases), 0)
