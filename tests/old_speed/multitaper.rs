@@ -11,7 +11,6 @@ pub(crate) struct Tapers<T> {
     pub(crate) count: usize,
 }
 
-
 fn invalid(name: &'static str, reason: &'static str) -> Error {
     Error::InvalidInput { name, reason }
 }

@@ -19,7 +19,7 @@ fn signal(n: usize, seed: u64, kind: usize) -> Vec<f64> {
             s = s
                 .wrapping_mul(6_364_136_223_846_793_005)
                 .wrapping_add(1_442_695_040_888_963_407);
-            let v = ((s >> 11) as f64) / ((1u64 << 53) as f64) - 0.5;
+            let v = f64::from(u32::try_from(s >> 32).unwrap_or(0)) / 4_294_967_296.0 - 0.5;
             match kind {
                 0 => v * 10.0,
                 1 => 0.0,
@@ -70,22 +70,41 @@ macro_rules! check {
                     let mut w = vec![c::<$t>(0.0); n];
                     new::kaiser(c::<$t>(3.0), &mut w).unwrap();
                     let bins = n / 2 + 1;
-                    let o = new::WelchOptions {
-                        overlap: n / 2,
-                        ..Default::default()
-                    };
                     let big = 40 * n + 64;
                     // welch
-                    let (mut p1, mut p2) = (vec![c::<$t>(0.0); bins], vec![c::<$t>(0.0); bins]);
-                    let (mut s1, mut s2) = (vec![c::<$t>(0.0); big], vec![c::<$t>(0.0); big]);
-                    let o2 = old_welch::WelchOptions {
-                        overlap: o.overlap,
-                        detrend: old_welch::Detrend::Constant,
-                        scaling: old_welch::Scaling::Density,
-                    };
-                    let a = new::welch(&x, c::<$t>(2.0), &w, o, &mut p1, &mut s1);
-                    let b = old_welch::welch(&x, c::<$t>(2.0), &w, o2, &mut p2, &mut s2);
-                    same(&a, &b, &p1, &p2);
+                    for flag in [false, true] {
+                        let o = new::WelchOptions {
+                            overlap: n / 2,
+                            detrend: if flag {
+                                new::Detrend::None
+                            } else {
+                                new::Detrend::Constant
+                            },
+                            scaling: if flag {
+                                new::Scaling::Spectrum
+                            } else {
+                                new::Scaling::Density
+                            },
+                        };
+                        let o2 = old_welch::WelchOptions {
+                            overlap: o.overlap,
+                            detrend: if flag {
+                                old_welch::Detrend::None
+                            } else {
+                                old_welch::Detrend::Constant
+                            },
+                            scaling: if flag {
+                                old_welch::Scaling::Spectrum
+                            } else {
+                                old_welch::Scaling::Density
+                            },
+                        };
+                        let (mut p1, mut p2) = (vec![c::<$t>(0.0); bins], vec![c::<$t>(0.0); bins]);
+                        let (mut s1, mut s2) = (vec![c::<$t>(0.0); big], vec![c::<$t>(0.0); big]);
+                        let a = new::welch(&x, c::<$t>(2.0), &w, o, &mut p1, &mut s1);
+                        let b = old_welch::welch(&x, c::<$t>(2.0), &w, o2, &mut p2, &mut s2);
+                        same(&a, &b, &p1, &p2);
+                    }
                     // stft
                     let count = (x.len() - n) / (n / 2) + 1;
                     let z = Complex::new(c::<$t>(0.0), c::<$t>(0.0));
