@@ -2,12 +2,31 @@
 #[test]
 fn every_public_function_has_both_precisions() {
     let exports = include_str!("../src/lib.rs");
-    for module in ["window", "uncertainty", "taper", "welch", "frames", "multitaper", "uneven", "tone"] {
+    for module in [
+        "window",
+        "uncertainty",
+        "taper",
+        "welch",
+        "frames",
+        "multitaper",
+        "uneven",
+        "tone",
+    ] {
         let source = std::fs::read_to_string(format!("../src/{module}.rs")).unwrap();
         for line in source.lines().filter(|line| line.starts_with("pub fn ")) {
-            let name = line.trim_start_matches("pub fn ").split(['<', '(']).next().unwrap();
-            assert!(exports.contains(&format!("fn rm_spectralest_{name}(")), "{name}");
-            assert!(exports.contains(&format!("fn rm_spectralest_{name}_f32(")), "{name}_f32");
+            let name = line
+                .trim_start_matches("pub fn ")
+                .split(['<', '('])
+                .next()
+                .unwrap();
+            assert!(
+                exports.contains(&format!("fn rm_spectralest_{name}(")),
+                "{name}"
+            );
+            assert!(
+                exports.contains(&format!("fn rm_spectralest_{name}_f32(")),
+                "{name}_f32"
+            );
         }
     }
 }
