@@ -93,6 +93,8 @@ for export, request in exports:
             code += [f'    {g["ftype"](typ)} :: {name}']
             for (_, member), value in zip(structs[typ], [3,4] if name == 'value' else [0.25,0.25,0]):
                 init += [f'    {name}%{member} = {float(value)}_' + ('c_float' if typ.endswith('f32') else 'c_double')]
+    if base == 'tone_frequency_u':
+        code += [f'    {g["ftype"]("float" if op.endswith("f32") else "double")}, target :: plain_tone(1), plain_sd(1)']
     if base == 'welch_finish':
         code += [f'    {g["ftype"]("float" if op.endswith("f32") else "double")}, target :: block(16)']
         init += ['    do i=1,16',
@@ -106,6 +108,16 @@ for export, request in exports:
     args = [f'{n}={n}' for _, n in fields] + ['detail=detail']
     code += g['lines_call'](f'    status = {op}(', args)
     code += [f"    call check_status(status, detail, '{op}')"]
+    if base.endswith('_u'):
+        plain = base.removesuffix('_u') + ('_f32' if op.endswith('_f32') else '')
+        args = [f'{n}={n}' for _, n in fields] + ['detail=detail']
+        if base == 'tone_frequency_u':
+            args = [a.replace('result=result', 'result=plain_tone') for a in args]
+            args += ['frequency_std_dev=plain_sd']
+        code += g['lines_call'](f'    status = {plain}(', args)
+        code += [f"    call check_status(status, detail, '{plain} optional std_dev')"]
+        if base == 'tone_frequency_u':
+            code += ['    result%frequency = plain_tone', '    result%std_dev = plain_sd']
     for name, n, et in outputs:
         members = structs.get(et, [])
         vals = [f'{name}(i)%{m}' for _, m in members] if members else [f'{name}(i)']

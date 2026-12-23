@@ -946,7 +946,8 @@ module ricemath_spectral_est
   public :: rm_spectralest_welch_finish_f32, welch_finish_f32
 contains
   ! Call rm_spectralest_cosine_window. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_cosine_window. See README.md for inputs.
   function cosine_window( &
     window, &
     symmetry, &
@@ -967,7 +968,8 @@ contains
     status = rm_spectralest_cosine_window(a, detail)
   end function cosine_window
   ! Call rm_spectralest_polar. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_polar. See README.md for inputs.
   function polar( &
     value, &
     variance, &
@@ -988,7 +990,8 @@ contains
     status = rm_spectralest_polar(a, detail)
   end function polar
   ! Call rm_spectralest_kaiser. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_kaiser. See README.md for inputs.
   function kaiser( &
     beta, &
     out, &
@@ -1006,7 +1009,8 @@ contains
     status = rm_spectralest_kaiser(a, detail)
   end function kaiser
   ! Call rm_spectralest_coherent_gain. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_coherent_gain. See README.md for inputs.
   function coherent_gain( &
     window, &
     result, &
@@ -1025,7 +1029,8 @@ contains
     status = rm_spectralest_coherent_gain(a, detail)
   end function coherent_gain
   ! Call rm_spectralest_noise_bandwidth. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_noise_bandwidth. See README.md for inputs.
   function noise_bandwidth( &
     window, &
     result, &
@@ -1044,7 +1049,8 @@ contains
     status = rm_spectralest_noise_bandwidth(a, detail)
   end function noise_bandwidth
   ! Call rm_spectralest_dpss. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_dpss. See README.md for inputs.
   function dpss( &
     half_bandwidth, &
     count, &
@@ -1077,7 +1083,8 @@ contains
     status = rm_spectralest_dpss(a, detail)
   end function dpss
   ! Call rm_spectralest_welch. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_welch. See README.md for inputs.
   function welch_values( &
     x, &
     rate, &
@@ -1118,7 +1125,8 @@ contains
     status = rm_spectralest_welch(a, detail)
   end function welch_values
   ! Call rm_spectralest_welch_u. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_welch_u. See README.md for inputs.
   function welch_u( &
     x, &
     std_dev, &
@@ -1181,7 +1189,8 @@ contains
     status = rm_spectralest_welch_u(a, detail)
   end function welch_u
   ! Call rm_spectralest_stft. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_stft. See README.md for inputs.
   function stft_values( &
     x, &
     window, &
@@ -1219,7 +1228,8 @@ contains
     status = rm_spectralest_stft(a, detail)
   end function stft_values
   ! Call rm_spectralest_istft. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_istft. See README.md for inputs.
   function istft( &
     x, &
     window, &
@@ -1257,7 +1267,8 @@ contains
     status = rm_spectralest_istft(a, detail)
   end function istft
   ! Call rm_spectralest_analytic_signal. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_analytic_signal. See README.md for inputs.
   function analytic_signal_values( &
     x, &
     out, &
@@ -1282,7 +1293,8 @@ contains
     status = rm_spectralest_analytic_signal(a, detail)
   end function analytic_signal_values
   ! Call rm_spectralest_stft_u. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_stft_u. See README.md for inputs.
   function stft_u( &
     x, &
     std_dev, &
@@ -1330,7 +1342,8 @@ contains
     status = rm_spectralest_stft_u(a, detail)
   end function stft_u
   ! Call rm_spectralest_analytic_signal_u. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_analytic_signal_u. See README.md for inputs.
   function analytic_signal_u( &
     x, &
     std_dev, &
@@ -1365,7 +1378,8 @@ contains
     status = rm_spectralest_analytic_signal_u(a, detail)
   end function analytic_signal_u
   ! Call rm_spectralest_multitaper. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_multitaper. See README.md for inputs.
   function multitaper_values( &
     x, &
     rate, &
@@ -1399,7 +1413,8 @@ contains
     status = rm_spectralest_multitaper(a, detail)
   end function multitaper_values
   ! Call rm_spectralest_multitaper_adaptive. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_multitaper_adaptive. See README.md for inputs.
   function multitaper_adaptive( &
     x, &
     rate, &
@@ -1433,7 +1448,8 @@ contains
     status = rm_spectralest_multitaper_adaptive(a, detail)
   end function multitaper_adaptive
   ! Call rm_spectralest_multitaper_f_test. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_multitaper_f_test. See README.md for inputs.
   function multitaper_f_test( &
     x, &
     rate, &
@@ -1467,7 +1483,8 @@ contains
     status = rm_spectralest_multitaper_f_test(a, detail)
   end function multitaper_f_test
   ! Call rm_spectralest_multitaper_u. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_multitaper_u. See README.md for inputs.
   function multitaper_u( &
     x, &
     std_dev, &
@@ -1526,7 +1543,8 @@ contains
     status = rm_spectralest_multitaper_u(a, detail)
   end function multitaper_u
   ! Call rm_spectralest_lomb_scargle. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_lomb_scargle. See README.md for inputs.
   function lomb_scargle_values( &
     t, &
     y, &
@@ -1563,7 +1581,8 @@ contains
     status = rm_spectralest_lomb_scargle(a, detail)
   end function lomb_scargle_values
   ! Call rm_spectralest_fast_scratch_len. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_fast_scratch_len. See README.md for inputs.
   function fast_scratch_len( &
     count, &
     terms, &
@@ -1587,7 +1606,8 @@ contains
     status = rm_spectralest_fast_scratch_len(a, detail)
   end function fast_scratch_len
   ! Call rm_spectralest_lomb_scargle_fast. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_lomb_scargle_fast. See README.md for inputs.
   function lomb_scargle_fast( &
     t, &
     y, &
@@ -1609,14 +1629,16 @@ contains
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
     type(rm_lombscarglefastargs) :: a
+    real(c_double), target :: unit_weight(1)
     real(c_double), target :: stage_power(size(power))
     real(c_double), target :: stage_scratch(size(scratch))
     a%t%data = c_loc(t)
     a%t%len = size(t, kind=c_size_t)
     a%y%data = c_loc(y)
     a%y%len = size(y, kind=c_size_t)
-    a%std_dev%data = c_null_ptr
-    a%std_dev%len = 0
+    unit_weight = 1
+    a%std_dev%data = c_loc(unit_weight)
+    a%std_dev%len = 1
     if (present(std_dev)) then
     a%std_dev%data = c_loc(std_dev)
     a%std_dev%len = size(std_dev, kind=c_size_t)
@@ -1634,7 +1656,8 @@ contains
     status = rm_spectralest_lomb_scargle_fast(a, detail)
   end function lomb_scargle_fast
   ! Call rm_spectralest_lomb_scargle_u. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_lomb_scargle_u. See README.md for inputs.
   function lomb_scargle_u( &
     t, &
     y, &
@@ -1683,7 +1706,8 @@ contains
     status = rm_spectralest_lomb_scargle_u(a, detail)
   end function lomb_scargle_u
   ! Call rm_spectralest_false_alarm_probability. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_false_alarm_probability. See README.md for inputs.
   function false_alarm_probability( &
     power, &
     samples, &
@@ -1710,7 +1734,8 @@ contains
     status = rm_spectralest_false_alarm_probability(a, detail)
   end function false_alarm_probability
   ! Call rm_spectralest_tone_frequency. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_tone_frequency. See README.md for inputs.
   function tone_frequency_values( &
     x, &
     work, &
@@ -1735,7 +1760,8 @@ contains
     status = rm_spectralest_tone_frequency(a, detail)
   end function tone_frequency_values
   ! Call rm_spectralest_tone_frequency_u. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_tone_frequency_u. See README.md for inputs.
   function tone_frequency_u( &
     x, &
     std_dev, &
@@ -1764,7 +1790,8 @@ contains
     status = rm_spectralest_tone_frequency_u(a, detail)
   end function tone_frequency_u
   ! Call rm_spectralest_naff. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_naff. See README.md for inputs.
   function naff( &
     x, &
     count, &
@@ -1792,7 +1819,8 @@ contains
     status = rm_spectralest_naff(a, detail)
   end function naff
   ! Call rm_spectralest_welch_new. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_welch_new. See README.md for inputs.
   function welch_new( &
     rate, &
     overlap, &
@@ -1851,7 +1879,8 @@ contains
     status = rm_spectralest_welch_new(a, detail)
   end function welch_new
   ! Call rm_spectralest_welch_push. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_welch_push. See README.md for inputs.
   function welch_push( &
     rate, &
     overlap, &
@@ -1910,7 +1939,8 @@ contains
     status = rm_spectralest_welch_push(a, detail)
   end function welch_push
   ! Call rm_spectralest_welch_finish. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_welch_finish. See README.md for inputs.
   function welch_finish( &
     rate, &
     overlap, &
@@ -1969,7 +1999,8 @@ contains
     status = rm_spectralest_welch_finish(a, detail)
   end function welch_finish
   ! Call rm_spectralest_cosine_window_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_cosine_window_f32. See README.md for inputs.
   function cosine_window_f32( &
     window, &
     symmetry, &
@@ -1990,7 +2021,8 @@ contains
     status = rm_spectralest_cosine_window_f32(a, detail)
   end function cosine_window_f32
   ! Call rm_spectralest_polar_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_polar_f32. See README.md for inputs.
   function polar_f32( &
     value, &
     variance, &
@@ -2011,7 +2043,8 @@ contains
     status = rm_spectralest_polar_f32(a, detail)
   end function polar_f32
   ! Call rm_spectralest_kaiser_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_kaiser_f32. See README.md for inputs.
   function kaiser_f32( &
     beta, &
     out, &
@@ -2029,7 +2062,8 @@ contains
     status = rm_spectralest_kaiser_f32(a, detail)
   end function kaiser_f32
   ! Call rm_spectralest_coherent_gain_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_coherent_gain_f32. See README.md for inputs.
   function coherent_gain_f32( &
     window, &
     result, &
@@ -2048,7 +2082,8 @@ contains
     status = rm_spectralest_coherent_gain_f32(a, detail)
   end function coherent_gain_f32
   ! Call rm_spectralest_noise_bandwidth_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_noise_bandwidth_f32. See README.md for inputs.
   function noise_bandwidth_f32( &
     window, &
     result, &
@@ -2067,7 +2102,8 @@ contains
     status = rm_spectralest_noise_bandwidth_f32(a, detail)
   end function noise_bandwidth_f32
   ! Call rm_spectralest_dpss_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_dpss_f32. See README.md for inputs.
   function dpss_f32( &
     half_bandwidth, &
     count, &
@@ -2100,7 +2136,8 @@ contains
     status = rm_spectralest_dpss_f32(a, detail)
   end function dpss_f32
   ! Call rm_spectralest_welch_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_welch_f32. See README.md for inputs.
   function welch_f32_values( &
     x, &
     rate, &
@@ -2141,7 +2178,8 @@ contains
     status = rm_spectralest_welch_f32(a, detail)
   end function welch_f32_values
   ! Call rm_spectralest_welch_u_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_welch_u_f32. See README.md for inputs.
   function welch_u_f32( &
     x, &
     std_dev, &
@@ -2204,7 +2242,8 @@ contains
     status = rm_spectralest_welch_u_f32(a, detail)
   end function welch_u_f32
   ! Call rm_spectralest_stft_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_stft_f32. See README.md for inputs.
   function stft_f32_values( &
     x, &
     window, &
@@ -2242,7 +2281,8 @@ contains
     status = rm_spectralest_stft_f32(a, detail)
   end function stft_f32_values
   ! Call rm_spectralest_istft_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_istft_f32. See README.md for inputs.
   function istft_f32( &
     x, &
     window, &
@@ -2280,7 +2320,8 @@ contains
     status = rm_spectralest_istft_f32(a, detail)
   end function istft_f32
   ! Call rm_spectralest_analytic_signal_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_analytic_signal_f32. See README.md for inputs.
   function analytic_signal_f32_values( &
     x, &
     out, &
@@ -2305,7 +2346,8 @@ contains
     status = rm_spectralest_analytic_signal_f32(a, detail)
   end function analytic_signal_f32_values
   ! Call rm_spectralest_stft_u_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_stft_u_f32. See README.md for inputs.
   function stft_u_f32( &
     x, &
     std_dev, &
@@ -2353,7 +2395,8 @@ contains
     status = rm_spectralest_stft_u_f32(a, detail)
   end function stft_u_f32
   ! Call rm_spectralest_analytic_signal_u_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_analytic_signal_u_f32. See README.md for inputs.
   function analytic_signal_u_f32( &
     x, &
     std_dev, &
@@ -2388,7 +2431,8 @@ contains
     status = rm_spectralest_analytic_signal_u_f32(a, detail)
   end function analytic_signal_u_f32
   ! Call rm_spectralest_multitaper_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_multitaper_f32. See README.md for inputs.
   function multitaper_f32_values( &
     x, &
     rate, &
@@ -2422,7 +2466,8 @@ contains
     status = rm_spectralest_multitaper_f32(a, detail)
   end function multitaper_f32_values
   ! Call rm_spectralest_multitaper_adaptive_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_multitaper_adaptive_f32. See README.md for inputs.
   function multitaper_adaptive_f32( &
     x, &
     rate, &
@@ -2456,7 +2501,8 @@ contains
     status = rm_spectralest_multitaper_adaptive_f32(a, detail)
   end function multitaper_adaptive_f32
   ! Call rm_spectralest_multitaper_f_test_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_multitaper_f_test_f32. See README.md for inputs.
   function multitaper_f_test_f32( &
     x, &
     rate, &
@@ -2490,7 +2536,8 @@ contains
     status = rm_spectralest_multitaper_f_test_f32(a, detail)
   end function multitaper_f_test_f32
   ! Call rm_spectralest_multitaper_u_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_multitaper_u_f32. See README.md for inputs.
   function multitaper_u_f32( &
     x, &
     std_dev, &
@@ -2549,7 +2596,8 @@ contains
     status = rm_spectralest_multitaper_u_f32(a, detail)
   end function multitaper_u_f32
   ! Call rm_spectralest_lomb_scargle_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_lomb_scargle_f32. See README.md for inputs.
   function lomb_scargle_f32_values( &
     t, &
     y, &
@@ -2586,7 +2634,8 @@ contains
     status = rm_spectralest_lomb_scargle_f32(a, detail)
   end function lomb_scargle_f32_values
   ! Call rm_spectralest_fast_scratch_len_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_fast_scratch_len_f32. See README.md for inputs.
   function fast_scratch_len_f32( &
     count, &
     terms, &
@@ -2610,7 +2659,8 @@ contains
     status = rm_spectralest_fast_scratch_len_f32(a, detail)
   end function fast_scratch_len_f32
   ! Call rm_spectralest_lomb_scargle_fast_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_lomb_scargle_fast_f32. See README.md for inputs.
   function lomb_scargle_fast_f32( &
     t, &
     y, &
@@ -2632,14 +2682,16 @@ contains
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
     type(rm_lombscarglefastargsf32) :: a
+    real(c_float), target :: unit_weight(1)
     real(c_float), target :: stage_power(size(power))
     real(c_double), target :: stage_scratch(size(scratch))
     a%t%data = c_loc(t)
     a%t%len = size(t, kind=c_size_t)
     a%y%data = c_loc(y)
     a%y%len = size(y, kind=c_size_t)
-    a%std_dev%data = c_null_ptr
-    a%std_dev%len = 0
+    unit_weight = 1
+    a%std_dev%data = c_loc(unit_weight)
+    a%std_dev%len = 1
     if (present(std_dev)) then
     a%std_dev%data = c_loc(std_dev)
     a%std_dev%len = size(std_dev, kind=c_size_t)
@@ -2657,7 +2709,8 @@ contains
     status = rm_spectralest_lomb_scargle_fast_f32(a, detail)
   end function lomb_scargle_fast_f32
   ! Call rm_spectralest_lomb_scargle_u_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_lomb_scargle_u_f32. See README.md for inputs.
   function lomb_scargle_u_f32( &
     t, &
     y, &
@@ -2706,7 +2759,8 @@ contains
     status = rm_spectralest_lomb_scargle_u_f32(a, detail)
   end function lomb_scargle_u_f32
   ! Call rm_spectralest_false_alarm_probability_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_false_alarm_probability_f32. See README.md for inputs.
   function false_alarm_probability_f32( &
     power, &
     samples, &
@@ -2733,7 +2787,8 @@ contains
     status = rm_spectralest_false_alarm_probability_f32(a, detail)
   end function false_alarm_probability_f32
   ! Call rm_spectralest_tone_frequency_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_tone_frequency_f32. See README.md for inputs.
   function tone_frequency_f32_values( &
     x, &
     work, &
@@ -2758,7 +2813,8 @@ contains
     status = rm_spectralest_tone_frequency_f32(a, detail)
   end function tone_frequency_f32_values
   ! Call rm_spectralest_tone_frequency_u_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_tone_frequency_u_f32. See README.md for inputs.
   function tone_frequency_u_f32( &
     x, &
     std_dev, &
@@ -2787,7 +2843,8 @@ contains
     status = rm_spectralest_tone_frequency_u_f32(a, detail)
   end function tone_frequency_u_f32
   ! Call rm_spectralest_naff_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_naff_f32. See README.md for inputs.
   function naff_f32( &
     x, &
     count, &
@@ -2815,7 +2872,8 @@ contains
     status = rm_spectralest_naff_f32(a, detail)
   end function naff_f32
   ! Call rm_spectralest_welch_new_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_welch_new_f32. See README.md for inputs.
   function welch_new_f32( &
     rate, &
     overlap, &
@@ -2874,7 +2932,8 @@ contains
     status = rm_spectralest_welch_new_f32(a, detail)
   end function welch_new_f32
   ! Call rm_spectralest_welch_push_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_welch_push_f32. See README.md for inputs.
   function welch_push_f32( &
     rate, &
     overlap, &
@@ -2933,7 +2992,8 @@ contains
     status = rm_spectralest_welch_push_f32(a, detail)
   end function welch_push_f32
   ! Call rm_spectralest_welch_finish_f32. Return its status and argument detail; never stop.
-  ! Array lengths and units follow the C header. See README.md for an example.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_welch_finish_f32. See README.md for inputs.
   function welch_finish_f32( &
     rate, &
     overlap, &
@@ -2993,6 +3053,7 @@ contains
   end function welch_finish_f32
   ! welch: optional std_dev selects uncertainty propagation.
   ! Supply each uncertainty output too. Missing outputs return RM_LENGTH.
+  ! Tested example: test/replay.f90, case_welch_u.
   function welch( &
     x, &
     rate, &
@@ -3057,6 +3118,7 @@ contains
   end function welch
   ! stft: optional std_dev selects uncertainty propagation.
   ! Supply each uncertainty output too. Missing outputs return RM_LENGTH.
+  ! Tested example: test/replay.f90, case_stft_u.
   function stft( &
     x, &
     window, &
@@ -3105,6 +3167,7 @@ contains
   end function stft
   ! analytic_signal: optional std_dev selects uncertainty propagation.
   ! Supply each uncertainty output too. Missing outputs return RM_LENGTH.
+  ! Tested example: test/replay.f90, case_analytic_signal_u.
   function analytic_signal( &
     x, &
     out, &
@@ -3141,6 +3204,7 @@ contains
   end function analytic_signal
   ! multitaper: optional std_dev selects uncertainty propagation.
   ! Supply each uncertainty output too. Missing outputs return RM_LENGTH.
+  ! Tested example: test/replay.f90, case_multitaper_u.
   function multitaper( &
     x, &
     rate, &
@@ -3203,6 +3267,7 @@ contains
   end function multitaper
   ! lomb_scargle: optional std_dev selects uncertainty propagation.
   ! Supply each uncertainty output too. Missing outputs return RM_LENGTH.
+  ! Tested example: test/replay.f90, case_lomb_scargle_u.
   function lomb_scargle( &
     t, &
     y, &
@@ -3225,7 +3290,7 @@ contains
     real(c_double), contiguous, target, optional, intent(inout) :: bias(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: empty(0)
+    real(c_double), target :: unit_weight(1)
     if (present(std_dev)) then
       if (.not. present(uncertainty_std_dev) .and. .not. present(bias)) then
         status = lomb_scargle_values( &
@@ -3256,10 +3321,11 @@ contains
     bias, &
     detail)
     else
+      unit_weight = 1
       status = lomb_scargle_values( &
     t, &
     y, &
-    empty, &
+    unit_weight, &
     frequencies, &
     terms, &
     fit_mean, &
@@ -3269,6 +3335,7 @@ contains
   end function lomb_scargle
   ! tone_frequency: optional std_dev selects uncertainty propagation.
   ! Supply each uncertainty output too. Missing outputs return RM_LENGTH.
+  ! Tested example: test/replay.f90, case_tone_frequency_u.
   function tone_frequency( &
     x, &
     work, &
@@ -3313,6 +3380,7 @@ contains
   end function tone_frequency
   ! welch: optional std_dev selects uncertainty propagation.
   ! Supply each uncertainty output too. Missing outputs return RM_LENGTH.
+  ! Tested example: test/replay.f90, case_welch_u_f32.
   function welch_f32( &
     x, &
     rate, &
@@ -3377,6 +3445,7 @@ contains
   end function welch_f32
   ! stft: optional std_dev selects uncertainty propagation.
   ! Supply each uncertainty output too. Missing outputs return RM_LENGTH.
+  ! Tested example: test/replay.f90, case_stft_u_f32.
   function stft_f32( &
     x, &
     window, &
@@ -3425,6 +3494,7 @@ contains
   end function stft_f32
   ! analytic_signal: optional std_dev selects uncertainty propagation.
   ! Supply each uncertainty output too. Missing outputs return RM_LENGTH.
+  ! Tested example: test/replay.f90, case_analytic_signal_u_f32.
   function analytic_signal_f32( &
     x, &
     out, &
@@ -3461,6 +3531,7 @@ contains
   end function analytic_signal_f32
   ! multitaper: optional std_dev selects uncertainty propagation.
   ! Supply each uncertainty output too. Missing outputs return RM_LENGTH.
+  ! Tested example: test/replay.f90, case_multitaper_u_f32.
   function multitaper_f32( &
     x, &
     rate, &
@@ -3523,6 +3594,7 @@ contains
   end function multitaper_f32
   ! lomb_scargle: optional std_dev selects uncertainty propagation.
   ! Supply each uncertainty output too. Missing outputs return RM_LENGTH.
+  ! Tested example: test/replay.f90, case_lomb_scargle_u_f32.
   function lomb_scargle_f32( &
     t, &
     y, &
@@ -3545,7 +3617,7 @@ contains
     real(c_float), contiguous, target, optional, intent(inout) :: bias(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    real(c_float), target :: empty(0)
+    real(c_float), target :: unit_weight(1)
     if (present(std_dev)) then
       if (.not. present(uncertainty_std_dev) .and. .not. present(bias)) then
         status = lomb_scargle_f32_values( &
@@ -3576,10 +3648,11 @@ contains
     bias, &
     detail)
     else
+      unit_weight = 1
       status = lomb_scargle_f32_values( &
     t, &
     y, &
-    empty, &
+    unit_weight, &
     frequencies, &
     terms, &
     fit_mean, &
@@ -3589,6 +3662,7 @@ contains
   end function lomb_scargle_f32
   ! tone_frequency: optional std_dev selects uncertainty propagation.
   ! Supply each uncertainty output too. Missing outputs return RM_LENGTH.
+  ! Tested example: test/replay.f90, case_tone_frequency_u_f32.
   function tone_frequency_f32( &
     x, &
     work, &

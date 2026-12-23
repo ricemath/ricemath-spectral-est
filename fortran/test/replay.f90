@@ -281,6 +281,21 @@ contains
     scratch=scratch, &
     detail=detail)
     call check_status(status, detail, 'welch_u')
+    status = welch( &
+    x=x, &
+    std_dev=std_dev, &
+    rate=rate, &
+    window=window, &
+    overlap=overlap, &
+    detrend=detrend, &
+    scaling=scaling, &
+    power=power, &
+    uncertainty_std_dev=uncertainty_std_dev, &
+    bias=bias, &
+    degrees_of_freedom=degrees_of_freedom, &
+    scratch=scratch, &
+    detail=detail)
+    call check_status(status, detail, 'welch optional std_dev')
     call compare('welch_u', 'power', [(real(power(i),c_double), i=1,5)])
     call compare('welch_u', 'uncertainty_std_dev', [(real(uncertainty_std_dev(i),c_double), i=1,5)])
     call compare('welch_u', 'bias', [(real(bias(i),c_double), i=1,5)])
@@ -426,6 +441,17 @@ contains
     result=result, &
     detail=detail)
     call check_status(status, detail, 'stft_u')
+    status = stft( &
+    x=x, &
+    std_dev=std_dev, &
+    window=window, &
+    hop=hop, &
+    out=out, &
+    variance=variance, &
+    scratch=scratch, &
+    result=result, &
+    detail=detail)
+    call check_status(status, detail, 'stft optional std_dev')
     call compare('stft_u', 'out', [(real(out(i)%re,c_double), real(out(i)%im,c_double), i=1,25)])
     call compare('stft_u', 'variance', [(real(variance(i)%re,c_double), real(variance(i)%im,c_double), real(variance(i)%covariance,c_double), i=1,25)])
     call compare('stft_u', 'result', [(real(result(i),c_double), i=1,1)])
@@ -462,6 +488,14 @@ contains
     scratch=scratch, &
     detail=detail)
     call check_status(status, detail, 'analytic_signal_u')
+    status = analytic_signal( &
+    x=x, &
+    std_dev=std_dev, &
+    out=out, &
+    variance=variance, &
+    scratch=scratch, &
+    detail=detail)
+    call check_status(status, detail, 'analytic_signal optional std_dev')
     call compare('analytic_signal_u', 'out', [(real(out(i)%re,c_double), real(out(i)%im,c_double), i=1,16)])
     call compare('analytic_signal_u', 'variance', [(real(variance(i)%re,c_double), real(variance(i)%im,c_double), real(variance(i)%covariance,c_double), i=1,16)])
   end subroutine case_analytic_signal_u
@@ -601,6 +635,20 @@ contains
     scratch=scratch, &
     detail=detail)
     call check_status(status, detail, 'multitaper_u')
+    status = multitaper( &
+    x=x, &
+    std_dev=std_dev, &
+    rate=rate, &
+    half_bandwidth=half_bandwidth, &
+    taper_count=taper_count, &
+    weighting=weighting, &
+    power=power, &
+    uncertainty_std_dev=uncertainty_std_dev, &
+    bias=bias, &
+    degrees_of_freedom=degrees_of_freedom, &
+    scratch=scratch, &
+    detail=detail)
+    call check_status(status, detail, 'multitaper optional std_dev')
     call compare('multitaper_u', 'power', [(real(power(i),c_double), i=1,9)])
     call compare('multitaper_u', 'uncertainty_std_dev', [(real(uncertainty_std_dev(i),c_double), i=1,9)])
     call compare('multitaper_u', 'bias', [(real(bias(i),c_double), i=1,9)])
@@ -760,6 +808,18 @@ contains
     bias=bias, &
     detail=detail)
     call check_status(status, detail, 'lomb_scargle_u')
+    status = lomb_scargle( &
+    t=t, &
+    y=y, &
+    std_dev=std_dev, &
+    frequencies=frequencies, &
+    terms=terms, &
+    fit_mean=fit_mean, &
+    power=power, &
+    uncertainty_std_dev=uncertainty_std_dev, &
+    bias=bias, &
+    detail=detail)
+    call check_status(status, detail, 'lomb_scargle optional std_dev')
     call compare('lomb_scargle_u', 'power', [(real(power(i),c_double), i=1,3)])
     call compare('lomb_scargle_u', 'uncertainty_std_dev', [(real(uncertainty_std_dev(i),c_double), i=1,3)])
     call compare('lomb_scargle_u', 'bias', [(real(bias(i),c_double), i=1,3)])
@@ -820,6 +880,7 @@ contains
     type(rm_complex_f64), target :: std_dev(1)
     type(rm_complex_f64), target :: work(8192)
     type(rm_toneresult_f64), target :: result(1)
+    real(c_double), target :: plain_tone(1), plain_sd(1)
     x%re = 0
     x%im = 0
     do i=1, size(x)
@@ -843,6 +904,16 @@ contains
     result=result, &
     detail=detail)
     call check_status(status, detail, 'tone_frequency_u')
+    status = tone_frequency( &
+    x=x, &
+    std_dev=std_dev, &
+    work=work, &
+    result=plain_tone, &
+    detail=detail, &
+    frequency_std_dev=plain_sd)
+    call check_status(status, detail, 'tone_frequency optional std_dev')
+    result%frequency = plain_tone
+    result%std_dev = plain_sd
     call compare('tone_frequency_u', 'result', [(real(result(i)%frequency,c_double), real(result(i)%std_dev,c_double), i=1,1)])
   end subroutine case_tone_frequency_u
   subroutine case_naff()
@@ -1244,6 +1315,21 @@ contains
     scratch=scratch, &
     detail=detail)
     call check_status(status, detail, 'welch_u_f32')
+    status = welch_f32( &
+    x=x, &
+    std_dev=std_dev, &
+    rate=rate, &
+    window=window, &
+    overlap=overlap, &
+    detrend=detrend, &
+    scaling=scaling, &
+    power=power, &
+    uncertainty_std_dev=uncertainty_std_dev, &
+    bias=bias, &
+    degrees_of_freedom=degrees_of_freedom, &
+    scratch=scratch, &
+    detail=detail)
+    call check_status(status, detail, 'welch_f32 optional std_dev')
     call compare('welch_u_f32', 'power', [(real(power(i),c_double), i=1,5)])
     call compare('welch_u_f32', 'uncertainty_std_dev', [(real(uncertainty_std_dev(i),c_double), i=1,5)])
     call compare('welch_u_f32', 'bias', [(real(bias(i),c_double), i=1,5)])
@@ -1389,6 +1475,17 @@ contains
     result=result, &
     detail=detail)
     call check_status(status, detail, 'stft_u_f32')
+    status = stft_f32( &
+    x=x, &
+    std_dev=std_dev, &
+    window=window, &
+    hop=hop, &
+    out=out, &
+    variance=variance, &
+    scratch=scratch, &
+    result=result, &
+    detail=detail)
+    call check_status(status, detail, 'stft_f32 optional std_dev')
     call compare('stft_u_f32', 'out', [(real(out(i)%re,c_double), real(out(i)%im,c_double), i=1,25)])
     call compare('stft_u_f32', 'variance', [(real(variance(i)%re,c_double), real(variance(i)%im,c_double), real(variance(i)%covariance,c_double), i=1,25)])
     call compare('stft_u_f32', 'result', [(real(result(i),c_double), i=1,1)])
@@ -1425,6 +1522,14 @@ contains
     scratch=scratch, &
     detail=detail)
     call check_status(status, detail, 'analytic_signal_u_f32')
+    status = analytic_signal_f32( &
+    x=x, &
+    std_dev=std_dev, &
+    out=out, &
+    variance=variance, &
+    scratch=scratch, &
+    detail=detail)
+    call check_status(status, detail, 'analytic_signal_f32 optional std_dev')
     call compare('analytic_signal_u_f32', 'out', [(real(out(i)%re,c_double), real(out(i)%im,c_double), i=1,16)])
     call compare('analytic_signal_u_f32', 'variance', [(real(variance(i)%re,c_double), real(variance(i)%im,c_double), real(variance(i)%covariance,c_double), i=1,16)])
   end subroutine case_analytic_signal_u_f32
@@ -1564,6 +1669,20 @@ contains
     scratch=scratch, &
     detail=detail)
     call check_status(status, detail, 'multitaper_u_f32')
+    status = multitaper_f32( &
+    x=x, &
+    std_dev=std_dev, &
+    rate=rate, &
+    half_bandwidth=half_bandwidth, &
+    taper_count=taper_count, &
+    weighting=weighting, &
+    power=power, &
+    uncertainty_std_dev=uncertainty_std_dev, &
+    bias=bias, &
+    degrees_of_freedom=degrees_of_freedom, &
+    scratch=scratch, &
+    detail=detail)
+    call check_status(status, detail, 'multitaper_f32 optional std_dev')
     call compare('multitaper_u_f32', 'power', [(real(power(i),c_double), i=1,9)])
     call compare('multitaper_u_f32', 'uncertainty_std_dev', [(real(uncertainty_std_dev(i),c_double), i=1,9)])
     call compare('multitaper_u_f32', 'bias', [(real(bias(i),c_double), i=1,9)])
@@ -1723,6 +1842,18 @@ contains
     bias=bias, &
     detail=detail)
     call check_status(status, detail, 'lomb_scargle_u_f32')
+    status = lomb_scargle_f32( &
+    t=t, &
+    y=y, &
+    std_dev=std_dev, &
+    frequencies=frequencies, &
+    terms=terms, &
+    fit_mean=fit_mean, &
+    power=power, &
+    uncertainty_std_dev=uncertainty_std_dev, &
+    bias=bias, &
+    detail=detail)
+    call check_status(status, detail, 'lomb_scargle_f32 optional std_dev')
     call compare('lomb_scargle_u_f32', 'power', [(real(power(i),c_double), i=1,3)])
     call compare('lomb_scargle_u_f32', 'uncertainty_std_dev', [(real(uncertainty_std_dev(i),c_double), i=1,3)])
     call compare('lomb_scargle_u_f32', 'bias', [(real(bias(i),c_double), i=1,3)])
@@ -1783,6 +1914,7 @@ contains
     type(rm_complex_f32), target :: std_dev(1)
     type(rm_complex_f32), target :: work(8192)
     type(rm_toneresult_f32), target :: result(1)
+    real(c_float), target :: plain_tone(1), plain_sd(1)
     x%re = 0
     x%im = 0
     do i=1, size(x)
@@ -1806,6 +1938,16 @@ contains
     result=result, &
     detail=detail)
     call check_status(status, detail, 'tone_frequency_u_f32')
+    status = tone_frequency_f32( &
+    x=x, &
+    std_dev=std_dev, &
+    work=work, &
+    result=plain_tone, &
+    detail=detail, &
+    frequency_std_dev=plain_sd)
+    call check_status(status, detail, 'tone_frequency_f32 optional std_dev')
+    result%frequency = plain_tone
+    result%std_dev = plain_sd
     call compare('tone_frequency_u_f32', 'result', [(real(result(i)%frequency,c_double), real(result(i)%std_dev,c_double), i=1,1)])
   end subroutine case_tone_frequency_u_f32
   subroutine case_naff_f32()

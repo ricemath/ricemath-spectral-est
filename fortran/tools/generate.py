@@ -76,7 +76,8 @@ for export, request in EXPORTS:
     name = op + '_values' if base in FACADE else op
     args = [field for _, field in fields] + ['detail']
     code += [f'  ! Call {export}. Return its status and argument detail; never stop.',
-             '  ! Array lengths and units follow the C header. See README.md for an example.']
+             '  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.',
+             f'  ! Tested example: test/replay.f90, case_{op}. See README.md for inputs.']
     code += lines_call(f'  function {name}(', args, ') result(status)')
     for typ, field in fields:
         if typ.startswith(('rm_view_', 'rm_buffer_')):
@@ -87,13 +88,15 @@ for export, request in EXPORTS:
             code += [f'    {ftype(typ)}, intent(in) :: {field}']
     code += ['    type(rm_detail), intent(out) :: detail', '    integer(c_int32_t) :: status',
              f'    type({request}) :: a']
+    if base == 'lomb_scargle_fast':
+        code += [f'    {ftype("float" if op.endswith("f32") else "double")}, target :: unit_weight(1)']
     for typ, field in fields:
         if typ.startswith('rm_buffer_'):
             code += [f'    {ftype(element(typ))}, target :: stage_{field}(size({field}))']
     for typ, field in fields:
         if typ.startswith(('rm_view_', 'rm_buffer_')):
             if base == 'lomb_scargle_fast' and field == 'std_dev':
-                code += ['    a%std_dev%data = c_null_ptr', '    a%std_dev%len = 0', '    if (present(std_dev)) then']
+                code += ['    unit_weight = 1', '    a%std_dev%data = c_loc(unit_weight)', '    a%std_dev%len = 1', '    if (present(std_dev)) then']
             code += [f'    a%{field}%data = c_loc({field})', f'    a%{field}%len = size({field}, kind=c_size_t)']
             if base == 'lomb_scargle_fast' and field == 'std_dev':
                 code += ['    end if']
@@ -119,7 +122,8 @@ for export, request in EXPORTS:
     if base == 'tone_frequency':
         extras += [('rm_buffer_' + ('f32' if suffix else 'f64'), 'frequency_std_dev')]
     code += [f'  ! {base}: optional std_dev selects uncertainty propagation.',
-             '  ! Supply each uncertainty output too. Missing outputs return RM_LENGTH.']
+             '  ! Supply each uncertainty output too. Missing outputs return RM_LENGTH.',
+             f'  ! Tested example: test/replay.f90, case_{base}_u{suffix}.']
     code += lines_call(f'  function {op}(', names + ['detail'] + [n for _, n in extras], ') result(status)')
     for typ, n in fields:
         if n == 'std_dev':
@@ -139,7 +143,7 @@ for export, request in EXPORTS:
     if base == 'multitaper':
         code += ['    integer(c_int32_t) :: selected_weighting']
     if base == 'lomb_scargle':
-        code += [f'    {ftype("float" if suffix else "double")}, target :: empty(0)']
+        code += [f'    {ftype("float" if suffix else "double")}, target :: unit_weight(1)']
     code += ['    if (present(std_dev)) then']
     required = [n for _, n in extras if n not in ('std_dev', 'weighting')]
     if base == 'lomb_scargle':
@@ -160,7 +164,9 @@ for export, request in EXPORTS:
         code += ['      if (status == RM_OK) then', '        result = tone%frequency',
                  '        frequency_std_dev = tone%std_dev', '      end if']
     code += ['    else']
-    code += lines_call(f'      status = {op}_values(', [('empty' if n == 'std_dev' else n) for _, n in fields] + ['detail'])
+    if base == 'lomb_scargle':
+        code += ['      unit_weight = 1']
+    code += lines_call(f'      status = {op}_values(', [('unit_weight' if n == 'std_dev' else n) for _, n in fields] + ['detail'])
     code += ['    end if', f'  end function {op}']
 code += ['  function missing_outputs(detail) result(status)', '    type(rm_detail), intent(out) :: detail',
          '    integer(c_int32_t) :: status', '    detail%kind = RM_LENGTH',
