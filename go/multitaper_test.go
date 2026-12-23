@@ -1,6 +1,7 @@
 package spectralest
 
 import (
+	"errors"
 	"math"
 	"strings"
 	"testing"
