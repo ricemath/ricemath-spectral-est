@@ -1,4 +1,5 @@
 """Write independent direct C calls for every header export, without R marshalling."""
+import re
 import runpy
 import sys
 from pathlib import Path
@@ -41,8 +42,10 @@ for element in g['elements']:
     code += ([f'        printf("%.17g,", (double)p[i].{mn});' for _, mn in members]
              if members else ['        printf("%.17g,", (double)p[i]);'])
     code += ['    }', "    putchar('\\n');", '}']
-code += ['int main(void) {']
+helpers = code
+cases = {}
 for export, struct in exports:
+    code = []
     op = export.removeprefix('rm_spectralest_')
     base = op.removesuffix('_f32')
     fields = structs[struct]
@@ -97,7 +100,28 @@ for export, struct in exports:
     for name, n, element in outputs:
         code += [f'        print_{element}("{op}", "{name}", p_{name}, {n});']
     code += ['    }']
-code += ['    return 0;', '}']
+    cases[op] = '\n'.join(code)
+code = helpers
+calls = []
+for op, case in cases.items():
+    if op.endswith('_f32'):
+        continue
+    # Both precisions run the same case, with the header's concrete types.
+    single = op + '_f32'
+    tokens = re.findall(r'"[^"\n]*"|\b\w+\b|.', case, re.DOTALL)
+    other = re.findall(r'"[^"\n]*"|\b\w+\b|.', cases[single], re.DOTALL)
+    if len(tokens) != len(other):
+        raise ValueError('precision case structure differs: ' + op)
+    pairs = list(dict.fromkeys((a, b) for a, b in zip(tokens, other) if a != b))
+    parameters = {pair: f'P{i}' for i, pair in enumerate(pairs)}
+    shared = ''.join(parameters.get((a, b), a) for a, b in zip(tokens, other))
+    macro = 'CASE_' + op.upper()
+    code += [f'#define {macro}(' + ', '.join(parameters.values()) + ') \\']
+    lines = shared.splitlines()
+    code += [line + ' \\' for line in lines[:-1]] + lines[-1:]
+    for precision in (0, 1):
+        calls += [f'    {macro}(' + ', '.join(pair[precision] for pair in pairs) + ');']
+code += ['int main(void) {', *calls, '    return 0;', '}']
 output = '\n'.join(code)+'\n'
 path = ROOT / 'r/tests/oracle.c'
 if '--check' in sys.argv:

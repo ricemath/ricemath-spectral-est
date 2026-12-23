@@ -129,1112 +129,643 @@ static void print_usize(const char *op, const char *name, const size_t *p, size_
     }
     putchar('\n');
 }
+#define CASE_COSINE_WINDOW(P0, P1, P2, P3, P4, P5, P6) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        a.window = 1; \
+        a.symmetry = 1; \
+        P1 p_out[8] = {0}, s_out[8] = {0}; \
+        a.out = (P2){p_out, 8, s_out}; \
+        int status = P3(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P4, detail.argument, detail.reason); return 1; } \
+        P5(P6, "out", p_out, 8); \
+    }
+#define CASE_POLAR(P0, P1, P2, P3, P4, P5, P6) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        a.value.re = 3; \
+        a.value.im = 4; \
+        a.variance.re = 0.25; \
+        a.variance.im = 0.25; \
+        a.variance.covariance = 0; \
+        P1 p_result[1] = {0}, s_result[1] = {0}; \
+        a.result = (P2){p_result, 1, s_result}; \
+        int status = P3(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P4, detail.argument, detail.reason); return 1; } \
+        P5(P6, "result", p_result, 1); \
+    }
+#define CASE_KAISER(P0, P1, P2, P3, P4, P5, P6) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        a.beta = 2; \
+        P1 p_out[8] = {0}, s_out[8] = {0}; \
+        a.out = (P2){p_out, 8, s_out}; \
+        int status = P3(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P4, detail.argument, detail.reason); return 1; } \
+        P5(P6, "out", p_out, 8); \
+    }
+#define CASE_COHERENT_GAIN(P0, P1, P2, P3, P4, P5, P6, P7, P8) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_window[8] = {0}; \
+        P2(p_window, 8, "window", "coherent_gain"); \
+        a.window = (P3){p_window, 8}; \
+        P1 p_result[1] = {0}, s_result[1] = {0}; \
+        a.result = (P4){p_result, 1, s_result}; \
+        int status = P5(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P6, detail.argument, detail.reason); return 1; } \
+        P7(P8, "result", p_result, 1); \
+    }
+#define CASE_NOISE_BANDWIDTH(P0, P1, P2, P3, P4, P5, P6, P7, P8) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_window[8] = {0}; \
+        P2(p_window, 8, "window", "noise_bandwidth"); \
+        a.window = (P3){p_window, 8}; \
+        P1 p_result[1] = {0}, s_result[1] = {0}; \
+        a.result = (P4){p_result, 1, s_result}; \
+        int status = P5(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P6, detail.argument, detail.reason); return 1; } \
+        P7(P8, "result", p_result, 1); \
+    }
+#define CASE_DPSS(P0, P1, P2, P3, P4, P5, P6) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        a.half_bandwidth = 2.5; \
+        a.count = 2; \
+        P1 p_out[32] = {0}, s_out[32] = {0}; \
+        a.out = (P2){p_out, 32, s_out}; \
+        P1 p_ratios[2] = {0}, s_ratios[2] = {0}; \
+        a.ratios = (P2){p_ratios, 2, s_ratios}; \
+        double p_work[8192] = {0}, s_work[8192] = {0}; \
+        a.work = (rm_buffer_f64){p_work, 8192, s_work}; \
+        int status = P3(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P4, detail.argument, detail.reason); return 1; } \
+        P5(P6, "out", p_out, 32); \
+        P5(P6, "ratios", p_ratios, 2); \
+    }
+#define CASE_WELCH(P0, P1, P2, P3, P4, P5, P6, P7, P8) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_x[16] = {0}; \
+        P2(p_x, 16, "x", "welch"); \
+        a.x = (P3){p_x, 16}; \
+        a.rate = 2; \
+        P1 p_window[8] = {0}; \
+        P2(p_window, 8, "window", "welch"); \
+        a.window = (P3){p_window, 8}; \
+        a.overlap = 4; \
+        a.detrend = 1; \
+        a.scaling = 0; \
+        P1 p_power[5] = {0}, s_power[5] = {0}; \
+        a.power = (P4){p_power, 5, s_power}; \
+        P1 p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
+        a.scratch = (P4){p_scratch, 8192, s_scratch}; \
+        int status = P5(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P6, detail.argument, detail.reason); return 1; } \
+        P7(P8, "power", p_power, 5); \
+    }
+#define CASE_WELCH_U(P0, P1, P2, P3, P4, P5, P6, P7, P8) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_x[16] = {0}; \
+        P2(p_x, 16, "x", "welch_u"); \
+        a.x = (P3){p_x, 16}; \
+        P1 p_std_dev[1] = {0}; \
+        P2(p_std_dev, 1, "std_dev", "welch_u"); \
+        a.std_dev = (P3){p_std_dev, 1}; \
+        a.rate = 2; \
+        P1 p_window[8] = {0}; \
+        P2(p_window, 8, "window", "welch_u"); \
+        a.window = (P3){p_window, 8}; \
+        a.overlap = 4; \
+        a.detrend = 1; \
+        a.scaling = 0; \
+        P1 p_power[5] = {0}, s_power[5] = {0}; \
+        a.power = (P4){p_power, 5, s_power}; \
+        P1 p_uncertainty_std_dev[5] = {0}, s_uncertainty_std_dev[5] = {0}; \
+        a.uncertainty_std_dev = (P4){p_uncertainty_std_dev, 5, s_uncertainty_std_dev}; \
+        P1 p_bias[5] = {0}, s_bias[5] = {0}; \
+        a.bias = (P4){p_bias, 5, s_bias}; \
+        P1 p_degrees_of_freedom[5] = {0}, s_degrees_of_freedom[5] = {0}; \
+        a.degrees_of_freedom = (P4){p_degrees_of_freedom, 5, s_degrees_of_freedom}; \
+        P1 p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
+        a.scratch = (P4){p_scratch, 8192, s_scratch}; \
+        int status = P5(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P6, detail.argument, detail.reason); return 1; } \
+        P7(P8, "power", p_power, 5); \
+        P7(P8, "uncertainty_std_dev", p_uncertainty_std_dev, 5); \
+        P7(P8, "bias", p_bias, 5); \
+        P7(P8, "degrees_of_freedom", p_degrees_of_freedom, 5); \
+    }
+#define CASE_STFT(P0, P1, P2, P3, P4, P5, P6, P7, P8, P9) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_x[16] = {0}; \
+        P2(p_x, 16, "x", "stft"); \
+        a.x = (P3){p_x, 16}; \
+        P1 p_window[8] = {0}; \
+        P2(p_window, 8, "window", "stft"); \
+        a.window = (P3){p_window, 8}; \
+        a.hop = 2; \
+        P4 p_out[25] = {0}, s_out[25] = {0}; \
+        a.out = (P5){p_out, 25, s_out}; \
+        P4 p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
+        a.scratch = (P5){p_scratch, 8192, s_scratch}; \
+        size_t p_result[1] = {0}, s_result[1] = {0}; \
+        a.result = (rm_buffer_usize){p_result, 1, s_result}; \
+        int status = P6(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P7, detail.argument, detail.reason); return 1; } \
+        P8(P9, "out", p_out, 25); \
+        print_usize(P9, "result", p_result, 1); \
+    }
+#define CASE_ISTFT(P0, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_x[5] = {0}; \
+        P2(p_x, 5, "x", "istft"); \
+        a.x = (P3){p_x, 5}; \
+        P4 p_window[8] = {0}; \
+        P5(p_window, 8, "window", "istft"); \
+        a.window = (P6){p_window, 8}; \
+        a.hop = 2; \
+        P4 p_out[8] = {0}, s_out[8] = {0}; \
+        a.out = (P7){p_out, 8, s_out}; \
+        P1 p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
+        a.scratch = (P8){p_scratch, 8192, s_scratch}; \
+        size_t p_result[1] = {0}, s_result[1] = {0}; \
+        a.result = (rm_buffer_usize){p_result, 1, s_result}; \
+        int status = P9(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P10, detail.argument, detail.reason); return 1; } \
+        P11(P12, "out", p_out, 8); \
+        print_usize(P12, "result", p_result, 1); \
+    }
+#define CASE_ANALYTIC_SIGNAL(P0, P1, P2, P3, P4, P5, P6, P7, P8, P9) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_x[16] = {0}; \
+        P2(p_x, 16, "x", "analytic_signal"); \
+        a.x = (P3){p_x, 16}; \
+        P4 p_out[16] = {0}, s_out[16] = {0}; \
+        a.out = (P5){p_out, 16, s_out}; \
+        P4 p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
+        a.scratch = (P5){p_scratch, 8192, s_scratch}; \
+        int status = P6(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P7, detail.argument, detail.reason); return 1; } \
+        P8(P9, "out", p_out, 16); \
+    }
+#define CASE_STFT_U(P0, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_x[16] = {0}; \
+        P2(p_x, 16, "x", "stft_u"); \
+        a.x = (P3){p_x, 16}; \
+        P1 p_std_dev[1] = {0}; \
+        P2(p_std_dev, 1, "std_dev", "stft_u"); \
+        a.std_dev = (P3){p_std_dev, 1}; \
+        P1 p_window[8] = {0}; \
+        P2(p_window, 8, "window", "stft_u"); \
+        a.window = (P3){p_window, 8}; \
+        a.hop = 2; \
+        P4 p_out[25] = {0}, s_out[25] = {0}; \
+        a.out = (P5){p_out, 25, s_out}; \
+        P6 p_variance[25] = {0}, s_variance[25] = {0}; \
+        a.variance = (P7){p_variance, 25, s_variance}; \
+        P4 p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
+        a.scratch = (P5){p_scratch, 8192, s_scratch}; \
+        size_t p_result[1] = {0}, s_result[1] = {0}; \
+        a.result = (rm_buffer_usize){p_result, 1, s_result}; \
+        int status = P8(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P9, detail.argument, detail.reason); return 1; } \
+        P10(P11, "out", p_out, 25); \
+        P12(P11, "variance", p_variance, 25); \
+        print_usize(P11, "result", p_result, 1); \
+    }
+#define CASE_ANALYTIC_SIGNAL_U(P0, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_x[16] = {0}; \
+        P2(p_x, 16, "x", "analytic_signal_u"); \
+        a.x = (P3){p_x, 16}; \
+        P1 p_std_dev[1] = {0}; \
+        P2(p_std_dev, 1, "std_dev", "analytic_signal_u"); \
+        a.std_dev = (P3){p_std_dev, 1}; \
+        P4 p_out[16] = {0}, s_out[16] = {0}; \
+        a.out = (P5){p_out, 16, s_out}; \
+        P6 p_variance[16] = {0}, s_variance[16] = {0}; \
+        a.variance = (P7){p_variance, 16, s_variance}; \
+        P4 p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
+        a.scratch = (P5){p_scratch, 8192, s_scratch}; \
+        int status = P8(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P9, detail.argument, detail.reason); return 1; } \
+        P10(P11, "out", p_out, 16); \
+        P12(P11, "variance", p_variance, 16); \
+    }
+#define CASE_MULTITAPER(P0, P1, P2, P3, P4, P5, P6, P7, P8) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_x[16] = {0}; \
+        P2(p_x, 16, "x", "multitaper"); \
+        a.x = (P3){p_x, 16}; \
+        a.rate = 2; \
+        a.half_bandwidth = 2.5; \
+        a.taper_count = 3; \
+        P1 p_power[9] = {0}, s_power[9] = {0}; \
+        a.power = (P4){p_power, 9, s_power}; \
+        double p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
+        a.scratch = (rm_buffer_f64){p_scratch, 8192, s_scratch}; \
+        int status = P5(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P6, detail.argument, detail.reason); return 1; } \
+        P7(P8, "power", p_power, 9); \
+    }
+#define CASE_MULTITAPER_ADAPTIVE(P0, P1, P2, P3, P4, P5, P6, P7, P8) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_x[16] = {0}; \
+        P2(p_x, 16, "x", "multitaper_adaptive"); \
+        a.x = (P3){p_x, 16}; \
+        a.rate = 2; \
+        a.half_bandwidth = 2.5; \
+        a.taper_count = 3; \
+        P1 p_power[9] = {0}, s_power[9] = {0}; \
+        a.power = (P4){p_power, 9, s_power}; \
+        double p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
+        a.scratch = (rm_buffer_f64){p_scratch, 8192, s_scratch}; \
+        int status = P5(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P6, detail.argument, detail.reason); return 1; } \
+        P7(P8, "power", p_power, 9); \
+    }
+#define CASE_MULTITAPER_F_TEST(P0, P1, P2, P3, P4, P5, P6, P7, P8) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_x[16] = {0}; \
+        P2(p_x, 16, "x", "multitaper_f_test"); \
+        a.x = (P3){p_x, 16}; \
+        a.rate = 2; \
+        a.half_bandwidth = 2.5; \
+        a.taper_count = 3; \
+        P1 p_f[9] = {0}, s_f[9] = {0}; \
+        a.f = (P4){p_f, 9, s_f}; \
+        double p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
+        a.scratch = (rm_buffer_f64){p_scratch, 8192, s_scratch}; \
+        int status = P5(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P6, detail.argument, detail.reason); return 1; } \
+        P7(P8, "f", p_f, 9); \
+    }
+#define CASE_MULTITAPER_U(P0, P1, P2, P3, P4, P5, P6, P7, P8) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_x[16] = {0}; \
+        P2(p_x, 16, "x", "multitaper_u"); \
+        a.x = (P3){p_x, 16}; \
+        P1 p_std_dev[1] = {0}; \
+        P2(p_std_dev, 1, "std_dev", "multitaper_u"); \
+        a.std_dev = (P3){p_std_dev, 1}; \
+        a.rate = 2; \
+        a.half_bandwidth = 2.5; \
+        a.taper_count = 3; \
+        a.weighting = 1; \
+        P1 p_power[9] = {0}, s_power[9] = {0}; \
+        a.power = (P4){p_power, 9, s_power}; \
+        P1 p_uncertainty_std_dev[9] = {0}, s_uncertainty_std_dev[9] = {0}; \
+        a.uncertainty_std_dev = (P4){p_uncertainty_std_dev, 9, s_uncertainty_std_dev}; \
+        P1 p_bias[9] = {0}, s_bias[9] = {0}; \
+        a.bias = (P4){p_bias, 9, s_bias}; \
+        P1 p_degrees_of_freedom[9] = {0}, s_degrees_of_freedom[9] = {0}; \
+        a.degrees_of_freedom = (P4){p_degrees_of_freedom, 9, s_degrees_of_freedom}; \
+        double p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
+        a.scratch = (rm_buffer_f64){p_scratch, 8192, s_scratch}; \
+        int status = P5(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P6, detail.argument, detail.reason); return 1; } \
+        P7(P8, "power", p_power, 9); \
+        P7(P8, "uncertainty_std_dev", p_uncertainty_std_dev, 9); \
+        P7(P8, "bias", p_bias, 9); \
+        P7(P8, "degrees_of_freedom", p_degrees_of_freedom, 9); \
+    }
+#define CASE_LOMB_SCARGLE(P0, P1, P2, P3, P4, P5, P6, P7, P8) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_t[16] = {0}; \
+        P2(p_t, 16, "t", "lomb_scargle"); \
+        a.t = (P3){p_t, 16}; \
+        P1 p_y[16] = {0}; \
+        P2(p_y, 16, "y", "lomb_scargle"); \
+        a.y = (P3){p_y, 16}; \
+        P1 p_std_dev[1] = {0}; \
+        P2(p_std_dev, 1, "std_dev", "lomb_scargle"); \
+        a.std_dev = (P3){p_std_dev, 1}; \
+        P1 p_frequencies[3] = {0}; \
+        P2(p_frequencies, 3, "frequencies", "lomb_scargle"); \
+        a.frequencies = (P3){p_frequencies, 3}; \
+        a.terms = 1; \
+        a.fit_mean = 1; \
+        P1 p_power[3] = {0}, s_power[3] = {0}; \
+        a.power = (P4){p_power, 3, s_power}; \
+        int status = P5(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P6, detail.argument, detail.reason); return 1; } \
+        P7(P8, "power", p_power, 3); \
+    }
+#define CASE_FAST_SCRATCH_LEN(P0, P1, P2, P3) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        a.count = 3; \
+        a.terms = 1; \
+        a.fit_mean = 1; \
+        size_t p_result[1] = {0}, s_result[1] = {0}; \
+        a.result = (rm_buffer_usize){p_result, 1, s_result}; \
+        int status = P1(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P2, detail.argument, detail.reason); return 1; } \
+        print_usize(P3, "result", p_result, 1); \
+    }
+#define CASE_LOMB_SCARGLE_FAST(P0, P1, P2, P3, P4, P5, P6, P7, P8) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_t[16] = {0}; \
+        P2(p_t, 16, "t", "lomb_scargle_fast"); \
+        a.t = (P3){p_t, 16}; \
+        P1 p_y[16] = {0}; \
+        P2(p_y, 16, "y", "lomb_scargle_fast"); \
+        a.y = (P3){p_y, 16}; \
+        P1 p_std_dev[1] = {0}; \
+        P2(p_std_dev, 1, "std_dev", "lomb_scargle_fast"); \
+        a.std_dev = (P3){p_std_dev, 1}; \
+        P1 p_frequencies[3] = {0}; \
+        P2(p_frequencies, 3, "frequencies", "lomb_scargle_fast"); \
+        a.frequencies = (P3){p_frequencies, 3}; \
+        a.terms = 1; \
+        a.fit_mean = 1; \
+        P1 p_power[3] = {0}, s_power[3] = {0}; \
+        a.power = (P4){p_power, 3, s_power}; \
+        double p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
+        a.scratch = (rm_buffer_f64){p_scratch, 8192, s_scratch}; \
+        int status = P5(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P6, detail.argument, detail.reason); return 1; } \
+        P7(P8, "power", p_power, 3); \
+    }
+#define CASE_LOMB_SCARGLE_U(P0, P1, P2, P3, P4, P5, P6, P7, P8) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_t[16] = {0}; \
+        P2(p_t, 16, "t", "lomb_scargle_u"); \
+        a.t = (P3){p_t, 16}; \
+        P1 p_y[16] = {0}; \
+        P2(p_y, 16, "y", "lomb_scargle_u"); \
+        a.y = (P3){p_y, 16}; \
+        P1 p_std_dev[1] = {0}; \
+        P2(p_std_dev, 1, "std_dev", "lomb_scargle_u"); \
+        a.std_dev = (P3){p_std_dev, 1}; \
+        P1 p_frequencies[3] = {0}; \
+        P2(p_frequencies, 3, "frequencies", "lomb_scargle_u"); \
+        a.frequencies = (P3){p_frequencies, 3}; \
+        a.terms = 1; \
+        a.fit_mean = 1; \
+        P1 p_power[3] = {0}, s_power[3] = {0}; \
+        a.power = (P4){p_power, 3, s_power}; \
+        P1 p_uncertainty_std_dev[3] = {0}, s_uncertainty_std_dev[3] = {0}; \
+        a.uncertainty_std_dev = (P4){p_uncertainty_std_dev, 3, s_uncertainty_std_dev}; \
+        P1 p_bias[3] = {0}, s_bias[3] = {0}; \
+        a.bias = (P4){p_bias, 3, s_bias}; \
+        int status = P5(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P6, detail.argument, detail.reason); return 1; } \
+        P7(P8, "power", p_power, 3); \
+        P7(P8, "uncertainty_std_dev", p_uncertainty_std_dev, 3); \
+        P7(P8, "bias", p_bias, 3); \
+    }
+#define CASE_FALSE_ALARM_PROBABILITY(P0, P1, P2, P3, P4, P5, P6) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        a.power = 0.5; \
+        a.samples = 16; \
+        a.terms = 1; \
+        a.fit_mean = 1; \
+        P1 p_result[1] = {0}, s_result[1] = {0}; \
+        a.result = (P2){p_result, 1, s_result}; \
+        int status = P3(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P4, detail.argument, detail.reason); return 1; } \
+        P5(P6, "result", p_result, 1); \
+    }
+#define CASE_TONE_FREQUENCY(P0, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_x[16] = {0}; \
+        P2(p_x, 16, "x", "tone_frequency"); \
+        a.x = (P3){p_x, 16}; \
+        P1 p_work[8192] = {0}, s_work[8192] = {0}; \
+        a.work = (P4){p_work, 8192, s_work}; \
+        P5 p_result[1] = {0}, s_result[1] = {0}; \
+        a.result = (P6){p_result, 1, s_result}; \
+        int status = P7(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P8, detail.argument, detail.reason); return 1; } \
+        P9(P10, "result", p_result, 1); \
+    }
+#define CASE_TONE_FREQUENCY_U(P0, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_x[16] = {0}; \
+        P2(p_x, 16, "x", "tone_frequency_u"); \
+        a.x = (P3){p_x, 16}; \
+        P1 p_std_dev[1] = {0}; \
+        P2(p_std_dev, 1, "std_dev", "tone_frequency_u"); \
+        a.std_dev = (P3){p_std_dev, 1}; \
+        P1 p_work[8192] = {0}, s_work[8192] = {0}; \
+        a.work = (P4){p_work, 8192, s_work}; \
+        P5 p_result[1] = {0}, s_result[1] = {0}; \
+        a.result = (P6){p_result, 1, s_result}; \
+        int status = P7(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P8, detail.argument, detail.reason); return 1; } \
+        P9(P10, "result", p_result, 1); \
+    }
+#define CASE_NAFF(P0, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_x[16] = {0}; \
+        P2(p_x, 16, "x", "naff"); \
+        a.x = (P3){p_x, 16}; \
+        a.count = 1; \
+        P4 p_out[1] = {0}, s_out[1] = {0}; \
+        a.out = (P5){p_out, 1, s_out}; \
+        P1 p_work[8192] = {0}, s_work[8192] = {0}; \
+        a.work = (P6){p_work, 8192, s_work}; \
+        int status = P7(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P8, detail.argument, detail.reason); return 1; } \
+        P9(P10, "out", p_out, 1); \
+    }
+#define CASE_WELCH_NEW(P0, P1, P2, P3, P4, P5, P6, P7, P8) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        a.rate = 2; \
+        a.overlap = 4; \
+        a.detrend = 1; \
+        a.scaling = 0; \
+        P1 p_window[8] = {0}; \
+        P2(p_window, 8, "window", "welch_new"); \
+        a.window = (P3){p_window, 8}; \
+        P1 p_x[1] = {0}; \
+        P2(p_x, 1, "x", "welch_new"); \
+        a.x = (P3){p_x, 0}; \
+        P1 p_archive[16] = {0}, s_archive[16] = {0}; \
+        a.archive = (P4){p_archive, 16, s_archive}; \
+        size_t p_used[1] = {0}, s_used[1] = {0}; \
+        a.used = (rm_buffer_usize){p_used, 1, s_used}; \
+        size_t p_result[1] = {0}, s_result[1] = {0}; \
+        a.result = (rm_buffer_usize){p_result, 1, s_result}; \
+        P1 p_power[5] = {0}, s_power[5] = {0}; \
+        a.power = (P4){p_power, 5, s_power}; \
+        P1 p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
+        a.scratch = (P4){p_scratch, 8192, s_scratch}; \
+        int status = P5(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P6, detail.argument, detail.reason); return 1; } \
+        print_usize(P7, "used", p_used, 1); \
+        print_usize(P7, "result", p_result, 1); \
+        P8(P7, "power", p_power, 5); \
+    }
+#define CASE_WELCH_PUSH(P0, P1, P2, P3, P4, P5, P6, P7, P8) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        a.rate = 2; \
+        a.overlap = 4; \
+        a.detrend = 1; \
+        a.scaling = 0; \
+        P1 p_window[8] = {0}; \
+        P2(p_window, 8, "window", "welch_push"); \
+        a.window = (P3){p_window, 8}; \
+        P1 p_x[16] = {0}; \
+        P2(p_x, 16, "x", "welch_push"); \
+        a.x = (P3){p_x, 16}; \
+        P1 p_archive[16] = {0}, s_archive[16] = {0}; \
+        a.archive = (P4){p_archive, 16, s_archive}; \
+        size_t p_used[1] = {0}, s_used[1] = {0}; \
+        a.used = (rm_buffer_usize){p_used, 1, s_used}; \
+        size_t p_result[1] = {0}, s_result[1] = {0}; \
+        a.result = (rm_buffer_usize){p_result, 1, s_result}; \
+        P1 p_power[5] = {0}, s_power[5] = {0}; \
+        a.power = (P4){p_power, 5, s_power}; \
+        P1 p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
+        a.scratch = (P4){p_scratch, 8192, s_scratch}; \
+        int status = P5(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P6, detail.argument, detail.reason); return 1; } \
+        print_usize(P7, "used", p_used, 1); \
+        print_usize(P7, "result", p_result, 1); \
+        P8(P7, "power", p_power, 5); \
+    }
+#define CASE_WELCH_FINISH(P0, P1, P2, P3, P4, P5, P6, P7, P8, P9) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        a.rate = 2; \
+        a.overlap = 4; \
+        a.detrend = 1; \
+        a.scaling = 0; \
+        P1 p_window[8] = {0}; \
+        P2(p_window, 8, "window", "welch_finish"); \
+        a.window = (P3){p_window, 8}; \
+        P1 p_x[1] = {0}; \
+        P2(p_x, 1, "x", "welch_finish"); \
+        a.x = (P3){p_x, 0}; \
+        P1 p_archive[16] = {0}, s_archive[16] = {0}; \
+        a.archive = (P4){p_archive, 16, s_archive}; \
+        size_t p_used[1] = {0}, s_used[1] = {0}; \
+        a.used = (rm_buffer_usize){p_used, 1, s_used}; \
+        size_t p_result[1] = {0}, s_result[1] = {0}; \
+        a.result = (rm_buffer_usize){p_result, 1, s_result}; \
+        P1 p_power[5] = {0}, s_power[5] = {0}; \
+        a.power = (P4){p_power, 5, s_power}; \
+        P1 p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
+        a.scratch = (P4){p_scratch, 8192, s_scratch}; \
+        P1 block[16]; \
+        for (size_t i=0; i<16; ++i) block[i]=(P1)(sin(0.7*(double)i)+0.1*(double)i); \
+        a.x.data=block; a.x.len=16; \
+        if (P5(a, &detail) != RM_OK) return 2; \
+        a.x.len=0; \
+        int status = P6(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P7, detail.argument, detail.reason); return 1; } \
+        print_usize(P8, "used", p_used, 1); \
+        print_usize(P8, "result", p_result, 1); \
+        P9(P8, "power", p_power, 5); \
+    }
 int main(void) {
-    {
-        rm_cosinewindowargs a = {0};
-        rm_detail detail = {0};
-        a.window = 1;
-        a.symmetry = 1;
-        double p_out[8] = {0}, s_out[8] = {0};
-        a.out = (rm_buffer_f64){p_out, 8, s_out};
-        int status = rm_spectralest_cosine_window(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "cosine_window: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f64("cosine_window", "out", p_out, 8);
-    }
-    {
-        rm_polarargs a = {0};
-        rm_detail detail = {0};
-        a.value.re = 3;
-        a.value.im = 4;
-        a.variance.re = 0.25;
-        a.variance.im = 0.25;
-        a.variance.covariance = 0;
-        rm_polar_f64 p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_polar_f64){p_result, 1, s_result};
-        int status = rm_spectralest_polar(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "polar: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_polar_f64("polar", "result", p_result, 1);
-    }
-    {
-        rm_kaiserargs a = {0};
-        rm_detail detail = {0};
-        a.beta = 2;
-        double p_out[8] = {0}, s_out[8] = {0};
-        a.out = (rm_buffer_f64){p_out, 8, s_out};
-        int status = rm_spectralest_kaiser(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "kaiser: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f64("kaiser", "out", p_out, 8);
-    }
-    {
-        rm_coherentgainargs a = {0};
-        rm_detail detail = {0};
-        double p_window[8] = {0};
-        fill_f64(p_window, 8, "window", "coherent_gain");
-        a.window = (rm_view_f64){p_window, 8};
-        double p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_f64){p_result, 1, s_result};
-        int status = rm_spectralest_coherent_gain(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "coherent_gain: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f64("coherent_gain", "result", p_result, 1);
-    }
-    {
-        rm_noisebandwidthargs a = {0};
-        rm_detail detail = {0};
-        double p_window[8] = {0};
-        fill_f64(p_window, 8, "window", "noise_bandwidth");
-        a.window = (rm_view_f64){p_window, 8};
-        double p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_f64){p_result, 1, s_result};
-        int status = rm_spectralest_noise_bandwidth(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "noise_bandwidth: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f64("noise_bandwidth", "result", p_result, 1);
-    }
-    {
-        rm_dpssargs a = {0};
-        rm_detail detail = {0};
-        a.half_bandwidth = 2.5;
-        a.count = 2;
-        double p_out[32] = {0}, s_out[32] = {0};
-        a.out = (rm_buffer_f64){p_out, 32, s_out};
-        double p_ratios[2] = {0}, s_ratios[2] = {0};
-        a.ratios = (rm_buffer_f64){p_ratios, 2, s_ratios};
-        double p_work[8192] = {0}, s_work[8192] = {0};
-        a.work = (rm_buffer_f64){p_work, 8192, s_work};
-        int status = rm_spectralest_dpss(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "dpss: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f64("dpss", "out", p_out, 32);
-        print_f64("dpss", "ratios", p_ratios, 2);
-    }
-    {
-        rm_welchargs a = {0};
-        rm_detail detail = {0};
-        double p_x[16] = {0};
-        fill_f64(p_x, 16, "x", "welch");
-        a.x = (rm_view_f64){p_x, 16};
-        a.rate = 2;
-        double p_window[8] = {0};
-        fill_f64(p_window, 8, "window", "welch");
-        a.window = (rm_view_f64){p_window, 8};
-        a.overlap = 4;
-        a.detrend = 1;
-        a.scaling = 0;
-        double p_power[5] = {0}, s_power[5] = {0};
-        a.power = (rm_buffer_f64){p_power, 5, s_power};
-        double p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_f64){p_scratch, 8192, s_scratch};
-        int status = rm_spectralest_welch(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "welch: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f64("welch", "power", p_power, 5);
-    }
-    {
-        rm_welchuargs a = {0};
-        rm_detail detail = {0};
-        double p_x[16] = {0};
-        fill_f64(p_x, 16, "x", "welch_u");
-        a.x = (rm_view_f64){p_x, 16};
-        double p_std_dev[1] = {0};
-        fill_f64(p_std_dev, 1, "std_dev", "welch_u");
-        a.std_dev = (rm_view_f64){p_std_dev, 1};
-        a.rate = 2;
-        double p_window[8] = {0};
-        fill_f64(p_window, 8, "window", "welch_u");
-        a.window = (rm_view_f64){p_window, 8};
-        a.overlap = 4;
-        a.detrend = 1;
-        a.scaling = 0;
-        double p_power[5] = {0}, s_power[5] = {0};
-        a.power = (rm_buffer_f64){p_power, 5, s_power};
-        double p_uncertainty_std_dev[5] = {0}, s_uncertainty_std_dev[5] = {0};
-        a.uncertainty_std_dev = (rm_buffer_f64){p_uncertainty_std_dev, 5, s_uncertainty_std_dev};
-        double p_bias[5] = {0}, s_bias[5] = {0};
-        a.bias = (rm_buffer_f64){p_bias, 5, s_bias};
-        double p_degrees_of_freedom[5] = {0}, s_degrees_of_freedom[5] = {0};
-        a.degrees_of_freedom = (rm_buffer_f64){p_degrees_of_freedom, 5, s_degrees_of_freedom};
-        double p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_f64){p_scratch, 8192, s_scratch};
-        int status = rm_spectralest_welch_u(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "welch_u: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f64("welch_u", "power", p_power, 5);
-        print_f64("welch_u", "uncertainty_std_dev", p_uncertainty_std_dev, 5);
-        print_f64("welch_u", "bias", p_bias, 5);
-        print_f64("welch_u", "degrees_of_freedom", p_degrees_of_freedom, 5);
-    }
-    {
-        rm_stftargs a = {0};
-        rm_detail detail = {0};
-        double p_x[16] = {0};
-        fill_f64(p_x, 16, "x", "stft");
-        a.x = (rm_view_f64){p_x, 16};
-        double p_window[8] = {0};
-        fill_f64(p_window, 8, "window", "stft");
-        a.window = (rm_view_f64){p_window, 8};
-        a.hop = 2;
-        rm_complex_f64 p_out[25] = {0}, s_out[25] = {0};
-        a.out = (rm_buffer_complex_f64){p_out, 25, s_out};
-        rm_complex_f64 p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_complex_f64){p_scratch, 8192, s_scratch};
-        size_t p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_usize){p_result, 1, s_result};
-        int status = rm_spectralest_stft(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "stft: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_complex_f64("stft", "out", p_out, 25);
-        print_usize("stft", "result", p_result, 1);
-    }
-    {
-        rm_istftargs a = {0};
-        rm_detail detail = {0};
-        rm_complex_f64 p_x[5] = {0};
-        fill_complex_f64(p_x, 5, "x", "istft");
-        a.x = (rm_view_complex_f64){p_x, 5};
-        double p_window[8] = {0};
-        fill_f64(p_window, 8, "window", "istft");
-        a.window = (rm_view_f64){p_window, 8};
-        a.hop = 2;
-        double p_out[8] = {0}, s_out[8] = {0};
-        a.out = (rm_buffer_f64){p_out, 8, s_out};
-        rm_complex_f64 p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_complex_f64){p_scratch, 8192, s_scratch};
-        size_t p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_usize){p_result, 1, s_result};
-        int status = rm_spectralest_istft(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "istft: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f64("istft", "out", p_out, 8);
-        print_usize("istft", "result", p_result, 1);
-    }
-    {
-        rm_analyticsignalargs a = {0};
-        rm_detail detail = {0};
-        double p_x[16] = {0};
-        fill_f64(p_x, 16, "x", "analytic_signal");
-        a.x = (rm_view_f64){p_x, 16};
-        rm_complex_f64 p_out[16] = {0}, s_out[16] = {0};
-        a.out = (rm_buffer_complex_f64){p_out, 16, s_out};
-        rm_complex_f64 p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_complex_f64){p_scratch, 8192, s_scratch};
-        int status = rm_spectralest_analytic_signal(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "analytic_signal: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_complex_f64("analytic_signal", "out", p_out, 16);
-    }
-    {
-        rm_stftuargs a = {0};
-        rm_detail detail = {0};
-        double p_x[16] = {0};
-        fill_f64(p_x, 16, "x", "stft_u");
-        a.x = (rm_view_f64){p_x, 16};
-        double p_std_dev[1] = {0};
-        fill_f64(p_std_dev, 1, "std_dev", "stft_u");
-        a.std_dev = (rm_view_f64){p_std_dev, 1};
-        double p_window[8] = {0};
-        fill_f64(p_window, 8, "window", "stft_u");
-        a.window = (rm_view_f64){p_window, 8};
-        a.hop = 2;
-        rm_complex_f64 p_out[25] = {0}, s_out[25] = {0};
-        a.out = (rm_buffer_complex_f64){p_out, 25, s_out};
-        rm_complexvariance_f64 p_variance[25] = {0}, s_variance[25] = {0};
-        a.variance = (rm_buffer_complexvariance_f64){p_variance, 25, s_variance};
-        rm_complex_f64 p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_complex_f64){p_scratch, 8192, s_scratch};
-        size_t p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_usize){p_result, 1, s_result};
-        int status = rm_spectralest_stft_u(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "stft_u: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_complex_f64("stft_u", "out", p_out, 25);
-        print_complexvariance_f64("stft_u", "variance", p_variance, 25);
-        print_usize("stft_u", "result", p_result, 1);
-    }
-    {
-        rm_analyticsignaluargs a = {0};
-        rm_detail detail = {0};
-        double p_x[16] = {0};
-        fill_f64(p_x, 16, "x", "analytic_signal_u");
-        a.x = (rm_view_f64){p_x, 16};
-        double p_std_dev[1] = {0};
-        fill_f64(p_std_dev, 1, "std_dev", "analytic_signal_u");
-        a.std_dev = (rm_view_f64){p_std_dev, 1};
-        rm_complex_f64 p_out[16] = {0}, s_out[16] = {0};
-        a.out = (rm_buffer_complex_f64){p_out, 16, s_out};
-        rm_complexvariance_f64 p_variance[16] = {0}, s_variance[16] = {0};
-        a.variance = (rm_buffer_complexvariance_f64){p_variance, 16, s_variance};
-        rm_complex_f64 p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_complex_f64){p_scratch, 8192, s_scratch};
-        int status = rm_spectralest_analytic_signal_u(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "analytic_signal_u: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_complex_f64("analytic_signal_u", "out", p_out, 16);
-        print_complexvariance_f64("analytic_signal_u", "variance", p_variance, 16);
-    }
-    {
-        rm_multitaperargs a = {0};
-        rm_detail detail = {0};
-        double p_x[16] = {0};
-        fill_f64(p_x, 16, "x", "multitaper");
-        a.x = (rm_view_f64){p_x, 16};
-        a.rate = 2;
-        a.half_bandwidth = 2.5;
-        a.taper_count = 3;
-        double p_power[9] = {0}, s_power[9] = {0};
-        a.power = (rm_buffer_f64){p_power, 9, s_power};
-        double p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_f64){p_scratch, 8192, s_scratch};
-        int status = rm_spectralest_multitaper(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "multitaper: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f64("multitaper", "power", p_power, 9);
-    }
-    {
-        rm_multitaperadaptiveargs a = {0};
-        rm_detail detail = {0};
-        double p_x[16] = {0};
-        fill_f64(p_x, 16, "x", "multitaper_adaptive");
-        a.x = (rm_view_f64){p_x, 16};
-        a.rate = 2;
-        a.half_bandwidth = 2.5;
-        a.taper_count = 3;
-        double p_power[9] = {0}, s_power[9] = {0};
-        a.power = (rm_buffer_f64){p_power, 9, s_power};
-        double p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_f64){p_scratch, 8192, s_scratch};
-        int status = rm_spectralest_multitaper_adaptive(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "multitaper_adaptive: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f64("multitaper_adaptive", "power", p_power, 9);
-    }
-    {
-        rm_multitaperftestargs a = {0};
-        rm_detail detail = {0};
-        double p_x[16] = {0};
-        fill_f64(p_x, 16, "x", "multitaper_f_test");
-        a.x = (rm_view_f64){p_x, 16};
-        a.rate = 2;
-        a.half_bandwidth = 2.5;
-        a.taper_count = 3;
-        double p_f[9] = {0}, s_f[9] = {0};
-        a.f = (rm_buffer_f64){p_f, 9, s_f};
-        double p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_f64){p_scratch, 8192, s_scratch};
-        int status = rm_spectralest_multitaper_f_test(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "multitaper_f_test: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f64("multitaper_f_test", "f", p_f, 9);
-    }
-    {
-        rm_multitaperuargs a = {0};
-        rm_detail detail = {0};
-        double p_x[16] = {0};
-        fill_f64(p_x, 16, "x", "multitaper_u");
-        a.x = (rm_view_f64){p_x, 16};
-        double p_std_dev[1] = {0};
-        fill_f64(p_std_dev, 1, "std_dev", "multitaper_u");
-        a.std_dev = (rm_view_f64){p_std_dev, 1};
-        a.rate = 2;
-        a.half_bandwidth = 2.5;
-        a.taper_count = 3;
-        a.weighting = 1;
-        double p_power[9] = {0}, s_power[9] = {0};
-        a.power = (rm_buffer_f64){p_power, 9, s_power};
-        double p_uncertainty_std_dev[9] = {0}, s_uncertainty_std_dev[9] = {0};
-        a.uncertainty_std_dev = (rm_buffer_f64){p_uncertainty_std_dev, 9, s_uncertainty_std_dev};
-        double p_bias[9] = {0}, s_bias[9] = {0};
-        a.bias = (rm_buffer_f64){p_bias, 9, s_bias};
-        double p_degrees_of_freedom[9] = {0}, s_degrees_of_freedom[9] = {0};
-        a.degrees_of_freedom = (rm_buffer_f64){p_degrees_of_freedom, 9, s_degrees_of_freedom};
-        double p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_f64){p_scratch, 8192, s_scratch};
-        int status = rm_spectralest_multitaper_u(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "multitaper_u: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f64("multitaper_u", "power", p_power, 9);
-        print_f64("multitaper_u", "uncertainty_std_dev", p_uncertainty_std_dev, 9);
-        print_f64("multitaper_u", "bias", p_bias, 9);
-        print_f64("multitaper_u", "degrees_of_freedom", p_degrees_of_freedom, 9);
-    }
-    {
-        rm_lombscargleargs a = {0};
-        rm_detail detail = {0};
-        double p_t[16] = {0};
-        fill_f64(p_t, 16, "t", "lomb_scargle");
-        a.t = (rm_view_f64){p_t, 16};
-        double p_y[16] = {0};
-        fill_f64(p_y, 16, "y", "lomb_scargle");
-        a.y = (rm_view_f64){p_y, 16};
-        double p_std_dev[1] = {0};
-        fill_f64(p_std_dev, 1, "std_dev", "lomb_scargle");
-        a.std_dev = (rm_view_f64){p_std_dev, 1};
-        double p_frequencies[3] = {0};
-        fill_f64(p_frequencies, 3, "frequencies", "lomb_scargle");
-        a.frequencies = (rm_view_f64){p_frequencies, 3};
-        a.terms = 1;
-        a.fit_mean = 1;
-        double p_power[3] = {0}, s_power[3] = {0};
-        a.power = (rm_buffer_f64){p_power, 3, s_power};
-        int status = rm_spectralest_lomb_scargle(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "lomb_scargle: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f64("lomb_scargle", "power", p_power, 3);
-    }
-    {
-        rm_fastscratchlenargs a = {0};
-        rm_detail detail = {0};
-        a.count = 3;
-        a.terms = 1;
-        a.fit_mean = 1;
-        size_t p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_usize){p_result, 1, s_result};
-        int status = rm_spectralest_fast_scratch_len(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "fast_scratch_len: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_usize("fast_scratch_len", "result", p_result, 1);
-    }
-    {
-        rm_lombscarglefastargs a = {0};
-        rm_detail detail = {0};
-        double p_t[16] = {0};
-        fill_f64(p_t, 16, "t", "lomb_scargle_fast");
-        a.t = (rm_view_f64){p_t, 16};
-        double p_y[16] = {0};
-        fill_f64(p_y, 16, "y", "lomb_scargle_fast");
-        a.y = (rm_view_f64){p_y, 16};
-        double p_std_dev[1] = {0};
-        fill_f64(p_std_dev, 1, "std_dev", "lomb_scargle_fast");
-        a.std_dev = (rm_view_f64){p_std_dev, 1};
-        double p_frequencies[3] = {0};
-        fill_f64(p_frequencies, 3, "frequencies", "lomb_scargle_fast");
-        a.frequencies = (rm_view_f64){p_frequencies, 3};
-        a.terms = 1;
-        a.fit_mean = 1;
-        double p_power[3] = {0}, s_power[3] = {0};
-        a.power = (rm_buffer_f64){p_power, 3, s_power};
-        double p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_f64){p_scratch, 8192, s_scratch};
-        int status = rm_spectralest_lomb_scargle_fast(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "lomb_scargle_fast: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f64("lomb_scargle_fast", "power", p_power, 3);
-    }
-    {
-        rm_lombscargleuargs a = {0};
-        rm_detail detail = {0};
-        double p_t[16] = {0};
-        fill_f64(p_t, 16, "t", "lomb_scargle_u");
-        a.t = (rm_view_f64){p_t, 16};
-        double p_y[16] = {0};
-        fill_f64(p_y, 16, "y", "lomb_scargle_u");
-        a.y = (rm_view_f64){p_y, 16};
-        double p_std_dev[1] = {0};
-        fill_f64(p_std_dev, 1, "std_dev", "lomb_scargle_u");
-        a.std_dev = (rm_view_f64){p_std_dev, 1};
-        double p_frequencies[3] = {0};
-        fill_f64(p_frequencies, 3, "frequencies", "lomb_scargle_u");
-        a.frequencies = (rm_view_f64){p_frequencies, 3};
-        a.terms = 1;
-        a.fit_mean = 1;
-        double p_power[3] = {0}, s_power[3] = {0};
-        a.power = (rm_buffer_f64){p_power, 3, s_power};
-        double p_uncertainty_std_dev[3] = {0}, s_uncertainty_std_dev[3] = {0};
-        a.uncertainty_std_dev = (rm_buffer_f64){p_uncertainty_std_dev, 3, s_uncertainty_std_dev};
-        double p_bias[3] = {0}, s_bias[3] = {0};
-        a.bias = (rm_buffer_f64){p_bias, 3, s_bias};
-        int status = rm_spectralest_lomb_scargle_u(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "lomb_scargle_u: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f64("lomb_scargle_u", "power", p_power, 3);
-        print_f64("lomb_scargle_u", "uncertainty_std_dev", p_uncertainty_std_dev, 3);
-        print_f64("lomb_scargle_u", "bias", p_bias, 3);
-    }
-    {
-        rm_falsealarmprobabilityargs a = {0};
-        rm_detail detail = {0};
-        a.power = 0.5;
-        a.samples = 16;
-        a.terms = 1;
-        a.fit_mean = 1;
-        double p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_f64){p_result, 1, s_result};
-        int status = rm_spectralest_false_alarm_probability(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "false_alarm_probability: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f64("false_alarm_probability", "result", p_result, 1);
-    }
-    {
-        rm_tonefrequencyargs a = {0};
-        rm_detail detail = {0};
-        rm_complex_f64 p_x[16] = {0};
-        fill_complex_f64(p_x, 16, "x", "tone_frequency");
-        a.x = (rm_view_complex_f64){p_x, 16};
-        rm_complex_f64 p_work[8192] = {0}, s_work[8192] = {0};
-        a.work = (rm_buffer_complex_f64){p_work, 8192, s_work};
-        double p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_f64){p_result, 1, s_result};
-        int status = rm_spectralest_tone_frequency(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "tone_frequency: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f64("tone_frequency", "result", p_result, 1);
-    }
-    {
-        rm_tonefrequencyuargs a = {0};
-        rm_detail detail = {0};
-        rm_complex_f64 p_x[16] = {0};
-        fill_complex_f64(p_x, 16, "x", "tone_frequency_u");
-        a.x = (rm_view_complex_f64){p_x, 16};
-        rm_complex_f64 p_std_dev[1] = {0};
-        fill_complex_f64(p_std_dev, 1, "std_dev", "tone_frequency_u");
-        a.std_dev = (rm_view_complex_f64){p_std_dev, 1};
-        rm_complex_f64 p_work[8192] = {0}, s_work[8192] = {0};
-        a.work = (rm_buffer_complex_f64){p_work, 8192, s_work};
-        rm_toneresult_f64 p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_toneresult_f64){p_result, 1, s_result};
-        int status = rm_spectralest_tone_frequency_u(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "tone_frequency_u: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_toneresult_f64("tone_frequency_u", "result", p_result, 1);
-    }
-    {
-        rm_naffargs a = {0};
-        rm_detail detail = {0};
-        rm_complex_f64 p_x[16] = {0};
-        fill_complex_f64(p_x, 16, "x", "naff");
-        a.x = (rm_view_complex_f64){p_x, 16};
-        a.count = 1;
-        double p_out[1] = {0}, s_out[1] = {0};
-        a.out = (rm_buffer_f64){p_out, 1, s_out};
-        rm_complex_f64 p_work[8192] = {0}, s_work[8192] = {0};
-        a.work = (rm_buffer_complex_f64){p_work, 8192, s_work};
-        int status = rm_spectralest_naff(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "naff: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f64("naff", "out", p_out, 1);
-    }
-    {
-        rm_welchstreamargs a = {0};
-        rm_detail detail = {0};
-        a.rate = 2;
-        a.overlap = 4;
-        a.detrend = 1;
-        a.scaling = 0;
-        double p_window[8] = {0};
-        fill_f64(p_window, 8, "window", "welch_new");
-        a.window = (rm_view_f64){p_window, 8};
-        double p_x[1] = {0};
-        fill_f64(p_x, 1, "x", "welch_new");
-        a.x = (rm_view_f64){p_x, 0};
-        double p_archive[16] = {0}, s_archive[16] = {0};
-        a.archive = (rm_buffer_f64){p_archive, 16, s_archive};
-        size_t p_used[1] = {0}, s_used[1] = {0};
-        a.used = (rm_buffer_usize){p_used, 1, s_used};
-        size_t p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_usize){p_result, 1, s_result};
-        double p_power[5] = {0}, s_power[5] = {0};
-        a.power = (rm_buffer_f64){p_power, 5, s_power};
-        double p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_f64){p_scratch, 8192, s_scratch};
-        int status = rm_spectralest_welch_new(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "welch_new: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_usize("welch_new", "used", p_used, 1);
-        print_usize("welch_new", "result", p_result, 1);
-        print_f64("welch_new", "power", p_power, 5);
-    }
-    {
-        rm_welchstreamargs a = {0};
-        rm_detail detail = {0};
-        a.rate = 2;
-        a.overlap = 4;
-        a.detrend = 1;
-        a.scaling = 0;
-        double p_window[8] = {0};
-        fill_f64(p_window, 8, "window", "welch_push");
-        a.window = (rm_view_f64){p_window, 8};
-        double p_x[16] = {0};
-        fill_f64(p_x, 16, "x", "welch_push");
-        a.x = (rm_view_f64){p_x, 16};
-        double p_archive[16] = {0}, s_archive[16] = {0};
-        a.archive = (rm_buffer_f64){p_archive, 16, s_archive};
-        size_t p_used[1] = {0}, s_used[1] = {0};
-        a.used = (rm_buffer_usize){p_used, 1, s_used};
-        size_t p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_usize){p_result, 1, s_result};
-        double p_power[5] = {0}, s_power[5] = {0};
-        a.power = (rm_buffer_f64){p_power, 5, s_power};
-        double p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_f64){p_scratch, 8192, s_scratch};
-        int status = rm_spectralest_welch_push(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "welch_push: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_usize("welch_push", "used", p_used, 1);
-        print_usize("welch_push", "result", p_result, 1);
-        print_f64("welch_push", "power", p_power, 5);
-    }
-    {
-        rm_welchstreamargs a = {0};
-        rm_detail detail = {0};
-        a.rate = 2;
-        a.overlap = 4;
-        a.detrend = 1;
-        a.scaling = 0;
-        double p_window[8] = {0};
-        fill_f64(p_window, 8, "window", "welch_finish");
-        a.window = (rm_view_f64){p_window, 8};
-        double p_x[1] = {0};
-        fill_f64(p_x, 1, "x", "welch_finish");
-        a.x = (rm_view_f64){p_x, 0};
-        double p_archive[16] = {0}, s_archive[16] = {0};
-        a.archive = (rm_buffer_f64){p_archive, 16, s_archive};
-        size_t p_used[1] = {0}, s_used[1] = {0};
-        a.used = (rm_buffer_usize){p_used, 1, s_used};
-        size_t p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_usize){p_result, 1, s_result};
-        double p_power[5] = {0}, s_power[5] = {0};
-        a.power = (rm_buffer_f64){p_power, 5, s_power};
-        double p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_f64){p_scratch, 8192, s_scratch};
-        double block[16];
-        for (size_t i=0; i<16; ++i) block[i]=(double)(sin(0.7*(double)i)+0.1*(double)i);
-        a.x.data=block; a.x.len=16;
-        if (rm_spectralest_welch_push(a, &detail) != RM_OK) return 2;
-        a.x.len=0;
-        int status = rm_spectralest_welch_finish(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "welch_finish: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_usize("welch_finish", "used", p_used, 1);
-        print_usize("welch_finish", "result", p_result, 1);
-        print_f64("welch_finish", "power", p_power, 5);
-    }
-    {
-        rm_cosinewindowargsf32 a = {0};
-        rm_detail detail = {0};
-        a.window = 1;
-        a.symmetry = 1;
-        float p_out[8] = {0}, s_out[8] = {0};
-        a.out = (rm_buffer_f32){p_out, 8, s_out};
-        int status = rm_spectralest_cosine_window_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "cosine_window_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f32("cosine_window_f32", "out", p_out, 8);
-    }
-    {
-        rm_polarargsf32 a = {0};
-        rm_detail detail = {0};
-        a.value.re = 3;
-        a.value.im = 4;
-        a.variance.re = 0.25;
-        a.variance.im = 0.25;
-        a.variance.covariance = 0;
-        rm_polar_f32 p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_polar_f32){p_result, 1, s_result};
-        int status = rm_spectralest_polar_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "polar_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_polar_f32("polar_f32", "result", p_result, 1);
-    }
-    {
-        rm_kaiserargsf32 a = {0};
-        rm_detail detail = {0};
-        a.beta = 2;
-        float p_out[8] = {0}, s_out[8] = {0};
-        a.out = (rm_buffer_f32){p_out, 8, s_out};
-        int status = rm_spectralest_kaiser_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "kaiser_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f32("kaiser_f32", "out", p_out, 8);
-    }
-    {
-        rm_coherentgainargsf32 a = {0};
-        rm_detail detail = {0};
-        float p_window[8] = {0};
-        fill_f32(p_window, 8, "window", "coherent_gain");
-        a.window = (rm_view_f32){p_window, 8};
-        float p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_f32){p_result, 1, s_result};
-        int status = rm_spectralest_coherent_gain_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "coherent_gain_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f32("coherent_gain_f32", "result", p_result, 1);
-    }
-    {
-        rm_noisebandwidthargsf32 a = {0};
-        rm_detail detail = {0};
-        float p_window[8] = {0};
-        fill_f32(p_window, 8, "window", "noise_bandwidth");
-        a.window = (rm_view_f32){p_window, 8};
-        float p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_f32){p_result, 1, s_result};
-        int status = rm_spectralest_noise_bandwidth_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "noise_bandwidth_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f32("noise_bandwidth_f32", "result", p_result, 1);
-    }
-    {
-        rm_dpssargsf32 a = {0};
-        rm_detail detail = {0};
-        a.half_bandwidth = 2.5;
-        a.count = 2;
-        float p_out[32] = {0}, s_out[32] = {0};
-        a.out = (rm_buffer_f32){p_out, 32, s_out};
-        float p_ratios[2] = {0}, s_ratios[2] = {0};
-        a.ratios = (rm_buffer_f32){p_ratios, 2, s_ratios};
-        double p_work[8192] = {0}, s_work[8192] = {0};
-        a.work = (rm_buffer_f64){p_work, 8192, s_work};
-        int status = rm_spectralest_dpss_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "dpss_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f32("dpss_f32", "out", p_out, 32);
-        print_f32("dpss_f32", "ratios", p_ratios, 2);
-    }
-    {
-        rm_welchargsf32 a = {0};
-        rm_detail detail = {0};
-        float p_x[16] = {0};
-        fill_f32(p_x, 16, "x", "welch");
-        a.x = (rm_view_f32){p_x, 16};
-        a.rate = 2;
-        float p_window[8] = {0};
-        fill_f32(p_window, 8, "window", "welch");
-        a.window = (rm_view_f32){p_window, 8};
-        a.overlap = 4;
-        a.detrend = 1;
-        a.scaling = 0;
-        float p_power[5] = {0}, s_power[5] = {0};
-        a.power = (rm_buffer_f32){p_power, 5, s_power};
-        float p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_f32){p_scratch, 8192, s_scratch};
-        int status = rm_spectralest_welch_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "welch_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f32("welch_f32", "power", p_power, 5);
-    }
-    {
-        rm_welchuargsf32 a = {0};
-        rm_detail detail = {0};
-        float p_x[16] = {0};
-        fill_f32(p_x, 16, "x", "welch_u");
-        a.x = (rm_view_f32){p_x, 16};
-        float p_std_dev[1] = {0};
-        fill_f32(p_std_dev, 1, "std_dev", "welch_u");
-        a.std_dev = (rm_view_f32){p_std_dev, 1};
-        a.rate = 2;
-        float p_window[8] = {0};
-        fill_f32(p_window, 8, "window", "welch_u");
-        a.window = (rm_view_f32){p_window, 8};
-        a.overlap = 4;
-        a.detrend = 1;
-        a.scaling = 0;
-        float p_power[5] = {0}, s_power[5] = {0};
-        a.power = (rm_buffer_f32){p_power, 5, s_power};
-        float p_uncertainty_std_dev[5] = {0}, s_uncertainty_std_dev[5] = {0};
-        a.uncertainty_std_dev = (rm_buffer_f32){p_uncertainty_std_dev, 5, s_uncertainty_std_dev};
-        float p_bias[5] = {0}, s_bias[5] = {0};
-        a.bias = (rm_buffer_f32){p_bias, 5, s_bias};
-        float p_degrees_of_freedom[5] = {0}, s_degrees_of_freedom[5] = {0};
-        a.degrees_of_freedom = (rm_buffer_f32){p_degrees_of_freedom, 5, s_degrees_of_freedom};
-        float p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_f32){p_scratch, 8192, s_scratch};
-        int status = rm_spectralest_welch_u_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "welch_u_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f32("welch_u_f32", "power", p_power, 5);
-        print_f32("welch_u_f32", "uncertainty_std_dev", p_uncertainty_std_dev, 5);
-        print_f32("welch_u_f32", "bias", p_bias, 5);
-        print_f32("welch_u_f32", "degrees_of_freedom", p_degrees_of_freedom, 5);
-    }
-    {
-        rm_stftargsf32 a = {0};
-        rm_detail detail = {0};
-        float p_x[16] = {0};
-        fill_f32(p_x, 16, "x", "stft");
-        a.x = (rm_view_f32){p_x, 16};
-        float p_window[8] = {0};
-        fill_f32(p_window, 8, "window", "stft");
-        a.window = (rm_view_f32){p_window, 8};
-        a.hop = 2;
-        rm_complex_f32 p_out[25] = {0}, s_out[25] = {0};
-        a.out = (rm_buffer_complex_f32){p_out, 25, s_out};
-        rm_complex_f32 p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_complex_f32){p_scratch, 8192, s_scratch};
-        size_t p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_usize){p_result, 1, s_result};
-        int status = rm_spectralest_stft_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "stft_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_complex_f32("stft_f32", "out", p_out, 25);
-        print_usize("stft_f32", "result", p_result, 1);
-    }
-    {
-        rm_istftargsf32 a = {0};
-        rm_detail detail = {0};
-        rm_complex_f32 p_x[5] = {0};
-        fill_complex_f32(p_x, 5, "x", "istft");
-        a.x = (rm_view_complex_f32){p_x, 5};
-        float p_window[8] = {0};
-        fill_f32(p_window, 8, "window", "istft");
-        a.window = (rm_view_f32){p_window, 8};
-        a.hop = 2;
-        float p_out[8] = {0}, s_out[8] = {0};
-        a.out = (rm_buffer_f32){p_out, 8, s_out};
-        rm_complex_f32 p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_complex_f32){p_scratch, 8192, s_scratch};
-        size_t p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_usize){p_result, 1, s_result};
-        int status = rm_spectralest_istft_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "istft_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f32("istft_f32", "out", p_out, 8);
-        print_usize("istft_f32", "result", p_result, 1);
-    }
-    {
-        rm_analyticsignalargsf32 a = {0};
-        rm_detail detail = {0};
-        float p_x[16] = {0};
-        fill_f32(p_x, 16, "x", "analytic_signal");
-        a.x = (rm_view_f32){p_x, 16};
-        rm_complex_f32 p_out[16] = {0}, s_out[16] = {0};
-        a.out = (rm_buffer_complex_f32){p_out, 16, s_out};
-        rm_complex_f32 p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_complex_f32){p_scratch, 8192, s_scratch};
-        int status = rm_spectralest_analytic_signal_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "analytic_signal_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_complex_f32("analytic_signal_f32", "out", p_out, 16);
-    }
-    {
-        rm_stftuargsf32 a = {0};
-        rm_detail detail = {0};
-        float p_x[16] = {0};
-        fill_f32(p_x, 16, "x", "stft_u");
-        a.x = (rm_view_f32){p_x, 16};
-        float p_std_dev[1] = {0};
-        fill_f32(p_std_dev, 1, "std_dev", "stft_u");
-        a.std_dev = (rm_view_f32){p_std_dev, 1};
-        float p_window[8] = {0};
-        fill_f32(p_window, 8, "window", "stft_u");
-        a.window = (rm_view_f32){p_window, 8};
-        a.hop = 2;
-        rm_complex_f32 p_out[25] = {0}, s_out[25] = {0};
-        a.out = (rm_buffer_complex_f32){p_out, 25, s_out};
-        rm_complexvariance_f32 p_variance[25] = {0}, s_variance[25] = {0};
-        a.variance = (rm_buffer_complexvariance_f32){p_variance, 25, s_variance};
-        rm_complex_f32 p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_complex_f32){p_scratch, 8192, s_scratch};
-        size_t p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_usize){p_result, 1, s_result};
-        int status = rm_spectralest_stft_u_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "stft_u_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_complex_f32("stft_u_f32", "out", p_out, 25);
-        print_complexvariance_f32("stft_u_f32", "variance", p_variance, 25);
-        print_usize("stft_u_f32", "result", p_result, 1);
-    }
-    {
-        rm_analyticsignaluargsf32 a = {0};
-        rm_detail detail = {0};
-        float p_x[16] = {0};
-        fill_f32(p_x, 16, "x", "analytic_signal_u");
-        a.x = (rm_view_f32){p_x, 16};
-        float p_std_dev[1] = {0};
-        fill_f32(p_std_dev, 1, "std_dev", "analytic_signal_u");
-        a.std_dev = (rm_view_f32){p_std_dev, 1};
-        rm_complex_f32 p_out[16] = {0}, s_out[16] = {0};
-        a.out = (rm_buffer_complex_f32){p_out, 16, s_out};
-        rm_complexvariance_f32 p_variance[16] = {0}, s_variance[16] = {0};
-        a.variance = (rm_buffer_complexvariance_f32){p_variance, 16, s_variance};
-        rm_complex_f32 p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_complex_f32){p_scratch, 8192, s_scratch};
-        int status = rm_spectralest_analytic_signal_u_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "analytic_signal_u_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_complex_f32("analytic_signal_u_f32", "out", p_out, 16);
-        print_complexvariance_f32("analytic_signal_u_f32", "variance", p_variance, 16);
-    }
-    {
-        rm_multitaperargsf32 a = {0};
-        rm_detail detail = {0};
-        float p_x[16] = {0};
-        fill_f32(p_x, 16, "x", "multitaper");
-        a.x = (rm_view_f32){p_x, 16};
-        a.rate = 2;
-        a.half_bandwidth = 2.5;
-        a.taper_count = 3;
-        float p_power[9] = {0}, s_power[9] = {0};
-        a.power = (rm_buffer_f32){p_power, 9, s_power};
-        double p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_f64){p_scratch, 8192, s_scratch};
-        int status = rm_spectralest_multitaper_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "multitaper_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f32("multitaper_f32", "power", p_power, 9);
-    }
-    {
-        rm_multitaperadaptiveargsf32 a = {0};
-        rm_detail detail = {0};
-        float p_x[16] = {0};
-        fill_f32(p_x, 16, "x", "multitaper_adaptive");
-        a.x = (rm_view_f32){p_x, 16};
-        a.rate = 2;
-        a.half_bandwidth = 2.5;
-        a.taper_count = 3;
-        float p_power[9] = {0}, s_power[9] = {0};
-        a.power = (rm_buffer_f32){p_power, 9, s_power};
-        double p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_f64){p_scratch, 8192, s_scratch};
-        int status = rm_spectralest_multitaper_adaptive_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "multitaper_adaptive_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f32("multitaper_adaptive_f32", "power", p_power, 9);
-    }
-    {
-        rm_multitaperftestargsf32 a = {0};
-        rm_detail detail = {0};
-        float p_x[16] = {0};
-        fill_f32(p_x, 16, "x", "multitaper_f_test");
-        a.x = (rm_view_f32){p_x, 16};
-        a.rate = 2;
-        a.half_bandwidth = 2.5;
-        a.taper_count = 3;
-        float p_f[9] = {0}, s_f[9] = {0};
-        a.f = (rm_buffer_f32){p_f, 9, s_f};
-        double p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_f64){p_scratch, 8192, s_scratch};
-        int status = rm_spectralest_multitaper_f_test_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "multitaper_f_test_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f32("multitaper_f_test_f32", "f", p_f, 9);
-    }
-    {
-        rm_multitaperuargsf32 a = {0};
-        rm_detail detail = {0};
-        float p_x[16] = {0};
-        fill_f32(p_x, 16, "x", "multitaper_u");
-        a.x = (rm_view_f32){p_x, 16};
-        float p_std_dev[1] = {0};
-        fill_f32(p_std_dev, 1, "std_dev", "multitaper_u");
-        a.std_dev = (rm_view_f32){p_std_dev, 1};
-        a.rate = 2;
-        a.half_bandwidth = 2.5;
-        a.taper_count = 3;
-        a.weighting = 1;
-        float p_power[9] = {0}, s_power[9] = {0};
-        a.power = (rm_buffer_f32){p_power, 9, s_power};
-        float p_uncertainty_std_dev[9] = {0}, s_uncertainty_std_dev[9] = {0};
-        a.uncertainty_std_dev = (rm_buffer_f32){p_uncertainty_std_dev, 9, s_uncertainty_std_dev};
-        float p_bias[9] = {0}, s_bias[9] = {0};
-        a.bias = (rm_buffer_f32){p_bias, 9, s_bias};
-        float p_degrees_of_freedom[9] = {0}, s_degrees_of_freedom[9] = {0};
-        a.degrees_of_freedom = (rm_buffer_f32){p_degrees_of_freedom, 9, s_degrees_of_freedom};
-        double p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_f64){p_scratch, 8192, s_scratch};
-        int status = rm_spectralest_multitaper_u_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "multitaper_u_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f32("multitaper_u_f32", "power", p_power, 9);
-        print_f32("multitaper_u_f32", "uncertainty_std_dev", p_uncertainty_std_dev, 9);
-        print_f32("multitaper_u_f32", "bias", p_bias, 9);
-        print_f32("multitaper_u_f32", "degrees_of_freedom", p_degrees_of_freedom, 9);
-    }
-    {
-        rm_lombscargleargsf32 a = {0};
-        rm_detail detail = {0};
-        float p_t[16] = {0};
-        fill_f32(p_t, 16, "t", "lomb_scargle");
-        a.t = (rm_view_f32){p_t, 16};
-        float p_y[16] = {0};
-        fill_f32(p_y, 16, "y", "lomb_scargle");
-        a.y = (rm_view_f32){p_y, 16};
-        float p_std_dev[1] = {0};
-        fill_f32(p_std_dev, 1, "std_dev", "lomb_scargle");
-        a.std_dev = (rm_view_f32){p_std_dev, 1};
-        float p_frequencies[3] = {0};
-        fill_f32(p_frequencies, 3, "frequencies", "lomb_scargle");
-        a.frequencies = (rm_view_f32){p_frequencies, 3};
-        a.terms = 1;
-        a.fit_mean = 1;
-        float p_power[3] = {0}, s_power[3] = {0};
-        a.power = (rm_buffer_f32){p_power, 3, s_power};
-        int status = rm_spectralest_lomb_scargle_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "lomb_scargle_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f32("lomb_scargle_f32", "power", p_power, 3);
-    }
-    {
-        rm_fastscratchlenargsf32 a = {0};
-        rm_detail detail = {0};
-        a.count = 3;
-        a.terms = 1;
-        a.fit_mean = 1;
-        size_t p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_usize){p_result, 1, s_result};
-        int status = rm_spectralest_fast_scratch_len_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "fast_scratch_len_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_usize("fast_scratch_len_f32", "result", p_result, 1);
-    }
-    {
-        rm_lombscarglefastargsf32 a = {0};
-        rm_detail detail = {0};
-        float p_t[16] = {0};
-        fill_f32(p_t, 16, "t", "lomb_scargle_fast");
-        a.t = (rm_view_f32){p_t, 16};
-        float p_y[16] = {0};
-        fill_f32(p_y, 16, "y", "lomb_scargle_fast");
-        a.y = (rm_view_f32){p_y, 16};
-        float p_std_dev[1] = {0};
-        fill_f32(p_std_dev, 1, "std_dev", "lomb_scargle_fast");
-        a.std_dev = (rm_view_f32){p_std_dev, 1};
-        float p_frequencies[3] = {0};
-        fill_f32(p_frequencies, 3, "frequencies", "lomb_scargle_fast");
-        a.frequencies = (rm_view_f32){p_frequencies, 3};
-        a.terms = 1;
-        a.fit_mean = 1;
-        float p_power[3] = {0}, s_power[3] = {0};
-        a.power = (rm_buffer_f32){p_power, 3, s_power};
-        double p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_f64){p_scratch, 8192, s_scratch};
-        int status = rm_spectralest_lomb_scargle_fast_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "lomb_scargle_fast_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f32("lomb_scargle_fast_f32", "power", p_power, 3);
-    }
-    {
-        rm_lombscargleuargsf32 a = {0};
-        rm_detail detail = {0};
-        float p_t[16] = {0};
-        fill_f32(p_t, 16, "t", "lomb_scargle_u");
-        a.t = (rm_view_f32){p_t, 16};
-        float p_y[16] = {0};
-        fill_f32(p_y, 16, "y", "lomb_scargle_u");
-        a.y = (rm_view_f32){p_y, 16};
-        float p_std_dev[1] = {0};
-        fill_f32(p_std_dev, 1, "std_dev", "lomb_scargle_u");
-        a.std_dev = (rm_view_f32){p_std_dev, 1};
-        float p_frequencies[3] = {0};
-        fill_f32(p_frequencies, 3, "frequencies", "lomb_scargle_u");
-        a.frequencies = (rm_view_f32){p_frequencies, 3};
-        a.terms = 1;
-        a.fit_mean = 1;
-        float p_power[3] = {0}, s_power[3] = {0};
-        a.power = (rm_buffer_f32){p_power, 3, s_power};
-        float p_uncertainty_std_dev[3] = {0}, s_uncertainty_std_dev[3] = {0};
-        a.uncertainty_std_dev = (rm_buffer_f32){p_uncertainty_std_dev, 3, s_uncertainty_std_dev};
-        float p_bias[3] = {0}, s_bias[3] = {0};
-        a.bias = (rm_buffer_f32){p_bias, 3, s_bias};
-        int status = rm_spectralest_lomb_scargle_u_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "lomb_scargle_u_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f32("lomb_scargle_u_f32", "power", p_power, 3);
-        print_f32("lomb_scargle_u_f32", "uncertainty_std_dev", p_uncertainty_std_dev, 3);
-        print_f32("lomb_scargle_u_f32", "bias", p_bias, 3);
-    }
-    {
-        rm_falsealarmprobabilityargsf32 a = {0};
-        rm_detail detail = {0};
-        a.power = 0.5;
-        a.samples = 16;
-        a.terms = 1;
-        a.fit_mean = 1;
-        float p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_f32){p_result, 1, s_result};
-        int status = rm_spectralest_false_alarm_probability_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "false_alarm_probability_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f32("false_alarm_probability_f32", "result", p_result, 1);
-    }
-    {
-        rm_tonefrequencyargsf32 a = {0};
-        rm_detail detail = {0};
-        rm_complex_f32 p_x[16] = {0};
-        fill_complex_f32(p_x, 16, "x", "tone_frequency");
-        a.x = (rm_view_complex_f32){p_x, 16};
-        rm_complex_f32 p_work[8192] = {0}, s_work[8192] = {0};
-        a.work = (rm_buffer_complex_f32){p_work, 8192, s_work};
-        float p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_f32){p_result, 1, s_result};
-        int status = rm_spectralest_tone_frequency_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "tone_frequency_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f32("tone_frequency_f32", "result", p_result, 1);
-    }
-    {
-        rm_tonefrequencyuargsf32 a = {0};
-        rm_detail detail = {0};
-        rm_complex_f32 p_x[16] = {0};
-        fill_complex_f32(p_x, 16, "x", "tone_frequency_u");
-        a.x = (rm_view_complex_f32){p_x, 16};
-        rm_complex_f32 p_std_dev[1] = {0};
-        fill_complex_f32(p_std_dev, 1, "std_dev", "tone_frequency_u");
-        a.std_dev = (rm_view_complex_f32){p_std_dev, 1};
-        rm_complex_f32 p_work[8192] = {0}, s_work[8192] = {0};
-        a.work = (rm_buffer_complex_f32){p_work, 8192, s_work};
-        rm_toneresult_f32 p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_toneresult_f32){p_result, 1, s_result};
-        int status = rm_spectralest_tone_frequency_u_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "tone_frequency_u_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_toneresult_f32("tone_frequency_u_f32", "result", p_result, 1);
-    }
-    {
-        rm_naffargsf32 a = {0};
-        rm_detail detail = {0};
-        rm_complex_f32 p_x[16] = {0};
-        fill_complex_f32(p_x, 16, "x", "naff");
-        a.x = (rm_view_complex_f32){p_x, 16};
-        a.count = 1;
-        float p_out[1] = {0}, s_out[1] = {0};
-        a.out = (rm_buffer_f32){p_out, 1, s_out};
-        rm_complex_f32 p_work[8192] = {0}, s_work[8192] = {0};
-        a.work = (rm_buffer_complex_f32){p_work, 8192, s_work};
-        int status = rm_spectralest_naff_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "naff_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_f32("naff_f32", "out", p_out, 1);
-    }
-    {
-        rm_welchstreamargsf32 a = {0};
-        rm_detail detail = {0};
-        a.rate = 2;
-        a.overlap = 4;
-        a.detrend = 1;
-        a.scaling = 0;
-        float p_window[8] = {0};
-        fill_f32(p_window, 8, "window", "welch_new");
-        a.window = (rm_view_f32){p_window, 8};
-        float p_x[1] = {0};
-        fill_f32(p_x, 1, "x", "welch_new");
-        a.x = (rm_view_f32){p_x, 0};
-        float p_archive[16] = {0}, s_archive[16] = {0};
-        a.archive = (rm_buffer_f32){p_archive, 16, s_archive};
-        size_t p_used[1] = {0}, s_used[1] = {0};
-        a.used = (rm_buffer_usize){p_used, 1, s_used};
-        size_t p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_usize){p_result, 1, s_result};
-        float p_power[5] = {0}, s_power[5] = {0};
-        a.power = (rm_buffer_f32){p_power, 5, s_power};
-        float p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_f32){p_scratch, 8192, s_scratch};
-        int status = rm_spectralest_welch_new_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "welch_new_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_usize("welch_new_f32", "used", p_used, 1);
-        print_usize("welch_new_f32", "result", p_result, 1);
-        print_f32("welch_new_f32", "power", p_power, 5);
-    }
-    {
-        rm_welchstreamargsf32 a = {0};
-        rm_detail detail = {0};
-        a.rate = 2;
-        a.overlap = 4;
-        a.detrend = 1;
-        a.scaling = 0;
-        float p_window[8] = {0};
-        fill_f32(p_window, 8, "window", "welch_push");
-        a.window = (rm_view_f32){p_window, 8};
-        float p_x[16] = {0};
-        fill_f32(p_x, 16, "x", "welch_push");
-        a.x = (rm_view_f32){p_x, 16};
-        float p_archive[16] = {0}, s_archive[16] = {0};
-        a.archive = (rm_buffer_f32){p_archive, 16, s_archive};
-        size_t p_used[1] = {0}, s_used[1] = {0};
-        a.used = (rm_buffer_usize){p_used, 1, s_used};
-        size_t p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_usize){p_result, 1, s_result};
-        float p_power[5] = {0}, s_power[5] = {0};
-        a.power = (rm_buffer_f32){p_power, 5, s_power};
-        float p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_f32){p_scratch, 8192, s_scratch};
-        int status = rm_spectralest_welch_push_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "welch_push_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_usize("welch_push_f32", "used", p_used, 1);
-        print_usize("welch_push_f32", "result", p_result, 1);
-        print_f32("welch_push_f32", "power", p_power, 5);
-    }
-    {
-        rm_welchstreamargsf32 a = {0};
-        rm_detail detail = {0};
-        a.rate = 2;
-        a.overlap = 4;
-        a.detrend = 1;
-        a.scaling = 0;
-        float p_window[8] = {0};
-        fill_f32(p_window, 8, "window", "welch_finish");
-        a.window = (rm_view_f32){p_window, 8};
-        float p_x[1] = {0};
-        fill_f32(p_x, 1, "x", "welch_finish");
-        a.x = (rm_view_f32){p_x, 0};
-        float p_archive[16] = {0}, s_archive[16] = {0};
-        a.archive = (rm_buffer_f32){p_archive, 16, s_archive};
-        size_t p_used[1] = {0}, s_used[1] = {0};
-        a.used = (rm_buffer_usize){p_used, 1, s_used};
-        size_t p_result[1] = {0}, s_result[1] = {0};
-        a.result = (rm_buffer_usize){p_result, 1, s_result};
-        float p_power[5] = {0}, s_power[5] = {0};
-        a.power = (rm_buffer_f32){p_power, 5, s_power};
-        float p_scratch[8192] = {0}, s_scratch[8192] = {0};
-        a.scratch = (rm_buffer_f32){p_scratch, 8192, s_scratch};
-        float block[16];
-        for (size_t i=0; i<16; ++i) block[i]=(float)(sin(0.7*(double)i)+0.1*(double)i);
-        a.x.data=block; a.x.len=16;
-        if (rm_spectralest_welch_push_f32(a, &detail) != RM_OK) return 2;
-        a.x.len=0;
-        int status = rm_spectralest_welch_finish_f32(a, &detail);
-        if (status != RM_OK) { fprintf(stderr, "welch_finish_f32: %s %s\n", detail.argument, detail.reason); return 1; }
-        print_usize("welch_finish_f32", "used", p_used, 1);
-        print_usize("welch_finish_f32", "result", p_result, 1);
-        print_f32("welch_finish_f32", "power", p_power, 5);
-    }
+    CASE_COSINE_WINDOW(rm_cosinewindowargs, double, rm_buffer_f64, rm_spectralest_cosine_window, "cosine_window: %s %s\n", print_f64, "cosine_window");
+    CASE_COSINE_WINDOW(rm_cosinewindowargsf32, float, rm_buffer_f32, rm_spectralest_cosine_window_f32, "cosine_window_f32: %s %s\n", print_f32, "cosine_window_f32");
+    CASE_POLAR(rm_polarargs, rm_polar_f64, rm_buffer_polar_f64, rm_spectralest_polar, "polar: %s %s\n", print_polar_f64, "polar");
+    CASE_POLAR(rm_polarargsf32, rm_polar_f32, rm_buffer_polar_f32, rm_spectralest_polar_f32, "polar_f32: %s %s\n", print_polar_f32, "polar_f32");
+    CASE_KAISER(rm_kaiserargs, double, rm_buffer_f64, rm_spectralest_kaiser, "kaiser: %s %s\n", print_f64, "kaiser");
+    CASE_KAISER(rm_kaiserargsf32, float, rm_buffer_f32, rm_spectralest_kaiser_f32, "kaiser_f32: %s %s\n", print_f32, "kaiser_f32");
+    CASE_COHERENT_GAIN(rm_coherentgainargs, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_spectralest_coherent_gain, "coherent_gain: %s %s\n", print_f64, "coherent_gain");
+    CASE_COHERENT_GAIN(rm_coherentgainargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_coherent_gain_f32, "coherent_gain_f32: %s %s\n", print_f32, "coherent_gain_f32");
+    CASE_NOISE_BANDWIDTH(rm_noisebandwidthargs, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_spectralest_noise_bandwidth, "noise_bandwidth: %s %s\n", print_f64, "noise_bandwidth");
+    CASE_NOISE_BANDWIDTH(rm_noisebandwidthargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_noise_bandwidth_f32, "noise_bandwidth_f32: %s %s\n", print_f32, "noise_bandwidth_f32");
+    CASE_DPSS(rm_dpssargs, double, rm_buffer_f64, rm_spectralest_dpss, "dpss: %s %s\n", print_f64, "dpss");
+    CASE_DPSS(rm_dpssargsf32, float, rm_buffer_f32, rm_spectralest_dpss_f32, "dpss_f32: %s %s\n", print_f32, "dpss_f32");
+    CASE_WELCH(rm_welchargs, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_spectralest_welch, "welch: %s %s\n", print_f64, "welch");
+    CASE_WELCH(rm_welchargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_welch_f32, "welch_f32: %s %s\n", print_f32, "welch_f32");
+    CASE_WELCH_U(rm_welchuargs, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_spectralest_welch_u, "welch_u: %s %s\n", print_f64, "welch_u");
+    CASE_WELCH_U(rm_welchuargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_welch_u_f32, "welch_u_f32: %s %s\n", print_f32, "welch_u_f32");
+    CASE_STFT(rm_stftargs, double, fill_f64, rm_view_f64, rm_complex_f64, rm_buffer_complex_f64, rm_spectralest_stft, "stft: %s %s\n", print_complex_f64, "stft");
+    CASE_STFT(rm_stftargsf32, float, fill_f32, rm_view_f32, rm_complex_f32, rm_buffer_complex_f32, rm_spectralest_stft_f32, "stft_f32: %s %s\n", print_complex_f32, "stft_f32");
+    CASE_ISTFT(rm_istftargs, rm_complex_f64, fill_complex_f64, rm_view_complex_f64, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_buffer_complex_f64, rm_spectralest_istft, "istft: %s %s\n", print_f64, "istft");
+    CASE_ISTFT(rm_istftargsf32, rm_complex_f32, fill_complex_f32, rm_view_complex_f32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_buffer_complex_f32, rm_spectralest_istft_f32, "istft_f32: %s %s\n", print_f32, "istft_f32");
+    CASE_ANALYTIC_SIGNAL(rm_analyticsignalargs, double, fill_f64, rm_view_f64, rm_complex_f64, rm_buffer_complex_f64, rm_spectralest_analytic_signal, "analytic_signal: %s %s\n", print_complex_f64, "analytic_signal");
+    CASE_ANALYTIC_SIGNAL(rm_analyticsignalargsf32, float, fill_f32, rm_view_f32, rm_complex_f32, rm_buffer_complex_f32, rm_spectralest_analytic_signal_f32, "analytic_signal_f32: %s %s\n", print_complex_f32, "analytic_signal_f32");
+    CASE_STFT_U(rm_stftuargs, double, fill_f64, rm_view_f64, rm_complex_f64, rm_buffer_complex_f64, rm_complexvariance_f64, rm_buffer_complexvariance_f64, rm_spectralest_stft_u, "stft_u: %s %s\n", print_complex_f64, "stft_u", print_complexvariance_f64);
+    CASE_STFT_U(rm_stftuargsf32, float, fill_f32, rm_view_f32, rm_complex_f32, rm_buffer_complex_f32, rm_complexvariance_f32, rm_buffer_complexvariance_f32, rm_spectralest_stft_u_f32, "stft_u_f32: %s %s\n", print_complex_f32, "stft_u_f32", print_complexvariance_f32);
+    CASE_ANALYTIC_SIGNAL_U(rm_analyticsignaluargs, double, fill_f64, rm_view_f64, rm_complex_f64, rm_buffer_complex_f64, rm_complexvariance_f64, rm_buffer_complexvariance_f64, rm_spectralest_analytic_signal_u, "analytic_signal_u: %s %s\n", print_complex_f64, "analytic_signal_u", print_complexvariance_f64);
+    CASE_ANALYTIC_SIGNAL_U(rm_analyticsignaluargsf32, float, fill_f32, rm_view_f32, rm_complex_f32, rm_buffer_complex_f32, rm_complexvariance_f32, rm_buffer_complexvariance_f32, rm_spectralest_analytic_signal_u_f32, "analytic_signal_u_f32: %s %s\n", print_complex_f32, "analytic_signal_u_f32", print_complexvariance_f32);
+    CASE_MULTITAPER(rm_multitaperargs, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_spectralest_multitaper, "multitaper: %s %s\n", print_f64, "multitaper");
+    CASE_MULTITAPER(rm_multitaperargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_multitaper_f32, "multitaper_f32: %s %s\n", print_f32, "multitaper_f32");
+    CASE_MULTITAPER_ADAPTIVE(rm_multitaperadaptiveargs, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_spectralest_multitaper_adaptive, "multitaper_adaptive: %s %s\n", print_f64, "multitaper_adaptive");
+    CASE_MULTITAPER_ADAPTIVE(rm_multitaperadaptiveargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_multitaper_adaptive_f32, "multitaper_adaptive_f32: %s %s\n", print_f32, "multitaper_adaptive_f32");
+    CASE_MULTITAPER_F_TEST(rm_multitaperftestargs, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_spectralest_multitaper_f_test, "multitaper_f_test: %s %s\n", print_f64, "multitaper_f_test");
+    CASE_MULTITAPER_F_TEST(rm_multitaperftestargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_multitaper_f_test_f32, "multitaper_f_test_f32: %s %s\n", print_f32, "multitaper_f_test_f32");
+    CASE_MULTITAPER_U(rm_multitaperuargs, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_spectralest_multitaper_u, "multitaper_u: %s %s\n", print_f64, "multitaper_u");
+    CASE_MULTITAPER_U(rm_multitaperuargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_multitaper_u_f32, "multitaper_u_f32: %s %s\n", print_f32, "multitaper_u_f32");
+    CASE_LOMB_SCARGLE(rm_lombscargleargs, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_spectralest_lomb_scargle, "lomb_scargle: %s %s\n", print_f64, "lomb_scargle");
+    CASE_LOMB_SCARGLE(rm_lombscargleargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_lomb_scargle_f32, "lomb_scargle_f32: %s %s\n", print_f32, "lomb_scargle_f32");
+    CASE_FAST_SCRATCH_LEN(rm_fastscratchlenargs, rm_spectralest_fast_scratch_len, "fast_scratch_len: %s %s\n", "fast_scratch_len");
+    CASE_FAST_SCRATCH_LEN(rm_fastscratchlenargsf32, rm_spectralest_fast_scratch_len_f32, "fast_scratch_len_f32: %s %s\n", "fast_scratch_len_f32");
+    CASE_LOMB_SCARGLE_FAST(rm_lombscarglefastargs, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_spectralest_lomb_scargle_fast, "lomb_scargle_fast: %s %s\n", print_f64, "lomb_scargle_fast");
+    CASE_LOMB_SCARGLE_FAST(rm_lombscarglefastargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_lomb_scargle_fast_f32, "lomb_scargle_fast_f32: %s %s\n", print_f32, "lomb_scargle_fast_f32");
+    CASE_LOMB_SCARGLE_U(rm_lombscargleuargs, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_spectralest_lomb_scargle_u, "lomb_scargle_u: %s %s\n", print_f64, "lomb_scargle_u");
+    CASE_LOMB_SCARGLE_U(rm_lombscargleuargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_lomb_scargle_u_f32, "lomb_scargle_u_f32: %s %s\n", print_f32, "lomb_scargle_u_f32");
+    CASE_FALSE_ALARM_PROBABILITY(rm_falsealarmprobabilityargs, double, rm_buffer_f64, rm_spectralest_false_alarm_probability, "false_alarm_probability: %s %s\n", print_f64, "false_alarm_probability");
+    CASE_FALSE_ALARM_PROBABILITY(rm_falsealarmprobabilityargsf32, float, rm_buffer_f32, rm_spectralest_false_alarm_probability_f32, "false_alarm_probability_f32: %s %s\n", print_f32, "false_alarm_probability_f32");
+    CASE_TONE_FREQUENCY(rm_tonefrequencyargs, rm_complex_f64, fill_complex_f64, rm_view_complex_f64, rm_buffer_complex_f64, double, rm_buffer_f64, rm_spectralest_tone_frequency, "tone_frequency: %s %s\n", print_f64, "tone_frequency");
+    CASE_TONE_FREQUENCY(rm_tonefrequencyargsf32, rm_complex_f32, fill_complex_f32, rm_view_complex_f32, rm_buffer_complex_f32, float, rm_buffer_f32, rm_spectralest_tone_frequency_f32, "tone_frequency_f32: %s %s\n", print_f32, "tone_frequency_f32");
+    CASE_TONE_FREQUENCY_U(rm_tonefrequencyuargs, rm_complex_f64, fill_complex_f64, rm_view_complex_f64, rm_buffer_complex_f64, rm_toneresult_f64, rm_buffer_toneresult_f64, rm_spectralest_tone_frequency_u, "tone_frequency_u: %s %s\n", print_toneresult_f64, "tone_frequency_u");
+    CASE_TONE_FREQUENCY_U(rm_tonefrequencyuargsf32, rm_complex_f32, fill_complex_f32, rm_view_complex_f32, rm_buffer_complex_f32, rm_toneresult_f32, rm_buffer_toneresult_f32, rm_spectralest_tone_frequency_u_f32, "tone_frequency_u_f32: %s %s\n", print_toneresult_f32, "tone_frequency_u_f32");
+    CASE_NAFF(rm_naffargs, rm_complex_f64, fill_complex_f64, rm_view_complex_f64, double, rm_buffer_f64, rm_buffer_complex_f64, rm_spectralest_naff, "naff: %s %s\n", print_f64, "naff");
+    CASE_NAFF(rm_naffargsf32, rm_complex_f32, fill_complex_f32, rm_view_complex_f32, float, rm_buffer_f32, rm_buffer_complex_f32, rm_spectralest_naff_f32, "naff_f32: %s %s\n", print_f32, "naff_f32");
+    CASE_WELCH_NEW(rm_welchstreamargs, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_spectralest_welch_new, "welch_new: %s %s\n", "welch_new", print_f64);
+    CASE_WELCH_NEW(rm_welchstreamargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_welch_new_f32, "welch_new_f32: %s %s\n", "welch_new_f32", print_f32);
+    CASE_WELCH_PUSH(rm_welchstreamargs, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_spectralest_welch_push, "welch_push: %s %s\n", "welch_push", print_f64);
+    CASE_WELCH_PUSH(rm_welchstreamargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_welch_push_f32, "welch_push_f32: %s %s\n", "welch_push_f32", print_f32);
+    CASE_WELCH_FINISH(rm_welchstreamargs, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_spectralest_welch_push, rm_spectralest_welch_finish, "welch_finish: %s %s\n", "welch_finish", print_f64);
+    CASE_WELCH_FINISH(rm_welchstreamargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_welch_push_f32, rm_spectralest_welch_finish_f32, "welch_finish_f32: %s %s\n", "welch_finish_f32", print_f32);
     return 0;
 }
