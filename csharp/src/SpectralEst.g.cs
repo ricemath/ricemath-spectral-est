@@ -81,7 +81,7 @@ public static unsafe partial class SpectralEst
     {
         using var p = new Pins();
         var o = p.Buffer<double>(window.Length / 2 + 1);
-        var s = p.Buffer<double>((long)x.Length + (2L * window.Length));
+        var s = p.Buffer<double>((long)x.Length + (2L * window.Length) + ((sizeof(double) == 8 ? 2L : 6L) * window.Length));
         var a = new Welchargs
         {
             X = p.View(x), Rate = rate, Window = p.View(window), Overlap = (nuint)overlap,
@@ -101,7 +101,7 @@ public static unsafe partial class SpectralEst
         var un = p.Buffer<double>(bins);
         var bi = p.Buffer<double>(bins);
         var df = p.Buffer<double>(bins);
-        var s = p.Buffer<double>((long)x.Length + (2L * window.Length));
+        var s = p.Buffer<double>((long)x.Length + (2L * window.Length) + ((sizeof(double) == 8 ? 2L : 6L) * window.Length));
         var a = new Welchuargs
         {
             X = p.View(x), StdDev = p.View(stdDev), Rate = rate, Window = p.View(window), Overlap = (nuint)overlap,
@@ -452,7 +452,7 @@ public static unsafe partial class SpectralEst
     {
         using var p = new Pins();
         var o = p.Buffer<float>(window.Length / 2 + 1);
-        var s = p.Buffer<float>((long)x.Length + (2L * window.Length));
+        var s = p.Buffer<float>((long)x.Length + (2L * window.Length) + ((sizeof(float) == 8 ? 2L : 6L) * window.Length));
         var a = new Welchargsf32
         {
             X = p.View(x), Rate = rate, Window = p.View(window), Overlap = (nuint)overlap,
@@ -472,7 +472,7 @@ public static unsafe partial class SpectralEst
         var un = p.Buffer<float>(bins);
         var bi = p.Buffer<float>(bins);
         var df = p.Buffer<float>(bins);
-        var s = p.Buffer<float>((long)x.Length + (2L * window.Length));
+        var s = p.Buffer<float>((long)x.Length + (2L * window.Length) + ((sizeof(float) == 8 ? 2L : 6L) * window.Length));
         var a = new Welchuargsf32
         {
             X = p.View(x), StdDev = p.View(stdDev), Rate = rate, Window = p.View(window), Overlap = (nuint)overlap,

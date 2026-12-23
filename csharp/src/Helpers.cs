@@ -7,7 +7,7 @@ internal static class Helpers
     internal static int FrameCount(int samples, int width, int hop) =>
         width > 0 && hop > 0 && samples >= width ? 1 + ((samples - width) / hop) : 0;
 
-    internal static long TaperScratch(long count, long n) => (count * (n + 4)) + (3 * n);
+    internal static long TaperScratch(long count, long n) => (count * (n + 4)) + (3 * n) + (2 * n);
 
     internal static T[][] Rows<T>(T[] flat, int width, int count)
     {
