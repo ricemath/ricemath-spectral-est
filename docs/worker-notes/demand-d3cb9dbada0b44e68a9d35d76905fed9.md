@@ -1,1 +1,0 @@
-Cause: eslint flat-config globs were relative to cwd (repo root) with `--config excel/...`, so the tests override never matched excel/tests. Fixed globs to `**/tests/**/*.ts`. Gate now ends GATE GREEN.
