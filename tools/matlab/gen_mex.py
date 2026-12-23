@@ -286,7 +286,10 @@ def make_vcall(fn: dict[str, Any]) -> str:
         if kind == "complex":
             lines.extend(
                 (
-                    f"    rm_complex_f64 *const c_{field} = rm_mex_alloc(len_{field}, sizeof *c_{field});",
+                    (
+                        f"    rm_complex_f64 *const c_{field} ="
+                        f" rm_mex_alloc(len_{field}, sizeof *c_{field});"
+                    ),
                     f"    for (size_t i = 0; i < len_{field}; i++) {{",
                     f"        c_{field}[i].re = in[{vec}].re[i];",
                     f"        c_{field}[i].im = in[{vec}].im == NULL ? 0.0 : in[{vec}].im[i];",
@@ -334,7 +337,10 @@ def make_vcall(fn: dict[str, Any]) -> str:
         )
         lines.extend(
             (
-                f"    double *const o_{field} = rm_mex_alloc(len_b_{field} * {per}, sizeof *o_{field});",
+                (
+                    f"    double *const o_{field} ="
+                    f" rm_mex_alloc(len_b_{field} * {per}, sizeof *o_{field});"
+                ),
                 f"    for (size_t i = 0; i < len_b_{field} * {per}; i++) {{",
                 f"        o_{field}[i] = {copy};",
                 "    }",
@@ -589,7 +595,8 @@ def render_table(
         slots = ", ".join("{" + f'"{n}", {KINDS[k]}' + "}" for n, k in fn["slots"])
         fn["n_vin"] = sum(1 for _, k in fn["slots"] if k in ("real", "complex"))
         fn["rets"] = [f for f, _ in fn["buffers"] if RULES[fn["name"]][f][2]]
-        out.extend((f"static const rm_mex_slot rm_mex_slots_{fn['name']}[] = {{" + slots + "};", ""))
+        head = f"static const rm_mex_slot rm_mex_slots_{fn['name']}[] = {{"
+        out.extend((head + slots + "};", ""))
     out.append("static const rm_mex_ventry rm_mex_vtable[RM_MEX_VCOUNT] = {")
     for fn in vector:
         name = fn["name"]
@@ -671,7 +678,7 @@ def render_version() -> str:
 
 
 def render_all() -> tuple[dict[str, str], list[str], list[tuple[str, str]]]:
-    """Return (files, bound names, skipped); files maps a path under matlab/generated to its text."""
+    """Return (files, bound names, skipped); files maps a generated path to its text."""
     bound, vector, skipped, structs = bind(HEADER.read_text(encoding="utf-8"))
     files = {
         "ricemath_spectralest_mex_table.h": render_table(bound, vector, structs),
