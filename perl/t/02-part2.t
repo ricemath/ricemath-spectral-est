@@ -76,7 +76,7 @@ subtest 'taper: dpss' => sub {
 subtest 'multitaper' => sub {
     my @x       = map { ( ( $_ * 7 ) % 5 ) - 2 + 0.5 * $_ / 16 } 0 .. 15;
     my $tapers  = { half_bandwidth => 2, count => 3 };
-    my @scratch = (0) x 120;
+    my @scratch = (0) x 400;
     for my $name (qw(multitaper multitaper_adaptive multitaper_f_test)) {
         my @power = (0) x 9;
         $pkg->can($name)->( \@x, 1, $tapers, \@power, \@scratch );

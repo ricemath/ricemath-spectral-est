@@ -403,13 +403,13 @@ sub cases {
         my $c = $i + 1;
         $case{"welch${sfx}_$c"} = sub {
             my $p = zr(3);
-            $f->('welch')->( $x, $rate, $w, $o, $p, zr(4) );
+            $f->('welch')->( $x, $rate, $w, $o, $p, zr(28) );
             return map { $b->($_) } @{$p};
         };
         $case{"welch_u${sfx}_$c"} = sub {
             my $p = zr(3);
             my $u = { std_dev => zr(3), bias => zr(3), degrees_of_freedom => zr(3) };
-            $f->('welch_u')->( $x, $s, $rate, $w, $o, $p, $u, zr(20) );
+            $f->('welch_u')->( $x, $s, $rate, $w, $o, $p, $u, zr(48) );
             return map { $b->($_) } @{$p}, @{ $u->{std_dev} }, @{ $u->{bias} },
                 @{ $u->{degrees_of_freedom} };
         };
@@ -462,7 +462,7 @@ subtest 'errors' => sub {
     check_error( $e, 'InvalidInput', 'hop', 'frames: stft with hop 0' );
     $e = thrown( sub { $pkg->can('lomb_scargle')->( \@T1, \@Y1, \@SD1, \@FR1, $O1, zr(2) ) } );
     check_error( $e, 'Length', 'power', 'uneven: short power' );
-    $e = thrown( sub { $pkg->can('welch')->( \@X1, 0, \@W1, $O1, zr(3), zr(4) ) } );
+    $e = thrown( sub { $pkg->can('welch')->( \@X1, 0, \@W1, $O1, zr(3), zr(28) ) } );
     check_error( $e, 'InvalidInput', 'rate', 'welch: rate 0' );
     $e = thrown( sub { $pkg->can('cosine_window')->( 1, 1, [] ) } );
     check_error( $e, 'Length', 'out', 'window: empty out' );

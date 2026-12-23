@@ -226,8 +226,15 @@ fn welch_row(args: &[&str], scale: &str, value: &str) -> Fail<Outcome> {
     cosine_window(kind, Symmetry::Periodic, &mut window).map_err(|e| failed("window", e))?;
     let x = list(at(args, 6)?)?;
     let mut power = vec![0.0; n / 2 + 1];
-    welch(&x, rate, &window, options, &mut power, &mut vec![0.0; n])
-        .map_err(|e| failed("welch", e))?;
+    welch(
+        &x,
+        rate,
+        &window,
+        options,
+        &mut power,
+        &mut vec![0.0; 3 * n],
+    )
+    .map_err(|e| failed("welch", e))?;
     // The fixture value is the frequencies, then the power.
     let expected = list(value)?;
     let want = expected.get(power.len()..).unwrap_or(&[]).to_vec();
@@ -271,7 +278,7 @@ fn multitaper_row(name: &str, args: &[&str], scale: &str, value: &str) -> Fail<O
     let x = list(at(args, 3)?)?;
     let n = x.len();
     let mut out = vec![0.0; n / 2 + 1];
-    let mut scratch = vec![0.0; tapers.count * (n + 4) + 3 * n];
+    let mut scratch = vec![0.0; tapers.count * (n + 4) + 5 * n];
     let done = match name {
         "multitaper" => multitaper(&x, rate, tapers, &mut out, &mut scratch),
         "multitaper_adaptive" => multitaper_adaptive(&x, rate, tapers, &mut out, &mut scratch),

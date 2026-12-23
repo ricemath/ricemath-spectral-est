@@ -341,7 +341,7 @@ The C and Fortran calls leave every buffer unchanged on error.
 - `rate`: the sampling rate in samples per unit of time. It is finite and above 0.
 - `tapers`: `half_bandwidth` and `count`, as above.
 - `power`: `n/2 + 1` entries of output.
-- `scratch`: `count*(n + 4) + 3*n` `f64` values.
+- `scratch`: `count*(n + 4) + 5*n` `f64` values.
 
 **Result:** In `power`, the two-sided density at the `n/2 + 1` frequencies from 0 to `rate/2`. No mean is taken off. Eight ones with `rate` 2, `half_bandwidth` 2 and 2 tapers give a power at frequency 0 that is higher than at the Nyquist frequency.
 
