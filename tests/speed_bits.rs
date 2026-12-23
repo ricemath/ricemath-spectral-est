@@ -65,10 +65,10 @@ macro_rules! check {
                 for kind in 0..6 {
                     let x: Vec<$t> = signal(2 * n + 7, n as u64 + 3, kind)
                         .into_iter()
-                        .map(|v| v as $t)
+                        .map(|v| c::<$t>(v))
                         .collect();
-                    let mut w = vec![0.0 as $t; n];
-                    new::kaiser(3.0 as $t, &mut w).unwrap();
+                    let mut w = vec![c::<$t>(0.0); n];
+                    new::kaiser(c::<$t>(3.0), &mut w).unwrap();
                     let bins = n / 2 + 1;
                     let o = new::WelchOptions {
                         overlap: n / 2,
@@ -76,19 +76,19 @@ macro_rules! check {
                     };
                     let big = 40 * n + 64;
                     // welch
-                    let (mut p1, mut p2) = (vec![0.0 as $t; bins], vec![0.0 as $t; bins]);
-                    let (mut s1, mut s2) = (vec![0.0 as $t; big], vec![0.0 as $t; big]);
+                    let (mut p1, mut p2) = (vec![c::<$t>(0.0); bins], vec![c::<$t>(0.0); bins]);
+                    let (mut s1, mut s2) = (vec![c::<$t>(0.0); big], vec![c::<$t>(0.0); big]);
                     let o2 = old_welch::WelchOptions {
                         overlap: o.overlap,
                         detrend: old_welch::Detrend::Constant,
                         scaling: old_welch::Scaling::Density,
                     };
-                    let a = new::welch(&x, 2.0 as $t, &w, o, &mut p1, &mut s1);
-                    let b = old_welch::welch(&x, 2.0 as $t, &w, o2, &mut p2, &mut s2);
+                    let a = new::welch(&x, c::<$t>(2.0), &w, o, &mut p1, &mut s1);
+                    let b = old_welch::welch(&x, c::<$t>(2.0), &w, o2, &mut p2, &mut s2);
                     same(&a, &b, &p1, &p2);
                     // stft
                     let count = (x.len() - n) / (n / 2) + 1;
-                    let z = Complex::new(0.0 as $t, 0.0 as $t);
+                    let z = Complex::new(c::<$t>(0.0), c::<$t>(0.0));
                     let (mut f1, mut f2) = (vec![z; count * bins], vec![z; count * bins]);
                     let (mut c1, mut c2) = (vec![z; big], vec![z; big]);
                     let a = new::stft(&x, &w, n / 2, &mut f1, &mut c1).map(|_| ());
@@ -99,18 +99,18 @@ macro_rules! check {
                         assert_eq!(p.im.to_f64().to_bits(), q.im.to_f64().to_bits());
                     }
                     // multitaper
-                    let (mut m1, mut m2) = (vec![0.0 as $t; bins], vec![0.0 as $t; bins]);
+                    let (mut m1, mut m2) = (vec![c::<$t>(0.0); bins], vec![c::<$t>(0.0); bins]);
                     let (mut g1, mut g2) = (vec![0.0f64; 40 * n + 64], vec![0.0f64; 40 * n + 64]);
                     let t1 = new::Tapers {
-                        half_bandwidth: 2.5 as $t,
+                        half_bandwidth: c::<$t>(2.5),
                         count: 3,
                     };
                     let t2 = old_multitaper::Tapers {
-                        half_bandwidth: 2.5 as $t,
+                        half_bandwidth: c::<$t>(2.5),
                         count: 3,
                     };
-                    let a = new::multitaper(&x, 2.0 as $t, t1, &mut m1, &mut g1);
-                    let b = old_multitaper::multitaper(&x, 2.0 as $t, t2, &mut m2, &mut g2);
+                    let a = new::multitaper(&x, c::<$t>(2.0), t1, &mut m1, &mut g1);
+                    let b = old_multitaper::multitaper(&x, c::<$t>(2.0), t2, &mut m2, &mut g2);
                     same(&a, &b, &m1, &m2);
                 }
             }
@@ -120,3 +120,7 @@ macro_rules! check {
 
 check!(bits_f64, f64);
 check!(bits_f32, f32);
+
+fn c<T: Float>(v: f64) -> T {
+    T::from_f64(v)
+}
