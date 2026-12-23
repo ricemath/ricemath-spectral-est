@@ -1,0 +1,14 @@
+Package: rmathspectralest
+Type: Package
+Title: Spectrum Estimates with Measurement Uncertainty
+Version: 0.0.0
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre"), email = "kevin@ricemath.com")
+Description: Windows, Welch spectra, short-time Fourier transforms, multitaper
+    spectra, Lomb-Scargle power, and tone frequencies with measurement
+    uncertainty. Calls the ricemath spectral estimation C library.
+License: MIT + file LICENSE
+Encoding: UTF-8
+NeedsCompilation: yes
+SystemRequirements: ricemath-spectral-est C library and header, C99 compiler
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
