@@ -75,40 +75,39 @@ end
 
 %!function [vals, err] = rm_call(name, a, case_line)
 %!  % Run one fixture function through the wrappers; vals is the flat list of doubles.
-%!  s = ricemath.spectralest;
 %!  err = [];
 %!  switch name
 %!    case 'cosine_window'
-%!      [r, err] = s.cosine_window(rm_code(a{1}), double(strcmp(a{2}, 'periodic')), a{3});
+%!      [r, err] = ricemath.spectralest.cosine_window(rm_code(a{1}), double(strcmp(a{2}, 'periodic')), a{3});
 %!    case 'kaiser'
-%!      [r, err] = s.kaiser(a{1}, a{2});
+%!      [r, err] = ricemath.spectralest.kaiser(a{1}, a{2});
 %!    case {'dpss', 'dpss_ratios'}
-%!      [r, q, err] = s.dpss(a{2}, a{3}, a{1});
+%!      [r, q, err] = ricemath.spectralest.dpss(a{2}, a{3}, a{1});
 %!      if strcmp(name, 'dpss_ratios')
 %!        r = q;
 %!      end
 %!    case 'welch'
-%!      w = s.cosine_window(rm_code(a{4}), 1, a{2});
-%!      [r, err] = s.welch(a{7}, a{1}, w, a{3}, double(~strcmp(a{5}, 'none')), ...
+%!      w = ricemath.spectralest.cosine_window(rm_code(a{4}), 1, a{2});
+%!      [r, err] = ricemath.spectralest.welch(a{7}, a{1}, w, a{3}, double(~strcmp(a{5}, 'none')), ...
 %!                         double(~strcmp(a{6}, 'density')));
 %!    case 'stft'
-%!      w = s.cosine_window(1, 1, a{1});
-%!      [r, ~, err] = s.stft(a{3}, w, a{2});
+%!      w = ricemath.spectralest.cosine_window(1, 1, a{1});
+%!      [r, ~, err] = ricemath.spectralest.stft(a{3}, w, a{2});
 %!      r = r.';
 %!    case 'analytic_signal'
-%!      [r, err] = s.analytic_signal(a{1});
+%!      [r, err] = ricemath.spectralest.analytic_signal(a{1});
 %!    case 'multitaper'
-%!      [r, err] = s.multitaper(a{4}, a{1}, a{2}, a{3});
+%!      [r, err] = ricemath.spectralest.multitaper(a{4}, a{1}, a{2}, a{3});
 %!    case 'multitaper_adaptive'
-%!      [r, err] = s.multitaper_adaptive(a{4}, a{1}, a{2}, a{3});
+%!      [r, err] = ricemath.spectralest.multitaper_adaptive(a{4}, a{1}, a{2}, a{3});
 %!    case 'multitaper_f_test'
-%!      [r, err] = s.multitaper_f_test(a{4}, a{1}, a{2}, a{3});
+%!      [r, err] = ricemath.spectralest.multitaper_f_test(a{4}, a{1}, a{2}, a{3});
 %!    case 'lomb_scargle'
-%!      [r, err] = s.lomb_scargle(a{3}, a{4}, a{5}, a{6}, a{1}, a{2});
+%!      [r, err] = ricemath.spectralest.lomb_scargle(a{3}, a{4}, a{5}, a{6}, a{1}, a{2});
 %!    case 'tone'
-%!      [r, err] = s.tone_frequency(rm_tone_input(a, rm_fixture_value(case_line)));
+%!      [r, err] = ricemath.spectralest.tone_frequency(rm_tone_input(a, rm_fixture_value(case_line)));
 %!    case 'polar'
-%!      [r, err] = s.polar(a{1}, a{2}, a{3}, a{4}, a{5});
+%!      [r, err] = ricemath.spectralest.polar(a{1}, a{2}, a{3}, a{4}, a{5});
 %!      if isempty(err)
 %!        r = [r.amplitude, r.amplitude_std_dev, r.phase, r.phase_std_dev];
 %!      end
@@ -155,13 +154,13 @@ end
 %! finish = '';
 %! t0 = tic();
 %! for k = 1:numel(lines)
-%!   f = strsplit(lines{k}, "\t", 'CollapseDelimiters', false);
-%!   if strcmp(f{1}, 'END')
-%!     finish = f{2};
+%!   if strncmp(lines{k}, 'END', 3)
+%!     finish = strtrim(lines{k}(4:end));
 %!     continue
-%!   elseif strcmp(f{1}, 'NOTE')
+%!   elseif lines{k}(1) ~= 'R'
 %!     continue
 %!   end
+%!   f = strsplit(lines{k}, "\t", 'CollapseDelimiters', false);
 %!   total = total + 1;
 %!   id = strsplit(f{4}, ':');
 %!   name = id{1};
