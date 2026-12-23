@@ -1,6 +1,7 @@
 //! C exports with caller-owned transactional outputs.
 //! See `docs/c-api.md` for pointer rules and units.
 mod boundary;
+mod stream;
 pub use boundary::{Buffer, Detail, View};
 use boundary::{choice, run};
 use ricemath_spectral_est::{
@@ -2974,5 +2975,409 @@ pub unsafe extern "C" fn rm_spectralest_naff_f32(a: NaffArgsF32, detail: *mut De
         Ok(())
     };
     // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
+}
+
+/// Caller-owned Welch stream. See the C API reference.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct WelchStreamArgs {
+    /// The `rate` argument.
+    pub rate: f64,
+    /// The `overlap` argument.
+    pub overlap: usize,
+    /// The `detrend` argument.
+    pub detrend: u32,
+    /// The `scaling` argument.
+    pub scaling: u32,
+    /// The `window` argument.
+    pub window: View<f64>,
+    /// The `x` argument.
+    pub x: View<f64>,
+    /// The `archive` argument.
+    pub archive: Buffer<f64>,
+    /// The `used` argument.
+    pub used: Buffer<usize>,
+    /// The `result` argument.
+    pub result: Buffer<usize>,
+    /// The `power` argument.
+    pub power: Buffer<f64>,
+    /// The `scratch` argument.
+    pub scratch: Buffer<f64>,
+}
+/// Call `Welch::new` with caller-owned sample history.
+/// # Errors
+/// Returns the standard C status. On error data buffers stay unchanged.
+/// # Safety
+/// The nonempty arrays must be valid and initialized. All writable arrays and
+/// staging must be separate from every other array and from optional detail.
+/// # Examples
+/// ```
+/// let _export = ricemath_spectral_est_capi::rm_spectralest_welch_new;
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_spectralest_welch_new(a: WelchStreamArgs, detail: *mut Detail) -> i32 {
+    let regions = [
+        a.window.region("window"),
+        a.x.region("x"),
+        a.archive.regions("archive")[0],
+        a.archive.regions("archive")[1],
+        a.used.regions("used")[0],
+        a.used.regions("used")[1],
+        a.result.regions("result")[0],
+        a.result.regions("result")[1],
+        a.power.regions("power")[0],
+        a.power.regions("power")[1],
+        a.scratch.regions("scratch")[0],
+        a.scratch.regions("scratch")[1],
+    ];
+    let operation = || {
+        stream::apply(
+            stream::Mode::New,
+            stream::Stream {
+                rate: a.rate,
+                options: WelchOptions {
+                    overlap: a.overlap,
+                    detrend: choice(a.detrend, &[Detrend::None, Detrend::Constant], "detrend")?,
+                    scaling: choice(a.scaling, &[Scaling::Density, Scaling::Spectrum], "scaling")?,
+                },
+                // SAFETY: run validates every region before this operation.
+                window: unsafe { a.window.slice() },
+                // SAFETY: run validates every region before this operation.
+                x: unsafe { a.x.slice() },
+                // SAFETY: run validates every region before this operation.
+                archive: unsafe { a.archive.slice() },
+                // SAFETY: run validates every region before this operation.
+                used: unsafe { a.used.slice() },
+                // SAFETY: run validates every region before this operation.
+                result: unsafe { a.result.slice() },
+                // SAFETY: run validates every region before this operation.
+                power: unsafe { a.power.slice() },
+                // SAFETY: run validates every region before this operation.
+                scratch: unsafe { a.scratch.slice() },
+            },
+        )
+    };
+    // SAFETY: run validates regions and contains any unexpected unwind.
+    unsafe { run(detail, regions, operation) }
+}
+/// Call `Welch::push` with caller-owned sample history.
+/// # Errors
+/// Returns the standard C status. On error data buffers stay unchanged.
+/// # Safety
+/// The nonempty arrays must be valid and initialized. All writable arrays and
+/// staging must be separate from every other array and from optional detail.
+/// # Examples
+/// ```
+/// let _export = ricemath_spectral_est_capi::rm_spectralest_welch_push;
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_spectralest_welch_push(a: WelchStreamArgs, detail: *mut Detail) -> i32 {
+    let regions = [
+        a.window.region("window"),
+        a.x.region("x"),
+        a.archive.regions("archive")[0],
+        a.archive.regions("archive")[1],
+        a.used.regions("used")[0],
+        a.used.regions("used")[1],
+        a.result.regions("result")[0],
+        a.result.regions("result")[1],
+        a.power.regions("power")[0],
+        a.power.regions("power")[1],
+        a.scratch.regions("scratch")[0],
+        a.scratch.regions("scratch")[1],
+    ];
+    let operation = || {
+        stream::apply(
+            stream::Mode::Push,
+            stream::Stream {
+                rate: a.rate,
+                options: WelchOptions {
+                    overlap: a.overlap,
+                    detrend: choice(a.detrend, &[Detrend::None, Detrend::Constant], "detrend")?,
+                    scaling: choice(a.scaling, &[Scaling::Density, Scaling::Spectrum], "scaling")?,
+                },
+                // SAFETY: run validates every region before this operation.
+                window: unsafe { a.window.slice() },
+                // SAFETY: run validates every region before this operation.
+                x: unsafe { a.x.slice() },
+                // SAFETY: run validates every region before this operation.
+                archive: unsafe { a.archive.slice() },
+                // SAFETY: run validates every region before this operation.
+                used: unsafe { a.used.slice() },
+                // SAFETY: run validates every region before this operation.
+                result: unsafe { a.result.slice() },
+                // SAFETY: run validates every region before this operation.
+                power: unsafe { a.power.slice() },
+                // SAFETY: run validates every region before this operation.
+                scratch: unsafe { a.scratch.slice() },
+            },
+        )
+    };
+    // SAFETY: run validates regions and contains any unexpected unwind.
+    unsafe { run(detail, regions, operation) }
+}
+/// Call `Welch::finish` with caller-owned sample history.
+/// # Errors
+/// Returns the standard C status. On error data buffers stay unchanged.
+/// # Safety
+/// The nonempty arrays must be valid and initialized. All writable arrays and
+/// staging must be separate from every other array and from optional detail.
+/// # Examples
+/// ```
+/// let _export = ricemath_spectral_est_capi::rm_spectralest_welch_finish;
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_spectralest_welch_finish(
+    a: WelchStreamArgs,
+    detail: *mut Detail,
+) -> i32 {
+    let regions = [
+        a.window.region("window"),
+        a.x.region("x"),
+        a.archive.regions("archive")[0],
+        a.archive.regions("archive")[1],
+        a.used.regions("used")[0],
+        a.used.regions("used")[1],
+        a.result.regions("result")[0],
+        a.result.regions("result")[1],
+        a.power.regions("power")[0],
+        a.power.regions("power")[1],
+        a.scratch.regions("scratch")[0],
+        a.scratch.regions("scratch")[1],
+    ];
+    let operation = || {
+        stream::apply(
+            stream::Mode::Finish,
+            stream::Stream {
+                rate: a.rate,
+                options: WelchOptions {
+                    overlap: a.overlap,
+                    detrend: choice(a.detrend, &[Detrend::None, Detrend::Constant], "detrend")?,
+                    scaling: choice(a.scaling, &[Scaling::Density, Scaling::Spectrum], "scaling")?,
+                },
+                // SAFETY: run validates every region before this operation.
+                window: unsafe { a.window.slice() },
+                // SAFETY: run validates every region before this operation.
+                x: unsafe { a.x.slice() },
+                // SAFETY: run validates every region before this operation.
+                archive: unsafe { a.archive.slice() },
+                // SAFETY: run validates every region before this operation.
+                used: unsafe { a.used.slice() },
+                // SAFETY: run validates every region before this operation.
+                result: unsafe { a.result.slice() },
+                // SAFETY: run validates every region before this operation.
+                power: unsafe { a.power.slice() },
+                // SAFETY: run validates every region before this operation.
+                scratch: unsafe { a.scratch.slice() },
+            },
+        )
+    };
+    // SAFETY: run validates regions and contains any unexpected unwind.
+    unsafe { run(detail, regions, operation) }
+}
+
+/// Caller-owned Welch stream. See the C API reference.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct WelchStreamArgsF32 {
+    /// The `rate` argument.
+    pub rate: f32,
+    /// The `overlap` argument.
+    pub overlap: usize,
+    /// The `detrend` argument.
+    pub detrend: u32,
+    /// The `scaling` argument.
+    pub scaling: u32,
+    /// The `window` argument.
+    pub window: View<f32>,
+    /// The `x` argument.
+    pub x: View<f32>,
+    /// The `archive` argument.
+    pub archive: Buffer<f32>,
+    /// The `used` argument.
+    pub used: Buffer<usize>,
+    /// The `result` argument.
+    pub result: Buffer<usize>,
+    /// The `power` argument.
+    pub power: Buffer<f32>,
+    /// The `scratch` argument.
+    pub scratch: Buffer<f32>,
+}
+/// Call `Welch::new` with caller-owned sample history.
+/// # Errors
+/// Returns the standard C status. On error data buffers stay unchanged.
+/// # Safety
+/// The nonempty arrays must be valid and initialized. All writable arrays and
+/// staging must be separate from every other array and from optional detail.
+/// # Examples
+/// ```
+/// let _export = ricemath_spectral_est_capi::rm_spectralest_welch_new_f32;
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_spectralest_welch_new_f32(
+    a: WelchStreamArgsF32,
+    detail: *mut Detail,
+) -> i32 {
+    let regions = [
+        a.window.region("window"),
+        a.x.region("x"),
+        a.archive.regions("archive")[0],
+        a.archive.regions("archive")[1],
+        a.used.regions("used")[0],
+        a.used.regions("used")[1],
+        a.result.regions("result")[0],
+        a.result.regions("result")[1],
+        a.power.regions("power")[0],
+        a.power.regions("power")[1],
+        a.scratch.regions("scratch")[0],
+        a.scratch.regions("scratch")[1],
+    ];
+    let operation = || {
+        stream::apply(
+            stream::Mode::New,
+            stream::Stream {
+                rate: a.rate,
+                options: WelchOptions {
+                    overlap: a.overlap,
+                    detrend: choice(a.detrend, &[Detrend::None, Detrend::Constant], "detrend")?,
+                    scaling: choice(a.scaling, &[Scaling::Density, Scaling::Spectrum], "scaling")?,
+                },
+                // SAFETY: run validates every region before this operation.
+                window: unsafe { a.window.slice() },
+                // SAFETY: run validates every region before this operation.
+                x: unsafe { a.x.slice() },
+                // SAFETY: run validates every region before this operation.
+                archive: unsafe { a.archive.slice() },
+                // SAFETY: run validates every region before this operation.
+                used: unsafe { a.used.slice() },
+                // SAFETY: run validates every region before this operation.
+                result: unsafe { a.result.slice() },
+                // SAFETY: run validates every region before this operation.
+                power: unsafe { a.power.slice() },
+                // SAFETY: run validates every region before this operation.
+                scratch: unsafe { a.scratch.slice() },
+            },
+        )
+    };
+    // SAFETY: run validates regions and contains any unexpected unwind.
+    unsafe { run(detail, regions, operation) }
+}
+/// Call `Welch::push` with caller-owned sample history.
+/// # Errors
+/// Returns the standard C status. On error data buffers stay unchanged.
+/// # Safety
+/// The nonempty arrays must be valid and initialized. All writable arrays and
+/// staging must be separate from every other array and from optional detail.
+/// # Examples
+/// ```
+/// let _export = ricemath_spectral_est_capi::rm_spectralest_welch_push_f32;
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_spectralest_welch_push_f32(
+    a: WelchStreamArgsF32,
+    detail: *mut Detail,
+) -> i32 {
+    let regions = [
+        a.window.region("window"),
+        a.x.region("x"),
+        a.archive.regions("archive")[0],
+        a.archive.regions("archive")[1],
+        a.used.regions("used")[0],
+        a.used.regions("used")[1],
+        a.result.regions("result")[0],
+        a.result.regions("result")[1],
+        a.power.regions("power")[0],
+        a.power.regions("power")[1],
+        a.scratch.regions("scratch")[0],
+        a.scratch.regions("scratch")[1],
+    ];
+    let operation = || {
+        stream::apply(
+            stream::Mode::Push,
+            stream::Stream {
+                rate: a.rate,
+                options: WelchOptions {
+                    overlap: a.overlap,
+                    detrend: choice(a.detrend, &[Detrend::None, Detrend::Constant], "detrend")?,
+                    scaling: choice(a.scaling, &[Scaling::Density, Scaling::Spectrum], "scaling")?,
+                },
+                // SAFETY: run validates every region before this operation.
+                window: unsafe { a.window.slice() },
+                // SAFETY: run validates every region before this operation.
+                x: unsafe { a.x.slice() },
+                // SAFETY: run validates every region before this operation.
+                archive: unsafe { a.archive.slice() },
+                // SAFETY: run validates every region before this operation.
+                used: unsafe { a.used.slice() },
+                // SAFETY: run validates every region before this operation.
+                result: unsafe { a.result.slice() },
+                // SAFETY: run validates every region before this operation.
+                power: unsafe { a.power.slice() },
+                // SAFETY: run validates every region before this operation.
+                scratch: unsafe { a.scratch.slice() },
+            },
+        )
+    };
+    // SAFETY: run validates regions and contains any unexpected unwind.
+    unsafe { run(detail, regions, operation) }
+}
+/// Call `Welch::finish` with caller-owned sample history.
+/// # Errors
+/// Returns the standard C status. On error data buffers stay unchanged.
+/// # Safety
+/// The nonempty arrays must be valid and initialized. All writable arrays and
+/// staging must be separate from every other array and from optional detail.
+/// # Examples
+/// ```
+/// let _export = ricemath_spectral_est_capi::rm_spectralest_welch_finish_f32;
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_spectralest_welch_finish_f32(
+    a: WelchStreamArgsF32,
+    detail: *mut Detail,
+) -> i32 {
+    let regions = [
+        a.window.region("window"),
+        a.x.region("x"),
+        a.archive.regions("archive")[0],
+        a.archive.regions("archive")[1],
+        a.used.regions("used")[0],
+        a.used.regions("used")[1],
+        a.result.regions("result")[0],
+        a.result.regions("result")[1],
+        a.power.regions("power")[0],
+        a.power.regions("power")[1],
+        a.scratch.regions("scratch")[0],
+        a.scratch.regions("scratch")[1],
+    ];
+    let operation = || {
+        stream::apply(
+            stream::Mode::Finish,
+            stream::Stream {
+                rate: a.rate,
+                options: WelchOptions {
+                    overlap: a.overlap,
+                    detrend: choice(a.detrend, &[Detrend::None, Detrend::Constant], "detrend")?,
+                    scaling: choice(a.scaling, &[Scaling::Density, Scaling::Spectrum], "scaling")?,
+                },
+                // SAFETY: run validates every region before this operation.
+                window: unsafe { a.window.slice() },
+                // SAFETY: run validates every region before this operation.
+                x: unsafe { a.x.slice() },
+                // SAFETY: run validates every region before this operation.
+                archive: unsafe { a.archive.slice() },
+                // SAFETY: run validates every region before this operation.
+                used: unsafe { a.used.slice() },
+                // SAFETY: run validates every region before this operation.
+                result: unsafe { a.result.slice() },
+                // SAFETY: run validates every region before this operation.
+                power: unsafe { a.power.slice() },
+                // SAFETY: run validates every region before this operation.
+                scratch: unsafe { a.scratch.slice() },
+            },
+        )
+    };
+    // SAFETY: run validates regions and contains any unexpected unwind.
     unsafe { run(detail, regions, operation) }
 }
