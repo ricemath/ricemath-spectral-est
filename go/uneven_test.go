@@ -43,7 +43,7 @@ func (c *lsChance) uniform() float64 {
 
 func (c *lsChance) below(n int) int {
 	c.uniform()
-	return int((uint64(*c) >> 33) % uint64(n)) //nolint:gosec // the value is below n, which is an int
+	return int(uint32(uint64(*c)>>33)) % n
 }
 
 func (c *lsChance) gauss() float64 {
