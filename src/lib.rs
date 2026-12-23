@@ -11,6 +11,7 @@ mod frames;
 mod multitaper;
 mod spread;
 mod taper;
+mod tone;
 mod uncertainty;
 mod uneven;
 mod welch;
@@ -25,6 +26,7 @@ pub use multitaper::{
     multitaper_u,
 };
 pub use taper::{coherent_gain, dpss, kaiser, noise_bandwidth};
+pub use tone::{naff, tone_frequency, tone_frequency_u};
 pub use uncertainty::{ComplexVariance, Polar, polar};
 pub use uneven::{
     LombScargle, LombScargleUncertainty, false_alarm_probability, fast_scratch_len, lomb_scargle,

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the frequency of tones (`tone_frequency`, `tone_frequency_u`, `naff`) by a Hann window and Newton steps.
+
 - Add whole-frame STFT, normalized inverse, and periodic analytic signals.
 - Add exact linear variances and covariance for independent sample errors.
 
