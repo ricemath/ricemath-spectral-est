@@ -1,6 +1,8 @@
-function out = analytic_signal(x)
+function [out, err] = analytic_signal(x)
 %ANALYTIC_SIGNAL Call analytic_signal of the C library.
 %   out = ricemath.spectralest.analytic_signal(x)
+%   [out, err] = ricemath.spectralest.analytic_signal(x) gives the C status in err
+%   and does not throw for a C status (err is [] on success).
 %
 %   Slice inputs are real vectors (complex vectors where the C type is complex).
 %   A scalar input is one real number. An empty vector is allowed where the
@@ -15,5 +17,9 @@ function out = analytic_signal(x)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_spectralest_call('analytic_signal', x);
+if nargout > 1
+  [out, err] = ricemath_spectralest_call(1, 'analytic_signal', x);
+else
+  out = ricemath_spectralest_call(1, 'analytic_signal', x);
+end
 end

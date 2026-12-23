@@ -1,6 +1,8 @@
-function result = tone_frequency_u(x, std_dev)
+function [result, err] = tone_frequency_u(x, std_dev)
 %TONE_FREQUENCY_U Call tone_frequency_u of the C library.
 %   result = ricemath.spectralest.tone_frequency_u(x, std_dev)
+%   [result, err] = ricemath.spectralest.tone_frequency_u(x, std_dev) gives the C status in err
+%   and does not throw for a C status (err is [] on success).
 %
 %   Slice inputs are real vectors (complex vectors where the C type is complex).
 %   A scalar input is one real number. An empty vector is allowed where the
@@ -16,5 +18,9 @@ function result = tone_frequency_u(x, std_dev)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-result = ricemath_spectralest_call('tone_frequency_u', x, std_dev);
+if nargout > 1
+  [result, err] = ricemath_spectralest_call(1, 'tone_frequency_u', x, std_dev);
+else
+  result = ricemath_spectralest_call(1, 'tone_frequency_u', x, std_dev);
+end
 end

@@ -1,6 +1,8 @@
-function [out, variance, result] = stft_u(x, std_dev, window, hop)
+function [out, variance, result, err] = stft_u(x, std_dev, window, hop)
 %STFT_U Call stft_u of the C library.
 %   [out, variance, result] = ricemath.spectralest.stft_u(x, std_dev, window, hop)
+%   [out, variance, result, err] = ricemath.spectralest.stft_u(x, std_dev, window, hop) gives the C status in err
+%   and does not throw for a C status (err is [] on success).
 %
 %   Slice inputs are real vectors (complex vectors where the C type is complex).
 %   A scalar input is one real number. An empty vector is allowed where the
@@ -18,5 +20,9 @@ function [out, variance, result] = stft_u(x, std_dev, window, hop)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out, variance, result] = ricemath_spectralest_call('stft_u', x, std_dev, window, hop);
+if nargout > 3
+  [out, variance, result, err] = ricemath_spectralest_call(3, 'stft_u', x, std_dev, window, hop);
+else
+  [out, variance, result] = ricemath_spectralest_call(3, 'stft_u', x, std_dev, window, hop);
+end
 end

@@ -1,6 +1,8 @@
-function f = multitaper_f_test(x, rate, half_bandwidth, taper_count)
+function [f, err] = multitaper_f_test(x, rate, half_bandwidth, taper_count)
 %MULTITAPER_F_TEST Call multitaper_f_test of the C library.
 %   f = ricemath.spectralest.multitaper_f_test(x, rate, half_bandwidth, taper_count)
+%   [f, err] = ricemath.spectralest.multitaper_f_test(x, rate, half_bandwidth, taper_count) gives the C status in err
+%   and does not throw for a C status (err is [] on success).
 %
 %   Slice inputs are real vectors (complex vectors where the C type is complex).
 %   A scalar input is one real number. An empty vector is allowed where the
@@ -18,5 +20,9 @@ function f = multitaper_f_test(x, rate, half_bandwidth, taper_count)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-f = ricemath_spectralest_call('multitaper_f_test', x, rate, half_bandwidth, taper_count);
+if nargout > 1
+  [f, err] = ricemath_spectralest_call(1, 'multitaper_f_test', x, rate, half_bandwidth, taper_count);
+else
+  f = ricemath_spectralest_call(1, 'multitaper_f_test', x, rate, half_bandwidth, taper_count);
+end
 end
