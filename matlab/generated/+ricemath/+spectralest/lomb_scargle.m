@@ -1,6 +1,8 @@
-function power = lomb_scargle(t, y, std_dev, frequencies, terms, fit_mean)
+function [power, err] = lomb_scargle(t, y, std_dev, frequencies, terms, fit_mean)
 %LOMB_SCARGLE Call lomb_scargle of the C library.
 %   power = ricemath.spectralest.lomb_scargle(t, y, std_dev, frequencies, terms, fit_mean)
+%   [power, err] = ricemath.spectralest.lomb_scargle(t, y, std_dev, frequencies, terms, fit_mean) gives the C status in err
+%   and does not throw for a C status (err is [] on success).
 %
 %   Slice inputs are real vectors (complex vectors where the C type is complex).
 %   A scalar input is one real number. An empty vector is allowed where the
@@ -20,5 +22,9 @@ function power = lomb_scargle(t, y, std_dev, frequencies, terms, fit_mean)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-power = ricemath_spectralest_call('lomb_scargle', t, y, std_dev, frequencies, terms, fit_mean);
+if nargout > 1
+  [power, err] = ricemath_spectralest_call(1, 'lomb_scargle', t, y, std_dev, frequencies, terms, fit_mean);
+else
+  power = ricemath_spectralest_call(1, 'lomb_scargle', t, y, std_dev, frequencies, terms, fit_mean);
+end
 end

@@ -1,6 +1,8 @@
-function [out, result] = istft(x, window, hop)
+function [out, result, err] = istft(x, window, hop)
 %ISTFT Call istft of the C library.
 %   [out, result] = ricemath.spectralest.istft(x, window, hop)
+%   [out, result, err] = ricemath.spectralest.istft(x, window, hop) gives the C status in err
+%   and does not throw for a C status (err is [] on success).
 %
 %   Slice inputs are real vectors (complex vectors where the C type is complex).
 %   A scalar input is one real number. An empty vector is allowed where the
@@ -17,5 +19,9 @@ function [out, result] = istft(x, window, hop)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out, result] = ricemath_spectralest_call('istft', x, window, hop);
+if nargout > 2
+  [out, result, err] = ricemath_spectralest_call(2, 'istft', x, window, hop);
+else
+  [out, result] = ricemath_spectralest_call(2, 'istft', x, window, hop);
+end
 end

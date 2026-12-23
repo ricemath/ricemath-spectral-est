@@ -1,6 +1,8 @@
-function result = polar(value_re, value_im, variance_re, variance_im, variance_covariance)
+function [result, err] = polar(value_re, value_im, variance_re, variance_im, variance_covariance)
 %POLAR Amplitude and phase, with standard uncertainties, of a complex value.
 %   result = ricemath.spectralest.polar(value_re, value_im, variance_re, variance_im, variance_covariance)
+%   [result, err] = ricemath.spectralest.polar(value_re, value_im, variance_re, variance_im, variance_covariance) gives the C status in
+%   err and does not throw for a C status (err is [] on success).
 %
 %   Inputs are real arrays. Scalars broadcast; other inputs have one size.
 %   A single input calls the f32 export and gives single.
@@ -16,5 +18,9 @@ function result = polar(value_re, value_im, variance_re, variance_im, variance_c
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-result = ricemath_spectralest_call('polar', value_re, value_im, variance_re, variance_im, variance_covariance);
+if nargout > 1
+  [result, err] = ricemath_spectralest_call(1, 'polar', value_re, value_im, variance_re, variance_im, variance_covariance);
+else
+  result = ricemath_spectralest_call(1, 'polar', value_re, value_im, variance_re, variance_im, variance_covariance);
+end
 end

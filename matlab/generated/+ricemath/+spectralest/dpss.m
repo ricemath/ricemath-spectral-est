@@ -1,6 +1,8 @@
-function [out, ratios] = dpss(half_bandwidth, count, n)
+function [out, ratios, err] = dpss(half_bandwidth, count, n)
 %DPSS Call dpss of the C library.
 %   [out, ratios] = ricemath.spectralest.dpss(half_bandwidth, count, n)
+%   [out, ratios, err] = ricemath.spectralest.dpss(half_bandwidth, count, n) gives the C status in err
+%   and does not throw for a C status (err is [] on success).
 %
 %   Slice inputs are real vectors (complex vectors where the C type is complex).
 %   A scalar input is one real number. An empty vector is allowed where the
@@ -17,5 +19,9 @@ function [out, ratios] = dpss(half_bandwidth, count, n)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out, ratios] = ricemath_spectralest_call('dpss', half_bandwidth, count, n);
+if nargout > 2
+  [out, ratios, err] = ricemath_spectralest_call(2, 'dpss', half_bandwidth, count, n);
+else
+  [out, ratios] = ricemath_spectralest_call(2, 'dpss', half_bandwidth, count, n);
+end
 end

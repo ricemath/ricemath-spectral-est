@@ -1,6 +1,8 @@
-function [power, uncertainty_std_dev, bias] = lomb_scargle_u(t, y, std_dev, frequencies, terms, fit_mean)
+function [power, uncertainty_std_dev, bias, err] = lomb_scargle_u(t, y, std_dev, frequencies, terms, fit_mean)
 %LOMB_SCARGLE_U Call lomb_scargle_u of the C library.
 %   [power, uncertainty_std_dev, bias] = ricemath.spectralest.lomb_scargle_u(t, y, std_dev, frequencies, terms, fit_mean)
+%   [power, uncertainty_std_dev, bias, err] = ricemath.spectralest.lomb_scargle_u(t, y, std_dev, frequencies, terms, fit_mean) gives the C status in err
+%   and does not throw for a C status (err is [] on success).
 %
 %   Slice inputs are real vectors (complex vectors where the C type is complex).
 %   A scalar input is one real number. An empty vector is allowed where the
@@ -20,5 +22,9 @@ function [power, uncertainty_std_dev, bias] = lomb_scargle_u(t, y, std_dev, freq
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[power, uncertainty_std_dev, bias] = ricemath_spectralest_call('lomb_scargle_u', t, y, std_dev, frequencies, terms, fit_mean);
+if nargout > 3
+  [power, uncertainty_std_dev, bias, err] = ricemath_spectralest_call(3, 'lomb_scargle_u', t, y, std_dev, frequencies, terms, fit_mean);
+else
+  [power, uncertainty_std_dev, bias] = ricemath_spectralest_call(3, 'lomb_scargle_u', t, y, std_dev, frequencies, terms, fit_mean);
+end
 end
