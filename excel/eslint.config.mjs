@@ -8,7 +8,7 @@ const tseslint = require('typescript-eslint');
 const here = import.meta.dirname;
 
 export default tseslint.config(
-  { files: ['src/**/*.ts', 'tests/**/*.ts'] },
+  { files: ['**/src/**/*.ts', '**/tests/**/*.ts'] },
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,
   {
@@ -28,7 +28,7 @@ export default tseslint.config(
   {
     // The lint program has no Node types (tsconfig types is empty, one tsconfig only):
     // the types of node:test and node:assert are checked by the gate tsc step instead.
-    files: ['tests/**/*.ts'],
+    files: ['**/tests/**/*.ts'],
     rules: {
       '@typescript-eslint/no-unsafe-call': 'off',
       '@typescript-eslint/no-unsafe-member-access': 'off',
