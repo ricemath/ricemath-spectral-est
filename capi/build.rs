@@ -26,7 +26,7 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
         let source = source
             .replace("//!", "//")
             .replace("ricemath_spectral_est::", "crate::shim::")
-            .replace("mod common;", &format!("#[path = {common:?}] mod common;"));
+            .replace("mod common;", "use crate::common;");
         let imports = if matches!(name, "taper" | "uneven") {
             "use rust::Float as _;\n"
         } else {

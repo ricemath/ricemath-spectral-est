@@ -42,7 +42,7 @@ macro_rules! c_export {
 }
 macro_rules! precision {
     ($real:ty, $CosineWindowArgs:ident, $PolarArgs:ident, $KaiserArgs:ident, $CoherentGainArgs:ident, $NoiseBandwidthArgs:ident, $DpssArgs:ident, $WelchArgs:ident, $WelchUArgs:ident, $StftArgs:ident, $IstftArgs:ident, $AnalyticSignalArgs:ident, $StftUArgs:ident, $AnalyticSignalUArgs:ident, $MultitaperArgs:ident, $MultitaperAdaptiveArgs:ident, $MultitaperFTestArgs:ident, $MultitaperUArgs:ident, $LombScargleArgs:ident, $FastScratchLenArgs:ident, $LombScargleFastArgs:ident, $LombScargleUArgs:ident, $FalseAlarmProbabilityArgs:ident, $ToneFrequencyArgs:ident, $ToneFrequencyUArgs:ident, $NaffArgs:ident, $WelchStreamArgs:ident, $rm_spectralest_cosine_window:ident, $rm_spectralest_polar:ident, $rm_spectralest_kaiser:ident, $rm_spectralest_coherent_gain:ident, $rm_spectralest_noise_bandwidth:ident, $rm_spectralest_dpss:ident, $rm_spectralest_welch:ident, $rm_spectralest_welch_u:ident, $rm_spectralest_stft:ident, $rm_spectralest_istft:ident, $rm_spectralest_analytic_signal:ident, $rm_spectralest_stft_u:ident, $rm_spectralest_analytic_signal_u:ident, $rm_spectralest_multitaper:ident, $rm_spectralest_multitaper_adaptive:ident, $rm_spectralest_multitaper_f_test:ident, $rm_spectralest_multitaper_u:ident, $rm_spectralest_lomb_scargle:ident, $rm_spectralest_fast_scratch_len:ident, $rm_spectralest_lomb_scargle_fast:ident, $rm_spectralest_lomb_scargle_u:ident, $rm_spectralest_false_alarm_probability:ident, $rm_spectralest_tone_frequency:ident, $rm_spectralest_tone_frequency_u:ident, $rm_spectralest_naff:ident, $rm_spectralest_welch_new:ident, $rm_spectralest_welch_push:ident, $rm_spectralest_welch_finish:ident) => {
-/// Arguments for `$rm_spectralest_cosine_window`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_cosine_window), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $CosineWindowArgs {
@@ -88,8 +88,7 @@ pub unsafe extern "C" fn $rm_spectralest_cosine_window(
 }
 }
 
-
-/// Arguments for `$rm_spectralest_polar`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_polar), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $PolarArgs {
@@ -114,8 +113,7 @@ pub unsafe extern "C" fn $rm_spectralest_polar(a: $PolarArgs, detail: *mut Detai
 }
 }
 
-
-/// Arguments for `$rm_spectralest_kaiser`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_kaiser), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $KaiserArgs {
@@ -140,8 +138,7 @@ pub unsafe extern "C" fn $rm_spectralest_kaiser(a: $KaiserArgs, detail: *mut Det
 }
 }
 
-
-/// Arguments for `$rm_spectralest_coherent_gain`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_coherent_gain), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $CoherentGainArgs {
@@ -174,8 +171,7 @@ pub unsafe extern "C" fn $rm_spectralest_coherent_gain(
 }
 }
 
-
-/// Arguments for `$rm_spectralest_noise_bandwidth`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_noise_bandwidth), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $NoiseBandwidthArgs {
@@ -208,8 +204,7 @@ pub unsafe extern "C" fn $rm_spectralest_noise_bandwidth(
 }
 }
 
-
-/// Arguments for `$rm_spectralest_dpss`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_dpss), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $DpssArgs {
@@ -252,8 +247,7 @@ pub unsafe extern "C" fn $rm_spectralest_dpss(a: $DpssArgs, detail: *mut Detail)
 }
 }
 
-
-/// Arguments for `$rm_spectralest_welch`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_welch), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $WelchArgs {
@@ -308,8 +302,7 @@ pub unsafe extern "C" fn $rm_spectralest_welch(a: $WelchArgs, detail: *mut Detai
 }
 }
 
-
-/// Arguments for `$rm_spectralest_welch_u`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_welch_u), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $WelchUArgs {
@@ -388,8 +381,7 @@ unsafe { a.degrees_of_freedom.slice() } },
 }
 }
 
-
-/// Arguments for `$rm_spectralest_stft`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_stft), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $StftArgs {
@@ -439,8 +431,7 @@ pub unsafe extern "C" fn $rm_spectralest_stft(a: $StftArgs, detail: *mut Detail)
 }
 }
 
-
-/// Arguments for `$rm_spectralest_istft`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_istft), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $IstftArgs {
@@ -490,8 +481,7 @@ pub unsafe extern "C" fn $rm_spectralest_istft(a: $IstftArgs, detail: *mut Detai
 }
 }
 
-
-/// Arguments for `$rm_spectralest_analytic_signal`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_analytic_signal), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $AnalyticSignalArgs {
@@ -530,8 +520,7 @@ pub unsafe extern "C" fn $rm_spectralest_analytic_signal(
 }
 }
 
-
-/// Arguments for `$rm_spectralest_stft_u`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_stft_u), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $StftUArgs {
@@ -592,8 +581,7 @@ pub unsafe extern "C" fn $rm_spectralest_stft_u(a: $StftUArgs, detail: *mut Deta
 }
 }
 
-
-/// Arguments for `$rm_spectralest_analytic_signal_u`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_analytic_signal_u), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $AnalyticSignalUArgs {
@@ -643,8 +631,7 @@ pub unsafe extern "C" fn $rm_spectralest_analytic_signal_u(
 }
 }
 
-
-/// Arguments for `$rm_spectralest_multitaper`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_multitaper), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $MultitaperArgs {
@@ -691,8 +678,7 @@ pub unsafe extern "C" fn $rm_spectralest_multitaper(a: $MultitaperArgs, detail: 
 }
 }
 
-
-/// Arguments for `$rm_spectralest_multitaper_adaptive`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_multitaper_adaptive), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $MultitaperAdaptiveArgs {
@@ -742,8 +728,7 @@ pub unsafe extern "C" fn $rm_spectralest_multitaper_adaptive(
 }
 }
 
-
-/// Arguments for `$rm_spectralest_multitaper_f_test`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_multitaper_f_test), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $MultitaperFTestArgs {
@@ -793,8 +778,7 @@ pub unsafe extern "C" fn $rm_spectralest_multitaper_f_test(
 }
 }
 
-
-/// Arguments for `$rm_spectralest_multitaper_u`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_multitaper_u), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $MultitaperUArgs {
@@ -875,8 +859,7 @@ unsafe { a.degrees_of_freedom.slice() } },
 }
 }
 
-
-/// Arguments for `$rm_spectralest_lomb_scargle`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_lomb_scargle), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $LombScargleArgs {
@@ -932,8 +915,7 @@ pub unsafe extern "C" fn $rm_spectralest_lomb_scargle(
 }
 }
 
-
-/// Arguments for `$rm_spectralest_fast_scratch_len`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_fast_scratch_len), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $FastScratchLenArgs {
@@ -969,8 +951,7 @@ pub unsafe extern "C" fn $rm_spectralest_fast_scratch_len(
 }
 }
 
-
-/// Arguments for `$rm_spectralest_lomb_scargle_fast`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_lomb_scargle_fast), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $LombScargleFastArgs {
@@ -1032,8 +1013,7 @@ pub unsafe extern "C" fn $rm_spectralest_lomb_scargle_fast(
 }
 }
 
-
-/// Arguments for `$rm_spectralest_lomb_scargle_u`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_lomb_scargle_u), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $LombScargleUArgs {
@@ -1102,8 +1082,7 @@ unsafe { a.bias.slice() } },
 }
 }
 
-
-/// Arguments for `$rm_spectralest_false_alarm_probability`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_false_alarm_probability), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $FalseAlarmProbabilityArgs {
@@ -1142,8 +1121,7 @@ pub unsafe extern "C" fn $rm_spectralest_false_alarm_probability(
 }
 }
 
-
-/// Arguments for `$rm_spectralest_tone_frequency`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_tone_frequency), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $ToneFrequencyArgs {
@@ -1182,8 +1160,7 @@ pub unsafe extern "C" fn $rm_spectralest_tone_frequency(
 }
 }
 
-
-/// Arguments for `$rm_spectralest_tone_frequency_u`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_tone_frequency_u), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $ToneFrequencyUArgs {
@@ -1227,8 +1204,7 @@ pub unsafe extern "C" fn $rm_spectralest_tone_frequency_u(
 }
 }
 
-
-/// Arguments for `$rm_spectralest_naff`. See the C API reference.
+#[doc = concat!("Arguments for `", stringify!($rm_spectralest_naff), "`. See the C API reference.")]
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct $NaffArgs {
@@ -1267,7 +1243,6 @@ pub unsafe extern "C" fn $rm_spectralest_naff(a: $NaffArgs, detail: *mut Detail)
 }
 }
 
-
 /// Caller-owned Welch stream. See the C API reference.
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
@@ -1295,8 +1270,10 @@ pub struct $WelchStreamArgs {
     /// The `scratch` argument.
     pub scratch: Buffer<$real>,
 }
-c_export! {
-pub unsafe extern "C" fn $rm_spectralest_welch_new(a: $WelchStreamArgs, detail: *mut Detail) -> i32 {
+impl $WelchStreamArgs {
+    unsafe fn call(self, mode: stream::Mode, detail: *mut Detail) -> i32 {
+        let a = self;
+
     let regions = [
         a.window.region("window"),
         a.x.region("x"),
@@ -1313,7 +1290,7 @@ pub unsafe extern "C" fn $rm_spectralest_welch_new(a: $WelchStreamArgs, detail: 
     ];
     let operation = || {
         stream::apply(
-            stream::Mode::New,
+            mode,
             &mut stream::Stream {
                 rate: a.rate,
                 options: WelchOptions {
@@ -1340,54 +1317,19 @@ pub unsafe extern "C" fn $rm_spectralest_welch_new(a: $WelchStreamArgs, detail: 
     };
     // SAFETY: run validates regions and contains any unexpected unwind.
     unsafe { run(detail, regions, operation) }
+    }
+}
+c_export! {
+pub unsafe extern "C" fn $rm_spectralest_welch_new(a: $WelchStreamArgs, detail: *mut Detail) -> i32 {
+    // SAFETY: call validates all regions before it uses them.
+    unsafe { a.call(stream::Mode::New, detail) }
 }
 }
 
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_welch_push(a: $WelchStreamArgs, detail: *mut Detail) -> i32 {
-    let regions = [
-        a.window.region("window"),
-        a.x.region("x"),
-        a.archive.regions("archive")[0],
-        a.archive.regions("archive")[1],
-        a.used.regions("used")[0],
-        a.used.regions("used")[1],
-        a.result.regions("result")[0],
-        a.result.regions("result")[1],
-        a.power.regions("power")[0],
-        a.power.regions("power")[1],
-        a.scratch.regions("scratch")[0],
-        a.scratch.regions("scratch")[1],
-    ];
-    let operation = || {
-        stream::apply(
-            stream::Mode::Push,
-            &mut stream::Stream {
-                rate: a.rate,
-                options: WelchOptions {
-                    overlap: a.overlap,
-                    detrend: choice(a.detrend, &[Detrend::None, Detrend::Constant], "detrend")?,
-                    scaling: choice(a.scaling, &[Scaling::Density, Scaling::Spectrum], "scaling")?,
-                },
-                // SAFETY: run validates every region before this operation.
-                window: unsafe { a.window.slice() },
-                // SAFETY: run validates every region before this operation.
-                x: unsafe { a.x.slice() },
-                // SAFETY: run validates every region before this operation.
-                archive: unsafe { a.archive.slice() },
-                // SAFETY: run validates every region before this operation.
-                used: unsafe { a.used.slice() },
-                // SAFETY: run validates every region before this operation.
-                result: unsafe { a.result.slice() },
-                // SAFETY: run validates every region before this operation.
-                power: unsafe { a.power.slice() },
-                // SAFETY: run validates every region before this operation.
-                scratch: unsafe { a.scratch.slice() },
-            },
-        )
-    };
-    // SAFETY: run validates regions and contains any unexpected unwind.
-    unsafe { run(detail, regions, operation) }
+    // SAFETY: call validates all regions before it uses them.
+    unsafe { a.call(stream::Mode::Push, detail) }
 }
 }
 
@@ -1396,52 +1338,10 @@ pub unsafe extern "C" fn $rm_spectralest_welch_finish(
     a: $WelchStreamArgs,
     detail: *mut Detail,
 ) -> i32 {
-    let regions = [
-        a.window.region("window"),
-        a.x.region("x"),
-        a.archive.regions("archive")[0],
-        a.archive.regions("archive")[1],
-        a.used.regions("used")[0],
-        a.used.regions("used")[1],
-        a.result.regions("result")[0],
-        a.result.regions("result")[1],
-        a.power.regions("power")[0],
-        a.power.regions("power")[1],
-        a.scratch.regions("scratch")[0],
-        a.scratch.regions("scratch")[1],
-    ];
-    let operation = || {
-        stream::apply(
-            stream::Mode::Finish,
-            &mut stream::Stream {
-                rate: a.rate,
-                options: WelchOptions {
-                    overlap: a.overlap,
-                    detrend: choice(a.detrend, &[Detrend::None, Detrend::Constant], "detrend")?,
-                    scaling: choice(a.scaling, &[Scaling::Density, Scaling::Spectrum], "scaling")?,
-                },
-                // SAFETY: run validates every region before this operation.
-                window: unsafe { a.window.slice() },
-                // SAFETY: run validates every region before this operation.
-                x: unsafe { a.x.slice() },
-                // SAFETY: run validates every region before this operation.
-                archive: unsafe { a.archive.slice() },
-                // SAFETY: run validates every region before this operation.
-                used: unsafe { a.used.slice() },
-                // SAFETY: run validates every region before this operation.
-                result: unsafe { a.result.slice() },
-                // SAFETY: run validates every region before this operation.
-                power: unsafe { a.power.slice() },
-                // SAFETY: run validates every region before this operation.
-                scratch: unsafe { a.scratch.slice() },
-            },
-        )
-    };
-    // SAFETY: run validates regions and contains any unexpected unwind.
-    unsafe { run(detail, regions, operation) }
+    // SAFETY: call validates all regions before it uses them.
+    unsafe { a.call(stream::Mode::Finish, detail) }
 }
 }
-
 
     };
 }

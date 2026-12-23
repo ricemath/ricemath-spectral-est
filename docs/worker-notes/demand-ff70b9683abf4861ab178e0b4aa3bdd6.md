@@ -5,3 +5,4 @@ The focused C API suite passes. Duplicate precision bindings and copied acceptan
 Shared precision macros now build. The replay driver compiles the original acceptance tests with adapter imports; the generated header is being checked for ABI changes.
 All 58 shared acceptance tests, boundary tests, stream tests and C API doctests pass. Header changes only move declarations. Build-script lint failures were corrected; Clippy is running again.
 The C API non-test files total 2684 lines, below 3000. Shared tests cut the test footprint from 5777 to about 2100 lines. I am resolving duplicate-module and inherited test lint checks before the full gate.
+The stream exports now share validation too. The adapter shares error-detail initialization. The full gate and the reported refurb check are running.
