@@ -16,7 +16,9 @@ import re
 import struct
 import threading
 import unittest
+from itertools import chain
 from pathlib import Path
+from typing import Any
 
 import pyrmathspectralest as lib
 
@@ -52,7 +54,7 @@ def decode(hexes: list[str]) -> list[float]:
     return [struct.unpack(">d", bytes.fromhex(h))[0] for h in hexes]
 
 
-def same_bits(case: unittest.TestCase, got: list[float], want: list[float], label: str) -> None:
+def same_bits(case: unittest.TestCase, got: Any, want: list[float], label: str) -> None:
     case.assertEqual(len(got), len(want), label)
     for k, (g, w) in enumerate(zip(got, want, strict=True)):
         case.assertEqual(struct.pack(">d", g), struct.pack(">d", w), f"{label}[{k}]")
@@ -74,7 +76,8 @@ class Coverage(unittest.TestCase):
                 continue
             base = name[:-2] if name.endswith("_u") and name != "polar" else name
             function = getattr(lib, base, None)
-            self.assertTrue(callable(function), f"no Python function for {name}")
+            if function is None:
+                self.fail(f"no Python function for {name}")
             self.assertTrue(function.__doc__ and "Example" in function.__doc__, base)
             for p in inspect.signature(function).parameters.values():
                 self.assertIsNot(p.annotation, inspect.Parameter.empty, f"{base}({p.name})")
@@ -95,13 +98,15 @@ class Replay(unittest.TestCase):
             close(self, lib.kaiser(float(a[0]), int(a[1])), nums(v), 128 * EPS * s)
         for a, v, s in rows("dpss"):
             tapers, _ = lib.dpss(float(a[1]), int(a[2]), int(a[0]))
-            close(self, [t for taper in tapers for t in taper], nums(v), 256 * EPS * s)
+            close(self, list(chain.from_iterable(tapers)), nums(v), 256 * EPS * s)
         for a, v, s in rows("dpss_ratios"):
             close(self, lib.dpss(float(a[1]), int(a[2]), int(a[0]))[1], nums(v), 256 * EPS * s)
         for a, v, s in rows("polar"):
             p = [float(t) for t in a]
             r = lib.polar(complex(p[0], p[1]), (p[2], p[3], p[4]))
             close(self, list(r), nums(v), 1e-14 * (1 + 10))
+    def test_fixtures_welch(self) -> None:
+        """Given the welch and stft fixtures, when Python replays them, then the results are the Rust results."""
         for a, v, s in rows("welch"):
             n = int(a[1])
             w = lib.cosine_window("hann" if a[3] == "hann" else "rectangular", "periodic", n)
@@ -111,17 +116,21 @@ class Replay(unittest.TestCase):
             n = int(a[0])
             hann = lib.cosine_window("hann", "periodic", n)
             frames = lib.stft(nums(a[2]), hann, int(a[1]))
-            close(self, flat([z for f in frames for z in f]), nums(v), 128 * EPS * s)  # type: ignore[union-attr]
+            close(self, flat(list(chain.from_iterable(frames))), nums(v), 128 * EPS * s)  # type: ignore[union-attr]
             rect = lib.cosine_window("rectangular", "periodic", n)
             signal = nums(a[2])
             back = lib.istft(lib.stft(signal, rect, int(a[1])), rect, int(a[1]))  # type: ignore[arg-type]
             close(self, back, signal[: len(back)], 1e-12)
+    def test_fixtures_analytic(self) -> None:
+        """Given the analytic and multitaper fixtures, when Python replays them, then they match Rust."""
         for a, v, s in rows("analytic_signal"):
             close(self, flat(lib.analytic_signal(nums(a[0]))), nums(v), 128 * EPS * s)  # type: ignore[arg-type]
         for name in ("multitaper", "multitaper_adaptive", "multitaper_f_test"):
             for a, v, s in rows(name):
                 got = getattr(lib, name)(nums(a[3]), float(a[0]), float(a[1]), int(a[2]))
                 close(self, got, nums(v), 64 * EPS * s)
+    def test_fixtures_lomb_tone(self) -> None:
+        """Given the lomb and tone fixtures, when Python replays them, then they match Rust."""
         for a, v, s in rows("lomb_scargle"):
             got = lib.lomb_scargle(
                 nums(a[2]), nums(a[3]), nums(a[5]), terms=int(a[0]), fit_mean=a[1] == "1", std_dev=nums(a[4])
@@ -159,11 +168,11 @@ class Bits(unittest.TestCase):
             same_bits(self, got, decode(want), "welch " + label)
         same_bits(self, lib.welch(x, 2.0, window, overlap=4), decode(e["welch"][0]), "welch plain")  # type: ignore[arg-type]
         s = lib.stft(x, window, 4, std_dev=std)
-        same_bits(self, flat([z for f in s.values for z in f]), decode(e["stft"][0]), "stft values")  # type: ignore[union-attr]
-        same_bits(self, [c for f in s.variance for v in f for c in v], decode(e["stft"][1]), "stft variance")  # type: ignore[union-attr]
+        same_bits(self, flat(list(chain.from_iterable(s.values))), decode(e["stft"][0]), "stft values")  # type: ignore[union-attr]
+        same_bits(self, list(chain.from_iterable(chain.from_iterable(s.variance))), decode(e["stft"][1]), "stft variance")  # type: ignore[union-attr]
         a = lib.analytic_signal(x, std_dev=std)
         same_bits(self, flat(a.values), decode(e["analytic"][0]), "analytic values")  # type: ignore[union-attr]
-        same_bits(self, [c for v in a.variance for c in v], decode(e["analytic"][1]), "analytic variance")  # type: ignore[union-attr]
+        same_bits(self, list(chain.from_iterable(a.variance)), decode(e["analytic"][1]), "analytic variance")  # type: ignore[union-attr]
         same_bits(self, flat(lib.analytic_signal(x)), decode(e["analytic"][0]), "analytic plain")  # type: ignore[arg-type]
         m = lib.multitaper(x, 1.0, 2.5, 3, weighting="adaptive", std_dev=std)
         for got, want, label in zip(m, e["multitaper"], ("power", "std_dev", "bias", "dof"), strict=True):  # type: ignore[arg-type]

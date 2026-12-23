@@ -57,8 +57,7 @@ def _load() -> ctypes.CDLL:
     if env:
         places.append(Path(env))
     for name in _library_names():
-        places.append(here / "_lib" / name)
-        places.append(here.parent.parent / "target" / "release" / name)
+        places.extend((here / "_lib" / name, here.parent.parent / "target" / "release" / name))
     for place in places:
         if place.is_file():
             return ctypes.CDLL(str(place))

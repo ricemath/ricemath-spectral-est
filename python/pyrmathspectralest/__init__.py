@@ -241,7 +241,7 @@ def polar(value: complex, variance: Sequence[float]) -> Polar:
     r = call(
         "rm_spectralest_polar",
         [("value", "c"), ("variance", "cv"), ("result", "Bp")],
-        {"value": complex(value), "variance": var, "result": 1},
+        {"value": value, "variance": var, "result": 1},
     )
     return Polar(*r["result"])
 
@@ -294,7 +294,7 @@ def welch(
     r = call(
         "rm_spectralest_welch_u",
         schema,
-        {**common, "std_dev": _spread(std_dev), "uncertainty_std_dev": bins, "bias": bins, "degrees_of_freedom": bins},
+        common | {"std_dev": _spread(std_dev), "uncertainty_std_dev": bins, "bias": bins, "degrees_of_freedom": bins},
     )
     return PowerUncertainty(r["power"], r["uncertainty_std_dev"], r["bias"], r["degrees_of_freedom"])
 
