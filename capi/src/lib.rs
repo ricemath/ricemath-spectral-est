@@ -2,7 +2,7 @@
 //! See `docs/c-api.md` for pointer rules and units.
 mod boundary;
 pub use boundary::{Buffer, Detail, View};
-use boundary::{Failure, choice, run};
+use boundary::{choice, run};
 use ricemath_spectral_est::*;
 
 /// Frequency and standard uncertainty, in cycles per sample.
@@ -44,32 +44,32 @@ pub unsafe extern "C" fn rm_spectralest_cosine_window(
     detail: *mut Detail,
 ) -> i32 {
     let regions = [a.out.regions("out")[0], a.out.regions("out")[1]];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::cosine_window::<f64>(
-                choice(
-                    a.window,
-                    &[
-                        CosineWindow::Rectangular,
-                        CosineWindow::Hann,
-                        CosineWindow::Hamming,
-                        CosineWindow::Blackman,
-                        CosineWindow::BlackmanHarris,
-                        CosineWindow::FlatTop,
-                    ],
-                    "window",
-                )?,
-                choice(
-                    a.symmetry,
-                    &[Symmetry::Symmetric, Symmetry::Periodic],
-                    "symmetry",
-                )?,
-                a.out.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        cosine_window::<f64>(
+            choice(
+                a.window,
+                &[
+                    CosineWindow::Rectangular,
+                    CosineWindow::Hann,
+                    CosineWindow::Hamming,
+                    CosineWindow::Blackman,
+                    CosineWindow::BlackmanHarris,
+                    CosineWindow::FlatTop,
+                ],
+                "window",
+            )?,
+            choice(
+                a.symmetry,
+                &[Symmetry::Symmetric, Symmetry::Periodic],
+                "symmetry",
+            )?,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.out.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_polar`. See the C API reference.
@@ -98,13 +98,14 @@ pub struct PolarArgs {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_spectralest_polar(a: PolarArgs, detail: *mut Detail) -> i32 {
     let regions = [a.result.regions("result")[0], a.result.regions("result")[1]];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            let value = ricemath_spectral_est::polar::<f64>(a.value, a.variance)?;
-            a.result.set(value)
-        })
-    }
+    let operation = || {
+        let value = polar::<f64>(a.value, a.variance)?;
+
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(value) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_kaiser`. See the C API reference.
@@ -131,13 +132,16 @@ pub struct KaiserArgs {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_spectralest_kaiser(a: KaiserArgs, detail: *mut Detail) -> i32 {
     let regions = [a.out.regions("out")[0], a.out.regions("out")[1]];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::kaiser::<f64>(a.beta, a.out.slice())?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        kaiser::<f64>(
+            a.beta,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.out.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_coherent_gain`. See the C API reference.
@@ -171,13 +175,17 @@ pub unsafe extern "C" fn rm_spectralest_coherent_gain(
         a.result.regions("result")[0],
         a.result.regions("result")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            let value = ricemath_spectral_est::coherent_gain::<f64>(a.window.slice())?;
-            a.result.set(value)
-        })
-    }
+    let operation = || {
+        let value = coherent_gain::<f64>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.window.slice() },
+        )?;
+
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(value) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_noise_bandwidth`. See the C API reference.
@@ -211,13 +219,17 @@ pub unsafe extern "C" fn rm_spectralest_noise_bandwidth(
         a.result.regions("result")[0],
         a.result.regions("result")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            let value = ricemath_spectral_est::noise_bandwidth::<f64>(a.window.slice())?;
-            a.result.set(value)
-        })
-    }
+    let operation = || {
+        let value = noise_bandwidth::<f64>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.window.slice() },
+        )?;
+
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(value) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_dpss`. See the C API reference.
@@ -257,19 +269,21 @@ pub unsafe extern "C" fn rm_spectralest_dpss(a: DpssArgs, detail: *mut Detail) -
         a.work.regions("work")[0],
         a.work.regions("work")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::dpss::<f64>(
-                a.half_bandwidth,
-                a.count,
-                a.out.slice(),
-                a.ratios.slice(),
-                a.work.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        dpss::<f64>(
+            a.half_bandwidth,
+            a.count,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.out.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.ratios.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.work.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_welch`. See the C API reference.
@@ -315,24 +329,27 @@ pub unsafe extern "C" fn rm_spectralest_welch(a: WelchArgs, detail: *mut Detail)
         a.scratch.regions("scratch")[0],
         a.scratch.regions("scratch")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::welch::<f64>(
-                a.x.slice(),
-                a.rate,
-                a.window.slice(),
-                WelchOptions {
-                    overlap: a.overlap,
-                    detrend: choice(a.detrend, &[Detrend::None, Detrend::Constant], "detrend")?,
-                    scaling: choice(a.scaling, &[Scaling::Density, Scaling::Spectrum], "scaling")?,
-                },
-                a.power.slice(),
-                a.scratch.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        welch::<f64>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            a.rate,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.window.slice() },
+            WelchOptions {
+                overlap: a.overlap,
+                detrend: choice(a.detrend, &[Detrend::None, Detrend::Constant], "detrend")?,
+                scaling: choice(a.scaling, &[Scaling::Density, Scaling::Spectrum], "scaling")?,
+            },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.power.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_welch_u`. See the C API reference.
@@ -393,30 +410,36 @@ pub unsafe extern "C" fn rm_spectralest_welch_u(a: WelchUArgs, detail: *mut Deta
         a.scratch.regions("scratch")[0],
         a.scratch.regions("scratch")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::welch_u::<f64>(
-                a.x.slice(),
-                a.std_dev.slice(),
-                a.rate,
-                a.window.slice(),
-                WelchOptions {
-                    overlap: a.overlap,
-                    detrend: choice(a.detrend, &[Detrend::None, Detrend::Constant], "detrend")?,
-                    scaling: choice(a.scaling, &[Scaling::Density, Scaling::Spectrum], "scaling")?,
-                },
-                a.power.slice(),
-                WelchUncertainty {
-                    std_dev: a.uncertainty_std_dev.slice(),
-                    bias: a.bias.slice(),
-                    degrees_of_freedom: a.degrees_of_freedom.slice(),
-                },
-                a.scratch.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        welch_u::<f64>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.std_dev.slice() },
+            a.rate,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.window.slice() },
+            WelchOptions {
+                overlap: a.overlap,
+                detrend: choice(a.detrend, &[Detrend::None, Detrend::Constant], "detrend")?,
+                scaling: choice(a.scaling, &[Scaling::Density, Scaling::Spectrum], "scaling")?,
+            },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.power.slice() },
+            WelchUncertainty { std_dev: 
+// SAFETY: run checked this region and all its aliases before the operation.
+unsafe { a.uncertainty_std_dev.slice() }, bias: 
+// SAFETY: run checked this region and all its aliases before the operation.
+unsafe { a.bias.slice() }, degrees_of_freedom: 
+// SAFETY: run checked this region and all its aliases before the operation.
+unsafe { a.degrees_of_freedom.slice() } },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_stft`. See the C API reference.
@@ -460,19 +483,24 @@ pub unsafe extern "C" fn rm_spectralest_stft(a: StftArgs, detail: *mut Detail) -
         a.result.regions("result")[0],
         a.result.regions("result")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            let value = ricemath_spectral_est::stft::<f64>(
-                a.x.slice(),
-                a.window.slice(),
-                a.hop,
-                a.out.slice(),
-                a.scratch.slice(),
-            )?;
-            a.result.set(value)
-        })
-    }
+    let operation = || {
+        let value = stft::<f64>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.window.slice() },
+            a.hop,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.out.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(value) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_istft`. See the C API reference.
@@ -516,19 +544,24 @@ pub unsafe extern "C" fn rm_spectralest_istft(a: IstftArgs, detail: *mut Detail)
         a.result.regions("result")[0],
         a.result.regions("result")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            let value = ricemath_spectral_est::istft::<f64>(
-                a.x.slice(),
-                a.window.slice(),
-                a.hop,
-                a.out.slice(),
-                a.scratch.slice(),
-            )?;
-            a.result.set(value)
-        })
-    }
+    let operation = || {
+        let value = istft::<f64>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.window.slice() },
+            a.hop,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.out.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(value) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_analytic_signal`. See the C API reference.
@@ -566,17 +599,19 @@ pub unsafe extern "C" fn rm_spectralest_analytic_signal(
         a.scratch.regions("scratch")[0],
         a.scratch.regions("scratch")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::analytic_signal::<f64>(
-                a.x.slice(),
-                a.out.slice(),
-                a.scratch.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        analytic_signal::<f64>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.out.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_stft_u`. See the C API reference.
@@ -627,21 +662,28 @@ pub unsafe extern "C" fn rm_spectralest_stft_u(a: StftUArgs, detail: *mut Detail
         a.result.regions("result")[0],
         a.result.regions("result")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            let value = ricemath_spectral_est::stft_u::<f64>(
-                a.x.slice(),
-                a.std_dev.slice(),
-                a.window.slice(),
-                a.hop,
-                a.out.slice(),
-                a.variance.slice(),
-                a.scratch.slice(),
-            )?;
-            a.result.set(value)
-        })
-    }
+    let operation = || {
+        let value = stft_u::<f64>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.std_dev.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.window.slice() },
+            a.hop,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.out.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.variance.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(value) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_analytic_signal_u`. See the C API reference.
@@ -686,19 +728,23 @@ pub unsafe extern "C" fn rm_spectralest_analytic_signal_u(
         a.scratch.regions("scratch")[0],
         a.scratch.regions("scratch")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::analytic_signal_u::<f64>(
-                a.x.slice(),
-                a.std_dev.slice(),
-                a.out.slice(),
-                a.variance.slice(),
-                a.scratch.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        analytic_signal_u::<f64>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.std_dev.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.out.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.variance.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_multitaper`. See the C API reference.
@@ -739,22 +785,24 @@ pub unsafe extern "C" fn rm_spectralest_multitaper(a: MultitaperArgs, detail: *m
         a.scratch.regions("scratch")[0],
         a.scratch.regions("scratch")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::multitaper::<f64>(
-                a.x.slice(),
-                a.rate,
-                Tapers {
-                    half_bandwidth: a.half_bandwidth,
-                    count: a.taper_count,
-                },
-                a.power.slice(),
-                a.scratch.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        multitaper::<f64>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            a.rate,
+            Tapers {
+                half_bandwidth: a.half_bandwidth,
+                count: a.taper_count,
+            },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.power.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_multitaper_adaptive`. See the C API reference.
@@ -798,22 +846,24 @@ pub unsafe extern "C" fn rm_spectralest_multitaper_adaptive(
         a.scratch.regions("scratch")[0],
         a.scratch.regions("scratch")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::multitaper_adaptive::<f64>(
-                a.x.slice(),
-                a.rate,
-                Tapers {
-                    half_bandwidth: a.half_bandwidth,
-                    count: a.taper_count,
-                },
-                a.power.slice(),
-                a.scratch.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        multitaper_adaptive::<f64>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            a.rate,
+            Tapers {
+                half_bandwidth: a.half_bandwidth,
+                count: a.taper_count,
+            },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.power.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_multitaper_f_test`. See the C API reference.
@@ -857,22 +907,24 @@ pub unsafe extern "C" fn rm_spectralest_multitaper_f_test(
         a.scratch.regions("scratch")[0],
         a.scratch.regions("scratch")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::multitaper_f_test::<f64>(
-                a.x.slice(),
-                a.rate,
-                Tapers {
-                    half_bandwidth: a.half_bandwidth,
-                    count: a.taper_count,
-                },
-                a.f.slice(),
-                a.scratch.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        multitaper_f_test::<f64>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            a.rate,
+            Tapers {
+                half_bandwidth: a.half_bandwidth,
+                count: a.taper_count,
+            },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.f.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_multitaper_u`. See the C API reference.
@@ -933,33 +985,38 @@ pub unsafe extern "C" fn rm_spectralest_multitaper_u(
         a.scratch.regions("scratch")[0],
         a.scratch.regions("scratch")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::multitaper_u::<f64>(
-                a.x.slice(),
-                a.std_dev.slice(),
-                a.rate,
-                Tapers {
-                    half_bandwidth: a.half_bandwidth,
-                    count: a.taper_count,
-                },
-                choice(
-                    a.weighting,
-                    &[Weighting::Equal, Weighting::Adaptive],
-                    "weighting",
-                )?,
-                a.power.slice(),
-                MultitaperUncertainty {
-                    std_dev: a.uncertainty_std_dev.slice(),
-                    bias: a.bias.slice(),
-                    degrees_of_freedom: a.degrees_of_freedom.slice(),
-                },
-                a.scratch.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        multitaper_u::<f64>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.std_dev.slice() },
+            a.rate,
+            Tapers {
+                half_bandwidth: a.half_bandwidth,
+                count: a.taper_count,
+            },
+            choice(
+                a.weighting,
+                &[Weighting::Equal, Weighting::Adaptive],
+                "weighting",
+            )?,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.power.slice() },
+            MultitaperUncertainty { std_dev: 
+// SAFETY: run checked this region and all its aliases before the operation.
+unsafe { a.uncertainty_std_dev.slice() }, bias: 
+// SAFETY: run checked this region and all its aliases before the operation.
+unsafe { a.bias.slice() }, degrees_of_freedom: 
+// SAFETY: run checked this region and all its aliases before the operation.
+unsafe { a.degrees_of_freedom.slice() } },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_lomb_scargle`. See the C API reference.
@@ -1006,23 +1063,27 @@ pub unsafe extern "C" fn rm_spectralest_lomb_scargle(
         a.power.regions("power")[0],
         a.power.regions("power")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::lomb_scargle::<f64>(
-                a.t.slice(),
-                a.y.slice(),
-                a.std_dev.slice(),
-                a.frequencies.slice(),
-                LombScargle {
-                    terms: a.terms,
-                    fit_mean: choice(a.fit_mean, &[false, true], "fit_mean")?,
-                },
-                a.power.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        lomb_scargle::<f64>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.t.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.y.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.std_dev.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.frequencies.slice() },
+            LombScargle {
+                terms: a.terms,
+                fit_mean: choice(a.fit_mean, &[false, true], "fit_mean")?,
+            },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.power.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_fast_scratch_len`. See the C API reference.
@@ -1056,19 +1117,20 @@ pub unsafe extern "C" fn rm_spectralest_fast_scratch_len(
     detail: *mut Detail,
 ) -> i32 {
     let regions = [a.result.regions("result")[0], a.result.regions("result")[1]];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            let value = ricemath_spectral_est::fast_scratch_len(
-                a.count,
-                LombScargle {
-                    terms: a.terms,
-                    fit_mean: choice(a.fit_mean, &[false, true], "fit_mean")?,
-                },
-            )?;
-            a.result.set(value)
-        })
-    }
+    let operation = || {
+        let value = fast_scratch_len(
+            a.count,
+            LombScargle {
+                terms: a.terms,
+                fit_mean: choice(a.fit_mean, &[false, true], "fit_mean")?,
+            },
+        )?;
+
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(value) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_lomb_scargle_fast`. See the C API reference.
@@ -1119,24 +1181,29 @@ pub unsafe extern "C" fn rm_spectralest_lomb_scargle_fast(
         a.scratch.regions("scratch")[0],
         a.scratch.regions("scratch")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::lomb_scargle_fast::<f64>(
-                a.t.slice(),
-                a.y.slice(),
-                a.std_dev.slice(),
-                a.frequencies.slice(),
-                LombScargle {
-                    terms: a.terms,
-                    fit_mean: choice(a.fit_mean, &[false, true], "fit_mean")?,
-                },
-                a.power.slice(),
-                a.scratch.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        lomb_scargle_fast::<f64>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.t.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.y.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.std_dev.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.frequencies.slice() },
+            LombScargle {
+                terms: a.terms,
+                fit_mean: choice(a.fit_mean, &[false, true], "fit_mean")?,
+            },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.power.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_lomb_scargle_u`. See the C API reference.
@@ -1191,27 +1258,32 @@ pub unsafe extern "C" fn rm_spectralest_lomb_scargle_u(
         a.bias.regions("bias")[0],
         a.bias.regions("bias")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::lomb_scargle_u::<f64>(
-                a.t.slice(),
-                a.y.slice(),
-                a.std_dev.slice(),
-                a.frequencies.slice(),
-                LombScargle {
-                    terms: a.terms,
-                    fit_mean: choice(a.fit_mean, &[false, true], "fit_mean")?,
-                },
-                a.power.slice(),
-                LombScargleUncertainty {
-                    std_dev: a.uncertainty_std_dev.slice(),
-                    bias: a.bias.slice(),
-                },
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        lomb_scargle_u::<f64>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.t.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.y.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.std_dev.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.frequencies.slice() },
+            LombScargle {
+                terms: a.terms,
+                fit_mean: choice(a.fit_mean, &[false, true], "fit_mean")?,
+            },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.power.slice() },
+            LombScargleUncertainty { std_dev: 
+// SAFETY: run checked this region and all its aliases before the operation.
+unsafe { a.uncertainty_std_dev.slice() }, bias: 
+// SAFETY: run checked this region and all its aliases before the operation.
+unsafe { a.bias.slice() } },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_false_alarm_probability`. See the C API reference.
@@ -1247,20 +1319,21 @@ pub unsafe extern "C" fn rm_spectralest_false_alarm_probability(
     detail: *mut Detail,
 ) -> i32 {
     let regions = [a.result.regions("result")[0], a.result.regions("result")[1]];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            let value = ricemath_spectral_est::false_alarm_probability::<f64>(
-                a.power,
-                a.samples,
-                LombScargle {
-                    terms: a.terms,
-                    fit_mean: choice(a.fit_mean, &[false, true], "fit_mean")?,
-                },
-            )?;
-            a.result.set(value)
-        })
-    }
+    let operation = || {
+        let value = false_alarm_probability::<f64>(
+            a.power,
+            a.samples,
+            LombScargle {
+                terms: a.terms,
+                fit_mean: choice(a.fit_mean, &[false, true], "fit_mean")?,
+            },
+        )?;
+
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(value) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_tone_frequency`. See the C API reference.
@@ -1298,13 +1371,19 @@ pub unsafe extern "C" fn rm_spectralest_tone_frequency(
         a.result.regions("result")[0],
         a.result.regions("result")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            let value = ricemath_spectral_est::tone_frequency::<f64>(a.x.slice(), a.work.slice())?;
-            a.result.set(value)
-        })
-    }
+    let operation = || {
+        let value = tone_frequency::<f64>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.work.slice() },
+        )?;
+
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(value) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_tone_frequency_u`. See the C API reference.
@@ -1345,17 +1424,21 @@ pub unsafe extern "C" fn rm_spectralest_tone_frequency_u(
         a.result.regions("result")[0],
         a.result.regions("result")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            let (frequency, std_dev) = ricemath_spectral_est::tone_frequency_u::<f64>(
-                a.x.slice(),
-                a.std_dev.slice(),
-                a.work.slice(),
-            )?;
-            a.result.set(ToneResult { frequency, std_dev })
-        })
-    }
+    let operation = || {
+        let (frequency, std_dev) = tone_frequency_u::<f64>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.std_dev.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.work.slice() },
+        )?;
+
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(ToneResult { frequency, std_dev }) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_naff`. See the C API reference.
@@ -1392,18 +1475,20 @@ pub unsafe extern "C" fn rm_spectralest_naff(a: NaffArgs, detail: *mut Detail) -
         a.work.regions("work")[0],
         a.work.regions("work")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::naff::<f64>(
-                a.x.slice(),
-                a.count,
-                a.out.slice(),
-                a.work.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        naff::<f64>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            a.count,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.out.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.work.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_cosine_window_f32`. See the C API reference.
@@ -1435,32 +1520,32 @@ pub unsafe extern "C" fn rm_spectralest_cosine_window_f32(
     detail: *mut Detail,
 ) -> i32 {
     let regions = [a.out.regions("out")[0], a.out.regions("out")[1]];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::cosine_window::<f32>(
-                choice(
-                    a.window,
-                    &[
-                        CosineWindow::Rectangular,
-                        CosineWindow::Hann,
-                        CosineWindow::Hamming,
-                        CosineWindow::Blackman,
-                        CosineWindow::BlackmanHarris,
-                        CosineWindow::FlatTop,
-                    ],
-                    "window",
-                )?,
-                choice(
-                    a.symmetry,
-                    &[Symmetry::Symmetric, Symmetry::Periodic],
-                    "symmetry",
-                )?,
-                a.out.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        cosine_window::<f32>(
+            choice(
+                a.window,
+                &[
+                    CosineWindow::Rectangular,
+                    CosineWindow::Hann,
+                    CosineWindow::Hamming,
+                    CosineWindow::Blackman,
+                    CosineWindow::BlackmanHarris,
+                    CosineWindow::FlatTop,
+                ],
+                "window",
+            )?,
+            choice(
+                a.symmetry,
+                &[Symmetry::Symmetric, Symmetry::Periodic],
+                "symmetry",
+            )?,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.out.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_polar_f32`. See the C API reference.
@@ -1489,13 +1574,14 @@ pub struct PolarArgsF32 {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_spectralest_polar_f32(a: PolarArgsF32, detail: *mut Detail) -> i32 {
     let regions = [a.result.regions("result")[0], a.result.regions("result")[1]];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            let value = ricemath_spectral_est::polar::<f32>(a.value, a.variance)?;
-            a.result.set(value)
-        })
-    }
+    let operation = || {
+        let value = polar::<f32>(a.value, a.variance)?;
+
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(value) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_kaiser_f32`. See the C API reference.
@@ -1522,13 +1608,16 @@ pub struct KaiserArgsF32 {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_spectralest_kaiser_f32(a: KaiserArgsF32, detail: *mut Detail) -> i32 {
     let regions = [a.out.regions("out")[0], a.out.regions("out")[1]];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::kaiser::<f32>(a.beta, a.out.slice())?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        kaiser::<f32>(
+            a.beta,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.out.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_coherent_gain_f32`. See the C API reference.
@@ -1562,13 +1651,17 @@ pub unsafe extern "C" fn rm_spectralest_coherent_gain_f32(
         a.result.regions("result")[0],
         a.result.regions("result")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            let value = ricemath_spectral_est::coherent_gain::<f32>(a.window.slice())?;
-            a.result.set(value)
-        })
-    }
+    let operation = || {
+        let value = coherent_gain::<f32>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.window.slice() },
+        )?;
+
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(value) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_noise_bandwidth_f32`. See the C API reference.
@@ -1602,13 +1695,17 @@ pub unsafe extern "C" fn rm_spectralest_noise_bandwidth_f32(
         a.result.regions("result")[0],
         a.result.regions("result")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            let value = ricemath_spectral_est::noise_bandwidth::<f32>(a.window.slice())?;
-            a.result.set(value)
-        })
-    }
+    let operation = || {
+        let value = noise_bandwidth::<f32>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.window.slice() },
+        )?;
+
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(value) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_dpss_f32`. See the C API reference.
@@ -1648,19 +1745,21 @@ pub unsafe extern "C" fn rm_spectralest_dpss_f32(a: DpssArgsF32, detail: *mut De
         a.work.regions("work")[0],
         a.work.regions("work")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::dpss::<f32>(
-                a.half_bandwidth,
-                a.count,
-                a.out.slice(),
-                a.ratios.slice(),
-                a.work.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        dpss::<f32>(
+            a.half_bandwidth,
+            a.count,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.out.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.ratios.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.work.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_welch_f32`. See the C API reference.
@@ -1706,24 +1805,27 @@ pub unsafe extern "C" fn rm_spectralest_welch_f32(a: WelchArgsF32, detail: *mut 
         a.scratch.regions("scratch")[0],
         a.scratch.regions("scratch")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::welch::<f32>(
-                a.x.slice(),
-                a.rate,
-                a.window.slice(),
-                WelchOptions {
-                    overlap: a.overlap,
-                    detrend: choice(a.detrend, &[Detrend::None, Detrend::Constant], "detrend")?,
-                    scaling: choice(a.scaling, &[Scaling::Density, Scaling::Spectrum], "scaling")?,
-                },
-                a.power.slice(),
-                a.scratch.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        welch::<f32>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            a.rate,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.window.slice() },
+            WelchOptions {
+                overlap: a.overlap,
+                detrend: choice(a.detrend, &[Detrend::None, Detrend::Constant], "detrend")?,
+                scaling: choice(a.scaling, &[Scaling::Density, Scaling::Spectrum], "scaling")?,
+            },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.power.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_welch_u_f32`. See the C API reference.
@@ -1784,30 +1886,36 @@ pub unsafe extern "C" fn rm_spectralest_welch_u_f32(a: WelchUArgsF32, detail: *m
         a.scratch.regions("scratch")[0],
         a.scratch.regions("scratch")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::welch_u::<f32>(
-                a.x.slice(),
-                a.std_dev.slice(),
-                a.rate,
-                a.window.slice(),
-                WelchOptions {
-                    overlap: a.overlap,
-                    detrend: choice(a.detrend, &[Detrend::None, Detrend::Constant], "detrend")?,
-                    scaling: choice(a.scaling, &[Scaling::Density, Scaling::Spectrum], "scaling")?,
-                },
-                a.power.slice(),
-                WelchUncertainty {
-                    std_dev: a.uncertainty_std_dev.slice(),
-                    bias: a.bias.slice(),
-                    degrees_of_freedom: a.degrees_of_freedom.slice(),
-                },
-                a.scratch.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        welch_u::<f32>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.std_dev.slice() },
+            a.rate,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.window.slice() },
+            WelchOptions {
+                overlap: a.overlap,
+                detrend: choice(a.detrend, &[Detrend::None, Detrend::Constant], "detrend")?,
+                scaling: choice(a.scaling, &[Scaling::Density, Scaling::Spectrum], "scaling")?,
+            },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.power.slice() },
+            WelchUncertainty { std_dev: 
+// SAFETY: run checked this region and all its aliases before the operation.
+unsafe { a.uncertainty_std_dev.slice() }, bias: 
+// SAFETY: run checked this region and all its aliases before the operation.
+unsafe { a.bias.slice() }, degrees_of_freedom: 
+// SAFETY: run checked this region and all its aliases before the operation.
+unsafe { a.degrees_of_freedom.slice() } },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_stft_f32`. See the C API reference.
@@ -1851,19 +1959,24 @@ pub unsafe extern "C" fn rm_spectralest_stft_f32(a: StftArgsF32, detail: *mut De
         a.result.regions("result")[0],
         a.result.regions("result")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            let value = ricemath_spectral_est::stft::<f32>(
-                a.x.slice(),
-                a.window.slice(),
-                a.hop,
-                a.out.slice(),
-                a.scratch.slice(),
-            )?;
-            a.result.set(value)
-        })
-    }
+    let operation = || {
+        let value = stft::<f32>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.window.slice() },
+            a.hop,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.out.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(value) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_istft_f32`. See the C API reference.
@@ -1907,19 +2020,24 @@ pub unsafe extern "C" fn rm_spectralest_istft_f32(a: IstftArgsF32, detail: *mut 
         a.result.regions("result")[0],
         a.result.regions("result")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            let value = ricemath_spectral_est::istft::<f32>(
-                a.x.slice(),
-                a.window.slice(),
-                a.hop,
-                a.out.slice(),
-                a.scratch.slice(),
-            )?;
-            a.result.set(value)
-        })
-    }
+    let operation = || {
+        let value = istft::<f32>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.window.slice() },
+            a.hop,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.out.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(value) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_analytic_signal_f32`. See the C API reference.
@@ -1957,17 +2075,19 @@ pub unsafe extern "C" fn rm_spectralest_analytic_signal_f32(
         a.scratch.regions("scratch")[0],
         a.scratch.regions("scratch")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::analytic_signal::<f32>(
-                a.x.slice(),
-                a.out.slice(),
-                a.scratch.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        analytic_signal::<f32>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.out.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_stft_u_f32`. See the C API reference.
@@ -2018,21 +2138,28 @@ pub unsafe extern "C" fn rm_spectralest_stft_u_f32(a: StftUArgsF32, detail: *mut
         a.result.regions("result")[0],
         a.result.regions("result")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            let value = ricemath_spectral_est::stft_u::<f32>(
-                a.x.slice(),
-                a.std_dev.slice(),
-                a.window.slice(),
-                a.hop,
-                a.out.slice(),
-                a.variance.slice(),
-                a.scratch.slice(),
-            )?;
-            a.result.set(value)
-        })
-    }
+    let operation = || {
+        let value = stft_u::<f32>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.std_dev.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.window.slice() },
+            a.hop,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.out.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.variance.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(value) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_analytic_signal_u_f32`. See the C API reference.
@@ -2077,19 +2204,23 @@ pub unsafe extern "C" fn rm_spectralest_analytic_signal_u_f32(
         a.scratch.regions("scratch")[0],
         a.scratch.regions("scratch")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::analytic_signal_u::<f32>(
-                a.x.slice(),
-                a.std_dev.slice(),
-                a.out.slice(),
-                a.variance.slice(),
-                a.scratch.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        analytic_signal_u::<f32>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.std_dev.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.out.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.variance.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_multitaper_f32`. See the C API reference.
@@ -2133,22 +2264,24 @@ pub unsafe extern "C" fn rm_spectralest_multitaper_f32(
         a.scratch.regions("scratch")[0],
         a.scratch.regions("scratch")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::multitaper::<f32>(
-                a.x.slice(),
-                a.rate,
-                Tapers {
-                    half_bandwidth: a.half_bandwidth,
-                    count: a.taper_count,
-                },
-                a.power.slice(),
-                a.scratch.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        multitaper::<f32>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            a.rate,
+            Tapers {
+                half_bandwidth: a.half_bandwidth,
+                count: a.taper_count,
+            },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.power.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_multitaper_adaptive_f32`. See the C API reference.
@@ -2192,22 +2325,24 @@ pub unsafe extern "C" fn rm_spectralest_multitaper_adaptive_f32(
         a.scratch.regions("scratch")[0],
         a.scratch.regions("scratch")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::multitaper_adaptive::<f32>(
-                a.x.slice(),
-                a.rate,
-                Tapers {
-                    half_bandwidth: a.half_bandwidth,
-                    count: a.taper_count,
-                },
-                a.power.slice(),
-                a.scratch.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        multitaper_adaptive::<f32>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            a.rate,
+            Tapers {
+                half_bandwidth: a.half_bandwidth,
+                count: a.taper_count,
+            },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.power.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_multitaper_f_test_f32`. See the C API reference.
@@ -2251,22 +2386,24 @@ pub unsafe extern "C" fn rm_spectralest_multitaper_f_test_f32(
         a.scratch.regions("scratch")[0],
         a.scratch.regions("scratch")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::multitaper_f_test::<f32>(
-                a.x.slice(),
-                a.rate,
-                Tapers {
-                    half_bandwidth: a.half_bandwidth,
-                    count: a.taper_count,
-                },
-                a.f.slice(),
-                a.scratch.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        multitaper_f_test::<f32>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            a.rate,
+            Tapers {
+                half_bandwidth: a.half_bandwidth,
+                count: a.taper_count,
+            },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.f.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_multitaper_u_f32`. See the C API reference.
@@ -2327,33 +2464,38 @@ pub unsafe extern "C" fn rm_spectralest_multitaper_u_f32(
         a.scratch.regions("scratch")[0],
         a.scratch.regions("scratch")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::multitaper_u::<f32>(
-                a.x.slice(),
-                a.std_dev.slice(),
-                a.rate,
-                Tapers {
-                    half_bandwidth: a.half_bandwidth,
-                    count: a.taper_count,
-                },
-                choice(
-                    a.weighting,
-                    &[Weighting::Equal, Weighting::Adaptive],
-                    "weighting",
-                )?,
-                a.power.slice(),
-                MultitaperUncertainty {
-                    std_dev: a.uncertainty_std_dev.slice(),
-                    bias: a.bias.slice(),
-                    degrees_of_freedom: a.degrees_of_freedom.slice(),
-                },
-                a.scratch.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        multitaper_u::<f32>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.std_dev.slice() },
+            a.rate,
+            Tapers {
+                half_bandwidth: a.half_bandwidth,
+                count: a.taper_count,
+            },
+            choice(
+                a.weighting,
+                &[Weighting::Equal, Weighting::Adaptive],
+                "weighting",
+            )?,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.power.slice() },
+            MultitaperUncertainty { std_dev: 
+// SAFETY: run checked this region and all its aliases before the operation.
+unsafe { a.uncertainty_std_dev.slice() }, bias: 
+// SAFETY: run checked this region and all its aliases before the operation.
+unsafe { a.bias.slice() }, degrees_of_freedom: 
+// SAFETY: run checked this region and all its aliases before the operation.
+unsafe { a.degrees_of_freedom.slice() } },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_lomb_scargle_f32`. See the C API reference.
@@ -2400,23 +2542,27 @@ pub unsafe extern "C" fn rm_spectralest_lomb_scargle_f32(
         a.power.regions("power")[0],
         a.power.regions("power")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::lomb_scargle::<f32>(
-                a.t.slice(),
-                a.y.slice(),
-                a.std_dev.slice(),
-                a.frequencies.slice(),
-                LombScargle {
-                    terms: a.terms,
-                    fit_mean: choice(a.fit_mean, &[false, true], "fit_mean")?,
-                },
-                a.power.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        lomb_scargle::<f32>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.t.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.y.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.std_dev.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.frequencies.slice() },
+            LombScargle {
+                terms: a.terms,
+                fit_mean: choice(a.fit_mean, &[false, true], "fit_mean")?,
+            },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.power.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_fast_scratch_len_f32`. See the C API reference.
@@ -2450,19 +2596,20 @@ pub unsafe extern "C" fn rm_spectralest_fast_scratch_len_f32(
     detail: *mut Detail,
 ) -> i32 {
     let regions = [a.result.regions("result")[0], a.result.regions("result")[1]];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            let value = ricemath_spectral_est::fast_scratch_len(
-                a.count,
-                LombScargle {
-                    terms: a.terms,
-                    fit_mean: choice(a.fit_mean, &[false, true], "fit_mean")?,
-                },
-            )?;
-            a.result.set(value)
-        })
-    }
+    let operation = || {
+        let value = fast_scratch_len(
+            a.count,
+            LombScargle {
+                terms: a.terms,
+                fit_mean: choice(a.fit_mean, &[false, true], "fit_mean")?,
+            },
+        )?;
+
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(value) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_lomb_scargle_fast_f32`. See the C API reference.
@@ -2513,24 +2660,29 @@ pub unsafe extern "C" fn rm_spectralest_lomb_scargle_fast_f32(
         a.scratch.regions("scratch")[0],
         a.scratch.regions("scratch")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::lomb_scargle_fast::<f32>(
-                a.t.slice(),
-                a.y.slice(),
-                a.std_dev.slice(),
-                a.frequencies.slice(),
-                LombScargle {
-                    terms: a.terms,
-                    fit_mean: choice(a.fit_mean, &[false, true], "fit_mean")?,
-                },
-                a.power.slice(),
-                a.scratch.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        lomb_scargle_fast::<f32>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.t.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.y.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.std_dev.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.frequencies.slice() },
+            LombScargle {
+                terms: a.terms,
+                fit_mean: choice(a.fit_mean, &[false, true], "fit_mean")?,
+            },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.power.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_lomb_scargle_u_f32`. See the C API reference.
@@ -2585,27 +2737,32 @@ pub unsafe extern "C" fn rm_spectralest_lomb_scargle_u_f32(
         a.bias.regions("bias")[0],
         a.bias.regions("bias")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::lomb_scargle_u::<f32>(
-                a.t.slice(),
-                a.y.slice(),
-                a.std_dev.slice(),
-                a.frequencies.slice(),
-                LombScargle {
-                    terms: a.terms,
-                    fit_mean: choice(a.fit_mean, &[false, true], "fit_mean")?,
-                },
-                a.power.slice(),
-                LombScargleUncertainty {
-                    std_dev: a.uncertainty_std_dev.slice(),
-                    bias: a.bias.slice(),
-                },
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        lomb_scargle_u::<f32>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.t.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.y.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.std_dev.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.frequencies.slice() },
+            LombScargle {
+                terms: a.terms,
+                fit_mean: choice(a.fit_mean, &[false, true], "fit_mean")?,
+            },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.power.slice() },
+            LombScargleUncertainty { std_dev: 
+// SAFETY: run checked this region and all its aliases before the operation.
+unsafe { a.uncertainty_std_dev.slice() }, bias: 
+// SAFETY: run checked this region and all its aliases before the operation.
+unsafe { a.bias.slice() } },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_false_alarm_probability_f32`. See the C API reference.
@@ -2641,20 +2798,21 @@ pub unsafe extern "C" fn rm_spectralest_false_alarm_probability_f32(
     detail: *mut Detail,
 ) -> i32 {
     let regions = [a.result.regions("result")[0], a.result.regions("result")[1]];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            let value = ricemath_spectral_est::false_alarm_probability::<f32>(
-                a.power,
-                a.samples,
-                LombScargle {
-                    terms: a.terms,
-                    fit_mean: choice(a.fit_mean, &[false, true], "fit_mean")?,
-                },
-            )?;
-            a.result.set(value)
-        })
-    }
+    let operation = || {
+        let value = false_alarm_probability::<f32>(
+            a.power,
+            a.samples,
+            LombScargle {
+                terms: a.terms,
+                fit_mean: choice(a.fit_mean, &[false, true], "fit_mean")?,
+            },
+        )?;
+
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(value) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_tone_frequency_f32`. See the C API reference.
@@ -2692,13 +2850,19 @@ pub unsafe extern "C" fn rm_spectralest_tone_frequency_f32(
         a.result.regions("result")[0],
         a.result.regions("result")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            let value = ricemath_spectral_est::tone_frequency::<f32>(a.x.slice(), a.work.slice())?;
-            a.result.set(value)
-        })
-    }
+    let operation = || {
+        let value = tone_frequency::<f32>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.work.slice() },
+        )?;
+
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(value) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_tone_frequency_u_f32`. See the C API reference.
@@ -2739,17 +2903,21 @@ pub unsafe extern "C" fn rm_spectralest_tone_frequency_u_f32(
         a.result.regions("result")[0],
         a.result.regions("result")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            let (frequency, std_dev) = ricemath_spectral_est::tone_frequency_u::<f32>(
-                a.x.slice(),
-                a.std_dev.slice(),
-                a.work.slice(),
-            )?;
-            a.result.set(ToneResult { frequency, std_dev })
-        })
-    }
+    let operation = || {
+        let (frequency, std_dev) = tone_frequency_u::<f32>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.std_dev.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.work.slice() },
+        )?;
+
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(ToneResult { frequency, std_dev }) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
 
 /// Arguments for `rm_spectralest_naff_f32`. See the C API reference.
@@ -2786,16 +2954,18 @@ pub unsafe extern "C" fn rm_spectralest_naff_f32(a: NaffArgsF32, detail: *mut De
         a.work.regions("work")[0],
         a.work.regions("work")[1],
     ];
-    // SAFETY: run validates every range before the closure creates references.
-    unsafe {
-        run(detail, regions, || {
-            ricemath_spectral_est::naff::<f32>(
-                a.x.slice(),
-                a.count,
-                a.out.slice(),
-                a.work.slice(),
-            )?;
-            Ok(())
-        })
-    }
+    let operation = || {
+        naff::<f32>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            a.count,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.out.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.work.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
 }
