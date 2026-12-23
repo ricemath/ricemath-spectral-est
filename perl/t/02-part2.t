@@ -1,5 +1,8 @@
+package main;
+
 use strict;
 use warnings;
+use Carp qw(croak);
 
 use Test2::V0;
 use Math::RiceMath::SpectralEst;
@@ -7,8 +10,8 @@ use Math::RiceMath::SpectralEst;
 my $pkg = 'Math::RiceMath::SpectralEst';
 
 # Bits of a double or of a float.
-sub dbits { return unpack 'Q', pack 'd', $_[0] }
-sub fbits { return unpack 'L', pack 'f', $_[0] }
+sub dbits { my ($v) = @_; return unpack 'Q', pack 'd', $v }
+sub fbits { my ($v) = @_; return unpack 'L', pack 'f', $v }
 
 my %CLASS_OF = (
     1 => 'InvalidInput',
@@ -30,9 +33,9 @@ sub check_error {
     my $class = 'Math::RiceMath::SpectralEst::Error::' . $CLASS_OF{ $error->status };
     isa_ok( $error, [$class], "$label: class of the C status" );
     is( $error->kind, $error->status, "$label: kind is the C kind" );
-    like( $error->field,  qr/\S/, "$label: field from the C detail" );
-    like( $error->reason, qr/\S/, "$label: reason from the C detail" );
-    like( "$error",       qr/\S/, "$label: stringifies" );
+    like( $error->field,  qr/\S/x, "$label: field from the C detail" );
+    like( $error->reason, qr/\S/x, "$label: reason from the C detail" );
+    like( "$error",       qr/\S/x, "$label: stringifies" );
     return;
 }
 
@@ -116,14 +119,14 @@ subtest 'errors carry the C detail' => sub {
 };
 
 subtest 'argument count' => sub {
-    like( thrown( sub { Math::RiceMath::SpectralEst::kaiser(1) } ), qr/takes 2 arguments/, 'wrong count croaks' );
+    like( thrown( sub { Math::RiceMath::SpectralEst::kaiser(1) } ), qr/takes[ ]2[ ]arguments/x, 'wrong count croaks' );
 };
 
 subtest 'POD for every export' => sub {
     my $file = $INC{'Math/RiceMath/SpectralEst.pm'};
-    open my $fh, '<', $file or die "cannot read $file: $!";
-    my %documented = map { /^=head[12]\s+(\w+)/ ? ( $1 => 1 ) : () } <$fh>;
-    close $fh or die "cannot close $file: $!";
+    open my $fh, '<', $file or croak "cannot read $file: $!";
+    my %documented = map { /^=head[12]\s+(\w+)/x ? ( $1 => 1 ) : () } <$fh>;
+    close $fh or croak "cannot close $file: $!";
     for my $name (@Math::RiceMath::SpectralEst::EXPORT_OK) {
         ok( $documented{$name}, "POD for $name" );
     }
@@ -131,3 +134,5 @@ subtest 'POD for every export' => sub {
 };
 
 done_testing;
+
+1;

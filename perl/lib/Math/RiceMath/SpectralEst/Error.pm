@@ -23,9 +23,9 @@ sub new {
     return bless {%fields}, $class;
 }
 
-## no critic (ErrorHandling::RequireCarping) -- the thrown value is an object
 sub throw {
     my ( $class, %fields ) = @_;
+    ## no critic (ErrorHandling::RequireCarping) -- the thrown value is an object
     die $class->new(%fields);
 }
 
@@ -35,15 +35,6 @@ sub throw_status {
     my $sub   = "Math::RiceMath::SpectralEst::Error::$entry->[0]";
     return $sub->throw( %fields, status => $status, kind => $status, kind_name => $entry->[1] );
 }
-
-sub status    { return $_[0]{status} }
-sub kind      { return $_[0]{kind} }
-sub kind_name { return $_[0]{kind_name} }
-sub field     { return $_[0]{field} }
-sub reason    { return $_[0]{reason} }
-sub position  { return $_[0]{position} }
-sub expected  { return $_[0]{expected} }
-sub found     { return $_[0]{found} }
 
 sub message {
     my ($self) = @_;
@@ -55,23 +46,17 @@ sub message {
     return $text;
 }
 
-package Math::RiceMath::SpectralEst::Error::InvalidInput;
-our @ISA = ('Math::RiceMath::SpectralEst::Error');
-
-package Math::RiceMath::SpectralEst::Error::Length;
-our @ISA = ('Math::RiceMath::SpectralEst::Error');
-
-package Math::RiceMath::SpectralEst::Error::Overflow;
-our @ISA = ('Math::RiceMath::SpectralEst::Error');
-
-package Math::RiceMath::SpectralEst::Error::NullPointer;
-our @ISA = ('Math::RiceMath::SpectralEst::Error');
-
-package Math::RiceMath::SpectralEst::Error::Internal;
-our @ISA = ('Math::RiceMath::SpectralEst::Error');
-
-package Math::RiceMath::SpectralEst::Error::LibraryNotFound;
-our @ISA = ('Math::RiceMath::SpectralEst::Error');
+# Accessors and subclasses come from lists, not one hand-written sub each.
+{
+    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- install subs and @ISA from lists
+    no strict 'refs';
+    for my $name (qw(status kind kind_name field reason position expected found)) {
+        *{"Math::RiceMath::SpectralEst::Error::$name"} = sub { my ($self) = @_; return $self->{$name} };
+    }
+    for my $sub ( qw(InvalidInput Length Overflow NullPointer Internal LibraryNotFound) ) {
+        push @{"Math::RiceMath::SpectralEst::Error::${sub}::ISA"}, 'Math::RiceMath::SpectralEst::Error';
+    }
+}
 
 1;
 

@@ -47,10 +47,9 @@ sub _record_class {
     my ( $class, @fields ) = @_;
     my $ffi    = platypus();
     my $layout = join q{, }, map { "'$_->[0]' => '$_->[1]'" } @fields;
-    my $ok = do {
-        ## no critic (BuiltinFunctions::ProhibitStringyEval) -- a record class needs a literal package
-        eval "package $class; \$ffi->record_layout_1($layout); 1";
-    };
+    ## no critic (BuiltinFunctions::ProhibitStringyEval) -- a record class needs a literal package
+    ## no critic (ErrorHandling::RequireCheckingReturnValueOfEval) -- the value 1 is tested next line
+    my $ok = eval "package $class; \$ffi->record_layout_1($layout); 1";
     Carp::croak("record layout of $class failed: $@") unless $ok;
     return $class;
 }
@@ -72,7 +71,7 @@ sub _letter {
 sub _pack_elements {
     my ( $element, $prec, $items ) = @_;
     my $names  = $ELEMENT{$element};
-    my @values = $names ? ( map { my $h = $_; @{$h}{ @{$names} } } @{$items} ) : @{$items};
+    my @values = $names ? ( map { @{$_}{ @{$names} } } @{$items} ) : @{$items};
     return pack( _letter( $element, $prec ) . q{*}, @values );
 }
 
@@ -97,20 +96,25 @@ sub _slots {
     my @slots;
     my $index = 0;
     for my $token ( @{$tokens} ) {
-        my ( $name, $kind ) = split /:/, $token;
+        my ( $name, $kind ) = split /:/x, $token;
         if ( $kind eq 'K' ) {
             push @slots, [ half_bandwidth => 'F', $index, 'half_bandwidth' ], [ taper_count => 'S', $index, 'count' ];
         }
         elsif ( $kind eq 'X' ) {
-            push @slots, map { [ $_ eq 'std_dev' ? 'uncertainty_std_dev' : $_, 'bF', $index, $_ ] }
-                qw(std_dev bias degrees_of_freedom);
+            push @slots, [ uncertainty_std_dev => 'bF', $index, 'std_dev' ], [ bias => 'bF', $index, 'bias' ],
+                [ degrees_of_freedom => 'bF', $index, 'degrees_of_freedom' ];
         }
         else {
-            push @slots, [ $name, $kind, $kind =~ /^r/ ? undef : $index, undef ];
+            push @slots, [ $name, $kind, $kind =~ /^r/x ? undef : $index, undef ];
         }
-        $index++ unless $kind =~ /^r/;
+        $index++ unless $kind =~ /^r/x;
     }
     return \@slots;
+}
+
+sub _float_fields {
+    my ( $float, $name, @parts ) = @_;
+    return map { [ $float => "${name}_$_" ] } @parts;
 }
 
 sub _layout {
@@ -121,11 +125,11 @@ sub _layout {
     for my $slot ( @{$slots} ) {
         my ( $name, $kind ) = @{$slot};
         if ( $scalar{$kind} ) { push @fields, [ $scalar{$kind} => $name ] }
-        elsif ( $kind eq 'Z' ) { push @fields, map { [ $float => "${name}_$_" ] } qw(re im) }
-        elsif ( $kind eq 'V' ) { push @fields, map { [ $float => "${name}_$_" ] } qw(re im covariance) }
+        elsif ( $kind eq 'Z' ) { push @fields, _float_fields( $float, $name, qw(re im) ) }
+        elsif ( $kind eq 'V' ) { push @fields, _float_fields( $float, $name, qw(re im covariance) ) }
         else {
             push @fields, [ opaque => "${name}_data" ], [ size_t => "${name}_len" ];
-            push @fields, [ opaque => "${name}_staging" ] unless $kind =~ /^v/;
+            push @fields, [ opaque => "${name}_staging" ] unless $kind =~ /^v/x;
         }
     }
     return @fields;
@@ -136,21 +140,21 @@ sub _fill {
     my ( $slot, $value, $prec, $state ) = @_;
     my ( $name, $kind ) = @{$slot};
     my $rec = $state->{rec};
-    if ( $kind =~ /^[FSU]$/ ) { $rec->{$name} = $value; return }
+    if ( $kind =~ /^[FSU]$/x ) { $rec->{$name} = $value; return }
     if ( $kind eq 'Z' || $kind eq 'V' ) {
         my @keys = $kind eq 'Z' ? qw(re im) : qw(re im covariance);
         $rec->{"${name}_$_"} = $value->{$_} for @keys;
         return;
     }
     my $element = substr $kind, 1, 1;
-    my $items   = $kind =~ /^r/ ? [ _zero_item($element) ] : $value;
+    my $items   = $kind =~ /^r/x ? [ _zero_item($element) ] : $value;
     my $data    = _pack_elements( $element, $prec, $items );
     my $staging = "\0" x length $data;
     push @{ $state->{keep} }, \$data, \$staging;
     my ($data_ptr) = FFI::Platypus::Buffer::scalar_to_buffer($data);
     $rec->{"${name}_data"} = $data_ptr;
     $rec->{"${name}_len"}  = scalar @{$items};
-    return if $kind =~ /^v/;
+    return if $kind =~ /^v/x;
     my ($staging_ptr) = FFI::Platypus::Buffer::scalar_to_buffer($staging);
     $rec->{"${name}_staging"} = $staging_ptr;
     push @{ $state->{post} }, [ $kind, $value, \$data, $name ];
@@ -170,15 +174,21 @@ sub _finish {
     for my $post ( @{ $state->{post} } ) {
         my ( $kind, $value, $data_ref ) = @{$post};
         my $items = _unpack_elements( substr( $kind, 1, 1 ), $prec, ${$data_ref} );
-        if   ( $kind =~ /^r/ ) { $result = $items->[0] }
+        if   ( $kind =~ /^r/x ) { $result = $items->[0] }
         else                   { @{$value} = @{$items} }
     }
     return $result;
 }
 
+sub _text {
+    my ($value) = @_;
+    $value =~ s/\0.*//sx;
+    return $value;
+}
+
 sub _throw_detail {
     my ( $status, $detail ) = @_;
-    my %text = map { my $v = $detail->$_; $v =~ s/\0.*//s; ( $_ => $v ) } qw(argument reason);
+    my %text = map { $_ => _text( $detail->$_ ) } qw(argument reason);
     return Math::RiceMath::SpectralEst::Error->throw_status( $status, field => $text{argument}, reason => $text{reason} );
 }
 
@@ -199,7 +209,7 @@ sub _arguments {
 sub make_function {
     my ( $name, $cname, $tokens, $prec ) = @_;
     my $slots = _slots( $tokens, $prec );
-    my $count = scalar grep { $_ !~ /:r/ } @{$tokens};
+    my $count = scalar grep { $_ !~ /:r/x } @{$tokens};
     my $class = 'Math::RiceMath::SpectralEst::FFI::Args::' . $cname;
     my $ffi   = platypus();
     _record_class( $class, _layout( $slots, $prec ) );
