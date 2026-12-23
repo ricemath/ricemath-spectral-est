@@ -7,7 +7,10 @@ Without an option the program writes the files under matlab/generated/.
 --list prints the bound functions. --list-skipped prints each unbound function and why.
 A function is bound when it has only scalar inputs (real, integer, complex or complex
 variance) and one result buffer named `result`. A function with a slice, a caller buffer
-or a callback argument is left out (part 2 of the MATLAB rows adds them).
+or a callback argument goes to the vector table, which has its own call functions and length
+rules. Slice inputs are real vectors (complex where the C type is complex). Outputs are column
+vectors, one left-hand output for each returned buffer. The streaming Welch functions keep their
+state in the caller and are not bound.
 """
 
 import difflib
@@ -116,6 +119,322 @@ def classify(
     return inputs, result
 
 
+STREAM = ("welch_new", "welch_push", "welch_finish")
+EXTRA_INPUTS = {"cosine_window": ["n"], "kaiser": ["n"], "dpss": ["n"]}
+ENUMS = ("window", "symmetry", "detrend", "scaling", "weighting", "fit_mean")
+BINS_W = "(len_window / 2 + 1)"
+FRAMES = "(len_window > 0 && hop > 0 && len_x >= len_window ? 1 + (len_x - len_window) / hop : 1)"
+BINS_X = "(len_x / 2 + 1)"
+TAPER_SCRATCH = "(taper_count * (len_x + 4) + 3 * len_x)"
+Rule = tuple[str, str | None, bool]
+# Per function: buffer name -> (length rule in C, rows rule or None, returned).
+# The rules are those of the Rust function (docs/c-api.md, "Buffers and ownership").
+RULES: dict[str, dict[str, Rule]] = {
+    "cosine_window": {"out": ("n", None, True)},
+    "kaiser": {"out": ("n", None, True)},
+    "coherent_gain": {"result": ("1", None, True)},
+    "noise_bandwidth": {"result": ("1", None, True)},
+    "dpss": {
+        "out": ("n * count", "n", True),
+        "ratios": ("count", None, True),
+        "work": ("3 * n", None, False),
+    },
+    "welch": {"power": (BINS_W, None, True), "scratch": ("len_window", None, False)},
+    "welch_u": {
+        "power": (BINS_W, None, True),
+        "uncertainty_std_dev": (BINS_W, None, True),
+        "bias": (BINS_W, None, True),
+        "degrees_of_freedom": (BINS_W, None, True),
+        "scratch": ("2 * len_window + len_x", None, False),
+    },
+    "stft": {
+        "out": (f"{FRAMES} * {BINS_W}", BINS_W, True),
+        "scratch": ("2 * len_window", None, False),
+        "result": ("1", None, True),
+    },
+    "istft": {
+        "out": ("covered", None, True),
+        "scratch": ("2 * len_window", None, False),
+        "result": ("1", None, True),
+    },
+    "analytic_signal": {"out": ("len_x", None, True), "scratch": ("2 * len_x", None, False)},
+    "stft_u": {
+        "out": (f"{FRAMES} * {BINS_W}", BINS_W, True),
+        "variance": (f"{FRAMES} * {BINS_W}", None, True),
+        "scratch": ("2 * len_window", None, False),
+        "result": ("1", None, True),
+    },
+    "analytic_signal_u": {
+        "out": ("len_x", None, True),
+        "variance": ("len_x", None, True),
+        "scratch": ("3 * len_x", None, False),
+    },
+    "multitaper": {"power": (BINS_X, None, True), "scratch": (TAPER_SCRATCH, None, False)},
+    "multitaper_adaptive": {"power": (BINS_X, None, True), "scratch": (TAPER_SCRATCH, None, False)},
+    "multitaper_f_test": {"f": (BINS_X, None, True), "scratch": (TAPER_SCRATCH, None, False)},
+    "multitaper_u": {
+        "power": (BINS_X, None, True),
+        "uncertainty_std_dev": (BINS_X, None, True),
+        "bias": (BINS_X, None, True),
+        "degrees_of_freedom": (BINS_X, None, True),
+        "scratch": (TAPER_SCRATCH, None, False),
+    },
+    "lomb_scargle": {"power": ("len_frequencies", None, True)},
+    "lomb_scargle_fast": {
+        "power": ("len_frequencies", None, True),
+        "scratch": ("scratch_len", None, False),
+    },
+    "lomb_scargle_u": {
+        "power": ("len_frequencies", None, True),
+        "uncertainty_std_dev": ("len_frequencies", None, True),
+        "bias": ("len_frequencies", None, True),
+    },
+    "tone_frequency": {"work": ("len_x", None, False), "result": ("1", None, True)},
+    "tone_frequency_u": {"work": ("len_x", None, False), "result": ("1", None, True)},
+    "naff": {"out": ("count", None, True), "work": ("len_x", None, False)},
+}
+# Element of a buffer: (C type, doubles per element, gateway kind).
+ELEMENTS = {
+    "f64": ("double", 1, "RM_MEX_REAL"),
+    "usize": ("size_t", 1, "RM_MEX_REAL"),
+    "complex_f64": ("rm_complex_f64", 2, "RM_MEX_COMPLEX"),
+    "complexvariance_f64": ("rm_complexvariance_f64", 3, "RM_MEX_COLS3"),
+    "toneresult_f64": ("rm_toneresult_f64", 2, "RM_MEX_STRUCT"),
+}
+
+
+def classify_vec(name: str, args_type: str, structs: dict[str, Any]) -> dict[str, Any] | str:
+    """Return the vector binding of a function, or a reason string."""
+    rules = RULES.get(name)
+    if rules is None:
+        return "no length rule"
+    slots: list[tuple[str, str]] = []
+    buffers: list[tuple[str, str]] = []
+    for ctype, field in structs[args_type]:
+        if ctype.startswith("rm_view_"):
+            elem = ctype[len("rm_view_") :]
+            if elem not in ("f64", "complex_f64"):
+                return f"unsupported slice element {elem}"
+            slots.append((field, "complex" if elem == "complex_f64" else "real"))
+        elif ctype.startswith("rm_buffer_"):
+            elem = ctype[len("rm_buffer_") :]
+            if elem not in ELEMENTS or field not in rules:
+                return f"no rule for buffer {field}"
+            buffers.append((field, elem))
+        elif ctype in SCALARS:
+            slots.append((field, "integer" if ctype in INTEGER else "scalar"))
+        else:
+            return f"unsupported argument {field}"
+    slots.extend((extra, "integer") for extra in EXTRA_INPUTS.get(name, []))
+    if {b for b, _ in buffers} != set(rules):
+        return "rules do not match the buffers"
+    return {"name": name, "slots": slots, "buffers": buffers, "type": args_type}
+
+
+def vcall_head(fn: dict[str, Any]) -> list[str]:
+    """Return the lines that read the inputs and compute the sizes of one vector call."""
+    name = fn["name"]
+    lines = [
+        f"static int32_t rm_mex_vcall_{name}(const rm_mex_vin *in, const double *sc,",
+        "                                    rm_mex_vout *out, rm_detail *detail)",
+        "{",
+    ]
+    kinds = [k for _, k in fn["slots"]]
+    if not any(k in ("real", "complex") for k in kinds):
+        lines.append("    (void)in;")
+    if not any(k in ("integer", "scalar") for k in kinds):
+        lines.append("    (void)sc;")
+    vec = num = 0
+    for field, kind in fn["slots"]:
+        if kind in ("real", "complex"):
+            lines.append(f"    const size_t len_{field} = in[{vec}].len;")
+            vec += 1
+        elif kind == "integer":
+            lines.append(f"    const size_t {field} = (size_t)sc[{num}];")
+            num += 1
+        else:
+            lines.append(f"    const double {field} = sc[{num}];")
+            num += 1
+    if name == "lomb_scargle_fast":
+        lines.extend(
+            (
+                "    size_t scratch_len = 0;",
+                "    const int32_t sized = rm_mex_fast_scratch(len_frequencies, terms, fit_mean,",
+                "                                              &scratch_len, detail);",
+                "    if (sized != RM_OK) {",
+                "        return sized;",
+                "    }",
+            )
+        )
+    if name == "istft":
+        lines.extend(
+            (
+                "    const size_t frames = len_x / (len_window / 2 + 1);",
+                "    const size_t covered = frames > 0 ? (frames - 1) * hop + len_window : 0;",
+            )
+        )
+    return lines
+
+
+def make_vcall(fn: dict[str, Any]) -> str:
+    """Return the C source of the call function of one vector entry."""
+    name, rules = fn["name"], RULES[fn["name"]]
+    lines = vcall_head(fn)
+    inits = []
+    vec = 0
+    for field, kind in fn["slots"]:
+        if kind == "complex":
+            lines.extend(
+                (
+                    (
+                        f"    rm_complex_f64 *const c_{field} ="
+                        f" rm_mex_alloc(len_{field}, sizeof *c_{field});"
+                    ),
+                    f"    for (size_t i = 0; i < len_{field}; i++) {{",
+                    f"        c_{field}[i].re = in[{vec}].re[i];",
+                    f"        c_{field}[i].im = in[{vec}].im == NULL ? 0.0 : in[{vec}].im[i];",
+                    "    }",
+                )
+            )
+            inits.append(f"        .{field} = {{c_{field}, len_{field}}},")
+        elif kind == "real":
+            inits.append(f"        .{field} = {{in[{vec}].re, len_{field}}},")
+        elif field not in EXTRA_INPUTS.get(name, []):
+            cast = "(uint32_t)" if field in ENUMS else ""
+            inits.append(f"        .{field} = {cast}{field},")
+        vec += kind in ("real", "complex")
+    for field, elem in fn["buffers"]:
+        ctype = ELEMENTS[elem][0]
+        lines.extend(
+            (
+                f"    const size_t len_b_{field} = {rules[field][0]};",
+                f"    {ctype} *const b_{field} = rm_mex_alloc(len_b_{field}, sizeof *b_{field});",
+                f"    {ctype} *const s_{field} = rm_mex_alloc(len_b_{field}, sizeof *s_{field});",
+            )
+        )
+    lines.append(f"    const {fn['type']} a = {{")
+    lines.extend(inits)
+    lines.extend(f"        .{f} = {{b_{f}, len_b_{f}, s_{f}}}," for f, _ in fn["buffers"])
+    lines.extend(
+        (
+            "    };",
+            f"    const int32_t status = rm_spectralest_{name}(a, detail);",
+            "    if (status != RM_OK) {",
+            "        return status;",
+            "    }",
+        )
+    )
+    index = 0
+    for field, elem in fn["buffers"]:
+        if not rules[field][2]:
+            continue
+        per, kind = ELEMENTS[elem][1], ELEMENTS[elem][2]
+        rows = rules[field][1] or "0"
+        copy = (
+            f"(double)b_{field}[i]"
+            if elem in ("f64", "usize")
+            else f"((const double *)b_{field})[i]"
+        )
+        lines.extend(
+            (
+                (
+                    f"    double *const o_{field} ="
+                    f" rm_mex_alloc(len_b_{field} * {per}, sizeof *o_{field});"
+                ),
+                f"    for (size_t i = 0; i < len_b_{field} * {per}; i++) {{",
+                f"        o_{field}[i] = {copy};",
+                "    }",
+                f"    out[{index}] = (rm_mex_vout){{o_{field}, len_b_{field}, {rows}, {kind}}};",
+            )
+        )
+        index += 1
+    lines.extend(("    return RM_OK;", "}"))
+    return "\n".join(lines)
+
+
+KINDS = {
+    "scalar": "RM_MEX_SLOT_REAL",
+    "integer": "RM_MEX_SLOT_INTEGER",
+    "real": "RM_MEX_SLOT_VECTOR",
+    "complex": "RM_MEX_SLOT_COMPLEX",
+}
+RUNTIME = """enum { RM_MEX_REAL = 1, RM_MEX_COMPLEX = 2, RM_MEX_COLS3 = 3, RM_MEX_STRUCT = 4 };
+enum { RM_MEX_SLOT_REAL, RM_MEX_SLOT_INTEGER, RM_MEX_SLOT_VECTOR, RM_MEX_SLOT_COMPLEX };
+
+/* A vector input: real part, imaginary part (NULL when real) and length. */
+typedef struct {
+    const double *re;
+    const double *im;
+    size_t len;
+} rm_mex_vin;
+/* A returned buffer as doubles; rows is 0 for a column vector. */
+typedef struct {
+    const double *data;
+    size_t len;
+    size_t rows;
+    int kind;
+} rm_mex_vout;
+typedef struct {
+    const char *name;
+    int kind;
+} rm_mex_slot;
+typedef struct {
+    const char *name;
+    int n_slot;
+    const rm_mex_slot *slots;
+    int n_vin;
+    int n_out;
+    int32_t (*call)(const rm_mex_vin *, const double *, rm_mex_vout *, rm_detail *);
+} rm_mex_ventry;
+
+/* The fast Lomb-Scargle scratch size comes from the C library. */
+static int32_t rm_mex_fast_scratch(size_t count, size_t terms, uint32_t fit_mean, size_t *len,
+                                   rm_detail *detail)
+{
+    size_t data = 0;
+    size_t staging = 0;
+    const rm_fastscratchlenargs a = {count, terms, fit_mean, {&data, 1, &staging}};
+    const int32_t status = rm_spectralest_fast_scratch_len(a, detail);
+    *len = data;
+    return status;
+}
+"""
+
+
+def render_vector_wrapper(fn: dict[str, Any]) -> str:
+    """Return the text of the wrapper file of one vector function."""
+    name = fn["name"]
+    names = [n for n, _ in fn["slots"]]
+    args = ", ".join(names)
+    outs = [f for f, _ in fn["buffers"] if RULES[name][f][2]]
+    left = outs[0] if len(outs) == 1 else "[" + ", ".join(outs) + "]"
+    lines = [
+        f"function {left} = {name}({args})",
+        f"%{name.upper()} Call {name} of the C library.",
+        f"%   {left} = ricemath.spectralest.{name}({args})",
+        "%",
+        "%   Slice inputs are real vectors (complex vectors where the C type is complex).",
+        "%   A scalar input is one real number. An empty vector is allowed where the",
+        "%   Rust function allows an empty slice. Single inputs are converted to double.",
+    ]
+    kinds = {"real": "real vector", "complex": "complex vector", "integer": "nonnegative integer"}
+    lines.extend(f"%     {n} - {kinds.get(k, 'real number')}" for n, k in fn["slots"])
+    lines += [
+        "%",
+        "%   Outputs are column vectors; a matrix has one column for each taper or frame;",
+        "%   a variance output has the columns real, imaginary and covariance. The buffer",
+        "%   sizes follow docs/c-api.md and need no scratch argument.",
+        "%",
+        "%   Errors: ricemath:spectralest:invalid_input, :length, :overflow,",
+        "%   :null_pointer and :internal, with the error detail text.",
+        "%",
+        f"%   {copyright_line()}",
+        f"{left} = ricemath_spectralest_call('{name}'" + "".join(f", {n}" for n in names) + ");",
+        "end",
+    ]
+    return "\n".join(lines) + "\n"
+
+
 def cast_in(ctype: str, expr: str, *, single: bool) -> str:
     """Return the C expression that converts a double input to the argument type."""
     if ctype in INTEGER:
@@ -182,18 +501,24 @@ def make_call(name: str, fn: dict[str, Any], structs: dict[str, Any], *, single:
     return "\n".join(lines)
 
 
-def bind(text: str) -> tuple[list[dict[str, Any]], list[tuple[str, str]], dict[str, Any]]:
-    """Return (bound, skipped, structs): bound is a list of dicts, skipped a list of pairs."""
+def bind(
+    text: str,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[tuple[str, str]], dict[str, Any]]:
+    """Return (bound, vector, skipped, structs): skipped is a list of pairs."""
     structs = parse_structs(text)
     funcs = dict(FUNC_RE.findall(text))
-    bound, skipped = [], []
+    bound, vector, skipped = [], [], []
     for name, argtype in funcs.items():
-        if name.endswith("_f32"):
+        if name.endswith("_f32") or name in STREAM:
             continue
         got = classify(argtype, structs)
         f32 = funcs.get(f"{name}_f32")
         if isinstance(got, str):
-            skipped.append((name, got))
+            vec = classify_vec(name, argtype, structs)
+            if isinstance(vec, str):
+                skipped.append((name, f"{got}: {vec}"))
+            else:
+                vector.append(vec)
         elif f32 is None:
             skipped.append((name, "no f32 export"))
         else:
@@ -205,7 +530,7 @@ def bind(text: str) -> tuple[list[dict[str, Any]], list[tuple[str, str]], dict[s
                     "types": (argtype, f32),
                 }
             )
-    return bound, skipped, structs
+    return bound, vector, skipped, structs
 
 
 def cargo_version() -> str:
@@ -217,7 +542,9 @@ def cargo_version() -> str:
     return "0.0.0"
 
 
-def render_table(bound: list[dict[str, Any]], structs: dict[str, Any]) -> str:
+def render_table(
+    bound: list[dict[str, Any]], vector: list[dict[str, Any]], structs: dict[str, Any]
+) -> str:
     """Return the text of the gateway table header."""
     out = [
         "/* Generated by tools/matlab/gen_mex.py. Do not edit. */",
@@ -227,6 +554,7 @@ def render_table(bound: list[dict[str, Any]], structs: dict[str, Any]) -> str:
         "",
         f'#define RM_MEX_VERSION "{cargo_version()}"',
         f"#define RM_MEX_COUNT {len(bound)}",
+        f"#define RM_MEX_VCOUNT {len(vector)}",
         "#define RM_MEX_MAX_IN 16",
         "#define RM_MEX_MAX_OUT 8",
         "",
@@ -261,6 +589,22 @@ def render_table(bound: list[dict[str, Any]], structs: dict[str, Any]) -> str:
                 "",
             )
         )
+    out.append(RUNTIME)
+    for fn in vector:
+        out.extend((make_vcall(fn), ""))
+        slots = ", ".join("{" + f'"{n}", {KINDS[k]}' + "}" for n, k in fn["slots"])
+        fn["n_vin"] = sum(1 for _, k in fn["slots"] if k in ("real", "complex"))
+        fn["rets"] = [f for f, _ in fn["buffers"] if RULES[fn["name"]][f][2]]
+        head = f"static const rm_mex_slot rm_mex_slots_{fn['name']}[] = {{"
+        out.extend((head + slots + "};", ""))
+    out.append("static const rm_mex_ventry rm_mex_vtable[RM_MEX_VCOUNT] = {")
+    for fn in vector:
+        name = fn["name"]
+        out.append(
+            f'    {{"{name}", {len(fn["slots"])}, rm_mex_slots_{name}, {fn["n_vin"]}, '
+            f"{len(fn['rets'])}, rm_mex_vcall_{name}}},"
+        )
+    out.extend(("};", ""))
     out.append("static const rm_mex_entry rm_mex_table[RM_MEX_COUNT] = {")
     for fn in bound:
         name = fn["name"]
@@ -333,17 +677,19 @@ def render_version() -> str:
     )
 
 
-def render_all() -> tuple[dict[str, str], list[dict[str, Any]], list[tuple[str, str]]]:
-    """Return (files, bound, skipped); files maps a path under matlab/generated to its text."""
-    bound, skipped, structs = bind(HEADER.read_text(encoding="utf-8"))
+def render_all() -> tuple[dict[str, str], list[str], list[tuple[str, str]]]:
+    """Return (files, bound names, skipped); files maps a generated path to its text."""
+    bound, vector, skipped, structs = bind(HEADER.read_text(encoding="utf-8"))
     files = {
-        "ricemath_spectralest_mex_table.h": render_table(bound, structs),
+        "ricemath_spectralest_mex_table.h": render_table(bound, vector, structs),
         "miss_hit.cfg": "enable: false\n",
         "+ricemath/+spectralest/version.m": render_version(),
     }
     for fn in bound:
         files[f"+ricemath/+spectralest/{fn['name']}.m"] = render_wrapper(fn)
-    return files, bound, skipped
+    for fn in vector:
+        files[f"+ricemath/+spectralest/{fn['name']}.m"] = render_vector_wrapper(fn)
+    return files, [f["name"] for f in bound + vector], skipped
 
 
 def check(files: dict[str, str]) -> int:
@@ -377,10 +723,11 @@ def main(argv: list[str]) -> int:
     """Run the program."""
     files, bound, skipped = render_all()
     if "--list" in argv:
-        print("\n".join(fn["name"] for fn in bound))
+        print("\n".join(bound))
         return 0
     if "--list-skipped" in argv:
-        print("\n".join(f"{n}: {why}" for n, why in skipped))
+        if skipped:
+            print("\n".join(f"{n}: {why}" for n, why in skipped))
         return 0
     if "--check" in argv:
         return check(files)

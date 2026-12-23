@@ -3,6 +3,9 @@
 ## Unreleased
 
 - Make `welch`, `welch_u` and `multitaper` faster: they store one table of sine and cosine values. The results are the same bits. `scratch` is longer by `2*n` values (`6*n` for `f32` in `welch`); see the function pages. Callers who allocate the scratch themselves need the new length.
+
+- Add the C# assembly `RiceMath.SpectralEst` in `csharp/`: source-generated P/Invoke over the C library, both precisions, `U` forms for sample uncertainty, one exception class with the error kind, a console test program that replays the fixtures and runs 4 threads, gate steps, and the user page `csharp/README.md`.
+
 - Add the Java jar with the C library for six platforms, `java/pom.xml`, and a workflow that tests the jar on each platform and publishes to Maven Central on a `v*` tag.
 
 - Add a workflow that builds C library archives for Linux, macOS and Windows. A `v*` or `c-v*` tag publishes them with SHA256SUMS.
