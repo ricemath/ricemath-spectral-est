@@ -86,5 +86,5 @@ end
 %! names = ricemath_spectralest_call('functions');
 %! assert(numel(names) >= 3);
 %! for k = 1:numel(names)
-%!   assert(exist(['ricemath.spectralest.' names{k}]) > 0);
+%!   assert(is_function_handle(str2func(['ricemath.spectralest.' names{k}])));
 %! end
