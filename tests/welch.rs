@@ -348,7 +348,7 @@ fn overlap_derivatives_match_finite_differences_and_bias_is_quadratic() {
                 let mut impulse = vec![0.0; x.len()];
                 impulse[j] = sigma[j];
                 let mut noise = [0.0; 3];
-                welch(&impulse, 2.0, &w, options, &mut noise, &mut [0.0; 5]).unwrap();
+                welch(&impulse, 2.0, &w, options, &mut noise, &mut [0.0; 15]).unwrap();
                 for k in 0..3 {
                     variance[k] += ((a[k] - b[k]) / 2e-5 * sigma[j]).powi(2);
                     direct_bias[k] += noise[k];
@@ -410,7 +410,7 @@ fn fixed_seed_monte_carlo_checks_scatter_bias_and_degrees_of_freedom() {
             )
             .unwrap();
             welch(&noise, 2.0, &w, options, &mut noise_power, &mut [0.0; 18]).unwrap();
-            welch(&white, 2.0, &w, options, &mut white_power, &mut [0.0; 6]).unwrap();
+            welch(&white, 2.0, &w, options, &mut white_power, &mut [0.0; 18]).unwrap();
             for k in 0..4 {
                 let difference = measured_power[k] - p[k];
                 sum[k] += difference;
@@ -635,7 +635,7 @@ fn extreme_finite_inputs_return_overflow_without_panics() {
                 bias: &mut [0.0; 2],
                 degrees_of_freedom: &mut [0.0; 2]
             },
-            &mut [0.0; 6]
+            &mut [0.0; 16]
         ),
         Err(Error::Overflow { .. })
     ));

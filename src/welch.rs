@@ -189,7 +189,7 @@ impl<'a, T: Float> Welch<'a, T> {
     /// ```
     /// use ricemath_spectral_est::{Welch, WelchOptions};
     /// let mut power = [0.0; 3];
-    /// let mut scratch = [0.0; 4];
+    /// let mut scratch = [0.0; 12];
     /// let mut state = Welch::new(1.0, &[1.0; 4], WelchOptions::default(), &mut power, &mut scratch)?;
     /// state.push(&[1.0, 2.0])?;
     /// state.push(&[3.0, 4.0])?;
@@ -247,7 +247,7 @@ impl<'a, T: Float> Welch<'a, T> {
     /// ```
     /// use ricemath_spectral_est::{Welch, WelchOptions};
     /// let mut power = [0.0; 2];
-    /// let mut scratch = [0.0; 2];
+    /// let mut scratch = [0.0; 6];
     /// let mut state = Welch::new(1.0, &[1.0; 2], WelchOptions::default(), &mut power, &mut scratch)?;
     /// state.push(&[2.0])?;
     /// state.push(&[2.0])?;
@@ -302,7 +302,7 @@ impl<'a, T: Float> Welch<'a, T> {
     /// ```
     /// use ricemath_spectral_est::{Welch, WelchOptions};
     /// let mut power = [0.0; 2];
-    /// let mut scratch = [0.0; 2];
+    /// let mut scratch = [0.0; 6];
     /// let mut state = Welch::new(1.0, &[1.0; 2], WelchOptions::default(), &mut power, &mut scratch)?;
     /// state.push(&[0.0, 1.0, 0.0, 1.0])?;
     /// assert_eq!(state.finish()?, 2);
@@ -349,7 +349,7 @@ impl<'a, T: Float> Welch<'a, T> {
 /// use ricemath_spectral_est::{welch, WelchOptions, Detrend};
 /// let options = WelchOptions { detrend: Detrend::None, ..WelchOptions::default() };
 /// let mut power = [0.0; 3];
-/// welch(&[1.0; 4], 2.0, &[1.0; 4], options, &mut power, &mut [0.0; 4])?;
+/// welch(&[1.0; 4], 2.0, &[1.0; 4], options, &mut power, &mut [0.0; 12])?;
 /// assert_eq!(power, [2.0, 0.0, 0.0]);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
@@ -538,7 +538,7 @@ fn validate_noise<T: Float>(
 /// welch_u(&[1.0; 2], &[0.1], 1.0, &[1.0; 2],
 ///     WelchOptions { detrend: Detrend::None, ..WelchOptions::default() }, &mut power,
 ///     WelchUncertainty { std_dev: &mut uncertainty, bias: &mut bias, degrees_of_freedom: &mut degrees },
-///     &mut [0.0; 6])?;
+///     &mut [0.0; 16])?;
 /// assert!((bias[0] - 0.01_f64).abs() < 1e-15);
 /// assert_eq!(degrees, [1.0; 2]);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
