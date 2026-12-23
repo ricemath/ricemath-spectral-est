@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyrmathspectralest"
+# The version of Cargo.toml.
+version = "0.0.0"
+description = "Spectrum estimation for Python: windows, Welch, short-time Fourier transform, multitaper, Lomb-Scargle and tone frequency, each with uncertainties."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+dependencies = []
+keywords = ["spectrum", "welch", "lomb-scargle", "multitaper"]
+classifiers = ["Typing :: Typed"]
+
+[tool.setuptools]
+packages = ["pyrmathspectralest"]
+
+[tool.setuptools.package-data]
+# The wheel holds the C library that `tools/gate.sh` builds into `_lib/`.
+pyrmathspectralest = ["py.typed", "_lib/*"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"

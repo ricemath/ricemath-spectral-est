@@ -54,6 +54,13 @@ else
   echo "SKIPPED: rust target wasm32-unknown-unknown is not installed on this host"
 fi
 
+step "Python package: version, lint, types, tests (the C library is built above)"
+CARGO_VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+grep -qx "version = \"$CARGO_VERSION\"" python/pyproject.toml
+if have ruff; then ruff check --config python/ruff.toml python; fi
+if have mypy; then mypy --config-file python/pyproject.toml python/pyrmathspectralest; fi
+python3 -B -m unittest discover -s python/tests -t python
+
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi

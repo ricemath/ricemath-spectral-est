@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add the Python package `pyrmathspectralest` in `python/`: ctypes over the C library, optional `std_dev` for uncertainty, error classes with kind, name and reason, and tests that replay the fixtures and call from 4 threads.
 - Add C exports in both precisions, a generated header, and caller-owned staging buffers.
 - Replay the Rust acceptance tests through C. Check C99 calls and parallel calls.
 
