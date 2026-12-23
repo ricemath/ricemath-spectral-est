@@ -1,5 +1,5 @@
 //! Shared adapters compare C calls with direct Rust calls.
-pub(crate) use ricemath_spectral_est::{
+pub(crate) use crate::rust::{
     Complex, ComplexVariance, CosineWindow, Detrend, Error, LombScargle, LombScargleUncertainty,
     MultitaperUncertainty, Polar, Scaling, Symmetry, Tapers, Weighting, Welch, WelchOptions,
     WelchUncertainty,
@@ -22,7 +22,7 @@ pub(crate) fn buffer<T>(x: &mut [T], stage: &mut [T]) -> c::Buffer<T> {
     }
 }
 /// Float dispatch for the two C precisions.
-pub(crate) trait Float: ricemath_spectral_est::Float {
+pub(crate) trait Float: crate::rust::Float {
     fn cosine_window(
         window: CosineWindow,
         symmetry: Symmetry,
@@ -174,7 +174,7 @@ impl Float for f64 {
         out: &mut [f64],
     ) -> Result<(), Error> {
         let (mut c_out, old_out, mut stage_out) = copies(out);
-        let expected = ricemath_spectral_est::cosine_window(window, symmetry, out);
+        let expected = crate::rust::cosine_window(window, symmetry, out);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -223,7 +223,7 @@ impl Float for f64 {
             phase_std_dev: 0.0,
         }];
         let mut result_stage = result;
-        let expected = ricemath_spectral_est::polar(value, variance);
+        let expected = crate::rust::polar(value, variance);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -265,7 +265,7 @@ impl Float for f64 {
     }
     fn kaiser(beta: f64, out: &mut [f64]) -> Result<(), Error> {
         let (mut c_out, old_out, mut stage_out) = copies(out);
-        let expected = ricemath_spectral_est::kaiser(beta, out);
+        let expected = crate::rust::kaiser(beta, out);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -297,7 +297,7 @@ impl Float for f64 {
     fn coherent_gain(window: &[f64]) -> Result<f64, Error> {
         let mut result = [0.0];
         let mut result_stage = result;
-        let expected = ricemath_spectral_est::coherent_gain(window);
+        let expected = crate::rust::coherent_gain(window);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -328,7 +328,7 @@ impl Float for f64 {
     fn noise_bandwidth(window: &[f64]) -> Result<f64, Error> {
         let mut result = [0.0];
         let mut result_stage = result;
-        let expected = ricemath_spectral_est::noise_bandwidth(window);
+        let expected = crate::rust::noise_bandwidth(window);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -366,7 +366,7 @@ impl Float for f64 {
         let (mut c_out, old_out, mut stage_out) = copies(out);
         let (mut c_ratios, old_ratios, mut stage_ratios) = copies(ratios);
         let (mut c_work, old_work, mut stage_work) = copies(work);
-        let expected = ricemath_spectral_est::dpss(half_bandwidth, count, out, ratios, work);
+        let expected = crate::rust::dpss(half_bandwidth, count, out, ratios, work);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -412,7 +412,7 @@ impl Float for f64 {
     ) -> Result<(), Error> {
         let (mut c_power, old_power, mut stage_power) = copies(power);
         let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
-        let expected = ricemath_spectral_est::welch(x, rate, window, options, power, scratch);
+        let expected = crate::rust::welch(x, rate, window, options, power, scratch);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -472,7 +472,7 @@ impl Float for f64 {
         let (mut c_degrees_of_freedom, old_degrees_of_freedom, mut stage_degrees_of_freedom) =
             copies(uncertainty.degrees_of_freedom);
         let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
-        let expected = ricemath_spectral_est::welch_u(
+        let expected = crate::rust::welch_u(
             x,
             std_dev,
             rate,
@@ -555,7 +555,7 @@ impl Float for f64 {
         let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let mut result = [0];
         let mut result_stage = result;
-        let expected = ricemath_spectral_est::stft(x, window, hop, out, scratch);
+        let expected = crate::rust::stft(x, window, hop, out, scratch);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -602,7 +602,7 @@ impl Float for f64 {
         let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let mut result = [0];
         let mut result_stage = result;
-        let expected = ricemath_spectral_est::istft(x, window, hop, out, scratch);
+        let expected = crate::rust::istft(x, window, hop, out, scratch);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -645,7 +645,7 @@ impl Float for f64 {
     ) -> Result<(), Error> {
         let (mut c_out, old_out, mut stage_out) = copies(out);
         let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
-        let expected = ricemath_spectral_est::analytic_signal(x, out, scratch);
+        let expected = crate::rust::analytic_signal(x, out, scratch);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -692,7 +692,7 @@ impl Float for f64 {
         let mut result = [0];
         let mut result_stage = result;
         let expected =
-            ricemath_spectral_est::stft_u(x, std_dev, window, hop, out, variance, scratch);
+            crate::rust::stft_u(x, std_dev, window, hop, out, variance, scratch);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -742,7 +742,7 @@ impl Float for f64 {
         let (mut c_out, old_out, mut stage_out) = copies(out);
         let (mut c_variance, old_variance, mut stage_variance) = copies(variance);
         let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
-        let expected = ricemath_spectral_est::analytic_signal_u(x, std_dev, out, variance, scratch);
+        let expected = crate::rust::analytic_signal_u(x, std_dev, out, variance, scratch);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -787,7 +787,7 @@ impl Float for f64 {
     ) -> Result<(), Error> {
         let (mut c_power, old_power, mut stage_power) = copies(power);
         let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
-        let expected = ricemath_spectral_est::multitaper(x, rate, tapers, power, scratch);
+        let expected = crate::rust::multitaper(x, rate, tapers, power, scratch);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -831,7 +831,7 @@ impl Float for f64 {
     ) -> Result<(), Error> {
         let (mut c_power, old_power, mut stage_power) = copies(power);
         let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
-        let expected = ricemath_spectral_est::multitaper_adaptive(x, rate, tapers, power, scratch);
+        let expected = crate::rust::multitaper_adaptive(x, rate, tapers, power, scratch);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -875,7 +875,7 @@ impl Float for f64 {
     ) -> Result<(), Error> {
         let (mut c_f, old_f, mut stage_f) = copies(f);
         let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
-        let expected = ricemath_spectral_est::multitaper_f_test(x, rate, tapers, f, scratch);
+        let expected = crate::rust::multitaper_f_test(x, rate, tapers, f, scratch);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -927,7 +927,7 @@ impl Float for f64 {
         let (mut c_degrees_of_freedom, old_degrees_of_freedom, mut stage_degrees_of_freedom) =
             copies(uncertainty.degrees_of_freedom);
         let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
-        let expected = ricemath_spectral_est::multitaper_u(
+        let expected = crate::rust::multitaper_u(
             x,
             std_dev,
             rate,
@@ -1005,7 +1005,7 @@ impl Float for f64 {
     ) -> Result<(), Error> {
         let (mut c_power, old_power, mut stage_power) = copies(power);
         let expected =
-            ricemath_spectral_est::lomb_scargle(t, y, std_dev, frequencies, options, power);
+            crate::rust::lomb_scargle(t, y, std_dev, frequencies, options, power);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -1050,7 +1050,7 @@ impl Float for f64 {
     ) -> Result<(), Error> {
         let (mut c_power, old_power, mut stage_power) = copies(power);
         let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
-        let expected = ricemath_spectral_est::lomb_scargle_fast(
+        let expected = crate::rust::lomb_scargle_fast(
             t,
             y,
             std_dev,
@@ -1108,7 +1108,7 @@ impl Float for f64 {
         let (mut c_uncertainty_std_dev, old_uncertainty_std_dev, mut stage_uncertainty_std_dev) =
             copies(uncertainty.std_dev);
         let (mut c_bias, old_bias, mut stage_bias) = copies(uncertainty.bias);
-        let expected = ricemath_spectral_est::lomb_scargle_u(
+        let expected = crate::rust::lomb_scargle_u(
             t,
             y,
             std_dev,
@@ -1169,7 +1169,7 @@ impl Float for f64 {
     ) -> Result<f64, Error> {
         let mut result = [0.0];
         let mut result_stage = result;
-        let expected = ricemath_spectral_est::false_alarm_probability(power, samples, options);
+        let expected = crate::rust::false_alarm_probability(power, samples, options);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -1204,7 +1204,7 @@ impl Float for f64 {
         let (mut c_work, old_work, mut stage_work) = copies(work);
         let mut result = [0.0];
         let mut result_stage = result;
-        let expected = ricemath_spectral_est::tone_frequency(x, work);
+        let expected = crate::rust::tone_frequency(x, work);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -1246,7 +1246,7 @@ impl Float for f64 {
             std_dev: 0.0,
         }];
         let mut result_stage = result;
-        let expected = ricemath_spectral_est::tone_frequency_u(x, std_dev, work);
+        let expected = crate::rust::tone_frequency_u(x, std_dev, work);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -1298,7 +1298,7 @@ impl Float for f64 {
     ) -> Result<(), Error> {
         let (mut c_out, old_out, mut stage_out) = copies(out);
         let (mut c_work, old_work, mut stage_work) = copies(work);
-        let expected = ricemath_spectral_est::naff(x, count, out, work);
+        let expected = crate::rust::naff(x, count, out, work);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -1339,7 +1339,7 @@ impl Float for f32 {
         out: &mut [f32],
     ) -> Result<(), Error> {
         let (mut c_out, old_out, mut stage_out) = copies(out);
-        let expected = ricemath_spectral_est::cosine_window(window, symmetry, out);
+        let expected = crate::rust::cosine_window(window, symmetry, out);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -1388,7 +1388,7 @@ impl Float for f32 {
             phase_std_dev: 0.0,
         }];
         let mut result_stage = result;
-        let expected = ricemath_spectral_est::polar(value, variance);
+        let expected = crate::rust::polar(value, variance);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -1430,7 +1430,7 @@ impl Float for f32 {
     }
     fn kaiser(beta: f32, out: &mut [f32]) -> Result<(), Error> {
         let (mut c_out, old_out, mut stage_out) = copies(out);
-        let expected = ricemath_spectral_est::kaiser(beta, out);
+        let expected = crate::rust::kaiser(beta, out);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -1462,7 +1462,7 @@ impl Float for f32 {
     fn coherent_gain(window: &[f32]) -> Result<f32, Error> {
         let mut result = [0.0];
         let mut result_stage = result;
-        let expected = ricemath_spectral_est::coherent_gain(window);
+        let expected = crate::rust::coherent_gain(window);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -1493,7 +1493,7 @@ impl Float for f32 {
     fn noise_bandwidth(window: &[f32]) -> Result<f32, Error> {
         let mut result = [0.0];
         let mut result_stage = result;
-        let expected = ricemath_spectral_est::noise_bandwidth(window);
+        let expected = crate::rust::noise_bandwidth(window);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -1531,7 +1531,7 @@ impl Float for f32 {
         let (mut c_out, old_out, mut stage_out) = copies(out);
         let (mut c_ratios, old_ratios, mut stage_ratios) = copies(ratios);
         let (mut c_work, old_work, mut stage_work) = copies(work);
-        let expected = ricemath_spectral_est::dpss(half_bandwidth, count, out, ratios, work);
+        let expected = crate::rust::dpss(half_bandwidth, count, out, ratios, work);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -1577,7 +1577,7 @@ impl Float for f32 {
     ) -> Result<(), Error> {
         let (mut c_power, old_power, mut stage_power) = copies(power);
         let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
-        let expected = ricemath_spectral_est::welch(x, rate, window, options, power, scratch);
+        let expected = crate::rust::welch(x, rate, window, options, power, scratch);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -1637,7 +1637,7 @@ impl Float for f32 {
         let (mut c_degrees_of_freedom, old_degrees_of_freedom, mut stage_degrees_of_freedom) =
             copies(uncertainty.degrees_of_freedom);
         let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
-        let expected = ricemath_spectral_est::welch_u(
+        let expected = crate::rust::welch_u(
             x,
             std_dev,
             rate,
@@ -1720,7 +1720,7 @@ impl Float for f32 {
         let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let mut result = [0];
         let mut result_stage = result;
-        let expected = ricemath_spectral_est::stft(x, window, hop, out, scratch);
+        let expected = crate::rust::stft(x, window, hop, out, scratch);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -1767,7 +1767,7 @@ impl Float for f32 {
         let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let mut result = [0];
         let mut result_stage = result;
-        let expected = ricemath_spectral_est::istft(x, window, hop, out, scratch);
+        let expected = crate::rust::istft(x, window, hop, out, scratch);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -1810,7 +1810,7 @@ impl Float for f32 {
     ) -> Result<(), Error> {
         let (mut c_out, old_out, mut stage_out) = copies(out);
         let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
-        let expected = ricemath_spectral_est::analytic_signal(x, out, scratch);
+        let expected = crate::rust::analytic_signal(x, out, scratch);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -1857,7 +1857,7 @@ impl Float for f32 {
         let mut result = [0];
         let mut result_stage = result;
         let expected =
-            ricemath_spectral_est::stft_u(x, std_dev, window, hop, out, variance, scratch);
+            crate::rust::stft_u(x, std_dev, window, hop, out, variance, scratch);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -1907,7 +1907,7 @@ impl Float for f32 {
         let (mut c_out, old_out, mut stage_out) = copies(out);
         let (mut c_variance, old_variance, mut stage_variance) = copies(variance);
         let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
-        let expected = ricemath_spectral_est::analytic_signal_u(x, std_dev, out, variance, scratch);
+        let expected = crate::rust::analytic_signal_u(x, std_dev, out, variance, scratch);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -1952,7 +1952,7 @@ impl Float for f32 {
     ) -> Result<(), Error> {
         let (mut c_power, old_power, mut stage_power) = copies(power);
         let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
-        let expected = ricemath_spectral_est::multitaper(x, rate, tapers, power, scratch);
+        let expected = crate::rust::multitaper(x, rate, tapers, power, scratch);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -1996,7 +1996,7 @@ impl Float for f32 {
     ) -> Result<(), Error> {
         let (mut c_power, old_power, mut stage_power) = copies(power);
         let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
-        let expected = ricemath_spectral_est::multitaper_adaptive(x, rate, tapers, power, scratch);
+        let expected = crate::rust::multitaper_adaptive(x, rate, tapers, power, scratch);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -2040,7 +2040,7 @@ impl Float for f32 {
     ) -> Result<(), Error> {
         let (mut c_f, old_f, mut stage_f) = copies(f);
         let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
-        let expected = ricemath_spectral_est::multitaper_f_test(x, rate, tapers, f, scratch);
+        let expected = crate::rust::multitaper_f_test(x, rate, tapers, f, scratch);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -2092,7 +2092,7 @@ impl Float for f32 {
         let (mut c_degrees_of_freedom, old_degrees_of_freedom, mut stage_degrees_of_freedom) =
             copies(uncertainty.degrees_of_freedom);
         let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
-        let expected = ricemath_spectral_est::multitaper_u(
+        let expected = crate::rust::multitaper_u(
             x,
             std_dev,
             rate,
@@ -2170,7 +2170,7 @@ impl Float for f32 {
     ) -> Result<(), Error> {
         let (mut c_power, old_power, mut stage_power) = copies(power);
         let expected =
-            ricemath_spectral_est::lomb_scargle(t, y, std_dev, frequencies, options, power);
+            crate::rust::lomb_scargle(t, y, std_dev, frequencies, options, power);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -2215,7 +2215,7 @@ impl Float for f32 {
     ) -> Result<(), Error> {
         let (mut c_power, old_power, mut stage_power) = copies(power);
         let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
-        let expected = ricemath_spectral_est::lomb_scargle_fast(
+        let expected = crate::rust::lomb_scargle_fast(
             t,
             y,
             std_dev,
@@ -2273,7 +2273,7 @@ impl Float for f32 {
         let (mut c_uncertainty_std_dev, old_uncertainty_std_dev, mut stage_uncertainty_std_dev) =
             copies(uncertainty.std_dev);
         let (mut c_bias, old_bias, mut stage_bias) = copies(uncertainty.bias);
-        let expected = ricemath_spectral_est::lomb_scargle_u(
+        let expected = crate::rust::lomb_scargle_u(
             t,
             y,
             std_dev,
@@ -2334,7 +2334,7 @@ impl Float for f32 {
     ) -> Result<f32, Error> {
         let mut result = [0.0];
         let mut result_stage = result;
-        let expected = ricemath_spectral_est::false_alarm_probability(power, samples, options);
+        let expected = crate::rust::false_alarm_probability(power, samples, options);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -2369,7 +2369,7 @@ impl Float for f32 {
         let (mut c_work, old_work, mut stage_work) = copies(work);
         let mut result = [0.0];
         let mut result_stage = result;
-        let expected = ricemath_spectral_est::tone_frequency(x, work);
+        let expected = crate::rust::tone_frequency(x, work);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -2411,7 +2411,7 @@ impl Float for f32 {
             std_dev: 0.0,
         }];
         let mut result_stage = result;
-        let expected = ricemath_spectral_est::tone_frequency_u(x, std_dev, work);
+        let expected = crate::rust::tone_frequency_u(x, std_dev, work);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -2463,7 +2463,7 @@ impl Float for f32 {
     ) -> Result<(), Error> {
         let (mut c_out, old_out, mut stage_out) = copies(out);
         let (mut c_work, old_work, mut stage_work) = copies(work);
-        let expected = ricemath_spectral_est::naff(x, count, out, work);
+        let expected = crate::rust::naff(x, count, out, work);
         let mut detail = c::Detail {
             kind: 0,
             argument: [0; 64],
@@ -2682,7 +2682,7 @@ pub(crate) fn lomb_scargle<T: Float>(
 }
 #[cfg(test)]
 pub(crate) fn fast_scratch_len(count: usize, options: LombScargle) -> Result<usize, Error> {
-    let expected = ricemath_spectral_est::fast_scratch_len(count, options);
+    let expected = crate::rust::fast_scratch_len(count, options);
     let mut result = [0];
     let mut stage = [0];
     // SAFETY: Result and staging are separate live arrays.

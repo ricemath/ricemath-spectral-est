@@ -58,10 +58,10 @@ def header() -> str:
         value = c_type(rust)
         view = c_type("View<" + rust + ">")
         buffer = c_type("Buffer<" + rust + ">")
-        lines.append(f"typedef struct {{ const {value} *data; size_t len; }} {view};")
-        lines.append(
-            f"typedef struct {{ {value} *data; size_t len; {value} *staging; }} {buffer};"
-        )
+        lines.extend((
+            f"typedef struct {{ const {value} *data; size_t len; }} {view};",
+            f"typedef struct {{ {value} *data; size_t len; {value} *staging; }} {buffer};",
+        ))
     for name, body in re.findall(r"pub struct (\w+) \{(.*?)\n\}", source, re.DOTALL):
         lines.append("typedef struct {")
         for field, rust in re.findall(r"pub (\w+): ([^,\n]+),", body):

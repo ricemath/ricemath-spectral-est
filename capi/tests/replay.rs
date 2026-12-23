@@ -1,32 +1,31 @@
 //! Replay the Rust acceptance suite through C and compare each call exactly.
-#[cfg(test)]
-#[path = "support/frames.rs"]
-mod frames;
-#[cfg(test)]
-#[path = "support/multitaper.rs"]
-mod multitaper;
-#[cfg(test)]
-#[path = "support/polar.rs"]
-mod polar;
+extern crate ricemath_spectral_est as rust;
+extern crate self as ricemath_spectral_est;
 #[cfg(test)]
 #[path = "support/mod.rs"]
 mod shim;
+pub(crate) use shim::*;
 #[cfg(test)]
-#[path = "support/taper.rs"]
+#[path = "../../tests/frames.rs"]
+mod frames;
+#[cfg(test)]
+#[path = "../../tests/multitaper.rs"]
+mod multitaper;
+#[cfg(test)]
+#[path = "../../tests/polar.rs"]
+mod polar;
+#[cfg(test)]
+#[path = "../../tests/taper.rs"]
 mod taper;
 #[cfg(test)]
-#[path = "support/tone.rs"]
+#[path = "../../tests/tone.rs"]
 mod tone;
 #[cfg(test)]
-#[path = "support/uneven.rs"]
+#[path = "../../tests/uneven.rs"]
 mod uneven;
 #[cfg(test)]
-#[path = "support/welch.rs"]
+#[path = "../../tests/welch.rs"]
 mod welch;
 #[cfg(test)]
-#[path = "support/window.rs"]
+#[path = "../../tests/window.rs"]
 mod window;
-
-#[cfg(test)]
-#[path = "../../tests/common/mod.rs"]
-mod common;
