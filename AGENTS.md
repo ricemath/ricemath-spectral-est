@@ -34,3 +34,5 @@ Read `PLAN.md` first.
 4. `tools/gate.sh` must end with `GATE GREEN`. It needs no network.
 5. Do not publish, push or tag. Each language is a directory of this repository.
 6. Write documents in short, simple sentences (ASD-STE100).
+
+The `capi/` crate uses `unsafe` only at the C boundary. Each use needs a `// SAFETY:` comment.
