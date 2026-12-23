@@ -46,8 +46,8 @@ static int32_t rm_mex_call_polar_f64(const double *in, double *out,
 static int32_t rm_mex_call_polar_f32(const double *in, double *out,
                                       rm_detail *detail)
 {
-    None data = {0.0, 0.0, 0.0, 0.0};
-    None staging = {0.0, 0.0, 0.0, 0.0};
+    rm_polar_f32 data = {0.0, 0.0, 0.0, 0.0};
+    rm_polar_f32 staging = {0.0, 0.0, 0.0, 0.0};
     const rm_polarargsf32 a = {
         .value = {.re = (float)in[0], .im = (float)in[1]},
         .variance = {.re = (float)in[2], .im = (float)in[3], .covariance = (float)in[4]},
