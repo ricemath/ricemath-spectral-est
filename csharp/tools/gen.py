@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Writes csharp/src/Native.g.cs from capi/include/ricemath_spectral_est.h.
 
 Run from the repository root: python3 csharp/tools/gen.py
