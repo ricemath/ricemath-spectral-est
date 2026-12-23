@@ -151,7 +151,7 @@ def make_call(name, single, fn, structs):
         res_type = result_type(result, suffix, structs)
         init = "{" + ", ".join("0.0" for _ in result) + "}"
     else:
-        res_type = result[0][2]
+        res_type = "float" if single and result[0][2] == "double" else result[0][2]
         init = "0" if res_type in INTEGER else "0.0"
     lines.append(f"    {res_type} data = {init};")
     lines.append(f"    {res_type} staging = {init};")
@@ -173,7 +173,7 @@ def make_call(name, single, fn, structs):
     lines.append("    if (status == RM_OK) {")
     for index, (_, path, t) in enumerate(result):
         src = "data" + (f".{path}" if path else "")
-        conv = src if t == "double" else f"(double){src}"
+        conv = src if t == "double" and not single else f"(double){src}"
         lines.append(f"        out[{index}] = {conv};")
     lines.append("    }")
     lines.append("    return status;")

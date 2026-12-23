@@ -55,10 +55,10 @@ static int32_t rm_mex_call_polar_f32(const double *in, double *out,
     };
     const int32_t status = rm_spectralest_polar_f32(a, detail);
     if (status == RM_OK) {
-        out[0] = data.amplitude;
-        out[1] = data.amplitude_std_dev;
-        out[2] = data.phase;
-        out[3] = data.phase_std_dev;
+        out[0] = (double)data.amplitude;
+        out[1] = (double)data.amplitude_std_dev;
+        out[2] = (double)data.phase;
+        out[3] = (double)data.phase_std_dev;
     }
     return status;
 }
@@ -127,8 +127,8 @@ static int32_t rm_mex_call_false_alarm_probability_f64(const double *in, double 
 static int32_t rm_mex_call_false_alarm_probability_f32(const double *in, double *out,
                                       rm_detail *detail)
 {
-    double data = 0.0;
-    double staging = 0.0;
+    float data = 0.0;
+    float staging = 0.0;
     const rm_falsealarmprobabilityargsf32 a = {
         .power = (float)in[0],
         .samples = (size_t)in[1],
@@ -138,7 +138,7 @@ static int32_t rm_mex_call_false_alarm_probability_f32(const double *in, double 
     };
     const int32_t status = rm_spectralest_false_alarm_probability_f32(a, detail);
     if (status == RM_OK) {
-        out[0] = data;
+        out[0] = (double)data;
     }
     return status;
 }
