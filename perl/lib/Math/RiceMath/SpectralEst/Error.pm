@@ -41,7 +41,7 @@ sub message {
     return $self->{message} if defined $self->{message};
     my $name = defined $self->{kind_name} ? $self->{kind_name} : 'error';
     my $text = "ricemath spectral estimation: $name";
-    $text .= " in '$self->{field}'" if defined $self->{field} && length $self->{field};
+    $text .= " in '$self->{field}'" if defined $self->{field}  && length $self->{field};
     $text .= ": $self->{reason}"    if defined $self->{reason} && length $self->{reason};
     return $text;
 }
@@ -51,10 +51,12 @@ sub message {
     ## no critic (TestingAndDebugging::ProhibitNoStrict) -- install subs and @ISA from lists
     no strict 'refs';
     for my $name (qw(status kind kind_name field reason position expected found)) {
-        *{"Math::RiceMath::SpectralEst::Error::$name"} = sub { my ($self) = @_; return $self->{$name} };
+        *{"Math::RiceMath::SpectralEst::Error::$name"}
+            = sub { my ($self) = @_; return $self->{$name} };
     }
-    for my $sub ( qw(InvalidInput Length Overflow NullPointer Internal LibraryNotFound) ) {
-        push @{"Math::RiceMath::SpectralEst::Error::${sub}::ISA"}, 'Math::RiceMath::SpectralEst::Error';
+    for my $sub (qw(InvalidInput Length Overflow NullPointer Internal LibraryNotFound)) {
+        push @{"Math::RiceMath::SpectralEst::Error::${sub}::ISA"},
+            'Math::RiceMath::SpectralEst::Error';
     }
 }
 
