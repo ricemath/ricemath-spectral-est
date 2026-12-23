@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const path = process.env.RICEMATH_SPECTRAL_EST_WASM;
-const doc = readFileSync(new URL('../../docs/excel.md', import.meta.url), 'utf8');
-const source = readFileSync(new URL('../examples/example.ts', import.meta.url), 'utf8');
+const doc = String(readFileSync(new URL('../../docs/excel.md', import.meta.url), 'utf8'));
+const source = String(readFileSync(new URL('../examples/example.ts', import.meta.url), 'utf8'));
 const MARKER = '<!-- expected output of excel/examples/example.ts -->';
 
 /** The text of the first fenced block with `lang` after `from`. */
@@ -22,14 +22,16 @@ await test('the example output equals the block after the marker', (): void => {
   const marker = doc.indexOf(MARKER);
   assert.ok(marker >= 0, 'the marker line is missing');
   const expected = block('text', marker).split('\n');
-  const actual = execFileSync(
-    process.execPath,
-    [
-      '--experimental-strip-types',
-      new URL('../examples/example.ts', import.meta.url).pathname,
-      path,
-    ],
-    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+  const actual = String(
+    execFileSync(
+      process.execPath,
+      [
+        '--experimental-strip-types',
+        new URL('../examples/example.ts', import.meta.url).pathname,
+        path,
+      ],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+    ),
   )
     .trimEnd()
     .split('\n');
