@@ -20,12 +20,13 @@ func ExampleKaiser() {
 		fmt.Printf("window[%d] = %.10g\n", i, w)
 	}
 	// docs:end
+
 	// Output:
-	// window[0] = 0
-	// window[1] = 0
-	// window[2] = 0
-	// window[3] = 0
-	// window[4] = 0
+	// window[0] = 0.03671089227
+	// window[1] = 0.5528517697
+	// window[2] = 1
+	// window[3] = 0.5528517697
+	// window[4] = 0.03671089227
 }
 
 // ExampleToneFrequency finds the frequency of a tone (fixture row tone 64;1.5;0.15).
@@ -43,7 +44,7 @@ func ExampleToneFrequency() {
 	}
 	fmt.Printf("frequency = %.10g cycles per sample\n", f)
 	// Output:
-	// frequency = 0
+	// frequency = 0.1234567 cycles per sample
 }
 
 // ExampleNewLombScargle computes a periodogram of uneven samples (first lomb_scargle row).
@@ -74,7 +75,12 @@ func ExampleNewLombScargle() {
 		fmt.Printf("power(%v) = %.10g\n", freqs[i], p)
 	}
 	// Output:
-	// power(0.0625) = 0
+	// power(0.0625) = 0.005623210636
+	// power(0.125) = 0.199987172
+	// power(0.203125) = 0.2834869878
+	// power(0.21875) = 0.2224738871
+	// power(0.40625) = 0.003423437391
+	// power(0.75) = 0.163165604
 }
 
 // ExampleComputeWelch estimates a density with Welch's method (first welch row).
@@ -83,7 +89,7 @@ func ExampleComputeWelch() {
 		0.71875, 1.15625, -0.4375, -0.609375, -0.703125, -1.0625, -0.953125, 0.875,
 		-0.640625, 0.625, 0.84375, -1.015625, 0.0, -0.90625, -0.796875, 0.484375,
 	}
-	window := make([]float64, 8)
+	window := make([]float64, 16)
 	if err := spectralest.NewCosineWindow(spectralest.CosineWindowHann, spectralest.SymmetryPeriodic, window); err != nil {
 		fmt.Println("error:", err)
 		return
@@ -99,7 +105,15 @@ func ExampleComputeWelch() {
 		fmt.Printf("density[%d] = %.10g\n", k, p)
 	}
 	// Output:
-	// density[0] = 0
+	// density[0] = 0.05778712005
+	// density[1] = 0.06872967973
+	// density[2] = 0.2841655565
+	// density[3] = 0.03096482105
+	// density[4] = 0.02627080217
+	// density[5] = 0.2234817398
+	// density[6] = 0.4173161103
+	// density[7] = 0.1924912497
+	// density[8] = 0.01566605622
 }
 
 // Example_errors shows a refused input, checked with errors.Is and read with errors.As.
@@ -114,6 +128,7 @@ func Example_errors() {
 		fmt.Println("reason:", invalid.Reason)
 	}
 	// docs:end
+
 	// Output:
 	// true
 	// argument: beta
