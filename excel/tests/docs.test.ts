@@ -24,14 +24,22 @@ await test('the example output equals the block after the marker', (): void => {
   const expected = block('text', marker).split('\n');
   const actual = execFileSync(
     process.execPath,
-    ['--experimental-strip-types', new URL('../examples/example.ts', import.meta.url).pathname, path],
+    [
+      '--experimental-strip-types',
+      new URL('../examples/example.ts', import.meta.url).pathname,
+      path,
+    ],
     { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
   )
     .trimEnd()
     .split('\n');
   assert.ok(actual.length >= 5, 'the example gives too few lines');
   actual.forEach((line, i): void => {
-    assert.equal(expected[i], line, `line ${String(i + 1)} of the output differs from the document`);
+    assert.equal(
+      expected[i],
+      line,
+      `line ${String(i + 1)} of the output differs from the document`,
+    );
   });
   assert.equal(expected.length, actual.length, 'the line count differs from the document');
 });
