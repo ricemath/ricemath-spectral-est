@@ -8,8 +8,8 @@ use std::time::Instant;
 #[ignore = "benchmark by hand"]
 fn time_welch() {
     for n in [256_usize, 1024] {
-        let x: Vec<f64> = (0..n * 64)
-            .map(|i| (i as f64 * 0.37).sin() + (i % 7) as f64)
+        let x: Vec<f64> = (0_u32..u32::try_from(n * 64).unwrap())
+            .map(|i| (f64::from(i) * 0.37).sin() + f64::from(i % 7))
             .collect();
         let window = vec![1.0_f64; n];
         let mut power = vec![0.0_f64; n / 2 + 1];
