@@ -320,8 +320,8 @@ func MultitaperAdaptive[T Float](x []T, rate T, tapers Tapers[T], power []T, scr
 	return runMT(x, rate, tapers, true, power, scratch)
 }
 
-// lineSums gives the line amplitude of bin k and the sum of the squares of the
-// taper sums.
+// lineAmplitude gives the line amplitude of the current bin. flats is the sum
+// of the squares of the taper sums.
 func (w *workMT) lineAmplitude(n int, flats float64) (lineRe, lineIm float64) {
 	for t := range w.re {
 		s := sumOf(w.tapers[t*n : (t+1)*n])
@@ -383,16 +383,15 @@ func MultitaperFTest[T Float](x []T, rate T, tapers Tapers[T], f []T, scratch []
 		lineRe, lineIm := w.lineAmplitude(n, flats)
 		rest := w.residual(n, lineRe, lineIm)
 		top := realOf(tapers.Count-1) * (float64(lineRe*lineRe) + float64(lineIm*lineIm)) * flats
-		value := 0.0
-		if top != 0.0 {
-			v, err := finiteMT[T](top / rest)
-			if err != nil {
-				return err
-			}
-			f[k] = v
+		if top == 0.0 {
+			f[k] = 0
 			continue
 		}
-		f[k] = fromF64[T](value)
+		v, err := finiteMT[T](top / rest)
+		if err != nil {
+			return err
+		}
+		f[k] = v
 	}
 	return nil
 }
@@ -408,7 +407,7 @@ func sigma[T Float](stdDev []T, i int) float64 {
 	return 0.0
 }
 
-// bin holds the results of one bin of MultitaperU.
+// binU holds the results of one bin of MultitaperU.
 type binU struct{ std, bias, dof float64 }
 
 // uncertaintyBin gives the uncertainty of bin k after adapt.

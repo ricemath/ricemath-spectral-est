@@ -4,7 +4,7 @@ import "math"
 
 // real gives n as float64 as the Rust taper code does: a size above u32::MAX
 // counts as u32::MAX.
-func real(n int) float64 {
+func realOf(n int) float64 {
 	if uint64(n) > math.MaxUint32 {
 		return float64(uint32(math.MaxUint32))
 	}
@@ -72,7 +72,7 @@ func Kaiser[T Float](beta T, out []T) error {
 	}
 	denominator := logScaledI0(b)
 	for i := range out {
-		r := real(min(i, n-1-i))*2.0/real(max(n-1, 1)) - 1.0
+		r := realOf(min(i, n-1-i))*2.0/realOf(max(n-1, 1)) - 1.0
 		root := math.Sqrt((1.0 - r) * (1.0 + r))
 		logRatio := float64(b*(root-1.0)) + logScaledI0(b*root) - denominator
 		value := 1.0
@@ -119,7 +119,7 @@ func CoherentGain[T Float](window []T) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	return fromF64[T](scale * (sum / real(len(window)))), nil
+	return fromF64[T](scale * (sum / realOf(len(window)))), nil
 }
 
 // NoiseBandwidth gives the equivalent noise bandwidth of a window in bins
@@ -136,7 +136,7 @@ func NoiseBandwidth[T Float](window []T) (T, error) {
 	if sum == 0.0 {
 		return 0, invalid("window", "sum must be nonzero")
 	}
-	result := fromF64[T]((squares / sum) * (real(len(window)) / sum))
+	result := fromF64[T]((squares / sum) * (realOf(len(window)) / sum))
 	if !isFinite(result) {
 		return 0, &OverflowError{Function: "noise_bandwidth"}
 	}
@@ -150,13 +150,13 @@ type tridiagonal struct {
 }
 
 func (m tridiagonal) diagonal(i int) float64 {
-	x := (real(m.n-1) - 2.0*real(i)) / real(m.n)
+	x := (realOf(m.n-1) - 2.0*realOf(i)) / realOf(m.n)
 	return 0.25 * x * x * m.cosine
 }
 
 // off gives the entry between rows i-1 and i. The endpoints are zero.
 func (m tridiagonal) off(i int) float64 {
-	return 0.5 * (real(i) / real(m.n)) * (real(m.n-i) / real(m.n))
+	return 0.5 * (realOf(i) / realOf(m.n)) * (realOf(m.n-i) / realOf(m.n))
 }
 
 func (m tridiagonal) eigenvalue(rank int) float64 {
@@ -258,8 +258,8 @@ func concentration(vector []float64, bandwidth float64) float64 {
 		for i := 0; i+lag < len(vector); i++ {
 			corr += float64(vector[i] * vector[i+lag])
 		}
-		angle := 2 * math.Pi * bandwidth * real(lag)
-		result += float64(2.0 * math.Sin(angle) / (math.Pi * real(lag)) * corr)
+		angle := 2 * math.Pi * bandwidth * realOf(lag)
+		result += float64(2.0 * math.Sin(angle) / (math.Pi * realOf(lag)) * corr)
 	}
 	return math.Min(math.Max(result, 0.0), 1.0)
 }
@@ -278,7 +278,7 @@ func dpssChecks[T Float](half T, count int, out, ratios []T, work []float64) (n 
 		return 0, invalid("count", "must not exceed the taper length")
 	}
 	h := toF64(half)
-	if !isFinite(h) || h <= 0.0 || h >= real(n)/2.0 {
+	if !isFinite(h) || h <= 0.0 || h >= realOf(n)/2.0 {
 		return 0, invalid("half_bandwidth", "must be finite and in (0, n/2)")
 	}
 	if len(ratios) < count {
@@ -336,11 +336,11 @@ func Dpss[T Float](halfBandwidth T, count int, out []T, ratios []T, work []float
 	}
 	half := toF64(halfBandwidth)
 	vector, pivots, upper := work[:n], work[n:2*n], work[2*n:3*n]
-	m := tridiagonal{n: n, cosine: math.Cos(2 * math.Pi * half / real(n))}
+	m := tridiagonal{n: n, cosine: math.Cos(2 * math.Pi * half / realOf(n))}
 	for k := range count {
 		m.factor(m.eigenvalue(n-1-k), pivots, upper)
 		for i := range vector {
-			vector[i] = math.Sin(math.Pi * (real(i) + 0.5) * (real(k) + 1.0) / real(n))
+			vector[i] = math.Sin(math.Pi * (realOf(i) + 0.5) * (realOf(k) + 1.0) / realOf(n))
 		}
 		target := out[k*n : (k+1)*n]
 		if err := iterate(m, k, out[:k*n], vector, pivots, upper); err != nil {
@@ -361,7 +361,7 @@ func Dpss[T Float](halfBandwidth T, count int, out []T, ratios []T, work []float
 		for i, x := range vector {
 			target[i] = fromF64[T](sign * x)
 		}
-		ratios[k] = fromF64[T](concentration(vector, half/real(n)))
+		ratios[k] = fromF64[T](concentration(vector, half/realOf(n)))
 	}
 	return nil
 }
