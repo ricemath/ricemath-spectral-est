@@ -1,6 +1,7 @@
 """Generate Fortran calls to replay the repository's independent C oracle cases."""
-import runpy
+
 import re
+import runpy
 import sys
 from pathlib import Path
 
