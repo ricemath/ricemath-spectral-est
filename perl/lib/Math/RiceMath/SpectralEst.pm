@@ -33,7 +33,8 @@ sub _install {
     my ( $name, $cname, $tokens, $prec ) = @_;
     my $impl;
     my $code = sub {
-        $impl ||= Math::RiceMath::SpectralEst::FFI::make_function( $name, $cname, [ split ' ', $tokens ], $prec );
+        $impl ||= Math::RiceMath::SpectralEst::FFI::make_function( $name, $cname,
+            [ split ' ', $tokens ], $prec );
         return $impl->(@_);
     };
     ## no critic (TestingAndDebugging::ProhibitNoStrict) -- install subs from the table
@@ -44,7 +45,7 @@ sub _install {
 
 for my $line (@TABLE) {
     my ( $name, $tokens ) = @{$line};
-    _install( $name,         "rm_spectralest_$name",      $tokens, 'f64' );
+    _install( $name,         "rm_spectralest_$name",       $tokens, 'f64' );
     _install( "${name}_f32", "rm_spectralest_${name}_f32", $tokens, 'f32' );
     push @EXPORT_OK, $name, "${name}_f32";
 }
