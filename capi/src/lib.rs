@@ -3,7 +3,14 @@
 mod boundary;
 pub use boundary::{Buffer, Detail, View};
 use boundary::{choice, run};
-use ricemath_spectral_est::*;
+use ricemath_spectral_est::{
+    Complex, ComplexVariance, CosineWindow, Detrend, LombScargle, LombScargleUncertainty,
+    MultitaperUncertainty, Polar, Scaling, Symmetry, Tapers, Weighting, WelchOptions,
+    WelchUncertainty, analytic_signal, analytic_signal_u, coherent_gain, cosine_window, dpss,
+    false_alarm_probability, fast_scratch_len, istft, kaiser, lomb_scargle, lomb_scargle_fast,
+    lomb_scargle_u, multitaper, multitaper_adaptive, multitaper_f_test, multitaper_u, naff,
+    noise_bandwidth, polar, stft, stft_u, tone_frequency, tone_frequency_u, welch, welch_u,
+};
 
 /// Frequency and standard uncertainty, in cycles per sample.
 #[repr(C)]
@@ -426,11 +433,11 @@ pub unsafe extern "C" fn rm_spectralest_welch_u(a: WelchUArgs, detail: *mut Deta
             },
             // SAFETY: run checked this region and all its aliases before the operation.
             unsafe { a.power.slice() },
-            WelchUncertainty { std_dev: 
+            WelchUncertainty { std_dev:
 // SAFETY: run checked this region and all its aliases before the operation.
-unsafe { a.uncertainty_std_dev.slice() }, bias: 
+unsafe { a.uncertainty_std_dev.slice() }, bias:
 // SAFETY: run checked this region and all its aliases before the operation.
-unsafe { a.bias.slice() }, degrees_of_freedom: 
+unsafe { a.bias.slice() }, degrees_of_freedom:
 // SAFETY: run checked this region and all its aliases before the operation.
 unsafe { a.degrees_of_freedom.slice() } },
             // SAFETY: run checked this region and all its aliases before the operation.
@@ -1003,11 +1010,11 @@ pub unsafe extern "C" fn rm_spectralest_multitaper_u(
             )?,
             // SAFETY: run checked this region and all its aliases before the operation.
             unsafe { a.power.slice() },
-            MultitaperUncertainty { std_dev: 
+            MultitaperUncertainty { std_dev:
 // SAFETY: run checked this region and all its aliases before the operation.
-unsafe { a.uncertainty_std_dev.slice() }, bias: 
+unsafe { a.uncertainty_std_dev.slice() }, bias:
 // SAFETY: run checked this region and all its aliases before the operation.
-unsafe { a.bias.slice() }, degrees_of_freedom: 
+unsafe { a.bias.slice() }, degrees_of_freedom:
 // SAFETY: run checked this region and all its aliases before the operation.
 unsafe { a.degrees_of_freedom.slice() } },
             // SAFETY: run checked this region and all its aliases before the operation.
@@ -1274,9 +1281,9 @@ pub unsafe extern "C" fn rm_spectralest_lomb_scargle_u(
             },
             // SAFETY: run checked this region and all its aliases before the operation.
             unsafe { a.power.slice() },
-            LombScargleUncertainty { std_dev: 
+            LombScargleUncertainty { std_dev:
 // SAFETY: run checked this region and all its aliases before the operation.
-unsafe { a.uncertainty_std_dev.slice() }, bias: 
+unsafe { a.uncertainty_std_dev.slice() }, bias:
 // SAFETY: run checked this region and all its aliases before the operation.
 unsafe { a.bias.slice() } },
         )?;
@@ -1902,11 +1909,11 @@ pub unsafe extern "C" fn rm_spectralest_welch_u_f32(a: WelchUArgsF32, detail: *m
             },
             // SAFETY: run checked this region and all its aliases before the operation.
             unsafe { a.power.slice() },
-            WelchUncertainty { std_dev: 
+            WelchUncertainty { std_dev:
 // SAFETY: run checked this region and all its aliases before the operation.
-unsafe { a.uncertainty_std_dev.slice() }, bias: 
+unsafe { a.uncertainty_std_dev.slice() }, bias:
 // SAFETY: run checked this region and all its aliases before the operation.
-unsafe { a.bias.slice() }, degrees_of_freedom: 
+unsafe { a.bias.slice() }, degrees_of_freedom:
 // SAFETY: run checked this region and all its aliases before the operation.
 unsafe { a.degrees_of_freedom.slice() } },
             // SAFETY: run checked this region and all its aliases before the operation.
@@ -2482,11 +2489,11 @@ pub unsafe extern "C" fn rm_spectralest_multitaper_u_f32(
             )?,
             // SAFETY: run checked this region and all its aliases before the operation.
             unsafe { a.power.slice() },
-            MultitaperUncertainty { std_dev: 
+            MultitaperUncertainty { std_dev:
 // SAFETY: run checked this region and all its aliases before the operation.
-unsafe { a.uncertainty_std_dev.slice() }, bias: 
+unsafe { a.uncertainty_std_dev.slice() }, bias:
 // SAFETY: run checked this region and all its aliases before the operation.
-unsafe { a.bias.slice() }, degrees_of_freedom: 
+unsafe { a.bias.slice() }, degrees_of_freedom:
 // SAFETY: run checked this region and all its aliases before the operation.
 unsafe { a.degrees_of_freedom.slice() } },
             // SAFETY: run checked this region and all its aliases before the operation.
@@ -2753,9 +2760,9 @@ pub unsafe extern "C" fn rm_spectralest_lomb_scargle_u_f32(
             },
             // SAFETY: run checked this region and all its aliases before the operation.
             unsafe { a.power.slice() },
-            LombScargleUncertainty { std_dev: 
+            LombScargleUncertainty { std_dev:
 // SAFETY: run checked this region and all its aliases before the operation.
-unsafe { a.uncertainty_std_dev.slice() }, bias: 
+unsafe { a.uncertainty_std_dev.slice() }, bias:
 // SAFETY: run checked this region and all its aliases before the operation.
 unsafe { a.bias.slice() } },
         )?;

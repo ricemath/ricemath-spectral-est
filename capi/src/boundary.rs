@@ -51,7 +51,7 @@ impl<T> View<T> {
     pub(crate) fn region(&self, name: &'static str) -> Region {
         Region {
             start: self.data.addr(),
-            bytes: self.len.checked_mul(size_of::<T>()).unwrap_or(usize::MAX),
+            bytes: self.len.saturating_mul(size_of::<T>()),
             alignment: align_of::<T>(),
             name,
             write: false,
@@ -71,7 +71,7 @@ impl<T: Copy> Buffer<T> {
     pub(crate) fn regions(&self, name: &'static str) -> [Region; 2] {
         let region = Region {
             start: self.data.addr(),
-            bytes: self.len.checked_mul(size_of::<T>()).unwrap_or(usize::MAX),
+            bytes: self.len.saturating_mul(size_of::<T>()),
             alignment: align_of::<T>(),
             name,
             write: true,
@@ -133,7 +133,7 @@ fn check(region: Region) -> Result<(), Failure> {
     if region.start == 0 {
         return Err(Failure::new(4, region.name, "null pointer"));
     }
-    if region.start % region.alignment != 0 {
+    if region.start.checked_rem(region.alignment) != Some(0) {
         return Err(Failure::new(1, region.name, "unaligned pointer"));
     }
     if region.bytes > isize::MAX.unsigned_abs() || region.start.checked_add(region.bytes).is_none()
@@ -219,7 +219,7 @@ pub(crate) unsafe fn run<const N: usize>(
             }
         }
     }
-    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(operation))
+    let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(operation))
         .unwrap_or_else(|_| Err(Failure::new(5, "internal", "unexpected panic")));
     if result.is_ok() {
         for r in &regions {
