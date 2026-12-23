@@ -177,7 +177,7 @@ sub _run_welch {
         detrend => ( $detrend eq 'none'    ? 0 : 1 ),
         scaling => ( $scaling eq 'density' ? 0 : 1 ),
     };
-    welch( $x, $rate, $window, $options, $power, _zeros($n) );
+    welch( $x, $rate, $window, $options, $power, _zeros( 3 * $n ) );
     return _hex($power);
 }
 
