@@ -57,7 +57,7 @@ OTHER_REQUEST = dict(zip((r for _, r in EXPORTS),
 
 def fixed_double(request, field):
     """Keep fields that use double storage in both C precisions."""
-    other = dict(STRUCTS.get(OTHER_REQUEST.get(request, ''), []))
+    other = {name: typ for typ, name in STRUCTS.get(OTHER_REQUEST.get(request, ''), [])}
     return other.get(field) == 'rm_buffer_f64'
 
 

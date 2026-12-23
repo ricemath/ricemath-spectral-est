@@ -80,18 +80,18 @@
     integer(c_size_t), intent(in) :: count
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: ratios(:)
-    real(RM_REAL_KIND), contiguous, target, intent(inout) :: work(:)
+    real(c_double), contiguous, target, intent(inout) :: work(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
     type(rm_dpssargs) :: a
     real(RM_REAL_KIND), target :: stage_out(size(out))
     real(RM_REAL_KIND), target :: stage_ratios(size(ratios))
-    real(RM_REAL_KIND), target :: stage_work(size(work))
+    real(c_double), target :: stage_work(size(work))
     a%half_bandwidth = half_bandwidth
     a%count = count
     a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
     a%ratios = RM_BUFFER_REAL(c_loc(ratios), size(ratios, kind=c_size_t), c_loc(stage_ratios))
-    a%work = RM_BUFFER_REAL(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
+    a%work = RM_DOUBLE_BUFFER(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
     status = rm_spectralest_dpss(a, detail)
   end function dpss
   ! Call rm_spectralest_welch. Return its status and argument detail; never stop.
@@ -287,18 +287,18 @@
     real(RM_REAL_KIND), intent(in) :: half_bandwidth
     integer(c_size_t), intent(in) :: taper_count
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: power(:)
-    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    real(c_double), contiguous, target, intent(inout) :: scratch(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
     type(rm_multitaperargs) :: a
     real(RM_REAL_KIND), target :: stage_power(size(power))
-    real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
+    real(c_double), target :: stage_scratch(size(scratch))
     a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
     a%rate = rate
     a%half_bandwidth = half_bandwidth
     a%taper_count = taper_count
     a%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
-    a%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    a%scratch = RM_DOUBLE_BUFFER(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
     status = rm_spectralest_multitaper(a, detail)
   end function multitaper_values
   ! Call rm_spectralest_multitaper_adaptive. Return its status and argument detail; never stop.
@@ -311,18 +311,18 @@
     real(RM_REAL_KIND), intent(in) :: half_bandwidth
     integer(c_size_t), intent(in) :: taper_count
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: power(:)
-    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    real(c_double), contiguous, target, intent(inout) :: scratch(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
     type(rm_multitaperadaptiveargs) :: a
     real(RM_REAL_KIND), target :: stage_power(size(power))
-    real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
+    real(c_double), target :: stage_scratch(size(scratch))
     a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
     a%rate = rate
     a%half_bandwidth = half_bandwidth
     a%taper_count = taper_count
     a%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
-    a%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    a%scratch = RM_DOUBLE_BUFFER(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
     status = rm_spectralest_multitaper_adaptive(a, detail)
   end function multitaper_adaptive
   ! Call rm_spectralest_multitaper_f_test. Return its status and argument detail; never stop.
@@ -335,18 +335,18 @@
     real(RM_REAL_KIND), intent(in) :: half_bandwidth
     integer(c_size_t), intent(in) :: taper_count
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: f(:)
-    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    real(c_double), contiguous, target, intent(inout) :: scratch(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
     type(rm_multitaperftestargs) :: a
     real(RM_REAL_KIND), target :: stage_f(size(f))
-    real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
+    real(c_double), target :: stage_scratch(size(scratch))
     a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
     a%rate = rate
     a%half_bandwidth = half_bandwidth
     a%taper_count = taper_count
     a%f = RM_BUFFER_REAL(c_loc(f), size(f, kind=c_size_t), c_loc(stage_f))
-    a%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    a%scratch = RM_DOUBLE_BUFFER(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
     status = rm_spectralest_multitaper_f_test(a, detail)
   end function multitaper_f_test
   ! Call rm_spectralest_multitaper_u. Return its status and argument detail; never stop.
@@ -364,7 +364,7 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: uncertainty_std_dev(:)
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: bias(:)
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: degrees_of_freedom(:)
-    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    real(c_double), contiguous, target, intent(inout) :: scratch(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
     type(rm_multitaperuargs) :: a
@@ -372,7 +372,7 @@
     real(RM_REAL_KIND), target :: stage_uncertainty_std_dev(size(uncertainty_std_dev))
     real(RM_REAL_KIND), target :: stage_bias(size(bias))
     real(RM_REAL_KIND), target :: stage_degrees_of_freedom(size(degrees_of_freedom))
-    real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
+    real(c_double), target :: stage_scratch(size(scratch))
     a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
     a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
     a%rate = rate
@@ -383,7 +383,7 @@
     a%uncertainty_std_dev = RM_BUFFER_REAL(c_loc(uncertainty_std_dev), size(uncertainty_std_dev, kind=c_size_t), c_loc(stage_uncertainty_std_dev))
     a%bias = RM_BUFFER_REAL(c_loc(bias), size(bias, kind=c_size_t), c_loc(stage_bias))
     a%degrees_of_freedom = RM_BUFFER_REAL(c_loc(degrees_of_freedom), size(degrees_of_freedom, kind=c_size_t), c_loc(stage_degrees_of_freedom))
-    a%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    a%scratch = RM_DOUBLE_BUFFER(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
     status = rm_spectralest_multitaper_u(a, detail)
   end function multitaper_u
   ! Call rm_spectralest_lomb_scargle. Return its status and argument detail; never stop.
@@ -441,13 +441,13 @@
     integer(c_size_t), intent(in) :: terms
     integer(c_int32_t), intent(in) :: fit_mean
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: power(:)
-    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    real(c_double), contiguous, target, intent(inout) :: scratch(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
     type(rm_lombscarglefastargs) :: a
     real(RM_REAL_KIND), target :: unit_weight(1)
     real(RM_REAL_KIND), target :: stage_power(size(power))
-    real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
+    real(c_double), target :: stage_scratch(size(scratch))
     a%t = rm_view_f64(c_loc(t), size(t, kind=c_size_t))
     a%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
     unit_weight = 1
@@ -460,7 +460,7 @@
     a%terms = terms
     a%fit_mean = fit_mean
     a%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
-    a%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    a%scratch = RM_DOUBLE_BUFFER(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
     status = rm_spectralest_lomb_scargle_fast(a, detail)
   end function lomb_scargle_fast
   ! Call rm_spectralest_lomb_scargle_u. Return its status and argument detail; never stop.
@@ -767,7 +767,7 @@
     real(RM_REAL_KIND), intent(in) :: half_bandwidth
     integer(c_size_t), intent(in) :: taper_count
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: power(:)
-    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    real(c_double), contiguous, target, intent(inout) :: scratch(:)
     real(RM_REAL_KIND), contiguous, target, optional, intent(in) :: std_dev(:)
     integer(c_int32_t), optional, intent(in) :: weighting
     real(RM_REAL_KIND), contiguous, target, optional, intent(inout) :: uncertainty_std_dev(:)

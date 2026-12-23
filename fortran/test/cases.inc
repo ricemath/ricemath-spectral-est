@@ -76,7 +76,7 @@
     integer(c_size_t) :: count
     real(RM_REAL_KIND), target :: out(32)
     real(RM_REAL_KIND), target :: ratios(2)
-    real(RM_REAL_KIND), target :: work(8192)
+    real(c_double), target :: work(8192)
     half_bandwidth = real(2.5_c_double,RM_REAL_KIND)
     count = 2
     out = 0
@@ -302,7 +302,7 @@
     real(RM_REAL_KIND) :: half_bandwidth
     integer(c_size_t) :: taper_count
     real(RM_REAL_KIND), target :: power(9)
-    real(RM_REAL_KIND), target :: scratch(8192)
+    real(c_double), target :: scratch(8192)
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
     end do
@@ -325,7 +325,7 @@
     real(RM_REAL_KIND) :: half_bandwidth
     integer(c_size_t) :: taper_count
     real(RM_REAL_KIND), target :: power(9)
-    real(RM_REAL_KIND), target :: scratch(8192)
+    real(c_double), target :: scratch(8192)
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
     end do
@@ -348,7 +348,7 @@
     real(RM_REAL_KIND) :: half_bandwidth
     integer(c_size_t) :: taper_count
     real(RM_REAL_KIND), target :: f(9)
-    real(RM_REAL_KIND), target :: scratch(8192)
+    real(c_double), target :: scratch(8192)
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
     end do
@@ -376,7 +376,7 @@
     real(RM_REAL_KIND), target :: uncertainty_std_dev(9)
     real(RM_REAL_KIND), target :: bias(9)
     real(RM_REAL_KIND), target :: degrees_of_freedom(9)
-    real(RM_REAL_KIND), target :: scratch(8192)
+    real(c_double), target :: scratch(8192)
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
     end do
@@ -462,7 +462,7 @@
     integer(c_size_t) :: terms
     integer(c_int32_t) :: fit_mean
     real(RM_REAL_KIND), target :: power(3)
-    real(RM_REAL_KIND), target :: scratch(8192)
+    real(c_double), target :: scratch(8192)
     do i=1, size(t)
       t(i) = real(real(i-1,c_double) + 0.01_c_double*sin(real(i-1,c_double)),RM_REAL_KIND)
     end do

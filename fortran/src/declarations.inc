@@ -89,7 +89,7 @@
     integer(c_size_t) :: count
     type(RM_BUFFER_REAL) :: out
     type(RM_BUFFER_REAL) :: ratios
-    type(RM_BUFFER_REAL) :: work
+    type(RM_DOUBLE_BUFFER) :: work
   end type rm_dpssargs
   type, bind(C), public :: rm_welchargs
     type(rm_view_f64) :: x
@@ -159,7 +159,7 @@
     real(RM_REAL_KIND) :: half_bandwidth
     integer(c_size_t) :: taper_count
     type(RM_BUFFER_REAL) :: power
-    type(RM_BUFFER_REAL) :: scratch
+    type(RM_DOUBLE_BUFFER) :: scratch
   end type rm_multitaperargs
   type, bind(C), public :: rm_multitaperadaptiveargs
     type(rm_view_f64) :: x
@@ -167,7 +167,7 @@
     real(RM_REAL_KIND) :: half_bandwidth
     integer(c_size_t) :: taper_count
     type(RM_BUFFER_REAL) :: power
-    type(RM_BUFFER_REAL) :: scratch
+    type(RM_DOUBLE_BUFFER) :: scratch
   end type rm_multitaperadaptiveargs
   type, bind(C), public :: rm_multitaperftestargs
     type(rm_view_f64) :: x
@@ -175,7 +175,7 @@
     real(RM_REAL_KIND) :: half_bandwidth
     integer(c_size_t) :: taper_count
     type(RM_BUFFER_REAL) :: f
-    type(RM_BUFFER_REAL) :: scratch
+    type(RM_DOUBLE_BUFFER) :: scratch
   end type rm_multitaperftestargs
   type, bind(C), public :: rm_multitaperuargs
     type(rm_view_f64) :: x
@@ -188,7 +188,7 @@
     type(RM_BUFFER_REAL) :: uncertainty_std_dev
     type(RM_BUFFER_REAL) :: bias
     type(RM_BUFFER_REAL) :: degrees_of_freedom
-    type(RM_BUFFER_REAL) :: scratch
+    type(RM_DOUBLE_BUFFER) :: scratch
   end type rm_multitaperuargs
   type, bind(C), public :: rm_lombscargleargs
     type(rm_view_f64) :: t
@@ -213,7 +213,7 @@
     integer(c_size_t) :: terms
     integer(c_int32_t) :: fit_mean
     type(RM_BUFFER_REAL) :: power
-    type(RM_BUFFER_REAL) :: scratch
+    type(RM_DOUBLE_BUFFER) :: scratch
   end type rm_lombscarglefastargs
   type, bind(C), public :: rm_lombscargleuargs
     type(rm_view_f64) :: t
