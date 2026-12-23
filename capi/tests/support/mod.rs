@@ -173,9 +173,7 @@ impl Float for f64 {
         symmetry: Symmetry,
         out: &mut [f64],
     ) -> Result<(), Error> {
-        let mut c_out = out.to_vec();
-        let old_out = c_out.clone();
-        let mut stage_out = c_out.clone();
+        let (mut c_out, old_out, mut stage_out) = copies(out);
         let expected = ricemath_spectral_est::cosine_window(window, symmetry, out);
         let mut detail = c::Detail {
             kind: 0,
@@ -266,9 +264,7 @@ impl Float for f64 {
         expected
     }
     fn kaiser(beta: f64, out: &mut [f64]) -> Result<(), Error> {
-        let mut c_out = out.to_vec();
-        let old_out = c_out.clone();
-        let mut stage_out = c_out.clone();
+        let (mut c_out, old_out, mut stage_out) = copies(out);
         let expected = ricemath_spectral_est::kaiser(beta, out);
         let mut detail = c::Detail {
             kind: 0,
@@ -367,15 +363,9 @@ impl Float for f64 {
         ratios: &mut [f64],
         work: &mut [f64],
     ) -> Result<(), Error> {
-        let mut c_out = out.to_vec();
-        let old_out = c_out.clone();
-        let mut stage_out = c_out.clone();
-        let mut c_ratios = ratios.to_vec();
-        let old_ratios = c_ratios.clone();
-        let mut stage_ratios = c_ratios.clone();
-        let mut c_work = work.to_vec();
-        let old_work = c_work.clone();
-        let mut stage_work = c_work.clone();
+        let (mut c_out, old_out, mut stage_out) = copies(out);
+        let (mut c_ratios, old_ratios, mut stage_ratios) = copies(ratios);
+        let (mut c_work, old_work, mut stage_work) = copies(work);
         let expected = ricemath_spectral_est::dpss(half_bandwidth, count, out, ratios, work);
         let mut detail = c::Detail {
             kind: 0,
@@ -420,12 +410,8 @@ impl Float for f64 {
         power: &mut [f64],
         scratch: &mut [f64],
     ) -> Result<(), Error> {
-        let mut c_power = power.to_vec();
-        let old_power = c_power.clone();
-        let mut stage_power = c_power.clone();
-        let mut c_scratch = scratch.to_vec();
-        let old_scratch = c_scratch.clone();
-        let mut stage_scratch = c_scratch.clone();
+        let (mut c_power, old_power, mut stage_power) = copies(power);
+        let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let expected = ricemath_spectral_est::welch(x, rate, window, options, power, scratch);
         let mut detail = c::Detail {
             kind: 0,
@@ -479,21 +465,13 @@ impl Float for f64 {
         uncertainty: WelchUncertainty<'_, f64>,
         scratch: &mut [f64],
     ) -> Result<(), Error> {
-        let mut c_power = power.to_vec();
-        let old_power = c_power.clone();
-        let mut stage_power = c_power.clone();
-        let mut c_uncertainty_std_dev = uncertainty.std_dev.to_vec();
-        let old_uncertainty_std_dev = c_uncertainty_std_dev.clone();
-        let mut stage_uncertainty_std_dev = c_uncertainty_std_dev.clone();
-        let mut c_bias = uncertainty.bias.to_vec();
-        let old_bias = c_bias.clone();
-        let mut stage_bias = c_bias.clone();
-        let mut c_degrees_of_freedom = uncertainty.degrees_of_freedom.to_vec();
-        let old_degrees_of_freedom = c_degrees_of_freedom.clone();
-        let mut stage_degrees_of_freedom = c_degrees_of_freedom.clone();
-        let mut c_scratch = scratch.to_vec();
-        let old_scratch = c_scratch.clone();
-        let mut stage_scratch = c_scratch.clone();
+        let (mut c_power, old_power, mut stage_power) = copies(power);
+        let (mut c_uncertainty_std_dev, old_uncertainty_std_dev, mut stage_uncertainty_std_dev) =
+            copies(uncertainty.std_dev);
+        let (mut c_bias, old_bias, mut stage_bias) = copies(uncertainty.bias);
+        let (mut c_degrees_of_freedom, old_degrees_of_freedom, mut stage_degrees_of_freedom) =
+            copies(uncertainty.degrees_of_freedom);
+        let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let expected = ricemath_spectral_est::welch_u(
             x,
             std_dev,
@@ -573,12 +551,8 @@ impl Float for f64 {
         out: &mut [Complex<f64>],
         scratch: &mut [Complex<f64>],
     ) -> Result<usize, Error> {
-        let mut c_out = out.to_vec();
-        let old_out = c_out.clone();
-        let mut stage_out = c_out.clone();
-        let mut c_scratch = scratch.to_vec();
-        let old_scratch = c_scratch.clone();
-        let mut stage_scratch = c_scratch.clone();
+        let (mut c_out, old_out, mut stage_out) = copies(out);
+        let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let mut result = [0];
         let mut result_stage = result;
         let expected = ricemath_spectral_est::stft(x, window, hop, out, scratch);
@@ -624,12 +598,8 @@ impl Float for f64 {
         out: &mut [f64],
         scratch: &mut [Complex<f64>],
     ) -> Result<usize, Error> {
-        let mut c_out = out.to_vec();
-        let old_out = c_out.clone();
-        let mut stage_out = c_out.clone();
-        let mut c_scratch = scratch.to_vec();
-        let old_scratch = c_scratch.clone();
-        let mut stage_scratch = c_scratch.clone();
+        let (mut c_out, old_out, mut stage_out) = copies(out);
+        let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let mut result = [0];
         let mut result_stage = result;
         let expected = ricemath_spectral_est::istft(x, window, hop, out, scratch);
@@ -673,12 +643,8 @@ impl Float for f64 {
         out: &mut [Complex<f64>],
         scratch: &mut [Complex<f64>],
     ) -> Result<(), Error> {
-        let mut c_out = out.to_vec();
-        let old_out = c_out.clone();
-        let mut stage_out = c_out.clone();
-        let mut c_scratch = scratch.to_vec();
-        let old_scratch = c_scratch.clone();
-        let mut stage_scratch = c_scratch.clone();
+        let (mut c_out, old_out, mut stage_out) = copies(out);
+        let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let expected = ricemath_spectral_est::analytic_signal(x, out, scratch);
         let mut detail = c::Detail {
             kind: 0,
@@ -720,15 +686,9 @@ impl Float for f64 {
         variance: &mut [ComplexVariance<f64>],
         scratch: &mut [Complex<f64>],
     ) -> Result<usize, Error> {
-        let mut c_out = out.to_vec();
-        let old_out = c_out.clone();
-        let mut stage_out = c_out.clone();
-        let mut c_variance = variance.to_vec();
-        let old_variance = c_variance.clone();
-        let mut stage_variance = c_variance.clone();
-        let mut c_scratch = scratch.to_vec();
-        let old_scratch = c_scratch.clone();
-        let mut stage_scratch = c_scratch.clone();
+        let (mut c_out, old_out, mut stage_out) = copies(out);
+        let (mut c_variance, old_variance, mut stage_variance) = copies(variance);
+        let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let mut result = [0];
         let mut result_stage = result;
         let expected =
@@ -779,15 +739,9 @@ impl Float for f64 {
         variance: &mut [ComplexVariance<f64>],
         scratch: &mut [Complex<f64>],
     ) -> Result<(), Error> {
-        let mut c_out = out.to_vec();
-        let old_out = c_out.clone();
-        let mut stage_out = c_out.clone();
-        let mut c_variance = variance.to_vec();
-        let old_variance = c_variance.clone();
-        let mut stage_variance = c_variance.clone();
-        let mut c_scratch = scratch.to_vec();
-        let old_scratch = c_scratch.clone();
-        let mut stage_scratch = c_scratch.clone();
+        let (mut c_out, old_out, mut stage_out) = copies(out);
+        let (mut c_variance, old_variance, mut stage_variance) = copies(variance);
+        let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let expected = ricemath_spectral_est::analytic_signal_u(x, std_dev, out, variance, scratch);
         let mut detail = c::Detail {
             kind: 0,
@@ -831,12 +785,8 @@ impl Float for f64 {
         power: &mut [f64],
         scratch: &mut [f64],
     ) -> Result<(), Error> {
-        let mut c_power = power.to_vec();
-        let old_power = c_power.clone();
-        let mut stage_power = c_power.clone();
-        let mut c_scratch = scratch.to_vec();
-        let old_scratch = c_scratch.clone();
-        let mut stage_scratch = c_scratch.clone();
+        let (mut c_power, old_power, mut stage_power) = copies(power);
+        let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let expected = ricemath_spectral_est::multitaper(x, rate, tapers, power, scratch);
         let mut detail = c::Detail {
             kind: 0,
@@ -879,12 +829,8 @@ impl Float for f64 {
         power: &mut [f64],
         scratch: &mut [f64],
     ) -> Result<(), Error> {
-        let mut c_power = power.to_vec();
-        let old_power = c_power.clone();
-        let mut stage_power = c_power.clone();
-        let mut c_scratch = scratch.to_vec();
-        let old_scratch = c_scratch.clone();
-        let mut stage_scratch = c_scratch.clone();
+        let (mut c_power, old_power, mut stage_power) = copies(power);
+        let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let expected = ricemath_spectral_est::multitaper_adaptive(x, rate, tapers, power, scratch);
         let mut detail = c::Detail {
             kind: 0,
@@ -927,12 +873,8 @@ impl Float for f64 {
         f: &mut [f64],
         scratch: &mut [f64],
     ) -> Result<(), Error> {
-        let mut c_f = f.to_vec();
-        let old_f = c_f.clone();
-        let mut stage_f = c_f.clone();
-        let mut c_scratch = scratch.to_vec();
-        let old_scratch = c_scratch.clone();
-        let mut stage_scratch = c_scratch.clone();
+        let (mut c_f, old_f, mut stage_f) = copies(f);
+        let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let expected = ricemath_spectral_est::multitaper_f_test(x, rate, tapers, f, scratch);
         let mut detail = c::Detail {
             kind: 0,
@@ -978,21 +920,13 @@ impl Float for f64 {
         uncertainty: MultitaperUncertainty<'_, f64>,
         scratch: &mut [f64],
     ) -> Result<(), Error> {
-        let mut c_power = power.to_vec();
-        let old_power = c_power.clone();
-        let mut stage_power = c_power.clone();
-        let mut c_uncertainty_std_dev = uncertainty.std_dev.to_vec();
-        let old_uncertainty_std_dev = c_uncertainty_std_dev.clone();
-        let mut stage_uncertainty_std_dev = c_uncertainty_std_dev.clone();
-        let mut c_bias = uncertainty.bias.to_vec();
-        let old_bias = c_bias.clone();
-        let mut stage_bias = c_bias.clone();
-        let mut c_degrees_of_freedom = uncertainty.degrees_of_freedom.to_vec();
-        let old_degrees_of_freedom = c_degrees_of_freedom.clone();
-        let mut stage_degrees_of_freedom = c_degrees_of_freedom.clone();
-        let mut c_scratch = scratch.to_vec();
-        let old_scratch = c_scratch.clone();
-        let mut stage_scratch = c_scratch.clone();
+        let (mut c_power, old_power, mut stage_power) = copies(power);
+        let (mut c_uncertainty_std_dev, old_uncertainty_std_dev, mut stage_uncertainty_std_dev) =
+            copies(uncertainty.std_dev);
+        let (mut c_bias, old_bias, mut stage_bias) = copies(uncertainty.bias);
+        let (mut c_degrees_of_freedom, old_degrees_of_freedom, mut stage_degrees_of_freedom) =
+            copies(uncertainty.degrees_of_freedom);
+        let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let expected = ricemath_spectral_est::multitaper_u(
             x,
             std_dev,
@@ -1069,9 +1003,7 @@ impl Float for f64 {
         options: LombScargle,
         power: &mut [f64],
     ) -> Result<(), Error> {
-        let mut c_power = power.to_vec();
-        let old_power = c_power.clone();
-        let mut stage_power = c_power.clone();
+        let (mut c_power, old_power, mut stage_power) = copies(power);
         let expected =
             ricemath_spectral_est::lomb_scargle(t, y, std_dev, frequencies, options, power);
         let mut detail = c::Detail {
@@ -1116,12 +1048,8 @@ impl Float for f64 {
         power: &mut [f64],
         scratch: &mut [f64],
     ) -> Result<(), Error> {
-        let mut c_power = power.to_vec();
-        let old_power = c_power.clone();
-        let mut stage_power = c_power.clone();
-        let mut c_scratch = scratch.to_vec();
-        let old_scratch = c_scratch.clone();
-        let mut stage_scratch = c_scratch.clone();
+        let (mut c_power, old_power, mut stage_power) = copies(power);
+        let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let expected = ricemath_spectral_est::lomb_scargle_fast(
             t,
             y,
@@ -1176,15 +1104,10 @@ impl Float for f64 {
         power: &mut [f64],
         uncertainty: LombScargleUncertainty<'_, f64>,
     ) -> Result<(), Error> {
-        let mut c_power = power.to_vec();
-        let old_power = c_power.clone();
-        let mut stage_power = c_power.clone();
-        let mut c_uncertainty_std_dev = uncertainty.std_dev.to_vec();
-        let old_uncertainty_std_dev = c_uncertainty_std_dev.clone();
-        let mut stage_uncertainty_std_dev = c_uncertainty_std_dev.clone();
-        let mut c_bias = uncertainty.bias.to_vec();
-        let old_bias = c_bias.clone();
-        let mut stage_bias = c_bias.clone();
+        let (mut c_power, old_power, mut stage_power) = copies(power);
+        let (mut c_uncertainty_std_dev, old_uncertainty_std_dev, mut stage_uncertainty_std_dev) =
+            copies(uncertainty.std_dev);
+        let (mut c_bias, old_bias, mut stage_bias) = copies(uncertainty.bias);
         let expected = ricemath_spectral_est::lomb_scargle_u(
             t,
             y,
@@ -1278,9 +1201,7 @@ impl Float for f64 {
         expected
     }
     fn tone_frequency(x: &[Complex<f64>], work: &mut [Complex<f64>]) -> Result<f64, Error> {
-        let mut c_work = work.to_vec();
-        let old_work = c_work.clone();
-        let mut stage_work = c_work.clone();
+        let (mut c_work, old_work, mut stage_work) = copies(work);
         let mut result = [0.0];
         let mut result_stage = result;
         let expected = ricemath_spectral_est::tone_frequency(x, work);
@@ -1319,9 +1240,7 @@ impl Float for f64 {
         std_dev: &[Complex<f64>],
         work: &mut [Complex<f64>],
     ) -> Result<(f64, f64), Error> {
-        let mut c_work = work.to_vec();
-        let old_work = c_work.clone();
-        let mut stage_work = c_work.clone();
+        let (mut c_work, old_work, mut stage_work) = copies(work);
         let mut result = [c::ToneResult {
             frequency: 0.0,
             std_dev: 0.0,
@@ -1377,12 +1296,8 @@ impl Float for f64 {
         out: &mut [f64],
         work: &mut [Complex<f64>],
     ) -> Result<(), Error> {
-        let mut c_out = out.to_vec();
-        let old_out = c_out.clone();
-        let mut stage_out = c_out.clone();
-        let mut c_work = work.to_vec();
-        let old_work = c_work.clone();
-        let mut stage_work = c_work.clone();
+        let (mut c_out, old_out, mut stage_out) = copies(out);
+        let (mut c_work, old_work, mut stage_work) = copies(work);
         let expected = ricemath_spectral_est::naff(x, count, out, work);
         let mut detail = c::Detail {
             kind: 0,
@@ -1423,9 +1338,7 @@ impl Float for f32 {
         symmetry: Symmetry,
         out: &mut [f32],
     ) -> Result<(), Error> {
-        let mut c_out = out.to_vec();
-        let old_out = c_out.clone();
-        let mut stage_out = c_out.clone();
+        let (mut c_out, old_out, mut stage_out) = copies(out);
         let expected = ricemath_spectral_est::cosine_window(window, symmetry, out);
         let mut detail = c::Detail {
             kind: 0,
@@ -1516,9 +1429,7 @@ impl Float for f32 {
         expected
     }
     fn kaiser(beta: f32, out: &mut [f32]) -> Result<(), Error> {
-        let mut c_out = out.to_vec();
-        let old_out = c_out.clone();
-        let mut stage_out = c_out.clone();
+        let (mut c_out, old_out, mut stage_out) = copies(out);
         let expected = ricemath_spectral_est::kaiser(beta, out);
         let mut detail = c::Detail {
             kind: 0,
@@ -1617,15 +1528,9 @@ impl Float for f32 {
         ratios: &mut [f32],
         work: &mut [f64],
     ) -> Result<(), Error> {
-        let mut c_out = out.to_vec();
-        let old_out = c_out.clone();
-        let mut stage_out = c_out.clone();
-        let mut c_ratios = ratios.to_vec();
-        let old_ratios = c_ratios.clone();
-        let mut stage_ratios = c_ratios.clone();
-        let mut c_work = work.to_vec();
-        let old_work = c_work.clone();
-        let mut stage_work = c_work.clone();
+        let (mut c_out, old_out, mut stage_out) = copies(out);
+        let (mut c_ratios, old_ratios, mut stage_ratios) = copies(ratios);
+        let (mut c_work, old_work, mut stage_work) = copies(work);
         let expected = ricemath_spectral_est::dpss(half_bandwidth, count, out, ratios, work);
         let mut detail = c::Detail {
             kind: 0,
@@ -1670,12 +1575,8 @@ impl Float for f32 {
         power: &mut [f32],
         scratch: &mut [f32],
     ) -> Result<(), Error> {
-        let mut c_power = power.to_vec();
-        let old_power = c_power.clone();
-        let mut stage_power = c_power.clone();
-        let mut c_scratch = scratch.to_vec();
-        let old_scratch = c_scratch.clone();
-        let mut stage_scratch = c_scratch.clone();
+        let (mut c_power, old_power, mut stage_power) = copies(power);
+        let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let expected = ricemath_spectral_est::welch(x, rate, window, options, power, scratch);
         let mut detail = c::Detail {
             kind: 0,
@@ -1729,21 +1630,13 @@ impl Float for f32 {
         uncertainty: WelchUncertainty<'_, f32>,
         scratch: &mut [f32],
     ) -> Result<(), Error> {
-        let mut c_power = power.to_vec();
-        let old_power = c_power.clone();
-        let mut stage_power = c_power.clone();
-        let mut c_uncertainty_std_dev = uncertainty.std_dev.to_vec();
-        let old_uncertainty_std_dev = c_uncertainty_std_dev.clone();
-        let mut stage_uncertainty_std_dev = c_uncertainty_std_dev.clone();
-        let mut c_bias = uncertainty.bias.to_vec();
-        let old_bias = c_bias.clone();
-        let mut stage_bias = c_bias.clone();
-        let mut c_degrees_of_freedom = uncertainty.degrees_of_freedom.to_vec();
-        let old_degrees_of_freedom = c_degrees_of_freedom.clone();
-        let mut stage_degrees_of_freedom = c_degrees_of_freedom.clone();
-        let mut c_scratch = scratch.to_vec();
-        let old_scratch = c_scratch.clone();
-        let mut stage_scratch = c_scratch.clone();
+        let (mut c_power, old_power, mut stage_power) = copies(power);
+        let (mut c_uncertainty_std_dev, old_uncertainty_std_dev, mut stage_uncertainty_std_dev) =
+            copies(uncertainty.std_dev);
+        let (mut c_bias, old_bias, mut stage_bias) = copies(uncertainty.bias);
+        let (mut c_degrees_of_freedom, old_degrees_of_freedom, mut stage_degrees_of_freedom) =
+            copies(uncertainty.degrees_of_freedom);
+        let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let expected = ricemath_spectral_est::welch_u(
             x,
             std_dev,
@@ -1823,12 +1716,8 @@ impl Float for f32 {
         out: &mut [Complex<f32>],
         scratch: &mut [Complex<f32>],
     ) -> Result<usize, Error> {
-        let mut c_out = out.to_vec();
-        let old_out = c_out.clone();
-        let mut stage_out = c_out.clone();
-        let mut c_scratch = scratch.to_vec();
-        let old_scratch = c_scratch.clone();
-        let mut stage_scratch = c_scratch.clone();
+        let (mut c_out, old_out, mut stage_out) = copies(out);
+        let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let mut result = [0];
         let mut result_stage = result;
         let expected = ricemath_spectral_est::stft(x, window, hop, out, scratch);
@@ -1874,12 +1763,8 @@ impl Float for f32 {
         out: &mut [f32],
         scratch: &mut [Complex<f32>],
     ) -> Result<usize, Error> {
-        let mut c_out = out.to_vec();
-        let old_out = c_out.clone();
-        let mut stage_out = c_out.clone();
-        let mut c_scratch = scratch.to_vec();
-        let old_scratch = c_scratch.clone();
-        let mut stage_scratch = c_scratch.clone();
+        let (mut c_out, old_out, mut stage_out) = copies(out);
+        let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let mut result = [0];
         let mut result_stage = result;
         let expected = ricemath_spectral_est::istft(x, window, hop, out, scratch);
@@ -1923,12 +1808,8 @@ impl Float for f32 {
         out: &mut [Complex<f32>],
         scratch: &mut [Complex<f32>],
     ) -> Result<(), Error> {
-        let mut c_out = out.to_vec();
-        let old_out = c_out.clone();
-        let mut stage_out = c_out.clone();
-        let mut c_scratch = scratch.to_vec();
-        let old_scratch = c_scratch.clone();
-        let mut stage_scratch = c_scratch.clone();
+        let (mut c_out, old_out, mut stage_out) = copies(out);
+        let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let expected = ricemath_spectral_est::analytic_signal(x, out, scratch);
         let mut detail = c::Detail {
             kind: 0,
@@ -1970,15 +1851,9 @@ impl Float for f32 {
         variance: &mut [ComplexVariance<f32>],
         scratch: &mut [Complex<f32>],
     ) -> Result<usize, Error> {
-        let mut c_out = out.to_vec();
-        let old_out = c_out.clone();
-        let mut stage_out = c_out.clone();
-        let mut c_variance = variance.to_vec();
-        let old_variance = c_variance.clone();
-        let mut stage_variance = c_variance.clone();
-        let mut c_scratch = scratch.to_vec();
-        let old_scratch = c_scratch.clone();
-        let mut stage_scratch = c_scratch.clone();
+        let (mut c_out, old_out, mut stage_out) = copies(out);
+        let (mut c_variance, old_variance, mut stage_variance) = copies(variance);
+        let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let mut result = [0];
         let mut result_stage = result;
         let expected =
@@ -2029,15 +1904,9 @@ impl Float for f32 {
         variance: &mut [ComplexVariance<f32>],
         scratch: &mut [Complex<f32>],
     ) -> Result<(), Error> {
-        let mut c_out = out.to_vec();
-        let old_out = c_out.clone();
-        let mut stage_out = c_out.clone();
-        let mut c_variance = variance.to_vec();
-        let old_variance = c_variance.clone();
-        let mut stage_variance = c_variance.clone();
-        let mut c_scratch = scratch.to_vec();
-        let old_scratch = c_scratch.clone();
-        let mut stage_scratch = c_scratch.clone();
+        let (mut c_out, old_out, mut stage_out) = copies(out);
+        let (mut c_variance, old_variance, mut stage_variance) = copies(variance);
+        let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let expected = ricemath_spectral_est::analytic_signal_u(x, std_dev, out, variance, scratch);
         let mut detail = c::Detail {
             kind: 0,
@@ -2081,12 +1950,8 @@ impl Float for f32 {
         power: &mut [f32],
         scratch: &mut [f64],
     ) -> Result<(), Error> {
-        let mut c_power = power.to_vec();
-        let old_power = c_power.clone();
-        let mut stage_power = c_power.clone();
-        let mut c_scratch = scratch.to_vec();
-        let old_scratch = c_scratch.clone();
-        let mut stage_scratch = c_scratch.clone();
+        let (mut c_power, old_power, mut stage_power) = copies(power);
+        let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let expected = ricemath_spectral_est::multitaper(x, rate, tapers, power, scratch);
         let mut detail = c::Detail {
             kind: 0,
@@ -2129,12 +1994,8 @@ impl Float for f32 {
         power: &mut [f32],
         scratch: &mut [f64],
     ) -> Result<(), Error> {
-        let mut c_power = power.to_vec();
-        let old_power = c_power.clone();
-        let mut stage_power = c_power.clone();
-        let mut c_scratch = scratch.to_vec();
-        let old_scratch = c_scratch.clone();
-        let mut stage_scratch = c_scratch.clone();
+        let (mut c_power, old_power, mut stage_power) = copies(power);
+        let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let expected = ricemath_spectral_est::multitaper_adaptive(x, rate, tapers, power, scratch);
         let mut detail = c::Detail {
             kind: 0,
@@ -2177,12 +2038,8 @@ impl Float for f32 {
         f: &mut [f32],
         scratch: &mut [f64],
     ) -> Result<(), Error> {
-        let mut c_f = f.to_vec();
-        let old_f = c_f.clone();
-        let mut stage_f = c_f.clone();
-        let mut c_scratch = scratch.to_vec();
-        let old_scratch = c_scratch.clone();
-        let mut stage_scratch = c_scratch.clone();
+        let (mut c_f, old_f, mut stage_f) = copies(f);
+        let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let expected = ricemath_spectral_est::multitaper_f_test(x, rate, tapers, f, scratch);
         let mut detail = c::Detail {
             kind: 0,
@@ -2228,21 +2085,13 @@ impl Float for f32 {
         uncertainty: MultitaperUncertainty<'_, f32>,
         scratch: &mut [f64],
     ) -> Result<(), Error> {
-        let mut c_power = power.to_vec();
-        let old_power = c_power.clone();
-        let mut stage_power = c_power.clone();
-        let mut c_uncertainty_std_dev = uncertainty.std_dev.to_vec();
-        let old_uncertainty_std_dev = c_uncertainty_std_dev.clone();
-        let mut stage_uncertainty_std_dev = c_uncertainty_std_dev.clone();
-        let mut c_bias = uncertainty.bias.to_vec();
-        let old_bias = c_bias.clone();
-        let mut stage_bias = c_bias.clone();
-        let mut c_degrees_of_freedom = uncertainty.degrees_of_freedom.to_vec();
-        let old_degrees_of_freedom = c_degrees_of_freedom.clone();
-        let mut stage_degrees_of_freedom = c_degrees_of_freedom.clone();
-        let mut c_scratch = scratch.to_vec();
-        let old_scratch = c_scratch.clone();
-        let mut stage_scratch = c_scratch.clone();
+        let (mut c_power, old_power, mut stage_power) = copies(power);
+        let (mut c_uncertainty_std_dev, old_uncertainty_std_dev, mut stage_uncertainty_std_dev) =
+            copies(uncertainty.std_dev);
+        let (mut c_bias, old_bias, mut stage_bias) = copies(uncertainty.bias);
+        let (mut c_degrees_of_freedom, old_degrees_of_freedom, mut stage_degrees_of_freedom) =
+            copies(uncertainty.degrees_of_freedom);
+        let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let expected = ricemath_spectral_est::multitaper_u(
             x,
             std_dev,
@@ -2319,9 +2168,7 @@ impl Float for f32 {
         options: LombScargle,
         power: &mut [f32],
     ) -> Result<(), Error> {
-        let mut c_power = power.to_vec();
-        let old_power = c_power.clone();
-        let mut stage_power = c_power.clone();
+        let (mut c_power, old_power, mut stage_power) = copies(power);
         let expected =
             ricemath_spectral_est::lomb_scargle(t, y, std_dev, frequencies, options, power);
         let mut detail = c::Detail {
@@ -2366,12 +2213,8 @@ impl Float for f32 {
         power: &mut [f32],
         scratch: &mut [f64],
     ) -> Result<(), Error> {
-        let mut c_power = power.to_vec();
-        let old_power = c_power.clone();
-        let mut stage_power = c_power.clone();
-        let mut c_scratch = scratch.to_vec();
-        let old_scratch = c_scratch.clone();
-        let mut stage_scratch = c_scratch.clone();
+        let (mut c_power, old_power, mut stage_power) = copies(power);
+        let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
         let expected = ricemath_spectral_est::lomb_scargle_fast(
             t,
             y,
@@ -2426,15 +2269,10 @@ impl Float for f32 {
         power: &mut [f32],
         uncertainty: LombScargleUncertainty<'_, f32>,
     ) -> Result<(), Error> {
-        let mut c_power = power.to_vec();
-        let old_power = c_power.clone();
-        let mut stage_power = c_power.clone();
-        let mut c_uncertainty_std_dev = uncertainty.std_dev.to_vec();
-        let old_uncertainty_std_dev = c_uncertainty_std_dev.clone();
-        let mut stage_uncertainty_std_dev = c_uncertainty_std_dev.clone();
-        let mut c_bias = uncertainty.bias.to_vec();
-        let old_bias = c_bias.clone();
-        let mut stage_bias = c_bias.clone();
+        let (mut c_power, old_power, mut stage_power) = copies(power);
+        let (mut c_uncertainty_std_dev, old_uncertainty_std_dev, mut stage_uncertainty_std_dev) =
+            copies(uncertainty.std_dev);
+        let (mut c_bias, old_bias, mut stage_bias) = copies(uncertainty.bias);
         let expected = ricemath_spectral_est::lomb_scargle_u(
             t,
             y,
@@ -2528,9 +2366,7 @@ impl Float for f32 {
         expected
     }
     fn tone_frequency(x: &[Complex<f32>], work: &mut [Complex<f32>]) -> Result<f32, Error> {
-        let mut c_work = work.to_vec();
-        let old_work = c_work.clone();
-        let mut stage_work = c_work.clone();
+        let (mut c_work, old_work, mut stage_work) = copies(work);
         let mut result = [0.0];
         let mut result_stage = result;
         let expected = ricemath_spectral_est::tone_frequency(x, work);
@@ -2569,9 +2405,7 @@ impl Float for f32 {
         std_dev: &[Complex<f32>],
         work: &mut [Complex<f32>],
     ) -> Result<(f32, f32), Error> {
-        let mut c_work = work.to_vec();
-        let old_work = c_work.clone();
-        let mut stage_work = c_work.clone();
+        let (mut c_work, old_work, mut stage_work) = copies(work);
         let mut result = [c::ToneResult {
             frequency: 0.0,
             std_dev: 0.0,
@@ -2627,12 +2461,8 @@ impl Float for f32 {
         out: &mut [f32],
         work: &mut [Complex<f32>],
     ) -> Result<(), Error> {
-        let mut c_out = out.to_vec();
-        let old_out = c_out.clone();
-        let mut stage_out = c_out.clone();
-        let mut c_work = work.to_vec();
-        let old_work = c_work.clone();
-        let mut stage_work = c_work.clone();
+        let (mut c_out, old_out, mut stage_out) = copies(out);
+        let (mut c_work, old_work, mut stage_work) = copies(work);
         let expected = ricemath_spectral_est::naff(x, count, out, work);
         let mut detail = c::Detail {
             kind: 0,
@@ -2946,4 +2776,9 @@ fn check_error(error: Error, status: i32, detail: &c::Detail) {
     assert_eq!(detail.kind, kind);
     assert_eq!(&detail.argument[..name.len()], name.as_bytes());
     assert_ne!(detail.reason[0], 0);
+}
+
+#[cfg(test)]
+fn copies<T: Copy>(values: &[T]) -> (Vec<T>, Vec<T>, Vec<T>) {
+    (values.to_vec(), values.to_vec(), values.to_vec())
 }

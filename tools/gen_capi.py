@@ -41,21 +41,35 @@ def header() -> str:
         ):
             alias = c_type(name + "<" + precision + ">")
             lines.append(f"typedef struct {{ {real} {fields}; }} {alias};")
-    types = ["f64", "f32", "usize", "Complex<f64>", "Complex<f32>",
-             "ComplexVariance<f64>", "ComplexVariance<f32>", "Polar<f64>", "Polar<f32>",
-             "ToneResult<f64>", "ToneResult<f32>"]
+    types = [
+        "f64",
+        "f32",
+        "usize",
+        "Complex<f64>",
+        "Complex<f32>",
+        "ComplexVariance<f64>",
+        "ComplexVariance<f32>",
+        "Polar<f64>",
+        "Polar<f32>",
+        "ToneResult<f64>",
+        "ToneResult<f32>",
+    ]
     for rust in types:
         value = c_type(rust)
         view = c_type("View<" + rust + ">")
         buffer = c_type("Buffer<" + rust + ">")
         lines.append(f"typedef struct {{ const {value} *data; size_t len; }} {view};")
-        lines.append(f"typedef struct {{ {value} *data; size_t len; {value} *staging; }} {buffer};")
+        lines.append(
+            f"typedef struct {{ {value} *data; size_t len; {value} *staging; }} {buffer};"
+        )
     for name, body in re.findall(r"pub struct (\w+) \{(.*?)\n\}", source, re.DOTALL):
         lines.append("typedef struct {")
         for field, rust in re.findall(r"pub (\w+): ([^,\n]+),", body):
             lines.append(f"    {c_type(rust)} {field};")
         lines.append(f"}} {c_type(name)};")
-    for name, request in re.findall(r'pub unsafe extern "C" fn (\w+)\(\s*a: (\w+),', source):
+    for name, request in re.findall(
+        r'pub unsafe extern "C" fn (\w+)\(\s*a: (\w+),', source
+    ):
         lines.append(f"int32_t {name}({c_type(request)} a, rm_detail *detail);")
     lines.extend(["#ifdef __cplusplus", "}", "#endif", "#endif", ""])
     return "\n".join(lines)
