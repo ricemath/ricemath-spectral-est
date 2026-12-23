@@ -62,6 +62,7 @@ if have mypy; then mypy --config-file python/pyproject.toml python/pyrmathspectr
 python3 -B -m unittest discover -s python/tests -t python
 
 step "R package: required tools, install, fixtures, and direct C replay"
+grep -qx "Version: $CARGO_VERSION" r/DESCRIPTION
 have R || exit 1
 have Rscript || exit 1
 Rscript -e 'if (!requireNamespace("testthat", quietly = TRUE)) stop("required R package testthat is not installed")'

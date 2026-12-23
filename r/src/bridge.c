@@ -9,6 +9,8 @@
 
 static SEXP field(SEXP args, const char *name) {
     SEXP names = Rf_getAttrib(args, R_NamesSymbol);
+    if (TYPEOF(names) != STRSXP || XLENGTH(names) != XLENGTH(args))
+        Rf_error("native arguments must have names");
     for (R_xlen_t i = 0; i < XLENGTH(args); ++i)
         if (strcmp(CHAR(STRING_ELT(names, i)), name) == 0) {
             SEXP v = VECTOR_ELT(args, i);

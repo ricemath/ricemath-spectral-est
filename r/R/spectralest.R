@@ -41,7 +41,8 @@
   .pick(precision, c("double", "single"), "precision")
   if (precision == "single") op <- paste0(op, "_f32")
   args <- lapply(args, as.double)
-  r <- .Call(spectralest_call, op, args)
+  r <- tryCatch(.Call(spectralest_call, op, args),
+                error = function(e) .fail("input", conditionMessage(e)))
   if (r$status != 0L) .fail(r$argument, r$reason, r$status)
   r
 }
