@@ -4,3 +4,6 @@ MANIFEST
 Makefile.PL
 lib/Math/RiceMath/SpectralEst.pm
 t/00-dist.t
+lib/Math/RiceMath/SpectralEst/Error.pm
+lib/Math/RiceMath/SpectralEst/FFI.pm
+t/02-part2.t
