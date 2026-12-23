@@ -99,3 +99,51 @@ pub(crate) fn lookup<T: Float>(table: &[T], r: usize) -> (f64, f64) {
 pub(crate) fn table_len<T>(n: usize) -> Option<usize> {
     n.checked_mul(2)?.checked_mul(parts::<T>())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{exact, fill, lookup, parts, reduce, table_len};
+
+    /// A copy of the earlier direct computation of the sine and cosine.
+    fn old(k: usize, j: usize, n: usize) -> (f64, f64) {
+        let product = (k as u64) * (j as u64);
+        let size = n as u64;
+        let r = product % size;
+        if r == 0 {
+            return (0.0, 1.0);
+        }
+        if 2 * r == size {
+            return (0.0, -1.0);
+        }
+        if 4 * r == size {
+            return (1.0, 0.0);
+        }
+        if 4 * r == 3 * size {
+            return (-1.0, 0.0);
+        }
+        libm::sincos(core::f64::consts::TAU * (r as f64) / (n as f64))
+    }
+
+    fn same<T: crate::Float>(n: usize) {
+        let mut storage = [T::ZERO; 6144];
+        let table = storage.get_mut(..table_len::<T>(n).unwrap()).unwrap();
+        fill(table, n);
+        for k in [0, 1, 2, n / 3, n / 2, n - 1] {
+            for j in 0..n {
+                let (s, c) = lookup(table, reduce(k, j, n));
+                let (so, co) = old(k, j, n);
+                assert_eq!((s.to_bits(), c.to_bits()), (so.to_bits(), co.to_bits()));
+            }
+        }
+        assert_eq!(exact(0, n), (0.0, 1.0));
+    }
+
+    #[test]
+    fn table_has_the_bits_of_the_direct_calls() {
+        for n in [255, 256, 1024] {
+            same::<f64>(n);
+            same::<f32>(n);
+        }
+        assert_eq!((parts::<f32>(), parts::<f64>()), (3, 1));
+    }
+}
