@@ -88,7 +88,7 @@ func welchOverflow() error { return &OverflowError{Function: "welch"} }
 
 // welchReal gives n as a float64, or +Inf when n does not fit in 32 bits.
 func welchReal(n int) float64 {
-	if n < 0 || uint64(n) > math.MaxUint32 {
+	if n < 0 || int64(n) > math.MaxUint32 {
 		return math.Inf(1)
 	}
 	return float64(n)
@@ -124,7 +124,7 @@ func welchNormalization[T Float](rate T, window []T, options WelchOptions) (floa
 	if !isFinite(rate) || rate <= 0 {
 		return 0, welchInvalid("rate", "must be finite and positive")
 	}
-	if len(window) == 0 || uint64(len(window)) > math.MaxUint32 {
+	if len(window) == 0 || int64(len(window)) > math.MaxUint32 {
 		return 0, welchInvalid("window", "length must be in 1..=u32::MAX")
 	}
 	if options.Overlap >= len(window) {
@@ -191,10 +191,10 @@ func welchReduce(k, j, n int) int {
 	if n <= 0 {
 		return 0
 	}
-	hi, lo := bits.Mul64(uint64(k), uint64(j))
+	hi, lo := bits.Mul64(uint64(k), uint64(j)) //nolint:gosec // k and j are never negative
 	size := uint64(n)
 	_, rem := bits.Div64(hi%size, lo, size)
-	return int(rem)
+	return int(rem) //nolint:gosec // rem is below n, which is an int
 }
 
 func welchAdvance(r, step, n int) int {
@@ -207,7 +207,7 @@ func welchAdvance(r, step, n int) int {
 // welchExact gives sin and cos of 2 pi r / n, exact at the quarter turns.
 func welchExact(r, n int) (sin, cos float64) {
 	size := uint64(max(n, 1))
-	u := uint64(r)
+	u := uint64(r) //nolint:gosec // r is never negative
 	switch {
 	case u == 0:
 		return 0.0, 1.0
@@ -601,7 +601,7 @@ func welchUSize[T Float](x, stdDev, window []T, options WelchOptions, power []T,
 	n := len(window)
 	bins := n/2 + 1
 	count = 1 + (len(x)-n)/(n-options.Overlap)
-	if uint64(count) > math.MaxUint32 {
+	if int64(count) > math.MaxUint32 {
 		return 0, 0, welchOverflow()
 	}
 	if err = welchBuffer("power", bins, len(power)); err != nil {

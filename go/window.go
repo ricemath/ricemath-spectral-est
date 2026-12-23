@@ -88,7 +88,7 @@ func cosineTerms(c CosineWindow) []float64 {
 
 // windowReal gives n as a float64 as the Rust code does: n is below 2^32.
 func windowReal(n int) float64 {
-	if uint64(n) > math.MaxUint32 {
+	if int64(n) > math.MaxUint32 {
 		return math.MaxUint32
 	}
 	return float64(n)
@@ -107,7 +107,7 @@ func windowReal(n int) float64 {
 // items.
 func NewCosineWindow[T Float](window CosineWindow, symmetry Symmetry, out []T) error {
 	n := len(out)
-	if n == 0 || uint64(n) > math.MaxUint32 {
+	if n == 0 || int64(n) > math.MaxUint32 {
 		return &LengthError{Name: "out", Expected: 1, Found: n}
 	}
 	period := n

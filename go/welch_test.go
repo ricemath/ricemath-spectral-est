@@ -413,7 +413,7 @@ func TestWelchDensityObeysParsevalAndSpectrumHasTheWindowGain(t *testing.T) {
 					mean /= float64(n)
 				}
 				for i, v := range x[start : start+n] {
-					total += math.Pow((v-mean)*w[i], 2) / energy
+					total += ((v - mean) * w[i]) * ((v - mean) * w[i]) / energy
 				}
 				count++
 			}

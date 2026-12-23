@@ -151,7 +151,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		}
 	}
 	slices.Sort(found)
-	var have []string
+	have := make([]string, 0, len(ports))
 	for name := range ports {
 		have = append(have, name)
 	}
