@@ -19,11 +19,11 @@
     type(rm_complex_f64) :: value
     type(rm_complexvariance_f64) :: variance
     type(rm_polar_f64), target :: result(1)
-    value%re = real(3.0,RM_REAL_KIND)
-    value%im = real(4.0,RM_REAL_KIND)
-    variance%re = real(0.25,RM_REAL_KIND)
-    variance%im = real(0.25,RM_REAL_KIND)
-    variance%covariance = real(0.0,RM_REAL_KIND)
+    value%re = real(3.0_c_double,RM_REAL_KIND)
+    value%im = real(4.0_c_double,RM_REAL_KIND)
+    variance%re = real(0.25_c_double,RM_REAL_KIND)
+    variance%im = real(0.25_c_double,RM_REAL_KIND)
+    variance%covariance = real(0.0_c_double,RM_REAL_KIND)
     result%amplitude = 0
     result%amplitude_std_dev = 0
     result%phase = 0
@@ -38,7 +38,7 @@
     integer :: i
     real(RM_REAL_KIND) :: beta
     real(RM_REAL_KIND), target :: out(8)
-    beta = real(2.0,RM_REAL_KIND)
+    beta = real(2.0_c_double,RM_REAL_KIND)
     out = 0
     status = kaiser(beta=beta, out=out, detail=detail)
     call check_status(status, detail, 'kaiser'//RM_SUFFIX)
@@ -50,7 +50,7 @@
     integer :: i
     real(RM_REAL_KIND), target :: window(8)
     real(RM_REAL_KIND), target :: result(1)
-    window = real(1.0,RM_REAL_KIND)
+    window = real(1.0_c_double,RM_REAL_KIND)
     result = 0
     status = coherent_gain(window=window, result=result, detail=detail)
     call check_status(status, detail, 'coherent_gain'//RM_SUFFIX)
@@ -62,7 +62,7 @@
     integer :: i
     real(RM_REAL_KIND), target :: window(8)
     real(RM_REAL_KIND), target :: result(1)
-    window = real(1.0,RM_REAL_KIND)
+    window = real(1.0_c_double,RM_REAL_KIND)
     result = 0
     status = noise_bandwidth(window=window, result=result, detail=detail)
     call check_status(status, detail, 'noise_bandwidth'//RM_SUFFIX)
@@ -77,7 +77,7 @@
     real(RM_REAL_KIND), target :: out(32)
     real(RM_REAL_KIND), target :: ratios(2)
     real(c_double), target :: work(8192)
-    half_bandwidth = real(2.5,RM_REAL_KIND)
+    half_bandwidth = real(2.5_c_double,RM_REAL_KIND)
     count = 2
     out = 0
     ratios = 0
@@ -103,8 +103,8 @@
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
     end do
-    rate = real(2.0,RM_REAL_KIND)
-    window = real(1.0,RM_REAL_KIND)
+    rate = real(2.0_c_double,RM_REAL_KIND)
+    window = real(1.0_c_double,RM_REAL_KIND)
     overlap = 4
     detrend = 1
     scaling = 0
@@ -134,9 +134,9 @@
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
     end do
-    std_dev = real(0.1,RM_REAL_KIND)
-    rate = real(2.0,RM_REAL_KIND)
-    window = real(1.0,RM_REAL_KIND)
+    std_dev = real(0.1_c_double,RM_REAL_KIND)
+    rate = real(2.0_c_double,RM_REAL_KIND)
+    window = real(1.0_c_double,RM_REAL_KIND)
     overlap = 4
     detrend = 1
     scaling = 0
@@ -171,7 +171,7 @@
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
     end do
-    window = real(1.0,RM_REAL_KIND)
+    window = real(1.0_c_double,RM_REAL_KIND)
     hop = 2
     out%re = 0
     out%im = 0
@@ -198,7 +198,7 @@
       x(i)%re = real(merge(8.0_c_double, 0.0_c_double, i == 1),RM_REAL_KIND)
       x(i)%im = real(0.0_c_double,RM_REAL_KIND)
     end do
-    window = real(1.0,RM_REAL_KIND)
+    window = real(1.0_c_double,RM_REAL_KIND)
     hop = 2
     out = 0
     scratch%re = 0
@@ -243,8 +243,8 @@
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
     end do
-    std_dev = real(0.1,RM_REAL_KIND)
-    window = real(1.0,RM_REAL_KIND)
+    std_dev = real(0.1_c_double,RM_REAL_KIND)
+    window = real(1.0_c_double,RM_REAL_KIND)
     hop = 2
     out%re = 0
     out%im = 0
@@ -276,7 +276,7 @@
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
     end do
-    std_dev = real(0.1,RM_REAL_KIND)
+    std_dev = real(0.1_c_double,RM_REAL_KIND)
     out%re = 0
     out%im = 0
     variance%re = 0
@@ -306,8 +306,8 @@
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
     end do
-    rate = real(2.0,RM_REAL_KIND)
-    half_bandwidth = real(2.5,RM_REAL_KIND)
+    rate = real(2.0_c_double,RM_REAL_KIND)
+    half_bandwidth = real(2.5_c_double,RM_REAL_KIND)
     taper_count = 3
     power = 0
     scratch = 0
@@ -329,8 +329,8 @@
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
     end do
-    rate = real(2.0,RM_REAL_KIND)
-    half_bandwidth = real(2.5,RM_REAL_KIND)
+    rate = real(2.0_c_double,RM_REAL_KIND)
+    half_bandwidth = real(2.5_c_double,RM_REAL_KIND)
     taper_count = 3
     power = 0
     scratch = 0
@@ -352,8 +352,8 @@
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
     end do
-    rate = real(2.0,RM_REAL_KIND)
-    half_bandwidth = real(2.5,RM_REAL_KIND)
+    rate = real(2.0_c_double,RM_REAL_KIND)
+    half_bandwidth = real(2.5_c_double,RM_REAL_KIND)
     taper_count = 3
     f = 0
     scratch = 0
@@ -380,9 +380,9 @@
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
     end do
-    std_dev = real(0.1,RM_REAL_KIND)
-    rate = real(2.0,RM_REAL_KIND)
-    half_bandwidth = real(2.5,RM_REAL_KIND)
+    std_dev = real(0.1_c_double,RM_REAL_KIND)
+    rate = real(2.0_c_double,RM_REAL_KIND)
+    half_bandwidth = real(2.5_c_double,RM_REAL_KIND)
     taper_count = 3
     weighting = 1
     power = 0
@@ -422,7 +422,7 @@
     do i=1, size(y)
       y(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
     end do
-    std_dev = real(0.1,RM_REAL_KIND)
+    std_dev = real(0.1_c_double,RM_REAL_KIND)
     do i=1, size(frequencies)
       frequencies(i) = real(0.1_c_double + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
     end do
@@ -469,7 +469,7 @@
     do i=1, size(y)
       y(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
     end do
-    std_dev = real(0.1,RM_REAL_KIND)
+    std_dev = real(0.1_c_double,RM_REAL_KIND)
     do i=1, size(frequencies)
       frequencies(i) = real(0.1_c_double + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
     end do
@@ -501,7 +501,7 @@
     do i=1, size(y)
       y(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
     end do
-    std_dev = real(0.1,RM_REAL_KIND)
+    std_dev = real(0.1_c_double,RM_REAL_KIND)
     do i=1, size(frequencies)
       frequencies(i) = real(0.1_c_double + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
     end do
@@ -531,7 +531,7 @@
     integer(c_size_t) :: terms
     integer(c_int32_t) :: fit_mean
     real(RM_REAL_KIND), target :: result(1)
-    power = real(0.5,RM_REAL_KIND)
+    power = real(0.5_c_double,RM_REAL_KIND)
     samples = 16
     terms = 1
     fit_mean = 1
@@ -624,11 +624,11 @@
     integer(c_size_t), target :: result(1)
     real(RM_REAL_KIND), target :: power(5)
     real(RM_REAL_KIND), target :: scratch(8192)
-    rate = real(2.0,RM_REAL_KIND)
+    rate = real(2.0_c_double,RM_REAL_KIND)
     overlap = 4
     detrend = 1
     scaling = 0
-    window = real(1.0,RM_REAL_KIND)
+    window = real(1.0_c_double,RM_REAL_KIND)
     archive = 0
     used = 0
     result = 0
@@ -656,11 +656,11 @@
     integer(c_size_t), target :: result(1)
     real(RM_REAL_KIND), target :: power(5)
     real(RM_REAL_KIND), target :: scratch(8192)
-    rate = real(2.0,RM_REAL_KIND)
+    rate = real(2.0_c_double,RM_REAL_KIND)
     overlap = 4
     detrend = 1
     scaling = 0
-    window = real(1.0,RM_REAL_KIND)
+    window = real(1.0_c_double,RM_REAL_KIND)
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
     end do
@@ -693,11 +693,11 @@
     real(RM_REAL_KIND), target :: power(5)
     real(RM_REAL_KIND), target :: scratch(8192)
     real(RM_REAL_KIND), target :: block(16)
-    rate = real(2.0,RM_REAL_KIND)
+    rate = real(2.0_c_double,RM_REAL_KIND)
     overlap = 4
     detrend = 1
     scaling = 0
-    window = real(1.0,RM_REAL_KIND)
+    window = real(1.0_c_double,RM_REAL_KIND)
     archive = 0
     used = 0
     result = 0

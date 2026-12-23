@@ -174,7 +174,7 @@ output_main = main + ['#define RM_REAL_KIND c_double', '#define RM_BUFFER_REAL r
                       '#include "cases.inc"', '#include "../src/reset.inc"', *helpers]
 for filename, lines in (('replay.F90', output_main), ('cases.inc', cases)):
     output = '\n'.join(lines) + '\n'
-    output = re.sub(r'(\d+\.\d+)_rk', r'real(\1,RM_REAL_KIND)', output).replace(',rk)', ',RM_REAL_KIND)')
+    output = re.sub(r'(\d+\.\d+)_rk', r'real(\1_c_double,RM_REAL_KIND)', output).replace(',rk)', ',RM_REAL_KIND)')
     path = ROOT / 'fortran/test' / filename
     if '--check' in sys.argv:
         if path.read_text() != output:
