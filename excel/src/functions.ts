@@ -28,7 +28,7 @@ function whole(name: string, value: number): number {
 function pick<T extends string>(name: string, table: readonly T[], value: number): T {
   const entry = table[whole(name, value)];
   if (entry === undefined) {
-    throw new SpectralEstError('input', name, `must be 0 to ${table.length - 1}`);
+    throw new SpectralEstError('input', name, `must be 0 to ${String(table.length - 1)}`);
   }
   return entry;
 }
