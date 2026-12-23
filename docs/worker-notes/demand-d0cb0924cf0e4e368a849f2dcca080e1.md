@@ -1,0 +1,1 @@
+- Plan: wasm/ crate (cdylib) re-exports capi extern C fns + rm_alloc/rm_free; wasm/js ES module marshals capi request structs in wasm memory (f64 only). Gate builds wasm, tsc, node replay.

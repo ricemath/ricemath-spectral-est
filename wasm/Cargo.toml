@@ -1,0 +1,18 @@
+[package]
+name = "ricemath-spectral-est-wasm"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.85"
+description = "WebAssembly build of ricemath-spectral-est for JavaScript and TypeScript."
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+name = "ricemath_spectral_est_wasm"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ricemath-spectral-est-capi = { path = "../capi" }
+
+[lints]
+workspace = true
