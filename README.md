@@ -64,3 +64,4 @@ It calls every C function in both precisions. See [the Fortran page](fortran/REA
 
 - [Excel add-in](docs/excel.md)
 - MATLAB and Octave functions: [docs/matlab.md](docs/matlab.md)
+- Perl module `Math::RiceMath::SpectralEst`: [docs/perl.md](docs/perl.md)
