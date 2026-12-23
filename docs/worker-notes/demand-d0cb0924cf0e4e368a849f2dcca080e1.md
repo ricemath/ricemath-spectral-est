@@ -1,2 +1,0 @@
-- Plan: wasm/ crate (cdylib) re-exports capi extern C fns + rm_alloc/rm_free; wasm/js ES module marshals capi request structs in wasm memory (f64 only). Gate builds wasm, tsc, node replay.
-- 2026-12-23T04:05:02Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: Cargo.lock, Cargo.toml, docs/worker-notes/demand-d0cb0924cf0e4e368a849f2dcca080e1.md, wasm/.gitignore, wasm/Cargo.toml, wasm/src/lib.rs.
