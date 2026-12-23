@@ -7,6 +7,7 @@
 
 - Add one-sided Welch and periodogram spectra with density and spectrum scaling.
 - Add multitaper spectra with equal and adaptive weights, the F-test for lines, and uncertainty.
+- Add Lomb-Scargle power for uneven samples with weights, a fitted mean and more terms, a fast method for evenly spaced frequencies, uncertainty, and the false alarm probability.
 - Add block input, first-derivative uncertainty, noise bias, and white Gaussian degrees of freedom.
 
 - Add Kaiser and Slepian tapers, concentration ratios, noise bandwidth and coherent gain.
