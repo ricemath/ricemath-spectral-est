@@ -1,5 +1,6 @@
 //! Multitaper spectra after Thomson (1982): equal or adaptive weights, the F-test for lines, and uncertainty.
 
+use crate::phase::{fill, lookup, reduce};
 use crate::{Error, Float, dpss};
 
 /// The Slepian tapers of a multitaper estimate.
@@ -66,21 +67,6 @@ fn buffer(name: &'static str, needed: usize, found: usize) -> Result<(), Error> 
     }
 }
 
-/// The sine and cosine of `2*pi*k*j/n`, with the integer product reduced first.
-fn phase(k: usize, j: usize, n: usize) -> (f64, f64) {
-    let product =
-        u64::from(u32::try_from(k).unwrap_or(0)) * u64::from(u32::try_from(j).unwrap_or(0));
-    let size = u64::from(u32::try_from(n).unwrap_or(1));
-    let remainder = product % size;
-    if remainder == 0 {
-        return (0.0, 1.0);
-    }
-    if 2 * remainder == size {
-        return (0.0, -1.0);
-    }
-    let position = f64::from(u32::try_from(remainder).unwrap_or(0));
-    libm::sincos(core::f64::consts::TAU * position / real(n))
-}
 
 fn check<T: Float>(x: &[T], rate: T, tapers: Tapers<T>) -> Result<usize, Error> {
     if !rate.is_finite() || rate <= T::ZERO {
@@ -103,11 +89,12 @@ fn check<T: Float>(x: &[T], rate: T, tapers: Tapers<T>) -> Result<usize, Error> 
     Ok(n / 2 + 1)
 }
 
-/// Doubles needed in `scratch`: tapers, ratios, the `dpss` work, and three arrays of `count`.
+/// Doubles needed in `scratch`: tapers, ratios, the `dpss` work, and three arrays of `count`, and the table of `2 * n` sine and cosine values.
 fn needed(n: usize, count: usize) -> Result<usize, Error> {
     count
         .checked_mul(n + 4)
         .and_then(|v| v.checked_add(3 * n))
+        .and_then(|v| v.checked_add(n.checked_mul(2)?))
         .ok_or_else(overflow)
 }
 
@@ -117,6 +104,7 @@ struct Work<'a> {
     re: &'a mut [f64],
     im: &'a mut [f64],
     weight: &'a mut [f64],
+    table: &'a mut [f64],
 }
 
 fn prepare<T: Float>(n: usize, tapers: Tapers<T>, scratch: &mut [f64]) -> Result<Work<'_>, Error> {
@@ -133,7 +121,10 @@ fn prepare<T: Float>(n: usize, tapers: Tapers<T>, scratch: &mut [f64]) -> Result
     let (ratios, rest) = rest.split_at_mut(count);
     let (dpss_work, rest) = rest.split_at_mut(3 * n);
     let (re, rest) = rest.split_at_mut(count);
-    let (im, weight) = rest.split_at_mut(count);
+    let (im, rest) = rest.split_at_mut(count);
+    let (weight, rest) = rest.split_at_mut(count);
+    let table = rest.get_mut(..2 * n).unwrap_or_default();
+    fill(table, n);
     dpss(
         tapers.half_bandwidth.to_f64(),
         count,
@@ -147,6 +138,7 @@ fn prepare<T: Float>(n: usize, tapers: Tapers<T>, scratch: &mut [f64]) -> Result
         re,
         im,
         weight,
+        table,
     })
 }
 
@@ -161,7 +153,7 @@ fn transforms<T: Float>(x: &[T], work: &mut Work<'_>, k: usize) {
         let mut sum_re = 0.0;
         let mut sum_im = 0.0;
         for (j, (v, h)) in x.iter().zip(taper).enumerate() {
-            let (sin, cos) = phase(k, j, n);
+            let (sin, cos) = lookup(&*work.table, reduce(k, j, n));
             let weighted = v.to_f64() * h;
             sum_re += weighted * cos;
             sum_im += weighted * sin;
@@ -495,7 +487,7 @@ pub fn multitaper_u<T: Float>(
         let mut variance = 0.0;
         let mut expected = 0.0;
         for j in 0..n {
-            let (sin, cos) = phase(k, j, n);
+            let (sin, cos) = lookup(&*work.table, reduce(k, j, n));
             let s = sigma(std_dev, j);
             let mut gradient = 0.0;
             for (((taper, w), re), im) in work
