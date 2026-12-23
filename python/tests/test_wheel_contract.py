@@ -63,10 +63,14 @@ class WheelContract(unittest.TestCase):
         release = ROOT / "target" / "release" / _library_name()
         for available, expected in (({bundled, Path(override), release}, bundled),
                                     ({Path(override), release}, Path(override)), ({release}, release)):
-            with self.subTest(expected=expected), patch.dict(os.environ, {"PYRMATHSPECTRALEST_LIB": override}):
-                with patch.object(Path, "is_file", lambda path: path in available), patch.object(ctypes, "CDLL") as load:
-                    namespace["_load"]()
-                    load.assert_called_once_with(str(expected))
+            with (
+                self.subTest(expected=expected),
+                patch.dict(os.environ, {"PYRMATHSPECTRALEST_LIB": override}),
+                patch.object(Path, "is_file", lambda path, available=available: path in available),
+                patch.object(ctypes, "CDLL") as load,
+            ):
+                namespace["_load"]()
+                load.assert_called_once_with(str(expected))
 
     def test_no_library_or_build_output_is_tracked(self) -> None:
         """Given the tracked files, when listed, then none is a built library or a build output."""
