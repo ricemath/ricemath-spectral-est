@@ -1,0 +1,859 @@
+  ! Call rm_spectralest_cosine_window. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_cosine_window. See README.md for inputs.
+  function cosine_window(window, symmetry, out, detail) result(status)
+    integer(c_int32_t), intent(in) :: window
+    integer(c_int32_t), intent(in) :: symmetry
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_cosinewindowargs) :: a
+    real(RM_REAL_KIND), target :: stage_out(size(out))
+    a%window = window
+    a%symmetry = symmetry
+    a%out = rm_buffer_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_cosine_window(a, detail)
+  end function cosine_window
+  ! Call rm_spectralest_polar. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_polar. See README.md for inputs.
+  function polar(value, variance, result, detail) result(status)
+    type(rm_complex_f64), intent(in) :: value
+    type(rm_complexvariance_f64), intent(in) :: variance
+    type(rm_polar_f64), contiguous, target, intent(inout) :: result(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_polarargs) :: a
+    type(rm_polar_f64), target :: stage_result(size(result))
+    a%value = value
+    a%variance = variance
+    a%result = rm_buffer_polar_f64(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_polar(a, detail)
+  end function polar
+  ! Call rm_spectralest_kaiser. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_kaiser. See README.md for inputs.
+  function kaiser(beta, out, detail) result(status)
+    real(RM_REAL_KIND), intent(in) :: beta
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_kaiserargs) :: a
+    real(RM_REAL_KIND), target :: stage_out(size(out))
+    a%beta = beta
+    a%out = rm_buffer_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_kaiser(a, detail)
+  end function kaiser
+  ! Call rm_spectralest_coherent_gain. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_coherent_gain. See README.md for inputs.
+  function coherent_gain(window, result, detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: window(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: result(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_coherentgainargs) :: a
+    real(RM_REAL_KIND), target :: stage_result(size(result))
+    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    a%result = rm_buffer_f64(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_coherent_gain(a, detail)
+  end function coherent_gain
+  ! Call rm_spectralest_noise_bandwidth. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_noise_bandwidth. See README.md for inputs.
+  function noise_bandwidth(window, result, detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: window(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: result(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_noisebandwidthargs) :: a
+    real(RM_REAL_KIND), target :: stage_result(size(result))
+    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    a%result = rm_buffer_f64(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_noise_bandwidth(a, detail)
+  end function noise_bandwidth
+  ! Call rm_spectralest_dpss. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_dpss. See README.md for inputs.
+  function dpss(half_bandwidth, count, out, ratios, work, detail) result(status)
+    real(RM_REAL_KIND), intent(in) :: half_bandwidth
+    integer(c_size_t), intent(in) :: count
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: ratios(:)
+    real(c_double), contiguous, target, intent(inout) :: work(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_dpssargs) :: a
+    real(RM_REAL_KIND), target :: stage_out(size(out))
+    real(RM_REAL_KIND), target :: stage_ratios(size(ratios))
+    real(c_double), target :: stage_work(size(work))
+    a%half_bandwidth = half_bandwidth
+    a%count = count
+    a%out = rm_buffer_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    a%ratios = rm_buffer_f64(c_loc(ratios), size(ratios, kind=c_size_t), c_loc(stage_ratios))
+    a%work = RM_DOUBLE_BUFFER(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
+    status = rm_spectralest_dpss(a, detail)
+  end function dpss
+  ! Call rm_spectralest_welch. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_welch. See README.md for inputs.
+  function welch_values(x, rate, window, overlap, detrend, scaling, power, scratch, &
+    detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), intent(in) :: rate
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: window(:)
+    integer(c_size_t), intent(in) :: overlap
+    integer(c_int32_t), intent(in) :: detrend
+    integer(c_int32_t), intent(in) :: scaling
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: power(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_welchargs) :: a
+    real(RM_REAL_KIND), target :: stage_power(size(power))
+    real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
+    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    a%rate = rate
+    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    a%overlap = overlap
+    a%detrend = detrend
+    a%scaling = scaling
+    a%power = rm_buffer_f64(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
+    a%scratch = rm_buffer_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_welch(a, detail)
+  end function welch_values
+  ! Call rm_spectralest_welch_u. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_welch_u. See README.md for inputs.
+  function welch_u(x, std_dev, rate, window, overlap, detrend, scaling, power, uncertainty_std_dev, &
+    bias, degrees_of_freedom, scratch, detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev(:)
+    real(RM_REAL_KIND), intent(in) :: rate
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: window(:)
+    integer(c_size_t), intent(in) :: overlap
+    integer(c_int32_t), intent(in) :: detrend
+    integer(c_int32_t), intent(in) :: scaling
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: power(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: uncertainty_std_dev(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: bias(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: degrees_of_freedom(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_welchuargs) :: a
+    real(RM_REAL_KIND), target :: stage_power(size(power))
+    real(RM_REAL_KIND), target :: stage_uncertainty_std_dev(size(uncertainty_std_dev))
+    real(RM_REAL_KIND), target :: stage_bias(size(bias))
+    real(RM_REAL_KIND), target :: stage_degrees_of_freedom(size(degrees_of_freedom))
+    real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
+    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    a%rate = rate
+    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    a%overlap = overlap
+    a%detrend = detrend
+    a%scaling = scaling
+    a%power = rm_buffer_f64(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
+    a%uncertainty_std_dev = rm_buffer_f64(c_loc(uncertainty_std_dev), size(uncertainty_std_dev, kind=c_size_t), c_loc(stage_uncertainty_std_dev))
+    a%bias = rm_buffer_f64(c_loc(bias), size(bias, kind=c_size_t), c_loc(stage_bias))
+    a%degrees_of_freedom = rm_buffer_f64(c_loc(degrees_of_freedom), size(degrees_of_freedom, kind=c_size_t), c_loc(stage_degrees_of_freedom))
+    a%scratch = rm_buffer_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_welch_u(a, detail)
+  end function welch_u
+  ! Call rm_spectralest_stft. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_stft. See README.md for inputs.
+  function stft_values(x, window, hop, out, scratch, result, detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: window(:)
+    integer(c_size_t), intent(in) :: hop
+    type(rm_complex_f64), contiguous, target, intent(inout) :: out(:)
+    type(rm_complex_f64), contiguous, target, intent(inout) :: scratch(:)
+    integer(c_size_t), contiguous, target, intent(inout) :: result(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_stftargs) :: a
+    type(rm_complex_f64), target :: stage_out(size(out))
+    type(rm_complex_f64), target :: stage_scratch(size(scratch))
+    integer(c_size_t), target :: stage_result(size(result))
+    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    a%hop = hop
+    a%out = rm_buffer_complex_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    a%scratch = rm_buffer_complex_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_stft(a, detail)
+  end function stft_values
+  ! Call rm_spectralest_istft. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_istft. See README.md for inputs.
+  function istft(x, window, hop, out, scratch, result, detail) result(status)
+    type(rm_complex_f64), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: window(:)
+    integer(c_size_t), intent(in) :: hop
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_complex_f64), contiguous, target, intent(inout) :: scratch(:)
+    integer(c_size_t), contiguous, target, intent(inout) :: result(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_istftargs) :: a
+    real(RM_REAL_KIND), target :: stage_out(size(out))
+    type(rm_complex_f64), target :: stage_scratch(size(scratch))
+    integer(c_size_t), target :: stage_result(size(result))
+    a%x = rm_view_complex_f64(c_loc(x), size(x, kind=c_size_t))
+    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    a%hop = hop
+    a%out = rm_buffer_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    a%scratch = rm_buffer_complex_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_istft(a, detail)
+  end function istft
+  ! Call rm_spectralest_analytic_signal. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_analytic_signal. See README.md for inputs.
+  function analytic_signal_values(x, out, scratch, detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    type(rm_complex_f64), contiguous, target, intent(inout) :: out(:)
+    type(rm_complex_f64), contiguous, target, intent(inout) :: scratch(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_analyticsignalargs) :: a
+    type(rm_complex_f64), target :: stage_out(size(out))
+    type(rm_complex_f64), target :: stage_scratch(size(scratch))
+    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    a%out = rm_buffer_complex_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    a%scratch = rm_buffer_complex_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_analytic_signal(a, detail)
+  end function analytic_signal_values
+  ! Call rm_spectralest_stft_u. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_stft_u. See README.md for inputs.
+  function stft_u(x, std_dev, window, hop, out, variance, scratch, result, detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: window(:)
+    integer(c_size_t), intent(in) :: hop
+    type(rm_complex_f64), contiguous, target, intent(inout) :: out(:)
+    type(rm_complexvariance_f64), contiguous, target, intent(inout) :: variance(:)
+    type(rm_complex_f64), contiguous, target, intent(inout) :: scratch(:)
+    integer(c_size_t), contiguous, target, intent(inout) :: result(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_stftuargs) :: a
+    type(rm_complex_f64), target :: stage_out(size(out))
+    type(rm_complexvariance_f64), target :: stage_variance(size(variance))
+    type(rm_complex_f64), target :: stage_scratch(size(scratch))
+    integer(c_size_t), target :: stage_result(size(result))
+    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    a%hop = hop
+    a%out = rm_buffer_complex_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    a%variance = rm_buffer_complexvariance_f64(c_loc(variance), size(variance, kind=c_size_t), c_loc(stage_variance))
+    a%scratch = rm_buffer_complex_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_stft_u(a, detail)
+  end function stft_u
+  ! Call rm_spectralest_analytic_signal_u. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_analytic_signal_u. See README.md for inputs.
+  function analytic_signal_u(x, std_dev, out, variance, scratch, detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev(:)
+    type(rm_complex_f64), contiguous, target, intent(inout) :: out(:)
+    type(rm_complexvariance_f64), contiguous, target, intent(inout) :: variance(:)
+    type(rm_complex_f64), contiguous, target, intent(inout) :: scratch(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_analyticsignaluargs) :: a
+    type(rm_complex_f64), target :: stage_out(size(out))
+    type(rm_complexvariance_f64), target :: stage_variance(size(variance))
+    type(rm_complex_f64), target :: stage_scratch(size(scratch))
+    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    a%out = rm_buffer_complex_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    a%variance = rm_buffer_complexvariance_f64(c_loc(variance), size(variance, kind=c_size_t), c_loc(stage_variance))
+    a%scratch = rm_buffer_complex_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_analytic_signal_u(a, detail)
+  end function analytic_signal_u
+  ! Call rm_spectralest_multitaper. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_multitaper. See README.md for inputs.
+  function multitaper_values(x, rate, half_bandwidth, taper_count, power, scratch, &
+    detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), intent(in) :: rate
+    real(RM_REAL_KIND), intent(in) :: half_bandwidth
+    integer(c_size_t), intent(in) :: taper_count
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: power(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_multitaperargs) :: a
+    real(RM_REAL_KIND), target :: stage_power(size(power))
+    real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
+    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    a%rate = rate
+    a%half_bandwidth = half_bandwidth
+    a%taper_count = taper_count
+    a%power = rm_buffer_f64(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
+    a%scratch = rm_buffer_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_multitaper(a, detail)
+  end function multitaper_values
+  ! Call rm_spectralest_multitaper_adaptive. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_multitaper_adaptive. See README.md for inputs.
+  function multitaper_adaptive(x, rate, half_bandwidth, taper_count, power, scratch, &
+    detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), intent(in) :: rate
+    real(RM_REAL_KIND), intent(in) :: half_bandwidth
+    integer(c_size_t), intent(in) :: taper_count
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: power(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_multitaperadaptiveargs) :: a
+    real(RM_REAL_KIND), target :: stage_power(size(power))
+    real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
+    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    a%rate = rate
+    a%half_bandwidth = half_bandwidth
+    a%taper_count = taper_count
+    a%power = rm_buffer_f64(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
+    a%scratch = rm_buffer_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_multitaper_adaptive(a, detail)
+  end function multitaper_adaptive
+  ! Call rm_spectralest_multitaper_f_test. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_multitaper_f_test. See README.md for inputs.
+  function multitaper_f_test(x, rate, half_bandwidth, taper_count, f, scratch, &
+    detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), intent(in) :: rate
+    real(RM_REAL_KIND), intent(in) :: half_bandwidth
+    integer(c_size_t), intent(in) :: taper_count
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: f(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_multitaperftestargs) :: a
+    real(RM_REAL_KIND), target :: stage_f(size(f))
+    real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
+    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    a%rate = rate
+    a%half_bandwidth = half_bandwidth
+    a%taper_count = taper_count
+    a%f = rm_buffer_f64(c_loc(f), size(f, kind=c_size_t), c_loc(stage_f))
+    a%scratch = rm_buffer_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_multitaper_f_test(a, detail)
+  end function multitaper_f_test
+  ! Call rm_spectralest_multitaper_u. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_multitaper_u. See README.md for inputs.
+  function multitaper_u(x, std_dev, rate, half_bandwidth, taper_count, weighting, power, &
+    uncertainty_std_dev, bias, degrees_of_freedom, scratch, detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev(:)
+    real(RM_REAL_KIND), intent(in) :: rate
+    real(RM_REAL_KIND), intent(in) :: half_bandwidth
+    integer(c_size_t), intent(in) :: taper_count
+    integer(c_int32_t), intent(in) :: weighting
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: power(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: uncertainty_std_dev(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: bias(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: degrees_of_freedom(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_multitaperuargs) :: a
+    real(RM_REAL_KIND), target :: stage_power(size(power))
+    real(RM_REAL_KIND), target :: stage_uncertainty_std_dev(size(uncertainty_std_dev))
+    real(RM_REAL_KIND), target :: stage_bias(size(bias))
+    real(RM_REAL_KIND), target :: stage_degrees_of_freedom(size(degrees_of_freedom))
+    real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
+    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    a%rate = rate
+    a%half_bandwidth = half_bandwidth
+    a%taper_count = taper_count
+    a%weighting = weighting
+    a%power = rm_buffer_f64(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
+    a%uncertainty_std_dev = rm_buffer_f64(c_loc(uncertainty_std_dev), size(uncertainty_std_dev, kind=c_size_t), c_loc(stage_uncertainty_std_dev))
+    a%bias = rm_buffer_f64(c_loc(bias), size(bias, kind=c_size_t), c_loc(stage_bias))
+    a%degrees_of_freedom = rm_buffer_f64(c_loc(degrees_of_freedom), size(degrees_of_freedom, kind=c_size_t), c_loc(stage_degrees_of_freedom))
+    a%scratch = rm_buffer_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_multitaper_u(a, detail)
+  end function multitaper_u
+  ! Call rm_spectralest_lomb_scargle. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_lomb_scargle. See README.md for inputs.
+  function lomb_scargle_values(t, y, std_dev, frequencies, terms, fit_mean, power, &
+    detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: t(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: frequencies(:)
+    integer(c_size_t), intent(in) :: terms
+    integer(c_int32_t), intent(in) :: fit_mean
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: power(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_lombscargleargs) :: a
+    real(RM_REAL_KIND), target :: stage_power(size(power))
+    a%t = rm_view_f64(c_loc(t), size(t, kind=c_size_t))
+    a%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
+    a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    a%frequencies = rm_view_f64(c_loc(frequencies), size(frequencies, kind=c_size_t))
+    a%terms = terms
+    a%fit_mean = fit_mean
+    a%power = rm_buffer_f64(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
+    status = rm_spectralest_lomb_scargle(a, detail)
+  end function lomb_scargle_values
+  ! Call rm_spectralest_fast_scratch_len. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_fast_scratch_len. See README.md for inputs.
+  function fast_scratch_len(count, terms, fit_mean, result, detail) result(status)
+    integer(c_size_t), intent(in) :: count
+    integer(c_size_t), intent(in) :: terms
+    integer(c_int32_t), intent(in) :: fit_mean
+    integer(c_size_t), contiguous, target, intent(inout) :: result(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_fastscratchlenargs) :: a
+    integer(c_size_t), target :: stage_result(size(result))
+    a%count = count
+    a%terms = terms
+    a%fit_mean = fit_mean
+    a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_fast_scratch_len(a, detail)
+  end function fast_scratch_len
+  ! Call rm_spectralest_lomb_scargle_fast. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_lomb_scargle_fast. See README.md for inputs.
+  function lomb_scargle_fast(t, y, std_dev, frequencies, terms, fit_mean, power, scratch, &
+    detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: t(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
+    real(RM_REAL_KIND), contiguous, target, optional, intent(in) :: std_dev(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: frequencies(:)
+    integer(c_size_t), intent(in) :: terms
+    integer(c_int32_t), intent(in) :: fit_mean
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: power(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_lombscarglefastargs) :: a
+    real(RM_REAL_KIND), target :: unit_weight(1)
+    real(RM_REAL_KIND), target :: stage_power(size(power))
+    real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
+    a%t = rm_view_f64(c_loc(t), size(t, kind=c_size_t))
+    a%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
+    unit_weight = 1
+    a%std_dev%data = c_loc(unit_weight)
+    a%std_dev%len = 1
+    if (present(std_dev)) then
+    a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    end if
+    a%frequencies = rm_view_f64(c_loc(frequencies), size(frequencies, kind=c_size_t))
+    a%terms = terms
+    a%fit_mean = fit_mean
+    a%power = rm_buffer_f64(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
+    a%scratch = rm_buffer_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_lomb_scargle_fast(a, detail)
+  end function lomb_scargle_fast
+  ! Call rm_spectralest_lomb_scargle_u. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_lomb_scargle_u. See README.md for inputs.
+  function lomb_scargle_u(t, y, std_dev, frequencies, terms, fit_mean, power, uncertainty_std_dev, &
+    bias, detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: t(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: frequencies(:)
+    integer(c_size_t), intent(in) :: terms
+    integer(c_int32_t), intent(in) :: fit_mean
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: power(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: uncertainty_std_dev(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: bias(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_lombscargleuargs) :: a
+    real(RM_REAL_KIND), target :: stage_power(size(power))
+    real(RM_REAL_KIND), target :: stage_uncertainty_std_dev(size(uncertainty_std_dev))
+    real(RM_REAL_KIND), target :: stage_bias(size(bias))
+    a%t = rm_view_f64(c_loc(t), size(t, kind=c_size_t))
+    a%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
+    a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    a%frequencies = rm_view_f64(c_loc(frequencies), size(frequencies, kind=c_size_t))
+    a%terms = terms
+    a%fit_mean = fit_mean
+    a%power = rm_buffer_f64(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
+    a%uncertainty_std_dev = rm_buffer_f64(c_loc(uncertainty_std_dev), size(uncertainty_std_dev, kind=c_size_t), c_loc(stage_uncertainty_std_dev))
+    a%bias = rm_buffer_f64(c_loc(bias), size(bias, kind=c_size_t), c_loc(stage_bias))
+    status = rm_spectralest_lomb_scargle_u(a, detail)
+  end function lomb_scargle_u
+  ! Call rm_spectralest_false_alarm_probability. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_false_alarm_probability. See README.md for inputs.
+  function false_alarm_probability(power, samples, terms, fit_mean, result, detail) result(status)
+    real(RM_REAL_KIND), intent(in) :: power
+    integer(c_size_t), intent(in) :: samples
+    integer(c_size_t), intent(in) :: terms
+    integer(c_int32_t), intent(in) :: fit_mean
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: result(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_falsealarmprobabilityargs) :: a
+    real(RM_REAL_KIND), target :: stage_result(size(result))
+    a%power = power
+    a%samples = samples
+    a%terms = terms
+    a%fit_mean = fit_mean
+    a%result = rm_buffer_f64(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_false_alarm_probability(a, detail)
+  end function false_alarm_probability
+  ! Call rm_spectralest_tone_frequency. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_tone_frequency. See README.md for inputs.
+  function tone_frequency_values(x, work, result, detail) result(status)
+    type(rm_complex_f64), contiguous, target, intent(in) :: x(:)
+    real(c_double), contiguous, target, intent(inout) :: work(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: result(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_tonefrequencyargs) :: a
+    real(c_double), target :: stage_work(size(work))
+    real(RM_REAL_KIND), target :: stage_result(size(result))
+    a%x = rm_view_complex_f64(c_loc(x), size(x, kind=c_size_t))
+    a%work = RM_DOUBLE_BUFFER(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
+    a%result = rm_buffer_f64(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_tone_frequency(a, detail)
+  end function tone_frequency_values
+  ! Call rm_spectralest_tone_frequency_u. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_tone_frequency_u. See README.md for inputs.
+  function tone_frequency_u(x, std_dev, work, result, detail) result(status)
+    type(rm_complex_f64), contiguous, target, intent(in) :: x(:)
+    type(rm_complex_f64), contiguous, target, intent(in) :: std_dev(:)
+    real(c_double), contiguous, target, intent(inout) :: work(:)
+    type(rm_toneresult_f64), contiguous, target, intent(inout) :: result(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_tonefrequencyuargs) :: a
+    real(c_double), target :: stage_work(size(work))
+    type(rm_toneresult_f64), target :: stage_result(size(result))
+    a%x = rm_view_complex_f64(c_loc(x), size(x, kind=c_size_t))
+    a%std_dev = rm_view_complex_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    a%work = RM_DOUBLE_BUFFER(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
+    a%result = rm_buffer_toneresult_f64(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_tone_frequency_u(a, detail)
+  end function tone_frequency_u
+  ! Call rm_spectralest_naff. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_naff. See README.md for inputs.
+  function naff(x, count, out, work, detail) result(status)
+    type(rm_complex_f64), contiguous, target, intent(in) :: x(:)
+    integer(c_size_t), intent(in) :: count
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    real(c_double), contiguous, target, intent(inout) :: work(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_naffargs) :: a
+    real(RM_REAL_KIND), target :: stage_out(size(out))
+    real(c_double), target :: stage_work(size(work))
+    a%x = rm_view_complex_f64(c_loc(x), size(x, kind=c_size_t))
+    a%count = count
+    a%out = rm_buffer_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    a%work = RM_DOUBLE_BUFFER(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
+    status = rm_spectralest_naff(a, detail)
+  end function naff
+  ! Call rm_spectralest_welch_new. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_welch_new. See README.md for inputs.
+  function welch_new(rate, overlap, detrend, scaling, window, x, archive, used, result, power, &
+    scratch, detail) result(status)
+    real(RM_REAL_KIND), intent(in) :: rate
+    integer(c_size_t), intent(in) :: overlap
+    integer(c_int32_t), intent(in) :: detrend
+    integer(c_int32_t), intent(in) :: scaling
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: window(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: archive(:)
+    integer(c_size_t), contiguous, target, intent(inout) :: used(:)
+    integer(c_size_t), contiguous, target, intent(inout) :: result(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: power(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_welchstreamargs) :: a
+    real(RM_REAL_KIND), target :: stage_archive(size(archive))
+    integer(c_size_t), target :: stage_used(size(used))
+    integer(c_size_t), target :: stage_result(size(result))
+    real(RM_REAL_KIND), target :: stage_power(size(power))
+    real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
+    a%rate = rate
+    a%overlap = overlap
+    a%detrend = detrend
+    a%scaling = scaling
+    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    a%archive = rm_buffer_f64(c_loc(archive), size(archive, kind=c_size_t), c_loc(stage_archive))
+    a%used = rm_buffer_usize(c_loc(used), size(used, kind=c_size_t), c_loc(stage_used))
+    a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    a%power = rm_buffer_f64(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
+    a%scratch = rm_buffer_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_welch_new(a, detail)
+  end function welch_new
+  ! Call rm_spectralest_welch_push. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_welch_push. See README.md for inputs.
+  function welch_push(rate, overlap, detrend, scaling, window, x, archive, used, result, power, &
+    scratch, detail) result(status)
+    real(RM_REAL_KIND), intent(in) :: rate
+    integer(c_size_t), intent(in) :: overlap
+    integer(c_int32_t), intent(in) :: detrend
+    integer(c_int32_t), intent(in) :: scaling
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: window(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: archive(:)
+    integer(c_size_t), contiguous, target, intent(inout) :: used(:)
+    integer(c_size_t), contiguous, target, intent(inout) :: result(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: power(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_welchstreamargs) :: a
+    real(RM_REAL_KIND), target :: stage_archive(size(archive))
+    integer(c_size_t), target :: stage_used(size(used))
+    integer(c_size_t), target :: stage_result(size(result))
+    real(RM_REAL_KIND), target :: stage_power(size(power))
+    real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
+    a%rate = rate
+    a%overlap = overlap
+    a%detrend = detrend
+    a%scaling = scaling
+    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    a%archive = rm_buffer_f64(c_loc(archive), size(archive, kind=c_size_t), c_loc(stage_archive))
+    a%used = rm_buffer_usize(c_loc(used), size(used, kind=c_size_t), c_loc(stage_used))
+    a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    a%power = rm_buffer_f64(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
+    a%scratch = rm_buffer_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_welch_push(a, detail)
+  end function welch_push
+  ! Call rm_spectralest_welch_finish. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.f90, case_welch_finish. See README.md for inputs.
+  function welch_finish(rate, overlap, detrend, scaling, window, x, archive, used, result, power, &
+    scratch, detail) result(status)
+    real(RM_REAL_KIND), intent(in) :: rate
+    integer(c_size_t), intent(in) :: overlap
+    integer(c_int32_t), intent(in) :: detrend
+    integer(c_int32_t), intent(in) :: scaling
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: window(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: archive(:)
+    integer(c_size_t), contiguous, target, intent(inout) :: used(:)
+    integer(c_size_t), contiguous, target, intent(inout) :: result(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: power(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_welchstreamargs) :: a
+    real(RM_REAL_KIND), target :: stage_archive(size(archive))
+    integer(c_size_t), target :: stage_used(size(used))
+    integer(c_size_t), target :: stage_result(size(result))
+    real(RM_REAL_KIND), target :: stage_power(size(power))
+    real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
+    a%rate = rate
+    a%overlap = overlap
+    a%detrend = detrend
+    a%scaling = scaling
+    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    a%archive = rm_buffer_f64(c_loc(archive), size(archive, kind=c_size_t), c_loc(stage_archive))
+    a%used = rm_buffer_usize(c_loc(used), size(used, kind=c_size_t), c_loc(stage_used))
+    a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    a%power = rm_buffer_f64(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
+    a%scratch = rm_buffer_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_welch_finish(a, detail)
+  end function welch_finish
+  ! welch: optional std_dev selects uncertainty propagation.
+  ! Supply each uncertainty output too. Missing outputs return RM_LENGTH.
+  ! Tested example: test/replay.f90, case_welch_u.
+  function welch(x, rate, window, overlap, detrend, scaling, power, scratch, detail, std_dev, &
+    uncertainty_std_dev, bias, degrees_of_freedom) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), intent(in) :: rate
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: window(:)
+    integer(c_size_t), intent(in) :: overlap
+    integer(c_int32_t), intent(in) :: detrend
+    integer(c_int32_t), intent(in) :: scaling
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: power(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    real(RM_REAL_KIND), contiguous, target, optional, intent(in) :: std_dev(:)
+    real(RM_REAL_KIND), contiguous, target, optional, intent(inout) :: uncertainty_std_dev(:)
+    real(RM_REAL_KIND), contiguous, target, optional, intent(inout) :: bias(:)
+    real(RM_REAL_KIND), contiguous, target, optional, intent(inout) :: degrees_of_freedom(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    if (present(std_dev)) then
+      if (.not. present(uncertainty_std_dev) .or. &
+          .not. present(bias) .or. &
+          .not. present(degrees_of_freedom)) then
+        status = missing_outputs(detail)
+        return
+      end if
+      status = welch_u(x, std_dev, rate, window, overlap, detrend, scaling, power, &
+    uncertainty_std_dev, bias, degrees_of_freedom, scratch, detail)
+    else
+      status = welch_values(x, rate, window, overlap, detrend, scaling, power, scratch, detail)
+    end if
+  end function welch
+  ! stft: optional std_dev selects uncertainty propagation.
+  ! Supply each uncertainty output too. Missing outputs return RM_LENGTH.
+  ! Tested example: test/replay.f90, case_stft_u.
+  function stft(x, window, hop, out, scratch, result, detail, std_dev, variance) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: window(:)
+    integer(c_size_t), intent(in) :: hop
+    type(rm_complex_f64), contiguous, target, intent(inout) :: out(:)
+    type(rm_complex_f64), contiguous, target, intent(inout) :: scratch(:)
+    integer(c_size_t), contiguous, target, intent(inout) :: result(:)
+    real(RM_REAL_KIND), contiguous, target, optional, intent(in) :: std_dev(:)
+    type(rm_complexvariance_f64), contiguous, target, optional, intent(inout) :: variance(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    if (present(std_dev)) then
+      if (.not. present(variance)) then
+        status = missing_outputs(detail)
+        return
+      end if
+      status = stft_u(x, std_dev, window, hop, out, variance, scratch, result, detail)
+    else
+      status = stft_values(x, window, hop, out, scratch, result, detail)
+    end if
+  end function stft
+  ! analytic_signal: optional std_dev selects uncertainty propagation.
+  ! Supply each uncertainty output too. Missing outputs return RM_LENGTH.
+  ! Tested example: test/replay.f90, case_analytic_signal_u.
+  function analytic_signal(x, out, scratch, detail, std_dev, variance) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    type(rm_complex_f64), contiguous, target, intent(inout) :: out(:)
+    type(rm_complex_f64), contiguous, target, intent(inout) :: scratch(:)
+    real(RM_REAL_KIND), contiguous, target, optional, intent(in) :: std_dev(:)
+    type(rm_complexvariance_f64), contiguous, target, optional, intent(inout) :: variance(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    if (present(std_dev)) then
+      if (.not. present(variance)) then
+        status = missing_outputs(detail)
+        return
+      end if
+      status = analytic_signal_u(x, std_dev, out, variance, scratch, detail)
+    else
+      status = analytic_signal_values(x, out, scratch, detail)
+    end if
+  end function analytic_signal
+  ! multitaper: optional std_dev selects uncertainty propagation.
+  ! Supply each uncertainty output too. Missing outputs return RM_LENGTH.
+  ! Tested example: test/replay.f90, case_multitaper_u.
+  function multitaper(x, rate, half_bandwidth, taper_count, power, scratch, detail, std_dev, &
+    weighting, uncertainty_std_dev, bias, degrees_of_freedom) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), intent(in) :: rate
+    real(RM_REAL_KIND), intent(in) :: half_bandwidth
+    integer(c_size_t), intent(in) :: taper_count
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: power(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    real(RM_REAL_KIND), contiguous, target, optional, intent(in) :: std_dev(:)
+    integer(c_int32_t), optional, intent(in) :: weighting
+    real(RM_REAL_KIND), contiguous, target, optional, intent(inout) :: uncertainty_std_dev(:)
+    real(RM_REAL_KIND), contiguous, target, optional, intent(inout) :: bias(:)
+    real(RM_REAL_KIND), contiguous, target, optional, intent(inout) :: degrees_of_freedom(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    integer(c_int32_t) :: selected_weighting
+    if (present(std_dev)) then
+      if (.not. present(uncertainty_std_dev) .or. &
+          .not. present(bias) .or. &
+          .not. present(degrees_of_freedom)) then
+        status = missing_outputs(detail)
+        return
+      end if
+      selected_weighting = 0
+      if (present(weighting)) selected_weighting = weighting
+      status = multitaper_u(x, std_dev, rate, half_bandwidth, taper_count, selected_weighting, &
+    power, uncertainty_std_dev, bias, degrees_of_freedom, scratch, detail)
+    else
+      status = multitaper_values(x, rate, half_bandwidth, taper_count, power, scratch, detail)
+    end if
+  end function multitaper
+  ! lomb_scargle: optional std_dev selects uncertainty propagation.
+  ! Supply each uncertainty output too. Missing outputs return RM_LENGTH.
+  ! Tested example: test/replay.f90, case_lomb_scargle_u.
+  function lomb_scargle(t, y, frequencies, terms, fit_mean, power, detail, std_dev, &
+    uncertainty_std_dev, bias) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: t(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: frequencies(:)
+    integer(c_size_t), intent(in) :: terms
+    integer(c_int32_t), intent(in) :: fit_mean
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: power(:)
+    real(RM_REAL_KIND), contiguous, target, optional, intent(in) :: std_dev(:)
+    real(RM_REAL_KIND), contiguous, target, optional, intent(inout) :: uncertainty_std_dev(:)
+    real(RM_REAL_KIND), contiguous, target, optional, intent(inout) :: bias(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    real(RM_REAL_KIND), target :: unit_weight(1)
+    if (present(std_dev)) then
+      if (.not. present(uncertainty_std_dev) .and. .not. present(bias)) then
+        status = lomb_scargle_values(t, y, std_dev, frequencies, terms, fit_mean, power, detail)
+        return
+      end if
+      if (.not. present(uncertainty_std_dev) .or. &
+          .not. present(bias)) then
+        status = missing_outputs(detail)
+        return
+      end if
+      status = lomb_scargle_u(t, y, std_dev, frequencies, terms, fit_mean, power, &
+    uncertainty_std_dev, bias, detail)
+    else
+      unit_weight = 1
+      status = lomb_scargle_values(t, y, unit_weight, frequencies, terms, fit_mean, power, detail)
+    end if
+  end function lomb_scargle
+  ! tone_frequency: optional std_dev selects uncertainty propagation.
+  ! Supply each uncertainty output too. Missing outputs return RM_LENGTH.
+  ! Tested example: test/replay.f90, case_tone_frequency_u.
+  function tone_frequency(x, work, result, detail, std_dev, frequency_std_dev) result(status)
+    type(rm_complex_f64), contiguous, target, intent(in) :: x(:)
+    type(rm_complex_f64), contiguous, target, intent(inout) :: work(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: result(:)
+    type(rm_complex_f64), contiguous, target, optional, intent(in) :: std_dev(:)
+    real(RM_REAL_KIND), contiguous, target, optional, intent(inout) :: frequency_std_dev(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_toneresult_f64), target :: tone(size(result))
+    if (present(std_dev)) then
+      if (.not. present(frequency_std_dev)) then
+        status = missing_outputs(detail)
+        return
+      end if
+      if (size(frequency_std_dev) /= size(result)) then
+        status = missing_outputs(detail)
+        return
+      end if
+      tone%frequency = 0
+      tone%std_dev = 0
+      status = tone_frequency_u(x, std_dev, work, tone, detail)
+      if (status == RM_OK) then
+        result = tone%frequency
+        frequency_std_dev = tone%std_dev
+      end if
+    else
+      status = tone_frequency_values(x, work, result, detail)
+    end if
+  end function tone_frequency
