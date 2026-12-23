@@ -432,9 +432,15 @@ def render_vector_wrapper(fn: dict[str, Any]) -> str:
         "%   :null_pointer and :internal, with the error detail text.",
         "%",
         f"%   {copyright_line()}",
-        f"{full} = ricemath_spectralest_call({len(outs)}, '{name}'"
+        f"if nargout > {len(outs)}",
+        f"  {full} = ricemath_spectralest_call({len(outs)}, '{name}'"
         + "".join(f", {n}" for n in names)
         + ");",
+        "else",
+        f"  {left} = ricemath_spectralest_call({len(outs)}, '{name}'"
+        + "".join(f", {n}" for n in names)
+        + ");",
+        "end",
         "end",
     ]
     return "\n".join(lines) + "\n"
@@ -660,9 +666,15 @@ def render_wrapper(fn: dict[str, Any]) -> str:
         "%   :null_pointer and :internal, with the error detail text.",
         "%",
         f"%   {copyright_line()}",
-        f"[result, err] = ricemath_spectralest_call(1, '{name}'"
+        "if nargout > 1",
+        f"  [result, err] = ricemath_spectralest_call(1, '{name}'"
         + "".join(f", {n}" for n in names)
         + ");",
+        "else",
+        f"  result = ricemath_spectralest_call(1, '{name}'"
+        + "".join(f", {n}" for n in names)
+        + ");",
+        "end",
         "end",
     ]
     return "\n".join(lines) + "\n"

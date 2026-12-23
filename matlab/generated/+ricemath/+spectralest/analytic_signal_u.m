@@ -18,5 +18,9 @@ function [out, variance, err] = analytic_signal_u(x, std_dev)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out, variance, err] = ricemath_spectralest_call(2, 'analytic_signal_u', x, std_dev);
+if nargout > 2
+  [out, variance, err] = ricemath_spectralest_call(2, 'analytic_signal_u', x, std_dev);
+else
+  [out, variance] = ricemath_spectralest_call(2, 'analytic_signal_u', x, std_dev);
+end
 end

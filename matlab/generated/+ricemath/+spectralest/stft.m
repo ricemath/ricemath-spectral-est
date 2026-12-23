@@ -19,5 +19,9 @@ function [out, result, err] = stft(x, window, hop)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out, result, err] = ricemath_spectralest_call(2, 'stft', x, window, hop);
+if nargout > 2
+  [out, result, err] = ricemath_spectralest_call(2, 'stft', x, window, hop);
+else
+  [out, result] = ricemath_spectralest_call(2, 'stft', x, window, hop);
+end
 end

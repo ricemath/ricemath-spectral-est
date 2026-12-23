@@ -22,5 +22,9 @@ function [power, uncertainty_std_dev, bias, degrees_of_freedom, err] = multitape
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[power, uncertainty_std_dev, bias, degrees_of_freedom, err] = ricemath_spectralest_call(4, 'multitaper_u', x, std_dev, rate, half_bandwidth, taper_count, weighting);
+if nargout > 4
+  [power, uncertainty_std_dev, bias, degrees_of_freedom, err] = ricemath_spectralest_call(4, 'multitaper_u', x, std_dev, rate, half_bandwidth, taper_count, weighting);
+else
+  [power, uncertainty_std_dev, bias, degrees_of_freedom] = ricemath_spectralest_call(4, 'multitaper_u', x, std_dev, rate, half_bandwidth, taper_count, weighting);
+end
 end

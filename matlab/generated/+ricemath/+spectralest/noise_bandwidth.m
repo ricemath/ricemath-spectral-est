@@ -17,5 +17,9 @@ function [result, err] = noise_bandwidth(window)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_spectralest_call(1, 'noise_bandwidth', window);
+if nargout > 1
+  [result, err] = ricemath_spectralest_call(1, 'noise_bandwidth', window);
+else
+  result = ricemath_spectralest_call(1, 'noise_bandwidth', window);
+end
 end

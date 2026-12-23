@@ -22,5 +22,9 @@ function [power, err] = lomb_scargle(t, y, std_dev, frequencies, terms, fit_mean
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[power, err] = ricemath_spectralest_call(1, 'lomb_scargle', t, y, std_dev, frequencies, terms, fit_mean);
+if nargout > 1
+  [power, err] = ricemath_spectralest_call(1, 'lomb_scargle', t, y, std_dev, frequencies, terms, fit_mean);
+else
+  power = ricemath_spectralest_call(1, 'lomb_scargle', t, y, std_dev, frequencies, terms, fit_mean);
+end
 end

@@ -18,5 +18,9 @@ function [out, err] = kaiser(beta, n)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out, err] = ricemath_spectralest_call(1, 'kaiser', beta, n);
+if nargout > 1
+  [out, err] = ricemath_spectralest_call(1, 'kaiser', beta, n);
+else
+  out = ricemath_spectralest_call(1, 'kaiser', beta, n);
+end
 end

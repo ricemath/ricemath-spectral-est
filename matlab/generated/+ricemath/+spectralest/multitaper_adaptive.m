@@ -20,5 +20,9 @@ function [power, err] = multitaper_adaptive(x, rate, half_bandwidth, taper_count
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[power, err] = ricemath_spectralest_call(1, 'multitaper_adaptive', x, rate, half_bandwidth, taper_count);
+if nargout > 1
+  [power, err] = ricemath_spectralest_call(1, 'multitaper_adaptive', x, rate, half_bandwidth, taper_count);
+else
+  power = ricemath_spectralest_call(1, 'multitaper_adaptive', x, rate, half_bandwidth, taper_count);
+end
 end

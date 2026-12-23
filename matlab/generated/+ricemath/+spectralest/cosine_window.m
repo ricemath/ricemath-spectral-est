@@ -19,5 +19,9 @@ function [out, err] = cosine_window(window, symmetry, n)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out, err] = ricemath_spectralest_call(1, 'cosine_window', window, symmetry, n);
+if nargout > 1
+  [out, err] = ricemath_spectralest_call(1, 'cosine_window', window, symmetry, n);
+else
+  out = ricemath_spectralest_call(1, 'cosine_window', window, symmetry, n);
+end
 end

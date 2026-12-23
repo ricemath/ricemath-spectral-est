@@ -23,5 +23,9 @@ function [power, uncertainty_std_dev, bias, degrees_of_freedom, err] = welch_u(x
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[power, uncertainty_std_dev, bias, degrees_of_freedom, err] = ricemath_spectralest_call(4, 'welch_u', x, std_dev, rate, window, overlap, detrend, scaling);
+if nargout > 4
+  [power, uncertainty_std_dev, bias, degrees_of_freedom, err] = ricemath_spectralest_call(4, 'welch_u', x, std_dev, rate, window, overlap, detrend, scaling);
+else
+  [power, uncertainty_std_dev, bias, degrees_of_freedom] = ricemath_spectralest_call(4, 'welch_u', x, std_dev, rate, window, overlap, detrend, scaling);
+end
 end

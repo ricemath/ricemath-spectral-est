@@ -22,5 +22,9 @@ function [power, uncertainty_std_dev, bias, err] = lomb_scargle_u(t, y, std_dev,
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[power, uncertainty_std_dev, bias, err] = ricemath_spectralest_call(3, 'lomb_scargle_u', t, y, std_dev, frequencies, terms, fit_mean);
+if nargout > 3
+  [power, uncertainty_std_dev, bias, err] = ricemath_spectralest_call(3, 'lomb_scargle_u', t, y, std_dev, frequencies, terms, fit_mean);
+else
+  [power, uncertainty_std_dev, bias] = ricemath_spectralest_call(3, 'lomb_scargle_u', t, y, std_dev, frequencies, terms, fit_mean);
+end
 end

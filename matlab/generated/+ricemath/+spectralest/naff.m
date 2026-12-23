@@ -18,5 +18,9 @@ function [out, err] = naff(x, count)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out, err] = ricemath_spectralest_call(1, 'naff', x, count);
+if nargout > 1
+  [out, err] = ricemath_spectralest_call(1, 'naff', x, count);
+else
+  out = ricemath_spectralest_call(1, 'naff', x, count);
+end
 end

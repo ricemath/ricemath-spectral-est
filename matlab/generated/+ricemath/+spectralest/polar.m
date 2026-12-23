@@ -18,5 +18,9 @@ function [result, err] = polar(value_re, value_im, variance_re, variance_im, var
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_spectralest_call(1, 'polar', value_re, value_im, variance_re, variance_im, variance_covariance);
+if nargout > 1
+  [result, err] = ricemath_spectralest_call(1, 'polar', value_re, value_im, variance_re, variance_im, variance_covariance);
+else
+  result = ricemath_spectralest_call(1, 'polar', value_re, value_im, variance_re, variance_im, variance_covariance);
+end
 end

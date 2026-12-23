@@ -17,5 +17,9 @@ function [result, err] = false_alarm_probability(power, samples, terms, fit_mean
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_spectralest_call(1, 'false_alarm_probability', power, samples, terms, fit_mean);
+if nargout > 1
+  [result, err] = ricemath_spectralest_call(1, 'false_alarm_probability', power, samples, terms, fit_mean);
+else
+  result = ricemath_spectralest_call(1, 'false_alarm_probability', power, samples, terms, fit_mean);
+end
 end

@@ -17,5 +17,9 @@ function [out, err] = analytic_signal(x)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out, err] = ricemath_spectralest_call(1, 'analytic_signal', x);
+if nargout > 1
+  [out, err] = ricemath_spectralest_call(1, 'analytic_signal', x);
+else
+  out = ricemath_spectralest_call(1, 'analytic_signal', x);
+end
 end

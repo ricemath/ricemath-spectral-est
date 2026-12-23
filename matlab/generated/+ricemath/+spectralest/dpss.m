@@ -19,5 +19,9 @@ function [out, ratios, err] = dpss(half_bandwidth, count, n)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out, ratios, err] = ricemath_spectralest_call(2, 'dpss', half_bandwidth, count, n);
+if nargout > 2
+  [out, ratios, err] = ricemath_spectralest_call(2, 'dpss', half_bandwidth, count, n);
+else
+  [out, ratios] = ricemath_spectralest_call(2, 'dpss', half_bandwidth, count, n);
+end
 end

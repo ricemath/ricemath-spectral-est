@@ -18,5 +18,9 @@ function [result, err] = tone_frequency_u(x, std_dev)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_spectralest_call(1, 'tone_frequency_u', x, std_dev);
+if nargout > 1
+  [result, err] = ricemath_spectralest_call(1, 'tone_frequency_u', x, std_dev);
+else
+  result = ricemath_spectralest_call(1, 'tone_frequency_u', x, std_dev);
+end
 end

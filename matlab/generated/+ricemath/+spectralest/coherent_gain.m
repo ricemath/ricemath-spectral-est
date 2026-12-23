@@ -17,5 +17,9 @@ function [result, err] = coherent_gain(window)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[result, err] = ricemath_spectralest_call(1, 'coherent_gain', window);
+if nargout > 1
+  [result, err] = ricemath_spectralest_call(1, 'coherent_gain', window);
+else
+  result = ricemath_spectralest_call(1, 'coherent_gain', window);
+end
 end

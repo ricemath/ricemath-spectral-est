@@ -22,5 +22,9 @@ function [power, err] = welch(x, rate, window, overlap, detrend, scaling)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[power, err] = ricemath_spectralest_call(1, 'welch', x, rate, window, overlap, detrend, scaling);
+if nargout > 1
+  [power, err] = ricemath_spectralest_call(1, 'welch', x, rate, window, overlap, detrend, scaling);
+else
+  power = ricemath_spectralest_call(1, 'welch', x, rate, window, overlap, detrend, scaling);
+end
 end

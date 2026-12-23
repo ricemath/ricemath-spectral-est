@@ -20,5 +20,9 @@ function [out, variance, result, err] = stft_u(x, std_dev, window, hop)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out, variance, result, err] = ricemath_spectralest_call(3, 'stft_u', x, std_dev, window, hop);
+if nargout > 3
+  [out, variance, result, err] = ricemath_spectralest_call(3, 'stft_u', x, std_dev, window, hop);
+else
+  [out, variance, result] = ricemath_spectralest_call(3, 'stft_u', x, std_dev, window, hop);
+end
 end

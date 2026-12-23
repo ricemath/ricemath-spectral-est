@@ -20,5 +20,9 @@ function [f, err] = multitaper_f_test(x, rate, half_bandwidth, taper_count)
 %   :null_pointer and :internal, with the error detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[f, err] = ricemath_spectralest_call(1, 'multitaper_f_test', x, rate, half_bandwidth, taper_count);
+if nargout > 1
+  [f, err] = ricemath_spectralest_call(1, 'multitaper_f_test', x, rate, half_bandwidth, taper_count);
+else
+  f = ricemath_spectralest_call(1, 'multitaper_f_test', x, rate, half_bandwidth, taper_count);
+end
 end
