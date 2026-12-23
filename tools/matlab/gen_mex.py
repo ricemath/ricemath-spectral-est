@@ -726,7 +726,8 @@ def main(argv: list[str]) -> int:
         print("\n".join(bound))
         return 0
     if "--list-skipped" in argv:
-        print("\n".join(f"{n}: {why}" for n, why in skipped))
+        if skipped:
+            print("\n".join(f"{n}: {why}" for n, why in skipped))
         return 0
     if "--check" in argv:
         return check(files)
