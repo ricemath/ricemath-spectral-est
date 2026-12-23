@@ -58,6 +58,9 @@ for name, fields in STRUCTS.items():
     code += [f'  end type {name}']
 code += ['  interface']
 for export, request in EXPORTS:
+    code += ['    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.',
+             '    ! Errors return status and detail. The process continues.',
+             f'    ! Tested by test/replay.f90, case_{export.removeprefix("rm_spectralest_")}.']
     code += [f'    function {export}(a, detail) bind(C) result(status)',
              '      import', f'      type({request}), value :: a',
              '      type(rm_detail), intent(out) :: detail',

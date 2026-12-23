@@ -551,336 +551,504 @@ module ricemath_spectral_est
     type(rm_buffer_f32) :: scratch
   end type rm_welchstreamargsf32
   interface
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_cosine_window.
     function rm_spectralest_cosine_window(a, detail) bind(C) result(status)
       import
       type(rm_cosinewindowargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_cosine_window
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_polar.
     function rm_spectralest_polar(a, detail) bind(C) result(status)
       import
       type(rm_polarargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_polar
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_kaiser.
     function rm_spectralest_kaiser(a, detail) bind(C) result(status)
       import
       type(rm_kaiserargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_kaiser
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_coherent_gain.
     function rm_spectralest_coherent_gain(a, detail) bind(C) result(status)
       import
       type(rm_coherentgainargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_coherent_gain
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_noise_bandwidth.
     function rm_spectralest_noise_bandwidth(a, detail) bind(C) result(status)
       import
       type(rm_noisebandwidthargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_noise_bandwidth
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_dpss.
     function rm_spectralest_dpss(a, detail) bind(C) result(status)
       import
       type(rm_dpssargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_dpss
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_welch.
     function rm_spectralest_welch(a, detail) bind(C) result(status)
       import
       type(rm_welchargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_welch
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_welch_u.
     function rm_spectralest_welch_u(a, detail) bind(C) result(status)
       import
       type(rm_welchuargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_welch_u
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_stft.
     function rm_spectralest_stft(a, detail) bind(C) result(status)
       import
       type(rm_stftargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_stft
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_istft.
     function rm_spectralest_istft(a, detail) bind(C) result(status)
       import
       type(rm_istftargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_istft
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_analytic_signal.
     function rm_spectralest_analytic_signal(a, detail) bind(C) result(status)
       import
       type(rm_analyticsignalargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_analytic_signal
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_stft_u.
     function rm_spectralest_stft_u(a, detail) bind(C) result(status)
       import
       type(rm_stftuargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_stft_u
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_analytic_signal_u.
     function rm_spectralest_analytic_signal_u(a, detail) bind(C) result(status)
       import
       type(rm_analyticsignaluargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_analytic_signal_u
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_multitaper.
     function rm_spectralest_multitaper(a, detail) bind(C) result(status)
       import
       type(rm_multitaperargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_multitaper
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_multitaper_adaptive.
     function rm_spectralest_multitaper_adaptive(a, detail) bind(C) result(status)
       import
       type(rm_multitaperadaptiveargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_multitaper_adaptive
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_multitaper_f_test.
     function rm_spectralest_multitaper_f_test(a, detail) bind(C) result(status)
       import
       type(rm_multitaperftestargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_multitaper_f_test
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_multitaper_u.
     function rm_spectralest_multitaper_u(a, detail) bind(C) result(status)
       import
       type(rm_multitaperuargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_multitaper_u
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_lomb_scargle.
     function rm_spectralest_lomb_scargle(a, detail) bind(C) result(status)
       import
       type(rm_lombscargleargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_lomb_scargle
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_fast_scratch_len.
     function rm_spectralest_fast_scratch_len(a, detail) bind(C) result(status)
       import
       type(rm_fastscratchlenargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_fast_scratch_len
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_lomb_scargle_fast.
     function rm_spectralest_lomb_scargle_fast(a, detail) bind(C) result(status)
       import
       type(rm_lombscarglefastargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_lomb_scargle_fast
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_lomb_scargle_u.
     function rm_spectralest_lomb_scargle_u(a, detail) bind(C) result(status)
       import
       type(rm_lombscargleuargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_lomb_scargle_u
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_false_alarm_probability.
     function rm_spectralest_false_alarm_probability(a, detail) bind(C) result(status)
       import
       type(rm_falsealarmprobabilityargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_false_alarm_probability
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_tone_frequency.
     function rm_spectralest_tone_frequency(a, detail) bind(C) result(status)
       import
       type(rm_tonefrequencyargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_tone_frequency
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_tone_frequency_u.
     function rm_spectralest_tone_frequency_u(a, detail) bind(C) result(status)
       import
       type(rm_tonefrequencyuargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_tone_frequency_u
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_naff.
     function rm_spectralest_naff(a, detail) bind(C) result(status)
       import
       type(rm_naffargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_naff
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_welch_new.
     function rm_spectralest_welch_new(a, detail) bind(C) result(status)
       import
       type(rm_welchstreamargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_welch_new
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_welch_push.
     function rm_spectralest_welch_push(a, detail) bind(C) result(status)
       import
       type(rm_welchstreamargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_welch_push
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_welch_finish.
     function rm_spectralest_welch_finish(a, detail) bind(C) result(status)
       import
       type(rm_welchstreamargs), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_welch_finish
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_cosine_window_f32.
     function rm_spectralest_cosine_window_f32(a, detail) bind(C) result(status)
       import
       type(rm_cosinewindowargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_cosine_window_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_polar_f32.
     function rm_spectralest_polar_f32(a, detail) bind(C) result(status)
       import
       type(rm_polarargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_polar_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_kaiser_f32.
     function rm_spectralest_kaiser_f32(a, detail) bind(C) result(status)
       import
       type(rm_kaiserargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_kaiser_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_coherent_gain_f32.
     function rm_spectralest_coherent_gain_f32(a, detail) bind(C) result(status)
       import
       type(rm_coherentgainargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_coherent_gain_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_noise_bandwidth_f32.
     function rm_spectralest_noise_bandwidth_f32(a, detail) bind(C) result(status)
       import
       type(rm_noisebandwidthargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_noise_bandwidth_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_dpss_f32.
     function rm_spectralest_dpss_f32(a, detail) bind(C) result(status)
       import
       type(rm_dpssargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_dpss_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_welch_f32.
     function rm_spectralest_welch_f32(a, detail) bind(C) result(status)
       import
       type(rm_welchargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_welch_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_welch_u_f32.
     function rm_spectralest_welch_u_f32(a, detail) bind(C) result(status)
       import
       type(rm_welchuargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_welch_u_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_stft_f32.
     function rm_spectralest_stft_f32(a, detail) bind(C) result(status)
       import
       type(rm_stftargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_stft_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_istft_f32.
     function rm_spectralest_istft_f32(a, detail) bind(C) result(status)
       import
       type(rm_istftargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_istft_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_analytic_signal_f32.
     function rm_spectralest_analytic_signal_f32(a, detail) bind(C) result(status)
       import
       type(rm_analyticsignalargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_analytic_signal_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_stft_u_f32.
     function rm_spectralest_stft_u_f32(a, detail) bind(C) result(status)
       import
       type(rm_stftuargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_stft_u_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_analytic_signal_u_f32.
     function rm_spectralest_analytic_signal_u_f32(a, detail) bind(C) result(status)
       import
       type(rm_analyticsignaluargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_analytic_signal_u_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_multitaper_f32.
     function rm_spectralest_multitaper_f32(a, detail) bind(C) result(status)
       import
       type(rm_multitaperargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_multitaper_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_multitaper_adaptive_f32.
     function rm_spectralest_multitaper_adaptive_f32(a, detail) bind(C) result(status)
       import
       type(rm_multitaperadaptiveargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_multitaper_adaptive_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_multitaper_f_test_f32.
     function rm_spectralest_multitaper_f_test_f32(a, detail) bind(C) result(status)
       import
       type(rm_multitaperftestargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_multitaper_f_test_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_multitaper_u_f32.
     function rm_spectralest_multitaper_u_f32(a, detail) bind(C) result(status)
       import
       type(rm_multitaperuargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_multitaper_u_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_lomb_scargle_f32.
     function rm_spectralest_lomb_scargle_f32(a, detail) bind(C) result(status)
       import
       type(rm_lombscargleargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_lomb_scargle_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_fast_scratch_len_f32.
     function rm_spectralest_fast_scratch_len_f32(a, detail) bind(C) result(status)
       import
       type(rm_fastscratchlenargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_fast_scratch_len_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_lomb_scargle_fast_f32.
     function rm_spectralest_lomb_scargle_fast_f32(a, detail) bind(C) result(status)
       import
       type(rm_lombscarglefastargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_lomb_scargle_fast_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_lomb_scargle_u_f32.
     function rm_spectralest_lomb_scargle_u_f32(a, detail) bind(C) result(status)
       import
       type(rm_lombscargleuargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_lomb_scargle_u_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_false_alarm_probability_f32.
     function rm_spectralest_false_alarm_probability_f32(a, detail) bind(C) result(status)
       import
       type(rm_falsealarmprobabilityargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_false_alarm_probability_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_tone_frequency_f32.
     function rm_spectralest_tone_frequency_f32(a, detail) bind(C) result(status)
       import
       type(rm_tonefrequencyargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_tone_frequency_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_tone_frequency_u_f32.
     function rm_spectralest_tone_frequency_u_f32(a, detail) bind(C) result(status)
       import
       type(rm_tonefrequencyuargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_tone_frequency_u_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_naff_f32.
     function rm_spectralest_naff_f32(a, detail) bind(C) result(status)
       import
       type(rm_naffargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_naff_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_welch_new_f32.
     function rm_spectralest_welch_new_f32(a, detail) bind(C) result(status)
       import
       type(rm_welchstreamargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_welch_new_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_welch_push_f32.
     function rm_spectralest_welch_push_f32(a, detail) bind(C) result(status)
       import
       type(rm_welchstreamargsf32), value :: a
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_welch_push_f32
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.f90, case_welch_finish_f32.
     function rm_spectralest_welch_finish_f32(a, detail) bind(C) result(status)
       import
       type(rm_welchstreamargsf32), value :: a
