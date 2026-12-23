@@ -1,12 +1,8 @@
 //! Replays the fixtures under Node and compares the uncertainty functions bit by bit.
 //! The gate builds `wasm/js/ricemath_spectral_est.wasm` before it runs this test.
-    clippy::too_many_lines,
-    clippy::cast_precision_loss,
-    reason = "one linear replay script with small indices"
-)]
 use core::fmt::Write as _;
 use ricemath_spectral_est::{
-    Complex, ComplexVariance, CosineWindow, Detrend, LombScargle, LombScargleUncertainty,
+    Complex, ComplexVariance, CosineWindow, Detrend, Error, LombScargle, LombScargleUncertainty,
     MultitaperUncertainty, Scaling, Symmetry, Tapers, Weighting, WelchOptions, WelchUncertainty,
     analytic_signal_u, cosine_window, lomb_scargle_u, multitaper_u, stft_u, tone_frequency_u,
     welch_u,
@@ -37,6 +33,125 @@ fn sample(j: usize) -> f64 {
     a.sin() + 0.25 * (3.0 * a).cos() + 0.5
 }
 
+fn welch_part(json: &mut String, x: &[f64], std: &[f64], window: &[f64]) -> Result<(), Error> {
+    let options = WelchOptions {
+        overlap: 4,
+        detrend: Detrend::Constant,
+        scaling: Scaling::Density,
+    };
+    let (mut p, mut u, mut b, mut d) = ([0.0; 5], [0.0; 5], [0.0; 5], [0.0; 5]);
+    let uncertainty = WelchUncertainty {
+        std_dev: &mut u,
+        bias: &mut b,
+        degrees_of_freedom: &mut d,
+    };
+    welch_u(
+        x,
+        std,
+        2.0,
+        window,
+        options,
+        &mut p,
+        uncertainty,
+        &mut [0.0; 48],
+    )?;
+    let _ = write!(
+        json,
+        "\"welch\":[{},{},{},{}],",
+        bits(&p),
+        bits(&u),
+        bits(&b),
+        bits(&d)
+    );
+
+    let mut out = vec![Complex::ZERO; 5 * 7];
+    let mut var = vec![
+        ComplexVariance {
+            re: 0.0,
+            im: 0.0,
+            covariance: 0.0
+        };
+        5 * 7
+    ];
+    let frames = stft_u(
+        x,
+        std,
+        window,
+        4,
+        &mut out,
+        &mut var,
+        &mut [Complex::ZERO; 16],
+    )?;
+    assert_eq!(frames, 7);
+    let _ = write!(
+        json,
+        "\"stft\":[{},{}],",
+        bits(&flat(&out)),
+        bits(&flat_variance(&var))
+    );
+    Ok(())
+}
+
+fn analytic_part(json: &mut String, x: &[f64], std: &[f64]) -> Result<(), Error> {
+    let n = x.len();
+    let mut out = vec![Complex::ZERO; n];
+    let mut var = vec![
+        ComplexVariance {
+            re: 0.0,
+            im: 0.0,
+            covariance: 0.0
+        };
+        n
+    ];
+    analytic_signal_u(x, std, &mut out, &mut var, &mut vec![Complex::ZERO; 3 * n])?;
+    let _ = write!(
+        json,
+        "\"analytic\":[{},{}],",
+        bits(&flat(&out)),
+        bits(&flat_variance(&var))
+    );
+    Ok(())
+}
+
+fn multitaper_part(json: &mut String, x: &[f64], std: &[f64]) -> Result<(), Error> {
+    let n = x.len();
+    let bins = n / 2 + 1;
+    let (mut p, mut u, mut b, mut d) = (
+        vec![0.0; bins],
+        vec![0.0; bins],
+        vec![0.0; bins],
+        vec![0.0; bins],
+    );
+    let tapers = Tapers {
+        half_bandwidth: 2.5,
+        count: 3,
+    };
+    let uncertainty = MultitaperUncertainty {
+        std_dev: &mut u,
+        bias: &mut b,
+        degrees_of_freedom: &mut d,
+    };
+    multitaper_u(
+        x,
+        std,
+        1.0,
+        tapers,
+        Weighting::Adaptive,
+        &mut p,
+        uncertainty,
+        &mut vec![0.0; 3 * (n + 4) + 3 * n],
+    )?;
+    let _ = write!(
+        json,
+        "\"multitaper\":[{},{},{},{}],",
+        bits(&p),
+        bits(&u),
+        bits(&b),
+        bits(&d)
+    );
+    Ok(())
+}
+
 #[test]
 fn node_replays_fixtures_and_uncertainties() {
     let n = 32;
@@ -59,123 +174,9 @@ fn node_replays_fixtures_and_uncertainties() {
         bits(&window)
     );
 
-    let options = WelchOptions {
-        overlap: 4,
-        detrend: Detrend::Constant,
-        scaling: Scaling::Density,
-    };
-    let (mut p, mut u, mut b, mut d) = ([0.0; 5], [0.0; 5], [0.0; 5], [0.0; 5]);
-    let uncertainty = WelchUncertainty {
-        std_dev: &mut u,
-        bias: &mut b,
-        degrees_of_freedom: &mut d,
-    };
-    welch_u(
-        &x,
-        &std,
-        2.0,
-        &window,
-        options,
-        &mut p,
-        uncertainty,
-        &mut [0.0; 48],
-    )
-    .unwrap();
-    let _ = write!(
-        json,
-        "\"welch\":[{},{},{},{}],",
-        bits(&p),
-        bits(&u),
-        bits(&b),
-        bits(&d)
-    );
-
-    let mut out = vec![Complex::ZERO; 5 * 7];
-    let mut var = vec![
-        ComplexVariance {
-            re: 0.0,
-            im: 0.0,
-            covariance: 0.0
-        };
-        5 * 7
-    ];
-    let frames = stft_u(
-        &x,
-        &std,
-        &window,
-        4,
-        &mut out,
-        &mut var,
-        &mut [Complex::ZERO; 16],
-    )
-    .unwrap();
-    assert_eq!(frames, 7);
-    let _ = write!(
-        json,
-        "\"stft\":[{},{}],",
-        bits(&flat(&out)),
-        bits(&flat_variance(&var))
-    );
-
-    let mut out = vec![Complex::ZERO; n];
-    let mut var = vec![
-        ComplexVariance {
-            re: 0.0,
-            im: 0.0,
-            covariance: 0.0
-        };
-        n
-    ];
-    analytic_signal_u(
-        &x,
-        &std,
-        &mut out,
-        &mut var,
-        &mut vec![Complex::ZERO; 3 * n],
-    )
-    .unwrap();
-    let _ = write!(
-        json,
-        "\"analytic\":[{},{}],",
-        bits(&flat(&out)),
-        bits(&flat_variance(&var))
-    );
-
-    let bins = n / 2 + 1;
-    let (mut p, mut u, mut b, mut d) = (
-        vec![0.0; bins],
-        vec![0.0; bins],
-        vec![0.0; bins],
-        vec![0.0; bins],
-    );
-    let tapers = Tapers {
-        half_bandwidth: 2.5,
-        count: 3,
-    };
-    let uncertainty = MultitaperUncertainty {
-        std_dev: &mut u,
-        bias: &mut b,
-        degrees_of_freedom: &mut d,
-    };
-    multitaper_u(
-        &x,
-        &std,
-        1.0,
-        tapers,
-        Weighting::Adaptive,
-        &mut p,
-        uncertainty,
-        &mut vec![0.0; 3 * (n + 4) + 3 * n],
-    )
-    .unwrap();
-    let _ = write!(
-        json,
-        "\"multitaper\":[{},{},{},{}],",
-        bits(&p),
-        bits(&u),
-        bits(&b),
-        bits(&d)
-    );
+    welch_part(&mut json, &x, &std, &window).unwrap();
+    analytic_part(&mut json, &x, &std).unwrap();
+    multitaper_part(&mut json, &x, &std).unwrap();
 
     let (mut p, mut u, mut b) = ([0.0; 4], [0.0; 4], [0.0; 4]);
     let o = LombScargle {
