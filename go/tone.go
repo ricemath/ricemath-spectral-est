@@ -57,7 +57,7 @@ func toneBinPower[T Float](work []Complex[T], k int) float64 {
 	n := len(work)
 	var re, im float64
 	for j, v := range work {
-		r := int(uint64(j) * uint64(k) % uint64(n))
+		r := (j % n) * (k % n) % n
 		s, c := math.Sincos(-toneTau * toneReal(r) / toneReal(n))
 		a, b := toF64(v.Re), toF64(v.Im)
 		re += float64(a*c) - float64(b*s)

@@ -152,23 +152,23 @@ func TestInputErrorsNameArgumentsAndPreserveOutput(t *testing.T) {
 			t.Fatal("an input error changed out")
 		}
 	}
-	real := []float64{42, 42, 42, 42, 42, 42, 42, 42, 42, 42}
+	realOut := []float64{42, 42, 42, 42, 42, 42, 42, 42, 42, 42}
 	zeros := func(n int) []Complex[float64] { return make([]Complex[float64], n) }
-	_, err = Istft(zeros(6), []float64{0, 1, 1, 1}, 2, real, scratch)
+	_, err = Istft(zeros(6), []float64{0, 1, 1, 1}, 2, realOut, scratch)
 	errNamed(t, err, "window")
-	_, err = Istft(zeros(6), ones(4), 5, real, scratch)
+	_, err = Istft(zeros(6), ones(4), 5, realOut, scratch)
 	errNamed(t, err, "hop")
-	_, err = Istft(zeros(5), ones(4), 1, real, scratch)
+	_, err = Istft(zeros(5), ones(4), 1, realOut, scratch)
 	errNamed(t, err, "x")
-	_, err = Istft(filled(3, math.NaN()), ones(4), 1, real, scratch)
+	_, err = Istft(filled(3, math.NaN()), ones(4), 1, realOut, scratch)
 	errNamed(t, err, "x")
 	_, err = Istft(zeros(3), ones(4), 1, nil, scratch)
 	errNamed(t, err, "out")
-	_, err = Istft(zeros(3), ones(4), 1, real, nil)
+	_, err = Istft(zeros(3), ones(4), 1, realOut, nil)
 	errNamed(t, err, "scratch")
-	for _, v := range real {
+	for _, v := range realOut {
 		if v != 42 {
-			t.Fatal("an input error changed the real output")
+			t.Fatal("an input error changed the realOut output")
 		}
 	}
 }
@@ -331,30 +331,30 @@ func TestAnalyticHarmonicsAtOtherOddAndEvenLengths(t *testing.T) {
 }
 
 func TestZeroWindowsGapsAndExtremeValuesReturnErrorsWithoutPanics(t *testing.T) {
-	real := []float64{42, 42, 42, 42, 42, 42, 42, 42}
+	realOut := []float64{42, 42, 42, 42, 42, 42, 42, 42}
 	scratch := make([]Complex[float64], 16)
 	zeros := func(n int) []Complex[float64] { return make([]Complex[float64], n) }
-	_, err := Istft(zeros(4), []float64{0, 0, 0}, 1, real, scratch)
+	_, err := Istft(zeros(4), []float64{0, 0, 0}, 1, realOut, scratch)
 	errNamed(t, err, "window")
-	_, err = Istft(zeros(4), []float64{1, 0, 1}, 2, real, scratch)
+	_, err = Istft(zeros(4), []float64{1, 0, 1}, 2, realOut, scratch)
 	errNamed(t, err, "window")
-	_, err = Istft(nil, ones(4), 1, real, scratch)
+	_, err = Istft(nil, ones(4), 1, realOut, scratch)
 	errNamed(t, err, "x")
-	_, err = Istft(zeros(3), ones(4), 0, real, scratch)
+	_, err = Istft(zeros(3), ones(4), 0, realOut, scratch)
 	errNamed(t, err, "hop")
-	for _, v := range real {
+	for _, v := range realOut {
 		if v != 42 {
 			t.Fatal("an input error changed the output")
 		}
 	}
 	out := make([]Complex[float64], 4)
 	variance := make([]ComplexVariance[float64], 4)
-	max := math.MaxFloat64
-	big := []float64{max, max, max, max}
+	maxF := math.MaxFloat64
+	big := []float64{maxF, maxF, maxF, maxF}
 	_, err1 := Stft(big, ones(4), 1, out, scratch)
 	err2 := AnalyticSignal(big, out, scratch)
-	_, err3 := StftU(ones(4), []float64{max}, ones(4), 1, out, variance, scratch)
-	err4 := AnalyticSignalU(ones(4), []float64{max}, out, variance, scratch)
+	_, err3 := StftU(ones(4), []float64{maxF}, ones(4), 1, out, variance, scratch)
+	err4 := AnalyticSignalU(ones(4), []float64{maxF}, out, variance, scratch)
 	for i, err := range []error{err1, err2, err3, err4} {
 		if !errors.Is(err, ErrOverflow) {
 			t.Errorf("case %d: %v", i, err)

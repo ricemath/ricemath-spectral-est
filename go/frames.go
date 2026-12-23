@@ -407,7 +407,7 @@ func frameStftVariance[T Float](data []Complex[T], out []ComplexVariance[T], tot
 		}
 		v := data[index]
 		re, im, covariance := total, 0.0, 0.0
-		if !(k == 0 || (n%2 == 0 && k == n/2)) {
+		if k != 0 && (n%2 != 0 || k != n/2) {
 			re = math.Max(frameMidpoint(total, toF64(v.Re)), 0)
 			im = math.Max(frameMidpoint(total, -toF64(v.Re)), 0)
 			covariance = 0.5 * toF64(v.Im)
@@ -619,8 +619,8 @@ func AnalyticSignalU[T Float](x []T, stdDev []T, out []Complex[T],
 // framePhase gives the sine and the cosine of 2 pi k j / n. Multiples of a
 // quarter turn are exact.
 func framePhase(k, j, n int) (sin, cos float64) {
-	r := uint64(k) * uint64(j) % uint64(n)
-	un := uint64(n)
+	r := (k % n) * (j % n) % n
+	un := n
 	switch {
 	case r == 0:
 		return 0, 1
