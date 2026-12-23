@@ -208,7 +208,7 @@ impl Float for f64 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", out));
+                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -220,7 +220,7 @@ impl Float for f64 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", old_out));
+                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
             }
         }
         expected
@@ -243,8 +243,8 @@ impl Float for f64 {
         let status = unsafe {
             c::rm_spectralest_polar(
                 c::PolarArgs {
-                    value: value,
-                    variance: variance,
+                    value,
+                    variance,
                     result: buffer(&mut result, &mut result_stage),
                 },
                 &mut detail,
@@ -295,7 +295,7 @@ impl Float for f64 {
         let status = unsafe {
             c::rm_spectralest_kaiser(
                 c::KaiserArgs {
-                    beta: beta,
+                    beta,
                     out: buffer(&mut c_out, &mut stage_out),
                 },
                 &mut detail,
@@ -305,7 +305,7 @@ impl Float for f64 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", out));
+                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -317,7 +317,7 @@ impl Float for f64 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", old_out));
+                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
             }
         }
         expected
@@ -426,8 +426,8 @@ impl Float for f64 {
         let status = unsafe {
             c::rm_spectralest_dpss(
                 c::DpssArgs {
-                    half_bandwidth: half_bandwidth,
-                    count: count,
+                    half_bandwidth,
+                    count,
                     out: buffer(&mut c_out, &mut stage_out),
                     ratios: buffer(&mut c_ratios, &mut stage_ratios),
                     work: buffer(&mut c_work, &mut stage_work),
@@ -439,9 +439,9 @@ impl Float for f64 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", out));
-                assert_eq!(format!("{:?}", c_ratios), format!("{:?}", ratios));
-                assert_eq!(format!("{:?}", c_work), format!("{:?}", work));
+                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
+                assert_eq!(format!("{c_ratios:?}"), format!("{ratios:?}"));
+                assert_eq!(format!("{c_work:?}"), format!("{work:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -453,9 +453,9 @@ impl Float for f64 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", old_out));
-                assert_eq!(format!("{:?}", c_ratios), format!("{:?}", old_ratios));
-                assert_eq!(format!("{:?}", c_work), format!("{:?}", old_work));
+                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
+                assert_eq!(format!("{c_ratios:?}"), format!("{old_ratios:?}"));
+                assert_eq!(format!("{c_work:?}"), format!("{old_work:?}"));
             }
         }
         expected
@@ -485,7 +485,7 @@ impl Float for f64 {
             c::rm_spectralest_welch(
                 c::WelchArgs {
                     x: view(x),
-                    rate: rate,
+                    rate,
                     window: view(window),
                     overlap: options.overlap,
                     detrend: match options.detrend {
@@ -506,8 +506,8 @@ impl Float for f64 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", power));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", scratch));
+                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -519,8 +519,8 @@ impl Float for f64 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", old_power));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", old_scratch));
+                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
             }
         }
         expected
@@ -575,7 +575,7 @@ impl Float for f64 {
                 c::WelchUArgs {
                     x: view(x),
                     std_dev: view(std_dev),
-                    rate: rate,
+                    rate,
                     window: view(window),
                     overlap: options.overlap,
                     detrend: match options.detrend {
@@ -605,17 +605,17 @@ impl Float for f64 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", power));
+                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
                 assert_eq!(
-                    format!("{:?}", c_uncertainty_std_dev),
+                    format!("{c_uncertainty_std_dev:?}"),
                     format!("{:?}", uncertainty.std_dev)
                 );
-                assert_eq!(format!("{:?}", c_bias), format!("{:?}", uncertainty.bias));
+                assert_eq!(format!("{c_bias:?}"), format!("{:?}", uncertainty.bias));
                 assert_eq!(
-                    format!("{:?}", c_degrees_of_freedom),
+                    format!("{c_degrees_of_freedom:?}"),
                     format!("{:?}", uncertainty.degrees_of_freedom)
                 );
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", scratch));
+                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -627,17 +627,17 @@ impl Float for f64 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", old_power));
+                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
                 assert_eq!(
-                    format!("{:?}", c_uncertainty_std_dev),
-                    format!("{:?}", old_uncertainty_std_dev)
+                    format!("{c_uncertainty_std_dev:?}"),
+                    format!("{old_uncertainty_std_dev:?}")
                 );
-                assert_eq!(format!("{:?}", c_bias), format!("{:?}", old_bias));
+                assert_eq!(format!("{c_bias:?}"), format!("{old_bias:?}"));
                 assert_eq!(
-                    format!("{:?}", c_degrees_of_freedom),
-                    format!("{:?}", old_degrees_of_freedom)
+                    format!("{c_degrees_of_freedom:?}"),
+                    format!("{old_degrees_of_freedom:?}")
                 );
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", old_scratch));
+                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
             }
         }
         expected
@@ -669,7 +669,7 @@ impl Float for f64 {
                 c::StftArgs {
                     x: view(x),
                     window: view(window),
-                    hop: hop,
+                    hop,
                     out: buffer(&mut c_out, &mut stage_out),
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                     result: buffer(&mut result, &mut result_stage),
@@ -681,8 +681,8 @@ impl Float for f64 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 assert_eq!(format!("{:?}", result[0]), format!("{value:?}"));
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", out));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", scratch));
+                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -694,9 +694,9 @@ impl Float for f64 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", old_out));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", old_scratch));
-                assert_eq!(format!("{:?}", result[0]), format!("{:?}", 0));
+                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
+                assert_eq!(format!("{:?}", result[0]), format!("{0:?}"));
             }
         }
         expected
@@ -728,7 +728,7 @@ impl Float for f64 {
                 c::IstftArgs {
                     x: view(x),
                     window: view(window),
-                    hop: hop,
+                    hop,
                     out: buffer(&mut c_out, &mut stage_out),
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                     result: buffer(&mut result, &mut result_stage),
@@ -740,8 +740,8 @@ impl Float for f64 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 assert_eq!(format!("{:?}", result[0]), format!("{value:?}"));
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", out));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", scratch));
+                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -753,9 +753,9 @@ impl Float for f64 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", old_out));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", old_scratch));
-                assert_eq!(format!("{:?}", result[0]), format!("{:?}", 0));
+                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
+                assert_eq!(format!("{:?}", result[0]), format!("{0:?}"));
             }
         }
         expected
@@ -792,8 +792,8 @@ impl Float for f64 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", out));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", scratch));
+                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -805,8 +805,8 @@ impl Float for f64 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", old_out));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", old_scratch));
+                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
             }
         }
         expected
@@ -845,7 +845,7 @@ impl Float for f64 {
                     x: view(x),
                     std_dev: view(std_dev),
                     window: view(window),
-                    hop: hop,
+                    hop,
                     out: buffer(&mut c_out, &mut stage_out),
                     variance: buffer(&mut c_variance, &mut stage_variance),
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
@@ -858,9 +858,9 @@ impl Float for f64 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 assert_eq!(format!("{:?}", result[0]), format!("{value:?}"));
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", out));
-                assert_eq!(format!("{:?}", c_variance), format!("{:?}", variance));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", scratch));
+                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
+                assert_eq!(format!("{c_variance:?}"), format!("{variance:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -872,10 +872,10 @@ impl Float for f64 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", old_out));
-                assert_eq!(format!("{:?}", c_variance), format!("{:?}", old_variance));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", old_scratch));
-                assert_eq!(format!("{:?}", result[0]), format!("{:?}", 0));
+                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
+                assert_eq!(format!("{c_variance:?}"), format!("{old_variance:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
+                assert_eq!(format!("{:?}", result[0]), format!("{0:?}"));
             }
         }
         expected
@@ -919,9 +919,9 @@ impl Float for f64 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", out));
-                assert_eq!(format!("{:?}", c_variance), format!("{:?}", variance));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", scratch));
+                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
+                assert_eq!(format!("{c_variance:?}"), format!("{variance:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -933,9 +933,9 @@ impl Float for f64 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", old_out));
-                assert_eq!(format!("{:?}", c_variance), format!("{:?}", old_variance));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", old_scratch));
+                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
+                assert_eq!(format!("{c_variance:?}"), format!("{old_variance:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
             }
         }
         expected
@@ -964,7 +964,7 @@ impl Float for f64 {
             c::rm_spectralest_multitaper(
                 c::MultitaperArgs {
                     x: view(x),
-                    rate: rate,
+                    rate,
                     half_bandwidth: tapers.half_bandwidth,
                     taper_count: tapers.count,
                     power: buffer(&mut c_power, &mut stage_power),
@@ -977,8 +977,8 @@ impl Float for f64 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", power));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", scratch));
+                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -990,8 +990,8 @@ impl Float for f64 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", old_power));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", old_scratch));
+                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
             }
         }
         expected
@@ -1020,7 +1020,7 @@ impl Float for f64 {
             c::rm_spectralest_multitaper_adaptive(
                 c::MultitaperAdaptiveArgs {
                     x: view(x),
-                    rate: rate,
+                    rate,
                     half_bandwidth: tapers.half_bandwidth,
                     taper_count: tapers.count,
                     power: buffer(&mut c_power, &mut stage_power),
@@ -1033,8 +1033,8 @@ impl Float for f64 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", power));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", scratch));
+                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -1046,8 +1046,8 @@ impl Float for f64 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", old_power));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", old_scratch));
+                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
             }
         }
         expected
@@ -1076,7 +1076,7 @@ impl Float for f64 {
             c::rm_spectralest_multitaper_f_test(
                 c::MultitaperFTestArgs {
                     x: view(x),
-                    rate: rate,
+                    rate,
                     half_bandwidth: tapers.half_bandwidth,
                     taper_count: tapers.count,
                     f: buffer(&mut c_f, &mut stage_f),
@@ -1089,8 +1089,8 @@ impl Float for f64 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_f), format!("{:?}", f));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", scratch));
+                assert_eq!(format!("{c_f:?}"), format!("{f:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -1102,8 +1102,8 @@ impl Float for f64 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_f), format!("{:?}", old_f));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", old_scratch));
+                assert_eq!(format!("{c_f:?}"), format!("{old_f:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
             }
         }
         expected
@@ -1158,7 +1158,7 @@ impl Float for f64 {
                 c::MultitaperUArgs {
                     x: view(x),
                     std_dev: view(std_dev),
-                    rate: rate,
+                    rate,
                     half_bandwidth: tapers.half_bandwidth,
                     taper_count: tapers.count,
                     weighting: match weighting {
@@ -1184,17 +1184,17 @@ impl Float for f64 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", power));
+                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
                 assert_eq!(
-                    format!("{:?}", c_uncertainty_std_dev),
+                    format!("{c_uncertainty_std_dev:?}"),
                     format!("{:?}", uncertainty.std_dev)
                 );
-                assert_eq!(format!("{:?}", c_bias), format!("{:?}", uncertainty.bias));
+                assert_eq!(format!("{c_bias:?}"), format!("{:?}", uncertainty.bias));
                 assert_eq!(
-                    format!("{:?}", c_degrees_of_freedom),
+                    format!("{c_degrees_of_freedom:?}"),
                     format!("{:?}", uncertainty.degrees_of_freedom)
                 );
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", scratch));
+                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -1206,17 +1206,17 @@ impl Float for f64 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", old_power));
+                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
                 assert_eq!(
-                    format!("{:?}", c_uncertainty_std_dev),
-                    format!("{:?}", old_uncertainty_std_dev)
+                    format!("{c_uncertainty_std_dev:?}"),
+                    format!("{old_uncertainty_std_dev:?}")
                 );
-                assert_eq!(format!("{:?}", c_bias), format!("{:?}", old_bias));
+                assert_eq!(format!("{c_bias:?}"), format!("{old_bias:?}"));
                 assert_eq!(
-                    format!("{:?}", c_degrees_of_freedom),
-                    format!("{:?}", old_degrees_of_freedom)
+                    format!("{c_degrees_of_freedom:?}"),
+                    format!("{old_degrees_of_freedom:?}")
                 );
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", old_scratch));
+                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
             }
         }
         expected
@@ -1258,7 +1258,7 @@ impl Float for f64 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", power));
+                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -1270,7 +1270,7 @@ impl Float for f64 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", old_power));
+                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
             }
         }
         expected
@@ -1324,8 +1324,8 @@ impl Float for f64 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", power));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", scratch));
+                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -1337,8 +1337,8 @@ impl Float for f64 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", old_power));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", old_scratch));
+                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
             }
         }
         expected
@@ -1402,12 +1402,12 @@ impl Float for f64 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", power));
+                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
                 assert_eq!(
-                    format!("{:?}", c_uncertainty_std_dev),
+                    format!("{c_uncertainty_std_dev:?}"),
                     format!("{:?}", uncertainty.std_dev)
                 );
-                assert_eq!(format!("{:?}", c_bias), format!("{:?}", uncertainty.bias));
+                assert_eq!(format!("{c_bias:?}"), format!("{:?}", uncertainty.bias));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -1419,12 +1419,12 @@ impl Float for f64 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", old_power));
+                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
                 assert_eq!(
-                    format!("{:?}", c_uncertainty_std_dev),
-                    format!("{:?}", old_uncertainty_std_dev)
+                    format!("{c_uncertainty_std_dev:?}"),
+                    format!("{old_uncertainty_std_dev:?}")
                 );
-                assert_eq!(format!("{:?}", c_bias), format!("{:?}", old_bias));
+                assert_eq!(format!("{c_bias:?}"), format!("{old_bias:?}"));
             }
         }
         expected
@@ -1446,8 +1446,8 @@ impl Float for f64 {
         let status = unsafe {
             c::rm_spectralest_false_alarm_probability(
                 c::FalseAlarmProbabilityArgs {
-                    power: power,
-                    samples: samples,
+                    power,
+                    samples,
                     terms: options.terms,
                     fit_mean: u32::from(options.fit_mean),
                     result: buffer(&mut result, &mut result_stage),
@@ -1502,7 +1502,7 @@ impl Float for f64 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 assert_eq!(format!("{:?}", result[0]), format!("{value:?}"));
-                assert_eq!(format!("{:?}", c_work), format!("{:?}", work));
+                assert_eq!(format!("{c_work:?}"), format!("{work:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -1514,7 +1514,7 @@ impl Float for f64 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_work), format!("{:?}", old_work));
+                assert_eq!(format!("{c_work:?}"), format!("{old_work:?}"));
                 assert_eq!(format!("{:?}", result[0]), format!("{:?}", 0.0));
             }
         }
@@ -1558,7 +1558,7 @@ impl Float for f64 {
                     format!("{:?}", (result[0].frequency, result[0].std_dev)),
                     format!("{value:?}")
                 );
-                assert_eq!(format!("{:?}", c_work), format!("{:?}", work));
+                assert_eq!(format!("{c_work:?}"), format!("{work:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -1570,7 +1570,7 @@ impl Float for f64 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_work), format!("{:?}", old_work));
+                assert_eq!(format!("{c_work:?}"), format!("{old_work:?}"));
                 assert_eq!(
                     format!("{:?}", result[0]),
                     format!(
@@ -1608,7 +1608,7 @@ impl Float for f64 {
             c::rm_spectralest_naff(
                 c::NaffArgs {
                     x: view(x),
-                    count: count,
+                    count,
                     out: buffer(&mut c_out, &mut stage_out),
                     work: buffer(&mut c_work, &mut stage_work),
                 },
@@ -1619,8 +1619,8 @@ impl Float for f64 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", out));
-                assert_eq!(format!("{:?}", c_work), format!("{:?}", work));
+                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
+                assert_eq!(format!("{c_work:?}"), format!("{work:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -1632,8 +1632,8 @@ impl Float for f64 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", old_out));
-                assert_eq!(format!("{:?}", c_work), format!("{:?}", old_work));
+                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
+                assert_eq!(format!("{c_work:?}"), format!("{old_work:?}"));
             }
         }
         expected
@@ -1680,7 +1680,7 @@ impl Float for f32 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", out));
+                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -1692,7 +1692,7 @@ impl Float for f32 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", old_out));
+                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
             }
         }
         expected
@@ -1715,8 +1715,8 @@ impl Float for f32 {
         let status = unsafe {
             c::rm_spectralest_polar_f32(
                 c::PolarArgsF32 {
-                    value: value,
-                    variance: variance,
+                    value,
+                    variance,
                     result: buffer(&mut result, &mut result_stage),
                 },
                 &mut detail,
@@ -1767,7 +1767,7 @@ impl Float for f32 {
         let status = unsafe {
             c::rm_spectralest_kaiser_f32(
                 c::KaiserArgsF32 {
-                    beta: beta,
+                    beta,
                     out: buffer(&mut c_out, &mut stage_out),
                 },
                 &mut detail,
@@ -1777,7 +1777,7 @@ impl Float for f32 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", out));
+                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -1789,7 +1789,7 @@ impl Float for f32 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", old_out));
+                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
             }
         }
         expected
@@ -1898,8 +1898,8 @@ impl Float for f32 {
         let status = unsafe {
             c::rm_spectralest_dpss_f32(
                 c::DpssArgsF32 {
-                    half_bandwidth: half_bandwidth,
-                    count: count,
+                    half_bandwidth,
+                    count,
                     out: buffer(&mut c_out, &mut stage_out),
                     ratios: buffer(&mut c_ratios, &mut stage_ratios),
                     work: buffer(&mut c_work, &mut stage_work),
@@ -1911,9 +1911,9 @@ impl Float for f32 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", out));
-                assert_eq!(format!("{:?}", c_ratios), format!("{:?}", ratios));
-                assert_eq!(format!("{:?}", c_work), format!("{:?}", work));
+                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
+                assert_eq!(format!("{c_ratios:?}"), format!("{ratios:?}"));
+                assert_eq!(format!("{c_work:?}"), format!("{work:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -1925,9 +1925,9 @@ impl Float for f32 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", old_out));
-                assert_eq!(format!("{:?}", c_ratios), format!("{:?}", old_ratios));
-                assert_eq!(format!("{:?}", c_work), format!("{:?}", old_work));
+                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
+                assert_eq!(format!("{c_ratios:?}"), format!("{old_ratios:?}"));
+                assert_eq!(format!("{c_work:?}"), format!("{old_work:?}"));
             }
         }
         expected
@@ -1957,7 +1957,7 @@ impl Float for f32 {
             c::rm_spectralest_welch_f32(
                 c::WelchArgsF32 {
                     x: view(x),
-                    rate: rate,
+                    rate,
                     window: view(window),
                     overlap: options.overlap,
                     detrend: match options.detrend {
@@ -1978,8 +1978,8 @@ impl Float for f32 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", power));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", scratch));
+                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -1991,8 +1991,8 @@ impl Float for f32 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", old_power));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", old_scratch));
+                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
             }
         }
         expected
@@ -2047,7 +2047,7 @@ impl Float for f32 {
                 c::WelchUArgsF32 {
                     x: view(x),
                     std_dev: view(std_dev),
-                    rate: rate,
+                    rate,
                     window: view(window),
                     overlap: options.overlap,
                     detrend: match options.detrend {
@@ -2077,17 +2077,17 @@ impl Float for f32 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", power));
+                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
                 assert_eq!(
-                    format!("{:?}", c_uncertainty_std_dev),
+                    format!("{c_uncertainty_std_dev:?}"),
                     format!("{:?}", uncertainty.std_dev)
                 );
-                assert_eq!(format!("{:?}", c_bias), format!("{:?}", uncertainty.bias));
+                assert_eq!(format!("{c_bias:?}"), format!("{:?}", uncertainty.bias));
                 assert_eq!(
-                    format!("{:?}", c_degrees_of_freedom),
+                    format!("{c_degrees_of_freedom:?}"),
                     format!("{:?}", uncertainty.degrees_of_freedom)
                 );
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", scratch));
+                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -2099,17 +2099,17 @@ impl Float for f32 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", old_power));
+                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
                 assert_eq!(
-                    format!("{:?}", c_uncertainty_std_dev),
-                    format!("{:?}", old_uncertainty_std_dev)
+                    format!("{c_uncertainty_std_dev:?}"),
+                    format!("{old_uncertainty_std_dev:?}")
                 );
-                assert_eq!(format!("{:?}", c_bias), format!("{:?}", old_bias));
+                assert_eq!(format!("{c_bias:?}"), format!("{old_bias:?}"));
                 assert_eq!(
-                    format!("{:?}", c_degrees_of_freedom),
-                    format!("{:?}", old_degrees_of_freedom)
+                    format!("{c_degrees_of_freedom:?}"),
+                    format!("{old_degrees_of_freedom:?}")
                 );
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", old_scratch));
+                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
             }
         }
         expected
@@ -2141,7 +2141,7 @@ impl Float for f32 {
                 c::StftArgsF32 {
                     x: view(x),
                     window: view(window),
-                    hop: hop,
+                    hop,
                     out: buffer(&mut c_out, &mut stage_out),
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                     result: buffer(&mut result, &mut result_stage),
@@ -2153,8 +2153,8 @@ impl Float for f32 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 assert_eq!(format!("{:?}", result[0]), format!("{value:?}"));
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", out));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", scratch));
+                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -2166,9 +2166,9 @@ impl Float for f32 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", old_out));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", old_scratch));
-                assert_eq!(format!("{:?}", result[0]), format!("{:?}", 0));
+                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
+                assert_eq!(format!("{:?}", result[0]), format!("{0:?}"));
             }
         }
         expected
@@ -2200,7 +2200,7 @@ impl Float for f32 {
                 c::IstftArgsF32 {
                     x: view(x),
                     window: view(window),
-                    hop: hop,
+                    hop,
                     out: buffer(&mut c_out, &mut stage_out),
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                     result: buffer(&mut result, &mut result_stage),
@@ -2212,8 +2212,8 @@ impl Float for f32 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 assert_eq!(format!("{:?}", result[0]), format!("{value:?}"));
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", out));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", scratch));
+                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -2225,9 +2225,9 @@ impl Float for f32 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", old_out));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", old_scratch));
-                assert_eq!(format!("{:?}", result[0]), format!("{:?}", 0));
+                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
+                assert_eq!(format!("{:?}", result[0]), format!("{0:?}"));
             }
         }
         expected
@@ -2264,8 +2264,8 @@ impl Float for f32 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", out));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", scratch));
+                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -2277,8 +2277,8 @@ impl Float for f32 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", old_out));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", old_scratch));
+                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
             }
         }
         expected
@@ -2317,7 +2317,7 @@ impl Float for f32 {
                     x: view(x),
                     std_dev: view(std_dev),
                     window: view(window),
-                    hop: hop,
+                    hop,
                     out: buffer(&mut c_out, &mut stage_out),
                     variance: buffer(&mut c_variance, &mut stage_variance),
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
@@ -2330,9 +2330,9 @@ impl Float for f32 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 assert_eq!(format!("{:?}", result[0]), format!("{value:?}"));
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", out));
-                assert_eq!(format!("{:?}", c_variance), format!("{:?}", variance));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", scratch));
+                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
+                assert_eq!(format!("{c_variance:?}"), format!("{variance:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -2344,10 +2344,10 @@ impl Float for f32 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", old_out));
-                assert_eq!(format!("{:?}", c_variance), format!("{:?}", old_variance));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", old_scratch));
-                assert_eq!(format!("{:?}", result[0]), format!("{:?}", 0));
+                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
+                assert_eq!(format!("{c_variance:?}"), format!("{old_variance:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
+                assert_eq!(format!("{:?}", result[0]), format!("{0:?}"));
             }
         }
         expected
@@ -2391,9 +2391,9 @@ impl Float for f32 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", out));
-                assert_eq!(format!("{:?}", c_variance), format!("{:?}", variance));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", scratch));
+                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
+                assert_eq!(format!("{c_variance:?}"), format!("{variance:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -2405,9 +2405,9 @@ impl Float for f32 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", old_out));
-                assert_eq!(format!("{:?}", c_variance), format!("{:?}", old_variance));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", old_scratch));
+                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
+                assert_eq!(format!("{c_variance:?}"), format!("{old_variance:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
             }
         }
         expected
@@ -2436,7 +2436,7 @@ impl Float for f32 {
             c::rm_spectralest_multitaper_f32(
                 c::MultitaperArgsF32 {
                     x: view(x),
-                    rate: rate,
+                    rate,
                     half_bandwidth: tapers.half_bandwidth,
                     taper_count: tapers.count,
                     power: buffer(&mut c_power, &mut stage_power),
@@ -2449,8 +2449,8 @@ impl Float for f32 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", power));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", scratch));
+                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -2462,8 +2462,8 @@ impl Float for f32 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", old_power));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", old_scratch));
+                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
             }
         }
         expected
@@ -2492,7 +2492,7 @@ impl Float for f32 {
             c::rm_spectralest_multitaper_adaptive_f32(
                 c::MultitaperAdaptiveArgsF32 {
                     x: view(x),
-                    rate: rate,
+                    rate,
                     half_bandwidth: tapers.half_bandwidth,
                     taper_count: tapers.count,
                     power: buffer(&mut c_power, &mut stage_power),
@@ -2505,8 +2505,8 @@ impl Float for f32 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", power));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", scratch));
+                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -2518,8 +2518,8 @@ impl Float for f32 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", old_power));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", old_scratch));
+                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
             }
         }
         expected
@@ -2548,7 +2548,7 @@ impl Float for f32 {
             c::rm_spectralest_multitaper_f_test_f32(
                 c::MultitaperFTestArgsF32 {
                     x: view(x),
-                    rate: rate,
+                    rate,
                     half_bandwidth: tapers.half_bandwidth,
                     taper_count: tapers.count,
                     f: buffer(&mut c_f, &mut stage_f),
@@ -2561,8 +2561,8 @@ impl Float for f32 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_f), format!("{:?}", f));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", scratch));
+                assert_eq!(format!("{c_f:?}"), format!("{f:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -2574,8 +2574,8 @@ impl Float for f32 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_f), format!("{:?}", old_f));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", old_scratch));
+                assert_eq!(format!("{c_f:?}"), format!("{old_f:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
             }
         }
         expected
@@ -2630,7 +2630,7 @@ impl Float for f32 {
                 c::MultitaperUArgsF32 {
                     x: view(x),
                     std_dev: view(std_dev),
-                    rate: rate,
+                    rate,
                     half_bandwidth: tapers.half_bandwidth,
                     taper_count: tapers.count,
                     weighting: match weighting {
@@ -2656,17 +2656,17 @@ impl Float for f32 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", power));
+                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
                 assert_eq!(
-                    format!("{:?}", c_uncertainty_std_dev),
+                    format!("{c_uncertainty_std_dev:?}"),
                     format!("{:?}", uncertainty.std_dev)
                 );
-                assert_eq!(format!("{:?}", c_bias), format!("{:?}", uncertainty.bias));
+                assert_eq!(format!("{c_bias:?}"), format!("{:?}", uncertainty.bias));
                 assert_eq!(
-                    format!("{:?}", c_degrees_of_freedom),
+                    format!("{c_degrees_of_freedom:?}"),
                     format!("{:?}", uncertainty.degrees_of_freedom)
                 );
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", scratch));
+                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -2678,17 +2678,17 @@ impl Float for f32 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", old_power));
+                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
                 assert_eq!(
-                    format!("{:?}", c_uncertainty_std_dev),
-                    format!("{:?}", old_uncertainty_std_dev)
+                    format!("{c_uncertainty_std_dev:?}"),
+                    format!("{old_uncertainty_std_dev:?}")
                 );
-                assert_eq!(format!("{:?}", c_bias), format!("{:?}", old_bias));
+                assert_eq!(format!("{c_bias:?}"), format!("{old_bias:?}"));
                 assert_eq!(
-                    format!("{:?}", c_degrees_of_freedom),
-                    format!("{:?}", old_degrees_of_freedom)
+                    format!("{c_degrees_of_freedom:?}"),
+                    format!("{old_degrees_of_freedom:?}")
                 );
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", old_scratch));
+                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
             }
         }
         expected
@@ -2730,7 +2730,7 @@ impl Float for f32 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", power));
+                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -2742,7 +2742,7 @@ impl Float for f32 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", old_power));
+                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
             }
         }
         expected
@@ -2796,8 +2796,8 @@ impl Float for f32 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", power));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", scratch));
+                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -2809,8 +2809,8 @@ impl Float for f32 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", old_power));
-                assert_eq!(format!("{:?}", c_scratch), format!("{:?}", old_scratch));
+                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
+                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
             }
         }
         expected
@@ -2874,12 +2874,12 @@ impl Float for f32 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", power));
+                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
                 assert_eq!(
-                    format!("{:?}", c_uncertainty_std_dev),
+                    format!("{c_uncertainty_std_dev:?}"),
                     format!("{:?}", uncertainty.std_dev)
                 );
-                assert_eq!(format!("{:?}", c_bias), format!("{:?}", uncertainty.bias));
+                assert_eq!(format!("{c_bias:?}"), format!("{:?}", uncertainty.bias));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -2891,12 +2891,12 @@ impl Float for f32 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_power), format!("{:?}", old_power));
+                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
                 assert_eq!(
-                    format!("{:?}", c_uncertainty_std_dev),
-                    format!("{:?}", old_uncertainty_std_dev)
+                    format!("{c_uncertainty_std_dev:?}"),
+                    format!("{old_uncertainty_std_dev:?}")
                 );
-                assert_eq!(format!("{:?}", c_bias), format!("{:?}", old_bias));
+                assert_eq!(format!("{c_bias:?}"), format!("{old_bias:?}"));
             }
         }
         expected
@@ -2918,8 +2918,8 @@ impl Float for f32 {
         let status = unsafe {
             c::rm_spectralest_false_alarm_probability_f32(
                 c::FalseAlarmProbabilityArgsF32 {
-                    power: power,
-                    samples: samples,
+                    power,
+                    samples,
                     terms: options.terms,
                     fit_mean: u32::from(options.fit_mean),
                     result: buffer(&mut result, &mut result_stage),
@@ -2974,7 +2974,7 @@ impl Float for f32 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 assert_eq!(format!("{:?}", result[0]), format!("{value:?}"));
-                assert_eq!(format!("{:?}", c_work), format!("{:?}", work));
+                assert_eq!(format!("{c_work:?}"), format!("{work:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -2986,7 +2986,7 @@ impl Float for f32 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_work), format!("{:?}", old_work));
+                assert_eq!(format!("{c_work:?}"), format!("{old_work:?}"));
                 assert_eq!(format!("{:?}", result[0]), format!("{:?}", 0.0));
             }
         }
@@ -3030,7 +3030,7 @@ impl Float for f32 {
                     format!("{:?}", (result[0].frequency, result[0].std_dev)),
                     format!("{value:?}")
                 );
-                assert_eq!(format!("{:?}", c_work), format!("{:?}", work));
+                assert_eq!(format!("{c_work:?}"), format!("{work:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -3042,7 +3042,7 @@ impl Float for f32 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_work), format!("{:?}", old_work));
+                assert_eq!(format!("{c_work:?}"), format!("{old_work:?}"));
                 assert_eq!(
                     format!("{:?}", result[0]),
                     format!(
@@ -3080,7 +3080,7 @@ impl Float for f32 {
             c::rm_spectralest_naff_f32(
                 c::NaffArgsF32 {
                     x: view(x),
-                    count: count,
+                    count,
                     out: buffer(&mut c_out, &mut stage_out),
                     work: buffer(&mut c_work, &mut stage_work),
                 },
@@ -3091,8 +3091,8 @@ impl Float for f32 {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", out));
-                assert_eq!(format!("{:?}", c_work), format!("{:?}", work));
+                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
+                assert_eq!(format!("{c_work:?}"), format!("{work:?}"));
             }
             Err(error) => {
                 let (kind, name) = match error {
@@ -3104,8 +3104,8 @@ impl Float for f32 {
                 assert_eq!(status, kind);
                 assert_eq!(detail.kind, kind);
                 assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{:?}", c_out), format!("{:?}", old_out));
-                assert_eq!(format!("{:?}", c_work), format!("{:?}", old_work));
+                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
+                assert_eq!(format!("{c_work:?}"), format!("{old_work:?}"));
             }
         }
         expected

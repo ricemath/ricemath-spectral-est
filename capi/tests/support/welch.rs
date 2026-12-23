@@ -1,7 +1,5 @@
 // Fixture, streaming, and uncertainty checks for Welch spectra.
-#[cfg(test)]
-#[path = "../../../tests/common/mod.rs"]
-mod common;
+use crate::common;
 
 use crate::shim::{
     CosineWindow, Detrend, Error, Float, Scaling, Symmetry, Welch, WelchOptions, WelchUncertainty,

@@ -1,8 +1,6 @@
 // The seed functions against the fixtures.
 
-#[cfg(test)]
-#[path = "../../../tests/common/mod.rs"]
-mod common;
+use crate::common;
 
 use crate::shim::{CosineWindow, Float, Symmetry, cosine_window};
 

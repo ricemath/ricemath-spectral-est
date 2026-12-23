@@ -1,7 +1,5 @@
 // Fixture, property, error and uncertainty checks for the multitaper functions.
-#[cfg(test)]
-#[path = "../../../tests/common/mod.rs"]
-mod common;
+use crate::common;
 
 use crate::shim::{
     Error, Float, MultitaperUncertainty, Tapers, Weighting, multitaper, multitaper_adaptive,

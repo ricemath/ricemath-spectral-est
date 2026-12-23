@@ -1,8 +1,6 @@
 // The step from a complex value to amplitude and phase.
 
-#[cfg(test)]
-#[path = "../../../tests/common/mod.rs"]
-mod common;
+use crate::common;
 
 use crate::shim::{Complex, ComplexVariance, polar};
 

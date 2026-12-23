@@ -1,8 +1,6 @@
 use ricemath_spectral_est::Float as _;
 // Fixture, property, error and uncertainty checks for the Lomb-Scargle functions.
-#[cfg(test)]
-#[path = "../../../tests/common/mod.rs"]
-mod common;
+use crate::common;
 
 use crate::shim::{
     Error, Float, LombScargle, LombScargleUncertainty, false_alarm_probability, fast_scratch_len,

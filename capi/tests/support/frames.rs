@@ -1,7 +1,5 @@
 // Frame and analytic-signal acceptance tests.
-#[cfg(test)]
-#[path = "../../../tests/common/mod.rs"]
-mod common;
+use crate::common;
 
 use crate::shim::{
     Complex, ComplexVariance, CosineWindow, Error, Float, Symmetry, analytic_signal,
@@ -36,7 +34,7 @@ fn replay<T: Float>() {
                 analytic_signal(&x, &mut out, &mut vec![Complex::ZERO; 2 * x.len()]).unwrap();
             }
             let limit = 128.0 * T::EPSILON.to_f64() * row.scale.parse::<f64>().unwrap();
-            for (got, want) in out.iter().zip(expected.chunks_exact(2)) {
+            for (got, want) in out.iter().zip(expected.as_chunks::<2>().0.iter()) {
                 assert!(
                     (got.re.to_f64() - want[0]).abs() <= limit,
                     "{function}: {got:?} != {want:?}"

@@ -1,7 +1,5 @@
 // Fixture, property, error and uncertainty checks for the frequency of tones.
-#[cfg(test)]
-#[path = "../../../tests/common/mod.rs"]
-mod common;
+use crate::common;
 
 use crate::shim::{Complex, Error, Float, naff, tone_frequency, tone_frequency_u};
 

@@ -26,3 +26,7 @@ mod welch;
 #[cfg(test)]
 #[path = "support/window.rs"]
 mod window;
+
+#[cfg(test)]
+#[path = "../../tests/common/mod.rs"]
+mod common;

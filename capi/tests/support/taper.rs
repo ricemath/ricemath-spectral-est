@@ -1,8 +1,6 @@
 use ricemath_spectral_est::Float as _;
 // Fixture and property checks for tapers.
-#[cfg(test)]
-#[path = "../../../tests/common/mod.rs"]
-mod common;
+use crate::common;
 
 use crate::shim::{Error, Float, coherent_gain, dpss, kaiser, noise_bandwidth};
 
