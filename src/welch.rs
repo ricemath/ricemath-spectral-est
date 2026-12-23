@@ -1,6 +1,6 @@
 //! One-sided mean periodograms and their uncertainty.
 
-use crate::phase::{fill, lookup, reduce, table_len};
+use crate::phase::{advance, fill, lookup, reduce, table_len};
 use crate::{Error, Float};
 
 /// The normalization of each periodogram.
@@ -146,8 +146,11 @@ fn segment_mean<T: Float>(x: &[T], detrend: Detrend) -> f64 {
 fn transform<T: Float>(x: &[T], window: &[T], mean: f64, table: &[T], k: usize) -> (f64, f64) {
     let mut re = 0.0;
     let mut im = 0.0;
-    for (j, (v, w)) in x.iter().zip(window).enumerate() {
-        let (sin, cos) = lookup(table, reduce(k, j, window.len()));
+    let step = reduce(k, 1, window.len());
+    let mut r = 0;
+    for (v, w) in x.iter().zip(window) {
+        let (sin, cos) = lookup(table, r);
+        r = advance(r, step, window.len());
         let weighted = (v.to_f64() - mean) * w.to_f64();
         re += weighted * cos;
         im += weighted * sin;
@@ -380,13 +383,12 @@ fn kernels<T: Float>(
 ) -> Result<(), Error> {
     let mut sum_a = 0.0;
     let mut sum_b = 0.0;
-    for (j, (w, (a, b))) in window
-        .iter()
-        .zip(a.iter_mut().zip(b.iter_mut()))
-        .enumerate()
-    {
-        let (sin, cos) = lookup(table, reduce(k, j, window.len()));
-        *a =finite(w.to_f64() * cos)?;
+    let step = reduce(k, 1, window.len());
+    let mut r = 0;
+    for (w, (a, b)) in window.iter().zip(a.iter_mut().zip(b.iter_mut())) {
+        let (sin, cos) = lookup(table, r);
+        r = advance(r, step, window.len());
+        *a = finite(w.to_f64() * cos)?;
         *b = finite(w.to_f64() * sin)?;
         sum_a += a.to_f64();
         sum_b += b.to_f64();

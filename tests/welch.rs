@@ -231,7 +231,15 @@ fn value_bits<T: Float>() {
             scaling: Scaling::Spectrum,
         };
         let mut p = vec![T::ZERO; 4];
-        welch(&x, T::from_f64(2.0), &w, options, &mut p, &mut [T::ZERO; 80]).unwrap();
+        welch(
+            &x,
+            T::from_f64(2.0),
+            &w,
+            options,
+            &mut p,
+            &mut [T::ZERO; 80],
+        )
+        .unwrap();
         let (got, u, bias, _) = uncertain(&x, &[T::ZERO], &w, options);
         assert_eq!(got, p);
         assert!(u.iter().chain(&bias).all(|v| *v == T::ZERO));

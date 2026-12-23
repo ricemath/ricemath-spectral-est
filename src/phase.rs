@@ -33,6 +33,15 @@ pub(crate) fn reduce(k: usize, j: usize, n: usize) -> usize {
     usize::try_from(product % size).unwrap_or(0)
 }
 
+/// The next position: `(r + step) mod n` for `r` and `step` below `n`, without a division.
+pub(crate) fn advance(r: usize, step: usize, n: usize) -> usize {
+    match r.checked_add(step) {
+        Some(v) if v < n => v,
+        Some(v) => v - n,
+        None => r.wrapping_add(step).wrapping_sub(n),
+    }
+}
+
 /// `(sin, cos)` of `2 pi r / n`, with exact values at the quadrants.
 pub(crate) fn exact(r: usize, n: usize) -> (f64, f64) {
     let r = u64::try_from(r).unwrap_or(0);

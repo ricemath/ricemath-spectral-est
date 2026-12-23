@@ -1,7 +1,7 @@
 //! A benchmark by hand: `cargo test --release --test bench_welch -- --ignored --nocapture`.
 //! It prints the time of one `welch` call for each size. It asserts nothing about time.
 
-use ricemath_spectral_est::{welch, WelchOptions};
+use ricemath_spectral_est::{WelchOptions, welch};
 use std::time::Instant;
 
 #[test]

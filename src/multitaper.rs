@@ -1,6 +1,6 @@
 //! Multitaper spectra after Thomson (1982): equal or adaptive weights, the F-test for lines, and uncertainty.
 
-use crate::phase::{fill, lookup, reduce};
+use crate::phase::{advance, fill, lookup, reduce};
 use crate::{Error, Float, dpss};
 
 /// The Slepian tapers of a multitaper estimate.
@@ -66,7 +66,6 @@ fn buffer(name: &'static str, needed: usize, found: usize) -> Result<(), Error> 
         Ok(())
     }
 }
-
 
 fn check<T: Float>(x: &[T], rate: T, tapers: Tapers<T>) -> Result<usize, Error> {
     if !rate.is_finite() || rate <= T::ZERO {
@@ -152,8 +151,11 @@ fn transforms<T: Float>(x: &[T], work: &mut Work<'_>, k: usize) {
     {
         let mut sum_re = 0.0;
         let mut sum_im = 0.0;
-        for (j, (v, h)) in x.iter().zip(taper).enumerate() {
-            let (sin, cos) = lookup(&*work.table, reduce(k, j, n));
+        let step = reduce(k, 1, n);
+        let mut r = 0;
+        for (v, h) in x.iter().zip(taper) {
+            let (sin, cos) = lookup(&*work.table, r);
+            r = advance(r, step, n);
             let weighted = v.to_f64() * h;
             sum_re += weighted * cos;
             sum_im += weighted * sin;
@@ -486,8 +488,11 @@ pub fn multitaper_u<T: Float>(
         let squares: f64 = work.weight.iter().map(|w| w * w).sum();
         let mut variance = 0.0;
         let mut expected = 0.0;
+        let step = reduce(k, 1, n);
+        let mut r = 0;
         for j in 0..n {
-            let (sin, cos) = lookup(&*work.table, reduce(k, j, n));
+            let (sin, cos) = lookup(&*work.table, r);
+            r = advance(r, step, n);
             let s = sigma(std_dev, j);
             let mut gradient = 0.0;
             for (((taper, w), re), im) in work
