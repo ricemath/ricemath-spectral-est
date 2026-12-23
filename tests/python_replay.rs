@@ -205,7 +205,16 @@ fn python_replays_fixtures_and_uncertainties() {
     let file = dir.join("expected.json");
     std::fs::write(&file, json).unwrap();
     let status = Command::new("python3")
-        .args(["-B", "-m", "unittest", "discover", "-s", "python/tests", "-t", "python"])
+        .args([
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "python/tests",
+            "-t",
+            "python",
+        ])
         .env("PYRMATHSPECTRALEST_EXPECTED", &file)
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .status()
