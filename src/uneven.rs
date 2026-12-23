@@ -255,9 +255,9 @@ impl Sums {
         let cs = at(&self.c, sum);
         let ss = at(&self.s, sum);
         match (a % 2 == 1, b % 2 == 1) {
-            (false, false) => 0.5 * (cd + cs),
+            (false, false) => f64::midpoint(cd, cs),
             (true, true) => 0.5 * (cd - cs),
-            (true, false) => 0.5 * (ss + signed),
+            (true, false) => f64::midpoint(ss, signed),
             (false, true) => 0.5 * (ss - signed),
         }
     }
@@ -316,7 +316,8 @@ fn fit(sums: &Sums, base: f64, options: LombScargle) -> Fit {
             } else if dropped.get(j).copied().unwrap_or(true) {
                 put(&mut l, i * MAX_COLS + j, 0.0);
             } else {
-                put(&mut l, i * MAX_COLS + j, s / at(&l, j * MAX_COLS + j));
+                let v = s / at(&l, j * MAX_COLS + j);
+                put(&mut l, i * MAX_COLS + j, v);
             }
         }
     }
@@ -345,7 +346,8 @@ fn fit(sums: &Sums, base: f64, options: LombScargle) -> Fit {
         for k in (i + 1)..q {
             s -= at(&l, k * MAX_COLS + i) * at(&beta, k);
         }
-        put(&mut beta, i, s / at(&l, i * MAX_COLS + i));
+        let v = s / at(&l, i * MAX_COLS + i);
+        put(&mut beta, i, v);
     }
     Fit {
         power: (explained / base).clamp(0.0, 1.0),
