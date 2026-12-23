@@ -344,7 +344,7 @@ public final class ReplayTest {
         System.setProperty("ricemath.spectral-est.platform", "plan9-riscv");
         System.setProperty("ricemath.spectral-est.mode", "jar-only");
         try {
-            SpectralEst.hann(4, com.ricemath.spectralest.Types.Symmetry.PERIODIC);
+            SpectralEst.kaiser(5.0, 4);
             throw new AssertionError("the loader accepted an unknown platform");
         } catch (SpectralEstException e) {
             String m = e.getMessage();
