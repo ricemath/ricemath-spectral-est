@@ -47,13 +47,14 @@ if isempty(status)
   status = numel(kinds) - 1;
   kind = 'internal';
 end
-split = strfind(caught.message, ': ');
+message = regexprep(caught.message, '^ricemath_spectralest_mex: ', '');
+split = strfind(message, ': ');
 argument = '';
-reason = caught.message;
+reason = message;
 if ~isempty(split)
-  argument = caught.message(1:split(1) - 1);
-  reason = caught.message(split(1) + 2:end);
+  argument = message(1:split(1) - 1);
+  reason = message(split(1) + 2:end);
 end
-err = struct('status', status, 'kind_name', kind, 'message', caught.message, ...
+err = struct('status', status, 'kind_name', kind, 'message', message, ...
              'argument', argument, 'reason', reason);
 end
