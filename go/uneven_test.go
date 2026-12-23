@@ -41,9 +41,9 @@ func (c *lsChance) uniform() float64 {
 	return float64(uint32(uint64(*c)>>40)) / 16777216
 }
 
-func (c *lsChance) below(n uint64) int {
+func (c *lsChance) below(n int) int {
 	c.uniform()
-	return int((uint64(*c) >> 33) % n)
+	return int((uint64(*c) >> 33) % uint64(n)) //nolint:gosec // the value is below n, which is an int
 }
 
 func (c *lsChance) gauss() float64 {
@@ -252,7 +252,7 @@ func TestLombScargleStdDevErrorsNameStdDev(t *testing.T) {
 	}
 }
 
-func TestLombScargleNoInputPanics(t *testing.T) {
+func TestLombScargleNoInputPanics(_ *testing.T) {
 	c := lsChance(5)
 	for i := 0; i < 200; i++ {
 		n := 1 + c.below(12)
