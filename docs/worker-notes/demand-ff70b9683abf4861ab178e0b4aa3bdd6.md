@@ -12,3 +12,4 @@ The test footprint is lower but remains above the advisory 1000-line note; I ret
 Request layout and field documentation now use one macro too. This provides more margin below the hard line budget; header verification still passes.
 The full gate ended GATE GREEN. After the last request-macro change, Clippy and header checks also pass. A final full gate is running on those exact files; non-test C API files total 2436 lines.
 Final refurb and header verification pass. The final gate has reached Rust tests; no fixture values or lint baselines were changed.
+Final verification completed. The final gate exits zero with GATE GREEN; refurb and generated-header checks pass. Shared precision and request macros replace duplicate bindings; the replay driver reuses the original acceptance tests. The advisory test-line count remains above 1000 to retain full coverage. Work is ready for review.
