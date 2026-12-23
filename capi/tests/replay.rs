@@ -35,3 +35,7 @@ mod welch {
 mod window {
     include!(concat!(env!("OUT_DIR"), "/window.rs"));
 }
+
+#[cfg(test)]
+#[path = "../../tests/common/mod.rs"]
+mod common;

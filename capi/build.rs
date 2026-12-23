@@ -23,7 +23,6 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
         let path = tests.join(format!("{name}.rs"));
         writeln!(io::stdout(), "cargo:rerun-if-changed={}", path.display())?;
         let source = fs::read_to_string(path)?;
-        let common = tests.join("common/mod.rs").display().to_string();
         let source = source
             .replace("//!", "//")
             .replace("ricemath_spectral_est::", "crate::shim::")

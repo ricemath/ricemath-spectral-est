@@ -177,11 +177,7 @@ macro_rules! compare_precision {
             ) -> Result<(), Error> {
                 let (mut c_out, old_out, mut stage_out) = copies(out);
                 let expected = rust::cosine_window(window, symmetry, out);
-                let mut detail = c::Detail {
-                    kind: 0,
-                    argument: [0; 64],
-                    reason: [0; 256],
-                };
+                let mut detail = detail();
                 // SAFETY: All arrays are initialized, alive and separate, with matching staging lengths.
                 let status = unsafe {
                     c::$rm_spectralest_cosine_window(
@@ -229,11 +225,7 @@ macro_rules! compare_precision {
                 }];
                 let mut result_stage = result;
                 let expected = rust::polar(value, variance);
-                let mut detail = c::Detail {
-                    kind: 0,
-                    argument: [0; 64],
-                    reason: [0; 256],
-                };
+                let mut detail = detail();
                 // SAFETY: All arrays are initialized, alive and separate, with matching staging lengths.
                 let status = unsafe {
                     c::$rm_spectralest_polar(
@@ -271,11 +263,7 @@ macro_rules! compare_precision {
             fn kaiser(beta: $real, out: &mut [$real]) -> Result<(), Error> {
                 let (mut c_out, old_out, mut stage_out) = copies(out);
                 let expected = rust::kaiser(beta, out);
-                let mut detail = c::Detail {
-                    kind: 0,
-                    argument: [0; 64],
-                    reason: [0; 256],
-                };
+                let mut detail = detail();
                 // SAFETY: All arrays are initialized, alive and separate, with matching staging lengths.
                 let status = unsafe {
                     c::$rm_spectralest_kaiser(
@@ -303,11 +291,7 @@ macro_rules! compare_precision {
                 let mut result = [0.0];
                 let mut result_stage = result;
                 let expected = rust::coherent_gain(window);
-                let mut detail = c::Detail {
-                    kind: 0,
-                    argument: [0; 64],
-                    reason: [0; 256],
-                };
+                let mut detail = detail();
                 // SAFETY: All arrays are initialized, alive and separate, with matching staging lengths.
                 let status = unsafe {
                     c::$rm_spectralest_coherent_gain(
@@ -334,11 +318,7 @@ macro_rules! compare_precision {
                 let mut result = [0.0];
                 let mut result_stage = result;
                 let expected = rust::noise_bandwidth(window);
-                let mut detail = c::Detail {
-                    kind: 0,
-                    argument: [0; 64],
-                    reason: [0; 256],
-                };
+                let mut detail = detail();
                 // SAFETY: All arrays are initialized, alive and separate, with matching staging lengths.
                 let status = unsafe {
                     c::$rm_spectralest_noise_bandwidth(
@@ -372,11 +352,7 @@ macro_rules! compare_precision {
                 let (mut c_ratios, old_ratios, mut stage_ratios) = copies(ratios);
                 let (mut c_work, old_work, mut stage_work) = copies(work);
                 let expected = rust::dpss(half_bandwidth, count, out, ratios, work);
-                let mut detail = c::Detail {
-                    kind: 0,
-                    argument: [0; 64],
-                    reason: [0; 256],
-                };
+                let mut detail = detail();
                 // SAFETY: All arrays are initialized, alive and separate, with matching staging lengths.
                 let status = unsafe {
                     c::$rm_spectralest_dpss(
@@ -418,11 +394,7 @@ macro_rules! compare_precision {
                 let (mut c_power, old_power, mut stage_power) = copies(power);
                 let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
                 let expected = rust::welch(x, rate, window, options, power, scratch);
-                let mut detail = c::Detail {
-                    kind: 0,
-                    argument: [0; 64],
-                    reason: [0; 256],
-                };
+                let mut detail = detail();
                 // SAFETY: All arrays are initialized, alive and separate, with matching staging lengths.
                 let status = unsafe {
                     c::$rm_spectralest_welch(
@@ -497,11 +469,7 @@ macro_rules! compare_precision {
                     },
                     scratch,
                 );
-                let mut detail = c::Detail {
-                    kind: 0,
-                    argument: [0; 64],
-                    reason: [0; 256],
-                };
+                let mut detail = detail();
                 // SAFETY: All arrays are initialized, alive and separate, with matching staging lengths.
                 let status = unsafe {
                     c::$rm_spectralest_welch_u(
@@ -567,11 +535,7 @@ macro_rules! compare_precision {
                 let mut result = [0];
                 let mut result_stage = result;
                 let expected = rust::stft(x, window, hop, out, scratch);
-                let mut detail = c::Detail {
-                    kind: 0,
-                    argument: [0; 64],
-                    reason: [0; 256],
-                };
+                let mut detail = detail();
                 // SAFETY: All arrays are initialized, alive and separate, with matching staging lengths.
                 let status = unsafe {
                     c::$rm_spectralest_stft(
@@ -614,11 +578,7 @@ macro_rules! compare_precision {
                 let mut result = [0];
                 let mut result_stage = result;
                 let expected = rust::istft(x, window, hop, out, scratch);
-                let mut detail = c::Detail {
-                    kind: 0,
-                    argument: [0; 64],
-                    reason: [0; 256],
-                };
+                let mut detail = detail();
                 // SAFETY: All arrays are initialized, alive and separate, with matching staging lengths.
                 let status = unsafe {
                     c::$rm_spectralest_istft(
@@ -657,11 +617,7 @@ macro_rules! compare_precision {
                 let (mut c_out, old_out, mut stage_out) = copies(out);
                 let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
                 let expected = rust::analytic_signal(x, out, scratch);
-                let mut detail = c::Detail {
-                    kind: 0,
-                    argument: [0; 64],
-                    reason: [0; 256],
-                };
+                let mut detail = detail();
                 // SAFETY: All arrays are initialized, alive and separate, with matching staging lengths.
                 let status = unsafe {
                     c::$rm_spectralest_analytic_signal(
@@ -703,11 +659,7 @@ macro_rules! compare_precision {
                 let mut result = [0];
                 let mut result_stage = result;
                 let expected = rust::stft_u(x, std_dev, window, hop, out, variance, scratch);
-                let mut detail = c::Detail {
-                    kind: 0,
-                    argument: [0; 64],
-                    reason: [0; 256],
-                };
+                let mut detail = detail();
                 // SAFETY: All arrays are initialized, alive and separate, with matching staging lengths.
                 let status = unsafe {
                     c::$rm_spectralest_stft_u(
@@ -753,11 +705,7 @@ macro_rules! compare_precision {
                 let (mut c_variance, old_variance, mut stage_variance) = copies(variance);
                 let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
                 let expected = rust::analytic_signal_u(x, std_dev, out, variance, scratch);
-                let mut detail = c::Detail {
-                    kind: 0,
-                    argument: [0; 64],
-                    reason: [0; 256],
-                };
+                let mut detail = detail();
                 // SAFETY: All arrays are initialized, alive and separate, with matching staging lengths.
                 let status = unsafe {
                     c::$rm_spectralest_analytic_signal_u(
@@ -798,11 +746,7 @@ macro_rules! compare_precision {
                 let (mut c_power, old_power, mut stage_power) = copies(power);
                 let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
                 let expected = rust::multitaper(x, rate, tapers, power, scratch);
-                let mut detail = c::Detail {
-                    kind: 0,
-                    argument: [0; 64],
-                    reason: [0; 256],
-                };
+                let mut detail = detail();
                 // SAFETY: All arrays are initialized, alive and separate, with matching staging lengths.
                 let status = unsafe {
                     c::$rm_spectralest_multitaper(
@@ -842,11 +786,7 @@ macro_rules! compare_precision {
                 let (mut c_power, old_power, mut stage_power) = copies(power);
                 let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
                 let expected = rust::multitaper_adaptive(x, rate, tapers, power, scratch);
-                let mut detail = c::Detail {
-                    kind: 0,
-                    argument: [0; 64],
-                    reason: [0; 256],
-                };
+                let mut detail = detail();
                 // SAFETY: All arrays are initialized, alive and separate, with matching staging lengths.
                 let status = unsafe {
                     c::$rm_spectralest_multitaper_adaptive(
@@ -886,11 +826,7 @@ macro_rules! compare_precision {
                 let (mut c_f, old_f, mut stage_f) = copies(f);
                 let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
                 let expected = rust::multitaper_f_test(x, rate, tapers, f, scratch);
-                let mut detail = c::Detail {
-                    kind: 0,
-                    argument: [0; 64],
-                    reason: [0; 256],
-                };
+                let mut detail = detail();
                 // SAFETY: All arrays are initialized, alive and separate, with matching staging lengths.
                 let status = unsafe {
                     c::$rm_spectralest_multitaper_f_test(
@@ -957,11 +893,7 @@ macro_rules! compare_precision {
                     },
                     scratch,
                 );
-                let mut detail = c::Detail {
-                    kind: 0,
-                    argument: [0; 64],
-                    reason: [0; 256],
-                };
+                let mut detail = detail();
                 // SAFETY: All arrays are initialized, alive and separate, with matching staging lengths.
                 let status = unsafe {
                     c::$rm_spectralest_multitaper_u(
@@ -1021,11 +953,7 @@ macro_rules! compare_precision {
             ) -> Result<(), Error> {
                 let (mut c_power, old_power, mut stage_power) = copies(power);
                 let expected = rust::lomb_scargle(t, y, std_dev, frequencies, options, power);
-                let mut detail = c::Detail {
-                    kind: 0,
-                    argument: [0; 64],
-                    reason: [0; 256],
-                };
+                let mut detail = detail();
                 // SAFETY: All arrays are initialized, alive and separate, with matching staging lengths.
                 let status = unsafe {
                     c::$rm_spectralest_lomb_scargle(
@@ -1067,11 +995,7 @@ macro_rules! compare_precision {
                 let (mut c_scratch, old_scratch, mut stage_scratch) = copies(scratch);
                 let expected =
                     rust::lomb_scargle_fast(t, y, std_dev, frequencies, options, power, scratch);
-                let mut detail = c::Detail {
-                    kind: 0,
-                    argument: [0; 64],
-                    reason: [0; 256],
-                };
+                let mut detail = detail();
                 // SAFETY: All arrays are initialized, alive and separate, with matching staging lengths.
                 let status = unsafe {
                     c::$rm_spectralest_lomb_scargle_fast(
@@ -1131,11 +1055,7 @@ macro_rules! compare_precision {
                         bias: &mut *uncertainty.bias,
                     },
                 );
-                let mut detail = c::Detail {
-                    kind: 0,
-                    argument: [0; 64],
-                    reason: [0; 256],
-                };
+                let mut detail = detail();
                 // SAFETY: All arrays are initialized, alive and separate, with matching staging lengths.
                 let status = unsafe {
                     c::$rm_spectralest_lomb_scargle_u(
@@ -1181,11 +1101,7 @@ macro_rules! compare_precision {
                 let mut result = [0.0];
                 let mut result_stage = result;
                 let expected = rust::false_alarm_probability(power, samples, options);
-                let mut detail = c::Detail {
-                    kind: 0,
-                    argument: [0; 64],
-                    reason: [0; 256],
-                };
+                let mut detail = detail();
                 // SAFETY: All arrays are initialized, alive and separate, with matching staging lengths.
                 let status = unsafe {
                     c::$rm_spectralest_false_alarm_probability(
@@ -1219,11 +1135,7 @@ macro_rules! compare_precision {
                 let mut result = [0.0];
                 let mut result_stage = result;
                 let expected = rust::tone_frequency(x, work);
-                let mut detail = c::Detail {
-                    kind: 0,
-                    argument: [0; 64],
-                    reason: [0; 256],
-                };
+                let mut detail = detail();
                 // SAFETY: All arrays are initialized, alive and separate, with matching staging lengths.
                 let status = unsafe {
                     c::$rm_spectralest_tone_frequency(
@@ -1261,11 +1173,7 @@ macro_rules! compare_precision {
                 }];
                 let mut result_stage = result;
                 let expected = rust::tone_frequency_u(x, std_dev, work);
-                let mut detail = c::Detail {
-                    kind: 0,
-                    argument: [0; 64],
-                    reason: [0; 256],
-                };
+                let mut detail = detail();
                 // SAFETY: All arrays are initialized, alive and separate, with matching staging lengths.
                 let status = unsafe {
                     c::$rm_spectralest_tone_frequency_u(
@@ -1313,11 +1221,7 @@ macro_rules! compare_precision {
                 let (mut c_out, old_out, mut stage_out) = copies(out);
                 let (mut c_work, old_work, mut stage_work) = copies(work);
                 let expected = rust::naff(x, count, out, work);
-                let mut detail = c::Detail {
-                    kind: 0,
-                    argument: [0; 64],
-                    reason: [0; 256],
-                };
+                let mut detail = detail();
                 // SAFETY: All arrays are initialized, alive and separate, with matching staging lengths.
                 let status = unsafe {
                     c::$rm_spectralest_naff(
@@ -1736,4 +1640,13 @@ fn check_error(error: Error, status: i32, detail: &c::Detail) {
 #[cfg(test)]
 fn copies<T: Copy>(values: &[T]) -> (Vec<T>, Vec<T>, Vec<T>) {
     (values.to_vec(), values.to_vec(), values.to_vec())
+}
+
+#[cfg(test)]
+fn detail() -> c::Detail {
+    c::Detail {
+        kind: 0,
+        argument: [0; 64],
+        reason: [0; 256],
+    }
 }
