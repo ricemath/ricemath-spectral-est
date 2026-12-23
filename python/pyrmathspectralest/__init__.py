@@ -718,7 +718,7 @@ class WelchStream:
                 "used": used,
                 "result": 1,
                 "power": bins,
-                "scratch": len(self._window),
+                "scratch": 4 * len(self._window),
             },
         )
         return r["power"]
