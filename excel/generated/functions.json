@@ -1,0 +1,838 @@
+{
+  "functions": [
+    {
+      "id": "ANALYTIC_SIGNAL",
+      "name": "ANALYTIC_SIGNAL",
+      "description": "The analytic signal of real samples.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Real samples as a range (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "One row for each sample: real and imaginary part (signal unit)."
+      }
+    },
+    {
+      "id": "ANALYTIC_SIGNAL_U",
+      "name": "ANALYTIC_SIGNAL_U",
+      "description": "The analytic signal with its variances.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Real samples as a range (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "stdDev",
+          "description": "Standard uncertainty of the samples, one cell or one for each sample (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "One row for each sample: re, im, variance of re, of im, covariance."
+      }
+    },
+    {
+      "id": "COHERENT_GAIN",
+      "name": "COHERENT_GAIN",
+      "description": "The coherent gain of a window, which is its mean.",
+      "parameters": [
+        {
+          "name": "window",
+          "description": "The window samples as a range (no unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar",
+        "description": "The mean of the window (no unit)."
+      }
+    },
+    {
+      "id": "COSINE_WINDOW",
+      "name": "COSINE_WINDOW",
+      "description": "A cosine-sum window.",
+      "parameters": [
+        {
+          "name": "window",
+          "description": "Window number: 0 rectangular, 1 hann, 2 hamming, 3 blackman, 4 blackmanHarris, 5 flatTop.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "symmetry",
+          "description": "0 symmetric, 1 periodic.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length",
+          "description": "Number of samples, a whole number of 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "The window as a column (no unit)."
+      }
+    },
+    {
+      "id": "DPSS",
+      "name": "DPSS",
+      "description": "Slepian (DPSS) tapers. The result has one row for each taper. Its fields are the samples of the taper, then the concentration ratio in the last column.",
+      "parameters": [
+        {
+          "name": "halfBandwidth",
+          "description": "Half bandwidth in bins, more than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "count",
+          "description": "Number of tapers, a whole number of 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length",
+          "description": "Number of samples of each taper, a whole number of 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "The tapers (no unit), each row ending with its ratio (0 to 1)."
+      }
+    },
+    {
+      "id": "FALSE_ALARM_PROBABILITY",
+      "name": "FALSE_ALARM_PROBABILITY",
+      "description": "The false alarm probability of a normalized Lomb-Scargle power.",
+      "parameters": [
+        {
+          "name": "power",
+          "description": "Normalized power, 0 or more (no unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "samples",
+          "description": "Number of samples, a whole number of 3 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms",
+          "description": "Number of harmonic terms, a whole number of 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fitMean",
+          "description": "TRUE if the mean was fitted.",
+          "type": "boolean",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar",
+        "description": "The probability from 0 to 1 (no unit)."
+      }
+    },
+    {
+      "id": "FAST_SCRATCH_LEN",
+      "name": "FAST_SCRATCH_LEN",
+      "description": "The number of scratch values of the fast Lomb-Scargle method.",
+      "parameters": [
+        {
+          "name": "count",
+          "description": "Number of frequencies, a whole number of 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms",
+          "description": "Number of harmonic terms, a whole number of 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fitMean",
+          "description": "TRUE to fit the mean.",
+          "type": "boolean",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar",
+        "description": "The number of scratch values (count)."
+      }
+    },
+    {
+      "id": "ISTFT",
+      "name": "ISTFT",
+      "description": "The inverse short-time Fourier transform.",
+      "parameters": [
+        {
+          "name": "values",
+          "description": "Frames as a range with two columns: real and imaginary part.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "window",
+          "description": "The window samples as a range (no unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "hop",
+          "description": "Step between frames in samples, a whole number of 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "The samples as a column (signal unit)."
+      }
+    },
+    {
+      "id": "KAISER",
+      "name": "KAISER",
+      "description": "A Kaiser window.",
+      "parameters": [
+        {
+          "name": "beta",
+          "description": "Shape parameter, at least 0 (no unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length",
+          "description": "Number of samples, a whole number of 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "The window as a column (no unit)."
+      }
+    },
+    {
+      "id": "LOMB_SCARGLE",
+      "name": "LOMB_SCARGLE",
+      "description": "The Lomb-Scargle power of uneven samples.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Sample times as a range (s).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Sample values as a range (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "stdDev",
+          "description": "Standard uncertainty of the samples, one cell or one for each sample (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "frequencies",
+          "description": "Frequencies as a range (Hz), more than 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "terms",
+          "description": "Number of harmonic terms, a whole number of 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fitMean",
+          "description": "TRUE to fit the mean.",
+          "type": "boolean",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "The normalized power of each frequency as a column (no unit)."
+      }
+    },
+    {
+      "id": "LOMB_SCARGLE_FAST",
+      "name": "LOMB_SCARGLE_FAST",
+      "description": "The fast approximate Lomb-Scargle power for evenly spaced frequencies.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Sample times as a range (s).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Sample values as a range (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "stdDev",
+          "description": "Standard uncertainty of the samples, one cell or one for each sample (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "frequencies",
+          "description": "Evenly spaced frequencies as a range (Hz).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "terms",
+          "description": "Number of harmonic terms, a whole number of 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fitMean",
+          "description": "TRUE to fit the mean.",
+          "type": "boolean",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "The normalized power of each frequency as a column (no unit)."
+      }
+    },
+    {
+      "id": "LOMB_SCARGLE_U",
+      "name": "LOMB_SCARGLE_U",
+      "description": "The Lomb-Scargle power with its uncertainty.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Sample times as a range (s).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Sample values as a range (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "stdDev",
+          "description": "Standard uncertainty of the samples, one cell or one for each sample (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "frequencies",
+          "description": "Frequencies as a range (Hz), more than 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "terms",
+          "description": "Number of harmonic terms, a whole number of 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fitMean",
+          "description": "TRUE to fit the mean.",
+          "type": "boolean",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "One row for each frequency: power, standard uncertainty, bias (no unit)."
+      }
+    },
+    {
+      "id": "MULTITAPER",
+      "name": "MULTITAPER",
+      "description": "The multitaper power spectrum with equal weights.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Real samples as a range (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rate",
+          "description": "Sample rate in Hz, more than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "halfBandwidth",
+          "description": "Half bandwidth of the tapers in bins, more than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tapers",
+          "description": "Number of tapers, a whole number of 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "The power of the bins 0 to n/2 as a column (signal unit squared per Hz)."
+      }
+    },
+    {
+      "id": "MULTITAPER_ADAPTIVE",
+      "name": "MULTITAPER_ADAPTIVE",
+      "description": "The multitaper power spectrum with adaptive weights.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Real samples as a range (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rate",
+          "description": "Sample rate in Hz, more than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "halfBandwidth",
+          "description": "Half bandwidth of the tapers in bins, more than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tapers",
+          "description": "Number of tapers, a whole number of 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "The power of the bins 0 to n/2 as a column (signal unit squared per Hz)."
+      }
+    },
+    {
+      "id": "MULTITAPER_F_TEST",
+      "name": "MULTITAPER_F_TEST",
+      "description": "The harmonic F statistic of the multitaper method.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Real samples as a range (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rate",
+          "description": "Sample rate in Hz, more than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "halfBandwidth",
+          "description": "Half bandwidth of the tapers in bins, more than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tapers",
+          "description": "Number of tapers, a whole number of 2 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "The F statistic of the bins 0 to n/2 as a column (no unit)."
+      }
+    },
+    {
+      "id": "MULTITAPER_U",
+      "name": "MULTITAPER_U",
+      "description": "The multitaper power spectrum with its uncertainty.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Real samples as a range (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "stdDev",
+          "description": "Standard uncertainty of the samples, one cell or one for each sample (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rate",
+          "description": "Sample rate in Hz, more than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "halfBandwidth",
+          "description": "Half bandwidth of the tapers in bins, more than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tapers",
+          "description": "Number of tapers, a whole number of 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "weighting",
+          "description": "0 equal, 1 adaptive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "One row for each bin: power, standard uncertainty, bias, degrees of freedom."
+      }
+    },
+    {
+      "id": "NAFF",
+      "name": "NAFF",
+      "description": "The frequencies of several tones, strongest first.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Complex samples as a range with two columns: real and imaginary part (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "count",
+          "description": "Number of tones, a whole number of 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "The frequencies as a column (cycles per sample)."
+      }
+    },
+    {
+      "id": "NOISE_BANDWIDTH",
+      "name": "NOISE_BANDWIDTH",
+      "description": "The equivalent noise bandwidth of a window.",
+      "parameters": [
+        {
+          "name": "window",
+          "description": "The window samples as a range (no unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar",
+        "description": "The bandwidth in bins."
+      }
+    },
+    {
+      "id": "POLAR",
+      "name": "POLAR",
+      "description": "The amplitude and phase of a complex value, with uncertainties.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Real part (signal unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "im",
+          "description": "Imaginary part (signal unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "varRe",
+          "description": "Variance of the real part (signal unit squared).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "varIm",
+          "description": "Variance of the imaginary part (signal unit squared).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "covariance",
+          "description": "Covariance of the two parts (signal unit squared).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "One row: amplitude, amplitude uncertainty, phase, phase uncertainty (phase in rad)."
+      }
+    },
+    {
+      "id": "STFT",
+      "name": "STFT",
+      "description": "The short-time Fourier transform with a hop.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Real samples as a range (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "window",
+          "description": "The window samples as a range (no unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "hop",
+          "description": "Step between frames in samples, a whole number of 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "One row for each bin of each frame, in time order: real and imaginary part."
+      }
+    },
+    {
+      "id": "STFT_U",
+      "name": "STFT_U",
+      "description": "The short-time Fourier transform with its variances.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Real samples as a range (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "stdDev",
+          "description": "Standard uncertainty of the samples, one cell or one for each sample (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "window",
+          "description": "The window samples as a range (no unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "hop",
+          "description": "Step between frames in samples, a whole number of 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "One row for each bin of each frame: re, im, variance of re, of im, covariance."
+      }
+    },
+    {
+      "id": "TONE_FREQUENCY",
+      "name": "TONE_FREQUENCY",
+      "description": "The frequency of the strongest tone in complex samples.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Complex samples as a range with two columns: real and imaginary part (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar",
+        "description": "The frequency in cycles per sample, from -0.5 to 0.5."
+      }
+    },
+    {
+      "id": "TONE_FREQUENCY_U",
+      "name": "TONE_FREQUENCY_U",
+      "description": "The frequency of the strongest tone with its uncertainty.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Complex samples as a range with two columns: real and imaginary part (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "stdDev",
+          "description": "Standard uncertainty: one cell, or two columns for real and imaginary part (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "One row: frequency, standard uncertainty (cycles per sample)."
+      }
+    },
+    {
+      "id": "WELCH",
+      "name": "WELCH",
+      "description": "The Welch power spectrum.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Real samples as a range (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rate",
+          "description": "Sample rate in Hz, more than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "window",
+          "description": "The window samples as a range (no unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "overlap",
+          "description": "Overlap in samples, less than the window length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "detrend",
+          "description": "0 none, 1 constant.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scaling",
+          "description": "0 density, 1 spectrum.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "The power of the bins 0 to length/2 as a column (signal unit squared per Hz for density)."
+      }
+    },
+    {
+      "id": "WELCH_U",
+      "name": "WELCH_U",
+      "description": "The Welch power spectrum with its uncertainty.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Real samples as a range (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "stdDev",
+          "description": "Standard uncertainty of the samples, one cell or one for each sample (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rate",
+          "description": "Sample rate in Hz, more than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "window",
+          "description": "The window samples as a range (no unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "overlap",
+          "description": "Overlap in samples, less than the window length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "detrend",
+          "description": "0 none, 1 constant.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scaling",
+          "description": "0 density, 1 spectrum.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "One row for each bin: power, standard uncertainty, bias, degrees of freedom."
+      }
+    }
+  ]
+}
