@@ -41,7 +41,7 @@ for my $row (@lines) {
 my $total = scalar @lines;
 my $bad   = scalar @diffs;
 note "replayed lines: $total, equal: $same, different: $bad";
-note $_ for grep { defined } @diffs[ 0 .. ( $#diffs < 9 ? $#diffs : 9 ) ];
+note $_ for grep {defined} @diffs[ 0 .. ( $#diffs < 9 ? $#diffs : 9 ) ];
 is( $bad, 0, 'every R line has the same status, bits and detail' );
 
 done_testing;
