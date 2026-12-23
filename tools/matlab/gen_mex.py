@@ -267,8 +267,10 @@ def render_table(bound: list[dict[str, Any]], structs: dict[str, Any]) -> str:
         is_struct = 1 if fn["result"][0][1] else 0
         out.extend(
             (
-                f'    {{"{name}", {len(fn["inputs"])}, rm_mex_in_{name}, '
-                f"{len(fn['result'])}, rm_mex_out_{name}, {is_struct},",
+                (
+                    f'    {{"{name}", {len(fn["inputs"])}, rm_mex_in_{name}, '
+                    f"{len(fn['result'])}, rm_mex_out_{name}, {is_struct},"
+                ),
                 f"     rm_mex_call_{name}_f64, rm_mex_call_{name}_f32}},",
             )
         )
