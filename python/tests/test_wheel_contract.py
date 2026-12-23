@@ -5,6 +5,10 @@ Run: python3 -B -m unittest discover -s python/tests -t python
 
 from __future__ import annotations
 
+import ast
+import ctypes
+import importlib.util
+import os
 import shutil
 import subprocess
 import sys
@@ -12,6 +16,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 PYTHON = Path(__file__).resolve().parents[1]
 ROOT = PYTHON.parent
@@ -29,7 +34,7 @@ def _library_name() -> str:
 
 
 def _is_library(name: str) -> bool:
-    return name.endswith(SUFFIXES) and STEM in name
+    return name.endswith(SUFFIXES)
 
 
 def _built_library() -> Path | None:
@@ -44,9 +49,24 @@ class WheelContract(unittest.TestCase):
         self.assertIn('"_lib/*"', text)
 
     def test_loader_looks_in_lib_folder_first(self) -> None:
-        """Given the loader source, when the places are read, then _lib/ beside the module comes before target/."""
-        text = (PYTHON / PACKAGE / "_native.py").read_text(encoding="utf-8")
-        self.assertLess(text.index('here / "_lib"'), text.index('"target"'))
+        """Given bundled and fallback libraries, when loading, then _lib/ comes first and fallbacks still work."""
+        source = PYTHON / PACKAGE / "_native.py"
+        tree = ast.parse(source.read_text(encoding="utf-8"))
+        tree.body = [
+            node for node in tree.body
+            if isinstance(node, ast.FunctionDef) and node.name in {"_load", "_library_names"}
+        ]
+        namespace = {"__file__": str(source), "ctypes": ctypes, "os": os, "sys": sys, "Path": Path}
+        exec(compile(tree, str(source), "exec"), namespace)
+        bundled = source.parent / "_lib" / _library_name()
+        override = str(source.parent / "override" / _library_name())
+        release = ROOT / "target" / "release" / _library_name()
+        for available, expected in (({bundled, Path(override), release}, bundled),
+                                    ({Path(override), release}, Path(override)), ({release}, release)):
+            with self.subTest(expected=expected), patch.dict(os.environ, {"PYRMATHSPECTRALEST_LIB": override}):
+                with patch.object(Path, "is_file", lambda path: path in available), patch.object(ctypes, "CDLL") as load:
+                    namespace["_load"]()
+                    load.assert_called_once_with(str(expected))
 
     def test_no_library_or_build_output_is_tracked(self) -> None:
         """Given the tracked files, when listed, then none is a built library or a build output."""
@@ -68,6 +88,9 @@ class WheelContract(unittest.TestCase):
 
     def test_wheel_has_one_library_and_runs_alone(self) -> None:
         """Given the library in _lib/, when the wheel is built and unpacked alone, then it holds one library and a call works."""
+        for tool in ("pip", "setuptools", "wheel"):
+            if importlib.util.find_spec(tool) is None:
+                self.skipTest(f"offline wheel build needs {tool}")
         library = _built_library()
         if library is None:
             self.skipTest("the C library is not built (target/release)")
@@ -89,31 +112,34 @@ class WheelContract(unittest.TestCase):
                 text=True,
                 timeout=50,
             )
-            if result.returncode != 0:
-                self.skipTest("no offline build tool: " + result.stderr[-200:])
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             wheels = list(out.glob("*.whl"))
             self.assertEqual(len(wheels), 1)
             empty = Path(tmp) / "empty"
             empty.mkdir()
             with zipfile.ZipFile(wheels[0]) as z:
                 libs = [n for n in z.namelist() if _is_library(n)]
-                self.assertEqual(len(libs), 1, libs)
+                self.assertEqual(libs, [f"{PACKAGE}/_lib/{_library_name()}"])
                 z.extractall(empty)
             code = (
                 "import os\n"
                 "os.environ.pop('PYRMATHSPECTRALEST_LIB', None)\n"
+                "import sys\n"
+                "sys.path.insert(0, " + repr(str(empty)) + ")\n"
                 "import " + PACKAGE + " as m\n"
+                "from " + PACKAGE + " import _native\n"
+                "assert _native._LIB._name == " + repr(str(empty / PACKAGE / "_lib" / _library_name())) + "\n"
                 "assert os.path.realpath(m.__file__).startswith(os.path.realpath(" + repr(str(empty)) + "))\n"
                 "w = m.cosine_window('hann', 'periodic', 8)\n"
                 "assert len(w) == 8 and abs(w[0]) < 1e-12 and abs(w[4] - 1) < 1e-12, w\n"
             )
             run = subprocess.run(
-                [sys.executable, "-c", code],
+                [sys.executable, "-I", "-c", code],
                 cwd=empty,
                 capture_output=True,
                 text=True,
                 timeout=30,
-                env={"PYTHONPATH": str(empty)},
+                env={key: value for key, value in os.environ.items() if key not in {"PYTHONPATH", "PYRMATHSPECTRALEST_LIB"}},
             )
             self.assertEqual(run.returncode, 0, run.stderr)
 

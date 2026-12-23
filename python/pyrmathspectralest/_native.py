@@ -52,12 +52,12 @@ def _library_names() -> list[str]:
 
 def _load() -> ctypes.CDLL:
     here = Path(__file__).resolve().parent
-    places: list[Path] = []
+    places = [here / "_lib" / name for name in _library_names()]
     env = os.environ.get("PYRMATHSPECTRALEST_LIB")
     if env:
         places.append(Path(env))
     for name in _library_names():
-        places.extend((here / "_lib" / name, here.parent.parent / "target" / "release" / name))
+        places.append(here.parent.parent / "target" / "release" / name)
     for place in places:
         if place.is_file():
             return ctypes.CDLL(str(place))
