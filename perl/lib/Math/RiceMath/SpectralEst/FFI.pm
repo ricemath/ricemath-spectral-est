@@ -33,8 +33,8 @@ my %EXPAND = (
         [ bias                => 'bF', 'bias' ],
         [ degrees_of_freedom  => 'bF', 'degrees_of_freedom' ]
     ],
-    Y => [ [ uncertainty_std_dev => 'bF', 'std_dev' ], [ bias => 'bF', 'bias' ] ],
-    L => [ [ terms               => 'S',  'terms' ],   [ fit_mean => 'U', 'fit_mean' ] ],
+    Y => [ [ uncertainty_std_dev => 'bF', 'std_dev' ], [ bias     => 'bF', 'bias' ] ],
+    L => [ [ terms               => 'S',  'terms' ],   [ fit_mean => 'U',  'fit_mean' ] ],
     W => [
         [ overlap => 'S', 'overlap' ],
         [ detrend => 'U', 'detrend' ],

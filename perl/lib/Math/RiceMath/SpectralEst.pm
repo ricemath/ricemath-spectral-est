@@ -30,23 +30,15 @@ my @TABLE = (
     [ stft             => 'x:vF window:vF hop:S out:bC scratch:bC result:rS' ],
     [ istft            => 'x:vC window:vF hop:S out:bF scratch:bC result:rS' ],
     [ analytic_signal  => 'x:vF out:bC scratch:bC' ],
-    [   stft_u =>
-            'x:vF std_dev:vF window:vF hop:S out:bC variance:bV scratch:bC result:rS'
-    ],
+    [ stft_u => 'x:vF std_dev:vF window:vF hop:S out:bC variance:bV scratch:bC result:rS' ],
     [ analytic_signal_u => 'x:vF std_dev:vF out:bC variance:bV scratch:bC' ],
     [ lomb_scargle      => 't:vF y:vF std_dev:vF frequencies:vF options:L power:bF' ],
     [ fast_scratch_len  => 'count:S options:L result:rS' ],
-    [   lomb_scargle_fast =>
-            't:vF y:vF std_dev:vF frequencies:vF options:L power:bF scratch:bD'
-    ],
-    [   lomb_scargle_u =>
-            't:vF y:vF std_dev:vF frequencies:vF options:L power:bF uncertainty:Y'
-    ],
+    [ lomb_scargle_fast => 't:vF y:vF std_dev:vF frequencies:vF options:L power:bF scratch:bD' ],
+    [ lomb_scargle_u    => 't:vF y:vF std_dev:vF frequencies:vF options:L power:bF uncertainty:Y' ],
     [ false_alarm_probability => 'power:F samples:S options:L result:rF' ],
     [ welch                   => 'x:vF rate:F window:vF options:W power:bF scratch:bF' ],
-    [   welch_u =>
-            'x:vF std_dev:vF rate:F window:vF options:W power:bF uncertainty:X scratch:bF'
-    ],
+    [ welch_u => 'x:vF std_dev:vF rate:F window:vF options:W power:bF uncertainty:X scratch:bF' ],
     [ cosine_window => 'window:U symmetry:U out:bF' ],
 );
 
