@@ -26,7 +26,7 @@
   as.double(x)
 }
 .complex <- function(x, name = "x") {
-  if (!is.numeric(x)) .fail(name, "must be a numeric array")
+  if (!is.numeric(x) && !is.complex(x)) .fail(name, "must be a numeric array")
   as.double(rbind(Re(x), Im(x)))
 }
 .pairs <- function(x) complex(real = x[seq.int(1L, length(x), 2L)],

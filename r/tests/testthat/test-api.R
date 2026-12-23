@@ -13,7 +13,7 @@ check_rows <- function(name, run, factor = 256) {
     got <- run(args, nums(row$value))
     want <- nums(row$value)
     expect_length(got, length(want))
-    expect_lte(max(abs(got - want)), factor * .Machine$double.eps * as.double(row$scale), info = paste(name, j))
+    expect_lte(max(abs(got - want)), factor * .Machine$double.eps * as.double(row$scale))
   }
 }
 

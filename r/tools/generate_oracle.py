@@ -30,8 +30,8 @@ for export, struct in exports:
             if name in ('power','uncertainty_std_dev','bias','degrees_of_freedom'):
                 n = 3 if base.startswith('lomb') else 5 if base.startswith('welch') else 9
             if name == 'out':
-                n = 32 if base == 'dpss' else 8 if base in ('cosine_window','kaiser') else 15 if base.startswith('stft') else 1 if base=='naff' else 16
-            if name == 'variance' and base.startswith('stft'): n = 15
+                n = 32 if base == 'dpss' else 8 if base in ('cosine_window','kaiser') else 25 if base.startswith('stft') else 1 if base=='naff' else 16
+            if name == 'variance' and base.startswith('stft'): n = 25
             if name == 'x' and base == 'istft': n = 5
             if name == 'out' and base == 'istft': n = 8
             if name == 'x' and base in ('welch_new', 'welch_finish'): n = 0

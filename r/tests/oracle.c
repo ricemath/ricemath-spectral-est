@@ -266,10 +266,10 @@ int main(void) {
         a.window.data = p_window;
         a.window.len = 8;
         a.hop = 2;
-        rm_complex_f64 p_out[15] = {0};
+        rm_complex_f64 p_out[25] = {0};
         a.out.data = p_out;
-        a.out.len = 15;
-        rm_complex_f64 s_out[15] = {0};
+        a.out.len = 25;
+        rm_complex_f64 s_out[25] = {0};
         a.out.staging = s_out;
         rm_complex_f64 p_scratch[8192] = {0};
         a.scratch.data = p_scratch;
@@ -284,7 +284,7 @@ int main(void) {
         int status = rm_spectralest_stft(a, &detail);
         if (status != RM_OK) { fprintf(stderr, "stft: %s %s\n", detail.argument, detail.reason); return 1; }
         printf("stft\tout\t");
-        for (size_t i=0; i<15; ++i) {
+        for (size_t i=0; i<25; ++i) {
             printf("%.17g,", (double)p_out[i].re);
             printf("%.17g,", (double)p_out[i].im);
         }
@@ -390,15 +390,15 @@ int main(void) {
         a.window.data = p_window;
         a.window.len = 8;
         a.hop = 2;
-        rm_complex_f64 p_out[15] = {0};
+        rm_complex_f64 p_out[25] = {0};
         a.out.data = p_out;
-        a.out.len = 15;
-        rm_complex_f64 s_out[15] = {0};
+        a.out.len = 25;
+        rm_complex_f64 s_out[25] = {0};
         a.out.staging = s_out;
-        rm_complexvariance_f64 p_variance[15] = {0};
+        rm_complexvariance_f64 p_variance[25] = {0};
         a.variance.data = p_variance;
-        a.variance.len = 15;
-        rm_complexvariance_f64 s_variance[15] = {0};
+        a.variance.len = 25;
+        rm_complexvariance_f64 s_variance[25] = {0};
         a.variance.staging = s_variance;
         rm_complex_f64 p_scratch[8192] = {0};
         a.scratch.data = p_scratch;
@@ -413,13 +413,13 @@ int main(void) {
         int status = rm_spectralest_stft_u(a, &detail);
         if (status != RM_OK) { fprintf(stderr, "stft_u: %s %s\n", detail.argument, detail.reason); return 1; }
         printf("stft_u\tout\t");
-        for (size_t i=0; i<15; ++i) {
+        for (size_t i=0; i<25; ++i) {
             printf("%.17g,", (double)p_out[i].re);
             printf("%.17g,", (double)p_out[i].im);
         }
         putchar('\n');
         printf("stft_u\tvariance\t");
-        for (size_t i=0; i<15; ++i) {
+        for (size_t i=0; i<25; ++i) {
             printf("%.17g,", (double)p_variance[i].re);
             printf("%.17g,", (double)p_variance[i].im);
             printf("%.17g,", (double)p_variance[i].covariance);
@@ -1370,10 +1370,10 @@ int main(void) {
         a.window.data = p_window;
         a.window.len = 8;
         a.hop = 2;
-        rm_complex_f32 p_out[15] = {0};
+        rm_complex_f32 p_out[25] = {0};
         a.out.data = p_out;
-        a.out.len = 15;
-        rm_complex_f32 s_out[15] = {0};
+        a.out.len = 25;
+        rm_complex_f32 s_out[25] = {0};
         a.out.staging = s_out;
         rm_complex_f32 p_scratch[8192] = {0};
         a.scratch.data = p_scratch;
@@ -1388,7 +1388,7 @@ int main(void) {
         int status = rm_spectralest_stft_f32(a, &detail);
         if (status != RM_OK) { fprintf(stderr, "stft_f32: %s %s\n", detail.argument, detail.reason); return 1; }
         printf("stft_f32\tout\t");
-        for (size_t i=0; i<15; ++i) {
+        for (size_t i=0; i<25; ++i) {
             printf("%.17g,", (double)p_out[i].re);
             printf("%.17g,", (double)p_out[i].im);
         }
@@ -1494,15 +1494,15 @@ int main(void) {
         a.window.data = p_window;
         a.window.len = 8;
         a.hop = 2;
-        rm_complex_f32 p_out[15] = {0};
+        rm_complex_f32 p_out[25] = {0};
         a.out.data = p_out;
-        a.out.len = 15;
-        rm_complex_f32 s_out[15] = {0};
+        a.out.len = 25;
+        rm_complex_f32 s_out[25] = {0};
         a.out.staging = s_out;
-        rm_complexvariance_f32 p_variance[15] = {0};
+        rm_complexvariance_f32 p_variance[25] = {0};
         a.variance.data = p_variance;
-        a.variance.len = 15;
-        rm_complexvariance_f32 s_variance[15] = {0};
+        a.variance.len = 25;
+        rm_complexvariance_f32 s_variance[25] = {0};
         a.variance.staging = s_variance;
         rm_complex_f32 p_scratch[8192] = {0};
         a.scratch.data = p_scratch;
@@ -1517,13 +1517,13 @@ int main(void) {
         int status = rm_spectralest_stft_u_f32(a, &detail);
         if (status != RM_OK) { fprintf(stderr, "stft_u_f32: %s %s\n", detail.argument, detail.reason); return 1; }
         printf("stft_u_f32\tout\t");
-        for (size_t i=0; i<15; ++i) {
+        for (size_t i=0; i<25; ++i) {
             printf("%.17g,", (double)p_out[i].re);
             printf("%.17g,", (double)p_out[i].im);
         }
         putchar('\n');
         printf("stft_u_f32\tvariance\t");
-        for (size_t i=0; i<15; ++i) {
+        for (size_t i=0; i<25; ++i) {
             printf("%.17g,", (double)p_variance[i].re);
             printf("%.17g,", (double)p_variance[i].im);
             printf("%.17g,", (double)p_variance[i].covariance);
