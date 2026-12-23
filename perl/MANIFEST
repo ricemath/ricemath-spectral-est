@@ -7,3 +7,4 @@ t/00-dist.t
 lib/Math/RiceMath/SpectralEst/Error.pm
 lib/Math/RiceMath/SpectralEst/FFI.pm
 t/02-part2.t
+t/03-part3.t
