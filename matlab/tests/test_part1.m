@@ -14,7 +14,7 @@ end
 %! % polar: value 3+4i, variance 0.25, 0.25, covariance 0 (Rust bits).
 %! r = ricemath.spectralest.polar(3, 4, 0.25, 0.25, 0);
 %! assert(rm_bits(r.amplitude), '4014000000000000');
-%! assert(rm_bits(r.amplitude_std_dev), '3FE0000000000000'(1:16) );
+%! assert(rm_bits(r.amplitude_std_dev), '3fe0000000000000');
 
 %!test
 %! r = ricemath.spectralest.polar(3, 4, 0.25, 0.25, 0);
