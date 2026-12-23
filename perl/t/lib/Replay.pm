@@ -57,9 +57,9 @@ my $COSINE_INDEX = {
 sub FUNCTIONS { my @names = sort keys %SUB; return @names }
 
 sub dbits       { my ($v) = @_; return sprintf '%016x', unpack 'Q<', pack 'd<', $v }
-sub bits_double { my ($h) = @_; return unpack 'd<', pack 'Q<', hex $h }
+sub bits_double { my ($h) = @_; return unpack 'd>', pack 'H16', $h }
 sub fbits       { my ($v) = @_; return sprintf '%08x', unpack 'L<', pack 'f<', $v }
-sub bits_float  { my ($h) = @_; return unpack 'f<', pack 'L<', hex $h }
+sub bits_float  { my ($h) = @_; return unpack 'f>', pack 'H8', $h }
 
 sub _slurp {
     my ($path) = @_;
@@ -75,7 +75,7 @@ sub read_results {
     my @records = _slurp($path);
     my ( @lines, $end );
     for my $text (@records) {
-        my @f = split /\t/x, $text, -1;
+        my @f = split /[\t ]/x, $text, -1;
         if ( $f[0] eq 'R' ) {
             my ( $name, $case ) = split /:/x, $f[3];
             push @lines,
