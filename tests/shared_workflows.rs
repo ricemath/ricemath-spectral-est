@@ -31,7 +31,7 @@ fn build_and_test_jobs_call_pinned_shared_workflows_without_publish() {
         "c-library-dir: capi",
         "replay-package: ricemath-spectral-est",
         "replay-results-variable: PYRMATHSPECTRALEST_EXPECTED",
-        "test-command: python -m unittest discover -s python/tests -t python -v",
+        "test-command: python -m unittest discover -s python/tests -t python/tests -v",
     ] {
         assert!(wheels.contains(input), "missing input: {input}");
     }
