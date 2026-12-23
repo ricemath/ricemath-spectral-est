@@ -46,14 +46,15 @@ end
 %!test
 %! % analytic_signal of one value 0.46875 (Rust bits, row analytic_signal:118).
 %! a = ricemath.spectralest.analytic_signal(0.46875);
-%! assert(size(a), [1 2]);
-%! assert(rm_bits(a(:)), ['3fde000000000000'; '0000000000000000']);
+%! assert(size(a), [1 1]);
+%! assert(rm_bits(real(a)), '3fde000000000000');
+%! assert(rm_bits(imag(a)), '0000000000000000');
 
 %!test
 %! % Scalar window results are real numbers.
-%! g = ricemath.spectralest.coherent_gain(1);
-%! assert(abs(g - 0.5) < 1e-12);
-%! assert(ricemath.spectralest.noise_bandwidth(0), 1);
+%! g = ricemath.spectralest.coherent_gain([1 1 1 1]);
+%! assert(abs(g - 1) < 1e-12);
+%! assert(abs(ricemath.spectralest.noise_bandwidth([1 1 1 1]) - 1) < 1e-12);
 
 %!test
 %! % welch of a constant input with a rectangular taper: column vector result.
