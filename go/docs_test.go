@@ -1,6 +1,7 @@
 package spectralest
 
 import (
+	"io/fs"
 	"os"
 	"regexp"
 	"strings"
@@ -12,7 +13,7 @@ const expectedOutputMarker = "<!-- expected output of go/example_test.go -->"
 // docsFile reads a text file of the repository.
 func docsFile(t *testing.T, path string) string {
 	t.Helper()
-	data, err := os.ReadFile(path) //nolint:gosec // the tests pass fixed paths of this repository
+	data, err := fs.ReadFile(os.DirFS(".."), path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -82,8 +83,8 @@ func fencedBlocks(document, language string) []string {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	document := docsFile(t, "../docs/go.md")
-	source := docsFile(t, "example_test.go")
+	document := docsFile(t, "docs/go.md")
+	source := docsFile(t, "go/example_test.go")
 	goBlocks := strings.Join(fencedBlocks(document, "go"), "\n\n")
 	parts := markedParts(t, source)
 	if len(parts) != 2 {
@@ -119,7 +120,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	document := docsFile(t, "../docs/go.md")
+	document := docsFile(t, "docs/go.md")
 	names := []string{
 		"AnalyticSignal", "AnalyticSignalU", "Istft", "Stft", "StftU",
 		"Multitaper", "MultitaperAdaptive", "MultitaperFTest", "MultitaperU",
