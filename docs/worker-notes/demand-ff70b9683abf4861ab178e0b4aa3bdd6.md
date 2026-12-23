@@ -7,3 +7,5 @@ All 58 shared acceptance tests, boundary tests, stream tests and C API doctests 
 The C API non-test files total 2684 lines, below 3000. Shared tests cut the test footprint from 5777 to about 2100 lines. I am resolving duplicate-module and inherited test lint checks before the full gate.
 The stream exports now share validation too. The adapter shares error-detail initialization. The full gate and the reported refurb check are running.
 Clippy and refurb pass. The gate found new Python lint diagnostics in header expansion; I fixed the exception messages and lambda binding without changing lint baselines.
+The gate has passed header, Clippy, lint standard, C99 smoke, sanitizers, and the documentation output check. It is now running the Rust suites.
+The test footprint is lower but remains above the advisory 1000-line note; I retain the full comparison coverage. The hard non-test budget is the final size check.
