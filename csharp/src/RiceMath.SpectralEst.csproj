@@ -12,7 +12,6 @@
     <Description>Spectrum estimation over the ricemath_spectral_est C library.</Description>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
-    <Version>$(PackageVersion)</Version>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/ricemath/ricemath-spectral-est</RepositoryUrl>

@@ -264,4 +264,23 @@ step "C#: tests (replay of the fixtures, errors, 4 threads)"
 cargo build --offline --locked $J --release -p ricemath-spectral-est-capi
 RICEMATH_SPECTRAL_EST_LIB="$PWD/target/release/libricemath_spectral_est_capi.so" dotnet target/csharp/Tests/bin/Debug/net10.0/RiceMath.SpectralEst.Tests.dll
 
+step "C#: dotnet pack for this platform, then replay against the package only"
+cs_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+case "$(uname -m)" in aarch64|arm64) cs_rid=linux-arm64 ;; *) cs_rid=linux-x64 ;; esac
+rm -rf target/nuget-stage target/nupkg target/csharp/Tests.Package
+mkdir -p "target/nuget-stage/runtimes/$cs_rid/native" target/nupkg
+cp target/release/libricemath_spectral_est_capi.so "target/nuget-stage/runtimes/$cs_rid/native/"
+dotnet pack csharp/src/RiceMath.SpectralEst.csproj --nologo -v quiet -c Release -o target/nupkg \
+  -p:Version="$cs_version" -p:NativeStage="$PWD/target/nuget-stage" -p:RestoreSources=
+cs_package="target/nupkg/RiceMath.SpectralEst.$cs_version.nupkg"
+test -f "$cs_package" || { echo "ERROR: the package has the wrong version" >&2; exit 1; }
+cs_nuspec=$(python3 -I -c 'import sys,zipfile; print(zipfile.ZipFile(sys.argv[1]).read("RiceMath.SpectralEst.nuspec").decode())' "$cs_package")
+for want in "<version>$cs_version</version>" '<license type="expression">MIT OR Apache-2.0</license>' "<readme>README.md</readme>" '<repository type="git" url="https://github.com/ricemath/ricemath-spectral-est"'; do
+  case "$cs_nuspec" in *"$want"*) ;; *) echo "ERROR: the package metadata lacks $want" >&2; exit 1 ;; esac
+done
+case "$cs_nuspec" in *"<dependency "*) echo "ERROR: the package has a dependency" >&2; exit 1 ;; esac
+python3 -I -c 'import sys,zipfile; sys.exit(0 if sys.argv[2] in zipfile.ZipFile(sys.argv[1]).namelist() else 1)' "$cs_package" "runtimes/$cs_rid/native/libricemath_spectral_est_capi.so"
+dotnet build csharp/tests-package/Tests.Package.csproj --nologo -v quiet -p:SpectralEstVersion="$cs_version" -p:RestoreSources="$PWD/target/nupkg" -p:RestorePackagesPath="$PWD/target/nuget-packages"
+env -u RICEMATH_SPECTRAL_EST_LIB dotnet target/csharp/Tests.Package/bin/Debug/net10.0/RiceMath.SpectralEst.Tests.dll
+
 printf '\nGATE GREEN\n'
