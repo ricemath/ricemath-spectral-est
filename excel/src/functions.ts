@@ -1,4 +1,73 @@
+import { SpectralEstError } from '../../wasm/js/index.js';
+import type * as wasm from '../../wasm/js/index.js';
 import { call, engine } from './engine.ts';
+
+/** The window names of the wrapper, in the order of the number that Excel passes. */
+export const WINDOW_NAMES = [
+  'rectangular',
+  'hann',
+  'hamming',
+  'blackman',
+  'blackmanHarris',
+  'flatTop',
+] as const;
+const SYMMETRY_NAMES = ['symmetric', 'periodic'] as const;
+const DETREND_NAMES = ['none', 'constant'] as const;
+const SCALING_NAMES = ['density', 'spectrum'] as const;
+const WEIGHTING_NAMES = ['equal', 'adaptive'] as const;
+
+/** Checks that `value` is a whole number of 0 or more up to 2^53. */
+function whole(name: string, value: number): number {
+  if (!Number.isInteger(value) || value < 0 || value > Number.MAX_SAFE_INTEGER) {
+    throw new SpectralEstError('input', name, 'must be a whole number of 0 or more');
+  }
+  return value;
+}
+
+/** Takes the entry of an enum table by its number. */
+function pick<T extends string>(name: string, table: readonly T[], value: number): T {
+  const entry = table[whole(name, value)];
+  if (entry === undefined) {
+    throw new SpectralEstError('input', name, `must be 0 to ${table.length - 1}`);
+  }
+  return entry;
+}
+
+/** The uncertainty of samples: one number for a single cell, else a list. */
+function spread(range: number[][]): number | number[] {
+  const values = range.flat();
+  return values.length === 1 ? (values[0] ?? NaN) : values;
+}
+
+/** Turns a list into a column. */
+function column(values: ArrayLike<number>): number[][] {
+  return Array.from(values, (v) => [v]);
+}
+
+/** Turns an interleaved list into rows of `width` fields. */
+function rows(values: ArrayLike<number>, width: number): number[][] {
+  const result: number[][] = [];
+  for (let i = 0; i + width <= values.length; i += width) {
+    result.push(Array.from({ length: width }, (_, k) => values[i + k] ?? NaN));
+  }
+  return result;
+}
+
+/** The power with its uncertainty as rows: power, standard uncertainty, bias, freedom. */
+function powerRows(r: wasm.PowerUncertainty): number[][] {
+  return Array.from(r.power, (p, i) => [
+    p,
+    r.stdDev[i] ?? NaN,
+    r.bias[i] ?? NaN,
+    r.degreesOfFreedom[i] ?? NaN,
+  ]);
+}
+
+/** Joins the values and the variances of complex samples into rows of five. */
+function withVariance(values: ArrayLike<number>, variance: ArrayLike<number>): number[][] {
+  const v = rows(variance, 3);
+  return rows(values, 2).map((row, i) => [...row, ...(v[i] ?? [])]);
+}
 
 /** Takes the numbers of a range, row by row. */
 function flat(range: number[][]): number[] {
