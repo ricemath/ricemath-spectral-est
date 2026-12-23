@@ -1,7 +1,7 @@
 //! Every output bit of welch, stft and multitaper equals the output of the code before the
 //! table of sine and cosine values (a copy from the merge base in `tests/old_speed`).
 
-use ricemath_spectral_est::{Complex, ComplexVariance, Error, Float, dpss};
+use ricemath_spectral_est::{Complex, Error, Float, dpss};
 
 #[path = "old_speed/frames.rs"]
 mod old_frames;
