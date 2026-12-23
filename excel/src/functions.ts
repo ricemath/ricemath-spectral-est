@@ -301,9 +301,7 @@ export function polar(
  * @returns One row for each bin of each frame, in time order: real and imaginary part.
  */
 export function stft(x: number[][], window: number[][], hop: number): number[][] {
-  return call(() =>
-    fields(engine().f64.stft(flat(x), flat(window), whole('hop', hop)).values, 2),
-  );
+  return call(() => fields(engine().f64.stft(flat(x), flat(window), whole('hop', hop)).values, 2));
 }
 
 /**
