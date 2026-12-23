@@ -27,7 +27,7 @@ def ftype(typ):
     """Map one C scalar or record to its interoperable Fortran type."""
     return {'double': 'real(c_double)', 'float': 'real(c_float)',
             'size_t': 'integer(c_size_t)', 'uint32_t': 'integer(c_int32_t)',
-            'int32_t': 'integer(c_int32_t)', 'uint8_t': 'character(c_char)'}.get(typ, f'type({typ})')
+            'int32_t': 'integer(c_int32_t)', 'uint8_t': 'character(kind=c_char)'}.get(typ, f'type({typ})')
 
 
 def element(typ):
@@ -158,6 +158,8 @@ for export, request in EXPORTS:
                  '        status = missing_outputs(detail)', '        return', '      end if']
     if base == 'multitaper':
         code += ['      selected_weighting = 0', '      if (present(weighting)) selected_weighting = weighting']
+    if base == 'tone_frequency':
+        code += ['      tone%frequency = 0', '      tone%std_dev = 0']
     uargs = [('tone' if base == 'tone_frequency' and n == 'result' else 'selected_weighting' if n == 'weighting' else n) for _, n in ufields]
     code += lines_call(f'      status = {uop}(', uargs + ['detail'])
     if base == 'tone_frequency':

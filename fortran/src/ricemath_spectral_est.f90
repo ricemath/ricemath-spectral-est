@@ -8,8 +8,8 @@ module ricemath_spectral_est
   integer(c_int32_t), parameter, public :: RM_OVERFLOW=3, RM_NULL_POINTER=4, RM_INTERNAL=5
   type, bind(C), public :: rm_detail
     integer(c_int32_t) :: kind
-    character(c_char) :: argument(64)
-    character(c_char) :: reason(256)
+    character(kind=c_char) :: argument(64)
+    character(kind=c_char) :: reason(256)
   end type rm_detail
   type, bind(C), public :: rm_complex_f64
     real(c_double) :: re
@@ -3360,6 +3360,8 @@ contains
         status = missing_outputs(detail)
         return
       end if
+      tone%frequency = 0
+      tone%std_dev = 0
       status = tone_frequency_u( &
     x, &
     std_dev, &
@@ -3687,6 +3689,8 @@ contains
         status = missing_outputs(detail)
         return
       end if
+      tone%frequency = 0
+      tone%std_dev = 0
       status = tone_frequency_u_f32( &
     x, &
     std_dev, &

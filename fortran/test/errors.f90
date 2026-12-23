@@ -15,6 +15,11 @@ program errors
   integer :: i
   x = [1.0_c_double, 2.0_c_double, 3.0_c_double, 4.0_c_double, &
        3.0_c_double, 2.0_c_double, 1.0_c_double, 0.0_c_double]
+  short_window = 0
+  freq = 0
+  freq_sd = 0
+  direct = 0
+  fast = 0
   window = 1
   power = 42
   scratch = 0

@@ -92,6 +92,12 @@ target/fortran-oracle > target/fortran-oracle.tsv
   fpm test --profile debug --flag '-Wall -Wextra -Werror -Wconversion-extra -fcheck=all -frecursive' --link-flag "-L$PWD/../target/release"
 )
 
+step "Fortran documentation example"
+mkdir -p target/fortran-mod
+sed -n '/^```fortran$/,/^```$/p' fortran/README.md | sed '1d;$d' > target/fortran-example.f90
+gfortran -Wall -Wextra -Werror -fcheck=all -frecursive -J target/fortran-mod -I target/fortran-mod fortran/src/ricemath_spectral_est.f90 target/fortran-example.f90 target/release/libricemath_spectral_est_capi.a -ldl -lpthread -lm -o target/fortran-example
+diff -u <(sed -n '/^```text$/,/^```$/p' fortran/README.md | sed '1d;$d') <(target/fortran-example)
+
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi

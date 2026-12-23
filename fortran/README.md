@@ -42,11 +42,12 @@ program example
   real(c_double), target :: window(4)
   type(rm_detail) :: detail
   integer(c_int32_t) :: status
+  window = 0
   status = cosine_window(1_c_int32_t, 1_c_int32_t, window, detail)
   if (status /= RM_OK) then
     print *, detail%argument, detail%reason
   else
-    print '(4(F3.1,1X))', window
+    print '(F3.1,3(1X,F3.1))', window
   end if
 end program example
 ```
@@ -76,7 +77,12 @@ Sizes use `integer(c_size_t)`. Options use `integer(c_int32_t)`.
 Complex values use `type(rm_complex_f64)` with fields `re` and `im`.
 Variance values use `type(rm_complexvariance_f64)` with `re`, `im`, and `covariance`.
 These are C records, not Fortran intrinsic complex numbers.
-Scalar results use an output array of length one. The function value is always the status.
+Scalar results use an output array of length one.
+`stft`, `istft`, and `fast_scratch_len` use `integer(c_size_t)` for `result`.
+`polar` uses `type(rm_polar_f64)`, with amplitude and phase fields.
+`tone_frequency_u` uses `type(rm_toneresult_f64)`, with frequency and std_dev fields.
+The corresponding single precision records end in `_f32`. The function value is always the status.
+Initialize output and work arrays before each first use.
 Array arguments must refer to separate storage. Do not overlap inputs, outputs, or work arrays.
 
 `rate` is in samples per unit of time. If time is in seconds, frequency is in hertz.
@@ -511,7 +517,7 @@ A state that adds up a Welch average from blocks of samples.
 Give the same rate, window, overlap, detrend, and scaling on every call.
 `archive` holds all samples added so far; give it enough space for the record.
 `used` is a length-one size array that tracks the archive length.
-`result` is a length-one size array that gets the number of complete segments.
+`result` is a length-one size array. It gets the number of complete segments on finish, or zero on new and push.
 `power` and `scratch` have the lengths and units of `welch`.
 Start with zero used samples and an empty `x` array.
 Invalid options, insufficient archive space, or short result buffers return an error.
@@ -525,7 +531,7 @@ A state that adds up a Welch average from blocks of samples.
 Give the same rate, window, overlap, detrend, and scaling on every call.
 `archive` holds all samples added so far; give it enough space for the record.
 `used` is a length-one size array that tracks the archive length.
-`result` is a length-one size array that gets the number of complete segments.
+`result` is a length-one size array. It gets the number of complete segments on finish, or zero on new and push.
 `power` and `scratch` have the lengths and units of `welch`.
 Add the block `x`. Keep `archive` and `used` for the next call.
 Invalid options, insufficient archive space, or short result buffers return an error.
@@ -539,7 +545,7 @@ A state that adds up a Welch average from blocks of samples.
 Give the same rate, window, overlap, detrend, and scaling on every call.
 `archive` holds all samples added so far; give it enough space for the record.
 `used` is a length-one size array that tracks the archive length.
-`result` is a length-one size array that gets the number of complete segments.
+`result` is a length-one size array. It gets the number of complete segments on finish, or zero on new and push.
 `power` and `scratch` have the lengths and units of `welch`.
 Pass an empty `x` array. The call writes the mean power.
 Invalid options, insufficient archive space, or short result buffers return an error.
