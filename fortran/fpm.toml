@@ -10,3 +10,6 @@ link = ["ricemath_spectral_est_capi", "dl", "pthread", "m"]
 source-dir = "src"
 [install]
 library = true
+
+[preprocess.cpp]
+suffixes = ["F90"]

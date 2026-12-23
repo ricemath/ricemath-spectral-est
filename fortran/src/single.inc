@@ -1,0 +1,206 @@
+#undef RM_REAL_KIND
+#undef rm_spectralest_cosine_window
+#undef rm_spectralest_polar
+#undef rm_spectralest_kaiser
+#undef rm_spectralest_coherent_gain
+#undef rm_spectralest_noise_bandwidth
+#undef rm_spectralest_dpss
+#undef rm_spectralest_welch
+#undef rm_spectralest_welch_u
+#undef rm_spectralest_stft
+#undef rm_spectralest_istft
+#undef rm_spectralest_analytic_signal
+#undef rm_spectralest_stft_u
+#undef rm_spectralest_analytic_signal_u
+#undef rm_spectralest_multitaper
+#undef rm_spectralest_multitaper_adaptive
+#undef rm_spectralest_multitaper_f_test
+#undef rm_spectralest_multitaper_u
+#undef rm_spectralest_lomb_scargle
+#undef rm_spectralest_fast_scratch_len
+#undef rm_spectralest_lomb_scargle_fast
+#undef rm_spectralest_lomb_scargle_u
+#undef rm_spectralest_false_alarm_probability
+#undef rm_spectralest_tone_frequency
+#undef rm_spectralest_tone_frequency_u
+#undef rm_spectralest_naff
+#undef rm_spectralest_welch_new
+#undef rm_spectralest_welch_push
+#undef rm_spectralest_welch_finish
+#undef rm_cosinewindowargs
+#undef rm_polarargs
+#undef rm_kaiserargs
+#undef rm_coherentgainargs
+#undef rm_noisebandwidthargs
+#undef rm_dpssargs
+#undef rm_welchargs
+#undef rm_welchuargs
+#undef rm_stftargs
+#undef rm_istftargs
+#undef rm_analyticsignalargs
+#undef rm_stftuargs
+#undef rm_analyticsignaluargs
+#undef rm_multitaperargs
+#undef rm_multitaperadaptiveargs
+#undef rm_multitaperftestargs
+#undef rm_multitaperuargs
+#undef rm_lombscargleargs
+#undef rm_fastscratchlenargs
+#undef rm_lombscarglefastargs
+#undef rm_lombscargleuargs
+#undef rm_falsealarmprobabilityargs
+#undef rm_tonefrequencyargs
+#undef rm_tonefrequencyuargs
+#undef rm_naffargs
+#undef rm_welchstreamargs
+#undef rm_complex_f64
+#undef rm_complexvariance_f64
+#undef rm_polar_f64
+#undef rm_toneresult_f64
+#undef rm_view_f64
+#undef rm_buffer_f64
+#undef rm_view_complex_f64
+#undef rm_buffer_complex_f64
+#undef rm_view_complexvariance_f64
+#undef rm_buffer_complexvariance_f64
+#undef rm_view_polar_f64
+#undef rm_buffer_polar_f64
+#undef rm_view_toneresult_f64
+#undef rm_buffer_toneresult_f64
+#undef cosine_window
+#undef polar
+#undef kaiser
+#undef coherent_gain
+#undef noise_bandwidth
+#undef dpss
+#undef welch
+#undef welch_u
+#undef stft
+#undef istft
+#undef analytic_signal
+#undef stft_u
+#undef analytic_signal_u
+#undef multitaper
+#undef multitaper_adaptive
+#undef multitaper_f_test
+#undef multitaper_u
+#undef lomb_scargle
+#undef fast_scratch_len
+#undef lomb_scargle_fast
+#undef lomb_scargle_u
+#undef false_alarm_probability
+#undef tone_frequency
+#undef tone_frequency_u
+#undef naff
+#undef welch_new
+#undef welch_push
+#undef welch_finish
+#undef welch_values
+#undef analytic_signal_values
+#undef lomb_scargle_values
+#undef tone_frequency_values
+#undef multitaper_values
+#undef stft_values
+#define RM_REAL_KIND c_float
+#define rm_spectralest_cosine_window rm_spectralest_cosine_window_f32
+#define rm_spectralest_polar rm_spectralest_polar_f32
+#define rm_spectralest_kaiser rm_spectralest_kaiser_f32
+#define rm_spectralest_coherent_gain rm_spectralest_coherent_gain_f32
+#define rm_spectralest_noise_bandwidth rm_spectralest_noise_bandwidth_f32
+#define rm_spectralest_dpss rm_spectralest_dpss_f32
+#define rm_spectralest_welch rm_spectralest_welch_f32
+#define rm_spectralest_welch_u rm_spectralest_welch_u_f32
+#define rm_spectralest_stft rm_spectralest_stft_f32
+#define rm_spectralest_istft rm_spectralest_istft_f32
+#define rm_spectralest_analytic_signal rm_spectralest_analytic_signal_f32
+#define rm_spectralest_stft_u rm_spectralest_stft_u_f32
+#define rm_spectralest_analytic_signal_u rm_spectralest_analytic_signal_u_f32
+#define rm_spectralest_multitaper rm_spectralest_multitaper_f32
+#define rm_spectralest_multitaper_adaptive rm_spectralest_multitaper_adaptive_f32
+#define rm_spectralest_multitaper_f_test rm_spectralest_multitaper_f_test_f32
+#define rm_spectralest_multitaper_u rm_spectralest_multitaper_u_f32
+#define rm_spectralest_lomb_scargle rm_spectralest_lomb_scargle_f32
+#define rm_spectralest_fast_scratch_len rm_spectralest_fast_scratch_len_f32
+#define rm_spectralest_lomb_scargle_fast rm_spectralest_lomb_scargle_fast_f32
+#define rm_spectralest_lomb_scargle_u rm_spectralest_lomb_scargle_u_f32
+#define rm_spectralest_false_alarm_probability rm_spectralest_false_alarm_probability_f32
+#define rm_spectralest_tone_frequency rm_spectralest_tone_frequency_f32
+#define rm_spectralest_tone_frequency_u rm_spectralest_tone_frequency_u_f32
+#define rm_spectralest_naff rm_spectralest_naff_f32
+#define rm_spectralest_welch_new rm_spectralest_welch_new_f32
+#define rm_spectralest_welch_push rm_spectralest_welch_push_f32
+#define rm_spectralest_welch_finish rm_spectralest_welch_finish_f32
+#define rm_cosinewindowargs rm_cosinewindowargsf32
+#define rm_polarargs rm_polarargsf32
+#define rm_kaiserargs rm_kaiserargsf32
+#define rm_coherentgainargs rm_coherentgainargsf32
+#define rm_noisebandwidthargs rm_noisebandwidthargsf32
+#define rm_dpssargs rm_dpssargsf32
+#define rm_welchargs rm_welchargsf32
+#define rm_welchuargs rm_welchuargsf32
+#define rm_stftargs rm_stftargsf32
+#define rm_istftargs rm_istftargsf32
+#define rm_analyticsignalargs rm_analyticsignalargsf32
+#define rm_stftuargs rm_stftuargsf32
+#define rm_analyticsignaluargs rm_analyticsignaluargsf32
+#define rm_multitaperargs rm_multitaperargsf32
+#define rm_multitaperadaptiveargs rm_multitaperadaptiveargsf32
+#define rm_multitaperftestargs rm_multitaperftestargsf32
+#define rm_multitaperuargs rm_multitaperuargsf32
+#define rm_lombscargleargs rm_lombscargleargsf32
+#define rm_fastscratchlenargs rm_fastscratchlenargsf32
+#define rm_lombscarglefastargs rm_lombscarglefastargsf32
+#define rm_lombscargleuargs rm_lombscargleuargsf32
+#define rm_falsealarmprobabilityargs rm_falsealarmprobabilityargsf32
+#define rm_tonefrequencyargs rm_tonefrequencyargsf32
+#define rm_tonefrequencyuargs rm_tonefrequencyuargsf32
+#define rm_naffargs rm_naffargsf32
+#define rm_welchstreamargs rm_welchstreamargsf32
+#define rm_complex_f64 rm_complex_f32
+#define rm_complexvariance_f64 rm_complexvariance_f32
+#define rm_polar_f64 rm_polar_f32
+#define rm_toneresult_f64 rm_toneresult_f32
+#define rm_view_f64 rm_view_f32
+#define rm_buffer_f64 rm_buffer_f32
+#define rm_view_complex_f64 rm_view_complex_f32
+#define rm_buffer_complex_f64 rm_buffer_complex_f32
+#define rm_view_complexvariance_f64 rm_view_complexvariance_f32
+#define rm_buffer_complexvariance_f64 rm_buffer_complexvariance_f32
+#define rm_view_polar_f64 rm_view_polar_f32
+#define rm_buffer_polar_f64 rm_buffer_polar_f32
+#define rm_view_toneresult_f64 rm_view_toneresult_f32
+#define rm_buffer_toneresult_f64 rm_buffer_toneresult_f32
+#define cosine_window cosine_window_f32
+#define polar polar_f32
+#define kaiser kaiser_f32
+#define coherent_gain coherent_gain_f32
+#define noise_bandwidth noise_bandwidth_f32
+#define dpss dpss_f32
+#define welch welch_f32
+#define welch_u welch_u_f32
+#define stft stft_f32
+#define istft istft_f32
+#define analytic_signal analytic_signal_f32
+#define stft_u stft_u_f32
+#define analytic_signal_u analytic_signal_u_f32
+#define multitaper multitaper_f32
+#define multitaper_adaptive multitaper_adaptive_f32
+#define multitaper_f_test multitaper_f_test_f32
+#define multitaper_u multitaper_u_f32
+#define lomb_scargle lomb_scargle_f32
+#define fast_scratch_len fast_scratch_len_f32
+#define lomb_scargle_fast lomb_scargle_fast_f32
+#define lomb_scargle_u lomb_scargle_u_f32
+#define false_alarm_probability false_alarm_probability_f32
+#define tone_frequency tone_frequency_f32
+#define tone_frequency_u tone_frequency_u_f32
+#define naff naff_f32
+#define welch_new welch_new_f32
+#define welch_push welch_push_f32
+#define welch_finish welch_finish_f32
+#define welch_values welch_f32_values
+#define analytic_signal_values analytic_signal_f32_values
+#define lomb_scargle_values lomb_scargle_f32_values
+#define tone_frequency_values tone_frequency_f32_values
+#define multitaper_values multitaper_f32_values
+#define stft_values stft_f32_values

@@ -519,15 +519,15 @@
   ! Tested example: test/replay.f90, case_tone_frequency. See README.md for inputs.
   function tone_frequency_values(x, work, result, detail) result(status)
     type(rm_complex_f64), contiguous, target, intent(in) :: x(:)
-    real(c_double), contiguous, target, intent(inout) :: work(:)
+    type(rm_complex_f64), contiguous, target, intent(inout) :: work(:)
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: result(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
     type(rm_tonefrequencyargs) :: a
-    real(c_double), target :: stage_work(size(work))
+    type(rm_complex_f64), target :: stage_work(size(work))
     real(RM_REAL_KIND), target :: stage_result(size(result))
     a%x = rm_view_complex_f64(c_loc(x), size(x, kind=c_size_t))
-    a%work = RM_DOUBLE_BUFFER(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
+    a%work = rm_buffer_complex_f64(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
     a%result = rm_buffer_f64(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
     status = rm_spectralest_tone_frequency(a, detail)
   end function tone_frequency_values
@@ -537,16 +537,16 @@
   function tone_frequency_u(x, std_dev, work, result, detail) result(status)
     type(rm_complex_f64), contiguous, target, intent(in) :: x(:)
     type(rm_complex_f64), contiguous, target, intent(in) :: std_dev(:)
-    real(c_double), contiguous, target, intent(inout) :: work(:)
+    type(rm_complex_f64), contiguous, target, intent(inout) :: work(:)
     type(rm_toneresult_f64), contiguous, target, intent(inout) :: result(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
     type(rm_tonefrequencyuargs) :: a
-    real(c_double), target :: stage_work(size(work))
+    type(rm_complex_f64), target :: stage_work(size(work))
     type(rm_toneresult_f64), target :: stage_result(size(result))
     a%x = rm_view_complex_f64(c_loc(x), size(x, kind=c_size_t))
     a%std_dev = rm_view_complex_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
-    a%work = RM_DOUBLE_BUFFER(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
+    a%work = rm_buffer_complex_f64(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
     a%result = rm_buffer_toneresult_f64(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
     status = rm_spectralest_tone_frequency_u(a, detail)
   end function tone_frequency_u
@@ -557,16 +557,16 @@
     type(rm_complex_f64), contiguous, target, intent(in) :: x(:)
     integer(c_size_t), intent(in) :: count
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
-    real(c_double), contiguous, target, intent(inout) :: work(:)
+    type(rm_complex_f64), contiguous, target, intent(inout) :: work(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
     type(rm_naffargs) :: a
     real(RM_REAL_KIND), target :: stage_out(size(out))
-    real(c_double), target :: stage_work(size(work))
+    type(rm_complex_f64), target :: stage_work(size(work))
     a%x = rm_view_complex_f64(c_loc(x), size(x, kind=c_size_t))
     a%count = count
     a%out = rm_buffer_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    a%work = RM_DOUBLE_BUFFER(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
+    a%work = rm_buffer_complex_f64(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
     status = rm_spectralest_naff(a, detail)
   end function naff
   ! Call rm_spectralest_welch_new. Return its status and argument detail; never stop.

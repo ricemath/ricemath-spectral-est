@@ -20,12 +20,14 @@ for export, request in exports:
 code += ['  block', '    integer :: eof', '    character :: extra', '    read(oracle, *, iostat=eof) extra',
          '    if (eof >= 0) stop 9', '  end block', '  close(oracle)',
          "  print '(A)', 'Fortran replay PASS: all 60 C exports, both precisions'", 'contains']
+main = code
+code = []
 for export, request in exports:
     op = export.removeprefix('rm_spectralest_')
     base = op.removesuffix('_f32')
     fields = structs[request]
     code += [f'  subroutine case_{op}()', '    type(rm_detail) :: detail',
-             '    integer(c_int32_t) :: status', '    integer :: i']
+             '    integer(c_int32_t) :: status', '    integer, parameter :: rk = RM_REAL_KIND', '    integer :: i']
     outputs = []
     init = []
     for typ, name in fields:
@@ -48,7 +50,8 @@ for export, request in exports:
                 n = 8
             if name == 'x' and base in ('welch_new', 'welch_finish'):
                 n = 0
-            code += [f'    {g["ftype"](et)}, target :: {name}({n})']
+            kind = 'real(c_double)' if name == 'work' and et == 'double' else g['ftype'](et)
+            code += [f'    {kind}, target :: {name}({n})']
             if et in structs:
                 for _, member in structs[et]:
                     init += [f'    {name}%{member} = 0']
@@ -67,17 +70,17 @@ for export, request in exports:
                     else:
                         real = 'cos(2*3.141592653589793_c_double*0.2_c_double*real(i-1,c_double))'
                         imag = 'sin(2*3.141592653589793_c_double*0.2_c_double*real(i-1,c_double))'
-                    for member, value in [('re', real), ('im', imag)]:
-                        if et.endswith('f32'):
-                            value = f'real({value},c_float)'
+                    for member, value in (('re', real), ('im', imag)):
+                        if et in structs:
+                            value = f'real({value},rk)'
                         init += [f'      {name}(i)%{member} = {value}']
                 else:
                     value = {'window':'1.0_c_double', 'std_dev':'0.1_c_double',
                              'frequencies':'0.1_c_double + 0.1_c_double*real(i-1,c_double)',
                              't':'real(i-1,c_double) + 0.01_c_double*sin(real(i-1,c_double))'}.get(name,
                              'sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double)')
-                    if et == 'float':
-                        value = f'real({value},c_float)'
+                    if et in ('double', 'float'):
+                        value = f'real({value},rk)'
                     init += [f'      {name}(i) = {value}']
                 init += ['    end do']
         elif typ in ('double', 'float', 'size_t', 'uint32_t'):
@@ -87,12 +90,12 @@ for export, request in exports:
                      'rate':2, 'overlap':4, 'detrend':1, 'scaling':0, 'hop':2, 'taper_count':3,
                      'weighting':1, 'terms':1, 'fit_mean':1, 'power':0.5, 'samples':16}[name]
             if typ in ('double', 'float'):
-                value = f'{float(value)}_' + ('c_double' if typ == 'double' else 'c_float')
+                value = f'{float(value)}_rk'
             init += [f'    {name} = {value}']
         else:
             code += [f'    {g["ftype"](typ)} :: {name}']
             for (_, member), value in zip(structs[typ], [3,4] if name == 'value' else [0.25,0.25,0]):
-                init += [f'    {name}%{member} = {float(value)}_' + ('c_float' if typ.endswith('f32') else 'c_double')]
+                init += [f'    {name}%{member} = {float(value)}_' + 'rk']
     if base == 'tone_frequency_u':
         code += [f'    {g["ftype"]("float" if op.endswith("f32") else "double")}, target :: plain_tone(1), plain_sd(1)']
     if base == 'welch_finish':
@@ -102,12 +105,12 @@ for export, request in exports:
                  '          0.1_c_double*real(i-1,c_double),kind(block))', '    end do']
         args = [('block' if n == 'x' else n) for _, n in fields] + ['detail']
         init += g['lines_call'](f'    status = welch_push{"_f32" if op.endswith("f32") else ""}(', args)
-        init += [f"    call check_status(status, detail, '{op} push')"]
+        init += [f"    call check_status(status, detail, '{op}'//RM_SUFFIX//' push')"]
     code += init
     # Facades have optional fields after detail; keywords work for all calls.
     args = [f'{n}={n}' for _, n in fields] + ['detail=detail']
     code += g['lines_call'](f'    status = {op}(', args)
-    code += [f"    call check_status(status, detail, '{op}')"]
+    code += [f"    call check_status(status, detail, '{op}'//RM_SUFFIX)"]
     if base.endswith('_u'):
         plain = base.removesuffix('_u') + ('_f32' if op.endswith('_f32') else '')
         args = [f'{n}={n}' for _, n in fields] + ['detail=detail']
@@ -115,16 +118,17 @@ for export, request in exports:
             args = [a.replace('result=result', 'result=plain_tone') for a in args]
             args += ['frequency_std_dev=plain_sd']
         code += g['lines_call'](f'    status = {plain}(', args)
-        code += [f"    call check_status(status, detail, '{plain} optional std_dev')"]
+        code += [f"    call check_status(status, detail, '{plain}'//RM_SUFFIX//' optional std_dev')"]
         if base == 'tone_frequency_u':
             code += ['    result%frequency = plain_tone', '    result%std_dev = plain_sd']
     for name, n, et in outputs:
         members = structs.get(et, [])
         vals = [f'{name}(i)%{m}' for _, m in members] if members else [f'{name}(i)']
         flat = ', '.join(f'real({v},c_double)' for v in vals)
-        code += [f"    call compare('{op}', '{name}', [({flat}, i=1,{n})])"]
+        code += [f"    call compare('{op}'//RM_SUFFIX, '{name}', [({flat}, i=1,{n})])"]
     code += [f'  end subroutine case_{op}']
-code += ['''  subroutine check_status(status, detail, name)
+cases = code
+code = ['''  subroutine check_status(status, detail, name)
     integer(c_int32_t), intent(in) :: status
     type(rm_detail), intent(in) :: detail
     character(*), intent(in) :: name
@@ -156,10 +160,17 @@ code += ['''  subroutine check_status(status, detail, name)
     end if
   end subroutine compare
 end program replay''']
-output = '\n'.join(code) + '\n'
-path = ROOT / 'fortran/test/replay.f90'
-if '--check' in sys.argv:
-    if path.read_text() != output:
-        raise SystemExit('Fortran replay tests differ')
-else:
-    path.write_text(output)
+helpers = code
+macros = [f'#define case_{e.removeprefix("rm_spectralest_")} case_{e.removeprefix("rm_spectralest_")}_f32' for e, _ in exports]
+output_main = main + ['#define RM_REAL_KIND c_double', '#define RM_SUFFIX \"\"',
+                      '#include "cases.inc"', '#include "../src/single.inc"',
+                      '#undef RM_SUFFIX', '#define RM_SUFFIX \"_f32\"', *macros,
+                      '#include "cases.inc"', '#include "../src/reset.inc"', *helpers]
+for filename, lines in [('replay.F90', output_main), ('cases.inc', cases)]:
+    output = '\n'.join(lines) + '\n'
+    path = ROOT / 'fortran/test' / filename
+    if '--check' in sys.argv:
+        if path.read_text() != output:
+            raise SystemExit('Fortran replay tests differ: ' + filename)
+    else:
+        path.write_text(output)

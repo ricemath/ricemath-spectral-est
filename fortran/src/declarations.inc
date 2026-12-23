@@ -235,20 +235,20 @@
   end type rm_falsealarmprobabilityargs
   type, bind(C), public :: rm_tonefrequencyargs
     type(rm_view_complex_f64) :: x
-    type(RM_DOUBLE_BUFFER) :: work
+    type(rm_buffer_complex_f64) :: work
     type(rm_buffer_f64) :: result
   end type rm_tonefrequencyargs
   type, bind(C), public :: rm_tonefrequencyuargs
     type(rm_view_complex_f64) :: x
     type(rm_view_complex_f64) :: std_dev
-    type(RM_DOUBLE_BUFFER) :: work
+    type(rm_buffer_complex_f64) :: work
     type(rm_buffer_toneresult_f64) :: result
   end type rm_tonefrequencyuargs
   type, bind(C), public :: rm_naffargs
     type(rm_view_complex_f64) :: x
     integer(c_size_t) :: count
     type(rm_buffer_f64) :: out
-    type(RM_DOUBLE_BUFFER) :: work
+    type(rm_buffer_complex_f64) :: work
   end type rm_naffargs
   type, bind(C), public :: rm_welchstreamargs
     real(RM_REAL_KIND) :: rate
