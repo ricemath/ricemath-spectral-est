@@ -54,20 +54,27 @@ my $COSINE_INDEX = {
     flat_top        => 5,
 };
 
-sub FUNCTIONS { return sort keys %SUB }
+sub FUNCTIONS { my @names = sort keys %SUB; return @names }
 
 sub dbits       { my ($v) = @_; return sprintf '%016x', unpack 'Q<', pack 'd<', $v }
 sub bits_double { my ($h) = @_; return unpack 'd<', pack 'Q<', hex $h }
 sub fbits       { my ($v) = @_; return sprintf '%08x', unpack 'L<', pack 'f<', $v }
 sub bits_float  { my ($h) = @_; return unpack 'f<', pack 'L<', hex $h }
 
+sub _slurp {
+    my ($path) = @_;
+    open my $fh, '<', $path or croak "cannot read $path: $!";
+    chomp( my @all = <$fh> );
+    close $fh or croak "cannot close $path: $!";
+    return @all;
+}
+
 # Reads the results file: { lines => [ {...} ], end => N or undef }.
 sub read_results {
     my ($path) = @_;
-    open my $fh, '<', $path or croak "cannot read $path: $!";
+    my @records = _slurp($path);
     my ( @lines, $end );
-    while ( my $text = <$fh> ) {
-        chomp $text;
+    for my $text (@records) {
         my @f = split /\t/x, $text, -1;
         if ( $f[0] eq 'R' ) {
             my ( $name, $case ) = split /:/x, $f[3];
@@ -86,7 +93,6 @@ sub read_results {
             $end = $f[1];
         }
     }
-    close $fh or croak "cannot close $path: $!";
     return { lines => \@lines, end => $end };
 }
 
@@ -129,16 +135,15 @@ sub _hex { my ($list) = @_; return map { dbits($_) } @{$list} }
 # The value of a fixture row, by its line number in the fixture file.
 sub fixture_value {
     my ( $fixtures, $case ) = @_;
-    open my $fh, '<', $fixtures or croak "cannot read $fixtures: $!";
-    my $text;
-    while ( my $line = <$fh> ) {
-        next unless $. == $case;
-        $text = $line;
-        last;
-    }
-    close $fh or croak "cannot close $fixtures: $!";
+    my @all  = _slurp($fixtures);
+    my $text = $all[ $case - 1 ];
     croak "no fixture line $case" unless defined $text;
     return ( split /\t/x, $text )[3];
+}
+
+sub _phasor {
+    my ( $amplitude, $angle ) = @_;
+    return { re => $amplitude * cos $angle, im => $amplitude * sin $angle };
 }
 
 sub _run_tone {
@@ -148,10 +153,7 @@ sub _run_tone {
     my ( $n, $amplitude, $phase ) = @a;
     my $f   = fixture_value( $fixtures, $row->{case} );
     my $tau = 8 * atan2 1, 1;
-    my @x   = map {
-        my $angle = $tau * ( $f * $_ + $phase );
-        { re => $amplitude * cos $angle, im => $amplitude * sin $angle }
-    } 0 .. $n - 1;
+    my @x   = map { _phasor( $amplitude, $tau * ( $f * $_ + $phase ) ) } 0 .. $n - 1;
     return dbits( tone_frequency( \@x, _complex($n) ) );
 }
 

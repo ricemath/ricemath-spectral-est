@@ -45,3 +45,5 @@ note $_ for grep { defined } @diffs[ 0 .. ( $#diffs < 9 ? $#diffs : 9 ) ];
 is( $bad, 0, 'every R line has the same status, bits and detail' );
 
 done_testing;
+
+1;
