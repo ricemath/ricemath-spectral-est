@@ -95,7 +95,7 @@ noise_bandwidth <- function(window, precision = "double") {
 polar <- function(value, variance, precision = "double") {
   r <- .call("polar", list(value = .complex(value, "value"),
       variance = .real(variance, "variance"), result = numeric(4)), precision)$result
-  setNames(as.list(r), c("amplitude", "amplitude_std_dev", "phase", "phase_std_dev"))
+  structure(as.list(r), names = c("amplitude", "amplitude_std_dev", "phase", "phase_std_dev"))
 }
 #' Estimate a Welch spectrum. Rejected inputs raise spectralest_error.
 #' @examples
@@ -223,7 +223,7 @@ tone_frequency <- function(x, std_dev = NULL, precision = "double") {
     a$std_dev <- .complex(std_dev, "std_dev")
   }
   r <- .call(if (is.null(std_dev)) "tone_frequency" else "tone_frequency_u", a, precision)$result
-  if (is.null(std_dev)) r else setNames(as.list(r), c("frequency", "std_dev"))
+  if (is.null(std_dev)) r else structure(as.list(r), names = c("frequency", "std_dev"))
 }
 #' Find the strongest tones. Invalid tone counts raise spectralest_error.
 #' @examples
