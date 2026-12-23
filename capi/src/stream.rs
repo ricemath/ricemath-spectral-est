@@ -2,6 +2,7 @@
 use crate::boundary::Failure;
 use ricemath_spectral_est::{Error, Float, Welch, WelchOptions};
 
+#[derive(Clone, Copy)]
 pub(crate) enum Mode {
     New,
     Push,
@@ -20,7 +21,7 @@ pub(crate) struct Stream<'a, T> {
     pub(crate) scratch: &'a mut [T],
 }
 
-pub(crate) fn apply<T: Float>(mode: Mode, a: Stream<'_, T>) -> Result<(), Failure> {
+pub(crate) fn apply<T: Float>(mode: Mode, a: &mut Stream<'_, T>) -> Result<(), Failure> {
     if a.used.len() != 1 || a.result.len() != 1 {
         return Err(Failure::new(2, "used/result", "length must be one"));
     }

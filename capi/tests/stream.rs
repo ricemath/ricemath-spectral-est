@@ -61,7 +61,8 @@ macro_rules! replay {
                 assert_eq!(status, 0);
             }
             let before = (archive, power, scratch, used, result);
-            args.x = view(&[<$real>::NAN]);
+            let invalid = [<$real>::NAN];
+            args.x = view(&invalid);
             // SAFETY: The sample is live for this call; validation rejects NaN.
             let status = unsafe { $push(args, ptr::null_mut()) };
             assert_eq!(status, 1);

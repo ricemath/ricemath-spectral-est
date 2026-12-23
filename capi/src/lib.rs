@@ -3034,7 +3034,7 @@ pub unsafe extern "C" fn rm_spectralest_welch_new(a: WelchStreamArgs, detail: *m
     let operation = || {
         stream::apply(
             stream::Mode::New,
-            stream::Stream {
+            &mut stream::Stream {
                 rate: a.rate,
                 options: WelchOptions {
                     overlap: a.overlap,
@@ -3090,7 +3090,7 @@ pub unsafe extern "C" fn rm_spectralest_welch_push(a: WelchStreamArgs, detail: *
     let operation = || {
         stream::apply(
             stream::Mode::Push,
-            stream::Stream {
+            &mut stream::Stream {
                 rate: a.rate,
                 options: WelchOptions {
                     overlap: a.overlap,
@@ -3149,7 +3149,7 @@ pub unsafe extern "C" fn rm_spectralest_welch_finish(
     let operation = || {
         stream::apply(
             stream::Mode::Finish,
-            stream::Stream {
+            &mut stream::Stream {
                 rate: a.rate,
                 options: WelchOptions {
                     overlap: a.overlap,
@@ -3236,7 +3236,7 @@ pub unsafe extern "C" fn rm_spectralest_welch_new_f32(
     let operation = || {
         stream::apply(
             stream::Mode::New,
-            stream::Stream {
+            &mut stream::Stream {
                 rate: a.rate,
                 options: WelchOptions {
                     overlap: a.overlap,
@@ -3295,7 +3295,7 @@ pub unsafe extern "C" fn rm_spectralest_welch_push_f32(
     let operation = || {
         stream::apply(
             stream::Mode::Push,
-            stream::Stream {
+            &mut stream::Stream {
                 rate: a.rate,
                 options: WelchOptions {
                     overlap: a.overlap,
@@ -3354,7 +3354,7 @@ pub unsafe extern "C" fn rm_spectralest_welch_finish_f32(
     let operation = || {
         stream::apply(
             stream::Mode::Finish,
-            stream::Stream {
+            &mut stream::Stream {
                 rate: a.rate,
                 options: WelchOptions {
                     overlap: a.overlap,
