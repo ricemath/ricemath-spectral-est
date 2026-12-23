@@ -239,6 +239,11 @@ def vcall_head(fn: dict[str, Any]) -> list[str]:
         "                                    rm_mex_vout *out, rm_detail *detail)",
         "{",
     ]
+    kinds = [k for _, k in fn["slots"]]
+    if not any(k in ("real", "complex") for k in kinds):
+        lines.append("    (void)in;")
+    if not any(k in ("integer", "scalar") for k in kinds):
+        lines.append("    (void)sc;")
     vec = num = 0
     for field, kind in fn["slots"]:
         if kind in ("real", "complex"):

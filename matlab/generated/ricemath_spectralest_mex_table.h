@@ -191,6 +191,7 @@ static int32_t rm_mex_fast_scratch(size_t count, size_t terms, uint32_t fit_mean
 static int32_t rm_mex_vcall_cosine_window(const rm_mex_vin *in, const double *sc,
                                     rm_mex_vout *out, rm_detail *detail)
 {
+    (void)in;
     const size_t window = (size_t)sc[0];
     const size_t symmetry = (size_t)sc[1];
     const size_t n = (size_t)sc[2];
@@ -219,6 +220,7 @@ static const rm_mex_slot rm_mex_slots_cosine_window[] = {{"window", RM_MEX_SLOT_
 static int32_t rm_mex_vcall_kaiser(const rm_mex_vin *in, const double *sc,
                                     rm_mex_vout *out, rm_detail *detail)
 {
+    (void)in;
     const double beta = sc[0];
     const size_t n = (size_t)sc[1];
     const size_t len_b_out = n;
@@ -245,6 +247,7 @@ static const rm_mex_slot rm_mex_slots_kaiser[] = {{"beta", RM_MEX_SLOT_REAL}, {"
 static int32_t rm_mex_vcall_coherent_gain(const rm_mex_vin *in, const double *sc,
                                     rm_mex_vout *out, rm_detail *detail)
 {
+    (void)sc;
     const size_t len_window = in[0].len;
     const size_t len_b_result = 1;
     double *const b_result = rm_mex_alloc(len_b_result, sizeof *b_result);
@@ -270,6 +273,7 @@ static const rm_mex_slot rm_mex_slots_coherent_gain[] = {{"window", RM_MEX_SLOT_
 static int32_t rm_mex_vcall_noise_bandwidth(const rm_mex_vin *in, const double *sc,
                                     rm_mex_vout *out, rm_detail *detail)
 {
+    (void)sc;
     const size_t len_window = in[0].len;
     const size_t len_b_result = 1;
     double *const b_result = rm_mex_alloc(len_b_result, sizeof *b_result);
@@ -295,6 +299,7 @@ static const rm_mex_slot rm_mex_slots_noise_bandwidth[] = {{"window", RM_MEX_SLO
 static int32_t rm_mex_vcall_dpss(const rm_mex_vin *in, const double *sc,
                                     rm_mex_vout *out, rm_detail *detail)
 {
+    (void)in;
     const double half_bandwidth = sc[0];
     const size_t count = (size_t)sc[1];
     const size_t n = (size_t)sc[2];
@@ -534,6 +539,7 @@ static const rm_mex_slot rm_mex_slots_istft[] = {{"x", RM_MEX_SLOT_COMPLEX}, {"w
 static int32_t rm_mex_vcall_analytic_signal(const rm_mex_vin *in, const double *sc,
                                     rm_mex_vout *out, rm_detail *detail)
 {
+    (void)sc;
     const size_t len_x = in[0].len;
     const size_t len_b_out = len_x;
     rm_complex_f64 *const b_out = rm_mex_alloc(len_b_out, sizeof *b_out);
@@ -616,6 +622,7 @@ static const rm_mex_slot rm_mex_slots_stft_u[] = {{"x", RM_MEX_SLOT_VECTOR}, {"s
 static int32_t rm_mex_vcall_analytic_signal_u(const rm_mex_vin *in, const double *sc,
                                     rm_mex_vout *out, rm_detail *detail)
 {
+    (void)sc;
     const size_t len_x = in[0].len;
     const size_t len_std_dev = in[1].len;
     const size_t len_b_out = len_x;
@@ -960,6 +967,7 @@ static const rm_mex_slot rm_mex_slots_lomb_scargle_u[] = {{"t", RM_MEX_SLOT_VECT
 static int32_t rm_mex_vcall_tone_frequency(const rm_mex_vin *in, const double *sc,
                                     rm_mex_vout *out, rm_detail *detail)
 {
+    (void)sc;
     const size_t len_x = in[0].len;
     rm_complex_f64 *const c_x = rm_mex_alloc(len_x, sizeof *c_x);
     for (size_t i = 0; i < len_x; i++) {
@@ -994,6 +1002,7 @@ static const rm_mex_slot rm_mex_slots_tone_frequency[] = {{"x", RM_MEX_SLOT_COMP
 static int32_t rm_mex_vcall_tone_frequency_u(const rm_mex_vin *in, const double *sc,
                                     rm_mex_vout *out, rm_detail *detail)
 {
+    (void)sc;
     const size_t len_x = in[0].len;
     const size_t len_std_dev = in[1].len;
     rm_complex_f64 *const c_x = rm_mex_alloc(len_x, sizeof *c_x);
