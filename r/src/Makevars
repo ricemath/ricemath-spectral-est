@@ -1,0 +1,5 @@
+RICEMATH_SPECTRAL_EST_ROOT ?= ../..
+PKG_CPPFLAGS = -I$(RICEMATH_SPECTRAL_EST_ROOT)/capi/include
+PKG_LIBS = $(RICEMATH_SPECTRAL_EST_ROOT)/target/release/libricemath_spectral_est_capi.a -ldl -lpthread -lm
+C_STD = C99
+PKG_CFLAGS = -Wall -Wextra -Werror
