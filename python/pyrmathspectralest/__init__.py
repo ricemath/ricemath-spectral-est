@@ -10,49 +10,49 @@ the first derivative.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import NamedTuple, Union
+from typing import NamedTuple
 
 from . import _native
 from ._native import SpectralEstError, SpectralEstOverflowError, call, complexes, real, reals, whole
 
 __all__ = [
-    "SpectralEstError",
-    "SpectralEstOverflowError",
+    "AnalyticUncertainty",
     "ComplexVariance",
+    "LombScargleUncertainty",
     "Polar",
     "PowerUncertainty",
+    "SpectralEstError",
+    "SpectralEstOverflowError",
     "StftUncertainty",
-    "AnalyticUncertainty",
-    "LombScargleUncertainty",
     "ToneUncertainty",
     "WelchStream",
-    "cosine_window",
-    "kaiser",
-    "dpss",
-    "coherent_gain",
-    "noise_bandwidth",
-    "polar",
-    "welch",
-    "stft",
-    "istft",
     "analytic_signal",
+    "coherent_gain",
+    "cosine_window",
+    "dpss",
+    "false_alarm_probability",
+    "fast_scratch_len",
+    "istft",
+    "kaiser",
+    "lomb_scargle",
+    "lomb_scargle_fast",
     "multitaper",
     "multitaper_adaptive",
     "multitaper_f_test",
-    "lomb_scargle",
-    "lomb_scargle_fast",
-    "fast_scratch_len",
-    "false_alarm_probability",
-    "tone_frequency",
     "naff",
+    "noise_bandwidth",
+    "polar",
+    "stft",
+    "tone_frequency",
+    "welch",
 ]
 
 __version__ = "0.0.0"
 
 Reals = Sequence[float]
 Complexes = Sequence[complex]
-StdDev = Union[float, Sequence[float]]
-StdDevComplex = Union[float, Sequence[Union[float, complex]]]
+StdDev = float | Sequence[float]
+StdDevComplex = float | Sequence[float | complex]
 
 _WINDOWS = ("rectangular", "hann", "hamming", "blackman", "blackman_harris", "flat_top")
 _SYMMETRY = ("symmetric", "periodic")
@@ -203,7 +203,11 @@ def coherent_gain(window: Reals) -> float:
 
     Example: ``coherent_gain([1.0, 1.0])`` gives ``1.0``.
     """
-    r = call("rm_spectralest_coherent_gain", [("window", "Vf"), ("result", "Bf")], {"window": reals("window", window), "result": 1})
+    r = call(
+        "rm_spectralest_coherent_gain",
+        [("window", "Vf"), ("result", "Bf")],
+        {"window": reals("window", window), "result": 1},
+    )
     return r["result"][0]
 
 
@@ -212,7 +216,11 @@ def noise_bandwidth(window: Reals) -> float:
 
     Example: ``noise_bandwidth([1.0, 1.0, 1.0, 1.0])`` gives ``1.0``.
     """
-    r = call("rm_spectralest_noise_bandwidth", [("window", "Vf"), ("result", "Bf")], {"window": reals("window", window), "result": 1})
+    r = call(
+        "rm_spectralest_noise_bandwidth",
+        [("window", "Vf"), ("result", "Bf")],
+        {"window": reals("window", window), "result": 1},
+    )
     return r["result"][0]
 
 
@@ -291,9 +299,7 @@ def welch(
     return PowerUncertainty(r["power"], r["uncertainty_std_dev"], r["bias"], r["degrees_of_freedom"])
 
 
-def stft(
-    x: Reals, window: Reals, hop: int, std_dev: StdDev | None = None
-) -> list[list[complex]] | StftUncertainty:
+def stft(x: Reals, window: Reals, hop: int, std_dev: StdDev | None = None) -> list[list[complex]] | StftUncertainty:
     """Return the short-time Fourier transform: a list of frames, each with `len(window) // 2 + 1` bins.
 
     `x` is in any unit U; the values are in U. `hop` counts samples. With `std_dev` (in U,
@@ -328,11 +334,21 @@ def stft(
             ("scratch", "Bc"),
             ("result", "Bz"),
         ],
-        {"x": xs, "std_dev": _spread(std_dev), "window": ws, "hop": hop, "out": size, "variance": size, "scratch": 2 * n, "result": 1},
+        {
+            "x": xs,
+            "std_dev": _spread(std_dev),
+            "window": ws,
+            "hop": hop,
+            "out": size,
+            "variance": size,
+            "scratch": 2 * n,
+            "result": 1,
+        },
     )
     count = r["result"][0]
     return StftUncertainty(
-        _frames(_pairs(r["out"]), bins)[:count], _frames(_triples(r["variance"]), bins)[:count]  # type: ignore[arg-type]
+        _frames(_pairs(r["out"]), bins)[:count],
+        _frames(_triples(r["variance"]), bins)[:count],  # type: ignore[arg-type]
     )
 
 
@@ -581,7 +597,15 @@ def lomb_scargle_fast(
     n = len(reals("frequencies", frequencies))
     scratch = fast_scratch_len(n, terms, fit_mean)
     return _lomb(
-        "rm_spectralest_lomb_scargle_fast", t, y, frequencies, terms, fit_mean, std_dev, [("scratch", "Bf")], {"scratch": scratch}
+        "rm_spectralest_lomb_scargle_fast",
+        t,
+        y,
+        frequencies,
+        terms,
+        fit_mean,
+        std_dev,
+        [("scratch", "Bf")],
+        {"scratch": scratch},
     )["power"]
 
 
