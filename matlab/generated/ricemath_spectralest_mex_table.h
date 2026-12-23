@@ -5,6 +5,7 @@
 
 #define RM_MEX_VERSION "0.0.0"
 #define RM_MEX_COUNT 3
+#define RM_MEX_VCOUNT 22
 #define RM_MEX_MAX_IN 16
 #define RM_MEX_MAX_OUT 8
 
@@ -145,6 +146,952 @@ static int32_t rm_mex_call_false_alarm_probability_f32(const double *in, double 
 
 static const rm_mex_input rm_mex_in_false_alarm_probability[] = {{"power", 0}, {"samples", 1}, {"terms", 1}, {"fit_mean", 1}};
 static const char *rm_mex_out_false_alarm_probability[] = {"result"};
+
+enum { RM_MEX_REAL = 1, RM_MEX_COMPLEX = 2, RM_MEX_COLS3 = 3, RM_MEX_STRUCT = 4 };
+enum { RM_MEX_SLOT_REAL, RM_MEX_SLOT_INTEGER, RM_MEX_SLOT_VECTOR, RM_MEX_SLOT_COMPLEX };
+
+/* A vector input: real part, imaginary part (NULL when real) and length. */
+typedef struct {
+    const double *re;
+    const double *im;
+    size_t len;
+} rm_mex_vin;
+/* A returned buffer as doubles; rows is 0 for a column vector. */
+typedef struct {
+    const double *data;
+    size_t len;
+    size_t rows;
+    int kind;
+} rm_mex_vout;
+typedef struct {
+    const char *name;
+    int kind;
+} rm_mex_slot;
+typedef struct {
+    const char *name;
+    int n_slot;
+    const rm_mex_slot *slots;
+    int n_vin;
+    int n_out;
+    int32_t (*call)(const rm_mex_vin *, const double *, rm_mex_vout *, rm_detail *);
+} rm_mex_ventry;
+
+/* The fast Lomb-Scargle scratch size comes from the C library. */
+static int32_t rm_mex_fast_scratch(size_t count, size_t terms, uint32_t fit_mean, size_t *len,
+                                   rm_detail *detail)
+{
+    size_t data = 0;
+    size_t staging = 0;
+    const rm_fastscratchlenargs a = {count, terms, fit_mean, {&data, 1, &staging}};
+    const int32_t status = rm_spectralest_fast_scratch_len(a, detail);
+    *len = data;
+    return status;
+}
+
+static int32_t rm_mex_vcall_cosine_window(const rm_mex_vin *in, const double *sc,
+                                    rm_mex_vout *out, rm_detail *detail)
+{
+    const size_t window = (size_t)sc[0];
+    const size_t symmetry = (size_t)sc[1];
+    const size_t n = (size_t)sc[2];
+    const size_t len_b_out = n;
+    double *const b_out = rm_mex_alloc(len_b_out, sizeof *b_out);
+    double *const s_out = rm_mex_alloc(len_b_out, sizeof *s_out);
+    const rm_cosinewindowargs a = {
+        .window = (uint32_t)window,
+        .symmetry = (uint32_t)symmetry,
+        .out = {b_out, len_b_out, s_out},
+    };
+    const int32_t status = rm_spectralest_cosine_window(a, detail);
+    if (status != RM_OK) {
+        return status;
+    }
+    double *const o_out = rm_mex_alloc(len_b_out * 1, sizeof *o_out);
+    for (size_t i = 0; i < len_b_out * 1; i++) {
+        o_out[i] = (double)b_out[i];
+    }
+    out[0] = (rm_mex_vout){o_out, len_b_out, 0, RM_MEX_REAL};
+    return RM_OK;
+}
+
+static const rm_mex_slot rm_mex_slots_cosine_window[] = {{"window", RM_MEX_SLOT_INTEGER}, {"symmetry", RM_MEX_SLOT_INTEGER}, {"n", RM_MEX_SLOT_INTEGER}};
+
+static int32_t rm_mex_vcall_kaiser(const rm_mex_vin *in, const double *sc,
+                                    rm_mex_vout *out, rm_detail *detail)
+{
+    const double beta = sc[0];
+    const size_t n = (size_t)sc[1];
+    const size_t len_b_out = n;
+    double *const b_out = rm_mex_alloc(len_b_out, sizeof *b_out);
+    double *const s_out = rm_mex_alloc(len_b_out, sizeof *s_out);
+    const rm_kaiserargs a = {
+        .beta = beta,
+        .out = {b_out, len_b_out, s_out},
+    };
+    const int32_t status = rm_spectralest_kaiser(a, detail);
+    if (status != RM_OK) {
+        return status;
+    }
+    double *const o_out = rm_mex_alloc(len_b_out * 1, sizeof *o_out);
+    for (size_t i = 0; i < len_b_out * 1; i++) {
+        o_out[i] = (double)b_out[i];
+    }
+    out[0] = (rm_mex_vout){o_out, len_b_out, 0, RM_MEX_REAL};
+    return RM_OK;
+}
+
+static const rm_mex_slot rm_mex_slots_kaiser[] = {{"beta", RM_MEX_SLOT_REAL}, {"n", RM_MEX_SLOT_INTEGER}};
+
+static int32_t rm_mex_vcall_coherent_gain(const rm_mex_vin *in, const double *sc,
+                                    rm_mex_vout *out, rm_detail *detail)
+{
+    const size_t len_window = in[0].len;
+    const size_t len_b_result = 1;
+    double *const b_result = rm_mex_alloc(len_b_result, sizeof *b_result);
+    double *const s_result = rm_mex_alloc(len_b_result, sizeof *s_result);
+    const rm_coherentgainargs a = {
+        .window = {in[0].re, len_window},
+        .result = {b_result, len_b_result, s_result},
+    };
+    const int32_t status = rm_spectralest_coherent_gain(a, detail);
+    if (status != RM_OK) {
+        return status;
+    }
+    double *const o_result = rm_mex_alloc(len_b_result * 1, sizeof *o_result);
+    for (size_t i = 0; i < len_b_result * 1; i++) {
+        o_result[i] = (double)b_result[i];
+    }
+    out[0] = (rm_mex_vout){o_result, len_b_result, 0, RM_MEX_REAL};
+    return RM_OK;
+}
+
+static const rm_mex_slot rm_mex_slots_coherent_gain[] = {{"window", RM_MEX_SLOT_VECTOR}};
+
+static int32_t rm_mex_vcall_noise_bandwidth(const rm_mex_vin *in, const double *sc,
+                                    rm_mex_vout *out, rm_detail *detail)
+{
+    const size_t len_window = in[0].len;
+    const size_t len_b_result = 1;
+    double *const b_result = rm_mex_alloc(len_b_result, sizeof *b_result);
+    double *const s_result = rm_mex_alloc(len_b_result, sizeof *s_result);
+    const rm_noisebandwidthargs a = {
+        .window = {in[0].re, len_window},
+        .result = {b_result, len_b_result, s_result},
+    };
+    const int32_t status = rm_spectralest_noise_bandwidth(a, detail);
+    if (status != RM_OK) {
+        return status;
+    }
+    double *const o_result = rm_mex_alloc(len_b_result * 1, sizeof *o_result);
+    for (size_t i = 0; i < len_b_result * 1; i++) {
+        o_result[i] = (double)b_result[i];
+    }
+    out[0] = (rm_mex_vout){o_result, len_b_result, 0, RM_MEX_REAL};
+    return RM_OK;
+}
+
+static const rm_mex_slot rm_mex_slots_noise_bandwidth[] = {{"window", RM_MEX_SLOT_VECTOR}};
+
+static int32_t rm_mex_vcall_dpss(const rm_mex_vin *in, const double *sc,
+                                    rm_mex_vout *out, rm_detail *detail)
+{
+    const double half_bandwidth = sc[0];
+    const size_t count = (size_t)sc[1];
+    const size_t n = (size_t)sc[2];
+    const size_t len_b_out = n * count;
+    double *const b_out = rm_mex_alloc(len_b_out, sizeof *b_out);
+    double *const s_out = rm_mex_alloc(len_b_out, sizeof *s_out);
+    const size_t len_b_ratios = count;
+    double *const b_ratios = rm_mex_alloc(len_b_ratios, sizeof *b_ratios);
+    double *const s_ratios = rm_mex_alloc(len_b_ratios, sizeof *s_ratios);
+    const size_t len_b_work = 3 * n;
+    double *const b_work = rm_mex_alloc(len_b_work, sizeof *b_work);
+    double *const s_work = rm_mex_alloc(len_b_work, sizeof *s_work);
+    const rm_dpssargs a = {
+        .half_bandwidth = half_bandwidth,
+        .count = count,
+        .out = {b_out, len_b_out, s_out},
+        .ratios = {b_ratios, len_b_ratios, s_ratios},
+        .work = {b_work, len_b_work, s_work},
+    };
+    const int32_t status = rm_spectralest_dpss(a, detail);
+    if (status != RM_OK) {
+        return status;
+    }
+    double *const o_out = rm_mex_alloc(len_b_out * 1, sizeof *o_out);
+    for (size_t i = 0; i < len_b_out * 1; i++) {
+        o_out[i] = (double)b_out[i];
+    }
+    out[0] = (rm_mex_vout){o_out, len_b_out, n, RM_MEX_REAL};
+    double *const o_ratios = rm_mex_alloc(len_b_ratios * 1, sizeof *o_ratios);
+    for (size_t i = 0; i < len_b_ratios * 1; i++) {
+        o_ratios[i] = (double)b_ratios[i];
+    }
+    out[1] = (rm_mex_vout){o_ratios, len_b_ratios, 0, RM_MEX_REAL};
+    return RM_OK;
+}
+
+static const rm_mex_slot rm_mex_slots_dpss[] = {{"half_bandwidth", RM_MEX_SLOT_REAL}, {"count", RM_MEX_SLOT_INTEGER}, {"n", RM_MEX_SLOT_INTEGER}};
+
+static int32_t rm_mex_vcall_welch(const rm_mex_vin *in, const double *sc,
+                                    rm_mex_vout *out, rm_detail *detail)
+{
+    const size_t len_x = in[0].len;
+    const double rate = sc[0];
+    const size_t len_window = in[1].len;
+    const size_t overlap = (size_t)sc[1];
+    const size_t detrend = (size_t)sc[2];
+    const size_t scaling = (size_t)sc[3];
+    const size_t len_b_power = (len_window / 2 + 1);
+    double *const b_power = rm_mex_alloc(len_b_power, sizeof *b_power);
+    double *const s_power = rm_mex_alloc(len_b_power, sizeof *s_power);
+    const size_t len_b_scratch = len_window;
+    double *const b_scratch = rm_mex_alloc(len_b_scratch, sizeof *b_scratch);
+    double *const s_scratch = rm_mex_alloc(len_b_scratch, sizeof *s_scratch);
+    const rm_welchargs a = {
+        .x = {in[0].re, len_x},
+        .rate = rate,
+        .window = {in[1].re, len_window},
+        .overlap = overlap,
+        .detrend = (uint32_t)detrend,
+        .scaling = (uint32_t)scaling,
+        .power = {b_power, len_b_power, s_power},
+        .scratch = {b_scratch, len_b_scratch, s_scratch},
+    };
+    const int32_t status = rm_spectralest_welch(a, detail);
+    if (status != RM_OK) {
+        return status;
+    }
+    double *const o_power = rm_mex_alloc(len_b_power * 1, sizeof *o_power);
+    for (size_t i = 0; i < len_b_power * 1; i++) {
+        o_power[i] = (double)b_power[i];
+    }
+    out[0] = (rm_mex_vout){o_power, len_b_power, 0, RM_MEX_REAL};
+    return RM_OK;
+}
+
+static const rm_mex_slot rm_mex_slots_welch[] = {{"x", RM_MEX_SLOT_VECTOR}, {"rate", RM_MEX_SLOT_REAL}, {"window", RM_MEX_SLOT_VECTOR}, {"overlap", RM_MEX_SLOT_INTEGER}, {"detrend", RM_MEX_SLOT_INTEGER}, {"scaling", RM_MEX_SLOT_INTEGER}};
+
+static int32_t rm_mex_vcall_welch_u(const rm_mex_vin *in, const double *sc,
+                                    rm_mex_vout *out, rm_detail *detail)
+{
+    const size_t len_x = in[0].len;
+    const size_t len_std_dev = in[1].len;
+    const double rate = sc[0];
+    const size_t len_window = in[2].len;
+    const size_t overlap = (size_t)sc[1];
+    const size_t detrend = (size_t)sc[2];
+    const size_t scaling = (size_t)sc[3];
+    const size_t len_b_power = (len_window / 2 + 1);
+    double *const b_power = rm_mex_alloc(len_b_power, sizeof *b_power);
+    double *const s_power = rm_mex_alloc(len_b_power, sizeof *s_power);
+    const size_t len_b_uncertainty_std_dev = (len_window / 2 + 1);
+    double *const b_uncertainty_std_dev = rm_mex_alloc(len_b_uncertainty_std_dev, sizeof *b_uncertainty_std_dev);
+    double *const s_uncertainty_std_dev = rm_mex_alloc(len_b_uncertainty_std_dev, sizeof *s_uncertainty_std_dev);
+    const size_t len_b_bias = (len_window / 2 + 1);
+    double *const b_bias = rm_mex_alloc(len_b_bias, sizeof *b_bias);
+    double *const s_bias = rm_mex_alloc(len_b_bias, sizeof *s_bias);
+    const size_t len_b_degrees_of_freedom = (len_window / 2 + 1);
+    double *const b_degrees_of_freedom = rm_mex_alloc(len_b_degrees_of_freedom, sizeof *b_degrees_of_freedom);
+    double *const s_degrees_of_freedom = rm_mex_alloc(len_b_degrees_of_freedom, sizeof *s_degrees_of_freedom);
+    const size_t len_b_scratch = 2 * len_window + len_x;
+    double *const b_scratch = rm_mex_alloc(len_b_scratch, sizeof *b_scratch);
+    double *const s_scratch = rm_mex_alloc(len_b_scratch, sizeof *s_scratch);
+    const rm_welchuargs a = {
+        .x = {in[0].re, len_x},
+        .std_dev = {in[1].re, len_std_dev},
+        .rate = rate,
+        .window = {in[2].re, len_window},
+        .overlap = overlap,
+        .detrend = (uint32_t)detrend,
+        .scaling = (uint32_t)scaling,
+        .power = {b_power, len_b_power, s_power},
+        .uncertainty_std_dev = {b_uncertainty_std_dev, len_b_uncertainty_std_dev, s_uncertainty_std_dev},
+        .bias = {b_bias, len_b_bias, s_bias},
+        .degrees_of_freedom = {b_degrees_of_freedom, len_b_degrees_of_freedom, s_degrees_of_freedom},
+        .scratch = {b_scratch, len_b_scratch, s_scratch},
+    };
+    const int32_t status = rm_spectralest_welch_u(a, detail);
+    if (status != RM_OK) {
+        return status;
+    }
+    double *const o_power = rm_mex_alloc(len_b_power * 1, sizeof *o_power);
+    for (size_t i = 0; i < len_b_power * 1; i++) {
+        o_power[i] = (double)b_power[i];
+    }
+    out[0] = (rm_mex_vout){o_power, len_b_power, 0, RM_MEX_REAL};
+    double *const o_uncertainty_std_dev = rm_mex_alloc(len_b_uncertainty_std_dev * 1, sizeof *o_uncertainty_std_dev);
+    for (size_t i = 0; i < len_b_uncertainty_std_dev * 1; i++) {
+        o_uncertainty_std_dev[i] = (double)b_uncertainty_std_dev[i];
+    }
+    out[1] = (rm_mex_vout){o_uncertainty_std_dev, len_b_uncertainty_std_dev, 0, RM_MEX_REAL};
+    double *const o_bias = rm_mex_alloc(len_b_bias * 1, sizeof *o_bias);
+    for (size_t i = 0; i < len_b_bias * 1; i++) {
+        o_bias[i] = (double)b_bias[i];
+    }
+    out[2] = (rm_mex_vout){o_bias, len_b_bias, 0, RM_MEX_REAL};
+    double *const o_degrees_of_freedom = rm_mex_alloc(len_b_degrees_of_freedom * 1, sizeof *o_degrees_of_freedom);
+    for (size_t i = 0; i < len_b_degrees_of_freedom * 1; i++) {
+        o_degrees_of_freedom[i] = (double)b_degrees_of_freedom[i];
+    }
+    out[3] = (rm_mex_vout){o_degrees_of_freedom, len_b_degrees_of_freedom, 0, RM_MEX_REAL};
+    return RM_OK;
+}
+
+static const rm_mex_slot rm_mex_slots_welch_u[] = {{"x", RM_MEX_SLOT_VECTOR}, {"std_dev", RM_MEX_SLOT_VECTOR}, {"rate", RM_MEX_SLOT_REAL}, {"window", RM_MEX_SLOT_VECTOR}, {"overlap", RM_MEX_SLOT_INTEGER}, {"detrend", RM_MEX_SLOT_INTEGER}, {"scaling", RM_MEX_SLOT_INTEGER}};
+
+static int32_t rm_mex_vcall_stft(const rm_mex_vin *in, const double *sc,
+                                    rm_mex_vout *out, rm_detail *detail)
+{
+    const size_t len_x = in[0].len;
+    const size_t len_window = in[1].len;
+    const size_t hop = (size_t)sc[0];
+    const size_t len_b_out = (len_window > 0 && hop > 0 && len_x >= len_window ? 1 + (len_x - len_window) / hop : 1) * (len_window / 2 + 1);
+    rm_complex_f64 *const b_out = rm_mex_alloc(len_b_out, sizeof *b_out);
+    rm_complex_f64 *const s_out = rm_mex_alloc(len_b_out, sizeof *s_out);
+    const size_t len_b_scratch = 2 * len_window;
+    rm_complex_f64 *const b_scratch = rm_mex_alloc(len_b_scratch, sizeof *b_scratch);
+    rm_complex_f64 *const s_scratch = rm_mex_alloc(len_b_scratch, sizeof *s_scratch);
+    const size_t len_b_result = 1;
+    size_t *const b_result = rm_mex_alloc(len_b_result, sizeof *b_result);
+    size_t *const s_result = rm_mex_alloc(len_b_result, sizeof *s_result);
+    const rm_stftargs a = {
+        .x = {in[0].re, len_x},
+        .window = {in[1].re, len_window},
+        .hop = hop,
+        .out = {b_out, len_b_out, s_out},
+        .scratch = {b_scratch, len_b_scratch, s_scratch},
+        .result = {b_result, len_b_result, s_result},
+    };
+    const int32_t status = rm_spectralest_stft(a, detail);
+    if (status != RM_OK) {
+        return status;
+    }
+    double *const o_out = rm_mex_alloc(len_b_out * 2, sizeof *o_out);
+    for (size_t i = 0; i < len_b_out * 2; i++) {
+        o_out[i] = ((const double *)b_out)[i];
+    }
+    out[0] = (rm_mex_vout){o_out, len_b_out, (len_window / 2 + 1), RM_MEX_COMPLEX};
+    double *const o_result = rm_mex_alloc(len_b_result * 1, sizeof *o_result);
+    for (size_t i = 0; i < len_b_result * 1; i++) {
+        o_result[i] = (double)b_result[i];
+    }
+    out[1] = (rm_mex_vout){o_result, len_b_result, 0, RM_MEX_REAL};
+    return RM_OK;
+}
+
+static const rm_mex_slot rm_mex_slots_stft[] = {{"x", RM_MEX_SLOT_VECTOR}, {"window", RM_MEX_SLOT_VECTOR}, {"hop", RM_MEX_SLOT_INTEGER}};
+
+static int32_t rm_mex_vcall_istft(const rm_mex_vin *in, const double *sc,
+                                    rm_mex_vout *out, rm_detail *detail)
+{
+    const size_t len_x = in[0].len;
+    const size_t len_window = in[1].len;
+    const size_t hop = (size_t)sc[0];
+    const size_t frames = len_x / (len_window / 2 + 1);
+    const size_t covered = frames > 0 ? (frames - 1) * hop + len_window : 0;
+    rm_complex_f64 *const c_x = rm_mex_alloc(len_x, sizeof *c_x);
+    for (size_t i = 0; i < len_x; i++) {
+        c_x[i].re = in[0].re[i];
+        c_x[i].im = in[0].im == NULL ? 0.0 : in[0].im[i];
+    }
+    const size_t len_b_out = covered;
+    double *const b_out = rm_mex_alloc(len_b_out, sizeof *b_out);
+    double *const s_out = rm_mex_alloc(len_b_out, sizeof *s_out);
+    const size_t len_b_scratch = 2 * len_window;
+    rm_complex_f64 *const b_scratch = rm_mex_alloc(len_b_scratch, sizeof *b_scratch);
+    rm_complex_f64 *const s_scratch = rm_mex_alloc(len_b_scratch, sizeof *s_scratch);
+    const size_t len_b_result = 1;
+    size_t *const b_result = rm_mex_alloc(len_b_result, sizeof *b_result);
+    size_t *const s_result = rm_mex_alloc(len_b_result, sizeof *s_result);
+    const rm_istftargs a = {
+        .x = {c_x, len_x},
+        .window = {in[1].re, len_window},
+        .hop = hop,
+        .out = {b_out, len_b_out, s_out},
+        .scratch = {b_scratch, len_b_scratch, s_scratch},
+        .result = {b_result, len_b_result, s_result},
+    };
+    const int32_t status = rm_spectralest_istft(a, detail);
+    if (status != RM_OK) {
+        return status;
+    }
+    double *const o_out = rm_mex_alloc(len_b_out * 1, sizeof *o_out);
+    for (size_t i = 0; i < len_b_out * 1; i++) {
+        o_out[i] = (double)b_out[i];
+    }
+    out[0] = (rm_mex_vout){o_out, len_b_out, 0, RM_MEX_REAL};
+    double *const o_result = rm_mex_alloc(len_b_result * 1, sizeof *o_result);
+    for (size_t i = 0; i < len_b_result * 1; i++) {
+        o_result[i] = (double)b_result[i];
+    }
+    out[1] = (rm_mex_vout){o_result, len_b_result, 0, RM_MEX_REAL};
+    return RM_OK;
+}
+
+static const rm_mex_slot rm_mex_slots_istft[] = {{"x", RM_MEX_SLOT_COMPLEX}, {"window", RM_MEX_SLOT_VECTOR}, {"hop", RM_MEX_SLOT_INTEGER}};
+
+static int32_t rm_mex_vcall_analytic_signal(const rm_mex_vin *in, const double *sc,
+                                    rm_mex_vout *out, rm_detail *detail)
+{
+    const size_t len_x = in[0].len;
+    const size_t len_b_out = len_x;
+    rm_complex_f64 *const b_out = rm_mex_alloc(len_b_out, sizeof *b_out);
+    rm_complex_f64 *const s_out = rm_mex_alloc(len_b_out, sizeof *s_out);
+    const size_t len_b_scratch = 2 * len_x;
+    rm_complex_f64 *const b_scratch = rm_mex_alloc(len_b_scratch, sizeof *b_scratch);
+    rm_complex_f64 *const s_scratch = rm_mex_alloc(len_b_scratch, sizeof *s_scratch);
+    const rm_analyticsignalargs a = {
+        .x = {in[0].re, len_x},
+        .out = {b_out, len_b_out, s_out},
+        .scratch = {b_scratch, len_b_scratch, s_scratch},
+    };
+    const int32_t status = rm_spectralest_analytic_signal(a, detail);
+    if (status != RM_OK) {
+        return status;
+    }
+    double *const o_out = rm_mex_alloc(len_b_out * 2, sizeof *o_out);
+    for (size_t i = 0; i < len_b_out * 2; i++) {
+        o_out[i] = ((const double *)b_out)[i];
+    }
+    out[0] = (rm_mex_vout){o_out, len_b_out, 0, RM_MEX_COMPLEX};
+    return RM_OK;
+}
+
+static const rm_mex_slot rm_mex_slots_analytic_signal[] = {{"x", RM_MEX_SLOT_VECTOR}};
+
+static int32_t rm_mex_vcall_stft_u(const rm_mex_vin *in, const double *sc,
+                                    rm_mex_vout *out, rm_detail *detail)
+{
+    const size_t len_x = in[0].len;
+    const size_t len_std_dev = in[1].len;
+    const size_t len_window = in[2].len;
+    const size_t hop = (size_t)sc[0];
+    const size_t len_b_out = (len_window > 0 && hop > 0 && len_x >= len_window ? 1 + (len_x - len_window) / hop : 1) * (len_window / 2 + 1);
+    rm_complex_f64 *const b_out = rm_mex_alloc(len_b_out, sizeof *b_out);
+    rm_complex_f64 *const s_out = rm_mex_alloc(len_b_out, sizeof *s_out);
+    const size_t len_b_variance = (len_window > 0 && hop > 0 && len_x >= len_window ? 1 + (len_x - len_window) / hop : 1) * (len_window / 2 + 1);
+    rm_complexvariance_f64 *const b_variance = rm_mex_alloc(len_b_variance, sizeof *b_variance);
+    rm_complexvariance_f64 *const s_variance = rm_mex_alloc(len_b_variance, sizeof *s_variance);
+    const size_t len_b_scratch = 2 * len_window;
+    rm_complex_f64 *const b_scratch = rm_mex_alloc(len_b_scratch, sizeof *b_scratch);
+    rm_complex_f64 *const s_scratch = rm_mex_alloc(len_b_scratch, sizeof *s_scratch);
+    const size_t len_b_result = 1;
+    size_t *const b_result = rm_mex_alloc(len_b_result, sizeof *b_result);
+    size_t *const s_result = rm_mex_alloc(len_b_result, sizeof *s_result);
+    const rm_stftuargs a = {
+        .x = {in[0].re, len_x},
+        .std_dev = {in[1].re, len_std_dev},
+        .window = {in[2].re, len_window},
+        .hop = hop,
+        .out = {b_out, len_b_out, s_out},
+        .variance = {b_variance, len_b_variance, s_variance},
+        .scratch = {b_scratch, len_b_scratch, s_scratch},
+        .result = {b_result, len_b_result, s_result},
+    };
+    const int32_t status = rm_spectralest_stft_u(a, detail);
+    if (status != RM_OK) {
+        return status;
+    }
+    double *const o_out = rm_mex_alloc(len_b_out * 2, sizeof *o_out);
+    for (size_t i = 0; i < len_b_out * 2; i++) {
+        o_out[i] = ((const double *)b_out)[i];
+    }
+    out[0] = (rm_mex_vout){o_out, len_b_out, (len_window / 2 + 1), RM_MEX_COMPLEX};
+    double *const o_variance = rm_mex_alloc(len_b_variance * 3, sizeof *o_variance);
+    for (size_t i = 0; i < len_b_variance * 3; i++) {
+        o_variance[i] = ((const double *)b_variance)[i];
+    }
+    out[1] = (rm_mex_vout){o_variance, len_b_variance, 0, RM_MEX_COLS3};
+    double *const o_result = rm_mex_alloc(len_b_result * 1, sizeof *o_result);
+    for (size_t i = 0; i < len_b_result * 1; i++) {
+        o_result[i] = (double)b_result[i];
+    }
+    out[2] = (rm_mex_vout){o_result, len_b_result, 0, RM_MEX_REAL};
+    return RM_OK;
+}
+
+static const rm_mex_slot rm_mex_slots_stft_u[] = {{"x", RM_MEX_SLOT_VECTOR}, {"std_dev", RM_MEX_SLOT_VECTOR}, {"window", RM_MEX_SLOT_VECTOR}, {"hop", RM_MEX_SLOT_INTEGER}};
+
+static int32_t rm_mex_vcall_analytic_signal_u(const rm_mex_vin *in, const double *sc,
+                                    rm_mex_vout *out, rm_detail *detail)
+{
+    const size_t len_x = in[0].len;
+    const size_t len_std_dev = in[1].len;
+    const size_t len_b_out = len_x;
+    rm_complex_f64 *const b_out = rm_mex_alloc(len_b_out, sizeof *b_out);
+    rm_complex_f64 *const s_out = rm_mex_alloc(len_b_out, sizeof *s_out);
+    const size_t len_b_variance = len_x;
+    rm_complexvariance_f64 *const b_variance = rm_mex_alloc(len_b_variance, sizeof *b_variance);
+    rm_complexvariance_f64 *const s_variance = rm_mex_alloc(len_b_variance, sizeof *s_variance);
+    const size_t len_b_scratch = 3 * len_x;
+    rm_complex_f64 *const b_scratch = rm_mex_alloc(len_b_scratch, sizeof *b_scratch);
+    rm_complex_f64 *const s_scratch = rm_mex_alloc(len_b_scratch, sizeof *s_scratch);
+    const rm_analyticsignaluargs a = {
+        .x = {in[0].re, len_x},
+        .std_dev = {in[1].re, len_std_dev},
+        .out = {b_out, len_b_out, s_out},
+        .variance = {b_variance, len_b_variance, s_variance},
+        .scratch = {b_scratch, len_b_scratch, s_scratch},
+    };
+    const int32_t status = rm_spectralest_analytic_signal_u(a, detail);
+    if (status != RM_OK) {
+        return status;
+    }
+    double *const o_out = rm_mex_alloc(len_b_out * 2, sizeof *o_out);
+    for (size_t i = 0; i < len_b_out * 2; i++) {
+        o_out[i] = ((const double *)b_out)[i];
+    }
+    out[0] = (rm_mex_vout){o_out, len_b_out, 0, RM_MEX_COMPLEX};
+    double *const o_variance = rm_mex_alloc(len_b_variance * 3, sizeof *o_variance);
+    for (size_t i = 0; i < len_b_variance * 3; i++) {
+        o_variance[i] = ((const double *)b_variance)[i];
+    }
+    out[1] = (rm_mex_vout){o_variance, len_b_variance, 0, RM_MEX_COLS3};
+    return RM_OK;
+}
+
+static const rm_mex_slot rm_mex_slots_analytic_signal_u[] = {{"x", RM_MEX_SLOT_VECTOR}, {"std_dev", RM_MEX_SLOT_VECTOR}};
+
+static int32_t rm_mex_vcall_multitaper(const rm_mex_vin *in, const double *sc,
+                                    rm_mex_vout *out, rm_detail *detail)
+{
+    const size_t len_x = in[0].len;
+    const double rate = sc[0];
+    const double half_bandwidth = sc[1];
+    const size_t taper_count = (size_t)sc[2];
+    const size_t len_b_power = (len_x / 2 + 1);
+    double *const b_power = rm_mex_alloc(len_b_power, sizeof *b_power);
+    double *const s_power = rm_mex_alloc(len_b_power, sizeof *s_power);
+    const size_t len_b_scratch = (taper_count * (len_x + 4) + 3 * len_x);
+    double *const b_scratch = rm_mex_alloc(len_b_scratch, sizeof *b_scratch);
+    double *const s_scratch = rm_mex_alloc(len_b_scratch, sizeof *s_scratch);
+    const rm_multitaperargs a = {
+        .x = {in[0].re, len_x},
+        .rate = rate,
+        .half_bandwidth = half_bandwidth,
+        .taper_count = taper_count,
+        .power = {b_power, len_b_power, s_power},
+        .scratch = {b_scratch, len_b_scratch, s_scratch},
+    };
+    const int32_t status = rm_spectralest_multitaper(a, detail);
+    if (status != RM_OK) {
+        return status;
+    }
+    double *const o_power = rm_mex_alloc(len_b_power * 1, sizeof *o_power);
+    for (size_t i = 0; i < len_b_power * 1; i++) {
+        o_power[i] = (double)b_power[i];
+    }
+    out[0] = (rm_mex_vout){o_power, len_b_power, 0, RM_MEX_REAL};
+    return RM_OK;
+}
+
+static const rm_mex_slot rm_mex_slots_multitaper[] = {{"x", RM_MEX_SLOT_VECTOR}, {"rate", RM_MEX_SLOT_REAL}, {"half_bandwidth", RM_MEX_SLOT_REAL}, {"taper_count", RM_MEX_SLOT_INTEGER}};
+
+static int32_t rm_mex_vcall_multitaper_adaptive(const rm_mex_vin *in, const double *sc,
+                                    rm_mex_vout *out, rm_detail *detail)
+{
+    const size_t len_x = in[0].len;
+    const double rate = sc[0];
+    const double half_bandwidth = sc[1];
+    const size_t taper_count = (size_t)sc[2];
+    const size_t len_b_power = (len_x / 2 + 1);
+    double *const b_power = rm_mex_alloc(len_b_power, sizeof *b_power);
+    double *const s_power = rm_mex_alloc(len_b_power, sizeof *s_power);
+    const size_t len_b_scratch = (taper_count * (len_x + 4) + 3 * len_x);
+    double *const b_scratch = rm_mex_alloc(len_b_scratch, sizeof *b_scratch);
+    double *const s_scratch = rm_mex_alloc(len_b_scratch, sizeof *s_scratch);
+    const rm_multitaperadaptiveargs a = {
+        .x = {in[0].re, len_x},
+        .rate = rate,
+        .half_bandwidth = half_bandwidth,
+        .taper_count = taper_count,
+        .power = {b_power, len_b_power, s_power},
+        .scratch = {b_scratch, len_b_scratch, s_scratch},
+    };
+    const int32_t status = rm_spectralest_multitaper_adaptive(a, detail);
+    if (status != RM_OK) {
+        return status;
+    }
+    double *const o_power = rm_mex_alloc(len_b_power * 1, sizeof *o_power);
+    for (size_t i = 0; i < len_b_power * 1; i++) {
+        o_power[i] = (double)b_power[i];
+    }
+    out[0] = (rm_mex_vout){o_power, len_b_power, 0, RM_MEX_REAL};
+    return RM_OK;
+}
+
+static const rm_mex_slot rm_mex_slots_multitaper_adaptive[] = {{"x", RM_MEX_SLOT_VECTOR}, {"rate", RM_MEX_SLOT_REAL}, {"half_bandwidth", RM_MEX_SLOT_REAL}, {"taper_count", RM_MEX_SLOT_INTEGER}};
+
+static int32_t rm_mex_vcall_multitaper_f_test(const rm_mex_vin *in, const double *sc,
+                                    rm_mex_vout *out, rm_detail *detail)
+{
+    const size_t len_x = in[0].len;
+    const double rate = sc[0];
+    const double half_bandwidth = sc[1];
+    const size_t taper_count = (size_t)sc[2];
+    const size_t len_b_f = (len_x / 2 + 1);
+    double *const b_f = rm_mex_alloc(len_b_f, sizeof *b_f);
+    double *const s_f = rm_mex_alloc(len_b_f, sizeof *s_f);
+    const size_t len_b_scratch = (taper_count * (len_x + 4) + 3 * len_x);
+    double *const b_scratch = rm_mex_alloc(len_b_scratch, sizeof *b_scratch);
+    double *const s_scratch = rm_mex_alloc(len_b_scratch, sizeof *s_scratch);
+    const rm_multitaperftestargs a = {
+        .x = {in[0].re, len_x},
+        .rate = rate,
+        .half_bandwidth = half_bandwidth,
+        .taper_count = taper_count,
+        .f = {b_f, len_b_f, s_f},
+        .scratch = {b_scratch, len_b_scratch, s_scratch},
+    };
+    const int32_t status = rm_spectralest_multitaper_f_test(a, detail);
+    if (status != RM_OK) {
+        return status;
+    }
+    double *const o_f = rm_mex_alloc(len_b_f * 1, sizeof *o_f);
+    for (size_t i = 0; i < len_b_f * 1; i++) {
+        o_f[i] = (double)b_f[i];
+    }
+    out[0] = (rm_mex_vout){o_f, len_b_f, 0, RM_MEX_REAL};
+    return RM_OK;
+}
+
+static const rm_mex_slot rm_mex_slots_multitaper_f_test[] = {{"x", RM_MEX_SLOT_VECTOR}, {"rate", RM_MEX_SLOT_REAL}, {"half_bandwidth", RM_MEX_SLOT_REAL}, {"taper_count", RM_MEX_SLOT_INTEGER}};
+
+static int32_t rm_mex_vcall_multitaper_u(const rm_mex_vin *in, const double *sc,
+                                    rm_mex_vout *out, rm_detail *detail)
+{
+    const size_t len_x = in[0].len;
+    const size_t len_std_dev = in[1].len;
+    const double rate = sc[0];
+    const double half_bandwidth = sc[1];
+    const size_t taper_count = (size_t)sc[2];
+    const size_t weighting = (size_t)sc[3];
+    const size_t len_b_power = (len_x / 2 + 1);
+    double *const b_power = rm_mex_alloc(len_b_power, sizeof *b_power);
+    double *const s_power = rm_mex_alloc(len_b_power, sizeof *s_power);
+    const size_t len_b_uncertainty_std_dev = (len_x / 2 + 1);
+    double *const b_uncertainty_std_dev = rm_mex_alloc(len_b_uncertainty_std_dev, sizeof *b_uncertainty_std_dev);
+    double *const s_uncertainty_std_dev = rm_mex_alloc(len_b_uncertainty_std_dev, sizeof *s_uncertainty_std_dev);
+    const size_t len_b_bias = (len_x / 2 + 1);
+    double *const b_bias = rm_mex_alloc(len_b_bias, sizeof *b_bias);
+    double *const s_bias = rm_mex_alloc(len_b_bias, sizeof *s_bias);
+    const size_t len_b_degrees_of_freedom = (len_x / 2 + 1);
+    double *const b_degrees_of_freedom = rm_mex_alloc(len_b_degrees_of_freedom, sizeof *b_degrees_of_freedom);
+    double *const s_degrees_of_freedom = rm_mex_alloc(len_b_degrees_of_freedom, sizeof *s_degrees_of_freedom);
+    const size_t len_b_scratch = (taper_count * (len_x + 4) + 3 * len_x);
+    double *const b_scratch = rm_mex_alloc(len_b_scratch, sizeof *b_scratch);
+    double *const s_scratch = rm_mex_alloc(len_b_scratch, sizeof *s_scratch);
+    const rm_multitaperuargs a = {
+        .x = {in[0].re, len_x},
+        .std_dev = {in[1].re, len_std_dev},
+        .rate = rate,
+        .half_bandwidth = half_bandwidth,
+        .taper_count = taper_count,
+        .weighting = (uint32_t)weighting,
+        .power = {b_power, len_b_power, s_power},
+        .uncertainty_std_dev = {b_uncertainty_std_dev, len_b_uncertainty_std_dev, s_uncertainty_std_dev},
+        .bias = {b_bias, len_b_bias, s_bias},
+        .degrees_of_freedom = {b_degrees_of_freedom, len_b_degrees_of_freedom, s_degrees_of_freedom},
+        .scratch = {b_scratch, len_b_scratch, s_scratch},
+    };
+    const int32_t status = rm_spectralest_multitaper_u(a, detail);
+    if (status != RM_OK) {
+        return status;
+    }
+    double *const o_power = rm_mex_alloc(len_b_power * 1, sizeof *o_power);
+    for (size_t i = 0; i < len_b_power * 1; i++) {
+        o_power[i] = (double)b_power[i];
+    }
+    out[0] = (rm_mex_vout){o_power, len_b_power, 0, RM_MEX_REAL};
+    double *const o_uncertainty_std_dev = rm_mex_alloc(len_b_uncertainty_std_dev * 1, sizeof *o_uncertainty_std_dev);
+    for (size_t i = 0; i < len_b_uncertainty_std_dev * 1; i++) {
+        o_uncertainty_std_dev[i] = (double)b_uncertainty_std_dev[i];
+    }
+    out[1] = (rm_mex_vout){o_uncertainty_std_dev, len_b_uncertainty_std_dev, 0, RM_MEX_REAL};
+    double *const o_bias = rm_mex_alloc(len_b_bias * 1, sizeof *o_bias);
+    for (size_t i = 0; i < len_b_bias * 1; i++) {
+        o_bias[i] = (double)b_bias[i];
+    }
+    out[2] = (rm_mex_vout){o_bias, len_b_bias, 0, RM_MEX_REAL};
+    double *const o_degrees_of_freedom = rm_mex_alloc(len_b_degrees_of_freedom * 1, sizeof *o_degrees_of_freedom);
+    for (size_t i = 0; i < len_b_degrees_of_freedom * 1; i++) {
+        o_degrees_of_freedom[i] = (double)b_degrees_of_freedom[i];
+    }
+    out[3] = (rm_mex_vout){o_degrees_of_freedom, len_b_degrees_of_freedom, 0, RM_MEX_REAL};
+    return RM_OK;
+}
+
+static const rm_mex_slot rm_mex_slots_multitaper_u[] = {{"x", RM_MEX_SLOT_VECTOR}, {"std_dev", RM_MEX_SLOT_VECTOR}, {"rate", RM_MEX_SLOT_REAL}, {"half_bandwidth", RM_MEX_SLOT_REAL}, {"taper_count", RM_MEX_SLOT_INTEGER}, {"weighting", RM_MEX_SLOT_INTEGER}};
+
+static int32_t rm_mex_vcall_lomb_scargle(const rm_mex_vin *in, const double *sc,
+                                    rm_mex_vout *out, rm_detail *detail)
+{
+    const size_t len_t = in[0].len;
+    const size_t len_y = in[1].len;
+    const size_t len_std_dev = in[2].len;
+    const size_t len_frequencies = in[3].len;
+    const size_t terms = (size_t)sc[0];
+    const size_t fit_mean = (size_t)sc[1];
+    const size_t len_b_power = len_frequencies;
+    double *const b_power = rm_mex_alloc(len_b_power, sizeof *b_power);
+    double *const s_power = rm_mex_alloc(len_b_power, sizeof *s_power);
+    const rm_lombscargleargs a = {
+        .t = {in[0].re, len_t},
+        .y = {in[1].re, len_y},
+        .std_dev = {in[2].re, len_std_dev},
+        .frequencies = {in[3].re, len_frequencies},
+        .terms = terms,
+        .fit_mean = (uint32_t)fit_mean,
+        .power = {b_power, len_b_power, s_power},
+    };
+    const int32_t status = rm_spectralest_lomb_scargle(a, detail);
+    if (status != RM_OK) {
+        return status;
+    }
+    double *const o_power = rm_mex_alloc(len_b_power * 1, sizeof *o_power);
+    for (size_t i = 0; i < len_b_power * 1; i++) {
+        o_power[i] = (double)b_power[i];
+    }
+    out[0] = (rm_mex_vout){o_power, len_b_power, 0, RM_MEX_REAL};
+    return RM_OK;
+}
+
+static const rm_mex_slot rm_mex_slots_lomb_scargle[] = {{"t", RM_MEX_SLOT_VECTOR}, {"y", RM_MEX_SLOT_VECTOR}, {"std_dev", RM_MEX_SLOT_VECTOR}, {"frequencies", RM_MEX_SLOT_VECTOR}, {"terms", RM_MEX_SLOT_INTEGER}, {"fit_mean", RM_MEX_SLOT_INTEGER}};
+
+static int32_t rm_mex_vcall_lomb_scargle_fast(const rm_mex_vin *in, const double *sc,
+                                    rm_mex_vout *out, rm_detail *detail)
+{
+    const size_t len_t = in[0].len;
+    const size_t len_y = in[1].len;
+    const size_t len_std_dev = in[2].len;
+    const size_t len_frequencies = in[3].len;
+    const size_t terms = (size_t)sc[0];
+    const size_t fit_mean = (size_t)sc[1];
+    size_t scratch_len = 0;
+    const int32_t sized = rm_mex_fast_scratch(len_frequencies, terms, fit_mean,
+                                              &scratch_len, detail);
+    if (sized != RM_OK) {
+        return sized;
+    }
+    const size_t len_b_power = len_frequencies;
+    double *const b_power = rm_mex_alloc(len_b_power, sizeof *b_power);
+    double *const s_power = rm_mex_alloc(len_b_power, sizeof *s_power);
+    const size_t len_b_scratch = scratch_len;
+    double *const b_scratch = rm_mex_alloc(len_b_scratch, sizeof *b_scratch);
+    double *const s_scratch = rm_mex_alloc(len_b_scratch, sizeof *s_scratch);
+    const rm_lombscarglefastargs a = {
+        .t = {in[0].re, len_t},
+        .y = {in[1].re, len_y},
+        .std_dev = {in[2].re, len_std_dev},
+        .frequencies = {in[3].re, len_frequencies},
+        .terms = terms,
+        .fit_mean = (uint32_t)fit_mean,
+        .power = {b_power, len_b_power, s_power},
+        .scratch = {b_scratch, len_b_scratch, s_scratch},
+    };
+    const int32_t status = rm_spectralest_lomb_scargle_fast(a, detail);
+    if (status != RM_OK) {
+        return status;
+    }
+    double *const o_power = rm_mex_alloc(len_b_power * 1, sizeof *o_power);
+    for (size_t i = 0; i < len_b_power * 1; i++) {
+        o_power[i] = (double)b_power[i];
+    }
+    out[0] = (rm_mex_vout){o_power, len_b_power, 0, RM_MEX_REAL};
+    return RM_OK;
+}
+
+static const rm_mex_slot rm_mex_slots_lomb_scargle_fast[] = {{"t", RM_MEX_SLOT_VECTOR}, {"y", RM_MEX_SLOT_VECTOR}, {"std_dev", RM_MEX_SLOT_VECTOR}, {"frequencies", RM_MEX_SLOT_VECTOR}, {"terms", RM_MEX_SLOT_INTEGER}, {"fit_mean", RM_MEX_SLOT_INTEGER}};
+
+static int32_t rm_mex_vcall_lomb_scargle_u(const rm_mex_vin *in, const double *sc,
+                                    rm_mex_vout *out, rm_detail *detail)
+{
+    const size_t len_t = in[0].len;
+    const size_t len_y = in[1].len;
+    const size_t len_std_dev = in[2].len;
+    const size_t len_frequencies = in[3].len;
+    const size_t terms = (size_t)sc[0];
+    const size_t fit_mean = (size_t)sc[1];
+    const size_t len_b_power = len_frequencies;
+    double *const b_power = rm_mex_alloc(len_b_power, sizeof *b_power);
+    double *const s_power = rm_mex_alloc(len_b_power, sizeof *s_power);
+    const size_t len_b_uncertainty_std_dev = len_frequencies;
+    double *const b_uncertainty_std_dev = rm_mex_alloc(len_b_uncertainty_std_dev, sizeof *b_uncertainty_std_dev);
+    double *const s_uncertainty_std_dev = rm_mex_alloc(len_b_uncertainty_std_dev, sizeof *s_uncertainty_std_dev);
+    const size_t len_b_bias = len_frequencies;
+    double *const b_bias = rm_mex_alloc(len_b_bias, sizeof *b_bias);
+    double *const s_bias = rm_mex_alloc(len_b_bias, sizeof *s_bias);
+    const rm_lombscargleuargs a = {
+        .t = {in[0].re, len_t},
+        .y = {in[1].re, len_y},
+        .std_dev = {in[2].re, len_std_dev},
+        .frequencies = {in[3].re, len_frequencies},
+        .terms = terms,
+        .fit_mean = (uint32_t)fit_mean,
+        .power = {b_power, len_b_power, s_power},
+        .uncertainty_std_dev = {b_uncertainty_std_dev, len_b_uncertainty_std_dev, s_uncertainty_std_dev},
+        .bias = {b_bias, len_b_bias, s_bias},
+    };
+    const int32_t status = rm_spectralest_lomb_scargle_u(a, detail);
+    if (status != RM_OK) {
+        return status;
+    }
+    double *const o_power = rm_mex_alloc(len_b_power * 1, sizeof *o_power);
+    for (size_t i = 0; i < len_b_power * 1; i++) {
+        o_power[i] = (double)b_power[i];
+    }
+    out[0] = (rm_mex_vout){o_power, len_b_power, 0, RM_MEX_REAL};
+    double *const o_uncertainty_std_dev = rm_mex_alloc(len_b_uncertainty_std_dev * 1, sizeof *o_uncertainty_std_dev);
+    for (size_t i = 0; i < len_b_uncertainty_std_dev * 1; i++) {
+        o_uncertainty_std_dev[i] = (double)b_uncertainty_std_dev[i];
+    }
+    out[1] = (rm_mex_vout){o_uncertainty_std_dev, len_b_uncertainty_std_dev, 0, RM_MEX_REAL};
+    double *const o_bias = rm_mex_alloc(len_b_bias * 1, sizeof *o_bias);
+    for (size_t i = 0; i < len_b_bias * 1; i++) {
+        o_bias[i] = (double)b_bias[i];
+    }
+    out[2] = (rm_mex_vout){o_bias, len_b_bias, 0, RM_MEX_REAL};
+    return RM_OK;
+}
+
+static const rm_mex_slot rm_mex_slots_lomb_scargle_u[] = {{"t", RM_MEX_SLOT_VECTOR}, {"y", RM_MEX_SLOT_VECTOR}, {"std_dev", RM_MEX_SLOT_VECTOR}, {"frequencies", RM_MEX_SLOT_VECTOR}, {"terms", RM_MEX_SLOT_INTEGER}, {"fit_mean", RM_MEX_SLOT_INTEGER}};
+
+static int32_t rm_mex_vcall_tone_frequency(const rm_mex_vin *in, const double *sc,
+                                    rm_mex_vout *out, rm_detail *detail)
+{
+    const size_t len_x = in[0].len;
+    rm_complex_f64 *const c_x = rm_mex_alloc(len_x, sizeof *c_x);
+    for (size_t i = 0; i < len_x; i++) {
+        c_x[i].re = in[0].re[i];
+        c_x[i].im = in[0].im == NULL ? 0.0 : in[0].im[i];
+    }
+    const size_t len_b_work = len_x;
+    rm_complex_f64 *const b_work = rm_mex_alloc(len_b_work, sizeof *b_work);
+    rm_complex_f64 *const s_work = rm_mex_alloc(len_b_work, sizeof *s_work);
+    const size_t len_b_result = 1;
+    double *const b_result = rm_mex_alloc(len_b_result, sizeof *b_result);
+    double *const s_result = rm_mex_alloc(len_b_result, sizeof *s_result);
+    const rm_tonefrequencyargs a = {
+        .x = {c_x, len_x},
+        .work = {b_work, len_b_work, s_work},
+        .result = {b_result, len_b_result, s_result},
+    };
+    const int32_t status = rm_spectralest_tone_frequency(a, detail);
+    if (status != RM_OK) {
+        return status;
+    }
+    double *const o_result = rm_mex_alloc(len_b_result * 1, sizeof *o_result);
+    for (size_t i = 0; i < len_b_result * 1; i++) {
+        o_result[i] = (double)b_result[i];
+    }
+    out[0] = (rm_mex_vout){o_result, len_b_result, 0, RM_MEX_REAL};
+    return RM_OK;
+}
+
+static const rm_mex_slot rm_mex_slots_tone_frequency[] = {{"x", RM_MEX_SLOT_COMPLEX}};
+
+static int32_t rm_mex_vcall_tone_frequency_u(const rm_mex_vin *in, const double *sc,
+                                    rm_mex_vout *out, rm_detail *detail)
+{
+    const size_t len_x = in[0].len;
+    const size_t len_std_dev = in[1].len;
+    rm_complex_f64 *const c_x = rm_mex_alloc(len_x, sizeof *c_x);
+    for (size_t i = 0; i < len_x; i++) {
+        c_x[i].re = in[0].re[i];
+        c_x[i].im = in[0].im == NULL ? 0.0 : in[0].im[i];
+    }
+    rm_complex_f64 *const c_std_dev = rm_mex_alloc(len_std_dev, sizeof *c_std_dev);
+    for (size_t i = 0; i < len_std_dev; i++) {
+        c_std_dev[i].re = in[1].re[i];
+        c_std_dev[i].im = in[1].im == NULL ? 0.0 : in[1].im[i];
+    }
+    const size_t len_b_work = len_x;
+    rm_complex_f64 *const b_work = rm_mex_alloc(len_b_work, sizeof *b_work);
+    rm_complex_f64 *const s_work = rm_mex_alloc(len_b_work, sizeof *s_work);
+    const size_t len_b_result = 1;
+    rm_toneresult_f64 *const b_result = rm_mex_alloc(len_b_result, sizeof *b_result);
+    rm_toneresult_f64 *const s_result = rm_mex_alloc(len_b_result, sizeof *s_result);
+    const rm_tonefrequencyuargs a = {
+        .x = {c_x, len_x},
+        .std_dev = {c_std_dev, len_std_dev},
+        .work = {b_work, len_b_work, s_work},
+        .result = {b_result, len_b_result, s_result},
+    };
+    const int32_t status = rm_spectralest_tone_frequency_u(a, detail);
+    if (status != RM_OK) {
+        return status;
+    }
+    double *const o_result = rm_mex_alloc(len_b_result * 2, sizeof *o_result);
+    for (size_t i = 0; i < len_b_result * 2; i++) {
+        o_result[i] = ((const double *)b_result)[i];
+    }
+    out[0] = (rm_mex_vout){o_result, len_b_result, 0, RM_MEX_STRUCT};
+    return RM_OK;
+}
+
+static const rm_mex_slot rm_mex_slots_tone_frequency_u[] = {{"x", RM_MEX_SLOT_COMPLEX}, {"std_dev", RM_MEX_SLOT_COMPLEX}};
+
+static int32_t rm_mex_vcall_naff(const rm_mex_vin *in, const double *sc,
+                                    rm_mex_vout *out, rm_detail *detail)
+{
+    const size_t len_x = in[0].len;
+    const size_t count = (size_t)sc[0];
+    rm_complex_f64 *const c_x = rm_mex_alloc(len_x, sizeof *c_x);
+    for (size_t i = 0; i < len_x; i++) {
+        c_x[i].re = in[0].re[i];
+        c_x[i].im = in[0].im == NULL ? 0.0 : in[0].im[i];
+    }
+    const size_t len_b_out = count;
+    double *const b_out = rm_mex_alloc(len_b_out, sizeof *b_out);
+    double *const s_out = rm_mex_alloc(len_b_out, sizeof *s_out);
+    const size_t len_b_work = len_x;
+    rm_complex_f64 *const b_work = rm_mex_alloc(len_b_work, sizeof *b_work);
+    rm_complex_f64 *const s_work = rm_mex_alloc(len_b_work, sizeof *s_work);
+    const rm_naffargs a = {
+        .x = {c_x, len_x},
+        .count = count,
+        .out = {b_out, len_b_out, s_out},
+        .work = {b_work, len_b_work, s_work},
+    };
+    const int32_t status = rm_spectralest_naff(a, detail);
+    if (status != RM_OK) {
+        return status;
+    }
+    double *const o_out = rm_mex_alloc(len_b_out * 1, sizeof *o_out);
+    for (size_t i = 0; i < len_b_out * 1; i++) {
+        o_out[i] = (double)b_out[i];
+    }
+    out[0] = (rm_mex_vout){o_out, len_b_out, 0, RM_MEX_REAL};
+    return RM_OK;
+}
+
+static const rm_mex_slot rm_mex_slots_naff[] = {{"x", RM_MEX_SLOT_COMPLEX}, {"count", RM_MEX_SLOT_INTEGER}};
+
+static const rm_mex_ventry rm_mex_vtable[RM_MEX_VCOUNT] = {
+    {"cosine_window", 3, rm_mex_slots_cosine_window, 0, 1, rm_mex_vcall_cosine_window},
+    {"kaiser", 2, rm_mex_slots_kaiser, 0, 1, rm_mex_vcall_kaiser},
+    {"coherent_gain", 1, rm_mex_slots_coherent_gain, 1, 1, rm_mex_vcall_coherent_gain},
+    {"noise_bandwidth", 1, rm_mex_slots_noise_bandwidth, 1, 1, rm_mex_vcall_noise_bandwidth},
+    {"dpss", 3, rm_mex_slots_dpss, 0, 2, rm_mex_vcall_dpss},
+    {"welch", 6, rm_mex_slots_welch, 2, 1, rm_mex_vcall_welch},
+    {"welch_u", 7, rm_mex_slots_welch_u, 3, 4, rm_mex_vcall_welch_u},
+    {"stft", 3, rm_mex_slots_stft, 2, 2, rm_mex_vcall_stft},
+    {"istft", 3, rm_mex_slots_istft, 2, 2, rm_mex_vcall_istft},
+    {"analytic_signal", 1, rm_mex_slots_analytic_signal, 1, 1, rm_mex_vcall_analytic_signal},
+    {"stft_u", 4, rm_mex_slots_stft_u, 3, 3, rm_mex_vcall_stft_u},
+    {"analytic_signal_u", 2, rm_mex_slots_analytic_signal_u, 2, 2, rm_mex_vcall_analytic_signal_u},
+    {"multitaper", 4, rm_mex_slots_multitaper, 1, 1, rm_mex_vcall_multitaper},
+    {"multitaper_adaptive", 4, rm_mex_slots_multitaper_adaptive, 1, 1, rm_mex_vcall_multitaper_adaptive},
+    {"multitaper_f_test", 4, rm_mex_slots_multitaper_f_test, 1, 1, rm_mex_vcall_multitaper_f_test},
+    {"multitaper_u", 6, rm_mex_slots_multitaper_u, 2, 4, rm_mex_vcall_multitaper_u},
+    {"lomb_scargle", 6, rm_mex_slots_lomb_scargle, 4, 1, rm_mex_vcall_lomb_scargle},
+    {"lomb_scargle_fast", 6, rm_mex_slots_lomb_scargle_fast, 4, 1, rm_mex_vcall_lomb_scargle_fast},
+    {"lomb_scargle_u", 6, rm_mex_slots_lomb_scargle_u, 4, 3, rm_mex_vcall_lomb_scargle_u},
+    {"tone_frequency", 1, rm_mex_slots_tone_frequency, 1, 1, rm_mex_vcall_tone_frequency},
+    {"tone_frequency_u", 2, rm_mex_slots_tone_frequency_u, 2, 1, rm_mex_vcall_tone_frequency_u},
+    {"naff", 2, rm_mex_slots_naff, 1, 1, rm_mex_vcall_naff},
+};
 
 static const rm_mex_entry rm_mex_table[RM_MEX_COUNT] = {
     {"polar", 5, rm_mex_in_polar, 4, rm_mex_out_polar, 1,
