@@ -255,19 +255,7 @@ func uncertaintyCase[T Float](t *testing.T, n int, analytic bool) {
 				t.Fatalf("n %d: values differ from the plain function at %d", n, i)
 			}
 		}
-		direct := impulseVariance(t, input, std, window, hop, analytic, size)
-		for i, a := range variance {
-			got := [3]float64{toF64(a.Re), toF64(a.Im), toF64(a.Covariance)}
-			want := [3]float64{direct[i].Re, direct[i].Im, direct[i].Covariance}
-			for k := range got {
-				if math.Abs(got[k]-want[k]) >= 256*eps {
-					t.Errorf("n %d analytic %v: %+v != %+v", n, analytic, a, direct[i])
-				}
-			}
-			if len(std) == 1 && std[0] == 0 && a != (ComplexVariance[T]{}) {
-				t.Errorf("zero noise gave %+v", a)
-			}
-		}
+		checkVarianceAgainstImpulses(t, n, analytic, input, std, window, hop, size, variance, eps)
 	}
 }
 
@@ -367,6 +355,24 @@ func TestZeroWindowsGapsAndExtremeValuesReturnErrorsWithoutPanics(t *testing.T) 
 	for _, v := range out[:3] {
 		if v != (Complex[float64]{}) {
 			t.Errorf("zero window gave %v", v)
+		}
+	}
+}
+
+// checkVarianceAgainstImpulses compares variance with the impulse sums.
+func checkVarianceAgainstImpulses[T Float](t *testing.T, n int, analytic bool, input, std, window []T, hop, size int, variance []ComplexVariance[T], eps float64) {
+	t.Helper()
+	direct := impulseVariance(t, input, std, window, hop, analytic, size)
+	for i, a := range variance {
+		got := [3]float64{toF64(a.Re), toF64(a.Im), toF64(a.Covariance)}
+		want := [3]float64{direct[i].Re, direct[i].Im, direct[i].Covariance}
+		for k := range got {
+			if math.Abs(got[k]-want[k]) >= 256*eps {
+				t.Errorf("n %d analytic %v: %+v != %+v", n, analytic, a, direct[i])
+			}
+		}
+		if len(std) == 1 && std[0] == 0 && a != (ComplexVariance[T]{}) {
+			t.Errorf("zero noise gave %+v", a)
 		}
 	}
 }

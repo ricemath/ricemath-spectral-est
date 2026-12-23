@@ -201,6 +201,16 @@ func TestToneUncertaintyBitsZeroMonteCarloAndBound(t *testing.T) {
 	if u < bound {
 		t.Errorf("%v below the bound %v", u, bound)
 	}
+	ratio := toneMonteCarloRatio(t, clean, work, s, u)
+	if math.Abs(ratio-1) >= 0.08 {
+		t.Errorf("ratio %v", ratio)
+	}
+}
+
+// toneMonteCarloRatio gives the spread of noisy runs divided by the exact value u.
+func toneMonteCarloRatio(t *testing.T, clean, work []Complex[float64], s, u float64) float64 {
+	t.Helper()
+	n := len(clean)
 	state := uint64(12345)
 	uniform := func() float64 {
 		state = toneNext(state)
@@ -228,7 +238,5 @@ func TestToneUncertaintyBitsZeroMonteCarloAndBound(t *testing.T) {
 	for _, v := range found {
 		variance += (v - mean) * (v - mean) / (trials - 1)
 	}
-	if ratio := math.Sqrt(variance) / u; math.Abs(ratio-1) >= 0.08 {
-		t.Errorf("ratio %v", ratio)
-	}
+	return math.Sqrt(variance) / u
 }
