@@ -4,7 +4,7 @@
 //! gives the first estimate. Newton steps on the squared size of the windowed transform at the
 //! exact frequency then find the top of the peak. The result is in cycles per sample, from `-0.5`
 //! to `0.5`. All sums use `f64`; for `f32` input the windowed samples in `work` have `f32`
-//! rounding, so the `f32` limit is a few parts in `1e-6` cycles per sample (see the tests).
+//! rounding, so the `f32` limit that the tests hold is 64 epsilon, about `7.6e-6` cycles per sample.
 //!
 //! The uncertainty of `tone_frequency_u` is the first derivative of the estimate with respect to
 //! each sample. The errors of two samples are independent. The estimate is not linear in the
