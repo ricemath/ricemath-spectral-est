@@ -1,11 +1,11 @@
   subroutine case_cosine_window()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     integer(c_int32_t) :: window
     integer(c_int32_t) :: symmetry
     real(RM_REAL_KIND), target :: out(8)
+    integer, parameter :: rk = RM_REAL_KIND
     window = 1
     symmetry = 1
     out = 0
@@ -16,11 +16,11 @@
   subroutine case_polar()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     type(rm_complex_f64) :: value
     type(rm_complexvariance_f64) :: variance
     type(rm_polar_f64), target :: result(1)
+    integer, parameter :: rk = RM_REAL_KIND
     value%re = 3.0_rk
     value%im = 4.0_rk
     variance%re = 0.25_rk
@@ -37,10 +37,10 @@
   subroutine case_kaiser()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     real(RM_REAL_KIND) :: beta
     real(RM_REAL_KIND), target :: out(8)
+    integer, parameter :: rk = RM_REAL_KIND
     beta = 2.0_rk
     out = 0
     status = kaiser(beta=beta, out=out, detail=detail)
@@ -50,14 +50,11 @@
   subroutine case_coherent_gain()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     real(RM_REAL_KIND), target :: window(8)
     real(RM_REAL_KIND), target :: result(1)
-    window = 0
-    do i=1, size(window)
-      window(i) = real(1.0_c_double,rk)
-    end do
+    integer, parameter :: rk = RM_REAL_KIND
+    window = 1.0_rk
     result = 0
     status = coherent_gain(window=window, result=result, detail=detail)
     call check_status(status, detail, 'coherent_gain'//RM_SUFFIX)
@@ -66,14 +63,11 @@
   subroutine case_noise_bandwidth()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     real(RM_REAL_KIND), target :: window(8)
     real(RM_REAL_KIND), target :: result(1)
-    window = 0
-    do i=1, size(window)
-      window(i) = real(1.0_c_double,rk)
-    end do
+    integer, parameter :: rk = RM_REAL_KIND
+    window = 1.0_rk
     result = 0
     status = noise_bandwidth(window=window, result=result, detail=detail)
     call check_status(status, detail, 'noise_bandwidth'//RM_SUFFIX)
@@ -82,13 +76,13 @@
   subroutine case_dpss()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     real(RM_REAL_KIND) :: half_bandwidth
     integer(c_size_t) :: count
     real(RM_REAL_KIND), target :: out(32)
     real(RM_REAL_KIND), target :: ratios(2)
     real(c_double), target :: work(8192)
+    integer, parameter :: rk = RM_REAL_KIND
     half_bandwidth = 2.5_rk
     count = 2
     out = 0
@@ -103,7 +97,6 @@
   subroutine case_welch()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     real(RM_REAL_KIND), target :: x(16)
     real(RM_REAL_KIND) :: rate
@@ -113,15 +106,12 @@
     integer(c_int32_t) :: scaling
     real(RM_REAL_KIND), target :: power(5)
     real(RM_REAL_KIND), target :: scratch(8192)
-    x = 0
+    integer, parameter :: rk = RM_REAL_KIND
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),rk)
     end do
     rate = 2.0_rk
-    window = 0
-    do i=1, size(window)
-      window(i) = real(1.0_c_double,rk)
-    end do
+    window = 1.0_rk
     overlap = 4
     detrend = 1
     scaling = 0
@@ -135,7 +125,6 @@
   subroutine case_welch_u()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     real(RM_REAL_KIND), target :: x(16)
     real(RM_REAL_KIND), target :: std_dev(1)
@@ -149,19 +138,13 @@
     real(RM_REAL_KIND), target :: bias(5)
     real(RM_REAL_KIND), target :: degrees_of_freedom(5)
     real(RM_REAL_KIND), target :: scratch(8192)
-    x = 0
+    integer, parameter :: rk = RM_REAL_KIND
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),rk)
     end do
-    std_dev = 0
-    do i=1, size(std_dev)
-      std_dev(i) = real(0.1_c_double,rk)
-    end do
+    std_dev = 0.1_rk
     rate = 2.0_rk
-    window = 0
-    do i=1, size(window)
-      window(i) = real(1.0_c_double,rk)
-    end do
+    window = 1.0_rk
     overlap = 4
     detrend = 1
     scaling = 0
@@ -186,7 +169,6 @@
   subroutine case_stft()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     real(RM_REAL_KIND), target :: x(16)
     real(RM_REAL_KIND), target :: window(8)
@@ -194,14 +176,11 @@
     type(rm_complex_f64), target :: out(25)
     type(rm_complex_f64), target :: scratch(8192)
     integer(c_size_t), target :: result(1)
-    x = 0
+    integer, parameter :: rk = RM_REAL_KIND
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),rk)
     end do
-    window = 0
-    do i=1, size(window)
-      window(i) = real(1.0_c_double,rk)
-    end do
+    window = 1.0_rk
     hop = 2
     out%re = 0
     out%im = 0
@@ -217,7 +196,6 @@
   subroutine case_istft()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     type(rm_complex_f64), target :: x(5)
     real(RM_REAL_KIND), target :: window(8)
@@ -225,16 +203,12 @@
     real(RM_REAL_KIND), target :: out(8)
     type(rm_complex_f64), target :: scratch(8192)
     integer(c_size_t), target :: result(1)
-    x%re = 0
-    x%im = 0
+    integer, parameter :: rk = RM_REAL_KIND
     do i=1, size(x)
       x(i)%re = real(merge(8.0_c_double, 0.0_c_double, i == 1),rk)
       x(i)%im = real(0.0_c_double,rk)
     end do
-    window = 0
-    do i=1, size(window)
-      window(i) = real(1.0_c_double,rk)
-    end do
+    window = 1.0_rk
     hop = 2
     out = 0
     scratch%re = 0
@@ -249,12 +223,11 @@
   subroutine case_analytic_signal()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     real(RM_REAL_KIND), target :: x(16)
     type(rm_complex_f64), target :: out(16)
     type(rm_complex_f64), target :: scratch(8192)
-    x = 0
+    integer, parameter :: rk = RM_REAL_KIND
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),rk)
     end do
@@ -269,7 +242,6 @@
   subroutine case_stft_u()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     real(RM_REAL_KIND), target :: x(16)
     real(RM_REAL_KIND), target :: std_dev(1)
@@ -279,18 +251,12 @@
     type(rm_complexvariance_f64), target :: variance(25)
     type(rm_complex_f64), target :: scratch(8192)
     integer(c_size_t), target :: result(1)
-    x = 0
+    integer, parameter :: rk = RM_REAL_KIND
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),rk)
     end do
-    std_dev = 0
-    do i=1, size(std_dev)
-      std_dev(i) = real(0.1_c_double,rk)
-    end do
-    window = 0
-    do i=1, size(window)
-      window(i) = real(1.0_c_double,rk)
-    end do
+    std_dev = 0.1_rk
+    window = 1.0_rk
     hop = 2
     out%re = 0
     out%im = 0
@@ -313,21 +279,17 @@
   subroutine case_analytic_signal_u()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     real(RM_REAL_KIND), target :: x(16)
     real(RM_REAL_KIND), target :: std_dev(1)
     type(rm_complex_f64), target :: out(16)
     type(rm_complexvariance_f64), target :: variance(16)
     type(rm_complex_f64), target :: scratch(8192)
-    x = 0
+    integer, parameter :: rk = RM_REAL_KIND
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),rk)
     end do
-    std_dev = 0
-    do i=1, size(std_dev)
-      std_dev(i) = real(0.1_c_double,rk)
-    end do
+    std_dev = 0.1_rk
     out%re = 0
     out%im = 0
     variance%re = 0
@@ -347,7 +309,6 @@
   subroutine case_multitaper()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     real(RM_REAL_KIND), target :: x(16)
     real(RM_REAL_KIND) :: rate
@@ -355,7 +316,7 @@
     integer(c_size_t) :: taper_count
     real(RM_REAL_KIND), target :: power(9)
     real(RM_REAL_KIND), target :: scratch(8192)
-    x = 0
+    integer, parameter :: rk = RM_REAL_KIND
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),rk)
     end do
@@ -372,7 +333,6 @@
   subroutine case_multitaper_adaptive()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     real(RM_REAL_KIND), target :: x(16)
     real(RM_REAL_KIND) :: rate
@@ -380,7 +340,7 @@
     integer(c_size_t) :: taper_count
     real(RM_REAL_KIND), target :: power(9)
     real(RM_REAL_KIND), target :: scratch(8192)
-    x = 0
+    integer, parameter :: rk = RM_REAL_KIND
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),rk)
     end do
@@ -397,7 +357,6 @@
   subroutine case_multitaper_f_test()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     real(RM_REAL_KIND), target :: x(16)
     real(RM_REAL_KIND) :: rate
@@ -405,7 +364,7 @@
     integer(c_size_t) :: taper_count
     real(RM_REAL_KIND), target :: f(9)
     real(RM_REAL_KIND), target :: scratch(8192)
-    x = 0
+    integer, parameter :: rk = RM_REAL_KIND
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),rk)
     end do
@@ -422,7 +381,6 @@
   subroutine case_multitaper_u()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     real(RM_REAL_KIND), target :: x(16)
     real(RM_REAL_KIND), target :: std_dev(1)
@@ -435,14 +393,11 @@
     real(RM_REAL_KIND), target :: bias(9)
     real(RM_REAL_KIND), target :: degrees_of_freedom(9)
     real(RM_REAL_KIND), target :: scratch(8192)
-    x = 0
+    integer, parameter :: rk = RM_REAL_KIND
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),rk)
     end do
-    std_dev = 0
-    do i=1, size(std_dev)
-      std_dev(i) = real(0.1_c_double,rk)
-    end do
+    std_dev = 0.1_rk
     rate = 2.0_rk
     half_bandwidth = 2.5_rk
     taper_count = 3
@@ -470,7 +425,6 @@
   subroutine case_lomb_scargle()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     real(RM_REAL_KIND), target :: t(16)
     real(RM_REAL_KIND), target :: y(16)
@@ -479,19 +433,14 @@
     integer(c_size_t) :: terms
     integer(c_int32_t) :: fit_mean
     real(RM_REAL_KIND), target :: power(3)
-    t = 0
+    integer, parameter :: rk = RM_REAL_KIND
     do i=1, size(t)
       t(i) = real(real(i-1,c_double) + 0.01_c_double*sin(real(i-1,c_double)),rk)
     end do
-    y = 0
     do i=1, size(y)
       y(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),rk)
     end do
-    std_dev = 0
-    do i=1, size(std_dev)
-      std_dev(i) = real(0.1_c_double,rk)
-    end do
-    frequencies = 0
+    std_dev = 0.1_rk
     do i=1, size(frequencies)
       frequencies(i) = real(0.1_c_double + 0.1_c_double*real(i-1,c_double),rk)
     end do
@@ -506,7 +455,6 @@
   subroutine case_fast_scratch_len()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     integer(c_size_t) :: count
     integer(c_size_t) :: terms
@@ -524,7 +472,6 @@
   subroutine case_lomb_scargle_fast()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     real(RM_REAL_KIND), target :: t(16)
     real(RM_REAL_KIND), target :: y(16)
@@ -534,19 +481,14 @@
     integer(c_int32_t) :: fit_mean
     real(RM_REAL_KIND), target :: power(3)
     real(RM_REAL_KIND), target :: scratch(8192)
-    t = 0
+    integer, parameter :: rk = RM_REAL_KIND
     do i=1, size(t)
       t(i) = real(real(i-1,c_double) + 0.01_c_double*sin(real(i-1,c_double)),rk)
     end do
-    y = 0
     do i=1, size(y)
       y(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),rk)
     end do
-    std_dev = 0
-    do i=1, size(std_dev)
-      std_dev(i) = real(0.1_c_double,rk)
-    end do
-    frequencies = 0
+    std_dev = 0.1_rk
     do i=1, size(frequencies)
       frequencies(i) = real(0.1_c_double + 0.1_c_double*real(i-1,c_double),rk)
     end do
@@ -562,7 +504,6 @@
   subroutine case_lomb_scargle_u()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     real(RM_REAL_KIND), target :: t(16)
     real(RM_REAL_KIND), target :: y(16)
@@ -573,19 +514,14 @@
     real(RM_REAL_KIND), target :: power(3)
     real(RM_REAL_KIND), target :: uncertainty_std_dev(3)
     real(RM_REAL_KIND), target :: bias(3)
-    t = 0
+    integer, parameter :: rk = RM_REAL_KIND
     do i=1, size(t)
       t(i) = real(real(i-1,c_double) + 0.01_c_double*sin(real(i-1,c_double)),rk)
     end do
-    y = 0
     do i=1, size(y)
       y(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),rk)
     end do
-    std_dev = 0
-    do i=1, size(std_dev)
-      std_dev(i) = real(0.1_c_double,rk)
-    end do
-    frequencies = 0
+    std_dev = 0.1_rk
     do i=1, size(frequencies)
       frequencies(i) = real(0.1_c_double + 0.1_c_double*real(i-1,c_double),rk)
     end do
@@ -609,13 +545,13 @@
   subroutine case_false_alarm_probability()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     real(RM_REAL_KIND) :: power
     integer(c_size_t) :: samples
     integer(c_size_t) :: terms
     integer(c_int32_t) :: fit_mean
     real(RM_REAL_KIND), target :: result(1)
+    integer, parameter :: rk = RM_REAL_KIND
     power = 0.5_rk
     samples = 16
     terms = 1
@@ -629,13 +565,11 @@
   subroutine case_tone_frequency()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     type(rm_complex_f64), target :: x(16)
     type(rm_complex_f64), target :: work(8192)
     real(RM_REAL_KIND), target :: result(1)
-    x%re = 0
-    x%im = 0
+    integer, parameter :: rk = RM_REAL_KIND
     do i=1, size(x)
       x(i)%re = real(cos(2*3.141592653589793_c_double*0.2_c_double*real(i-1,c_double)),rk)
       x(i)%im = real(sin(2*3.141592653589793_c_double*0.2_c_double*real(i-1,c_double)),rk)
@@ -650,21 +584,17 @@
   subroutine case_tone_frequency_u()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     type(rm_complex_f64), target :: x(16)
     type(rm_complex_f64), target :: std_dev(1)
     type(rm_complex_f64), target :: work(8192)
     type(rm_toneresult_f64), target :: result(1)
+    integer, parameter :: rk = RM_REAL_KIND
     real(RM_REAL_KIND), target :: plain_tone(1), plain_sd(1)
-    x%re = 0
-    x%im = 0
     do i=1, size(x)
       x(i)%re = real(cos(2*3.141592653589793_c_double*0.2_c_double*real(i-1,c_double)),rk)
       x(i)%im = real(sin(2*3.141592653589793_c_double*0.2_c_double*real(i-1,c_double)),rk)
     end do
-    std_dev%re = 0
-    std_dev%im = 0
     do i=1, size(std_dev)
       std_dev(i)%re = real(0.01_c_double,rk)
       std_dev(i)%im = real(0.02_c_double,rk)
@@ -685,14 +615,12 @@
   subroutine case_naff()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     type(rm_complex_f64), target :: x(16)
     integer(c_size_t) :: count
     real(RM_REAL_KIND), target :: out(1)
     type(rm_complex_f64), target :: work(8192)
-    x%re = 0
-    x%im = 0
+    integer, parameter :: rk = RM_REAL_KIND
     do i=1, size(x)
       x(i)%re = real(cos(2*3.141592653589793_c_double*0.2_c_double*real(i-1,c_double)),rk)
       x(i)%im = real(sin(2*3.141592653589793_c_double*0.2_c_double*real(i-1,c_double)),rk)
@@ -708,7 +636,6 @@
   subroutine case_welch_new()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     real(RM_REAL_KIND) :: rate
     integer(c_size_t) :: overlap
@@ -721,14 +648,12 @@
     integer(c_size_t), target :: result(1)
     real(RM_REAL_KIND), target :: power(5)
     real(RM_REAL_KIND), target :: scratch(8192)
+    integer, parameter :: rk = RM_REAL_KIND
     rate = 2.0_rk
     overlap = 4
     detrend = 1
     scaling = 0
-    window = 0
-    do i=1, size(window)
-      window(i) = real(1.0_c_double,rk)
-    end do
+    window = 1.0_rk
     x = 0
     archive = 0
     used = 0
@@ -745,7 +670,6 @@
   subroutine case_welch_push()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     real(RM_REAL_KIND) :: rate
     integer(c_size_t) :: overlap
@@ -758,15 +682,12 @@
     integer(c_size_t), target :: result(1)
     real(RM_REAL_KIND), target :: power(5)
     real(RM_REAL_KIND), target :: scratch(8192)
+    integer, parameter :: rk = RM_REAL_KIND
     rate = 2.0_rk
     overlap = 4
     detrend = 1
     scaling = 0
-    window = 0
-    do i=1, size(window)
-      window(i) = real(1.0_c_double,rk)
-    end do
-    x = 0
+    window = 1.0_rk
     do i=1, size(x)
       x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),rk)
     end do
@@ -786,7 +707,6 @@
   subroutine case_welch_finish()
     type(rm_detail) :: detail
     integer(c_int32_t) :: status
-    integer, parameter :: rk = RM_REAL_KIND
     integer :: i
     real(RM_REAL_KIND) :: rate
     integer(c_size_t) :: overlap
@@ -799,15 +719,13 @@
     integer(c_size_t), target :: result(1)
     real(RM_REAL_KIND), target :: power(5)
     real(RM_REAL_KIND), target :: scratch(8192)
+    integer, parameter :: rk = RM_REAL_KIND
     real(RM_REAL_KIND), target :: block(16)
     rate = 2.0_rk
     overlap = 4
     detrend = 1
     scaling = 0
-    window = 0
-    do i=1, size(window)
-      window(i) = real(1.0_c_double,rk)
-    end do
+    window = 1.0_rk
     x = 0
     archive = 0
     used = 0

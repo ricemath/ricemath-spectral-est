@@ -58,7 +58,7 @@
 #undef rm_polar_f64
 #undef rm_toneresult_f64
 #undef rm_view_f64
-#undef rm_buffer_f64
+#undef RM_BUFFER_REAL
 #undef rm_view_complex_f64
 #undef rm_buffer_complex_f64
 #undef rm_view_complexvariance_f64
@@ -95,9 +95,9 @@
 #undef welch_new
 #undef welch_push
 #undef welch_finish
-#undef welch_values
 #undef analytic_signal_values
 #undef lomb_scargle_values
-#undef tone_frequency_values
 #undef multitaper_values
 #undef stft_values
+#undef tone_frequency_values
+#undef welch_values

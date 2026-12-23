@@ -73,6 +73,7 @@ program replay
   print '(A)', 'Fortran replay PASS: all 60 C exports, both precisions'
 contains
 #define RM_REAL_KIND c_double
+#define RM_BUFFER_REAL rm_buffer_f64
 #define RM_SUFFIX ""
 #include "cases.inc"
 #include "../src/single.inc"

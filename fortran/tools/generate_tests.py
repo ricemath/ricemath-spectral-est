@@ -27,7 +27,7 @@ for export, request in exports:
     base = op.removesuffix('_f32')
     fields = structs[request]
     code += [f'  subroutine case_{op}()', '    type(rm_detail) :: detail',
-             '    integer(c_int32_t) :: status', '    integer, parameter :: rk = RM_REAL_KIND', '    integer :: i']
+             '    integer(c_int32_t) :: status', '    integer :: i']
     outputs = []
     init = []
     for typ, name in fields:
@@ -52,7 +52,9 @@ for export, request in exports:
                 n = 0
             kind = 'real(c_double)' if name == 'work' and et == 'double' else g['ftype'](et)
             code += [f'    {kind}, target :: {name}({n})']
-            if et in structs:
+            if not buf and n > 0:
+                pass
+            elif et in structs:
                 for _, member in structs[et]:
                     init += [f'    {name}%{member} = 0']
             else:
@@ -61,6 +63,9 @@ for export, request in exports:
                 if name not in ('scratch', 'work', 'archive'):
                     outputs.append((name, n, et))
             elif n > 0:
+                if name in ('window', 'std_dev') and et not in structs:
+                    init += [f'    {name} = ' + ('1.0_rk' if name == 'window' else '0.1_rk')]
+                    continue
                 init += [f'    do i=1, size({name})']
                 if et in structs:
                     if name == 'std_dev':
@@ -96,6 +101,8 @@ for export, request in exports:
             code += [f'    {g["ftype"](typ)} :: {name}']
             for (_, member), value in zip(structs[typ], [3,4] if name == 'value' else [0.25,0.25,0]):
                 init += [f'    {name}%{member} = {float(value)}_' + 'rk']
+    if base != 'fast_scratch_len':
+        code += ['    integer, parameter :: rk = RM_REAL_KIND']
     if base == 'tone_frequency_u':
         code += [f'    {g["ftype"]("float" if op.endswith("f32") else "double")}, target :: plain_tone(1), plain_sd(1)']
     if base == 'welch_finish':
@@ -162,7 +169,7 @@ code = ['''  subroutine check_status(status, detail, name)
 end program replay''']
 helpers = code
 macros = [f'#define case_{e.removeprefix("rm_spectralest_")} case_{e.removeprefix("rm_spectralest_")}_f32' for e, _ in exports]
-output_main = main + ['#define RM_REAL_KIND c_double', '#define RM_SUFFIX \"\"',
+output_main = main + ['#define RM_REAL_KIND c_double', '#define RM_BUFFER_REAL rm_buffer_f64', '#define RM_SUFFIX \"\"',
                       '#include "cases.inc"', '#include "../src/single.inc"',
                       '#undef RM_SUFFIX', '#define RM_SUFFIX \"_f32\"', *macros,
                       '#include "cases.inc"', '#include "../src/reset.inc"', *helpers]
