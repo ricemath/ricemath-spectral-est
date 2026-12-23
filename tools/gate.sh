@@ -100,6 +100,44 @@ sed -n '/^```fortran$/,/^```$/p' fortran/README.md | sed '1d;$d' > target/fortra
 gfortran -Wall -Wextra -Werror -fcheck=all -frecursive -J target/fortran-mod -I target/fortran-mod fortran/src/ricemath_spectral_est.F90 target/fortran-example.f90 target/release/libricemath_spectral_est_capi.a -ldl -lpthread -lm -o target/fortran-example
 diff -u <(sed -n '/^```text$/,/^```$/p' fortran/README.md | sed '1d;$d') <(target/fortran-example)
 
+step "Java package: pom.xml, jar with the C library, replay from the jar"
+have java || exit 1
+have javac || exit 1
+have jar || exit 1
+python3 -B - "$CARGO_VERSION" <<'PY'
+import sys, xml.etree.ElementTree as ET
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+root = ET.parse("java/pom.xml").getroot()
+def text(path):
+    node = root.find(path, ns)
+    assert node is not None and node.text and node.text.strip(), "pom.xml lacks " + path
+    return node.text.strip()
+assert text("m:groupId") == "com.ricemath"
+assert text("m:artifactId") == "ricemath-spectral-est"
+assert text("m:version") == sys.argv[1], "pom.xml version differs from Cargo.toml"
+for field in ("m:name", "m:description", "m:url", "m:scm/m:url", "m:scm/m:connection", "m:developers/m:developer/m:name"):
+    text(field)
+assert len(root.findall("m:licenses/m:license", ns)) == 2
+assert not root.findall("m:dependencies/m:dependency", ns), "the jar has no dependency"
+PY
+JAVA_OS=linux; JAVA_ARCH=$(uname -m)
+case "$(uname -s)" in Darwin) JAVA_OS=macos ;; esac
+case "$JAVA_ARCH" in arm64) JAVA_ARCH=aarch64 ;; esac
+rm -rf target/java
+mkdir -p target/java/classes "target/java/native/$JAVA_OS-$JAVA_ARCH"
+javac -d target/java/classes $(find java/src/main -name '*.java')
+case "$JAVA_OS" in macos) JAVA_LIB=libricemath_spectral_est_capi.dylib ;; *) JAVA_LIB=libricemath_spectral_est_capi.so ;; esac
+cp "target/release/$JAVA_LIB" "target/java/native/$JAVA_OS-$JAVA_ARCH/"
+jar --create --file target/java/ricemath-spectral-est.jar -C target/java/classes . -C target/java native
+mkdir -p target/java/test
+javac -cp target/java/ricemath-spectral-est.jar -d target/java/test java/src/test/java/ReplayTest.java
+# No library property and no library path: the loader must take the file from the jar.
+(
+  unset RICEMATH_SPECTRAL_EST_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH
+  java --enable-native-access=ALL-UNNAMED -Dricemath.spectral-est.mode=jar-only \
+    -cp target/java/ricemath-spectral-est.jar:target/java/test ReplayTest target/r-oracle.tsv
+)
+
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
@@ -128,6 +166,41 @@ if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; 
 else
   echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
 fi
+
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+need() { command -v "$1" >/dev/null 2>&1 || { echo "FAILED: required tool $1 is missing"; exit 1; }; }
+
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ]; then need node; node excel/tools/addin.mjs functions-json --check; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
+
+step "Excel: tsc --strict --noEmit"
+need tsc
+tsc -p excel/tsconfig.json --noEmit
+if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+  tsc --noEmit --strict --erasableSyntaxOnly --allowImportingTsExtensions --noUncheckedIndexedAccess \
+    --verbatimModuleSyntax --module es2022 --moduleResolution bundler --target es2022 --skipLibCheck \
+    --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+fi
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+need eslint
+need prettier
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || { echo "FAILED: required tool typescript-eslint is missing"; exit 1; }
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
+BAD_DISABLE=$(grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' | grep -vE 'eslint-disable(-next-line|-line)? [A-Za-z@/_-]+.* -- .+' || true)
+if [ -n "$BAD_DISABLE" ]; then echo "FAILED: eslint-disable needs a rule and ' -- <reason>':"; echo "$BAD_DISABLE"; exit 1; fi
+
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then need node; node excel/tools/addin.mjs check-manifest; else echo "SKIPPED: excel/manifest.xml does not exist yet"; fi
+
+step "Excel: custom functions under Node over the wasm module"
+need node
+[ -f wasm/js/ricemath_spectral_est.wasm ] || { echo "FAILED: wasm/js/ricemath_spectral_est.wasm is missing"; exit 1; }
+RICEMATH_SPECTRAL_EST_WASM="$PWD/wasm/js/ricemath_spectral_est.wasm" node --experimental-strip-types --test excel/tests/*.test.ts
+
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then need tsc; node excel/tools/addin.mjs build target/excel/dist; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
 
 PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort; }

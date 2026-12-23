@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Make `welch`, `welch_u` and `multitaper` faster: they store one table of sine and cosine values. The results are the same bits. `scratch` is longer by `2*n` values (`6*n` for `f32` in `welch`); see the function pages.
+- Make `welch`, `welch_u` and `multitaper` faster: they store one table of sine and cosine values. The results are the same bits. `scratch` is longer by `2*n` values (`6*n` for `f32` in `welch`); see the function pages. Callers who allocate the scratch themselves need the new length.
+- Add the Java jar with the C library for six platforms, `java/pom.xml`, and a workflow that tests the jar on each platform and publishes to Maven Central on a `v*` tag.
+
 - Add a workflow that builds C library archives for Linux, macOS and Windows. A `v*` or `c-v*` tag publishes them with SHA256SUMS.
 - Add Fortran array bindings in both C precisions, optional sample uncertainty, and C replay tests.
 

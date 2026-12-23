@@ -25,6 +25,11 @@ import java.util.concurrent.ConcurrentHashMap;
 final class Native {
     static final String PROPERTY = "ricemath.spectral-est.lib";
     static final String ENVIRONMENT = "RICEMATH_SPECTRAL_EST_LIB";
+    /** Test hook: names the platform instead of the real one. */
+    static final String PLATFORM = "ricemath.spectral-est.platform";
+    /** Set to jar-only to forbid the search of the system library path. */
+    static final String MODE = "ricemath.spectral-est.mode";
+    static final String JAR_ONLY = "jar-only";
     private static final String BASE = "ricemath_spectral_est_capi";
     private static final Linker LINKER = Linker.nativeLinker();
     private static final Map<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
@@ -291,20 +296,54 @@ final class Native {
                 throw missing(file, named);
             }
         }
-        try (InputStream in = Native.class.getResourceAsStream("/native/" + file)) {
+        String platform = platform();
+        String resource = "/native/" + platform + "/" + file;
+        try (InputStream in = Native.class.getResourceAsStream(resource)) {
             if (in != null) {
-                Path temp = Files.createTempFile("ricemath-", "-" + file);
-                temp.toFile().deleteOnExit();
+                Path dir = Files.createTempDirectory("ricemath-spectral-est-");
+                Path temp = dir.resolve(file);
+                Runtime.getRuntime().addShutdownHook(new Thread(() -> remove(temp, dir)));
                 Files.copy(in, temp, StandardCopyOption.REPLACE_EXISTING);
                 return SymbolLookup.libraryLookup(temp, Arena.global());
             }
         } catch (IOException | IllegalArgumentException e) {
-            // Fall through to the system library path.
+            throw new SpectralEstException(SpectralEstException.Kind.LIBRARY, "",
+                    "cannot load " + resource + " from the jar for the platform " + platform + ": " + e);
+        }
+        if (JAR_ONLY.equals(System.getProperty(MODE))) {
+            throw new SpectralEstException(SpectralEstException.Kind.LIBRARY, "",
+                    "the jar holds no library for the platform " + platform + ": set the system property "
+                            + PROPERTY + " or the environment variable " + ENVIRONMENT
+                            + " to the path of the file " + file);
         }
         try {
             return SymbolLookup.libraryLookup(file, Arena.global());
         } catch (IllegalArgumentException e) {
             throw missing(file, null);
+        }
+    }
+
+    /** The platform name of this process: os-arch, for example linux-x86_64. */
+    static String platform() {
+        String forced = System.getProperty(PLATFORM);
+        if (forced != null && !forced.isEmpty()) {
+            return forced;
+        }
+        String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+        String arch = System.getProperty("os.arch", "").toLowerCase(java.util.Locale.ROOT);
+        String osName = os.contains("win") ? "windows" : os.contains("mac") || os.contains("darwin") ? "macos"
+                : os.contains("linux") ? "linux" : os.replace(' ', '_');
+        String archName = arch.equals("amd64") || arch.equals("x86_64") ? "x86_64"
+                : arch.equals("aarch64") || arch.equals("arm64") ? "aarch64" : arch;
+        return osName + "-" + archName;
+    }
+
+    private static void remove(Path file, Path dir) {
+        try {
+            Files.deleteIfExists(file);
+            Files.deleteIfExists(dir);
+        } catch (IOException e) {
+            // A loaded library cannot be removed on Windows; the temporary folder stays private.
         }
     }
 
