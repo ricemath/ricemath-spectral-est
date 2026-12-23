@@ -75,7 +75,7 @@ def parse_structs(text: str) -> dict[str, list[tuple[str, str]]]:
     return out
 
 
-def flatten(prefix: str, ctype: str, structs: dict[str, Any]) -> Any:
+def flatten(prefix: str, ctype: str, structs: dict[str, Any]) -> list[tuple[str, str, str]] | None:
     """Return a list of (flat name, C access path, scalar type) for a field."""
     if ctype in SCALARS:
         return [(prefix, prefix, ctype)]
@@ -85,7 +85,9 @@ def flatten(prefix: str, ctype: str, structs: dict[str, Any]) -> Any:
     return [(f"{prefix}_{n}", f"{prefix}.{n}", t) for t, n in sub]
 
 
-def classify(args_type: str, structs: dict[str, Any]) -> Any:
+def classify(
+    args_type: str, structs: dict[str, Any]
+) -> str | tuple[list[tuple[str, str, str]], list[tuple[str, str, str]]]:
     """Return (inputs, result) for a bindable args struct, else a reason string."""
     inputs = []
     result = None
@@ -114,7 +116,7 @@ def classify(args_type: str, structs: dict[str, Any]) -> Any:
     return inputs, result
 
 
-def cast_in(ctype: str, single: bool, expr: str) -> str:  # noqa: FBT001
+def cast_in(ctype: str, expr: str, *, single: bool) -> str:
     """Return the C expression that converts a double input to the argument type."""
     if ctype in INTEGER:
         return f"({ctype}){expr}"
@@ -124,9 +126,7 @@ def cast_in(ctype: str, single: bool, expr: str) -> str:  # noqa: FBT001
 def result_type(result: list[Any], suffix: str, structs: dict[str, Any]) -> str | None:
     """Return the C struct type name of a struct result element."""
     names = [r[0] for r in result]
-    types = [
-        ("float" if suffix == "f32" and r[2] == "double" else r[2]) for r in result
-    ]
+    types = [("float" if suffix == "f32" and r[2] == "double" else r[2]) for r in result]
     for tname, fields in structs.items():
         if (
             tname.endswith(f"_{suffix}")
@@ -137,7 +137,7 @@ def result_type(result: list[Any], suffix: str, structs: dict[str, Any]) -> str 
     return None
 
 
-def make_call(name: str, single: bool, fn: dict[str, Any], structs: dict[str, Any]) -> str:  # noqa: FBT001
+def make_call(name: str, fn: dict[str, Any], structs: dict[str, Any], *, single: bool) -> str:
     """Return the C source of one call function."""
     inputs, result = fn["inputs"], fn["result"]
     suffix = "f32" if single else "f64"
@@ -160,7 +160,7 @@ def make_call(name: str, single: bool, fn: dict[str, Any], structs: dict[str, An
     top = {}
     for index, (_, path, t) in enumerate(inputs):
         head, _, tail = path.partition(".")
-        top.setdefault(head, []).append((tail, cast_in(t, single, f"in[{index}]")))
+        top.setdefault(head, []).append((tail, cast_in(t, f"in[{index}]", single=single)))
     for head, items in top.items():
         if items[0][0] == "":
             lines.append(f"        .{head} = {items[0][1]},")
@@ -249,7 +249,7 @@ def render_table(bound: list[dict[str, Any]], structs: dict[str, Any]) -> str:
     for fn in bound:
         name = fn["name"]
         for single in (False, True):
-            out.append(make_call(name, single, fn, structs))
+            out.append(make_call(name, fn, structs, single=single))
             out.append("")
         ins = ", ".join(
             "{" + f'"{n}", {1 if t in INTEGER else 0}' + "}" for n, _, t in fn["inputs"]
@@ -284,9 +284,7 @@ def copyright_line() -> str:
 def render_wrapper(fn: dict[str, Any]) -> str:
     """Return the text of one wrapper file."""
     name = fn["name"]
-    summary, units, outdoc = DOCS.get(
-        name, (f"Call {name} of the C library.", {}, "result")
-    )
+    summary, units, outdoc = DOCS.get(name, (f"Call {name} of the C library.", {}, "result"))
     names = [n for n, _, _ in fn["inputs"]]
     args = ", ".join(names)
     lines = [
@@ -306,9 +304,7 @@ def render_wrapper(fn: dict[str, Any]) -> str:
         "%   :null_pointer and :internal, with the error detail text.",
         "%",
         f"%   {copyright_line()}",
-        f"result = ricemath_spectralest_call('{name}'"
-        + "".join(f", {n}" for n in names)
-        + ");",
+        f"result = ricemath_spectralest_call('{name}'" + "".join(f", {n}" for n in names) + ");",
         "end",
     ]
     return "\n".join(lines) + "\n"
@@ -356,7 +352,9 @@ def check(files: dict[str, str]) -> int:
             sys.stdout.writelines(
                 difflib.unified_diff(
                     old.splitlines(keepends=True),
-                    text.splitlines(keepends=True), f"a/{rel}", f"b/{rel}"
+                    text.splitlines(keepends=True),
+                    f"a/{rel}",
+                    f"b/{rel}",
                 )
             )
     if GENERATED.exists():
@@ -366,9 +364,7 @@ def check(files: dict[str, str]) -> int:
                 bad = True
                 print(f"stale generated file: {rel}")
     if bad:
-        print(
-            "FAILED: matlab/generated is not current; run python3 tools/matlab/gen_mex.py"
-        )
+        print("FAILED: matlab/generated is not current; run python3 tools/matlab/gen_mex.py")
     return 1 if bad else 0
 
 
