@@ -53,7 +53,7 @@ fn welch_part(json: &mut String, x: &[f64], std: &[f64], window: &[f64]) -> Resu
         options,
         &mut p,
         uncertainty,
-        &mut [0.0; 48],
+        &mut [0.0; 64],
     )?;
     let _ = write!(
         json,
