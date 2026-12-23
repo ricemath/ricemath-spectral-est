@@ -5,19 +5,52 @@ public final class Types {
     private Types() { }
 
     /** A window shape. */
-    public enum Window { RECTANGULAR, HANN, HAMMING, BLACKMAN, BLACKMAN_HARRIS, FLAT_TOP }
+    public enum Window {
+        /** The rectangular value. */
+        RECTANGULAR,
+        /** The hann value. */
+        HANN,
+        /** The hamming value. */
+        HAMMING,
+        /** The blackman value. */
+        BLACKMAN,
+        /** The blackman harris value. */
+        BLACKMAN_HARRIS,
+        /** The flat top value. */
+        FLAT_TOP
+    }
 
     /** The symmetry of a window. */
-    public enum Symmetry { SYMMETRIC, PERIODIC }
+    public enum Symmetry {
+        /** The symmetric value. */
+        SYMMETRIC,
+        /** The periodic value. */
+        PERIODIC
+    }
 
     /** The detrend rule of a Welch segment. */
-    public enum Detrend { NONE, CONSTANT }
+    public enum Detrend {
+        /** The none value. */
+        NONE,
+        /** The constant value. */
+        CONSTANT
+    }
 
     /** The scaling of a Welch spectrum. */
-    public enum Scaling { DENSITY, SPECTRUM }
+    public enum Scaling {
+        /** The density value. */
+        DENSITY,
+        /** The spectrum value. */
+        SPECTRUM
+    }
 
     /** The weighting of tapers in a multitaper spectrum. */
-    public enum Weighting { EQUAL, ADAPTIVE }
+    public enum Weighting {
+        /** The equal value. */
+        EQUAL,
+        /** The adaptive value. */
+        ADAPTIVE
+    }
 
     /**
      * A complex number.
