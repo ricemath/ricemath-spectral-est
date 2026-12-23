@@ -359,7 +359,7 @@ public static unsafe partial class SpectralEst
         var us = p.Buffer<nuint>(new[] { (nuint)used });
         var r = p.Buffer<nuint>(1);
         var o = p.Buffer<double>((window.Length / 2) + 1);
-        var s = p.Buffer<double>(window.Length);
+        var s = p.Buffer<double>(window.Length + ((sizeof(double) == 8 ? 2L : 6L) * window.Length));
         var a = new Welchstreamargs
         {
             Rate = rate, Overlap = (nuint)overlap, Detrend = (uint)detrend, Scaling = (uint)scaling,
@@ -730,7 +730,7 @@ public static unsafe partial class SpectralEst
         var us = p.Buffer<nuint>(new[] { (nuint)used });
         var r = p.Buffer<nuint>(1);
         var o = p.Buffer<float>((window.Length / 2) + 1);
-        var s = p.Buffer<float>(window.Length);
+        var s = p.Buffer<float>(window.Length + ((sizeof(float) == 8 ? 2L : 6L) * window.Length));
         var a = new Welchstreamargsf32
         {
             Rate = rate, Overlap = (nuint)overlap, Detrend = (uint)detrend, Scaling = (uint)scaling,

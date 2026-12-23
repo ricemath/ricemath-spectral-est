@@ -351,7 +351,7 @@
         var us = p.Buffer<nuint>(new[] { (nuint)used });
         var r = p.Buffer<nuint>(1);
         var o = p.Buffer<@T@>((window.Length / 2) + 1);
-        var s = p.Buffer<@T@>(window.Length);
+        var s = p.Buffer<@T@>(window.Length + ((sizeof(@T@) == 8 ? 2L : 6L) * window.Length));
         var a = new Welchstreamargs@A@
         {
             Rate = rate, Overlap = (nuint)overlap, Detrend = (uint)detrend, Scaling = (uint)scaling,
