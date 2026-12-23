@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import * as wasm from '../../wasm/js/index.js';
-import { setEngine } from '../src/engine.ts';
+import { SpectralEstError } from '../../wasm/js/index.js';
+import { call, setEngine } from '../src/engine.ts';
 import * as fn from '../src/functions.ts';
 
 /** One cell of the table: the formula as typed and the value or error that Excel shows. */
@@ -58,8 +59,14 @@ const CELLS: Cell[] = [
     show: () => cellError(() => fn.kaiser(-1, 4)),
   },
   {
-    formula: '=SPECTRALEST.COSINE_WINDOW(9, 1, 8)',
-    show: () => cellError(() => fn.cosineWindow(9, 1, 8)),
+    // No small input fills the memory of the module: the wrapper error is thrown by hand.
+    formula: '=SPECTRALEST.STFT(...) with a full memory',
+    show: () =>
+      cellError(() =>
+        call(() => {
+          throw new SpectralEstError('overflow', 'stft', 'WebAssembly memory is full');
+        }),
+      ),
   },
 ];
 
