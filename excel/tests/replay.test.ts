@@ -192,11 +192,11 @@ await test('every fixture row is replayed through its custom function', (): void
     assert.ok(got.custom.every((v, i) => same(v, got.direct[i] ?? NaN)), `${row.fn}: bits differ`);
     assert.equal(got.direct.length, got.expected.length, `${row.fn}: length`);
     got.direct.forEach((v, i): void => {
-      assert.ok(Math.abs(v - (got.expected[i] ?? NaN)) <= got.limit, `${row.fn}[${i}]: ${v}`);
+      assert.ok(Math.abs(v - (got.expected[i] ?? NaN)) <= got.limit, `${row.fn}[${String(i)}]: ${String(v)}`);
     });
     replayed += 1;
   }
-  console.log(`replayed ${replayed} rows; not bound: ${JSON.stringify([...skipped])}`);
+  console.log(`replayed ${String(replayed)} rows; not bound: ${JSON.stringify([...skipped])}`);
   assert.deepEqual([...skipped.keys()], UNBOUND_FIXTURE_FUNCTIONS);
   assert.equal(replayed, 160);
 });
@@ -246,7 +246,7 @@ await test('every wrapper member has a custom function and every id is declared'
 
 const arrayEqual = (a: ArrayLike<number>, b: ArrayLike<number>): void => {
   assert.equal(a.length, b.length);
-  for (let i = 0; i < a.length; i += 1) assert.ok(same(a[i] ?? NaN, b[i] ?? NaN), `index ${i}`);
+  for (let i = 0; i < a.length; i += 1) assert.ok(same(a[i] ?? NaN, b[i] ?? NaN), `index ${String(i)}`);
 };
 
 await test('functions without a fixture equal the wrapper bit for bit', (): void => {
