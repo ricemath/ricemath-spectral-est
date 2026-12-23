@@ -10,7 +10,14 @@ The assembly `RiceMath.SpectralEst` targets `net10.0`. It calls the C library
 
 ## Install
 
-Build the C library, then build the assembly:
+```text
+dotnet add package RiceMath.SpectralEst
+```
+
+The package holds the C library for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64,
+win-x64 and win-arm64. All six are built. You need no other library.
+
+To build from the source, build the C library, then build the assembly:
 
 ```text
 cargo build --release -p ricemath-spectral-est-capi
