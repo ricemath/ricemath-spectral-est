@@ -144,3 +144,19 @@ int main(void)
 ```text
 0.0 0.5 1.0 0.5
 ```
+
+## Prebuilt archives
+
+You do not need a Rust toolchain to use the C library. Each `v*` or `c-v*` tag
+makes a release with one archive per platform and a `SHA256SUMS` file.
+Each archive has `include/`, `lib/` (shared and static library), and the licences.
+
+1. Download the archive for your platform and `SHA256SUMS` from the release.
+2. Run `sha256sum -c SHA256SUMS --ignore-missing`.
+3. Unpack the archive.
+4. Compile with `-I <dir>/include`. Link with `-L <dir>/lib -lricemath_spectral_est_capi`.
+5. At run time, put `<dir>/lib` on the library search path.
+   On Windows, link `ricemath_spectral_est_capi.dll.lib` and put the DLL next to the program.
+
+Platforms: Linux x86_64 and aarch64, macOS x86_64 and aarch64, Windows x86_64 and aarch64.
+A manual start of the workflow builds and tests the archives. It does not publish.

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add a workflow that builds C library archives for Linux, macOS and Windows. A `v*` or `c-v*` tag publishes them with SHA256SUMS.
 - Add Fortran array bindings in both C precisions, optional sample uncertainty, and C replay tests.
 
 - Load the bundled Python C library first. Check wheel contents and isolated calls offline.
