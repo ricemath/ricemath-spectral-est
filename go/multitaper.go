@@ -108,12 +108,12 @@ type workMT struct {
 	table          []float64
 }
 
-// reduce gives k*j mod n for n > 0, and 0 for n = 0.
-func reduce(k, j, n int) int {
+// reduce gives k mod n for n > 0, and 0 for n = 0 (Rust reduce with j = 1).
+func reduce(k, n int) int {
 	if n == 0 {
 		return 0
 	}
-	return int(uint64(k) * uint64(j) % uint64(n))
+	return k % n
 }
 
 // advance gives (r + step) mod n for r and step below n.
@@ -183,7 +183,7 @@ func prepare[T Float](n int, tapers Tapers[T], scratch []float64) (*workMT, erro
 // transforms computes the tapered Fourier sums of bin k for every taper.
 func transforms[T Float](x []T, w *workMT, k int) {
 	n := len(x)
-	step := reduce(k, 1, n)
+	step := reduce(k, n)
 	for t := range w.re {
 		taper := w.tapers[t*n : (t+1)*n]
 		sumRe, sumIm := 0.0, 0.0
@@ -418,7 +418,7 @@ func uncertaintyBin[T Float](w *workMT, stdDev []T, n, k int, rate float64) binU
 		squares += float64(wt * wt)
 	}
 	variance, expected := 0.0, 0.0
-	step := reduce(k, 1, n)
+	step := reduce(k, n)
 	r := 0
 	for j := range n {
 		sin, cosine := lookup(w.table, r)

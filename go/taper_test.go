@@ -174,7 +174,7 @@ func TestDpssInvalidInputsNameTheArgumentAndPreserveOutputs(t *testing.T) {
 func rayleighResidual(a []float64, half float64) float64 {
 	size := float64(len(a))
 	cosine := math.Cos(2 * math.Pi * half / size)
-	diagonal := func(pos float64) float64 { return math.Pow((size-1)/2-pos, 2) * cosine }
+	diagonal := func(pos float64) float64 { return ((size-1)/2 - pos) * ((size-1)/2 - pos) * cosine }
 	rayleigh := 0.0
 	for j, x := range a {
 		pos := float64(j)

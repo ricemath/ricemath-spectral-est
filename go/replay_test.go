@@ -93,8 +93,9 @@ func argInt(t *testing.T, r fixtureRow, i int) int {
 // argList gives argument i of a row as a list of T.
 func argList[T Float](t *testing.T, r fixtureRow, i int) []T {
 	t.Helper()
-	var out []T
-	for _, v := range list(t, r.Args[i]) {
+	values := list(t, r.Args[i])
+	out := make([]T, 0, len(values))
+	for _, v := range values {
 		out = append(out, fromF64[T](v))
 	}
 	return out
@@ -136,7 +137,7 @@ func errorMatches(err error, spec string) error {
 		return fmt.Errorf("unknown error kind %q", kind)
 	}
 	if !errors.Is(err, want) {
-		return fmt.Errorf("error %v, want kind %s", err, kind)
+		return fmt.Errorf("error %w, want kind %s", err, kind)
 	}
 	if name != "" && !strings.Contains(err.Error(), name) {
 		return fmt.Errorf("error %q does not name %q", err.Error(), name)

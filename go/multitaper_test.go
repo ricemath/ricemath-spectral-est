@@ -148,8 +148,11 @@ func TestMultitaperInvalidInputsNameArgumentsAndLeavePowerUnchanged(t *testing.T
 	bad[3] = math.Inf(1)
 	namedPrefix(t, Multitaper(bad, 1, ok, p, scratch), "x")
 	for _, tapers := range []Tapers[float64]{
-		{HalfBandwidth: 2, Count: 0}, {HalfBandwidth: 2, Count: 9}, {HalfBandwidth: 0, Count: 2},
-		{HalfBandwidth: 4, Count: 2}, {HalfBandwidth: math.NaN(), Count: 2},
+		{HalfBandwidth: 2, Count: 0},
+		{HalfBandwidth: 2, Count: 9},
+		{HalfBandwidth: 0, Count: 2},
+		{HalfBandwidth: 4, Count: 2},
+		{HalfBandwidth: math.NaN(), Count: 2},
 	} {
 		namedPrefix(t, Multitaper(x, 1, tapers, p, scratch), "tapers")
 		namedPrefix(t, MultitaperAdaptive(x, 1, tapers, p, scratch), "tapers")
@@ -266,7 +269,11 @@ func TestMultitaperInvalidStdDevNamesStdDev(t *testing.T) {
 	x := []float64{1, 2, -1, 0.5, 0.25, 1.5, -0.5, 2}
 	tapers := Tapers[float64]{HalfBandwidth: 2.0, Count: 2}
 	for _, bad := range [][]float64{
-		{-0.1}, {math.NaN()}, {math.Inf(1)}, {0.1, 0.1, 0.1}, nil,
+		{-0.1},
+		{math.NaN()},
+		{math.Inf(1)},
+		{0.1, 0.1, 0.1},
+		nil,
 		{0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, -1},
 	} {
 		_, err := runU(x, bad, WeightingEqual, tapers)

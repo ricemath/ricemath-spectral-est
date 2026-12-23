@@ -5,14 +5,14 @@ import "math"
 // real gives n as float64 as the Rust taper code does: a size above u32::MAX
 // counts as u32::MAX.
 func realOf(n int) float64 {
-	if uint64(n) > math.MaxUint32 {
+	if int64(n) > math.MaxUint32 {
 		return float64(uint32(math.MaxUint32))
 	}
 	return float64(n)
 }
 
 // overU32 reports whether a length does not fit in a u32.
-func overU32(n int) bool { return uint64(n) > math.MaxUint32 }
+func overU32(n int) bool { return int64(n) > math.MaxUint32 }
 
 func invalid(name, reason string) error {
 	return &InvalidInputError{Name: name, Reason: reason}
