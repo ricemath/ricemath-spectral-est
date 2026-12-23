@@ -118,9 +118,5 @@ class WheelContract(unittest.TestCase):
             self.assertEqual(run.returncode, 0, run.stderr)
 
 
-def load_tests(loader, tests, pattern):  # unittest hook: names the class so it is used
-    return loader.loadTestsFromTestCase(WheelContract)
-
-
 if __name__ == "__main__":
     unittest.main()
