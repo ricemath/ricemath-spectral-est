@@ -51,7 +51,7 @@ async function start(): Promise<void> {
   };
   setErrorFactory((code, message) => new CustomFunctions.Error(codes[code], message));
   for (const [id, implementation] of Object.entries(FUNCTION_MAP)) {
-    CustomFunctions.associate(id, implementation as (...args: never[]) => unknown);
+    CustomFunctions.associate(id, implementation);
   }
 }
 

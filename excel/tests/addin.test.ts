@@ -10,7 +10,7 @@ const tool = join(excel, 'tools/addin.mjs');
 
 function run(...args: string[]): { status: number | null; text: string } {
   const r = spawnSync(process.execPath, [tool, ...args], { encoding: 'utf8' });
-  return { status: r.status, text: `${r.stdout}${r.stderr}` };
+  return { status: r.status, text: String(r.stdout) + String(r.stderr) };
 }
 
 function ids(text: string): string[] {
