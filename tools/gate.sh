@@ -77,6 +77,21 @@ python3 -B -c 'import shutil; shutil.copytree("r", "target/r-package", dirs_exis
 R CMD INSTALL --preclean --clean --no-multiarch --library=target/r-library target/r-package
 R_LIBS="$PWD/target/r-library${R_LIBS:+:$R_LIBS}" Rscript -e 'library(rmathspectralest); testthat::test_dir("r/tests/testthat", stop_on_failure = TRUE, reporter = "summary"); tools::Rd2ex("r/man/spectralest.Rd", out = "target/r-examples.R"); source("target/r-examples.R")'
 
+step "Fortran package: required tools, header layouts, C replay, and errors"
+have gfortran || exit 1
+have fpm || exit 1
+grep -qx "version = \"$CARGO_VERSION\"" fortran/fpm.toml
+python3 -B fortran/tools/generate.py --check
+python3 -B fortran/tools/generate_tests.py --check
+# Reuse the independent C cases for every export, in both precisions.
+gcc -std=c99 -Wall -Wextra -Werror -I capi/include r/tests/oracle.c target/release/libricemath_spectral_est_capi.a -ldl -lpthread -lm -o target/fortran-oracle
+target/fortran-oracle > target/fortran-oracle.tsv
+(
+  cd fortran
+  export LD_LIBRARY_PATH="$PWD/../target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  fpm test --profile debug --flag '-Wall -Wextra -Werror -Wconversion-extra -fcheck=all -frecursive' --link-flag "-L$PWD/../target/release"
+)
+
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi

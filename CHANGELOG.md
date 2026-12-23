@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add Fortran array bindings in both C precisions, optional sample uncertainty, and C replay tests.
+
 - Load the bundled Python C library first. Check wheel contents and isolated calls offline.
 
 - Add the Python package `pyrmathspectralest` in `python/`: ctypes over the C library, optional `std_dev` for uncertainty, error classes with kind, name and reason, and tests that replay the fixtures and call from 4 threads.
