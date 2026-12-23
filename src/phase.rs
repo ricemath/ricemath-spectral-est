@@ -8,7 +8,7 @@ use crate::Float;
 
 /// The number of `T` values that hold one `f64` without a change of bits.
 pub(crate) fn parts<T>() -> usize {
-    if core::mem::size_of::<T>() >= core::mem::size_of::<f64>() {
+    if size_of::<T>() >= size_of::<f64>() {
         1
     } else {
         3

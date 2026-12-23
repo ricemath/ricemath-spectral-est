@@ -1,5 +1,6 @@
 //! One-sided mean periodograms and their uncertainty.
 
+use crate::phase::{fill, lookup, reduce, table_len};
 use crate::{Error, Float};
 
 /// The normalization of each periodogram.
@@ -124,29 +125,6 @@ fn normalization<T: Float>(rate: T, window: &[T], options: WelchOptions) -> Resu
     Ok(denominator)
 }
 
-fn phase(k: usize, j: usize, n: usize) -> (f64, f64) {
-    // Reduce the integral product first, so the trigonometric argument stays small.
-    let product =
-        u64::from(u32::try_from(k).unwrap_or(0)) * u64::from(u32::try_from(j).unwrap_or(0));
-    let remainder = product % u64::from(u32::try_from(n).unwrap_or(1));
-    let size = u64::from(u32::try_from(n).unwrap_or(1));
-    // Exact quadrant values keep DC and Nyquist filters real.
-    if remainder == 0 {
-        return (0.0, 1.0);
-    }
-    if 2 * remainder == size {
-        return (0.0, -1.0);
-    }
-    if 4 * remainder == size {
-        return (1.0, 0.0);
-    }
-    if 4 * remainder == 3 * size {
-        return (-1.0, 0.0);
-    }
-    let position = f64::from(u32::try_from(remainder).unwrap_or(0));
-    libm::sincos(core::f64::consts::TAU * position / real(n))
-}
-
 fn side(k: usize, n: usize) -> f64 {
     if k == 0 || (n % 2 == 0 && k == n / 2) {
         1.0
@@ -155,17 +133,21 @@ fn side(k: usize, n: usize) -> f64 {
     }
 }
 
-fn transform<T: Float>(x: &[T], window: &[T], detrend: Detrend, k: usize) -> (f64, f64) {
-    let mean = if detrend == Detrend::Constant {
+/// The mean of a segment, or 0 when the detrend is off.
+fn segment_mean<T: Float>(x: &[T], detrend: Detrend) -> f64 {
+    if detrend == Detrend::Constant {
         x.iter()
             .fold(0.0, |sum, v| sum + v.to_f64() / real(x.len()))
     } else {
         0.0
-    };
+    }
+}
+
+fn transform<T: Float>(x: &[T], window: &[T], mean: f64, table: &[T], k: usize) -> (f64, f64) {
     let mut re = 0.0;
     let mut im = 0.0;
     for (j, (v, w)) in x.iter().zip(window).enumerate() {
-        let (sin, cos) = phase(k, j, window.len());
+        let (sin, cos) = lookup(table, reduce(k, j, window.len()));
         let weighted = (v.to_f64() - mean) * w.to_f64();
         re += weighted * cos;
         im += weighted * sin;
