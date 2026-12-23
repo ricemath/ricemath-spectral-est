@@ -154,9 +154,13 @@ def make_call(name: str, fn: dict[str, Any], structs: dict[str, Any], *, single:
     else:
         res_type = "float" if single and result[0][2] == "double" else result[0][2]
         init = "0" if res_type in INTEGER else "0.0"
-    lines.append(f"    {res_type} data = {init};")
-    lines.append(f"    {res_type} staging = {init};")
-    lines.append(f"    const {argtype} a = {{")
+    lines.extend(
+        (
+            f"    {res_type} data = {init};",
+            f"    {res_type} staging = {init};",
+            f"    const {argtype} a = {{",
+        )
+    )
     top = {}
     for index, (_, path, t) in enumerate(inputs):
         head, _, tail = path.partition(".")
@@ -167,18 +171,14 @@ def make_call(name: str, fn: dict[str, Any], structs: dict[str, Any], *, single:
         else:
             inner = ", ".join(f".{tail} = {val}" for tail, val in items)
             lines.append(f"        .{head} = {{{inner}}},")
-    lines.append("        .result = {&data, 1, &staging},")
-    lines.append("    };")
+    lines.extend(("        .result = {&data, 1, &staging},", "    };"))
     export = f"rm_spectralest_{name}" + ("_f32" if single else "")
-    lines.append(f"    const int32_t status = {export}(a, detail);")
-    lines.append("    if (status == RM_OK) {")
+    lines.extend((f"    const int32_t status = {export}(a, detail);", "    if (status == RM_OK) {"))
     for index, (_, path, t) in enumerate(result):
         src = "data" + (f".{path}" if path else "")
         conv = src if t == "double" and not single else f"(double){src}"
         lines.append(f"        out[{index}] = {conv};")
-    lines.append("    }")
-    lines.append("    return status;")
-    lines.append("}")
+    lines.extend(("    }", "    return status;", "}"))
     return "\n".join(lines)
 
 
@@ -249,15 +249,18 @@ def render_table(bound: list[dict[str, Any]], structs: dict[str, Any]) -> str:
     for fn in bound:
         name = fn["name"]
         for single in (False, True):
-            out.append(make_call(name, fn, structs, single=single))
-            out.append("")
+            out.extend((make_call(name, fn, structs, single=single), ""))
         ins = ", ".join(
             "{" + f'"{n}", {1 if t in INTEGER else 0}' + "}" for n, _, t in fn["inputs"]
         )
         outs = ", ".join(f'"{n}"' for n, _, _ in fn["result"])
-        out.append(f"static const rm_mex_input rm_mex_in_{name}[] = {{" + ins + "};")
-        out.append(f"static const char *rm_mex_out_{name}[] = {{" + outs + "};")
-        out.append("")
+        out.extend(
+            (
+                f"static const rm_mex_input rm_mex_in_{name}[] = {{" + ins + "};",
+                f"static const char *rm_mex_out_{name}[] = {{" + outs + "};",
+                "",
+            )
+        )
     out.append("static const rm_mex_entry rm_mex_table[RM_MEX_COUNT] = {")
     for fn in bound:
         name = fn["name"]
@@ -267,9 +270,7 @@ def render_table(bound: list[dict[str, Any]], structs: dict[str, Any]) -> str:
             f"{len(fn['result'])}, rm_mex_out_{name}, {is_struct},"
         )
         out.append(f"     rm_mex_call_{name}_f64, rm_mex_call_{name}_f32}},")
-    out.append("};")
-    out.append("")
-    out.append("#endif")
+    out.extend(("};", "", "#endif"))
     return "\n".join(out) + "\n"
 
 
