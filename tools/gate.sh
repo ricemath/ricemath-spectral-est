@@ -129,4 +129,43 @@ else
   echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
 fi
 
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort; }
+need_tool() { command -v "$1" >/dev/null 2>&1 || { echo "FAILED: missing tool $1"; exit 1; }; }
+
+step "Perl: perl -c and podchecker (perl/)"
+need_tool perl
+need_tool podchecker
+for f in $(perl_files); do perl -Iperl/lib -c "$f"; done
+for f in $(find perl -type f -name '*.pm' | sort); do
+  out=$(podchecker -warnings -warnings "$f" 2>&1) && rc=0 || rc=$?
+  printf '%s\n' "$out"
+  if [ "$rc" -ne 0 ] || printf '%s\n' "$out" | grep -q '^\*\*\* \(ERROR\|WARNING\)'; then
+    echo "FAILED: podchecker reports a problem in $f"; exit 1
+  fi
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+need_tool perlcritic
+if grep -rnE '## *no critic' perl | grep -vE '## *no critic *\([A-Za-z:]+\) -- .+'; then
+  echo "FAILED: a no critic line needs a named policy and a reason after ' -- '"; exit 1
+fi
+perlcritic --profile perl/.perlcriticrc $(perl_files)
+
+step "Perl: perltidy -st shows no change"
+need_tool perltidy
+for f in $(perl_files); do
+  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+done
+
+step "Perl: tests under prove"
+for m in FFI::Platypus=2.00 Test2::V0; do
+  perl -M"$m" -e1 2>/dev/null || { echo "FAILED: missing Perl module ${m%%=*}"; exit 1; }
+done
+need_tool prove
+cargo build --offline --locked $J --release -p ricemath-spectral-est-capi
+mkdir -p target/perl
+cargo run --offline --locked $J --quiet -p ricemath-spectral-est-wasm --example fixture_results > target/perl/fixture_results.tsv
+RICEMATH_SPECTRAL_EST_LIB="$PWD/target/release/libricemath_spectral_est_capi.so" RICEMATH_SPECTRAL_EST_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
 printf '\nGATE GREEN\n'
