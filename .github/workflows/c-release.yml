@@ -51,12 +51,22 @@ jobs:
             os: windows-2025
             shared: dll
             static: lib
+            vsarch: x64
+            vscomponent: x86.x64
+          - target: aarch64-pc-windows-msvc
+            os: windows-11-arm
+            shared: dll
+            static: lib
+            vsarch: arm64
+            vscomponent: ARM64
     runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
     env:
       TARGET: ${{ matrix.target }}
+      VS_ARCH: ${{ matrix.vsarch }}
+      VS_COMPONENT: ${{ matrix.vscomponent }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
@@ -105,10 +115,10 @@ jobs:
         shell: pwsh
         run: |
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.$env:VS_COMPONENT -property installationPath
           if (-not $vs) { throw 'MSVC was not found' }
           $env:PATH = "$pwd\$env:PACKAGE\lib;$env:PATH"
-          & cmd.exe /c "`"$vs\Common7\Tools\VsDevCmd.bat`" -arch=x64 && cl /nologo /W3 /I $env:PACKAGE\include capi\tests\smoke.c $env:PACKAGE\lib\$($env:LIB_CAPI_FILE).dll.lib /Fe:target\capi-smoke.exe && target\capi-smoke.exe"
+          & cmd.exe /c "`"$vs\Common7\Tools\VsDevCmd.bat`" -arch=$env:VS_ARCH -host_arch=$env:VS_ARCH && cl /nologo /W3 /I $env:PACKAGE\include capi\tests\smoke.c $env:PACKAGE\lib\$($env:LIB_CAPI_FILE).dll.lib /Fe:target\capi-smoke.exe && target\capi-smoke.exe"
           if ($LASTEXITCODE -ne 0) { throw 'C DLL smoke check failed' }
       - name: Pack with stable entry order and timestamps
         run: |
@@ -186,19 +196,19 @@ jobs:
           test "${tag_version#v}" = "$version"
           test "$capi_version" = "$version"
           cd dist
-          for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-apple-darwin aarch64-apple-darwin x86_64-pc-windows-msvc; do
+          for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-apple-darwin aarch64-apple-darwin x86_64-pc-windows-msvc aarch64-pc-windows-msvc; do
             extension=tar.gz
             if [[ "$target" == *windows* ]]; then extension=zip; fi
             test -s "${LIB_CAPI_PACKAGE}-${version}-${target}.${extension}"
           done
           archives=(*.tar.gz *.zip)
-          test "${#archives[@]}" -eq 5
-          sha256sum *.tar.gz *.zip > SHA256SUMS.txt
-          sha256sum -c SHA256SUMS.txt
+          test "${#archives[@]}" -eq 6
+          sha256sum *.tar.gz *.zip > SHA256SUMS
+          sha256sum -c SHA256SUMS
       - name: Attach the verified archives to the tag release
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes 'Prebuilt C libraries. Verify the archives with SHA256SUMS.txt.'
-          gh release upload "$GITHUB_REF_NAME" dist/*.tar.gz dist/*.zip dist/SHA256SUMS.txt --clobber
+          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes 'Prebuilt C libraries. Verify the archives with SHA256SUMS.'
+          gh release upload "$GITHUB_REF_NAME" dist/*.tar.gz dist/*.zip dist/SHA256SUMS --clobber

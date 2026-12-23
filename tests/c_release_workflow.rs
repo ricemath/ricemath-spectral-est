@@ -47,3 +47,26 @@ fn only_a_tag_publishes_and_names_match_cargo() {
     assert!(capi.contains("name = \"ricemath_spectral_est_capi\""));
     assert!(root.join("capi/include/ricemath_spectral_est.h").is_file());
 }
+
+#[test]
+fn six_targets_in_both_lists_and_one_checksum_file() {
+    // Given c-release.yml, when it is read, then six targets are in the matrix and the publish list, and the file is SHA256SUMS.
+    let text = text();
+    let targets = [
+        "x86_64-unknown-linux-gnu",
+        "aarch64-unknown-linux-gnu",
+        "x86_64-apple-darwin",
+        "aarch64-apple-darwin",
+        "x86_64-pc-windows-msvc",
+        "aarch64-pc-windows-msvc",
+    ];
+    let (build, release) = text.split_once("  release:\n").unwrap();
+    for t in targets {
+        assert!(build.contains(&format!("- target: {t}")), "{t}");
+        assert!(release.contains(t), "{t}");
+    }
+    assert!(build.contains("windows-11-arm") && build.contains("vsarch: arm64"));
+    assert!(release.contains("-eq 6"));
+    assert!(release.contains("> SHA256SUMS\n"));
+    assert!(!text.contains("SHA256SUMS.txt"));
+}
