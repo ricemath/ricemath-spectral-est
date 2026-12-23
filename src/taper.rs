@@ -45,8 +45,13 @@ fn log_scaled_i0(x: f64) -> f64 {
     }
 }
 
+/// Fills a buffer with a Kaiser window, a window that you tune with one number. A larger `beta` gives lower side lobes and a wider main peak.
+///
 /// Writes the symmetric Kaiser window `I0(beta sqrt(1-r*r))/I0(beta)`.
 /// Here `r = 2*i/(n-1)-1`. A one-point window is 1.
+///
+/// # How it fits
+/// It gives the `window` argument of [`welch`](fn@crate::welch) and [`stft`](fn@crate::stft), like [`cosine_window`](fn@crate::cosine_window). Measure it with [`noise_bandwidth`](fn@crate::noise_bandwidth) and [`coherent_gain`](fn@crate::coherent_gain). The shape is the [Kaiser window](https://en.wikipedia.org/wiki/Kaiser_window).
 ///
 /// # Errors
 /// Returns an error naming `beta` unless it is finite and nonnegative.
@@ -108,7 +113,12 @@ fn window_sums<T: Float>(window: &[T]) -> Result<(f64, f64, f64), Error> {
     Ok((scale, sum, squares))
 }
 
+/// Gives the mean value of a window. It tells you how much the window lowers the height of a steady wave.
+///
 /// Returns the mean of the window samples, `sum(window)/n`.
+///
+/// # How it fits
+/// Use it with [`noise_bandwidth`](fn@crate::noise_bandwidth) when you read a peak from [`welch`](fn@crate::welch) or [`multitaper`](fn@crate::multitaper). Make the window with [`cosine_window`](fn@crate::cosine_window) or [`kaiser`](fn@crate::kaiser). See also the [window function](https://en.wikipedia.org/wiki/Window_function) article.
 ///
 /// # Errors
 /// Returns an error naming `window` if it is empty, longer than `u32::MAX`,
@@ -125,7 +135,12 @@ pub fn coherent_gain<T: Float>(window: &[T]) -> Result<T, Error> {
     Ok(T::from_f64(scale * (sum / real(window.len()))))
 }
 
+/// Gives the width of a window for noise, in bins. Use it to compare windows, or to turn a power in one bin into a power density.
+///
 /// Returns the equivalent noise bandwidth in bins, `n*sum(w*w)/sum(w)^2`.
+///
+/// # How it fits
+/// Use it with [`coherent_gain`](fn@crate::coherent_gain). Make the window with [`cosine_window`](fn@crate::cosine_window) or [`kaiser`](fn@crate::kaiser). The measure is the [equivalent noise bandwidth](https://en.wikipedia.org/wiki/Equivalent_noise_bandwidth).
 ///
 /// # Errors
 /// Returns an error naming `window` if it is empty, longer than `u32::MAX`,
@@ -267,6 +282,8 @@ fn concentration(vector: &[f64], bandwidth: f64) -> f64 {
     result.clamp(0.0, 1.0)
 }
 
+/// Makes the special windows (tapers) that the multitaper functions use. Each taper keeps as much of its energy as it can inside a chosen frequency band.
+///
 /// Writes `count` unit-norm discrete prolate spheroidal sequences, in order.
 /// The length `n` is `out.len()/count`. `half_bandwidth` is the time-bandwidth
 /// product `n*W`. The tapers occupy consecutive blocks of `n` samples.
@@ -274,6 +291,9 @@ fn concentration(vector: &[f64], bandwidth: f64) -> f64 {
 /// Even tapers have a positive sum. Odd tapers have a positive first lobe.
 /// Uses tridiagonal bisection and inverse iteration. Work takes `3*n` f64 values,
 /// for both output types. The concentration calculation takes O(count*n*n) time.
+///
+/// # How it fits
+/// [`multitaper`](fn@crate::multitaper), [`multitaper_adaptive`](fn@crate::multitaper_adaptive), [`multitaper_f_test`](fn@crate::multitaper_f_test) and [`multitaper_u`](fn@crate::multitaper_u) call this function inside, so you rarely call it yourself. The sequences are the [discrete prolate spheroidal sequences](https://en.wikipedia.org/wiki/Window_function#DPSS_or_Slepian_window).
 ///
 /// # Errors
 /// Returns a named input error unless `1 <= count <= n <= u32::MAX`,

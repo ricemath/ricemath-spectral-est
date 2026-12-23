@@ -37,8 +37,13 @@ pub struct Polar<T> {
     pub phase_std_dev: T,
 }
 
+/// Turns a complex value and its variances into an amplitude and a phase, each with a standard uncertainty. Use it to read a bin of a transform that has errors.
+///
 /// The amplitude and the phase of `value` with their standard uncertainties, by the first
 /// derivative.
+///
+/// # How it fits
+/// Take the value and the variance from [`stft_u`](fn@crate::stft_u) or [`analytic_signal_u`](fn@crate::analytic_signal_u). The method is [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
 /// [`Error::InvalidInput`] when `value` or `variance` is not finite, when a variance is

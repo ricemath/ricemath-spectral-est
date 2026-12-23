@@ -386,6 +386,8 @@ fn direct_sums<T: Float>(
     sums
 }
 
+/// Gives the Lomb-Scargle power at each frequency that you ask for, for samples at uneven times. Use it to look for a period in irregular data.
+///
 /// The Lomb-Scargle power at each frequency, by weighted least squares.
 ///
 /// `t` are the times, `y` the values and `std_dev` the standard uncertainty of each value
@@ -396,6 +398,9 @@ fn direct_sums<T: Float>(
 /// The sums use `f64` inside, so `f32` input costs no accuracy in the method. A column of the
 /// model that the data cannot tell from the others (for example `cos` at frequency 0 with a
 /// fitted mean) adds nothing to the power.
+///
+/// # How it fits
+/// For many evenly spaced frequencies, [`lomb_scargle_fast`](fn@crate::lomb_scargle_fast) is faster. Judge a peak with [`false_alarm_probability`](fn@crate::false_alarm_probability). For errors, use [`lomb_scargle_u`](fn@crate::lomb_scargle_u). The method is [least-squares spectral analysis](https://en.wikipedia.org/wiki/Least-squares_spectral_analysis).
 ///
 /// # Errors
 /// An error names the argument: `options` (terms not from 1 to 4), `t`, `y` or `std_dev`
@@ -436,7 +441,12 @@ pub fn lomb_scargle<T: Float>(
     Ok(())
 }
 
+/// Tells you how big the `scratch` buffer for [`lomb_scargle_fast`](fn@crate::lomb_scargle_fast) must be.
+///
 /// The workspace length, in `f64`, that [`lomb_scargle_fast`] needs for `count` frequencies.
+///
+/// # How it fits
+/// Call it before [`lomb_scargle_fast`](fn@crate::lomb_scargle_fast) and give a buffer of that length.
 ///
 /// # Errors
 /// `frequencies` when `count` is below 2; `Overflow` when the length does not fit.
@@ -487,6 +497,8 @@ fn even_grid<T: Float>(frequencies: &[T]) -> Result<(f64, f64), Error> {
     Ok((first, step))
 }
 
+/// Gives the same result as [`lomb_scargle`](fn@crate::lomb_scargle), computed quickly, when the frequencies are evenly spaced. Use it for a large number of frequencies.
+///
 /// The Lomb-Scargle power by a fast method for evenly spaced frequencies.
 ///
 /// The result agrees with [`lomb_scargle`] to about `1e-10` for well-posed input. The method
@@ -496,6 +508,9 @@ fn even_grid<T: Float>(frequencies: &[T]) -> Result<(f64, f64), Error> {
 /// [`fast_scratch_len`] entries; its content on return is not defined. The cost is
 /// `O(samples + frequencies * log frequencies)` for each harmonic, against
 /// `O(samples * frequencies)` for the direct method.
+///
+/// # How it fits
+/// Get the buffer size from [`fast_scratch_len`](fn@crate::fast_scratch_len). The direct method [`lomb_scargle`](fn@crate::lomb_scargle) accepts any list of frequencies. The method is a [non-uniform fast Fourier transform](https://en.wikipedia.org/wiki/Non-uniform_discrete_Fourier_transform).
 ///
 /// # Errors
 /// The errors of [`lomb_scargle`]; `frequencies` when they are not evenly spaced; `scratch`
@@ -620,6 +635,8 @@ fn derivative_std<T: Float>(
     libm::sqrt(variance)
 }
 
+/// Gives the Lomb-Scargle power with its uncertainty and its noise bias. Use it when the samples have a known error.
+///
 /// The Lomb-Scargle power with its uncertainty and its noise bias.
 ///
 /// `std_dev` gives both the weights (as in [`lomb_scargle`], so each value is above 0) and the
@@ -631,6 +648,9 @@ fn derivative_std<T: Float>(
 /// of pure noise, `rank / (samples - fit_mean)`, where `rank` is the number of wave columns
 /// that the fit keeps. It is returned and not subtracted. The power has the same bits as
 /// [`lomb_scargle`].
+///
+/// # How it fits
+/// It is the error-carrying form of [`lomb_scargle`](fn@crate::lomb_scargle). Test a peak with [`false_alarm_probability`](fn@crate::false_alarm_probability). The error comes by [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
 /// The errors of [`lomb_scargle`]; `uncertainty.std_dev` or `uncertainty.bias` when too short.
@@ -727,6 +747,8 @@ fn beta_fraction(x: f64, a: f64, b: f64) -> f64 {
     h
 }
 
+/// Tells you how likely it is that pure noise gives a Lomb-Scargle power as high as the one you see. A small number means that the peak is probably real.
+///
 /// The probability that noise alone gives a power at one frequency of `power` or more.
 ///
 /// For Gaussian noise the power at one fixed frequency follows a beta distribution with
@@ -734,6 +756,9 @@ fn beta_fraction(x: f64, a: f64, b: f64) -> f64 {
 /// upper tail of that distribution. It is for one frequency chosen before the data are seen.
 /// To search a band, count the independent frequencies `M`, about the band width times the time
 /// span `max(t) - min(t)` (at least 1), and use `1 - (1 - p)^M`, which is `M p` for small `p`.
+///
+/// # How it fits
+/// Use it on a peak from [`lomb_scargle`](fn@crate::lomb_scargle) or [`lomb_scargle_fast`](fn@crate::lomb_scargle_fast). The result is a [p-value](https://en.wikipedia.org/wiki/P-value) from a [beta distribution](https://en.wikipedia.org/wiki/Beta_distribution).
 ///
 /// # Errors
 /// `power` when it is not finite or not in 0 to 1; `options` when `terms` is not from 1 to 4;

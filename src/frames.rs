@@ -73,6 +73,8 @@ fn load_frame<T: Float>(x: &[T], window: &[T], data: &mut [Complex<T>]) -> Resul
     Ok(())
 }
 
+/// Cuts a record into frames and gives the Fourier transform of each one. Use it to see how the frequencies in a signal change over time.
+///
 /// Computes raw one-sided DFTs of real, windowed, whole frames.
 ///
 /// Frames start at `0, hop, ...`. There is no padding or scale factor.
@@ -80,6 +82,9 @@ fn load_frame<T: Float>(x: &[T], window: &[T], data: &mut [Complex<T>]) -> Resul
 /// `window.len()/2 + 1` bins in frequency order. Unused output stays unchanged.
 /// `scratch` needs `2 * window.len()` complex entries. Powers of two use an FFT;
 /// other lengths use a direct Fourier sum.
+///
+/// # How it fits
+/// Make the window with [`cosine_window`](fn@crate::cosine_window) or [`kaiser`](fn@crate::kaiser). Turn the frames back to samples with [`istft`](fn@crate::istft). For the variance of each bin, use [`stft_u`](fn@crate::stft_u). To read a bin as amplitude and phase, use [`polar`](fn@crate::polar). The method is the [short-time Fourier transform](https://en.wikipedia.org/wiki/Short-time_Fourier_transform).
 ///
 /// # Errors
 /// Names `window` for an empty, too large, or non-finite window, `hop` for zero,
@@ -183,6 +188,8 @@ fn inverse_frame<T: Float>(frame: &[Complex<T>], data: &mut [Complex<T>]) -> Res
     Ok(())
 }
 
+/// Turns the frames of an [`stft`](fn@crate::stft) back into a signal. Use it after you change the frames, for example to remove a band.
+///
 /// Inverts one-sided frames with normalized overlap-add.
 ///
 /// `x` holds whole frames in the layout of [`stft`]. The result has
@@ -191,6 +198,9 @@ fn inverse_frame<T: Float>(frame: &[Complex<T>], data: &mut [Complex<T>]) -> Res
 /// then added and divided by the sum of squared windows at each sample.
 /// DC and Nyquist imaginary parts are ignored. Unused output stays unchanged.
 /// `scratch` needs `2 * window.len()` complex entries.
+///
+/// # How it fits
+/// It reverses [`stft`](fn@crate::stft) when both use the same `window` and `hop`. The method is [overlap-add](https://en.wikipedia.org/wiki/Short-time_Fourier_transform).
 ///
 /// # Errors
 /// Names `x` for empty, incomplete, or non-finite frames, `hop` for zero or gaps,
@@ -245,6 +255,8 @@ fn analytic_layout<T: Float>(
     buffer("scratch", work_size(x.len(), factor)?, scratch)
 }
 
+/// Turns a real signal into a complex one. The real part is the signal, and the imaginary part is the signal shifted by a quarter cycle. Use it to get the envelope and the phase.
+///
 /// Computes the periodic analytic signal of real samples.
 ///
 /// Keeps DC and even-length Nyquist, doubles positive frequencies, and removes
@@ -252,6 +264,9 @@ fn analytic_layout<T: Float>(
 /// periodic Hilbert transform. `out` needs `x.len()` entries and `scratch` needs
 /// `2 * x.len()` complex entries. Unused output stays unchanged.
 /// Powers of two use an FFT; other lengths use direct Fourier sums.
+///
+/// # How it fits
+/// Read amplitude and phase with [`polar`](fn@crate::polar). For the variance of each output, use [`analytic_signal_u`](fn@crate::analytic_signal_u). See the [analytic signal](https://en.wikipedia.org/wiki/Analytic_signal) article.
 ///
 /// # Errors
 /// Names `x` for an empty, too large, or non-finite input. Short buffers name
@@ -346,6 +361,8 @@ fn stft_variance<T: Float>(
     Ok(())
 }
 
+/// Gives the same frames as [`stft`](fn@crate::stft), and also the variance of each bin when the samples have independent errors.
+///
 /// Computes [`stft`] with exact variances for independent real input errors.
 ///
 /// `std_dev` holds one finite nonnegative value, or one for each input sample.
@@ -355,6 +372,9 @@ fn stft_variance<T: Float>(
 /// A DFT of `window^2 * std_dev^2` at twice each frequency gives the moments.
 /// The values have the same bits as [`stft`]. Zero noise gives zero moments.
 /// `scratch` needs `2 * window.len()` complex entries.
+///
+/// # How it fits
+/// Pass a bin and its variance to [`polar`](fn@crate::polar) to get an amplitude and a phase with their uncertainty. See also [`analytic_signal_u`](fn@crate::analytic_signal_u) and [`welch_u`](fn@crate::welch_u). The variance is exact for a linear transform: see [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
 /// The errors of [`stft`] apply. Bad noise names `std_dev`; a short moment buffer
@@ -458,6 +478,8 @@ fn analytic_variance<T: Float>(
     Ok(())
 }
 
+/// Gives the same output as [`analytic_signal`](fn@crate::analytic_signal), and also the variance of each value when the samples have independent errors.
+///
 /// Computes [`analytic_signal`] and exact moments for independent real errors.
 ///
 /// `std_dev` holds one finite nonnegative value, or one for each input sample.
@@ -467,6 +489,9 @@ fn analytic_variance<T: Float>(
 /// zero at lag zero. Convolution uses Fourier transforms. The values have the
 /// same bits as [`analytic_signal`]. Zero noise gives zero moments.
 /// `scratch` needs `3 * x.len()` complex entries. Unused outputs stay unchanged.
+///
+/// # How it fits
+/// Pass an output and its variance to [`polar`](fn@crate::polar) to get an envelope and a phase with their uncertainty. See also [`stft_u`](fn@crate::stft_u). The variance is exact for a linear transform: see [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
 /// The errors of [`analytic_signal`] apply. Bad noise names `std_dev`; a short

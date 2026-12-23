@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 370" width="700" height="370" role="img">
+<title>How the Welch method averages overlapping segments</title>
+<desc>A long noisy signal is cut into three overlapping segments. Each segment gets a window and gives one periodogram. The mean of the periodograms is the result. Illustration, not to scale.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<path d="M40,55.3 L50,71.8 L60,71.3 L70,67.9 L80,56.1 L90,38.5 L100,40.4 L110,66.3 L120,66.8 L130,68.8 L140,74.7 L150,53.1 L160,52.3 L170,48.9 L180,63.0 L190,65.0 L200,75.9 L210,72.2 L220,53.8 L230,50.6 L240,52.6 L250,52.9 L260,76.0 L270,75.1 L280,61.8 L290,44.7 L300,52.8 L310,49.2 L320,64.9 L330,78.3 L340,77.2 L350,72.7 L360,51.1 L370,51.6 L380,48.8 L390,69.0 L400,78.5 L410,66.1 L420,58.3 L430,47.7 L440,54.5 L450,48.8 L460,63.7 L470,68.2 L480,73.4 L490,62.6 L500,49.9 L510,47.6 L520,51.6 L530,68.9 L540,75.2 L550,80.9 L560,70.9 L570,61.2 L580,49.1 L590,44.2 L600,68.4 L610,80.4 L620,80.4 L630,65.5 L640,56.0" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="40" y="26" font-family="sans-serif" font-size="14" fill="currentColor">the signal x, cut into segments of n samples (here the overlap is half a segment)</text>
+<path d="M40 92 v8 H340 v-8" fill="none" stroke="#3a7bd5" stroke-width="3"/>
+<text x="46" y="122" fill="#3a7bd5" font-family="sans-serif" font-size="14" font-weight="bold">segment 1</text>
+<path d="M190 124 v8 H490 v-8" fill="none" stroke="#2a8f3f" stroke-width="3"/>
+<text x="196" y="154" fill="#2a8f3f" font-family="sans-serif" font-size="14" font-weight="bold">segment 2</text>
+<path d="M340 156 v8 H640 v-8" fill="none" stroke="#c0408a" stroke-width="3"/>
+<text x="346" y="186" fill="#c0408a" font-family="sans-serif" font-size="14" font-weight="bold">segment 3</text>
+<path d="M60 295 H160" stroke="currentColor" stroke-width="1.5" fill="none"/>
+<rect x="64" y="262" width="9" height="33" fill="#3a7bd5"/>
+<rect x="76" y="282" width="9" height="13" fill="#3a7bd5"/>
+<rect x="88" y="270" width="9" height="25" fill="#3a7bd5"/>
+<rect x="100" y="285" width="9" height="10" fill="#3a7bd5"/>
+<rect x="112" y="276" width="9" height="19" fill="#3a7bd5"/>
+<rect x="124" y="286" width="9" height="9" fill="#3a7bd5"/>
+<rect x="136" y="284" width="9" height="11" fill="#3a7bd5"/>
+<rect x="148" y="284" width="9" height="11" fill="#3a7bd5"/>
+<line x1="110" y1="228" x2="110" y2="245" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M190 295 H290" stroke="currentColor" stroke-width="1.5" fill="none"/>
+<rect x="194" y="264" width="9" height="31" fill="#2a8f3f"/>
+<rect x="206" y="274" width="9" height="21" fill="#2a8f3f"/>
+<rect x="218" y="278" width="9" height="17" fill="#2a8f3f"/>
+<rect x="230" y="281" width="9" height="14" fill="#2a8f3f"/>
+<rect x="242" y="281" width="9" height="14" fill="#2a8f3f"/>
+<rect x="254" y="287" width="9" height="8" fill="#2a8f3f"/>
+<rect x="266" y="276" width="9" height="19" fill="#2a8f3f"/>
+<rect x="278" y="286" width="9" height="9" fill="#2a8f3f"/>
+<line x1="240" y1="228" x2="240" y2="245" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M320 295 H420" stroke="currentColor" stroke-width="1.5" fill="none"/>
+<rect x="324" y="258" width="9" height="37" fill="#c0408a"/>
+<rect x="336" y="279" width="9" height="16" fill="#c0408a"/>
+<rect x="348" y="278" width="9" height="17" fill="#c0408a"/>
+<rect x="360" y="279" width="9" height="16" fill="#c0408a"/>
+<rect x="372" y="282" width="9" height="13" fill="#c0408a"/>
+<rect x="384" y="286" width="9" height="9" fill="#c0408a"/>
+<rect x="396" y="277" width="9" height="18" fill="#c0408a"/>
+<rect x="408" y="286" width="9" height="9" fill="#c0408a"/>
+<line x1="370" y1="228" x2="370" y2="245" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="60" y="218" font-family="sans-serif" font-size="14" fill="currentColor">window, then Fourier transform: one periodogram each</text>
+<text x="60" y="330" font-family="sans-serif" font-size="14" fill="currentColor">power at each frequency (bins)</text>
+<line x1="440" y1="275" x2="490" y2="275" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="445" y="265" font-family="sans-serif" font-size="14" fill="currentColor">mean</text>
+<path d="M510 295 H620" stroke="currentColor" stroke-width="1.5" fill="none"/>
+<rect x="516" y="259" width="10" height="36" fill="currentColor" fill-opacity="0.55"/>
+<rect x="528" y="278" width="10" height="17" fill="currentColor" fill-opacity="0.55"/>
+<rect x="540" y="273" width="10" height="22" fill="currentColor" fill-opacity="0.55"/>
+<rect x="552" y="282" width="10" height="13" fill="currentColor" fill-opacity="0.55"/>
+<rect x="564" y="278" width="10" height="17" fill="currentColor" fill-opacity="0.55"/>
+<rect x="576" y="286" width="10" height="9" fill="currentColor" fill-opacity="0.55"/>
+<rect x="588" y="281" width="10" height="14" fill="currentColor" fill-opacity="0.55"/>
+<rect x="600" y="285" width="10" height="10" fill="currentColor" fill-opacity="0.55"/>
+<text x="505" y="330" font-family="sans-serif" font-size="14" fill="currentColor">the Welch result</text>
+</svg>
