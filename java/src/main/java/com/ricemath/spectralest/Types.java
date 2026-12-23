@@ -1,0 +1,177 @@
+package com.ricemath.spectralest;
+
+/** The value types of the library. The names that end in F are the float forms. */
+public final class Types {
+    private Types() { }
+
+    /** A window shape. */
+    public enum Window { RECTANGULAR, HANN, HAMMING, BLACKMAN, BLACKMAN_HARRIS, FLAT_TOP }
+
+    /** The symmetry of a window. */
+    public enum Symmetry { SYMMETRIC, PERIODIC }
+
+    /** The detrend rule of a Welch segment. */
+    public enum Detrend { NONE, CONSTANT }
+
+    /** The scaling of a Welch spectrum. */
+    public enum Scaling { DENSITY, SPECTRUM }
+
+    /** The weighting of tapers in a multitaper spectrum. */
+    public enum Weighting { EQUAL, ADAPTIVE }
+
+    /**
+     * A complex number.
+     *
+     * @param re the real part
+     * @param im the imaginary part
+     */
+    public record Complex(double re, double im) { }
+
+    /**
+     * A complex number in float.
+     *
+     * @param re the real part
+     * @param im the imaginary part
+     */
+    public record ComplexF(float re, float im) { }
+
+    /**
+     * The variance of a complex value.
+     *
+     * @param re the variance of the real part
+     * @param im the variance of the imaginary part
+     * @param covariance the covariance of the two parts
+     */
+    public record ComplexVariance(double re, double im, double covariance) { }
+
+    /**
+     * The variance of a complex value in float.
+     *
+     * @param re the variance of the real part
+     * @param im the variance of the imaginary part
+     * @param covariance the covariance of the two parts
+     */
+    public record ComplexVarianceF(float re, float im, float covariance) { }
+
+    /**
+     * An amplitude and a phase with their uncertainties.
+     *
+     * @param amplitude the amplitude
+     * @param amplitudeStdDev the standard uncertainty of the amplitude
+     * @param phase the phase in radians
+     * @param phaseStdDev the standard uncertainty of the phase in radians
+     */
+    public record Polar(double amplitude, double amplitudeStdDev, double phase, double phaseStdDev) { }
+
+    /**
+     * An amplitude and a phase with their uncertainties, in float.
+     *
+     * @param amplitude the amplitude
+     * @param amplitudeStdDev the standard uncertainty of the amplitude
+     * @param phase the phase in radians
+     * @param phaseStdDev the standard uncertainty of the phase in radians
+     */
+    public record PolarF(float amplitude, float amplitudeStdDev, float phase, float phaseStdDev) { }
+
+    /**
+     * A tone frequency with its uncertainty.
+     *
+     * @param frequency the frequency in cycles per sample
+     * @param stdDev the standard uncertainty of the frequency
+     */
+    public record ToneResult(double frequency, double stdDev) { }
+
+    /**
+     * A tone frequency with its uncertainty, in float.
+     *
+     * @param frequency the frequency in cycles per sample
+     * @param stdDev the standard uncertainty of the frequency
+     */
+    public record ToneResultF(float frequency, float stdDev) { }
+
+    /**
+     * A power spectrum with its uncertainty.
+     *
+     * @param power the power of each bin
+     * @param stdDev the standard uncertainty of the power
+     * @param bias the bias of the power
+     * @param degreesOfFreedom the degrees of freedom of the power
+     */
+    public record PowerUncertainty(double[] power, double[] stdDev, double[] bias, double[] degreesOfFreedom) { }
+
+    /**
+     * A power spectrum with its uncertainty, in float.
+     *
+     * @param power the power of each bin
+     * @param stdDev the standard uncertainty of the power
+     * @param bias the bias of the power
+     * @param degreesOfFreedom the degrees of freedom of the power
+     */
+    public record PowerUncertaintyF(float[] power, float[] stdDev, float[] bias, float[] degreesOfFreedom) { }
+
+    /**
+     * A Lomb-Scargle power with its uncertainty.
+     *
+     * @param power the power at each frequency
+     * @param stdDev the standard uncertainty of the power
+     * @param bias the bias of the power
+     */
+    public record LombScargleUncertainty(double[] power, double[] stdDev, double[] bias) { }
+
+    /**
+     * A Lomb-Scargle power with its uncertainty, in float.
+     *
+     * @param power the power at each frequency
+     * @param stdDev the standard uncertainty of the power
+     * @param bias the bias of the power
+     */
+    public record LombScargleUncertaintyF(float[] power, float[] stdDev, float[] bias) { }
+
+    /**
+     * The tapers of a DPSS set.
+     *
+     * @param tapers one array for each taper
+     * @param ratios the energy ratio of each taper
+     */
+    public record Dpss(double[][] tapers, double[] ratios) { }
+
+    /**
+     * The tapers of a DPSS set, in float.
+     *
+     * @param tapers one array for each taper
+     * @param ratios the energy ratio of each taper
+     */
+    public record DpssF(float[][] tapers, float[] ratios) { }
+
+    /**
+     * Fourier frames with their variances.
+     *
+     * @param values the frames
+     * @param variance the variance of each value
+     */
+    public record StftUncertainty(Complex[][] values, ComplexVariance[][] variance) { }
+
+    /**
+     * Fourier frames with their variances, in float.
+     *
+     * @param values the frames
+     * @param variance the variance of each value
+     */
+    public record StftUncertaintyF(ComplexF[][] values, ComplexVarianceF[][] variance) { }
+
+    /**
+     * An analytic signal with its variances.
+     *
+     * @param values the samples
+     * @param variance the variance of each sample
+     */
+    public record AnalyticUncertainty(Complex[] values, ComplexVariance[] variance) { }
+
+    /**
+     * An analytic signal with its variances, in float.
+     *
+     * @param values the samples
+     * @param variance the variance of each sample
+     */
+    public record AnalyticUncertaintyF(ComplexF[] values, ComplexVarianceF[] variance) { }
+}

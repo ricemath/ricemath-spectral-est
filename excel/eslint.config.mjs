@@ -25,4 +25,18 @@ export default tseslint.config(
       complexity: ['error', 20],
     },
   },
+  {
+    // The lint program has no Node types (tsconfig types is empty, one tsconfig only):
+    // the types of node:test and node:assert are checked by the gate tsc step instead.
+    files: ['tests/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-unsafe-call': 'off',
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/no-unsafe-argument': 'off',
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-return': 'off',
+      '@typescript-eslint/no-redundant-type-constituents': 'off',
+      '@typescript-eslint/await-thenable': 'off',
+    },
+  },
 );
