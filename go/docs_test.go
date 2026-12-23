@@ -12,7 +12,7 @@ const expectedOutputMarker = "<!-- expected output of go/example_test.go -->"
 // docsFile reads a text file of the repository.
 func docsFile(t *testing.T, path string) string {
 	t.Helper()
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec // the tests pass fixed paths of this repository
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -73,8 +73,9 @@ func outputLines(t *testing.T, source string) []string {
 // fencedBlocks gives the bodies of the code blocks of one language.
 func fencedBlocks(document, language string) []string {
 	pattern := regexp.MustCompile("(?s)```" + language + "\n(.*?)\n```")
-	var blocks []string
-	for _, m := range pattern.FindAllStringSubmatch(document, -1) {
+	matches := pattern.FindAllStringSubmatch(document, -1)
+	blocks := make([]string, 0, len(matches))
+	for _, m := range matches {
 		blocks = append(blocks, m[1])
 	}
 	return blocks
