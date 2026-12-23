@@ -34,3 +34,8 @@ No ARMA or other time-series models. The fast Lomb-Scargle method has its own pr
 ## Licence
 
 MIT OR Apache-2.0. See `PROVENANCE.md` for the sources.
+
+## C library
+
+The `capi/` workspace crate provides static and shared C libraries.
+See [the C API](docs/c-api.md) for build steps, buffer rules, and an example.

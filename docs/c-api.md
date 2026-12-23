@@ -1,0 +1,146 @@
+# C API
+
+Build offline with `cargo build --offline --release -p ricemath-spectral-est-capi`.
+The outputs are `target/release/libricemath_spectral_est_capi.a` and the shared
+library for the target platform. Include `capi/include/ricemath_spectral_est.h`.
+Link with `-L target/release -lricemath_spectral_est_capi -ldl -lpthread -lm`.
+For a shared build, put that directory on the platform library search path.
+The crate also emits an rlib for Rust ABI tests. It is not published.
+
+Each Rust free function has `rm_spectralest_<name>` for double and
+`rm_spectralest_<name>_f32` for float. Each call takes a request struct by value
+and an optional `rm_detail *`. The generated header defines each field.
+Generic float functions use `double` or `float`. Counts and lengths use `size_t`.
+`fast_scratch_len` uses `size_t` for its result in both exports.
+There are no 128-bit integer arguments or text-returning functions in this crate.
+
+## Buffers and ownership
+
+A view has `data` and `len`. A buffer has `data`, `len`, and `staging`.
+Lengths count elements. Each buffer needs two initialized arrays of `len` elements.
+The staging array has the same element type as the data array.
+Null is valid for an empty array. Scalar results use a buffer of length one.
+Every nonempty pointer must be aligned and valid for its full length.
+The caller must keep storage alive for the call. The library cannot check allocation
+bounds or whether a nonnull address is mapped. These are caller preconditions.
+
+Writable arrays, staging arrays, and error detail must be separate from all other
+arrays. Read-only arrays may overlap each other. No concurrent call may access a
+writable array. Calls with separate storage can run in parallel.
+
+The library copies each data buffer into staging. It calls Rust on staging, then
+copies all staging buffers back only on success. This includes scratch and work.
+On error all data buffers stay unchanged. Staging contents are unspecified.
+The C boundary has no heap allocation or thread-local state. An unexpected Rust
+unwind is caught and returns internal error. A process abort cannot be caught.
+The Rust algorithms do not panic for valid caller storage.
+
+## Status and detail
+
+| Status | Meaning |
+| --- | --- |
+| 0 | Success. Detail is cleared. |
+| 1 | Invalid input, enumeration, alignment, or overlap. |
+| 2 | Invalid length. |
+| 3 | Numeric or pointer range overflow. |
+| 4 | Null pointer for a nonempty array. |
+| 5 | Internal error. |
+
+Detail contains the status, argument name, and reason. Its text is zero-terminated
+UTF-8 in fixed arrays. Length errors name the slice. Overflow names the function.
+An invalid detail pointer or overlap with detail returns a status without writing
+detail. The length check does not read the pointed-to memory.
+
+Window values are rectangular=0, Hann=1, Hamming=2, Blackman=3,
+Blackman-Harris=4, and flat top=5. Symmetry is symmetric=0 or periodic=1.
+Detrend is none=0 or constant=1. Scaling is density=0 or spectrum=1.
+Weighting is equal=0 or adaptive=1. `fit_mean` is 0 or 1.
+Other values give an input error.
+
+## Functions and units
+
+All input lengths and buffer requirements are those of the Rust function with the
+same name. `scratch` and `work` hold intermediate values and have no output units.
+The header states whether these use float, double, or complex elements. In particular,
+DPSS, multitaper, and fast Lomb-Scargle scratch use double in both precisions.
+
+| Function | Inputs | Result and units |
+| --- | --- | --- |
+| cosine_window | window, symmetry; output length sets size | Dimensionless window. |
+| kaiser | beta; output length sets size | Dimensionless window. |
+| dpss | half_bandwidth (`n*W`), count | Unit-energy tapers in `out`; concentration in `ratios`; work needs `3*n` doubles. |
+| coherent_gain | window | Mean window value in scalar result. |
+| noise_bandwidth | window | Equivalent noise bandwidth in bins in scalar result. |
+| polar | complex value and variance | Amplitude in sample units and phase in radians, with standard uncertainties. Zero within uncertainty is an input error. |
+| welch | samples, rate, window, overlap, detrend, scaling | One-sided power in `power`. Density is sample units squared per rate unit; spectrum is sample units squared. |
+| welch_u | welch inputs and std_dev | Same power, standard uncertainty, noise bias, and degrees of freedom. |
+| stft | samples, window, hop in samples | Complex windowed DFT in `out`; scalar result is frame count. |
+| stft_u | stft inputs and std_dev | Same values and complex variance for each bin. |
+| istft | complex frames, window, hop | Real samples in `out`; scalar result is covered sample count. |
+| analytic_signal | real samples | Complex analytic samples in sample units. |
+| analytic_signal_u | samples and std_dev | Same values and complex variance for each sample. |
+| multitaper | samples, rate, half_bandwidth, taper_count | Equal-weight one-sided density in `power`. |
+| multitaper_adaptive | same inputs | Adaptive one-sided density in `power`. |
+| multitaper_f_test | same inputs, at least two tapers | Dimensionless line F statistic in `f`. |
+| multitaper_u | same inputs, std_dev, weighting | Power, standard uncertainty, noise bias, and degrees of freedom. |
+| lomb_scargle | times, samples, std_dev, frequencies, terms, fit_mean | Dimensionless normalized power per frequency. Frequencies are cycles per time unit. |
+| lomb_scargle_fast | same inputs, uniformly spaced frequencies, scratch | Same normalization, fast approximation. |
+| lomb_scargle_u | same inputs | Same power, standard uncertainty, and bias. |
+| fast_scratch_len | frequency count, terms, fit_mean | Required number of doubles in scalar result. |
+| false_alarm_probability | power, samples, terms, fit_mean | Dimensionless probability in scalar result. |
+| tone_frequency | complex samples and complex work | Cycles per sample in scalar result. |
+| tone_frequency_u | complex samples, complex std_dev, work | Frequency and standard uncertainty in scalar result. |
+| naff | complex samples, count, complex work | Frequencies in cycles per sample in `out`, strongest first. |
+
+Complex values have real and imaginary fields. Complex variance has real variance,
+imaginary variance, and covariance, in sample units squared. Samples have independent
+errors. Standard uncertainties are finite and nonnegative. Use one value for all
+samples or one per sample. Complex samples need a value for each real and imaginary
+part. Invalid uncertainties name `std_dev`. Linear transform variances are exact.
+Power and tone uncertainties use the first derivative. Their noise bias is reported
+separately. The value part has the same bits as the plain function. Zero sample
+uncertainty gives zero output uncertainty. `polar` gives amplitude and phase uncertainty
+from complex variance, and rejects a value that is zero within uncertainty.
+
+## Streaming Welch
+
+`rm_spectralest_welch_new`, `rm_spectralest_welch_push`, and
+`rm_spectralest_welch_finish` expose the Rust `Welch` methods in both precisions.
+They use `rm_welchstreamargs` or `rm_welchstreamargsf32` by value.
+Supply the same settings and buffers for all calls in one stream.
+`archive` holds all samples so far. Its length is the stream capacity.
+`used` and `result` are buffers of one `size_t`. New clears `used` and starts
+an empty spectrum. Push appends `x` and updates the unnormalized sums in `power`.
+Finish normalizes `power` and returns the complete segment count in `result`.
+For new and finish, `x` must be empty. New and push set `result` to zero.
+Each push replays the retained history through Rust's streaming methods.
+Its cost grows with the sample history. No opaque Rust references persist across
+calls. An archive that is too short returns a length error and changes no data.
+All three operations use the same staging and error rules as the other exports.
+
+## Complete example
+
+Compile the following with
+`cc -std=c99 -I capi/include example.c target/release/libricemath_spectral_est_capi.a -ldl -lpthread -lm`.
+The gate compiles this block and compares its output with the text block below.
+
+```c
+#include "ricemath_spectral_est.h"
+#include <stdio.h>
+
+int main(void)
+{
+    double out[4] = {0};
+    double staging[4] = {0};
+    const rm_cosinewindowargs args = {1, 1, {out, 4, staging}};
+    if (rm_spectralest_cosine_window(args, NULL) != RM_OK) {
+        return 1;
+    }
+    (void)printf("%.1f %.1f %.1f %.1f\n", out[0], out[1], out[2], out[3]);
+    return 0;
+}
+```
+
+```text
+0.0 0.5 1.0 0.5
+```
