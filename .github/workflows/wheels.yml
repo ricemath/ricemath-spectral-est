@@ -19,4 +19,4 @@ jobs:
       package-kind: ctypes
       library-stem: ricemath_spectral_est_capi
       c-library-dir: capi
-      test-command: python -m unittest discover -s python/tests -t python -v
+      test-command: python -m unittest discover -s python/tests -t python/tests -v

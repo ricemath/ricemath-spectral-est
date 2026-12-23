@@ -19,7 +19,7 @@ classifiers = ["Typing :: Typed"]
 packages = ["pyrmathspectralest"]
 
 [tool.setuptools.package-data]
-# The wheel holds the C library that `tools/gate.sh` builds into `_lib/`.
+# The wheel holds the C library that the shared workflow puts in `_lib/`.
 pyrmathspectralest = ["py.typed", "_lib/*"]
 
 [tool.mypy]
