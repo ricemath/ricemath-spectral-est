@@ -1,1 +1,2 @@
 Check row: binding existed; added javadoc comments, CoverageTest, gate -Xlint/javadoc steps, full java/README.md. Gate run last.
+- 2026-12-23T15:02:55Z launcher: no commit for 60 s; 184 s elapsed. Files changed so far: docs/worker-notes/demand-d853ef9ad5fd4a6784bd98fdaeb99ced.md, java/README.md, java/src/main/java/com/ricemath/spectralest/SpectralEstException.java, java/src/main/java/com/ricemath/spectralest/Types.java, java/src/test/java/CoverageTest.java, tools/gate.sh.
