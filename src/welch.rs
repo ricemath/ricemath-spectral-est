@@ -165,6 +165,7 @@ pub struct Welch<'a, T> {
     options: WelchOptions,
     power: &'a mut [T],
     frame: &'a mut [T],
+    table: &'a mut [T],
     filled: usize,
     segments: u32,
     denominator: f64,
@@ -205,20 +206,25 @@ impl<'a, T: Float> Welch<'a, T> {
         let denominator = normalization(rate, window, options)?;
         let bins = window.len() / 2 + 1;
         buffer("power", bins, power.len())?;
-        buffer("scratch", window.len(), scratch.len())?;
+        let needed = table_len::<T>(window.len())
+            .and_then(|v| v.checked_add(window.len()))
+            .ok_or_else(overflow)?;
+        buffer("scratch", needed, scratch.len())?;
         let found = power.len();
         let power = power.get_mut(..bins).ok_or(length("power", bins, found))?;
         let found = scratch.len();
-        let frame =
-            scratch
-                .get_mut(..window.len())
-                .ok_or(length("scratch", window.len(), found))?;
+        let (frame, table) = scratch
+            .get_mut(..needed)
+            .ok_or(length("scratch", needed, found))?
+            .split_at_mut(window.len());
+        fill(table, window.len());
         power.fill(T::ZERO);
         Ok(Self {
             window,
             options,
             power,
             frame,
+            table,
             filled: 0,
             segments: 0,
             denominator,
@@ -272,8 +278,9 @@ impl<'a, T: Float> Welch<'a, T> {
 
     fn add_segment(&mut self) -> Result<(), Error> {
         self.segments = self.segments.checked_add(1).ok_or_else(overflow)?;
+        let mean = segment_mean(self.frame, self.options.detrend);
         for (k, sum) in self.power.iter_mut().enumerate() {
-            let (re, im) = transform(self.frame, self.window, self.options.detrend, k);
+            let (re, im) = transform(self.frame, self.window, mean, self.table, k);
             *sum = finite(sum.to_f64() + re * re + im * im)?;
         }
         Ok(())
@@ -324,7 +331,7 @@ impl<'a, T: Float> Welch<'a, T> {
 /// Supply a periodic window. There is no padding. Trailing incomplete samples are
 /// ignored. One full-length segment is a periodogram. Frequencies are `k*rate/n`.
 /// Interior bins are doubled; DC and the even-length Nyquist bin are not.
-/// `power` needs `n/2 + 1` entries; `scratch` needs `n`. Extra entries are unchanged.
+/// `power` needs `n/2 + 1` entries; `scratch` needs `n` entries and the table of sine and cosine values: `2 * n` more for `f64`, `6 * n` more for `f32`. Extra entries are unchanged.
 ///
 /// # How it fits
 /// Make the window with [`cosine_window`](fn@crate::cosine_window) or [`kaiser`](fn@crate::kaiser). For data in blocks, use [`Welch`](crate::Welch). For the error of each bin, use [`welch_u`](fn@crate::welch_u). For a short record, try [`multitaper`](fn@crate::multitaper). The method is [Welch's method](https://en.wikipedia.org/wiki/Welch%27s_method).
@@ -367,6 +374,7 @@ fn kernels<T: Float>(
     window: &[T],
     detrend: Detrend,
     k: usize,
+    table: &[T],
     a: &mut [T],
     b: &mut [T],
 ) -> Result<(), Error> {
@@ -377,8 +385,8 @@ fn kernels<T: Float>(
         .zip(a.iter_mut().zip(b.iter_mut()))
         .enumerate()
     {
-        let (sin, cos) = phase(k, j, window.len());
-        *a = finite(w.to_f64() * cos)?;
+        let (sin, cos) = lookup(table, reduce(k, j, window.len()));
+        *a =finite(w.to_f64() * cos)?;
         *b = finite(w.to_f64() * sin)?;
         sum_a += a.to_f64();
         sum_b += b.to_f64();
@@ -435,6 +443,7 @@ struct NoiseBin<'a, T> {
     options: WelchOptions,
     a: &'a [T],
     b: &'a [T],
+    table: &'a [T],
 }
 
 impl<T: Float> NoiseBin<'_, T> {
@@ -444,7 +453,7 @@ impl<T: Float> NoiseBin<'_, T> {
         let mut bias = 0.0;
         for (segment, frame) in self.x.windows(self.window.len()).step_by(hop).enumerate() {
             let start = segment * hop;
-            let (re, im) = transform(frame, self.window, self.options.detrend, k);
+            let (re, im) = transform(frame, self.window, mean, self.table, k);
             let found = gradient.len();
             let shared = gradient
                 .get_mut(start..start + self.window.len())
@@ -555,6 +564,7 @@ pub fn welch_u<T: Float>(
     let needed = n
         .checked_mul(2)
         .and_then(|v| v.checked_add(x.len()))
+        .and_then(|v| v.checked_add(table_len::<T>(n)?))
         .ok_or_else(overflow)?;
     buffer("scratch", needed, scratch.len())?;
     welch(x, rate, window, options, power, scratch)?;
@@ -563,7 +573,9 @@ pub fn welch_u<T: Float>(
         .get_mut(..needed)
         .ok_or(length("scratch", needed, found))?;
     let (gradient, kernels_work) = used.split_at_mut(x.len());
-    let (a, b) = kernels_work.split_at_mut(n);
+    let (a, rest) = kernels_work.split_at_mut(n);
+    let (b, table) = rest.split_at_mut(n);
+    fill(table, n);
     for (k, ((u, bias), degrees_out)) in uncertainty
         .std_dev
         .iter_mut()
@@ -572,7 +584,7 @@ pub fn welch_u<T: Float>(
         .take(bins)
         .enumerate()
     {
-        kernels(window, options.detrend, k, a, b)?;
+        kernels(window, options.detrend, k, table, a, b)?;
         let noise = NoiseBin {
             x,
             std_dev,
@@ -580,6 +592,7 @@ pub fn welch_u<T: Float>(
             options,
             a,
             b,
+            table,
         };
         let (std, expected) = noise.moments(k, gradient)?;
         let scale = side(k, n) / denominator / real(count);
