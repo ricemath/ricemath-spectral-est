@@ -10,3 +10,5 @@ Clippy and refurb pass. The gate found new Python lint diagnostics in header exp
 The gate has passed header, Clippy, lint standard, C99 smoke, sanitizers, and the documentation output check. It is now running the Rust suites.
 The test footprint is lower but remains above the advisory 1000-line note; I retain the full comparison coverage. The hard non-test budget is the final size check.
 Request layout and field documentation now use one macro too. This provides more margin below the hard line budget; header verification still passes.
+The full gate ended GATE GREEN. After the last request-macro change, Clippy and header checks also pass. A final full gate is running on those exact files; non-test C API files total 2436 lines.
+Final refurb and header verification pass. The final gate has reached Rust tests; no fixture values or lint baselines were changed.
