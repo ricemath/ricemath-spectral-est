@@ -47,8 +47,10 @@ sub _record_class {
     my ( $class, @fields ) = @_;
     my $ffi    = platypus();
     my $layout = join q{, }, map { "'$_->[0]' => '$_->[1]'" } @fields;
-    ## no critic (BuiltinFunctions::ProhibitStringyEval, ErrorHandling::RequireCheckingReturnValueOfEval) -- a record class needs a literal package
-    my $ok = eval "package $class; \$ffi->record_layout_1($layout); 1";
+    my $ok = do {
+        ## no critic (BuiltinFunctions::ProhibitStringyEval) -- a record class needs a literal package
+        eval "package $class; \$ffi->record_layout_1($layout); 1";
+    };
     Carp::croak("record layout of $class failed: $@") unless $ok;
     return $class;
 }
