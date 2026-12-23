@@ -255,11 +255,16 @@ fn run<T: Float>(
     Ok(())
 }
 
+/// Estimates the power spectrum of one short record with low leakage. Use it when you have too few samples for [`welch`](fn@crate::welch) averaging.
+///
 /// The multitaper power with equal weights: the mean of `|FFT(taper*x)|^2 / rate`.
 ///
 /// The power is the two-sided density for the `n/2 + 1` frequencies `0..=rate/2`. No mean is
 /// taken off. The tapers are the Slepian sequences of [`dpss`]. `scratch` takes
 /// `count*(n + 4) + 3*n` values.
+///
+/// # How it fits
+/// [`multitaper_adaptive`](fn@crate::multitaper_adaptive) weights the tapers by their quality. [`multitaper_f_test`](fn@crate::multitaper_f_test) tests for a pure tone. [`multitaper_u`](fn@crate::multitaper_u) adds errors. The tapers come from [`dpss`](fn@crate::dpss). The method is the [multitaper method](https://en.wikipedia.org/wiki/Multitaper).
 ///
 /// # Errors
 /// Input errors name `rate`, `x`, `tapers`, `power` or `scratch`. Input errors leave `power`
@@ -284,12 +289,17 @@ pub fn multitaper<T: Float>(
     run(x, rate, tapers, false, power, scratch)
 }
 
+/// Estimates the power spectrum like [`multitaper`](fn@crate::multitaper), with a weight for each taper at each frequency. Use it when the spectrum has a large range.
+///
 /// The multitaper power with the adaptive weights of Thomson.
 ///
 /// Start from the mean of the first two single-taper spectra. Repeat
 /// `S = sum(d_k^2 S_k) / sum(d_k^2)` with `d_k = sqrt(r_k) S / (r_k S + (1 - r_k) V)`,
 /// `r_k` the taper concentration and `V = mean(x^2) / rate`, until the change is below
 /// `1e-13` of `S`, at most 2000 steps. Units, buffers and errors follow [`multitaper`].
+///
+/// # How it fits
+/// It has the same inputs as [`multitaper`](fn@crate::multitaper). With [`multitaper_u`](fn@crate::multitaper_u), pass `Weighting::Adaptive` to get these weights with an uncertainty. See the [multitaper method](https://en.wikipedia.org/wiki/Multitaper).
 ///
 /// # Errors
 /// The errors of [`multitaper`].
@@ -313,12 +323,17 @@ pub fn multitaper_adaptive<T: Float>(
     run(x, rate, tapers, true, power, scratch)
 }
 
+/// Tests each frequency for a pure sine wave that is bigger than the noise. A high value means that a line is likely there.
+///
 /// The F value of a line at each frequency, with 2 and `2K - 2` degrees of freedom.
 ///
 /// The line amplitude is `mu = sum(s_k X_k) / sum(s_k^2)` with `s_k` the sum of taper `k`.
 /// The value is `(K - 1) |mu|^2 sum(s_k^2) / sum |X_k - mu s_k|^2`. A bin with no line
 /// gives 0. A bin with a line and no residual gives [`Error::Overflow`].
 /// At least 2 tapers are needed. `f` has `n/2 + 1` entries; `scratch` follows [`multitaper`].
+///
+/// # How it fits
+/// It uses the same tapers as [`multitaper`](fn@crate::multitaper). For the frequency of a line in a complex record, see [`tone_frequency`](fn@crate::tone_frequency). The test is the [F-test](https://en.wikipedia.org/wiki/F-test).
 ///
 /// # Errors
 /// The errors of [`multitaper`], with `f` for the output name, and `tapers` when `count < 2`.
@@ -394,6 +409,8 @@ fn sigma<T: Float>(std_dev: &[T], i: usize) -> f64 {
         .map_or(0.0, |s| s.to_f64())
 }
 
+/// Gives the multitaper power with its uncertainty, its noise bias and its degrees of freedom. Use it when the samples have a known error.
+///
 /// The multitaper power with its uncertainty, noise bias and degrees of freedom.
 ///
 /// `std_dev` has one standard uncertainty per sample, or one for all. Sample errors are
@@ -405,6 +422,9 @@ fn sigma<T: Float>(std_dev: &[T], i: usize) -> f64 {
 /// that at frequency 0 and at the Nyquist frequency of an even `n`.
 /// The power has the same bits as [`multitaper`] or [`multitaper_adaptive`]. Zero `std_dev`
 /// gives zero uncertainty and bias. `scratch` follows [`multitaper`].
+///
+/// # How it fits
+/// It is the error-carrying form of [`multitaper`](fn@crate::multitaper) and [`multitaper_adaptive`](fn@crate::multitaper_adaptive). For the Welch form, see [`welch_u`](fn@crate::welch_u). The error comes by [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
 /// The errors of [`multitaper`]. A `std_dev` of wrong length, or with a negative or

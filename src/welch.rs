@@ -189,9 +189,14 @@ pub struct Welch<'a, T> {
 }
 
 impl<'a, T: Float> Welch<'a, T> {
+    /// Starts a Welch average that takes its samples in blocks. Use it when the whole record does not fit in memory, or when data arrive over time.
+    ///
     /// Starts a mean with zero complete segments. Clears the used part of `power`.
     /// `power` needs `window.len()/2 + 1` entries and `scratch` needs `window.len()`.
     /// Supply a periodic window for the usual Welch convention.
+    ///
+    /// # How it fits
+    /// Add samples with [`Welch::push`](crate::Welch::push) and end with [`Welch::finish`](crate::Welch::finish). [`welch`](fn@crate::welch) does the same for one slice.
     ///
     /// # Errors
     /// Names `rate`, `window`, or `overlap` for invalid settings. Names `power` or
@@ -238,7 +243,12 @@ impl<'a, T: Float> Welch<'a, T> {
         })
     }
 
+    /// Adds a block of samples, in time order, to a running Welch average.
+    ///
     /// Adds samples, in time order. An empty block has no effect.
+    ///
+    /// # How it fits
+    /// Start with [`Welch::new`](crate::Welch::new) and end with [`Welch::finish`](crate::Welch::finish).
     ///
     /// # Errors
     /// Non-finite samples name `x` and leave the state unchanged. More than
@@ -287,8 +297,13 @@ impl<'a, T: Float> Welch<'a, T> {
         Ok(())
     }
 
+    /// Ends a running Welch average and writes the mean power.
+    ///
     /// Writes the mean into the original `power` buffer and returns the segment count.
     /// Unused buffer entries are unchanged.
+    ///
+    /// # How it fits
+    /// Start with [`Welch::new`](crate::Welch::new) and add samples with [`Welch::push`](crate::Welch::push). [`welch`](fn@crate::welch) does all three steps for one slice.
     ///
     /// # Errors
     /// Names `x` if no complete segment was supplied. A result that does not fit
@@ -319,6 +334,8 @@ impl<'a, T: Float> Welch<'a, T> {
     }
 }
 
+/// Estimates how the power of a record spreads over frequency, and reduces the noise by averaging. Use it for a long, evenly timed record.
+///
 /// Computes the mean of complete, one-sided real periodograms.
 ///
 /// The segment length is `window.len()`, with hop `window.len() - options.overlap`.
@@ -326,6 +343,9 @@ impl<'a, T: Float> Welch<'a, T> {
 /// ignored. One full-length segment is a periodogram. Frequencies are `k*rate/n`.
 /// Interior bins are doubled; DC and the even-length Nyquist bin are not.
 /// `power` needs `n/2 + 1` entries; `scratch` needs `n`. Extra entries are unchanged.
+///
+/// # How it fits
+/// Make the window with [`cosine_window`](fn@crate::cosine_window) or [`kaiser`](fn@crate::kaiser). For data in blocks, use [`Welch`](crate::Welch). For the error of each bin, use [`welch_u`](fn@crate::welch_u). For a short record, try [`multitaper`](fn@crate::multitaper). The method is [Welch's method](https://en.wikipedia.org/wiki/Welch%27s_method).
 ///
 /// # Errors
 /// Names `x` for non-finite samples or fewer than `n` samples. Names `rate` unless
@@ -487,6 +507,8 @@ fn validate_noise<T: Float>(
     )
 }
 
+/// Gives the Welch power, its uncertainty, its noise bias and its degrees of freedom. Use it when the samples have a known error.
+///
 /// Welch power, its first-derivative standard uncertainty, noise bias, and degrees of freedom.
 ///
 /// `std_dev` contains one standard uncertainty per sample, or one for all samples.
@@ -503,6 +525,9 @@ fn validate_noise<T: Float>(
 /// bias. Each output needs `n/2 + 1` entries. `scratch` needs `x.len() + 2*n` entries.
 /// Extra output and scratch entries are unchanged. Frequencies and segments follow
 /// [`welch`]. The direct Fourier method uses no allocation.
+///
+/// # How it fits
+/// It is the error-carrying form of [`welch`](fn@crate::welch). For the same idea with tapers, see [`multitaper_u`](fn@crate::multitaper_u). The error comes by [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
 /// The input errors of [`welch`] apply. Invalid `std_dev` length, negative values,

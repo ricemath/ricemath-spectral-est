@@ -184,11 +184,16 @@ fn peak<T: Float>(work: &[Complex<T>]) -> Result<f64, Error> {
     Ok(wrap(f))
 }
 
+/// Finds the frequency of the strongest tone in a complex record, to better than one bin. Use it when you need a frequency, not a whole spectrum.
+///
 /// The frequency of the strongest tone in `x`, in cycles per sample, from `-0.5` to `0.5`.
 ///
 /// The rule: a periodic Hann window, the largest bin of the transform, then Newton steps on the
 /// squared size of the windowed transform. `work` holds the windowed samples and needs at least
 /// `x.len()` places. The function reads `x` and changes only `work`.
+///
+/// # How it fits
+/// For the uncertainty of the frequency, use [`tone_frequency_u`](fn@crate::tone_frequency_u). For more than one tone, use [`naff`](fn@crate::naff). The steps are [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method).
 ///
 /// # Errors
 /// [`Error::Length`] naming `x` when it has fewer than 4 samples, and naming `work` when it is
@@ -223,6 +228,8 @@ fn sigma<T: Float>(std_dev: &[Complex<T>], j: usize) -> (f64, f64) {
         .map_or((0.0, 0.0), |s| (s.re.to_f64(), s.im.to_f64()))
 }
 
+/// Finds the frequency of the strongest tone and gives its standard uncertainty. Use it when the samples have a known error.
+///
 /// The frequency of the strongest tone and its standard uncertainty, by the first derivative.
 ///
 /// The frequency has the same bits as [`tone_frequency`]. `std_dev` has one value for all
@@ -230,6 +237,9 @@ fn sigma<T: Float>(std_dev: &[Complex<T>], j: usize) -> (f64, f64) {
 /// imaginary part in `im`. The errors of two samples are independent. The estimate is not linear
 /// in the samples, so the result is the first-order value, exact only for small errors. A
 /// `std_dev` of zeros gives an uncertainty of zero.
+///
+/// # How it fits
+/// It is the error-carrying form of [`tone_frequency`](fn@crate::tone_frequency). The error comes by [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
 /// The errors of [`tone_frequency`], and [`Error::Length`] or [`Error::InvalidInput`] naming
@@ -296,6 +306,8 @@ pub fn tone_frequency_u<T: Float>(
     Ok((T::from_f64(f), T::from_f64(u)))
 }
 
+/// Finds the frequencies of the strongest tones in a complex record, strongest first. Use it when a record has several tones.
+///
 /// The frequencies of the `count` strongest tones in `x`, strongest first, in `out`.
 ///
 /// Each step finds the strongest tone as `tone_frequency` does, removes it from the samples by
@@ -303,6 +315,9 @@ pub fn tone_frequency_u<T: Float>(
 /// [`tone_frequency`]. Tones closer than about 4 bins are not separated well. `work` holds the
 /// windowed residual and needs at least `x.len()` places. After an error the first places of
 /// `out` can hold the tones found so far.
+///
+/// # How it fits
+/// It repeats the step of [`tone_frequency`](fn@crate::tone_frequency). For one tone, call [`tone_frequency`](fn@crate::tone_frequency) directly.
 ///
 /// # Errors
 /// The errors of [`tone_frequency`], and [`Error::Length`] naming `out` when it has fewer than

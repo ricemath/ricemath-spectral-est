@@ -1,6 +1,19 @@
 # ricemath-spectral-est
 
-Spectrum estimation for f32 and f64 with stated statistics: windows, Welch, short-time Fourier transform, multitaper with F-test, Lomb-Scargle for uneven samples and precise frequency finding, each with uncertainties. no_std, no allocation, bit-identical on every platform through libm.
+This library tells you which frequencies are in a signal, and how much power each one carries. It works on evenly timed samples and on unevenly timed samples, and it says how sure it is of each answer.
+
+**What you can do with it:**
+
+- Cut a window shape for your data: `cosine_window`, `kaiser` or `dpss`.
+- Estimate the power at each frequency of a long recording, with averaging: `welch`, or `Welch` for data in blocks.
+- See how the frequencies change over time: `stft`, and go back to the signal with `istft`.
+- Get the envelope and the phase of a real signal: `analytic_signal`.
+- Estimate a spectrum from a short record and test for a pure tone: `multitaper`, `multitaper_adaptive` and `multitaper_f_test`.
+- Find periods in samples taken at uneven times: `lomb_scargle` and `lomb_scargle_fast`.
+- Find the exact frequency of one or more tones: `tone_frequency` and `naff`.
+- Carry measurement errors through to the result: `welch_u`, `stft_u`, `multitaper_u`, `lomb_scargle_u` and `tone_frequency_u`, then `polar` for amplitude and phase.
+
+The library is `no_std`, does not allocate, and gives the same bits on every platform through libm. It works with `f32` and `f64`. See [docs/pages/functions.md](docs/pages/functions.md) for a plain-words guide with drawings, and a section for each function.
 
 ## Status
 
