@@ -1,0 +1,1030 @@
+package com.ricemath.spectralest;
+
+import com.ricemath.spectralest.Types.AnalyticUncertainty;
+import com.ricemath.spectralest.Types.AnalyticUncertaintyF;
+import com.ricemath.spectralest.Types.Complex;
+import com.ricemath.spectralest.Types.ComplexF;
+import com.ricemath.spectralest.Types.ComplexVariance;
+import com.ricemath.spectralest.Types.ComplexVarianceF;
+import com.ricemath.spectralest.Types.Detrend;
+import com.ricemath.spectralest.Types.Dpss;
+import com.ricemath.spectralest.Types.DpssF;
+import com.ricemath.spectralest.Types.LombScargleUncertainty;
+import com.ricemath.spectralest.Types.LombScargleUncertaintyF;
+import com.ricemath.spectralest.Types.Polar;
+import com.ricemath.spectralest.Types.PolarF;
+import com.ricemath.spectralest.Types.PowerUncertainty;
+import com.ricemath.spectralest.Types.PowerUncertaintyF;
+import com.ricemath.spectralest.Types.Scaling;
+import com.ricemath.spectralest.Types.StftUncertainty;
+import com.ricemath.spectralest.Types.StftUncertaintyF;
+import com.ricemath.spectralest.Types.Symmetry;
+import com.ricemath.spectralest.Types.ToneResult;
+import com.ricemath.spectralest.Types.ToneResultF;
+import com.ricemath.spectralest.Types.Weighting;
+import com.ricemath.spectralest.Types.Window;
+import java.util.Map;
+
+/**
+ * Spectrum estimation: windows, Welch, Fourier frames, multitaper, Lomb-Scargle and tone frequencies.
+ * Each method has a double form and a float form. A method that takes a std_dev array has the name
+ * of the plain method with U at the end. A failed call throws {@link SpectralEstException}.
+ */
+public final class SpectralEst {
+    private SpectralEst() { }
+
+    // ---- helpers ----
+
+    private static String name(String base, boolean single) {
+        return "rm_spectralest_" + base + (single ? "_f32" : "");
+    }
+
+    private static Native call(String base, boolean single) {
+        return new Native(name(base, single), single);
+    }
+
+    private static double[] widen(float[] a) {
+        double[] r = new double[a.length];
+        for (int i = 0; i < a.length; i++) {
+            r[i] = a[i];
+        }
+        return r;
+    }
+
+    private static float[] narrow(double[] a) {
+        float[] r = new float[a.length];
+        for (int i = 0; i < a.length; i++) {
+            r[i] = (float) a[i];
+        }
+        return r;
+    }
+
+    private static float[][] narrow(double[][] a) {
+        float[][] r = new float[a.length][];
+        for (int i = 0; i < a.length; i++) {
+            r[i] = narrow(a[i]);
+        }
+        return r;
+    }
+
+    private static double[] flat(Complex[] a) {
+        double[] r = new double[2 * a.length];
+        for (int i = 0; i < a.length; i++) {
+            r[2 * i] = a[i].re();
+            r[2 * i + 1] = a[i].im();
+        }
+        return r;
+    }
+
+    private static double[] flat(ComplexF[] a) {
+        double[] r = new double[2 * a.length];
+        for (int i = 0; i < a.length; i++) {
+            r[2 * i] = a[i].re();
+            r[2 * i + 1] = a[i].im();
+        }
+        return r;
+    }
+
+    private static double[] flatFrames(Complex[][] a) {
+        int total = 0;
+        for (Complex[] f : a) {
+            total += f.length;
+        }
+        Complex[] all = new Complex[total];
+        int k = 0;
+        for (Complex[] f : a) {
+            for (Complex c : f) {
+                all[k++] = c;
+            }
+        }
+        return flat(all);
+    }
+
+    private static double[] flatFrames(ComplexF[][] a) {
+        int total = 0;
+        for (ComplexF[] f : a) {
+            total += f.length;
+        }
+        ComplexF[] all = new ComplexF[total];
+        int k = 0;
+        for (ComplexF[] f : a) {
+            for (ComplexF c : f) {
+                all[k++] = c;
+            }
+        }
+        return flat(all);
+    }
+
+    private static Complex[] pairs(double[] v, int count) {
+        Complex[] r = new Complex[count];
+        for (int i = 0; i < count; i++) {
+            r[i] = new Complex(v[2 * i], v[2 * i + 1]);
+        }
+        return r;
+    }
+
+    private static ComplexF[] pairsF(double[] v, int count) {
+        ComplexF[] r = new ComplexF[count];
+        for (int i = 0; i < count; i++) {
+            r[i] = new ComplexF((float) v[2 * i], (float) v[2 * i + 1]);
+        }
+        return r;
+    }
+
+    private static ComplexVariance[] triples(double[] v, int count) {
+        ComplexVariance[] r = new ComplexVariance[count];
+        for (int i = 0; i < count; i++) {
+            r[i] = new ComplexVariance(v[3 * i], v[3 * i + 1], v[3 * i + 2]);
+        }
+        return r;
+    }
+
+    private static ComplexVarianceF[] triplesF(double[] v, int count) {
+        ComplexVarianceF[] r = new ComplexVarianceF[count];
+        for (int i = 0; i < count; i++) {
+            r[i] = new ComplexVarianceF((float) v[3 * i], (float) v[3 * i + 1], (float) v[3 * i + 2]);
+        }
+        return r;
+    }
+
+    private static Complex[][] frames(Complex[] all, int width, int count) {
+        Complex[][] r = new Complex[count][];
+        for (int i = 0; i < count; i++) {
+            r[i] = java.util.Arrays.copyOfRange(all, i * width, (i + 1) * width);
+        }
+        return r;
+    }
+
+    private static ComplexF[][] framesF(ComplexF[] all, int width, int count) {
+        ComplexF[][] r = new ComplexF[count][];
+        for (int i = 0; i < count; i++) {
+            r[i] = java.util.Arrays.copyOfRange(all, i * width, (i + 1) * width);
+        }
+        return r;
+    }
+
+    private static ComplexVariance[][] framesV(ComplexVariance[] all, int width, int count) {
+        ComplexVariance[][] r = new ComplexVariance[count][];
+        for (int i = 0; i < count; i++) {
+            r[i] = java.util.Arrays.copyOfRange(all, i * width, (i + 1) * width);
+        }
+        return r;
+    }
+
+    private static ComplexVarianceF[][] framesVF(ComplexVarianceF[] all, int width, int count) {
+        ComplexVarianceF[][] r = new ComplexVarianceF[count][];
+        for (int i = 0; i < count; i++) {
+            r[i] = java.util.Arrays.copyOfRange(all, i * width, (i + 1) * width);
+        }
+        return r;
+    }
+
+    private static int stftFrames(int samples, int width, int hop) {
+        return width > 0 && hop > 0 && samples >= width ? 1 + (samples - width) / hop : 0;
+    }
+
+    private static long scratchTapers(long count, int n) {
+        return count * ((long) n + 4) + 3L * n;
+    }
+
+    private static int flag(boolean b) {
+        return b ? 1 : 0;
+    }
+
+    // ---- windows and tapers ----
+
+    private static double[] cosineWindowImpl(boolean s, Window w, Symmetry y, int length) {
+        return call("cosine_window", s).code("window", w.ordinal()).code("symmetry", y.ordinal())
+                .buffer("out", 'f', length).run().get("out");
+    }
+
+    /**
+     * Makes a cosine-family window.
+     *
+     * @param window the window shape
+     * @param symmetry symmetric or periodic
+     * @param length the number of samples
+     * @return the window values
+     */
+    public static double[] cosineWindow(Window window, Symmetry symmetry, int length) {
+        return cosineWindowImpl(false, window, symmetry, length);
+    }
+
+    /**
+     * Makes a cosine-family window in float.
+     *
+     * @param window the window shape
+     * @param symmetry symmetric or periodic
+     * @param length the number of samples
+     * @return the window values
+     */
+    public static float[] cosineWindowF(Window window, Symmetry symmetry, int length) {
+        return narrow(cosineWindowImpl(true, window, symmetry, length));
+    }
+
+    /**
+     * Makes a Kaiser window.
+     *
+     * @param beta the shape number
+     * @param length the number of samples
+     * @return the window values
+     */
+    public static double[] kaiser(double beta, int length) {
+        return call("kaiser", false).real("beta", beta).buffer("out", 'f', length).run().get("out");
+    }
+
+    /**
+     * Makes a Kaiser window in float.
+     *
+     * @param beta the shape number
+     * @param length the number of samples
+     * @return the window values
+     */
+    public static float[] kaiser(float beta, int length) {
+        return narrow(call("kaiser", true).real("beta", beta).buffer("out", 'f', length).run().get("out"));
+    }
+
+    private static double scalar(String base, boolean s, double[] window) {
+        return call(base, s).view("window", 'f', window).buffer("result", 'f', 1).run().get("result")[0];
+    }
+
+    /**
+     * Gives the coherent gain of a window.
+     *
+     * @param window the window values
+     * @return the mean of the window
+     */
+    public static double coherentGain(double[] window) {
+        return scalar("coherent_gain", false, window);
+    }
+
+    /**
+     * Gives the coherent gain of a window in float.
+     *
+     * @param window the window values
+     * @return the mean of the window
+     */
+    public static float coherentGain(float[] window) {
+        return (float) scalar("coherent_gain", true, widen(window));
+    }
+
+    /**
+     * Gives the noise bandwidth of a window.
+     *
+     * @param window the window values
+     * @return the noise bandwidth in bins
+     */
+    public static double noiseBandwidth(double[] window) {
+        return scalar("noise_bandwidth", false, window);
+    }
+
+    /**
+     * Gives the noise bandwidth of a window in float.
+     *
+     * @param window the window values
+     * @return the noise bandwidth in bins
+     */
+    public static float noiseBandwidth(float[] window) {
+        return (float) scalar("noise_bandwidth", true, widen(window));
+    }
+
+    private static double[][] dpssImpl(boolean s, double hb, int count, int length, double[][] ratios) {
+        long n = length;
+        Map<String, double[]> r = call("dpss", s).real("half_bandwidth", hb).size("count", count)
+                .buffer("out", 'f', (long) count * n).buffer("ratios", 'f', count).buffer("work", 'F', 3 * n).run();
+        double[] flat = r.get("out");
+        double[][] tapers = new double[count][];
+        for (int k = 0; k < count; k++) {
+            tapers[k] = java.util.Arrays.copyOfRange(flat, k * length, (k + 1) * length);
+        }
+        ratios[0] = r.get("ratios");
+        return tapers;
+    }
+
+    /**
+     * Makes DPSS tapers. Each taper has a sum of squares of 1.
+     *
+     * @param halfBandwidth the time-half-bandwidth product (no unit)
+     * @param count the number of tapers
+     * @param length the number of samples of each taper
+     * @return the tapers and their energy ratios
+     */
+    public static Dpss dpss(double halfBandwidth, int count, int length) {
+        double[][] ratios = new double[1][];
+        double[][] tapers = dpssImpl(false, halfBandwidth, count, length, ratios);
+        return new Dpss(tapers, ratios[0]);
+    }
+
+    /**
+     * Makes DPSS tapers in float.
+     *
+     * @param halfBandwidth the time-half-bandwidth product (no unit)
+     * @param count the number of tapers
+     * @param length the number of samples of each taper
+     * @return the tapers and their energy ratios
+     */
+    public static DpssF dpss(float halfBandwidth, int count, int length) {
+        double[][] ratios = new double[1][];
+        double[][] tapers = dpssImpl(true, halfBandwidth, count, length, ratios);
+        return new DpssF(narrow(tapers), narrow(ratios[0]));
+    }
+
+    // ---- polar ----
+
+    /**
+     * Gives the amplitude and phase of a complex value, with their uncertainties.
+     *
+     * @param value the complex value
+     * @param variance the variance of the value
+     * @return the amplitude and the phase in radians
+     */
+    public static Polar polar(Complex value, ComplexVariance variance) {
+        double[] r = call("polar", false).pair("value", value.re(), value.im())
+                .triple("variance", variance.re(), variance.im(), variance.covariance())
+                .buffer("result", 'p', 1).run().get("result");
+        return new Polar(r[0], r[1], r[2], r[3]);
+    }
+
+    /**
+     * Gives the amplitude and phase of a complex value in float.
+     *
+     * @param value the complex value
+     * @param variance the variance of the value
+     * @return the amplitude and the phase in radians
+     */
+    public static PolarF polar(ComplexF value, ComplexVarianceF variance) {
+        double[] r = call("polar", true).pair("value", value.re(), value.im())
+                .triple("variance", variance.re(), variance.im(), variance.covariance())
+                .buffer("result", 'p', 1).run().get("result");
+        return new PolarF((float) r[0], (float) r[1], (float) r[2], (float) r[3]);
+    }
+
+    // ---- Welch ----
+
+    private static Native welchBase(boolean s, String base, double[] x, double[] sd, double rate, double[] window,
+            int overlap, Detrend d, Scaling sc) {
+        Native n = call(base, s).view("x", 'f', x);
+        if (sd != null) {
+            n.view("std_dev", 'f', sd);
+        }
+        return n.real("rate", rate).view("window", 'f', window).size("overlap", overlap)
+                .code("detrend", d.ordinal()).code("scaling", sc.ordinal());
+    }
+
+    private static long welchScratch(double[] x, double[] window) {
+        return (long) x.length + 2L * window.length;
+    }
+
+    /**
+     * Estimates a Welch power spectrum.
+     *
+     * @param x the samples, in any unit U
+     * @param rate the sample rate in samples per second
+     * @param window the segment window
+     * @param overlap the overlap in samples
+     * @param detrend none or constant
+     * @param scaling density (U squared per hertz) or spectrum (U squared)
+     * @return the power of each bin
+     */
+    public static double[] welch(double[] x, double rate, double[] window, int overlap, Detrend detrend,
+            Scaling scaling) {
+        return welchBase(false, "welch", x, null, rate, window, overlap, detrend, scaling)
+                .buffer("power", 'f', window.length / 2 + 1).buffer("scratch", 'f', welchScratch(x, window))
+                .run().get("power");
+    }
+
+    /**
+     * Estimates a Welch power spectrum in float.
+     *
+     * @param x the samples, in any unit U
+     * @param rate the sample rate in samples per second
+     * @param window the segment window
+     * @param overlap the overlap in samples
+     * @param detrend none or constant
+     * @param scaling density (U squared per hertz) or spectrum (U squared)
+     * @return the power of each bin
+     */
+    public static float[] welch(float[] x, float rate, float[] window, int overlap, Detrend detrend,
+            Scaling scaling) {
+        double[] w = widen(window);
+        double[] xs = widen(x);
+        return narrow(welchBase(true, "welch", xs, null, rate, w, overlap, detrend, scaling)
+                .buffer("power", 'f', w.length / 2 + 1).buffer("scratch", 'f', welchScratch(xs, w))
+                .run().get("power"));
+    }
+
+    private static Map<String, double[]> welchUImpl(boolean s, double[] x, double[] sd, double rate, double[] w,
+            int overlap, Detrend d, Scaling sc) {
+        int bins = w.length / 2 + 1;
+        return welchBase(s, "welch_u", x, sd, rate, w, overlap, d, sc).buffer("power", 'f', bins)
+                .buffer("uncertainty_std_dev", 'f', bins).buffer("bias", 'f', bins)
+                .buffer("degrees_of_freedom", 'f', bins).buffer("scratch", 'f', welchScratch(x, w)).run();
+    }
+
+    /**
+     * Estimates a Welch power spectrum with its uncertainty. The error of each sample is independent.
+     *
+     * @param x the samples, in any unit U
+     * @param stdDev one standard uncertainty, or one for each sample, in U
+     * @param rate the sample rate in samples per second
+     * @param window the segment window
+     * @param overlap the overlap in samples
+     * @param detrend none or constant
+     * @param scaling density or spectrum
+     * @return the power with its uncertainty
+     */
+    public static PowerUncertainty welchU(double[] x, double[] stdDev, double rate, double[] window, int overlap,
+            Detrend detrend, Scaling scaling) {
+        Map<String, double[]> r = welchUImpl(false, x, stdDev, rate, window, overlap, detrend, scaling);
+        return new PowerUncertainty(r.get("power"), r.get("uncertainty_std_dev"), r.get("bias"),
+                r.get("degrees_of_freedom"));
+    }
+
+    /**
+     * Estimates a Welch power spectrum with its uncertainty, in float.
+     *
+     * @param x the samples, in any unit U
+     * @param stdDev one standard uncertainty, or one for each sample, in U
+     * @param rate the sample rate in samples per second
+     * @param window the segment window
+     * @param overlap the overlap in samples
+     * @param detrend none or constant
+     * @param scaling density or spectrum
+     * @return the power with its uncertainty
+     */
+    public static PowerUncertaintyF welchU(float[] x, float[] stdDev, float rate, float[] window, int overlap,
+            Detrend detrend, Scaling scaling) {
+        Map<String, double[]> r = welchUImpl(true, widen(x), widen(stdDev), rate, widen(window), overlap, detrend,
+                scaling);
+        return new PowerUncertaintyF(narrow(r.get("power")), narrow(r.get("uncertainty_std_dev")),
+                narrow(r.get("bias")), narrow(r.get("degrees_of_freedom")));
+    }
+
+    // ---- Fourier frames ----
+
+    private static Map<String, double[]> stftImpl(boolean s, double[] x, double[] sd, double[] w, int hop) {
+        int frames = stftFrames(x.length, w.length, hop);
+        long size = (long) frames * (w.length / 2 + 1);
+        Native n = call(sd == null ? "stft" : "stft_u", s).view("x", 'f', x);
+        if (sd != null) {
+            n.view("std_dev", 'f', sd);
+        }
+        n.view("window", 'f', w).size("hop", hop).buffer("out", 'c', size);
+        if (sd != null) {
+            n.buffer("variance", 'v', size);
+        }
+        return n.buffer("scratch", 'c', 2L * w.length).buffer("result", 'z', 1).run();
+    }
+
+    /**
+     * Makes short-time Fourier frames.
+     *
+     * @param x the samples, in any unit U
+     * @param window the frame window
+     * @param hop the step between frames in samples
+     * @return the frames; each has length/2+1 values in U
+     */
+    public static Complex[][] stft(double[] x, double[] window, int hop) {
+        Map<String, double[]> r = stftImpl(false, x, null, window, hop);
+        int count = (int) r.get("result")[0];
+        int bins = window.length / 2 + 1;
+        return frames(pairs(r.get("out"), count * bins), bins, count);
+    }
+
+    /**
+     * Makes short-time Fourier frames in float.
+     *
+     * @param x the samples, in any unit U
+     * @param window the frame window
+     * @param hop the step between frames in samples
+     * @return the frames; each has length/2+1 values in U
+     */
+    public static ComplexF[][] stft(float[] x, float[] window, int hop) {
+        Map<String, double[]> r = stftImpl(true, widen(x), null, widen(window), hop);
+        int count = (int) r.get("result")[0];
+        int bins = window.length / 2 + 1;
+        return framesF(pairsF(r.get("out"), count * bins), bins, count);
+    }
+
+    /**
+     * Makes short-time Fourier frames with the exact variance of each value.
+     *
+     * @param x the samples, in any unit U
+     * @param stdDev one standard uncertainty, or one for each sample, in U
+     * @param window the frame window
+     * @param hop the step between frames in samples
+     * @return the frames and their variances
+     */
+    public static StftUncertainty stftU(double[] x, double[] stdDev, double[] window, int hop) {
+        Map<String, double[]> r = stftImpl(false, x, stdDev, window, hop);
+        int count = (int) r.get("result")[0];
+        int bins = window.length / 2 + 1;
+        return new StftUncertainty(frames(pairs(r.get("out"), count * bins), bins, count),
+                framesV(triples(r.get("variance"), count * bins), bins, count));
+    }
+
+    /**
+     * Makes short-time Fourier frames with the exact variance of each value, in float.
+     *
+     * @param x the samples, in any unit U
+     * @param stdDev one standard uncertainty, or one for each sample, in U
+     * @param window the frame window
+     * @param hop the step between frames in samples
+     * @return the frames and their variances
+     */
+    public static StftUncertaintyF stftU(float[] x, float[] stdDev, float[] window, int hop) {
+        Map<String, double[]> r = stftImpl(true, widen(x), widen(stdDev), widen(window), hop);
+        int count = (int) r.get("result")[0];
+        int bins = window.length / 2 + 1;
+        return new StftUncertaintyF(framesF(pairsF(r.get("out"), count * bins), bins, count),
+                framesVF(triplesF(r.get("variance"), count * bins), bins, count));
+    }
+
+    private static double[] istftImpl(boolean s, double[] flatX, int frames, double[] w, int hop) {
+        long covered = frames > 0 ? (long) (frames - 1) * hop + w.length : 0;
+        Map<String, double[]> r = call("istft", s).view("x", 'c', flatX).view("window", 'f', w).size("hop", hop)
+                .buffer("out", 'f', covered).buffer("scratch", 'c', 2L * w.length).buffer("result", 'z', 1).run();
+        return java.util.Arrays.copyOf(r.get("out"), (int) r.get("result")[0]);
+    }
+
+    /**
+     * Rebuilds samples from Fourier frames.
+     *
+     * @param x the frames, each with length/2+1 values
+     * @param window the frame window
+     * @param hop the step between frames in samples
+     * @return the samples, in the unit of the values of x
+     */
+    public static double[] istft(Complex[][] x, double[] window, int hop) {
+        return istftImpl(false, flatFrames(x), x.length, window, hop);
+    }
+
+    /**
+     * Rebuilds samples from Fourier frames in float.
+     *
+     * @param x the frames, each with length/2+1 values
+     * @param window the frame window
+     * @param hop the step between frames in samples
+     * @return the samples, in the unit of the values of x
+     */
+    public static float[] istft(ComplexF[][] x, float[] window, int hop) {
+        return narrow(istftImpl(true, flatFrames(x), x.length, widen(window), hop));
+    }
+
+    /**
+     * Gives the analytic signal of real samples.
+     *
+     * @param x the samples
+     * @return the complex samples
+     */
+    public static Complex[] analyticSignal(double[] x) {
+        double[] out = call("analytic_signal", false).view("x", 'f', x).buffer("out", 'c', x.length)
+                .buffer("scratch", 'c', 2L * x.length).run().get("out");
+        return pairs(out, x.length);
+    }
+
+    /**
+     * Gives the analytic signal of real samples in float.
+     *
+     * @param x the samples
+     * @return the complex samples
+     */
+    public static ComplexF[] analyticSignal(float[] x) {
+        double[] out = call("analytic_signal", true).view("x", 'f', widen(x)).buffer("out", 'c', x.length)
+                .buffer("scratch", 'c', 2L * x.length).run().get("out");
+        return pairsF(out, x.length);
+    }
+
+    private static Map<String, double[]> analyticUImpl(boolean s, double[] x, double[] sd) {
+        return call("analytic_signal_u", s).view("x", 'f', x).view("std_dev", 'f', sd).buffer("out", 'c', x.length)
+                .buffer("variance", 'v', x.length).buffer("scratch", 'c', 3L * x.length).run();
+    }
+
+    /**
+     * Gives the analytic signal with the exact variance of each sample.
+     *
+     * @param x the samples, in any unit U
+     * @param stdDev one standard uncertainty, or one for each sample, in U
+     * @return the samples and their variances
+     */
+    public static AnalyticUncertainty analyticSignalU(double[] x, double[] stdDev) {
+        Map<String, double[]> r = analyticUImpl(false, x, stdDev);
+        return new AnalyticUncertainty(pairs(r.get("out"), x.length), triples(r.get("variance"), x.length));
+    }
+
+    /**
+     * Gives the analytic signal with the exact variance of each sample, in float.
+     *
+     * @param x the samples, in any unit U
+     * @param stdDev one standard uncertainty, or one for each sample, in U
+     * @return the samples and their variances
+     */
+    public static AnalyticUncertaintyF analyticSignalU(float[] x, float[] stdDev) {
+        Map<String, double[]> r = analyticUImpl(true, widen(x), widen(stdDev));
+        return new AnalyticUncertaintyF(pairsF(r.get("out"), x.length), triplesF(r.get("variance"), x.length));
+    }
+
+    // ---- multitaper ----
+
+    private static double[] taperImpl(String base, String out, boolean s, double[] x, double rate, double hb,
+            int count) {
+        int n = x.length;
+        return call(base, s).view("x", 'f', x).real("rate", rate).real("half_bandwidth", hb).size("taper_count", count)
+                .buffer(out, 'f', n / 2 + 1).buffer("scratch", 'F', scratchTapers(count, n)).run().get(out);
+    }
+
+    /**
+     * Estimates a multitaper power spectrum.
+     *
+     * @param x the samples, in any unit U
+     * @param rate the sample rate in samples per second
+     * @param halfBandwidth the time-half-bandwidth product
+     * @param taperCount the number of tapers
+     * @return the power in U squared per hertz
+     */
+    public static double[] multitaper(double[] x, double rate, double halfBandwidth, int taperCount) {
+        return taperImpl("multitaper", "power", false, x, rate, halfBandwidth, taperCount);
+    }
+
+    /**
+     * Estimates a multitaper power spectrum in float.
+     *
+     * @param x the samples, in any unit U
+     * @param rate the sample rate in samples per second
+     * @param halfBandwidth the time-half-bandwidth product
+     * @param taperCount the number of tapers
+     * @return the power in U squared per hertz
+     */
+    public static float[] multitaper(float[] x, float rate, float halfBandwidth, int taperCount) {
+        return narrow(taperImpl("multitaper", "power", true, widen(x), rate, halfBandwidth, taperCount));
+    }
+
+    /**
+     * Estimates an adaptively weighted multitaper power spectrum.
+     *
+     * @param x the samples, in any unit U
+     * @param rate the sample rate in samples per second
+     * @param halfBandwidth the time-half-bandwidth product
+     * @param taperCount the number of tapers
+     * @return the power in U squared per hertz
+     */
+    public static double[] multitaperAdaptive(double[] x, double rate, double halfBandwidth, int taperCount) {
+        return taperImpl("multitaper_adaptive", "power", false, x, rate, halfBandwidth, taperCount);
+    }
+
+    /**
+     * Estimates an adaptively weighted multitaper power spectrum in float.
+     *
+     * @param x the samples, in any unit U
+     * @param rate the sample rate in samples per second
+     * @param halfBandwidth the time-half-bandwidth product
+     * @param taperCount the number of tapers
+     * @return the power in U squared per hertz
+     */
+    public static float[] multitaperAdaptive(float[] x, float rate, float halfBandwidth, int taperCount) {
+        return narrow(taperImpl("multitaper_adaptive", "power", true, widen(x), rate, halfBandwidth, taperCount));
+    }
+
+    /**
+     * Gives the F-test statistic for a line at each frequency.
+     *
+     * @param x the samples, in any unit U
+     * @param rate the sample rate in samples per second
+     * @param halfBandwidth the time-half-bandwidth product
+     * @param taperCount the number of tapers
+     * @return the F value of each bin
+     */
+    public static double[] multitaperFTest(double[] x, double rate, double halfBandwidth, int taperCount) {
+        return taperImpl("multitaper_f_test", "f", false, x, rate, halfBandwidth, taperCount);
+    }
+
+    /**
+     * Gives the F-test statistic for a line at each frequency, in float.
+     *
+     * @param x the samples, in any unit U
+     * @param rate the sample rate in samples per second
+     * @param halfBandwidth the time-half-bandwidth product
+     * @param taperCount the number of tapers
+     * @return the F value of each bin
+     */
+    public static float[] multitaperFTest(float[] x, float rate, float halfBandwidth, int taperCount) {
+        return narrow(taperImpl("multitaper_f_test", "f", true, widen(x), rate, halfBandwidth, taperCount));
+    }
+
+    private static Map<String, double[]> multitaperUImpl(boolean s, double[] x, double[] sd, double rate, double hb,
+            int count, Weighting w) {
+        int n = x.length;
+        int bins = n / 2 + 1;
+        return call("multitaper_u", s).view("x", 'f', x).view("std_dev", 'f', sd).real("rate", rate)
+                .real("half_bandwidth", hb).size("taper_count", count).code("weighting", w.ordinal())
+                .buffer("power", 'f', bins).buffer("uncertainty_std_dev", 'f', bins).buffer("bias", 'f', bins)
+                .buffer("degrees_of_freedom", 'f', bins).buffer("scratch", 'F', scratchTapers(count, n)).run();
+    }
+
+    /**
+     * Estimates a multitaper power spectrum with its uncertainty.
+     *
+     * @param x the samples, in any unit U
+     * @param stdDev one standard uncertainty, or one for each sample, in U
+     * @param rate the sample rate in samples per second
+     * @param halfBandwidth the time-half-bandwidth product
+     * @param taperCount the number of tapers
+     * @param weighting equal or adaptive
+     * @return the power with its uncertainty
+     */
+    public static PowerUncertainty multitaperU(double[] x, double[] stdDev, double rate, double halfBandwidth,
+            int taperCount, Weighting weighting) {
+        Map<String, double[]> r = multitaperUImpl(false, x, stdDev, rate, halfBandwidth, taperCount, weighting);
+        return new PowerUncertainty(r.get("power"), r.get("uncertainty_std_dev"), r.get("bias"),
+                r.get("degrees_of_freedom"));
+    }
+
+    /**
+     * Estimates a multitaper power spectrum with its uncertainty, in float.
+     *
+     * @param x the samples, in any unit U
+     * @param stdDev one standard uncertainty, or one for each sample, in U
+     * @param rate the sample rate in samples per second
+     * @param halfBandwidth the time-half-bandwidth product
+     * @param taperCount the number of tapers
+     * @param weighting equal or adaptive
+     * @return the power with its uncertainty
+     */
+    public static PowerUncertaintyF multitaperU(float[] x, float[] stdDev, float rate, float halfBandwidth,
+            int taperCount, Weighting weighting) {
+        Map<String, double[]> r = multitaperUImpl(true, widen(x), widen(stdDev), rate, halfBandwidth, taperCount,
+                weighting);
+        return new PowerUncertaintyF(narrow(r.get("power")), narrow(r.get("uncertainty_std_dev")),
+                narrow(r.get("bias")), narrow(r.get("degrees_of_freedom")));
+    }
+
+    // ---- Lomb-Scargle ----
+
+    private static Native lombBase(String base, boolean s, double[] t, double[] y, double[] sd, double[] f,
+            int terms, boolean fitMean) {
+        return call(base, s).view("t", 'f', t).view("y", 'f', y).view("std_dev", 'f', sd).view("frequencies", 'f', f)
+                .size("terms", terms).code("fit_mean", flag(fitMean)).buffer("power", 'f', f.length);
+    }
+
+    private static final double[] UNIT = {1.0};
+
+    /**
+     * Gives the Lomb-Scargle power of uneven samples.
+     *
+     * @param t the times in seconds
+     * @param y the values, in any unit U
+     * @param frequencies the frequencies in hertz
+     * @param terms the number of harmonics
+     * @param fitMean true to fit a mean
+     * @return the power at each frequency
+     */
+    public static double[] lombScargle(double[] t, double[] y, double[] frequencies, int terms, boolean fitMean) {
+        return lombBase("lomb_scargle", false, t, y, UNIT, frequencies, terms, fitMean).run().get("power");
+    }
+
+    /**
+     * Gives the Lomb-Scargle power of uneven samples in float.
+     *
+     * @param t the times in seconds
+     * @param y the values, in any unit U
+     * @param frequencies the frequencies in hertz
+     * @param terms the number of harmonics
+     * @param fitMean true to fit a mean
+     * @return the power at each frequency
+     */
+    public static float[] lombScargle(float[] t, float[] y, float[] frequencies, int terms, boolean fitMean) {
+        return narrow(lombBase("lomb_scargle", true, widen(t), widen(y), UNIT, widen(frequencies), terms, fitMean)
+                .run().get("power"));
+    }
+
+    /**
+     * Gives the Lomb-Scargle power with its uncertainty. The std_dev values weight the samples.
+     *
+     * @param t the times in seconds
+     * @param y the values, in any unit U
+     * @param stdDev one standard uncertainty, or one for each sample, in U
+     * @param frequencies the frequencies in hertz
+     * @param terms the number of harmonics
+     * @param fitMean true to fit a mean
+     * @return the power with its uncertainty
+     */
+    public static LombScargleUncertainty lombScargleU(double[] t, double[] y, double[] stdDev, double[] frequencies,
+            int terms, boolean fitMean) {
+        Map<String, double[]> r = lombBase("lomb_scargle_u", false, t, y, stdDev, frequencies, terms, fitMean)
+                .buffer("uncertainty_std_dev", 'f', frequencies.length).buffer("bias", 'f', frequencies.length).run();
+        return new LombScargleUncertainty(r.get("power"), r.get("uncertainty_std_dev"), r.get("bias"));
+    }
+
+    /**
+     * Gives the Lomb-Scargle power with its uncertainty, in float.
+     *
+     * @param t the times in seconds
+     * @param y the values, in any unit U
+     * @param stdDev one standard uncertainty, or one for each sample, in U
+     * @param frequencies the frequencies in hertz
+     * @param terms the number of harmonics
+     * @param fitMean true to fit a mean
+     * @return the power with its uncertainty
+     */
+    public static LombScargleUncertaintyF lombScargleU(float[] t, float[] y, float[] stdDev, float[] frequencies,
+            int terms, boolean fitMean) {
+        Map<String, double[]> r = lombBase("lomb_scargle_u", true, widen(t), widen(y), widen(stdDev),
+                widen(frequencies), terms, fitMean).buffer("uncertainty_std_dev", 'f', frequencies.length)
+                .buffer("bias", 'f', frequencies.length).run();
+        return new LombScargleUncertaintyF(narrow(r.get("power")), narrow(r.get("uncertainty_std_dev")),
+                narrow(r.get("bias")));
+    }
+
+    /**
+     * Gives the length of the scratch array that the fast Lomb-Scargle method needs.
+     *
+     * @param count the number of frequencies
+     * @param terms the number of harmonics
+     * @param fitMean true to fit a mean
+     * @return the length in numbers
+     */
+    public static long fastScratchLen(int count, int terms, boolean fitMean) {
+        return (long) call("fast_scratch_len", false).size("count", count).size("terms", terms)
+                .code("fit_mean", flag(fitMean)).buffer("result", 'z', 1).run().get("result")[0];
+    }
+
+    /**
+     * Gives the length of the scratch array that the fast Lomb-Scargle method needs, in float.
+     *
+     * @param count the number of frequencies
+     * @param terms the number of harmonics
+     * @param fitMean true to fit a mean
+     * @return the length in numbers
+     */
+    public static long fastScratchLenF(int count, int terms, boolean fitMean) {
+        return (long) call("fast_scratch_len", true).size("count", count).size("terms", terms)
+                .code("fit_mean", flag(fitMean)).buffer("result", 'z', 1).run().get("result")[0];
+    }
+
+    private static double[] lombFastImpl(boolean s, double[] t, double[] y, double[] sd, double[] f, int terms,
+            boolean fitMean) {
+        long scratch = fastScratchLen(f.length, terms, fitMean);
+        return lombBase("lomb_scargle_fast", s, t, y, sd, f, terms, fitMean).buffer("scratch", 'F', scratch).run()
+                .get("power");
+    }
+
+    /**
+     * Gives the Lomb-Scargle power with the fast method.
+     *
+     * @param t the times in seconds
+     * @param y the values, in any unit U
+     * @param frequencies the frequencies in hertz
+     * @param terms the number of harmonics
+     * @param fitMean true to fit a mean
+     * @return the power at each frequency
+     */
+    public static double[] lombScargleFast(double[] t, double[] y, double[] frequencies, int terms,
+            boolean fitMean) {
+        return lombFastImpl(false, t, y, UNIT, frequencies, terms, fitMean);
+    }
+
+    /**
+     * Gives the Lomb-Scargle power with the fast method and a weight for each sample.
+     *
+     * @param t the times in seconds
+     * @param y the values, in any unit U
+     * @param stdDev one standard uncertainty, or one for each sample, in U
+     * @param frequencies the frequencies in hertz
+     * @param terms the number of harmonics
+     * @param fitMean true to fit a mean
+     * @return the power at each frequency
+     */
+    public static double[] lombScargleFast(double[] t, double[] y, double[] stdDev, double[] frequencies, int terms,
+            boolean fitMean) {
+        return lombFastImpl(false, t, y, stdDev, frequencies, terms, fitMean);
+    }
+
+    /**
+     * Gives the Lomb-Scargle power with the fast method, in float.
+     *
+     * @param t the times in seconds
+     * @param y the values, in any unit U
+     * @param frequencies the frequencies in hertz
+     * @param terms the number of harmonics
+     * @param fitMean true to fit a mean
+     * @return the power at each frequency
+     */
+    public static float[] lombScargleFast(float[] t, float[] y, float[] frequencies, int terms, boolean fitMean) {
+        return narrow(lombFastImpl(true, widen(t), widen(y), UNIT, widen(frequencies), terms, fitMean));
+    }
+
+    /**
+     * Gives the false alarm probability of a Lomb-Scargle power.
+     *
+     * @param power the power
+     * @param samples the number of samples
+     * @param terms the number of harmonics
+     * @param fitMean true if a mean was fitted
+     * @return a probability from 0 to 1
+     */
+    public static double falseAlarmProbability(double power, int samples, int terms, boolean fitMean) {
+        return call("false_alarm_probability", false).real("power", power).size("samples", samples)
+                .size("terms", terms).code("fit_mean", flag(fitMean)).buffer("result", 'f', 1).run().get("result")[0];
+    }
+
+    /**
+     * Gives the false alarm probability of a Lomb-Scargle power, in float.
+     *
+     * @param power the power
+     * @param samples the number of samples
+     * @param terms the number of harmonics
+     * @param fitMean true if a mean was fitted
+     * @return a probability from 0 to 1
+     */
+    public static float falseAlarmProbability(float power, int samples, int terms, boolean fitMean) {
+        return (float) call("false_alarm_probability", true).real("power", power).size("samples", samples)
+                .size("terms", terms).code("fit_mean", flag(fitMean)).buffer("result", 'f', 1).run().get("result")[0];
+    }
+
+    // ---- tones ----
+
+    /**
+     * Finds the frequency of the strongest tone.
+     *
+     * @param x the complex samples, in any unit U
+     * @return the frequency in cycles per sample
+     */
+    public static double toneFrequency(Complex[] x) {
+        return call("tone_frequency", false).view("x", 'c', flat(x)).buffer("work", 'c', x.length)
+                .buffer("result", 'f', 1).run().get("result")[0];
+    }
+
+    /**
+     * Finds the frequency of the strongest tone, in float.
+     *
+     * @param x the complex samples, in any unit U
+     * @return the frequency in cycles per sample
+     */
+    public static float toneFrequency(ComplexF[] x) {
+        return (float) call("tone_frequency", true).view("x", 'c', flat(x)).buffer("work", 'c', x.length)
+                .buffer("result", 'f', 1).run().get("result")[0];
+    }
+
+    /**
+     * Finds the frequency of the strongest tone with its uncertainty.
+     *
+     * @param x the complex samples, in any unit U
+     * @param stdDev one value, or one for each sample; the real part holds the uncertainty of the real
+     *     part and the imaginary part holds the uncertainty of the imaginary part
+     * @return the frequency and its standard uncertainty
+     */
+    public static ToneResult toneFrequencyU(Complex[] x, Complex[] stdDev) {
+        double[] r = call("tone_frequency_u", false).view("x", 'c', flat(x)).view("std_dev", 'c', flat(stdDev))
+                .buffer("work", 'c', x.length).buffer("result", 't', 1).run().get("result");
+        return new ToneResult(r[0], r[1]);
+    }
+
+    /**
+     * Finds the frequency of the strongest tone with its uncertainty, in float.
+     *
+     * @param x the complex samples, in any unit U
+     * @param stdDev one value, or one for each sample; the real part holds the uncertainty of the real
+     *     part and the imaginary part holds the uncertainty of the imaginary part
+     * @return the frequency and its standard uncertainty
+     */
+    public static ToneResultF toneFrequencyU(ComplexF[] x, ComplexF[] stdDev) {
+        double[] r = call("tone_frequency_u", true).view("x", 'c', flat(x)).view("std_dev", 'c', flat(stdDev))
+                .buffer("work", 'c', x.length).buffer("result", 't', 1).run().get("result");
+        return new ToneResultF((float) r[0], (float) r[1]);
+    }
+
+    /**
+     * Finds several tones, the strongest first.
+     *
+     * @param x the complex samples, in any unit U
+     * @param count the number of tones
+     * @return the frequencies in cycles per sample
+     */
+    public static double[] naff(Complex[] x, int count) {
+        return call("naff", false).view("x", 'c', flat(x)).size("count", count).buffer("out", 'f', count)
+                .buffer("work", 'c', x.length).run().get("out");
+    }
+
+    /**
+     * Finds several tones, the strongest first, in float.
+     *
+     * @param x the complex samples, in any unit U
+     * @param count the number of tones
+     * @return the frequencies in cycles per sample
+     */
+    public static float[] naff(ComplexF[] x, int count) {
+        return narrow(call("naff", true).view("x", 'c', flat(x)).size("count", count).buffer("out", 'f', count)
+                .buffer("work", 'c', x.length).run().get("out"));
+    }
+
+    // ---- streaming Welch (used by WelchStream) ----
+
+    static double[] stream(String op, boolean s, double rate, int overlap, Detrend d, Scaling sc, double[] window,
+            double[] block, double[] archive, int used) {
+        Map<String, double[]> r = new Native(op, s).real("rate", rate).size("overlap", overlap).code("detrend", d.ordinal())
+                .code("scaling", sc.ordinal()).view("window", 'f', window).view("x", 'f', block)
+                .buffer("archive", 'f', archive).buffer("used", 'z', new double[] {used}).buffer("result", 'z', 1)
+                .buffer("power", 'f', window.length / 2 + 1).buffer("scratch", 'f', window.length).run();
+        return r.get("power");
+    }
+}
