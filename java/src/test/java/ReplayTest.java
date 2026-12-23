@@ -336,6 +336,26 @@ public final class ReplayTest {
         }
     }
 
+    /** Given a platform that the jar does not hold, when the loader runs, the error names it and the property. */
+    private static void unknownPlatform() {
+        if (System.getProperty("ricemath.spectral-est.lib") != null || System.getenv("RICEMATH_SPECTRAL_EST_LIB") != null) {
+            return;
+        }
+        System.setProperty("ricemath.spectral-est.platform", "plan9-riscv");
+        System.setProperty("ricemath.spectral-est.mode", "jar-only");
+        try {
+            SpectralEst.kaiser(5.0, 4);
+            throw new AssertionError("the loader accepted an unknown platform");
+        } catch (SpectralEstException e) {
+            String m = e.getMessage();
+            if (!m.contains("plan9-riscv") || !m.contains("ricemath.spectral-est.lib")) {
+                throw new AssertionError("the error does not name the platform and the property: " + m);
+            }
+        } finally {
+            System.clearProperty("ricemath.spectral-est.platform");
+        }
+    }
+
     /**
      * Runs the tests.
      *
@@ -366,6 +386,7 @@ public final class ReplayTest {
             }
             EXPECTED.put(part[0] + "/" + part[1], v);
         }
+        unknownPlatform();
         replay();
         errors();
         threads();
