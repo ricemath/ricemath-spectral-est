@@ -201,26 +201,18 @@ impl Float for f64 {
                     },
                     out: buffer(&mut c_out, &mut stage_out),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
+                same(&c_out, &out);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
+                check_error(error, status, &detail);
+                same(&c_out, &old_out);
             }
         }
         expected
@@ -247,7 +239,7 @@ impl Float for f64 {
                     variance,
                     result: buffer(&mut result, &mut result_stage),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
@@ -256,15 +248,7 @@ impl Float for f64 {
                 assert_eq!(format!("{:?}", result[0]), format!("{value:?}"));
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
+                check_error(error, status, &detail);
                 assert_eq!(
                     format!("{:?}", result[0]),
                     format!(
@@ -298,26 +282,18 @@ impl Float for f64 {
                     beta,
                     out: buffer(&mut c_out, &mut stage_out),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
+                same(&c_out, &out);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
+                check_error(error, status, &detail);
+                same(&c_out, &old_out);
             }
         }
         expected
@@ -338,7 +314,7 @@ impl Float for f64 {
                     window: view(window),
                     result: buffer(&mut result, &mut result_stage),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
@@ -347,15 +323,7 @@ impl Float for f64 {
                 assert_eq!(format!("{:?}", result[0]), format!("{value:?}"));
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
+                check_error(error, status, &detail);
                 assert_eq!(format!("{:?}", result[0]), format!("{:?}", 0.0));
             }
         }
@@ -377,7 +345,7 @@ impl Float for f64 {
                     window: view(window),
                     result: buffer(&mut result, &mut result_stage),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
@@ -386,15 +354,7 @@ impl Float for f64 {
                 assert_eq!(format!("{:?}", result[0]), format!("{value:?}"));
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
+                check_error(error, status, &detail);
                 assert_eq!(format!("{:?}", result[0]), format!("{:?}", 0.0));
             }
         }
@@ -432,30 +392,22 @@ impl Float for f64 {
                     ratios: buffer(&mut c_ratios, &mut stage_ratios),
                     work: buffer(&mut c_work, &mut stage_work),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
-                assert_eq!(format!("{c_ratios:?}"), format!("{ratios:?}"));
-                assert_eq!(format!("{c_work:?}"), format!("{work:?}"));
+                same(&c_out, &out);
+                same(&c_ratios, &ratios);
+                same(&c_work, &work);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
-                assert_eq!(format!("{c_ratios:?}"), format!("{old_ratios:?}"));
-                assert_eq!(format!("{c_work:?}"), format!("{old_work:?}"));
+                check_error(error, status, &detail);
+                same(&c_out, &old_out);
+                same(&c_ratios, &old_ratios);
+                same(&c_work, &old_work);
             }
         }
         expected
@@ -499,28 +451,20 @@ impl Float for f64 {
                     power: buffer(&mut c_power, &mut stage_power),
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
+                same(&c_power, &power);
+                same(&c_scratch, &scratch);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
+                check_error(error, status, &detail);
+                same(&c_power, &old_power);
+                same(&c_scratch, &old_scratch);
             }
         }
         expected
@@ -598,46 +542,26 @@ impl Float for f64 {
                     ),
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
-                assert_eq!(
-                    format!("{c_uncertainty_std_dev:?}"),
-                    format!("{:?}", uncertainty.std_dev)
-                );
-                assert_eq!(format!("{c_bias:?}"), format!("{:?}", uncertainty.bias));
-                assert_eq!(
-                    format!("{c_degrees_of_freedom:?}"),
-                    format!("{:?}", uncertainty.degrees_of_freedom)
-                );
-                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
+                same(&c_power, &power);
+                same(&c_uncertainty_std_dev, &uncertainty.std_dev);
+                same(&c_bias, &uncertainty.bias);
+                same(&c_degrees_of_freedom, &uncertainty.degrees_of_freedom);
+                same(&c_scratch, &scratch);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
-                assert_eq!(
-                    format!("{c_uncertainty_std_dev:?}"),
-                    format!("{old_uncertainty_std_dev:?}")
-                );
-                assert_eq!(format!("{c_bias:?}"), format!("{old_bias:?}"));
-                assert_eq!(
-                    format!("{c_degrees_of_freedom:?}"),
-                    format!("{old_degrees_of_freedom:?}")
-                );
-                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
+                check_error(error, status, &detail);
+                same(&c_power, &old_power);
+                same(&c_uncertainty_std_dev, &old_uncertainty_std_dev);
+                same(&c_bias, &old_bias);
+                same(&c_degrees_of_freedom, &old_degrees_of_freedom);
+                same(&c_scratch, &old_scratch);
             }
         }
         expected
@@ -674,29 +598,21 @@ impl Float for f64 {
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                     result: buffer(&mut result, &mut result_stage),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 assert_eq!(format!("{:?}", result[0]), format!("{value:?}"));
-                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
+                same(&c_out, &out);
+                same(&c_scratch, &scratch);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
-                assert_eq!(format!("{:?}", result[0]), format!("{0:?}"));
+                check_error(error, status, &detail);
+                same(&c_out, &old_out);
+                same(&c_scratch, &old_scratch);
+                assert_eq!(format!("{:?}", result[0]), format!("{:?}", 0));
             }
         }
         expected
@@ -733,29 +649,21 @@ impl Float for f64 {
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                     result: buffer(&mut result, &mut result_stage),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 assert_eq!(format!("{:?}", result[0]), format!("{value:?}"));
-                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
+                same(&c_out, &out);
+                same(&c_scratch, &scratch);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
-                assert_eq!(format!("{:?}", result[0]), format!("{0:?}"));
+                check_error(error, status, &detail);
+                same(&c_out, &old_out);
+                same(&c_scratch, &old_scratch);
+                assert_eq!(format!("{:?}", result[0]), format!("{:?}", 0));
             }
         }
         expected
@@ -785,28 +693,20 @@ impl Float for f64 {
                     out: buffer(&mut c_out, &mut stage_out),
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
+                same(&c_out, &out);
+                same(&c_scratch, &scratch);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
+                check_error(error, status, &detail);
+                same(&c_out, &old_out);
+                same(&c_scratch, &old_scratch);
             }
         }
         expected
@@ -851,31 +751,23 @@ impl Float for f64 {
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                     result: buffer(&mut result, &mut result_stage),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 assert_eq!(format!("{:?}", result[0]), format!("{value:?}"));
-                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
-                assert_eq!(format!("{c_variance:?}"), format!("{variance:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
+                same(&c_out, &out);
+                same(&c_variance, &variance);
+                same(&c_scratch, &scratch);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
-                assert_eq!(format!("{c_variance:?}"), format!("{old_variance:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
-                assert_eq!(format!("{:?}", result[0]), format!("{0:?}"));
+                check_error(error, status, &detail);
+                same(&c_out, &old_out);
+                same(&c_variance, &old_variance);
+                same(&c_scratch, &old_scratch);
+                assert_eq!(format!("{:?}", result[0]), format!("{:?}", 0));
             }
         }
         expected
@@ -912,30 +804,22 @@ impl Float for f64 {
                     variance: buffer(&mut c_variance, &mut stage_variance),
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
-                assert_eq!(format!("{c_variance:?}"), format!("{variance:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
+                same(&c_out, &out);
+                same(&c_variance, &variance);
+                same(&c_scratch, &scratch);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
-                assert_eq!(format!("{c_variance:?}"), format!("{old_variance:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
+                check_error(error, status, &detail);
+                same(&c_out, &old_out);
+                same(&c_variance, &old_variance);
+                same(&c_scratch, &old_scratch);
             }
         }
         expected
@@ -970,28 +854,20 @@ impl Float for f64 {
                     power: buffer(&mut c_power, &mut stage_power),
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
+                same(&c_power, &power);
+                same(&c_scratch, &scratch);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
+                check_error(error, status, &detail);
+                same(&c_power, &old_power);
+                same(&c_scratch, &old_scratch);
             }
         }
         expected
@@ -1026,28 +902,20 @@ impl Float for f64 {
                     power: buffer(&mut c_power, &mut stage_power),
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
+                same(&c_power, &power);
+                same(&c_scratch, &scratch);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
+                check_error(error, status, &detail);
+                same(&c_power, &old_power);
+                same(&c_scratch, &old_scratch);
             }
         }
         expected
@@ -1082,28 +950,20 @@ impl Float for f64 {
                     f: buffer(&mut c_f, &mut stage_f),
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_f:?}"), format!("{f:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
+                same(&c_f, &f);
+                same(&c_scratch, &scratch);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_f:?}"), format!("{old_f:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
+                check_error(error, status, &detail);
+                same(&c_f, &old_f);
+                same(&c_scratch, &old_scratch);
             }
         }
         expected
@@ -1177,46 +1037,26 @@ impl Float for f64 {
                     ),
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
-                assert_eq!(
-                    format!("{c_uncertainty_std_dev:?}"),
-                    format!("{:?}", uncertainty.std_dev)
-                );
-                assert_eq!(format!("{c_bias:?}"), format!("{:?}", uncertainty.bias));
-                assert_eq!(
-                    format!("{c_degrees_of_freedom:?}"),
-                    format!("{:?}", uncertainty.degrees_of_freedom)
-                );
-                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
+                same(&c_power, &power);
+                same(&c_uncertainty_std_dev, &uncertainty.std_dev);
+                same(&c_bias, &uncertainty.bias);
+                same(&c_degrees_of_freedom, &uncertainty.degrees_of_freedom);
+                same(&c_scratch, &scratch);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
-                assert_eq!(
-                    format!("{c_uncertainty_std_dev:?}"),
-                    format!("{old_uncertainty_std_dev:?}")
-                );
-                assert_eq!(format!("{c_bias:?}"), format!("{old_bias:?}"));
-                assert_eq!(
-                    format!("{c_degrees_of_freedom:?}"),
-                    format!("{old_degrees_of_freedom:?}")
-                );
-                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
+                check_error(error, status, &detail);
+                same(&c_power, &old_power);
+                same(&c_uncertainty_std_dev, &old_uncertainty_std_dev);
+                same(&c_bias, &old_bias);
+                same(&c_degrees_of_freedom, &old_degrees_of_freedom);
+                same(&c_scratch, &old_scratch);
             }
         }
         expected
@@ -1251,26 +1091,18 @@ impl Float for f64 {
                     fit_mean: u32::from(options.fit_mean),
                     power: buffer(&mut c_power, &mut stage_power),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
+                same(&c_power, &power);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
+                check_error(error, status, &detail);
+                same(&c_power, &old_power);
             }
         }
         expected
@@ -1317,28 +1149,20 @@ impl Float for f64 {
                     power: buffer(&mut c_power, &mut stage_power),
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
+                same(&c_power, &power);
+                same(&c_scratch, &scratch);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
+                check_error(error, status, &detail);
+                same(&c_power, &old_power);
+                same(&c_scratch, &old_scratch);
             }
         }
         expected
@@ -1395,36 +1219,22 @@ impl Float for f64 {
                     ),
                     bias: buffer(&mut c_bias, &mut stage_bias),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
-                assert_eq!(
-                    format!("{c_uncertainty_std_dev:?}"),
-                    format!("{:?}", uncertainty.std_dev)
-                );
-                assert_eq!(format!("{c_bias:?}"), format!("{:?}", uncertainty.bias));
+                same(&c_power, &power);
+                same(&c_uncertainty_std_dev, &uncertainty.std_dev);
+                same(&c_bias, &uncertainty.bias);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
-                assert_eq!(
-                    format!("{c_uncertainty_std_dev:?}"),
-                    format!("{old_uncertainty_std_dev:?}")
-                );
-                assert_eq!(format!("{c_bias:?}"), format!("{old_bias:?}"));
+                check_error(error, status, &detail);
+                same(&c_power, &old_power);
+                same(&c_uncertainty_std_dev, &old_uncertainty_std_dev);
+                same(&c_bias, &old_bias);
             }
         }
         expected
@@ -1452,7 +1262,7 @@ impl Float for f64 {
                     fit_mean: u32::from(options.fit_mean),
                     result: buffer(&mut result, &mut result_stage),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
@@ -1461,15 +1271,7 @@ impl Float for f64 {
                 assert_eq!(format!("{:?}", result[0]), format!("{value:?}"));
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
+                check_error(error, status, &detail);
                 assert_eq!(format!("{:?}", result[0]), format!("{:?}", 0.0));
             }
         }
@@ -1495,26 +1297,18 @@ impl Float for f64 {
                     work: buffer(&mut c_work, &mut stage_work),
                     result: buffer(&mut result, &mut result_stage),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 assert_eq!(format!("{:?}", result[0]), format!("{value:?}"));
-                assert_eq!(format!("{c_work:?}"), format!("{work:?}"));
+                same(&c_work, &work);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_work:?}"), format!("{old_work:?}"));
+                check_error(error, status, &detail);
+                same(&c_work, &old_work);
                 assert_eq!(format!("{:?}", result[0]), format!("{:?}", 0.0));
             }
         }
@@ -1548,7 +1342,7 @@ impl Float for f64 {
                     work: buffer(&mut c_work, &mut stage_work),
                     result: buffer(&mut result, &mut result_stage),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
@@ -1558,19 +1352,11 @@ impl Float for f64 {
                     format!("{:?}", (result[0].frequency, result[0].std_dev)),
                     format!("{value:?}")
                 );
-                assert_eq!(format!("{c_work:?}"), format!("{work:?}"));
+                same(&c_work, &work);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_work:?}"), format!("{old_work:?}"));
+                check_error(error, status, &detail);
+                same(&c_work, &old_work);
                 assert_eq!(
                     format!("{:?}", result[0]),
                     format!(
@@ -1612,28 +1398,20 @@ impl Float for f64 {
                     out: buffer(&mut c_out, &mut stage_out),
                     work: buffer(&mut c_work, &mut stage_work),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
-                assert_eq!(format!("{c_work:?}"), format!("{work:?}"));
+                same(&c_out, &out);
+                same(&c_work, &work);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
-                assert_eq!(format!("{c_work:?}"), format!("{old_work:?}"));
+                check_error(error, status, &detail);
+                same(&c_out, &old_out);
+                same(&c_work, &old_work);
             }
         }
         expected
@@ -1673,26 +1451,18 @@ impl Float for f32 {
                     },
                     out: buffer(&mut c_out, &mut stage_out),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
+                same(&c_out, &out);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
+                check_error(error, status, &detail);
+                same(&c_out, &old_out);
             }
         }
         expected
@@ -1719,7 +1489,7 @@ impl Float for f32 {
                     variance,
                     result: buffer(&mut result, &mut result_stage),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
@@ -1728,15 +1498,7 @@ impl Float for f32 {
                 assert_eq!(format!("{:?}", result[0]), format!("{value:?}"));
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
+                check_error(error, status, &detail);
                 assert_eq!(
                     format!("{:?}", result[0]),
                     format!(
@@ -1770,26 +1532,18 @@ impl Float for f32 {
                     beta,
                     out: buffer(&mut c_out, &mut stage_out),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
+                same(&c_out, &out);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
+                check_error(error, status, &detail);
+                same(&c_out, &old_out);
             }
         }
         expected
@@ -1810,7 +1564,7 @@ impl Float for f32 {
                     window: view(window),
                     result: buffer(&mut result, &mut result_stage),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
@@ -1819,15 +1573,7 @@ impl Float for f32 {
                 assert_eq!(format!("{:?}", result[0]), format!("{value:?}"));
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
+                check_error(error, status, &detail);
                 assert_eq!(format!("{:?}", result[0]), format!("{:?}", 0.0));
             }
         }
@@ -1849,7 +1595,7 @@ impl Float for f32 {
                     window: view(window),
                     result: buffer(&mut result, &mut result_stage),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
@@ -1858,15 +1604,7 @@ impl Float for f32 {
                 assert_eq!(format!("{:?}", result[0]), format!("{value:?}"));
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
+                check_error(error, status, &detail);
                 assert_eq!(format!("{:?}", result[0]), format!("{:?}", 0.0));
             }
         }
@@ -1904,30 +1642,22 @@ impl Float for f32 {
                     ratios: buffer(&mut c_ratios, &mut stage_ratios),
                     work: buffer(&mut c_work, &mut stage_work),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
-                assert_eq!(format!("{c_ratios:?}"), format!("{ratios:?}"));
-                assert_eq!(format!("{c_work:?}"), format!("{work:?}"));
+                same(&c_out, &out);
+                same(&c_ratios, &ratios);
+                same(&c_work, &work);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
-                assert_eq!(format!("{c_ratios:?}"), format!("{old_ratios:?}"));
-                assert_eq!(format!("{c_work:?}"), format!("{old_work:?}"));
+                check_error(error, status, &detail);
+                same(&c_out, &old_out);
+                same(&c_ratios, &old_ratios);
+                same(&c_work, &old_work);
             }
         }
         expected
@@ -1971,28 +1701,20 @@ impl Float for f32 {
                     power: buffer(&mut c_power, &mut stage_power),
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
+                same(&c_power, &power);
+                same(&c_scratch, &scratch);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
+                check_error(error, status, &detail);
+                same(&c_power, &old_power);
+                same(&c_scratch, &old_scratch);
             }
         }
         expected
@@ -2070,46 +1792,26 @@ impl Float for f32 {
                     ),
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
-                assert_eq!(
-                    format!("{c_uncertainty_std_dev:?}"),
-                    format!("{:?}", uncertainty.std_dev)
-                );
-                assert_eq!(format!("{c_bias:?}"), format!("{:?}", uncertainty.bias));
-                assert_eq!(
-                    format!("{c_degrees_of_freedom:?}"),
-                    format!("{:?}", uncertainty.degrees_of_freedom)
-                );
-                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
+                same(&c_power, &power);
+                same(&c_uncertainty_std_dev, &uncertainty.std_dev);
+                same(&c_bias, &uncertainty.bias);
+                same(&c_degrees_of_freedom, &uncertainty.degrees_of_freedom);
+                same(&c_scratch, &scratch);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
-                assert_eq!(
-                    format!("{c_uncertainty_std_dev:?}"),
-                    format!("{old_uncertainty_std_dev:?}")
-                );
-                assert_eq!(format!("{c_bias:?}"), format!("{old_bias:?}"));
-                assert_eq!(
-                    format!("{c_degrees_of_freedom:?}"),
-                    format!("{old_degrees_of_freedom:?}")
-                );
-                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
+                check_error(error, status, &detail);
+                same(&c_power, &old_power);
+                same(&c_uncertainty_std_dev, &old_uncertainty_std_dev);
+                same(&c_bias, &old_bias);
+                same(&c_degrees_of_freedom, &old_degrees_of_freedom);
+                same(&c_scratch, &old_scratch);
             }
         }
         expected
@@ -2146,29 +1848,21 @@ impl Float for f32 {
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                     result: buffer(&mut result, &mut result_stage),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 assert_eq!(format!("{:?}", result[0]), format!("{value:?}"));
-                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
+                same(&c_out, &out);
+                same(&c_scratch, &scratch);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
-                assert_eq!(format!("{:?}", result[0]), format!("{0:?}"));
+                check_error(error, status, &detail);
+                same(&c_out, &old_out);
+                same(&c_scratch, &old_scratch);
+                assert_eq!(format!("{:?}", result[0]), format!("{:?}", 0));
             }
         }
         expected
@@ -2205,29 +1899,21 @@ impl Float for f32 {
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                     result: buffer(&mut result, &mut result_stage),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 assert_eq!(format!("{:?}", result[0]), format!("{value:?}"));
-                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
+                same(&c_out, &out);
+                same(&c_scratch, &scratch);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
-                assert_eq!(format!("{:?}", result[0]), format!("{0:?}"));
+                check_error(error, status, &detail);
+                same(&c_out, &old_out);
+                same(&c_scratch, &old_scratch);
+                assert_eq!(format!("{:?}", result[0]), format!("{:?}", 0));
             }
         }
         expected
@@ -2257,28 +1943,20 @@ impl Float for f32 {
                     out: buffer(&mut c_out, &mut stage_out),
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
+                same(&c_out, &out);
+                same(&c_scratch, &scratch);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
+                check_error(error, status, &detail);
+                same(&c_out, &old_out);
+                same(&c_scratch, &old_scratch);
             }
         }
         expected
@@ -2323,31 +2001,23 @@ impl Float for f32 {
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                     result: buffer(&mut result, &mut result_stage),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 assert_eq!(format!("{:?}", result[0]), format!("{value:?}"));
-                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
-                assert_eq!(format!("{c_variance:?}"), format!("{variance:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
+                same(&c_out, &out);
+                same(&c_variance, &variance);
+                same(&c_scratch, &scratch);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
-                assert_eq!(format!("{c_variance:?}"), format!("{old_variance:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
-                assert_eq!(format!("{:?}", result[0]), format!("{0:?}"));
+                check_error(error, status, &detail);
+                same(&c_out, &old_out);
+                same(&c_variance, &old_variance);
+                same(&c_scratch, &old_scratch);
+                assert_eq!(format!("{:?}", result[0]), format!("{:?}", 0));
             }
         }
         expected
@@ -2384,30 +2054,22 @@ impl Float for f32 {
                     variance: buffer(&mut c_variance, &mut stage_variance),
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
-                assert_eq!(format!("{c_variance:?}"), format!("{variance:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
+                same(&c_out, &out);
+                same(&c_variance, &variance);
+                same(&c_scratch, &scratch);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
-                assert_eq!(format!("{c_variance:?}"), format!("{old_variance:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
+                check_error(error, status, &detail);
+                same(&c_out, &old_out);
+                same(&c_variance, &old_variance);
+                same(&c_scratch, &old_scratch);
             }
         }
         expected
@@ -2442,28 +2104,20 @@ impl Float for f32 {
                     power: buffer(&mut c_power, &mut stage_power),
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
+                same(&c_power, &power);
+                same(&c_scratch, &scratch);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
+                check_error(error, status, &detail);
+                same(&c_power, &old_power);
+                same(&c_scratch, &old_scratch);
             }
         }
         expected
@@ -2498,28 +2152,20 @@ impl Float for f32 {
                     power: buffer(&mut c_power, &mut stage_power),
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
+                same(&c_power, &power);
+                same(&c_scratch, &scratch);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
+                check_error(error, status, &detail);
+                same(&c_power, &old_power);
+                same(&c_scratch, &old_scratch);
             }
         }
         expected
@@ -2554,28 +2200,20 @@ impl Float for f32 {
                     f: buffer(&mut c_f, &mut stage_f),
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_f:?}"), format!("{f:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
+                same(&c_f, &f);
+                same(&c_scratch, &scratch);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_f:?}"), format!("{old_f:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
+                check_error(error, status, &detail);
+                same(&c_f, &old_f);
+                same(&c_scratch, &old_scratch);
             }
         }
         expected
@@ -2649,46 +2287,26 @@ impl Float for f32 {
                     ),
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
-                assert_eq!(
-                    format!("{c_uncertainty_std_dev:?}"),
-                    format!("{:?}", uncertainty.std_dev)
-                );
-                assert_eq!(format!("{c_bias:?}"), format!("{:?}", uncertainty.bias));
-                assert_eq!(
-                    format!("{c_degrees_of_freedom:?}"),
-                    format!("{:?}", uncertainty.degrees_of_freedom)
-                );
-                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
+                same(&c_power, &power);
+                same(&c_uncertainty_std_dev, &uncertainty.std_dev);
+                same(&c_bias, &uncertainty.bias);
+                same(&c_degrees_of_freedom, &uncertainty.degrees_of_freedom);
+                same(&c_scratch, &scratch);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
-                assert_eq!(
-                    format!("{c_uncertainty_std_dev:?}"),
-                    format!("{old_uncertainty_std_dev:?}")
-                );
-                assert_eq!(format!("{c_bias:?}"), format!("{old_bias:?}"));
-                assert_eq!(
-                    format!("{c_degrees_of_freedom:?}"),
-                    format!("{old_degrees_of_freedom:?}")
-                );
-                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
+                check_error(error, status, &detail);
+                same(&c_power, &old_power);
+                same(&c_uncertainty_std_dev, &old_uncertainty_std_dev);
+                same(&c_bias, &old_bias);
+                same(&c_degrees_of_freedom, &old_degrees_of_freedom);
+                same(&c_scratch, &old_scratch);
             }
         }
         expected
@@ -2723,26 +2341,18 @@ impl Float for f32 {
                     fit_mean: u32::from(options.fit_mean),
                     power: buffer(&mut c_power, &mut stage_power),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
+                same(&c_power, &power);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
+                check_error(error, status, &detail);
+                same(&c_power, &old_power);
             }
         }
         expected
@@ -2789,28 +2399,20 @@ impl Float for f32 {
                     power: buffer(&mut c_power, &mut stage_power),
                     scratch: buffer(&mut c_scratch, &mut stage_scratch),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{scratch:?}"));
+                same(&c_power, &power);
+                same(&c_scratch, &scratch);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
-                assert_eq!(format!("{c_scratch:?}"), format!("{old_scratch:?}"));
+                check_error(error, status, &detail);
+                same(&c_power, &old_power);
+                same(&c_scratch, &old_scratch);
             }
         }
         expected
@@ -2867,36 +2469,22 @@ impl Float for f32 {
                     ),
                     bias: buffer(&mut c_bias, &mut stage_bias),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_power:?}"), format!("{power:?}"));
-                assert_eq!(
-                    format!("{c_uncertainty_std_dev:?}"),
-                    format!("{:?}", uncertainty.std_dev)
-                );
-                assert_eq!(format!("{c_bias:?}"), format!("{:?}", uncertainty.bias));
+                same(&c_power, &power);
+                same(&c_uncertainty_std_dev, &uncertainty.std_dev);
+                same(&c_bias, &uncertainty.bias);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_power:?}"), format!("{old_power:?}"));
-                assert_eq!(
-                    format!("{c_uncertainty_std_dev:?}"),
-                    format!("{old_uncertainty_std_dev:?}")
-                );
-                assert_eq!(format!("{c_bias:?}"), format!("{old_bias:?}"));
+                check_error(error, status, &detail);
+                same(&c_power, &old_power);
+                same(&c_uncertainty_std_dev, &old_uncertainty_std_dev);
+                same(&c_bias, &old_bias);
             }
         }
         expected
@@ -2924,7 +2512,7 @@ impl Float for f32 {
                     fit_mean: u32::from(options.fit_mean),
                     result: buffer(&mut result, &mut result_stage),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
@@ -2933,15 +2521,7 @@ impl Float for f32 {
                 assert_eq!(format!("{:?}", result[0]), format!("{value:?}"));
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
+                check_error(error, status, &detail);
                 assert_eq!(format!("{:?}", result[0]), format!("{:?}", 0.0));
             }
         }
@@ -2967,26 +2547,18 @@ impl Float for f32 {
                     work: buffer(&mut c_work, &mut stage_work),
                     result: buffer(&mut result, &mut result_stage),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 assert_eq!(format!("{:?}", result[0]), format!("{value:?}"));
-                assert_eq!(format!("{c_work:?}"), format!("{work:?}"));
+                same(&c_work, &work);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_work:?}"), format!("{old_work:?}"));
+                check_error(error, status, &detail);
+                same(&c_work, &old_work);
                 assert_eq!(format!("{:?}", result[0]), format!("{:?}", 0.0));
             }
         }
@@ -3020,7 +2592,7 @@ impl Float for f32 {
                     work: buffer(&mut c_work, &mut stage_work),
                     result: buffer(&mut result, &mut result_stage),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
@@ -3030,19 +2602,11 @@ impl Float for f32 {
                     format!("{:?}", (result[0].frequency, result[0].std_dev)),
                     format!("{value:?}")
                 );
-                assert_eq!(format!("{c_work:?}"), format!("{work:?}"));
+                same(&c_work, &work);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_work:?}"), format!("{old_work:?}"));
+                check_error(error, status, &detail);
+                same(&c_work, &old_work);
                 assert_eq!(
                     format!("{:?}", result[0]),
                     format!(
@@ -3084,28 +2648,20 @@ impl Float for f32 {
                     out: buffer(&mut c_out, &mut stage_out),
                     work: buffer(&mut c_work, &mut stage_work),
                 },
-                &mut detail,
+                &raw mut detail,
             )
         };
         match expected {
             Ok(value) => {
                 assert_eq!(status, 0, "{detail:?}");
                 let () = value;
-                assert_eq!(format!("{c_out:?}"), format!("{out:?}"));
-                assert_eq!(format!("{c_work:?}"), format!("{work:?}"));
+                same(&c_out, &out);
+                same(&c_work, &work);
             }
             Err(error) => {
-                let (kind, name) = match error {
-                    Error::InvalidInput { name, .. } => (1, name),
-                    Error::Length { name, .. } => (2, name),
-                    Error::Overflow { function } => (3, function),
-                    _ => (5, "internal"),
-                };
-                assert_eq!(status, kind);
-                assert_eq!(detail.kind, kind);
-                assert_eq!(&detail.argument[..name.len()], name.as_bytes());
-                assert_eq!(format!("{c_out:?}"), format!("{old_out:?}"));
-                assert_eq!(format!("{c_work:?}"), format!("{old_work:?}"));
+                check_error(error, status, &detail);
+                same(&c_out, &old_out);
+                same(&c_work, &old_work);
             }
         }
         expected
@@ -3372,4 +2928,22 @@ pub(crate) fn naff<T: Float>(
     work: &mut [Complex<T>],
 ) -> Result<(), Error> {
     T::naff(x, count, out, work)
+}
+
+#[cfg(test)]
+fn same<A: core::fmt::Debug, B: core::fmt::Debug>(a: &A, b: &B) {
+    assert_eq!(format!("{a:?}"), format!("{b:?}"));
+}
+#[cfg(test)]
+fn check_error(error: Error, status: i32, detail: &c::Detail) {
+    let (kind, name) = match error {
+        Error::InvalidInput { name, .. } => (1, name),
+        Error::Length { name, .. } => (2, name),
+        Error::Overflow { function } => (3, function),
+        _ => (5, "internal"),
+    };
+    assert_eq!(status, kind);
+    assert_eq!(detail.kind, kind);
+    assert_eq!(&detail.argument[..name.len()], name.as_bytes());
+    assert_ne!(detail.reason[0], 0);
 }
