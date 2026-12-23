@@ -109,3 +109,23 @@ fn python_replay_is_required_by_gate_and_opt_in_elsewhere() {
         "cargo test --offline --locked $J --features python-replay --test python_replay\n"
     ));
 }
+
+#[test]
+fn repository_checkout_check_skips_with_a_reason_without_git() {
+    // Given no Git, when the repository check runs, then it reports why it skips.
+    let output = std::process::Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "git_resolves_lf_with_windows_checkout_settings",
+            "--nocapture",
+        ])
+        .env("PATH", "")
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "repository check failed: {output:?}"
+    );
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert!(stderr.contains("SKIPPED: git is not installed"));
+}
