@@ -57,7 +57,7 @@ for export, request in exports:
             if buf:
                 if name not in ('scratch', 'work', 'archive'):
                     outputs.append((name, n, et))
-            else:
+            elif n > 0:
                 init += [f'    do i=1, size({name})']
                 if et in structs:
                     if name == 'std_dev':

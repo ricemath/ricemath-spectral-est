@@ -1600,7 +1600,7 @@ contains
     detail) result(status)
     real(c_double), contiguous, target, intent(in) :: t(:)
     real(c_double), contiguous, target, intent(in) :: y(:)
-    real(c_double), contiguous, target, intent(in) :: std_dev(:)
+    real(c_double), contiguous, target, optional, intent(in) :: std_dev(:)
     real(c_double), contiguous, target, intent(in) :: frequencies(:)
     integer(c_size_t), intent(in) :: terms
     integer(c_int32_t), intent(in) :: fit_mean
@@ -1615,8 +1615,12 @@ contains
     a%t%len = size(t, kind=c_size_t)
     a%y%data = c_loc(y)
     a%y%len = size(y, kind=c_size_t)
+    a%std_dev%data = c_null_ptr
+    a%std_dev%len = 0
+    if (present(std_dev)) then
     a%std_dev%data = c_loc(std_dev)
     a%std_dev%len = size(std_dev, kind=c_size_t)
+    end if
     a%frequencies%data = c_loc(frequencies)
     a%frequencies%len = size(frequencies, kind=c_size_t)
     a%terms = terms
@@ -2619,7 +2623,7 @@ contains
     detail) result(status)
     real(c_float), contiguous, target, intent(in) :: t(:)
     real(c_float), contiguous, target, intent(in) :: y(:)
-    real(c_float), contiguous, target, intent(in) :: std_dev(:)
+    real(c_float), contiguous, target, optional, intent(in) :: std_dev(:)
     real(c_float), contiguous, target, intent(in) :: frequencies(:)
     integer(c_size_t), intent(in) :: terms
     integer(c_int32_t), intent(in) :: fit_mean
@@ -2634,8 +2638,12 @@ contains
     a%t%len = size(t, kind=c_size_t)
     a%y%data = c_loc(y)
     a%y%len = size(y, kind=c_size_t)
+    a%std_dev%data = c_null_ptr
+    a%std_dev%len = 0
+    if (present(std_dev)) then
     a%std_dev%data = c_loc(std_dev)
     a%std_dev%len = size(std_dev, kind=c_size_t)
+    end if
     a%frequencies%data = c_loc(frequencies)
     a%frequencies%len = size(frequencies, kind=c_size_t)
     a%terms = terms
@@ -3281,6 +3289,10 @@ contains
         status = missing_outputs(detail)
         return
       end if
+      if (size(frequency_std_dev) /= size(result)) then
+        status = missing_outputs(detail)
+        return
+      end if
       status = tone_frequency_u( &
     x, &
     std_dev, &
@@ -3594,6 +3606,10 @@ contains
     type(rm_toneresult_f32), target :: tone(size(result))
     if (present(std_dev)) then
       if (.not. present(frequency_std_dev)) then
+        status = missing_outputs(detail)
+        return
+      end if
+      if (size(frequency_std_dev) /= size(result)) then
         status = missing_outputs(detail)
         return
       end if

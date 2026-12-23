@@ -81,7 +81,8 @@ for export, request in EXPORTS:
     for typ, field in fields:
         if typ.startswith(('rm_view_', 'rm_buffer_')):
             intent = 'inout' if typ.startswith('rm_buffer_') else 'in'
-            code += [f'    {ftype(element(typ))}, contiguous, target, intent({intent}) :: {field}(:)']
+            opt = ', optional' if base == 'lomb_scargle_fast' and field == 'std_dev' else ''
+            code += [f'    {ftype(element(typ))}, contiguous, target{opt}, intent({intent}) :: {field}(:)']
         else:
             code += [f'    {ftype(typ)}, intent(in) :: {field}']
     code += ['    type(rm_detail), intent(out) :: detail', '    integer(c_int32_t) :: status',
@@ -91,7 +92,11 @@ for export, request in EXPORTS:
             code += [f'    {ftype(element(typ))}, target :: stage_{field}(size({field}))']
     for typ, field in fields:
         if typ.startswith(('rm_view_', 'rm_buffer_')):
+            if base == 'lomb_scargle_fast' and field == 'std_dev':
+                code += ['    a%std_dev%data = c_null_ptr', '    a%std_dev%len = 0', '    if (present(std_dev)) then']
             code += [f'    a%{field}%data = c_loc({field})', f'    a%{field}%len = size({field}, kind=c_size_t)']
+            if base == 'lomb_scargle_fast' and field == 'std_dev':
+                code += ['    end if']
             if typ.startswith('rm_buffer_'):
                 code += [f'    a%{field}%staging = c_loc(stage_{field})']
         else:
@@ -143,6 +148,9 @@ for export, request in EXPORTS:
         code += ['        return', '      end if']
     if required:
         code += ['      if (' + ' .or. &\n          '.join('.not. present(' + n + ')' for n in required) + ') then',
+                 '        status = missing_outputs(detail)', '        return', '      end if']
+    if base == 'tone_frequency':
+        code += ['      if (size(frequency_std_dev) /= size(result)) then',
                  '        status = missing_outputs(detail)', '        return', '      end if']
     if base == 'multitaper':
         code += ['      selected_weighting = 0', '      if (present(weighting)) selected_weighting = weighting']

@@ -896,9 +896,6 @@ contains
       window(i) = 1.0_c_double
     end do
     x = 0
-    do i=1, size(x)
-      x(i) = sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double)
-    end do
     archive = 0
     used = 0
     result = 0
@@ -997,9 +994,6 @@ contains
       window(i) = 1.0_c_double
     end do
     x = 0
-    do i=1, size(x)
-      x(i) = sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double)
-    end do
     archive = 0
     used = 0
     result = 0
@@ -1865,9 +1859,6 @@ contains
       window(i) = real(1.0_c_double,c_float)
     end do
     x = 0
-    do i=1, size(x)
-      x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),c_float)
-    end do
     archive = 0
     used = 0
     result = 0
@@ -1966,9 +1957,6 @@ contains
       window(i) = real(1.0_c_double,c_float)
     end do
     x = 0
-    do i=1, size(x)
-      x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),c_float)
-    end do
     archive = 0
     used = 0
     result = 0
