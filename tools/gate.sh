@@ -246,4 +246,19 @@ else
 fi
 RICEMATH_SPECTRAL_EST_LIB="$PWD/target/release/libricemath_spectral_est_capi.so" RICEMATH_SPECTRAL_EST_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "C#: dotnet build (restore uses no package source)"
+need_tool dotnet
+for p in csharp/src/RiceMath.SpectralEst.csproj csharp/tests/Tests.csproj; do
+  dotnet build "$p" --nologo -v quiet -p:RestoreSources= -p:TreatWarningsAsErrors=true
+done
+
+step "C#: dotnet format --verify-no-changes --no-restore"
+for p in csharp/src/RiceMath.SpectralEst.csproj csharp/tests/Tests.csproj; do
+  dotnet format "$p" --verify-no-changes --no-restore
+done
+
+step "C#: tests (replay of the fixtures, errors, 4 threads)"
+cargo build --offline --locked $J --release -p ricemath-spectral-est-capi
+RICEMATH_SPECTRAL_EST_LIB="$PWD/target/release/libricemath_spectral_est_capi.so" dotnet target/csharp/Tests/bin/Debug/net10.0/RiceMath.SpectralEst.Tests.dll
+
 printf '\nGATE GREEN\n'
