@@ -142,7 +142,7 @@ mod tests {
         if 4 * r == 3 * size {
             return (-1.0, 0.0);
         }
-        libm::sincos(core::f64::consts::TAU * (r as f64) / (n as f64))
+        libm::sincos(core::f64::consts::TAU * super::to_f64(r) / super::to_f64(size))
     }
 
     fn same<T: crate::Float>(n: usize) {
