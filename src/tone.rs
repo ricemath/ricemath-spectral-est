@@ -166,15 +166,18 @@ fn peak<T: Float>(work: &[Complex<T>]) -> Result<f64, Error> {
         } else {
             hi = f;
         }
+        if slope == 0.0 {
+            break;
+        }
         let newton = f - slope / curve;
-        let next = if curve < 0.0 && newton > lo && newton < hi {
+        let next = if curve < 0.0 && newton >= lo && newton <= hi {
             newton
         } else {
-            0.5 * (lo + hi)
+            f64::midpoint(lo, hi)
         };
         let step = next - f;
         f = next;
-        if !step.is_finite() || step.abs() < 1e-15 || slope == 0.0 {
+        if !step.is_finite() || step.abs() < 1e-15 {
             break;
         }
     }
