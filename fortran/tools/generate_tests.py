@@ -1,5 +1,6 @@
 """Generate Fortran calls to replay the repository's independent C oracle cases."""
 import runpy
+import re
 import sys
 from pathlib import Path
 
@@ -52,7 +53,7 @@ for export, request in exports:
                 n = 0
             kind = 'real(c_double)' if name == 'work' and et == 'double' else g['ftype'](et)
             code += [f'    {kind}, target :: {name}({n})']
-            if not buf and n > 0:
+            if not buf:
                 pass
             elif et in structs:
                 for _, member in structs[et]:
@@ -101,8 +102,6 @@ for export, request in exports:
             code += [f'    {g["ftype"](typ)} :: {name}']
             for (_, member), value in zip(structs[typ], [3,4] if name == 'value' else [0.25,0.25,0]):
                 init += [f'    {name}%{member} = {float(value)}_' + 'rk']
-    if base != 'fast_scratch_len':
-        code += ['    integer, parameter :: rk = RM_REAL_KIND']
     if base == 'tone_frequency_u':
         code += [f'    {g["ftype"]("float" if op.endswith("f32") else "double")}, target :: plain_tone(1), plain_sd(1)']
     if base == 'welch_finish':
@@ -173,8 +172,9 @@ output_main = main + ['#define RM_REAL_KIND c_double', '#define RM_BUFFER_REAL r
                       '#include "cases.inc"', '#include "../src/single.inc"',
                       '#undef RM_SUFFIX', '#define RM_SUFFIX \"_f32\"', *macros,
                       '#include "cases.inc"', '#include "../src/reset.inc"', *helpers]
-for filename, lines in [('replay.F90', output_main), ('cases.inc', cases)]:
+for filename, lines in (('replay.F90', output_main), ('cases.inc', cases)):
     output = '\n'.join(lines) + '\n'
+    output = re.sub(r'(\d+\.\d+)_rk', r'real(\1,RM_REAL_KIND)', output).replace(',rk)', ',RM_REAL_KIND)')
     path = ROOT / 'fortran/test' / filename
     if '--check' in sys.argv:
         if path.read_text() != output:
