@@ -155,20 +155,26 @@ fn peak<T: Float>(work: &[Complex<T>]) -> Result<f64, Error> {
     } else {
         k / real(n)
     };
+    // The peak is within one bin of the largest bin. Newton steps stay inside a bracket; a step
+    // that leaves it, or a point that is not concave, gives a bisection step.
     let limit = 1.0 / real(n);
-    for _ in 0..60 {
+    let (mut lo, mut hi) = (f - limit, f + limit);
+    for _ in 0..100 {
         let (slope, curve) = slopes(&sums(work, f));
-        let step = if curve < 0.0 {
-            -slope / curve
+        if slope > 0.0 {
+            lo = f;
         } else {
-            0.25 * limit * if slope >= 0.0 { 1.0 } else { -1.0 }
-        };
-        let step = step.clamp(-limit, limit);
-        if !step.is_finite() {
-            break;
+            hi = f;
         }
-        f += step;
-        if step.abs() < 1e-15 {
+        let newton = f - slope / curve;
+        let next = if curve < 0.0 && newton > lo && newton < hi {
+            newton
+        } else {
+            0.5 * (lo + hi)
+        };
+        let step = next - f;
+        f = next;
+        if !step.is_finite() || step.abs() < 1e-15 || slope == 0.0 {
             break;
         }
     }
