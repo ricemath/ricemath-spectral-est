@@ -76,15 +76,23 @@ static SEXP dispatch(SEXP operation, SEXP args) {
     if (strcmp(op, "polar") == 0) {
         rm_polarargs a = {0};
         SEXP v_value = field(args, "value");
-        if (XLENGTH(v_value) != 0) Rf_error("value: invalid width");
+        if (XLENGTH(v_value) != 2) Rf_error("value: invalid width");
+        a.value.re = (double)REAL(v_value)[0];
+        a.value.im = (double)REAL(v_value)[1];
         SEXP v_variance = field(args, "variance");
-        if (XLENGTH(v_variance) != 0) Rf_error("variance: invalid width");
+        if (XLENGTH(v_variance) != 3) Rf_error("variance: invalid width");
+        a.variance.re = (double)REAL(v_variance)[0];
+        a.variance.im = (double)REAL(v_variance)[1];
+        a.variance.covariance = (double)REAL(v_variance)[2];
         SEXP v_result = field(args, "result");
-        size_t n_result = (size_t)XLENGTH(v_result) / 1;
-        if (XLENGTH(v_result) % 1 != 0) Rf_error("result: invalid element width");
+        size_t n_result = (size_t)XLENGTH(v_result) / 4;
+        if (XLENGTH(v_result) % 4 != 0) Rf_error("result: invalid element width");
         rm_polar_f64 *p_result = (rm_polar_f64 *)R_alloc(n_result ? n_result : 1, sizeof(rm_polar_f64));
         for (size_t i = 0; i < n_result; ++i) {
-            p_result[i] = (rm_polar_f64)REAL(v_result)[i];
+            p_result[i].amplitude = (double)REAL(v_result)[4*i+0];
+            p_result[i].amplitude_std_dev = (double)REAL(v_result)[4*i+1];
+            p_result[i].phase = (double)REAL(v_result)[4*i+2];
+            p_result[i].phase_std_dev = (double)REAL(v_result)[4*i+3];
         }
         a.result.data = p_result;
         a.result.len = n_result;
@@ -98,9 +106,12 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         SET_STRING_ELT(names, 0, Rf_mkChar("status"));
         SET_STRING_ELT(names, 1, Rf_mkChar("argument"));
         SET_STRING_ELT(names, 2, Rf_mkChar("reason"));
-        SEXP o_result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_result*1));
+        SEXP o_result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_result*4));
         if (status == RM_OK) for (size_t i = 0; i < n_result; ++i) {
-            REAL(o_result)[i] = (double)p_result[i];
+            REAL(o_result)[4*i+0] = (double)p_result[i].amplitude;
+            REAL(o_result)[4*i+1] = (double)p_result[i].amplitude_std_dev;
+            REAL(o_result)[4*i+2] = (double)p_result[i].phase;
+            REAL(o_result)[4*i+3] = (double)p_result[i].phase_std_dev;
         }
         SET_VECTOR_ELT(result, 3, o_result);
         SET_STRING_ELT(names, 3, Rf_mkChar("result"));
@@ -516,21 +527,23 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         a.window.len = n_window;
         a.hop = (size_t)whole(scalar(args, "hop"));
         SEXP v_out = field(args, "out");
-        size_t n_out = (size_t)XLENGTH(v_out) / 1;
-        if (XLENGTH(v_out) % 1 != 0) Rf_error("out: invalid element width");
+        size_t n_out = (size_t)XLENGTH(v_out) / 2;
+        if (XLENGTH(v_out) % 2 != 0) Rf_error("out: invalid element width");
         rm_complex_f64 *p_out = (rm_complex_f64 *)R_alloc(n_out ? n_out : 1, sizeof(rm_complex_f64));
         for (size_t i = 0; i < n_out; ++i) {
-            p_out[i] = (rm_complex_f64)REAL(v_out)[i];
+            p_out[i].re = (double)REAL(v_out)[2*i+0];
+            p_out[i].im = (double)REAL(v_out)[2*i+1];
         }
         a.out.data = p_out;
         a.out.len = n_out;
         a.out.staging = (rm_complex_f64 *)R_alloc(n_out ? n_out : 1, sizeof(rm_complex_f64));
         SEXP v_scratch = field(args, "scratch");
-        size_t n_scratch = (size_t)XLENGTH(v_scratch) / 1;
-        if (XLENGTH(v_scratch) % 1 != 0) Rf_error("scratch: invalid element width");
+        size_t n_scratch = (size_t)XLENGTH(v_scratch) / 2;
+        if (XLENGTH(v_scratch) % 2 != 0) Rf_error("scratch: invalid element width");
         rm_complex_f64 *p_scratch = (rm_complex_f64 *)R_alloc(n_scratch ? n_scratch : 1, sizeof(rm_complex_f64));
         for (size_t i = 0; i < n_scratch; ++i) {
-            p_scratch[i] = (rm_complex_f64)REAL(v_scratch)[i];
+            p_scratch[i].re = (double)REAL(v_scratch)[2*i+0];
+            p_scratch[i].im = (double)REAL(v_scratch)[2*i+1];
         }
         a.scratch.data = p_scratch;
         a.scratch.len = n_scratch;
@@ -554,16 +567,18 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         SET_STRING_ELT(names, 0, Rf_mkChar("status"));
         SET_STRING_ELT(names, 1, Rf_mkChar("argument"));
         SET_STRING_ELT(names, 2, Rf_mkChar("reason"));
-        SEXP o_out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_out*1));
+        SEXP o_out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_out*2));
         if (status == RM_OK) for (size_t i = 0; i < n_out; ++i) {
-            REAL(o_out)[i] = (double)p_out[i];
+            REAL(o_out)[2*i+0] = (double)p_out[i].re;
+            REAL(o_out)[2*i+1] = (double)p_out[i].im;
         }
         SET_VECTOR_ELT(result, 3, o_out);
         SET_STRING_ELT(names, 3, Rf_mkChar("out"));
         UNPROTECT(1);
-        SEXP o_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch*1));
+        SEXP o_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch*2));
         if (status == RM_OK) for (size_t i = 0; i < n_scratch; ++i) {
-            REAL(o_scratch)[i] = (double)p_scratch[i];
+            REAL(o_scratch)[2*i+0] = (double)p_scratch[i].re;
+            REAL(o_scratch)[2*i+1] = (double)p_scratch[i].im;
         }
         SET_VECTOR_ELT(result, 4, o_scratch);
         SET_STRING_ELT(names, 4, Rf_mkChar("scratch"));
@@ -582,11 +597,12 @@ static SEXP dispatch(SEXP operation, SEXP args) {
     if (strcmp(op, "istft") == 0) {
         rm_istftargs a = {0};
         SEXP v_x = field(args, "x");
-        size_t n_x = (size_t)XLENGTH(v_x) / 1;
-        if (XLENGTH(v_x) % 1 != 0) Rf_error("x: invalid element width");
+        size_t n_x = (size_t)XLENGTH(v_x) / 2;
+        if (XLENGTH(v_x) % 2 != 0) Rf_error("x: invalid element width");
         rm_complex_f64 *p_x = (rm_complex_f64 *)R_alloc(n_x ? n_x : 1, sizeof(rm_complex_f64));
         for (size_t i = 0; i < n_x; ++i) {
-            p_x[i] = (rm_complex_f64)REAL(v_x)[i];
+            p_x[i].re = (double)REAL(v_x)[2*i+0];
+            p_x[i].im = (double)REAL(v_x)[2*i+1];
         }
         a.x.data = p_x;
         a.x.len = n_x;
@@ -611,11 +627,12 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         a.out.len = n_out;
         a.out.staging = (double *)R_alloc(n_out ? n_out : 1, sizeof(double));
         SEXP v_scratch = field(args, "scratch");
-        size_t n_scratch = (size_t)XLENGTH(v_scratch) / 1;
-        if (XLENGTH(v_scratch) % 1 != 0) Rf_error("scratch: invalid element width");
+        size_t n_scratch = (size_t)XLENGTH(v_scratch) / 2;
+        if (XLENGTH(v_scratch) % 2 != 0) Rf_error("scratch: invalid element width");
         rm_complex_f64 *p_scratch = (rm_complex_f64 *)R_alloc(n_scratch ? n_scratch : 1, sizeof(rm_complex_f64));
         for (size_t i = 0; i < n_scratch; ++i) {
-            p_scratch[i] = (rm_complex_f64)REAL(v_scratch)[i];
+            p_scratch[i].re = (double)REAL(v_scratch)[2*i+0];
+            p_scratch[i].im = (double)REAL(v_scratch)[2*i+1];
         }
         a.scratch.data = p_scratch;
         a.scratch.len = n_scratch;
@@ -646,9 +663,10 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         SET_VECTOR_ELT(result, 3, o_out);
         SET_STRING_ELT(names, 3, Rf_mkChar("out"));
         UNPROTECT(1);
-        SEXP o_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch*1));
+        SEXP o_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch*2));
         if (status == RM_OK) for (size_t i = 0; i < n_scratch; ++i) {
-            REAL(o_scratch)[i] = (double)p_scratch[i];
+            REAL(o_scratch)[2*i+0] = (double)p_scratch[i].re;
+            REAL(o_scratch)[2*i+1] = (double)p_scratch[i].im;
         }
         SET_VECTOR_ELT(result, 4, o_scratch);
         SET_STRING_ELT(names, 4, Rf_mkChar("scratch"));
@@ -676,21 +694,23 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         a.x.data = p_x;
         a.x.len = n_x;
         SEXP v_out = field(args, "out");
-        size_t n_out = (size_t)XLENGTH(v_out) / 1;
-        if (XLENGTH(v_out) % 1 != 0) Rf_error("out: invalid element width");
+        size_t n_out = (size_t)XLENGTH(v_out) / 2;
+        if (XLENGTH(v_out) % 2 != 0) Rf_error("out: invalid element width");
         rm_complex_f64 *p_out = (rm_complex_f64 *)R_alloc(n_out ? n_out : 1, sizeof(rm_complex_f64));
         for (size_t i = 0; i < n_out; ++i) {
-            p_out[i] = (rm_complex_f64)REAL(v_out)[i];
+            p_out[i].re = (double)REAL(v_out)[2*i+0];
+            p_out[i].im = (double)REAL(v_out)[2*i+1];
         }
         a.out.data = p_out;
         a.out.len = n_out;
         a.out.staging = (rm_complex_f64 *)R_alloc(n_out ? n_out : 1, sizeof(rm_complex_f64));
         SEXP v_scratch = field(args, "scratch");
-        size_t n_scratch = (size_t)XLENGTH(v_scratch) / 1;
-        if (XLENGTH(v_scratch) % 1 != 0) Rf_error("scratch: invalid element width");
+        size_t n_scratch = (size_t)XLENGTH(v_scratch) / 2;
+        if (XLENGTH(v_scratch) % 2 != 0) Rf_error("scratch: invalid element width");
         rm_complex_f64 *p_scratch = (rm_complex_f64 *)R_alloc(n_scratch ? n_scratch : 1, sizeof(rm_complex_f64));
         for (size_t i = 0; i < n_scratch; ++i) {
-            p_scratch[i] = (rm_complex_f64)REAL(v_scratch)[i];
+            p_scratch[i].re = (double)REAL(v_scratch)[2*i+0];
+            p_scratch[i].im = (double)REAL(v_scratch)[2*i+1];
         }
         a.scratch.data = p_scratch;
         a.scratch.len = n_scratch;
@@ -704,16 +724,18 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         SET_STRING_ELT(names, 0, Rf_mkChar("status"));
         SET_STRING_ELT(names, 1, Rf_mkChar("argument"));
         SET_STRING_ELT(names, 2, Rf_mkChar("reason"));
-        SEXP o_out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_out*1));
+        SEXP o_out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_out*2));
         if (status == RM_OK) for (size_t i = 0; i < n_out; ++i) {
-            REAL(o_out)[i] = (double)p_out[i];
+            REAL(o_out)[2*i+0] = (double)p_out[i].re;
+            REAL(o_out)[2*i+1] = (double)p_out[i].im;
         }
         SET_VECTOR_ELT(result, 3, o_out);
         SET_STRING_ELT(names, 3, Rf_mkChar("out"));
         UNPROTECT(1);
-        SEXP o_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch*1));
+        SEXP o_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch*2));
         if (status == RM_OK) for (size_t i = 0; i < n_scratch; ++i) {
-            REAL(o_scratch)[i] = (double)p_scratch[i];
+            REAL(o_scratch)[2*i+0] = (double)p_scratch[i].re;
+            REAL(o_scratch)[2*i+1] = (double)p_scratch[i].im;
         }
         SET_VECTOR_ELT(result, 4, o_scratch);
         SET_STRING_ELT(names, 4, Rf_mkChar("scratch"));
@@ -753,31 +775,35 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         a.window.len = n_window;
         a.hop = (size_t)whole(scalar(args, "hop"));
         SEXP v_out = field(args, "out");
-        size_t n_out = (size_t)XLENGTH(v_out) / 1;
-        if (XLENGTH(v_out) % 1 != 0) Rf_error("out: invalid element width");
+        size_t n_out = (size_t)XLENGTH(v_out) / 2;
+        if (XLENGTH(v_out) % 2 != 0) Rf_error("out: invalid element width");
         rm_complex_f64 *p_out = (rm_complex_f64 *)R_alloc(n_out ? n_out : 1, sizeof(rm_complex_f64));
         for (size_t i = 0; i < n_out; ++i) {
-            p_out[i] = (rm_complex_f64)REAL(v_out)[i];
+            p_out[i].re = (double)REAL(v_out)[2*i+0];
+            p_out[i].im = (double)REAL(v_out)[2*i+1];
         }
         a.out.data = p_out;
         a.out.len = n_out;
         a.out.staging = (rm_complex_f64 *)R_alloc(n_out ? n_out : 1, sizeof(rm_complex_f64));
         SEXP v_variance = field(args, "variance");
-        size_t n_variance = (size_t)XLENGTH(v_variance) / 1;
-        if (XLENGTH(v_variance) % 1 != 0) Rf_error("variance: invalid element width");
+        size_t n_variance = (size_t)XLENGTH(v_variance) / 3;
+        if (XLENGTH(v_variance) % 3 != 0) Rf_error("variance: invalid element width");
         rm_complexvariance_f64 *p_variance = (rm_complexvariance_f64 *)R_alloc(n_variance ? n_variance : 1, sizeof(rm_complexvariance_f64));
         for (size_t i = 0; i < n_variance; ++i) {
-            p_variance[i] = (rm_complexvariance_f64)REAL(v_variance)[i];
+            p_variance[i].re = (double)REAL(v_variance)[3*i+0];
+            p_variance[i].im = (double)REAL(v_variance)[3*i+1];
+            p_variance[i].covariance = (double)REAL(v_variance)[3*i+2];
         }
         a.variance.data = p_variance;
         a.variance.len = n_variance;
         a.variance.staging = (rm_complexvariance_f64 *)R_alloc(n_variance ? n_variance : 1, sizeof(rm_complexvariance_f64));
         SEXP v_scratch = field(args, "scratch");
-        size_t n_scratch = (size_t)XLENGTH(v_scratch) / 1;
-        if (XLENGTH(v_scratch) % 1 != 0) Rf_error("scratch: invalid element width");
+        size_t n_scratch = (size_t)XLENGTH(v_scratch) / 2;
+        if (XLENGTH(v_scratch) % 2 != 0) Rf_error("scratch: invalid element width");
         rm_complex_f64 *p_scratch = (rm_complex_f64 *)R_alloc(n_scratch ? n_scratch : 1, sizeof(rm_complex_f64));
         for (size_t i = 0; i < n_scratch; ++i) {
-            p_scratch[i] = (rm_complex_f64)REAL(v_scratch)[i];
+            p_scratch[i].re = (double)REAL(v_scratch)[2*i+0];
+            p_scratch[i].im = (double)REAL(v_scratch)[2*i+1];
         }
         a.scratch.data = p_scratch;
         a.scratch.len = n_scratch;
@@ -801,23 +827,27 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         SET_STRING_ELT(names, 0, Rf_mkChar("status"));
         SET_STRING_ELT(names, 1, Rf_mkChar("argument"));
         SET_STRING_ELT(names, 2, Rf_mkChar("reason"));
-        SEXP o_out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_out*1));
+        SEXP o_out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_out*2));
         if (status == RM_OK) for (size_t i = 0; i < n_out; ++i) {
-            REAL(o_out)[i] = (double)p_out[i];
+            REAL(o_out)[2*i+0] = (double)p_out[i].re;
+            REAL(o_out)[2*i+1] = (double)p_out[i].im;
         }
         SET_VECTOR_ELT(result, 3, o_out);
         SET_STRING_ELT(names, 3, Rf_mkChar("out"));
         UNPROTECT(1);
-        SEXP o_variance = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_variance*1));
+        SEXP o_variance = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_variance*3));
         if (status == RM_OK) for (size_t i = 0; i < n_variance; ++i) {
-            REAL(o_variance)[i] = (double)p_variance[i];
+            REAL(o_variance)[3*i+0] = (double)p_variance[i].re;
+            REAL(o_variance)[3*i+1] = (double)p_variance[i].im;
+            REAL(o_variance)[3*i+2] = (double)p_variance[i].covariance;
         }
         SET_VECTOR_ELT(result, 4, o_variance);
         SET_STRING_ELT(names, 4, Rf_mkChar("variance"));
         UNPROTECT(1);
-        SEXP o_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch*1));
+        SEXP o_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch*2));
         if (status == RM_OK) for (size_t i = 0; i < n_scratch; ++i) {
-            REAL(o_scratch)[i] = (double)p_scratch[i];
+            REAL(o_scratch)[2*i+0] = (double)p_scratch[i].re;
+            REAL(o_scratch)[2*i+1] = (double)p_scratch[i].im;
         }
         SET_VECTOR_ELT(result, 5, o_scratch);
         SET_STRING_ELT(names, 5, Rf_mkChar("scratch"));
@@ -854,31 +884,35 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         a.std_dev.data = p_std_dev;
         a.std_dev.len = n_std_dev;
         SEXP v_out = field(args, "out");
-        size_t n_out = (size_t)XLENGTH(v_out) / 1;
-        if (XLENGTH(v_out) % 1 != 0) Rf_error("out: invalid element width");
+        size_t n_out = (size_t)XLENGTH(v_out) / 2;
+        if (XLENGTH(v_out) % 2 != 0) Rf_error("out: invalid element width");
         rm_complex_f64 *p_out = (rm_complex_f64 *)R_alloc(n_out ? n_out : 1, sizeof(rm_complex_f64));
         for (size_t i = 0; i < n_out; ++i) {
-            p_out[i] = (rm_complex_f64)REAL(v_out)[i];
+            p_out[i].re = (double)REAL(v_out)[2*i+0];
+            p_out[i].im = (double)REAL(v_out)[2*i+1];
         }
         a.out.data = p_out;
         a.out.len = n_out;
         a.out.staging = (rm_complex_f64 *)R_alloc(n_out ? n_out : 1, sizeof(rm_complex_f64));
         SEXP v_variance = field(args, "variance");
-        size_t n_variance = (size_t)XLENGTH(v_variance) / 1;
-        if (XLENGTH(v_variance) % 1 != 0) Rf_error("variance: invalid element width");
+        size_t n_variance = (size_t)XLENGTH(v_variance) / 3;
+        if (XLENGTH(v_variance) % 3 != 0) Rf_error("variance: invalid element width");
         rm_complexvariance_f64 *p_variance = (rm_complexvariance_f64 *)R_alloc(n_variance ? n_variance : 1, sizeof(rm_complexvariance_f64));
         for (size_t i = 0; i < n_variance; ++i) {
-            p_variance[i] = (rm_complexvariance_f64)REAL(v_variance)[i];
+            p_variance[i].re = (double)REAL(v_variance)[3*i+0];
+            p_variance[i].im = (double)REAL(v_variance)[3*i+1];
+            p_variance[i].covariance = (double)REAL(v_variance)[3*i+2];
         }
         a.variance.data = p_variance;
         a.variance.len = n_variance;
         a.variance.staging = (rm_complexvariance_f64 *)R_alloc(n_variance ? n_variance : 1, sizeof(rm_complexvariance_f64));
         SEXP v_scratch = field(args, "scratch");
-        size_t n_scratch = (size_t)XLENGTH(v_scratch) / 1;
-        if (XLENGTH(v_scratch) % 1 != 0) Rf_error("scratch: invalid element width");
+        size_t n_scratch = (size_t)XLENGTH(v_scratch) / 2;
+        if (XLENGTH(v_scratch) % 2 != 0) Rf_error("scratch: invalid element width");
         rm_complex_f64 *p_scratch = (rm_complex_f64 *)R_alloc(n_scratch ? n_scratch : 1, sizeof(rm_complex_f64));
         for (size_t i = 0; i < n_scratch; ++i) {
-            p_scratch[i] = (rm_complex_f64)REAL(v_scratch)[i];
+            p_scratch[i].re = (double)REAL(v_scratch)[2*i+0];
+            p_scratch[i].im = (double)REAL(v_scratch)[2*i+1];
         }
         a.scratch.data = p_scratch;
         a.scratch.len = n_scratch;
@@ -892,23 +926,27 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         SET_STRING_ELT(names, 0, Rf_mkChar("status"));
         SET_STRING_ELT(names, 1, Rf_mkChar("argument"));
         SET_STRING_ELT(names, 2, Rf_mkChar("reason"));
-        SEXP o_out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_out*1));
+        SEXP o_out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_out*2));
         if (status == RM_OK) for (size_t i = 0; i < n_out; ++i) {
-            REAL(o_out)[i] = (double)p_out[i];
+            REAL(o_out)[2*i+0] = (double)p_out[i].re;
+            REAL(o_out)[2*i+1] = (double)p_out[i].im;
         }
         SET_VECTOR_ELT(result, 3, o_out);
         SET_STRING_ELT(names, 3, Rf_mkChar("out"));
         UNPROTECT(1);
-        SEXP o_variance = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_variance*1));
+        SEXP o_variance = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_variance*3));
         if (status == RM_OK) for (size_t i = 0; i < n_variance; ++i) {
-            REAL(o_variance)[i] = (double)p_variance[i];
+            REAL(o_variance)[3*i+0] = (double)p_variance[i].re;
+            REAL(o_variance)[3*i+1] = (double)p_variance[i].im;
+            REAL(o_variance)[3*i+2] = (double)p_variance[i].covariance;
         }
         SET_VECTOR_ELT(result, 4, o_variance);
         SET_STRING_ELT(names, 4, Rf_mkChar("variance"));
         UNPROTECT(1);
-        SEXP o_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch*1));
+        SEXP o_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch*2));
         if (status == RM_OK) for (size_t i = 0; i < n_scratch; ++i) {
-            REAL(o_scratch)[i] = (double)p_scratch[i];
+            REAL(o_scratch)[2*i+0] = (double)p_scratch[i].re;
+            REAL(o_scratch)[2*i+1] = (double)p_scratch[i].im;
         }
         SET_VECTOR_ELT(result, 5, o_scratch);
         SET_STRING_ELT(names, 5, Rf_mkChar("scratch"));
@@ -1557,20 +1595,22 @@ static SEXP dispatch(SEXP operation, SEXP args) {
     if (strcmp(op, "tone_frequency") == 0) {
         rm_tonefrequencyargs a = {0};
         SEXP v_x = field(args, "x");
-        size_t n_x = (size_t)XLENGTH(v_x) / 1;
-        if (XLENGTH(v_x) % 1 != 0) Rf_error("x: invalid element width");
+        size_t n_x = (size_t)XLENGTH(v_x) / 2;
+        if (XLENGTH(v_x) % 2 != 0) Rf_error("x: invalid element width");
         rm_complex_f64 *p_x = (rm_complex_f64 *)R_alloc(n_x ? n_x : 1, sizeof(rm_complex_f64));
         for (size_t i = 0; i < n_x; ++i) {
-            p_x[i] = (rm_complex_f64)REAL(v_x)[i];
+            p_x[i].re = (double)REAL(v_x)[2*i+0];
+            p_x[i].im = (double)REAL(v_x)[2*i+1];
         }
         a.x.data = p_x;
         a.x.len = n_x;
         SEXP v_work = field(args, "work");
-        size_t n_work = (size_t)XLENGTH(v_work) / 1;
-        if (XLENGTH(v_work) % 1 != 0) Rf_error("work: invalid element width");
+        size_t n_work = (size_t)XLENGTH(v_work) / 2;
+        if (XLENGTH(v_work) % 2 != 0) Rf_error("work: invalid element width");
         rm_complex_f64 *p_work = (rm_complex_f64 *)R_alloc(n_work ? n_work : 1, sizeof(rm_complex_f64));
         for (size_t i = 0; i < n_work; ++i) {
-            p_work[i] = (rm_complex_f64)REAL(v_work)[i];
+            p_work[i].re = (double)REAL(v_work)[2*i+0];
+            p_work[i].im = (double)REAL(v_work)[2*i+1];
         }
         a.work.data = p_work;
         a.work.len = n_work;
@@ -1594,9 +1634,10 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         SET_STRING_ELT(names, 0, Rf_mkChar("status"));
         SET_STRING_ELT(names, 1, Rf_mkChar("argument"));
         SET_STRING_ELT(names, 2, Rf_mkChar("reason"));
-        SEXP o_work = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_work*1));
+        SEXP o_work = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_work*2));
         if (status == RM_OK) for (size_t i = 0; i < n_work; ++i) {
-            REAL(o_work)[i] = (double)p_work[i];
+            REAL(o_work)[2*i+0] = (double)p_work[i].re;
+            REAL(o_work)[2*i+1] = (double)p_work[i].im;
         }
         SET_VECTOR_ELT(result, 3, o_work);
         SET_STRING_ELT(names, 3, Rf_mkChar("work"));
@@ -1615,39 +1656,43 @@ static SEXP dispatch(SEXP operation, SEXP args) {
     if (strcmp(op, "tone_frequency_u") == 0) {
         rm_tonefrequencyuargs a = {0};
         SEXP v_x = field(args, "x");
-        size_t n_x = (size_t)XLENGTH(v_x) / 1;
-        if (XLENGTH(v_x) % 1 != 0) Rf_error("x: invalid element width");
+        size_t n_x = (size_t)XLENGTH(v_x) / 2;
+        if (XLENGTH(v_x) % 2 != 0) Rf_error("x: invalid element width");
         rm_complex_f64 *p_x = (rm_complex_f64 *)R_alloc(n_x ? n_x : 1, sizeof(rm_complex_f64));
         for (size_t i = 0; i < n_x; ++i) {
-            p_x[i] = (rm_complex_f64)REAL(v_x)[i];
+            p_x[i].re = (double)REAL(v_x)[2*i+0];
+            p_x[i].im = (double)REAL(v_x)[2*i+1];
         }
         a.x.data = p_x;
         a.x.len = n_x;
         SEXP v_std_dev = field(args, "std_dev");
-        size_t n_std_dev = (size_t)XLENGTH(v_std_dev) / 1;
-        if (XLENGTH(v_std_dev) % 1 != 0) Rf_error("std_dev: invalid element width");
+        size_t n_std_dev = (size_t)XLENGTH(v_std_dev) / 2;
+        if (XLENGTH(v_std_dev) % 2 != 0) Rf_error("std_dev: invalid element width");
         rm_complex_f64 *p_std_dev = (rm_complex_f64 *)R_alloc(n_std_dev ? n_std_dev : 1, sizeof(rm_complex_f64));
         for (size_t i = 0; i < n_std_dev; ++i) {
-            p_std_dev[i] = (rm_complex_f64)REAL(v_std_dev)[i];
+            p_std_dev[i].re = (double)REAL(v_std_dev)[2*i+0];
+            p_std_dev[i].im = (double)REAL(v_std_dev)[2*i+1];
         }
         a.std_dev.data = p_std_dev;
         a.std_dev.len = n_std_dev;
         SEXP v_work = field(args, "work");
-        size_t n_work = (size_t)XLENGTH(v_work) / 1;
-        if (XLENGTH(v_work) % 1 != 0) Rf_error("work: invalid element width");
+        size_t n_work = (size_t)XLENGTH(v_work) / 2;
+        if (XLENGTH(v_work) % 2 != 0) Rf_error("work: invalid element width");
         rm_complex_f64 *p_work = (rm_complex_f64 *)R_alloc(n_work ? n_work : 1, sizeof(rm_complex_f64));
         for (size_t i = 0; i < n_work; ++i) {
-            p_work[i] = (rm_complex_f64)REAL(v_work)[i];
+            p_work[i].re = (double)REAL(v_work)[2*i+0];
+            p_work[i].im = (double)REAL(v_work)[2*i+1];
         }
         a.work.data = p_work;
         a.work.len = n_work;
         a.work.staging = (rm_complex_f64 *)R_alloc(n_work ? n_work : 1, sizeof(rm_complex_f64));
         SEXP v_result = field(args, "result");
-        size_t n_result = (size_t)XLENGTH(v_result) / 1;
-        if (XLENGTH(v_result) % 1 != 0) Rf_error("result: invalid element width");
+        size_t n_result = (size_t)XLENGTH(v_result) / 2;
+        if (XLENGTH(v_result) % 2 != 0) Rf_error("result: invalid element width");
         rm_toneresult_f64 *p_result = (rm_toneresult_f64 *)R_alloc(n_result ? n_result : 1, sizeof(rm_toneresult_f64));
         for (size_t i = 0; i < n_result; ++i) {
-            p_result[i] = (rm_toneresult_f64)REAL(v_result)[i];
+            p_result[i].frequency = (double)REAL(v_result)[2*i+0];
+            p_result[i].std_dev = (double)REAL(v_result)[2*i+1];
         }
         a.result.data = p_result;
         a.result.len = n_result;
@@ -1661,16 +1706,18 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         SET_STRING_ELT(names, 0, Rf_mkChar("status"));
         SET_STRING_ELT(names, 1, Rf_mkChar("argument"));
         SET_STRING_ELT(names, 2, Rf_mkChar("reason"));
-        SEXP o_work = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_work*1));
+        SEXP o_work = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_work*2));
         if (status == RM_OK) for (size_t i = 0; i < n_work; ++i) {
-            REAL(o_work)[i] = (double)p_work[i];
+            REAL(o_work)[2*i+0] = (double)p_work[i].re;
+            REAL(o_work)[2*i+1] = (double)p_work[i].im;
         }
         SET_VECTOR_ELT(result, 3, o_work);
         SET_STRING_ELT(names, 3, Rf_mkChar("work"));
         UNPROTECT(1);
-        SEXP o_result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_result*1));
+        SEXP o_result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_result*2));
         if (status == RM_OK) for (size_t i = 0; i < n_result; ++i) {
-            REAL(o_result)[i] = (double)p_result[i];
+            REAL(o_result)[2*i+0] = (double)p_result[i].frequency;
+            REAL(o_result)[2*i+1] = (double)p_result[i].std_dev;
         }
         SET_VECTOR_ELT(result, 4, o_result);
         SET_STRING_ELT(names, 4, Rf_mkChar("result"));
@@ -1682,11 +1729,12 @@ static SEXP dispatch(SEXP operation, SEXP args) {
     if (strcmp(op, "naff") == 0) {
         rm_naffargs a = {0};
         SEXP v_x = field(args, "x");
-        size_t n_x = (size_t)XLENGTH(v_x) / 1;
-        if (XLENGTH(v_x) % 1 != 0) Rf_error("x: invalid element width");
+        size_t n_x = (size_t)XLENGTH(v_x) / 2;
+        if (XLENGTH(v_x) % 2 != 0) Rf_error("x: invalid element width");
         rm_complex_f64 *p_x = (rm_complex_f64 *)R_alloc(n_x ? n_x : 1, sizeof(rm_complex_f64));
         for (size_t i = 0; i < n_x; ++i) {
-            p_x[i] = (rm_complex_f64)REAL(v_x)[i];
+            p_x[i].re = (double)REAL(v_x)[2*i+0];
+            p_x[i].im = (double)REAL(v_x)[2*i+1];
         }
         a.x.data = p_x;
         a.x.len = n_x;
@@ -1702,11 +1750,12 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         a.out.len = n_out;
         a.out.staging = (double *)R_alloc(n_out ? n_out : 1, sizeof(double));
         SEXP v_work = field(args, "work");
-        size_t n_work = (size_t)XLENGTH(v_work) / 1;
-        if (XLENGTH(v_work) % 1 != 0) Rf_error("work: invalid element width");
+        size_t n_work = (size_t)XLENGTH(v_work) / 2;
+        if (XLENGTH(v_work) % 2 != 0) Rf_error("work: invalid element width");
         rm_complex_f64 *p_work = (rm_complex_f64 *)R_alloc(n_work ? n_work : 1, sizeof(rm_complex_f64));
         for (size_t i = 0; i < n_work; ++i) {
-            p_work[i] = (rm_complex_f64)REAL(v_work)[i];
+            p_work[i].re = (double)REAL(v_work)[2*i+0];
+            p_work[i].im = (double)REAL(v_work)[2*i+1];
         }
         a.work.data = p_work;
         a.work.len = n_work;
@@ -1727,9 +1776,10 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         SET_VECTOR_ELT(result, 3, o_out);
         SET_STRING_ELT(names, 3, Rf_mkChar("out"));
         UNPROTECT(1);
-        SEXP o_work = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_work*1));
+        SEXP o_work = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_work*2));
         if (status == RM_OK) for (size_t i = 0; i < n_work; ++i) {
-            REAL(o_work)[i] = (double)p_work[i];
+            REAL(o_work)[2*i+0] = (double)p_work[i].re;
+            REAL(o_work)[2*i+1] = (double)p_work[i].im;
         }
         SET_VECTOR_ELT(result, 4, o_work);
         SET_STRING_ELT(names, 4, Rf_mkChar("work"));
@@ -2141,15 +2191,23 @@ static SEXP dispatch(SEXP operation, SEXP args) {
     if (strcmp(op, "polar_f32") == 0) {
         rm_polarargsf32 a = {0};
         SEXP v_value = field(args, "value");
-        if (XLENGTH(v_value) != 0) Rf_error("value: invalid width");
+        if (XLENGTH(v_value) != 2) Rf_error("value: invalid width");
+        a.value.re = (float)REAL(v_value)[0];
+        a.value.im = (float)REAL(v_value)[1];
         SEXP v_variance = field(args, "variance");
-        if (XLENGTH(v_variance) != 0) Rf_error("variance: invalid width");
+        if (XLENGTH(v_variance) != 3) Rf_error("variance: invalid width");
+        a.variance.re = (float)REAL(v_variance)[0];
+        a.variance.im = (float)REAL(v_variance)[1];
+        a.variance.covariance = (float)REAL(v_variance)[2];
         SEXP v_result = field(args, "result");
-        size_t n_result = (size_t)XLENGTH(v_result) / 1;
-        if (XLENGTH(v_result) % 1 != 0) Rf_error("result: invalid element width");
+        size_t n_result = (size_t)XLENGTH(v_result) / 4;
+        if (XLENGTH(v_result) % 4 != 0) Rf_error("result: invalid element width");
         rm_polar_f32 *p_result = (rm_polar_f32 *)R_alloc(n_result ? n_result : 1, sizeof(rm_polar_f32));
         for (size_t i = 0; i < n_result; ++i) {
-            p_result[i] = (rm_polar_f32)REAL(v_result)[i];
+            p_result[i].amplitude = (float)REAL(v_result)[4*i+0];
+            p_result[i].amplitude_std_dev = (float)REAL(v_result)[4*i+1];
+            p_result[i].phase = (float)REAL(v_result)[4*i+2];
+            p_result[i].phase_std_dev = (float)REAL(v_result)[4*i+3];
         }
         a.result.data = p_result;
         a.result.len = n_result;
@@ -2163,9 +2221,12 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         SET_STRING_ELT(names, 0, Rf_mkChar("status"));
         SET_STRING_ELT(names, 1, Rf_mkChar("argument"));
         SET_STRING_ELT(names, 2, Rf_mkChar("reason"));
-        SEXP o_result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_result*1));
+        SEXP o_result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_result*4));
         if (status == RM_OK) for (size_t i = 0; i < n_result; ++i) {
-            REAL(o_result)[i] = (double)p_result[i];
+            REAL(o_result)[4*i+0] = (double)p_result[i].amplitude;
+            REAL(o_result)[4*i+1] = (double)p_result[i].amplitude_std_dev;
+            REAL(o_result)[4*i+2] = (double)p_result[i].phase;
+            REAL(o_result)[4*i+3] = (double)p_result[i].phase_std_dev;
         }
         SET_VECTOR_ELT(result, 3, o_result);
         SET_STRING_ELT(names, 3, Rf_mkChar("result"));
@@ -2581,21 +2642,23 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         a.window.len = n_window;
         a.hop = (size_t)whole(scalar(args, "hop"));
         SEXP v_out = field(args, "out");
-        size_t n_out = (size_t)XLENGTH(v_out) / 1;
-        if (XLENGTH(v_out) % 1 != 0) Rf_error("out: invalid element width");
+        size_t n_out = (size_t)XLENGTH(v_out) / 2;
+        if (XLENGTH(v_out) % 2 != 0) Rf_error("out: invalid element width");
         rm_complex_f32 *p_out = (rm_complex_f32 *)R_alloc(n_out ? n_out : 1, sizeof(rm_complex_f32));
         for (size_t i = 0; i < n_out; ++i) {
-            p_out[i] = (rm_complex_f32)REAL(v_out)[i];
+            p_out[i].re = (float)REAL(v_out)[2*i+0];
+            p_out[i].im = (float)REAL(v_out)[2*i+1];
         }
         a.out.data = p_out;
         a.out.len = n_out;
         a.out.staging = (rm_complex_f32 *)R_alloc(n_out ? n_out : 1, sizeof(rm_complex_f32));
         SEXP v_scratch = field(args, "scratch");
-        size_t n_scratch = (size_t)XLENGTH(v_scratch) / 1;
-        if (XLENGTH(v_scratch) % 1 != 0) Rf_error("scratch: invalid element width");
+        size_t n_scratch = (size_t)XLENGTH(v_scratch) / 2;
+        if (XLENGTH(v_scratch) % 2 != 0) Rf_error("scratch: invalid element width");
         rm_complex_f32 *p_scratch = (rm_complex_f32 *)R_alloc(n_scratch ? n_scratch : 1, sizeof(rm_complex_f32));
         for (size_t i = 0; i < n_scratch; ++i) {
-            p_scratch[i] = (rm_complex_f32)REAL(v_scratch)[i];
+            p_scratch[i].re = (float)REAL(v_scratch)[2*i+0];
+            p_scratch[i].im = (float)REAL(v_scratch)[2*i+1];
         }
         a.scratch.data = p_scratch;
         a.scratch.len = n_scratch;
@@ -2619,16 +2682,18 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         SET_STRING_ELT(names, 0, Rf_mkChar("status"));
         SET_STRING_ELT(names, 1, Rf_mkChar("argument"));
         SET_STRING_ELT(names, 2, Rf_mkChar("reason"));
-        SEXP o_out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_out*1));
+        SEXP o_out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_out*2));
         if (status == RM_OK) for (size_t i = 0; i < n_out; ++i) {
-            REAL(o_out)[i] = (double)p_out[i];
+            REAL(o_out)[2*i+0] = (double)p_out[i].re;
+            REAL(o_out)[2*i+1] = (double)p_out[i].im;
         }
         SET_VECTOR_ELT(result, 3, o_out);
         SET_STRING_ELT(names, 3, Rf_mkChar("out"));
         UNPROTECT(1);
-        SEXP o_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch*1));
+        SEXP o_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch*2));
         if (status == RM_OK) for (size_t i = 0; i < n_scratch; ++i) {
-            REAL(o_scratch)[i] = (double)p_scratch[i];
+            REAL(o_scratch)[2*i+0] = (double)p_scratch[i].re;
+            REAL(o_scratch)[2*i+1] = (double)p_scratch[i].im;
         }
         SET_VECTOR_ELT(result, 4, o_scratch);
         SET_STRING_ELT(names, 4, Rf_mkChar("scratch"));
@@ -2647,11 +2712,12 @@ static SEXP dispatch(SEXP operation, SEXP args) {
     if (strcmp(op, "istft_f32") == 0) {
         rm_istftargsf32 a = {0};
         SEXP v_x = field(args, "x");
-        size_t n_x = (size_t)XLENGTH(v_x) / 1;
-        if (XLENGTH(v_x) % 1 != 0) Rf_error("x: invalid element width");
+        size_t n_x = (size_t)XLENGTH(v_x) / 2;
+        if (XLENGTH(v_x) % 2 != 0) Rf_error("x: invalid element width");
         rm_complex_f32 *p_x = (rm_complex_f32 *)R_alloc(n_x ? n_x : 1, sizeof(rm_complex_f32));
         for (size_t i = 0; i < n_x; ++i) {
-            p_x[i] = (rm_complex_f32)REAL(v_x)[i];
+            p_x[i].re = (float)REAL(v_x)[2*i+0];
+            p_x[i].im = (float)REAL(v_x)[2*i+1];
         }
         a.x.data = p_x;
         a.x.len = n_x;
@@ -2676,11 +2742,12 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         a.out.len = n_out;
         a.out.staging = (float *)R_alloc(n_out ? n_out : 1, sizeof(float));
         SEXP v_scratch = field(args, "scratch");
-        size_t n_scratch = (size_t)XLENGTH(v_scratch) / 1;
-        if (XLENGTH(v_scratch) % 1 != 0) Rf_error("scratch: invalid element width");
+        size_t n_scratch = (size_t)XLENGTH(v_scratch) / 2;
+        if (XLENGTH(v_scratch) % 2 != 0) Rf_error("scratch: invalid element width");
         rm_complex_f32 *p_scratch = (rm_complex_f32 *)R_alloc(n_scratch ? n_scratch : 1, sizeof(rm_complex_f32));
         for (size_t i = 0; i < n_scratch; ++i) {
-            p_scratch[i] = (rm_complex_f32)REAL(v_scratch)[i];
+            p_scratch[i].re = (float)REAL(v_scratch)[2*i+0];
+            p_scratch[i].im = (float)REAL(v_scratch)[2*i+1];
         }
         a.scratch.data = p_scratch;
         a.scratch.len = n_scratch;
@@ -2711,9 +2778,10 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         SET_VECTOR_ELT(result, 3, o_out);
         SET_STRING_ELT(names, 3, Rf_mkChar("out"));
         UNPROTECT(1);
-        SEXP o_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch*1));
+        SEXP o_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch*2));
         if (status == RM_OK) for (size_t i = 0; i < n_scratch; ++i) {
-            REAL(o_scratch)[i] = (double)p_scratch[i];
+            REAL(o_scratch)[2*i+0] = (double)p_scratch[i].re;
+            REAL(o_scratch)[2*i+1] = (double)p_scratch[i].im;
         }
         SET_VECTOR_ELT(result, 4, o_scratch);
         SET_STRING_ELT(names, 4, Rf_mkChar("scratch"));
@@ -2741,21 +2809,23 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         a.x.data = p_x;
         a.x.len = n_x;
         SEXP v_out = field(args, "out");
-        size_t n_out = (size_t)XLENGTH(v_out) / 1;
-        if (XLENGTH(v_out) % 1 != 0) Rf_error("out: invalid element width");
+        size_t n_out = (size_t)XLENGTH(v_out) / 2;
+        if (XLENGTH(v_out) % 2 != 0) Rf_error("out: invalid element width");
         rm_complex_f32 *p_out = (rm_complex_f32 *)R_alloc(n_out ? n_out : 1, sizeof(rm_complex_f32));
         for (size_t i = 0; i < n_out; ++i) {
-            p_out[i] = (rm_complex_f32)REAL(v_out)[i];
+            p_out[i].re = (float)REAL(v_out)[2*i+0];
+            p_out[i].im = (float)REAL(v_out)[2*i+1];
         }
         a.out.data = p_out;
         a.out.len = n_out;
         a.out.staging = (rm_complex_f32 *)R_alloc(n_out ? n_out : 1, sizeof(rm_complex_f32));
         SEXP v_scratch = field(args, "scratch");
-        size_t n_scratch = (size_t)XLENGTH(v_scratch) / 1;
-        if (XLENGTH(v_scratch) % 1 != 0) Rf_error("scratch: invalid element width");
+        size_t n_scratch = (size_t)XLENGTH(v_scratch) / 2;
+        if (XLENGTH(v_scratch) % 2 != 0) Rf_error("scratch: invalid element width");
         rm_complex_f32 *p_scratch = (rm_complex_f32 *)R_alloc(n_scratch ? n_scratch : 1, sizeof(rm_complex_f32));
         for (size_t i = 0; i < n_scratch; ++i) {
-            p_scratch[i] = (rm_complex_f32)REAL(v_scratch)[i];
+            p_scratch[i].re = (float)REAL(v_scratch)[2*i+0];
+            p_scratch[i].im = (float)REAL(v_scratch)[2*i+1];
         }
         a.scratch.data = p_scratch;
         a.scratch.len = n_scratch;
@@ -2769,16 +2839,18 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         SET_STRING_ELT(names, 0, Rf_mkChar("status"));
         SET_STRING_ELT(names, 1, Rf_mkChar("argument"));
         SET_STRING_ELT(names, 2, Rf_mkChar("reason"));
-        SEXP o_out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_out*1));
+        SEXP o_out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_out*2));
         if (status == RM_OK) for (size_t i = 0; i < n_out; ++i) {
-            REAL(o_out)[i] = (double)p_out[i];
+            REAL(o_out)[2*i+0] = (double)p_out[i].re;
+            REAL(o_out)[2*i+1] = (double)p_out[i].im;
         }
         SET_VECTOR_ELT(result, 3, o_out);
         SET_STRING_ELT(names, 3, Rf_mkChar("out"));
         UNPROTECT(1);
-        SEXP o_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch*1));
+        SEXP o_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch*2));
         if (status == RM_OK) for (size_t i = 0; i < n_scratch; ++i) {
-            REAL(o_scratch)[i] = (double)p_scratch[i];
+            REAL(o_scratch)[2*i+0] = (double)p_scratch[i].re;
+            REAL(o_scratch)[2*i+1] = (double)p_scratch[i].im;
         }
         SET_VECTOR_ELT(result, 4, o_scratch);
         SET_STRING_ELT(names, 4, Rf_mkChar("scratch"));
@@ -2818,31 +2890,35 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         a.window.len = n_window;
         a.hop = (size_t)whole(scalar(args, "hop"));
         SEXP v_out = field(args, "out");
-        size_t n_out = (size_t)XLENGTH(v_out) / 1;
-        if (XLENGTH(v_out) % 1 != 0) Rf_error("out: invalid element width");
+        size_t n_out = (size_t)XLENGTH(v_out) / 2;
+        if (XLENGTH(v_out) % 2 != 0) Rf_error("out: invalid element width");
         rm_complex_f32 *p_out = (rm_complex_f32 *)R_alloc(n_out ? n_out : 1, sizeof(rm_complex_f32));
         for (size_t i = 0; i < n_out; ++i) {
-            p_out[i] = (rm_complex_f32)REAL(v_out)[i];
+            p_out[i].re = (float)REAL(v_out)[2*i+0];
+            p_out[i].im = (float)REAL(v_out)[2*i+1];
         }
         a.out.data = p_out;
         a.out.len = n_out;
         a.out.staging = (rm_complex_f32 *)R_alloc(n_out ? n_out : 1, sizeof(rm_complex_f32));
         SEXP v_variance = field(args, "variance");
-        size_t n_variance = (size_t)XLENGTH(v_variance) / 1;
-        if (XLENGTH(v_variance) % 1 != 0) Rf_error("variance: invalid element width");
+        size_t n_variance = (size_t)XLENGTH(v_variance) / 3;
+        if (XLENGTH(v_variance) % 3 != 0) Rf_error("variance: invalid element width");
         rm_complexvariance_f32 *p_variance = (rm_complexvariance_f32 *)R_alloc(n_variance ? n_variance : 1, sizeof(rm_complexvariance_f32));
         for (size_t i = 0; i < n_variance; ++i) {
-            p_variance[i] = (rm_complexvariance_f32)REAL(v_variance)[i];
+            p_variance[i].re = (float)REAL(v_variance)[3*i+0];
+            p_variance[i].im = (float)REAL(v_variance)[3*i+1];
+            p_variance[i].covariance = (float)REAL(v_variance)[3*i+2];
         }
         a.variance.data = p_variance;
         a.variance.len = n_variance;
         a.variance.staging = (rm_complexvariance_f32 *)R_alloc(n_variance ? n_variance : 1, sizeof(rm_complexvariance_f32));
         SEXP v_scratch = field(args, "scratch");
-        size_t n_scratch = (size_t)XLENGTH(v_scratch) / 1;
-        if (XLENGTH(v_scratch) % 1 != 0) Rf_error("scratch: invalid element width");
+        size_t n_scratch = (size_t)XLENGTH(v_scratch) / 2;
+        if (XLENGTH(v_scratch) % 2 != 0) Rf_error("scratch: invalid element width");
         rm_complex_f32 *p_scratch = (rm_complex_f32 *)R_alloc(n_scratch ? n_scratch : 1, sizeof(rm_complex_f32));
         for (size_t i = 0; i < n_scratch; ++i) {
-            p_scratch[i] = (rm_complex_f32)REAL(v_scratch)[i];
+            p_scratch[i].re = (float)REAL(v_scratch)[2*i+0];
+            p_scratch[i].im = (float)REAL(v_scratch)[2*i+1];
         }
         a.scratch.data = p_scratch;
         a.scratch.len = n_scratch;
@@ -2866,23 +2942,27 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         SET_STRING_ELT(names, 0, Rf_mkChar("status"));
         SET_STRING_ELT(names, 1, Rf_mkChar("argument"));
         SET_STRING_ELT(names, 2, Rf_mkChar("reason"));
-        SEXP o_out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_out*1));
+        SEXP o_out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_out*2));
         if (status == RM_OK) for (size_t i = 0; i < n_out; ++i) {
-            REAL(o_out)[i] = (double)p_out[i];
+            REAL(o_out)[2*i+0] = (double)p_out[i].re;
+            REAL(o_out)[2*i+1] = (double)p_out[i].im;
         }
         SET_VECTOR_ELT(result, 3, o_out);
         SET_STRING_ELT(names, 3, Rf_mkChar("out"));
         UNPROTECT(1);
-        SEXP o_variance = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_variance*1));
+        SEXP o_variance = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_variance*3));
         if (status == RM_OK) for (size_t i = 0; i < n_variance; ++i) {
-            REAL(o_variance)[i] = (double)p_variance[i];
+            REAL(o_variance)[3*i+0] = (double)p_variance[i].re;
+            REAL(o_variance)[3*i+1] = (double)p_variance[i].im;
+            REAL(o_variance)[3*i+2] = (double)p_variance[i].covariance;
         }
         SET_VECTOR_ELT(result, 4, o_variance);
         SET_STRING_ELT(names, 4, Rf_mkChar("variance"));
         UNPROTECT(1);
-        SEXP o_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch*1));
+        SEXP o_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch*2));
         if (status == RM_OK) for (size_t i = 0; i < n_scratch; ++i) {
-            REAL(o_scratch)[i] = (double)p_scratch[i];
+            REAL(o_scratch)[2*i+0] = (double)p_scratch[i].re;
+            REAL(o_scratch)[2*i+1] = (double)p_scratch[i].im;
         }
         SET_VECTOR_ELT(result, 5, o_scratch);
         SET_STRING_ELT(names, 5, Rf_mkChar("scratch"));
@@ -2919,31 +2999,35 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         a.std_dev.data = p_std_dev;
         a.std_dev.len = n_std_dev;
         SEXP v_out = field(args, "out");
-        size_t n_out = (size_t)XLENGTH(v_out) / 1;
-        if (XLENGTH(v_out) % 1 != 0) Rf_error("out: invalid element width");
+        size_t n_out = (size_t)XLENGTH(v_out) / 2;
+        if (XLENGTH(v_out) % 2 != 0) Rf_error("out: invalid element width");
         rm_complex_f32 *p_out = (rm_complex_f32 *)R_alloc(n_out ? n_out : 1, sizeof(rm_complex_f32));
         for (size_t i = 0; i < n_out; ++i) {
-            p_out[i] = (rm_complex_f32)REAL(v_out)[i];
+            p_out[i].re = (float)REAL(v_out)[2*i+0];
+            p_out[i].im = (float)REAL(v_out)[2*i+1];
         }
         a.out.data = p_out;
         a.out.len = n_out;
         a.out.staging = (rm_complex_f32 *)R_alloc(n_out ? n_out : 1, sizeof(rm_complex_f32));
         SEXP v_variance = field(args, "variance");
-        size_t n_variance = (size_t)XLENGTH(v_variance) / 1;
-        if (XLENGTH(v_variance) % 1 != 0) Rf_error("variance: invalid element width");
+        size_t n_variance = (size_t)XLENGTH(v_variance) / 3;
+        if (XLENGTH(v_variance) % 3 != 0) Rf_error("variance: invalid element width");
         rm_complexvariance_f32 *p_variance = (rm_complexvariance_f32 *)R_alloc(n_variance ? n_variance : 1, sizeof(rm_complexvariance_f32));
         for (size_t i = 0; i < n_variance; ++i) {
-            p_variance[i] = (rm_complexvariance_f32)REAL(v_variance)[i];
+            p_variance[i].re = (float)REAL(v_variance)[3*i+0];
+            p_variance[i].im = (float)REAL(v_variance)[3*i+1];
+            p_variance[i].covariance = (float)REAL(v_variance)[3*i+2];
         }
         a.variance.data = p_variance;
         a.variance.len = n_variance;
         a.variance.staging = (rm_complexvariance_f32 *)R_alloc(n_variance ? n_variance : 1, sizeof(rm_complexvariance_f32));
         SEXP v_scratch = field(args, "scratch");
-        size_t n_scratch = (size_t)XLENGTH(v_scratch) / 1;
-        if (XLENGTH(v_scratch) % 1 != 0) Rf_error("scratch: invalid element width");
+        size_t n_scratch = (size_t)XLENGTH(v_scratch) / 2;
+        if (XLENGTH(v_scratch) % 2 != 0) Rf_error("scratch: invalid element width");
         rm_complex_f32 *p_scratch = (rm_complex_f32 *)R_alloc(n_scratch ? n_scratch : 1, sizeof(rm_complex_f32));
         for (size_t i = 0; i < n_scratch; ++i) {
-            p_scratch[i] = (rm_complex_f32)REAL(v_scratch)[i];
+            p_scratch[i].re = (float)REAL(v_scratch)[2*i+0];
+            p_scratch[i].im = (float)REAL(v_scratch)[2*i+1];
         }
         a.scratch.data = p_scratch;
         a.scratch.len = n_scratch;
@@ -2957,23 +3041,27 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         SET_STRING_ELT(names, 0, Rf_mkChar("status"));
         SET_STRING_ELT(names, 1, Rf_mkChar("argument"));
         SET_STRING_ELT(names, 2, Rf_mkChar("reason"));
-        SEXP o_out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_out*1));
+        SEXP o_out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_out*2));
         if (status == RM_OK) for (size_t i = 0; i < n_out; ++i) {
-            REAL(o_out)[i] = (double)p_out[i];
+            REAL(o_out)[2*i+0] = (double)p_out[i].re;
+            REAL(o_out)[2*i+1] = (double)p_out[i].im;
         }
         SET_VECTOR_ELT(result, 3, o_out);
         SET_STRING_ELT(names, 3, Rf_mkChar("out"));
         UNPROTECT(1);
-        SEXP o_variance = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_variance*1));
+        SEXP o_variance = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_variance*3));
         if (status == RM_OK) for (size_t i = 0; i < n_variance; ++i) {
-            REAL(o_variance)[i] = (double)p_variance[i];
+            REAL(o_variance)[3*i+0] = (double)p_variance[i].re;
+            REAL(o_variance)[3*i+1] = (double)p_variance[i].im;
+            REAL(o_variance)[3*i+2] = (double)p_variance[i].covariance;
         }
         SET_VECTOR_ELT(result, 4, o_variance);
         SET_STRING_ELT(names, 4, Rf_mkChar("variance"));
         UNPROTECT(1);
-        SEXP o_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch*1));
+        SEXP o_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch*2));
         if (status == RM_OK) for (size_t i = 0; i < n_scratch; ++i) {
-            REAL(o_scratch)[i] = (double)p_scratch[i];
+            REAL(o_scratch)[2*i+0] = (double)p_scratch[i].re;
+            REAL(o_scratch)[2*i+1] = (double)p_scratch[i].im;
         }
         SET_VECTOR_ELT(result, 5, o_scratch);
         SET_STRING_ELT(names, 5, Rf_mkChar("scratch"));
@@ -3622,20 +3710,22 @@ static SEXP dispatch(SEXP operation, SEXP args) {
     if (strcmp(op, "tone_frequency_f32") == 0) {
         rm_tonefrequencyargsf32 a = {0};
         SEXP v_x = field(args, "x");
-        size_t n_x = (size_t)XLENGTH(v_x) / 1;
-        if (XLENGTH(v_x) % 1 != 0) Rf_error("x: invalid element width");
+        size_t n_x = (size_t)XLENGTH(v_x) / 2;
+        if (XLENGTH(v_x) % 2 != 0) Rf_error("x: invalid element width");
         rm_complex_f32 *p_x = (rm_complex_f32 *)R_alloc(n_x ? n_x : 1, sizeof(rm_complex_f32));
         for (size_t i = 0; i < n_x; ++i) {
-            p_x[i] = (rm_complex_f32)REAL(v_x)[i];
+            p_x[i].re = (float)REAL(v_x)[2*i+0];
+            p_x[i].im = (float)REAL(v_x)[2*i+1];
         }
         a.x.data = p_x;
         a.x.len = n_x;
         SEXP v_work = field(args, "work");
-        size_t n_work = (size_t)XLENGTH(v_work) / 1;
-        if (XLENGTH(v_work) % 1 != 0) Rf_error("work: invalid element width");
+        size_t n_work = (size_t)XLENGTH(v_work) / 2;
+        if (XLENGTH(v_work) % 2 != 0) Rf_error("work: invalid element width");
         rm_complex_f32 *p_work = (rm_complex_f32 *)R_alloc(n_work ? n_work : 1, sizeof(rm_complex_f32));
         for (size_t i = 0; i < n_work; ++i) {
-            p_work[i] = (rm_complex_f32)REAL(v_work)[i];
+            p_work[i].re = (float)REAL(v_work)[2*i+0];
+            p_work[i].im = (float)REAL(v_work)[2*i+1];
         }
         a.work.data = p_work;
         a.work.len = n_work;
@@ -3659,9 +3749,10 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         SET_STRING_ELT(names, 0, Rf_mkChar("status"));
         SET_STRING_ELT(names, 1, Rf_mkChar("argument"));
         SET_STRING_ELT(names, 2, Rf_mkChar("reason"));
-        SEXP o_work = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_work*1));
+        SEXP o_work = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_work*2));
         if (status == RM_OK) for (size_t i = 0; i < n_work; ++i) {
-            REAL(o_work)[i] = (double)p_work[i];
+            REAL(o_work)[2*i+0] = (double)p_work[i].re;
+            REAL(o_work)[2*i+1] = (double)p_work[i].im;
         }
         SET_VECTOR_ELT(result, 3, o_work);
         SET_STRING_ELT(names, 3, Rf_mkChar("work"));
@@ -3680,39 +3771,43 @@ static SEXP dispatch(SEXP operation, SEXP args) {
     if (strcmp(op, "tone_frequency_u_f32") == 0) {
         rm_tonefrequencyuargsf32 a = {0};
         SEXP v_x = field(args, "x");
-        size_t n_x = (size_t)XLENGTH(v_x) / 1;
-        if (XLENGTH(v_x) % 1 != 0) Rf_error("x: invalid element width");
+        size_t n_x = (size_t)XLENGTH(v_x) / 2;
+        if (XLENGTH(v_x) % 2 != 0) Rf_error("x: invalid element width");
         rm_complex_f32 *p_x = (rm_complex_f32 *)R_alloc(n_x ? n_x : 1, sizeof(rm_complex_f32));
         for (size_t i = 0; i < n_x; ++i) {
-            p_x[i] = (rm_complex_f32)REAL(v_x)[i];
+            p_x[i].re = (float)REAL(v_x)[2*i+0];
+            p_x[i].im = (float)REAL(v_x)[2*i+1];
         }
         a.x.data = p_x;
         a.x.len = n_x;
         SEXP v_std_dev = field(args, "std_dev");
-        size_t n_std_dev = (size_t)XLENGTH(v_std_dev) / 1;
-        if (XLENGTH(v_std_dev) % 1 != 0) Rf_error("std_dev: invalid element width");
+        size_t n_std_dev = (size_t)XLENGTH(v_std_dev) / 2;
+        if (XLENGTH(v_std_dev) % 2 != 0) Rf_error("std_dev: invalid element width");
         rm_complex_f32 *p_std_dev = (rm_complex_f32 *)R_alloc(n_std_dev ? n_std_dev : 1, sizeof(rm_complex_f32));
         for (size_t i = 0; i < n_std_dev; ++i) {
-            p_std_dev[i] = (rm_complex_f32)REAL(v_std_dev)[i];
+            p_std_dev[i].re = (float)REAL(v_std_dev)[2*i+0];
+            p_std_dev[i].im = (float)REAL(v_std_dev)[2*i+1];
         }
         a.std_dev.data = p_std_dev;
         a.std_dev.len = n_std_dev;
         SEXP v_work = field(args, "work");
-        size_t n_work = (size_t)XLENGTH(v_work) / 1;
-        if (XLENGTH(v_work) % 1 != 0) Rf_error("work: invalid element width");
+        size_t n_work = (size_t)XLENGTH(v_work) / 2;
+        if (XLENGTH(v_work) % 2 != 0) Rf_error("work: invalid element width");
         rm_complex_f32 *p_work = (rm_complex_f32 *)R_alloc(n_work ? n_work : 1, sizeof(rm_complex_f32));
         for (size_t i = 0; i < n_work; ++i) {
-            p_work[i] = (rm_complex_f32)REAL(v_work)[i];
+            p_work[i].re = (float)REAL(v_work)[2*i+0];
+            p_work[i].im = (float)REAL(v_work)[2*i+1];
         }
         a.work.data = p_work;
         a.work.len = n_work;
         a.work.staging = (rm_complex_f32 *)R_alloc(n_work ? n_work : 1, sizeof(rm_complex_f32));
         SEXP v_result = field(args, "result");
-        size_t n_result = (size_t)XLENGTH(v_result) / 1;
-        if (XLENGTH(v_result) % 1 != 0) Rf_error("result: invalid element width");
+        size_t n_result = (size_t)XLENGTH(v_result) / 2;
+        if (XLENGTH(v_result) % 2 != 0) Rf_error("result: invalid element width");
         rm_toneresult_f32 *p_result = (rm_toneresult_f32 *)R_alloc(n_result ? n_result : 1, sizeof(rm_toneresult_f32));
         for (size_t i = 0; i < n_result; ++i) {
-            p_result[i] = (rm_toneresult_f32)REAL(v_result)[i];
+            p_result[i].frequency = (float)REAL(v_result)[2*i+0];
+            p_result[i].std_dev = (float)REAL(v_result)[2*i+1];
         }
         a.result.data = p_result;
         a.result.len = n_result;
@@ -3726,16 +3821,18 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         SET_STRING_ELT(names, 0, Rf_mkChar("status"));
         SET_STRING_ELT(names, 1, Rf_mkChar("argument"));
         SET_STRING_ELT(names, 2, Rf_mkChar("reason"));
-        SEXP o_work = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_work*1));
+        SEXP o_work = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_work*2));
         if (status == RM_OK) for (size_t i = 0; i < n_work; ++i) {
-            REAL(o_work)[i] = (double)p_work[i];
+            REAL(o_work)[2*i+0] = (double)p_work[i].re;
+            REAL(o_work)[2*i+1] = (double)p_work[i].im;
         }
         SET_VECTOR_ELT(result, 3, o_work);
         SET_STRING_ELT(names, 3, Rf_mkChar("work"));
         UNPROTECT(1);
-        SEXP o_result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_result*1));
+        SEXP o_result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_result*2));
         if (status == RM_OK) for (size_t i = 0; i < n_result; ++i) {
-            REAL(o_result)[i] = (double)p_result[i];
+            REAL(o_result)[2*i+0] = (double)p_result[i].frequency;
+            REAL(o_result)[2*i+1] = (double)p_result[i].std_dev;
         }
         SET_VECTOR_ELT(result, 4, o_result);
         SET_STRING_ELT(names, 4, Rf_mkChar("result"));
@@ -3747,11 +3844,12 @@ static SEXP dispatch(SEXP operation, SEXP args) {
     if (strcmp(op, "naff_f32") == 0) {
         rm_naffargsf32 a = {0};
         SEXP v_x = field(args, "x");
-        size_t n_x = (size_t)XLENGTH(v_x) / 1;
-        if (XLENGTH(v_x) % 1 != 0) Rf_error("x: invalid element width");
+        size_t n_x = (size_t)XLENGTH(v_x) / 2;
+        if (XLENGTH(v_x) % 2 != 0) Rf_error("x: invalid element width");
         rm_complex_f32 *p_x = (rm_complex_f32 *)R_alloc(n_x ? n_x : 1, sizeof(rm_complex_f32));
         for (size_t i = 0; i < n_x; ++i) {
-            p_x[i] = (rm_complex_f32)REAL(v_x)[i];
+            p_x[i].re = (float)REAL(v_x)[2*i+0];
+            p_x[i].im = (float)REAL(v_x)[2*i+1];
         }
         a.x.data = p_x;
         a.x.len = n_x;
@@ -3767,11 +3865,12 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         a.out.len = n_out;
         a.out.staging = (float *)R_alloc(n_out ? n_out : 1, sizeof(float));
         SEXP v_work = field(args, "work");
-        size_t n_work = (size_t)XLENGTH(v_work) / 1;
-        if (XLENGTH(v_work) % 1 != 0) Rf_error("work: invalid element width");
+        size_t n_work = (size_t)XLENGTH(v_work) / 2;
+        if (XLENGTH(v_work) % 2 != 0) Rf_error("work: invalid element width");
         rm_complex_f32 *p_work = (rm_complex_f32 *)R_alloc(n_work ? n_work : 1, sizeof(rm_complex_f32));
         for (size_t i = 0; i < n_work; ++i) {
-            p_work[i] = (rm_complex_f32)REAL(v_work)[i];
+            p_work[i].re = (float)REAL(v_work)[2*i+0];
+            p_work[i].im = (float)REAL(v_work)[2*i+1];
         }
         a.work.data = p_work;
         a.work.len = n_work;
@@ -3792,9 +3891,10 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         SET_VECTOR_ELT(result, 3, o_out);
         SET_STRING_ELT(names, 3, Rf_mkChar("out"));
         UNPROTECT(1);
-        SEXP o_work = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_work*1));
+        SEXP o_work = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_work*2));
         if (status == RM_OK) for (size_t i = 0; i < n_work; ++i) {
-            REAL(o_work)[i] = (double)p_work[i];
+            REAL(o_work)[2*i+0] = (double)p_work[i].re;
+            REAL(o_work)[2*i+1] = (double)p_work[i].im;
         }
         SET_VECTOR_ELT(result, 4, o_work);
         SET_STRING_ELT(names, 4, Rf_mkChar("work"));
@@ -4174,7 +4274,7 @@ static SEXP dispatch(SEXP operation, SEXP args) {
 }
 
 static const R_CallMethodDef methods[] = {
-    {"spectralest_call", (DL_FUNC)&dispatch, 2},
+    {"spectralest_call", (DL_FUNC)(void (*)(void))&dispatch, 2},
     {NULL, NULL, 0}
 };
 void R_init_rmathspectralest(DllInfo *dll);
