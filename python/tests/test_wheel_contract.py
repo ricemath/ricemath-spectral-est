@@ -148,5 +148,12 @@ class WheelContract(unittest.TestCase):
             self.assertEqual(run.returncode, 0, run.stderr)
 
 
+def load_tests(
+    loader: unittest.TestLoader, _tests: unittest.TestSuite, _pattern: str | None
+) -> unittest.TestSuite:
+    """Load the wheel contract tests through the unittest discovery hook."""
+    return loader.loadTestsFromTestCase(WheelContract)
+
+
 if __name__ == "__main__":
     unittest.main()
