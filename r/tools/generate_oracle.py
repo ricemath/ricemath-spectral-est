@@ -108,8 +108,8 @@ for op, case in cases.items():
         continue
     # Both precisions run the same case, with the header's concrete types.
     single = op + '_f32'
-    tokens = re.findall(r'"[^"\n]*"|\b\w+\b|.', case, re.DOTALL)
-    other = re.findall(r'"[^"\n]*"|\b\w+\b|.', cases[single], re.DOTALL)
+    tokens: list[str] = re.findall(r'"[^"\n]*"|\b\w+\b|.', case, re.DOTALL)
+    other: list[str] = re.findall(r'"[^"\n]*"|\b\w+\b|.', cases[single], re.DOTALL)
     if len(tokens) != len(other):
         raise ValueError('precision case structure differs: ' + op)
     pairs = list(dict.fromkeys((a, b) for a, b in zip(tokens, other) if a != b))
