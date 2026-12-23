@@ -1,0 +1,24 @@
+{
+  "name": "@ricemath/spectral-est",
+  "version": "0.0.0",
+  "description": "Spectrum estimation with stated statistics: windows, Welch, short-time Fourier transform, multitaper, Lomb-Scargle and tone frequencies, each with uncertainties. WebAssembly build.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./ricemath_spectral_est.wasm": "./ricemath_spectral_est.wasm"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "ricemath_spectral_est.wasm",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "repository": "https://github.com/ricemath/ricemath-spectral-est"
+}
