@@ -9,8 +9,10 @@ mod error;
 mod float;
 mod frames;
 mod multitaper;
+mod spread;
 mod taper;
 mod uncertainty;
+mod uneven;
 mod welch;
 mod window;
 
@@ -24,5 +26,9 @@ pub use multitaper::{
 };
 pub use taper::{coherent_gain, dpss, kaiser, noise_bandwidth};
 pub use uncertainty::{ComplexVariance, Polar, polar};
+pub use uneven::{
+    LombScargle, LombScargleUncertainty, false_alarm_probability, fast_scratch_len, lomb_scargle,
+    lomb_scargle_fast, lomb_scargle_u,
+};
 pub use welch::{Detrend, Scaling, Welch, WelchOptions, WelchUncertainty, welch, welch_u};
 pub use window::{CosineWindow, Symmetry, cosine_window};
