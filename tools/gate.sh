@@ -13,6 +13,9 @@ step() { printf '\n== %s\n' "$*"; }
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "generated C header"
+python3 -I tools/gen_capi.py --check
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
@@ -35,6 +38,14 @@ elif have gcc; then
   if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC; fi
   if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES; fi
 fi
+step "C API smoke and documentation example"
+cargo build --offline --locked $J --release -p ricemath-spectral-est-capi
+gcc -std=c99 -Wall -Wextra -Werror -I capi/include capi/tests/smoke.c target/release/libricemath_spectral_est_capi.a -ldl -lpthread -lm -o target/release/c-api-smoke
+target/release/c-api-smoke
+sed -n '/^```c$/,/^```$/p' docs/c-api.md | sed '1d;$d' > target/c-api-example.c
+gcc -std=c99 -Wall -Wextra -Werror -I capi/include target/c-api-example.c target/release/libricemath_spectral_est_capi.a -ldl -lpthread -lm -o target/release/c-api-example
+diff -u <(sed -n '/^```text$/,/^```$/p' docs/c-api.md | sed '1d;$d') <(target/release/c-api-example)
+
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
