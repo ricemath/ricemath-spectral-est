@@ -100,7 +100,7 @@ fn load_frame<T: Float>(x: &[T], window: &[T], data: &mut [Complex<T>]) -> Resul
 /// assert_eq!(out, [Complex::new(4.0, 0.0), Complex::new(-2.0, 0.0)]);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
-pub fn stft<T: Float>(
+pub(crate) fn stft<T: Float>(
     x: &[T],
     window: &[T],
     hop: usize,
@@ -217,7 +217,7 @@ fn inverse_frame<T: Float>(frame: &[Complex<T>], data: &mut [Complex<T>]) -> Res
 /// assert_eq!(out, [1.0, 3.0]);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
-pub fn istft<T: Float>(
+pub(crate) fn istft<T: Float>(
     x: &[Complex<T>],
     window: &[T],
     hop: usize,
@@ -281,7 +281,7 @@ fn analytic_layout<T: Float>(
 /// assert_eq!(out[1], Complex::new(0.0, 1.0));
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
-pub fn analytic_signal<T: Float>(
+pub(crate) fn analytic_signal<T: Float>(
     x: &[T],
     out: &mut [Complex<T>],
     scratch: &mut [Complex<T>],
@@ -391,7 +391,7 @@ fn stft_variance<T: Float>(
 /// assert_eq!(variance[0].re, 0.5);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
-pub fn stft_u<T: Float>(
+pub(crate) fn stft_u<T: Float>(
     x: &[T],
     std_dev: &[T],
     window: &[T],
@@ -510,7 +510,7 @@ fn analytic_variance<T: Float>(
 /// assert_eq!(variance[0].covariance, 0.0);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
-pub fn analytic_signal_u<T: Float>(
+pub(crate) fn analytic_signal_u<T: Float>(
     x: &[T],
     std_dev: &[T],
     out: &mut [Complex<T>],

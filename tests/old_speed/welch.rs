@@ -4,7 +4,7 @@ use crate::{Error, Float};
 
 /// The normalization of each periodogram.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum Scaling {
+pub(crate) enum Scaling {
     /// Power per unit frequency: divide by rate times the window energy.
     #[default]
     Density,
@@ -14,7 +14,7 @@ pub enum Scaling {
 
 /// The operation on each segment before the window is applied.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum Detrend {
+pub(crate) enum Detrend {
     /// Keep the samples.
     None,
     /// Subtract the unweighted segment mean.
@@ -26,25 +26,25 @@ pub enum Detrend {
 ///
 /// The default is no overlap, constant detrending, and density scaling.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct WelchOptions {
+pub(crate) struct WelchOptions {
     /// Samples shared by adjacent segments. Must be less than the window length.
-    pub overlap: usize,
+    pub(crate) overlap: usize,
     /// The operation before the window is applied.
-    pub detrend: Detrend,
+    pub(crate) detrend: Detrend,
     /// The output normalization.
-    pub scaling: Scaling,
+    pub(crate) scaling: Scaling,
 }
 
 /// Caller-owned uncertainty outputs. Each slice needs `window.len()/2 + 1` entries.
 #[derive(Debug)]
-pub struct WelchUncertainty<'a, T> {
+pub(crate) struct WelchUncertainty<'a, T> {
     /// Standard uncertainty from the first derivative of power.
-    pub std_dev: &'a mut [T],
+    pub(crate) std_dev: &'a mut [T],
     /// Expected power of the independent input noise. This is not subtracted.
-    pub bias: &'a mut [T],
+    pub(crate) bias: &'a mut [T],
     /// Equivalent degrees of freedom for independent white Gaussian input samples.
     /// A bin whose detrended filter is zero has zero degrees of freedom.
-    pub degrees_of_freedom: &'a mut [T],
+    pub(crate) degrees_of_freedom: &'a mut [T],
 }
 
 fn invalid(name: &'static str, reason: &'static str) -> Error {
@@ -178,7 +178,7 @@ fn transform<T: Float>(x: &[T], window: &[T], detrend: Detrend, k: usize) -> (f6
 /// Only complete segments contribute. Incomplete final samples are ignored.
 /// Blocks may end at any sample. Their boundaries do not change the result bits.
 #[derive(Debug)]
-pub struct Welch<'a, T> {
+pub(crate) struct Welch<'a, T> {
     window: &'a [T],
     options: WelchOptions,
     power: &'a mut [T],
@@ -213,7 +213,7 @@ impl<'a, T: Float> Welch<'a, T> {
     /// assert_eq!(state.finish()?, 1);
     /// # Ok::<(), ricemath_spectral_est::Error>(())
     /// ```
-    pub fn new(
+    pub(crate) fn new(
         rate: T,
         window: &'a [T],
         options: WelchOptions,
@@ -267,7 +267,7 @@ impl<'a, T: Float> Welch<'a, T> {
     /// assert_eq!(power, [0.0; 2]);
     /// # Ok::<(), ricemath_spectral_est::Error>(())
     /// ```
-    pub fn push(&mut self, x: &[T]) -> Result<(), Error> {
+    pub(crate) fn push(&mut self, x: &[T]) -> Result<(), Error> {
         samples(x)?;
         for value in x {
             let found = self.frame.len();
@@ -320,7 +320,7 @@ impl<'a, T: Float> Welch<'a, T> {
     /// assert!((power[1] - 0.5_f64).abs() < 1e-15);
     /// # Ok::<(), ricemath_spectral_est::Error>(())
     /// ```
-    pub fn finish(self) -> Result<usize, Error> {
+    pub(crate) fn finish(self) -> Result<usize, Error> {
         if self.segments == 0 {
             return Err(invalid("x", "needs one complete segment"));
         }
@@ -364,7 +364,7 @@ impl<'a, T: Float> Welch<'a, T> {
 /// assert_eq!(power, [2.0, 0.0, 0.0]);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
-pub fn welch<T: Float>(
+pub(crate) fn welch<T: Float>(
     x: &[T],
     rate: T,
     window: &[T],
@@ -551,7 +551,7 @@ fn validate_noise<T: Float>(
 /// assert_eq!(degrees, [1.0; 2]);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
-pub fn welch_u<T: Float>(
+pub(crate) fn welch_u<T: Float>(
     x: &[T],
     std_dev: &[T],
     rate: T,

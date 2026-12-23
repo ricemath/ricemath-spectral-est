@@ -4,16 +4,16 @@ use crate::{Error, Float, dpss};
 
 /// The Slepian tapers of a multitaper estimate.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Tapers<T> {
+pub(crate) struct Tapers<T> {
     /// The time-bandwidth product `n*W`. It must be in `(0, n/2)`.
-    pub half_bandwidth: T,
+    pub(crate) half_bandwidth: T,
     /// The number of tapers, at least 1 and at most `n`.
-    pub count: usize,
+    pub(crate) count: usize,
 }
 
 /// How the tapers are weighted in [`multitaper_u`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Weighting {
+pub(crate) enum Weighting {
     /// Every taper has the same weight, as in [`multitaper`].
     Equal,
     /// The adaptive weights of [`multitaper_adaptive`].
@@ -22,13 +22,13 @@ pub enum Weighting {
 
 /// Caller-owned uncertainty outputs of [`multitaper_u`]. Each slice needs `n/2 + 1` entries.
 #[derive(Debug)]
-pub struct MultitaperUncertainty<'a, T> {
+pub(crate) struct MultitaperUncertainty<'a, T> {
     /// Standard uncertainty from the first derivative of the power, with the weights held.
-    pub std_dev: &'a mut [T],
+    pub(crate) std_dev: &'a mut [T],
     /// Expected power of the independent input noise. This is not subtracted.
-    pub bias: &'a mut [T],
+    pub(crate) bias: &'a mut [T],
     /// Equivalent degrees of freedom for white Gaussian input, from the weights.
-    pub degrees_of_freedom: &'a mut [T],
+    pub(crate) degrees_of_freedom: &'a mut [T],
 }
 
 fn invalid(name: &'static str, reason: &'static str) -> Error {
@@ -279,7 +279,7 @@ fn run<T: Float>(
 /// assert!(power[0] > power[4]);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
-pub fn multitaper<T: Float>(
+pub(crate) fn multitaper<T: Float>(
     x: &[T],
     rate: T,
     tapers: Tapers<T>,
@@ -313,7 +313,7 @@ pub fn multitaper<T: Float>(
 /// assert!(power.iter().all(|p| *p >= 0.0));
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
-pub fn multitaper_adaptive<T: Float>(
+pub(crate) fn multitaper_adaptive<T: Float>(
     x: &[T],
     rate: T,
     tapers: Tapers<T>,
@@ -348,7 +348,7 @@ pub fn multitaper_adaptive<T: Float>(
 /// assert!(f.iter().all(|v| *v >= 0.0));
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
-pub fn multitaper_f_test<T: Float>(
+pub(crate) fn multitaper_f_test<T: Float>(
     x: &[T],
     rate: T,
     tapers: Tapers<T>,
@@ -441,7 +441,7 @@ fn sigma<T: Float>(std_dev: &[T], i: usize) -> f64 {
 /// assert!((b[0] - 0.01_f64).abs() < 1e-12);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
-pub fn multitaper_u<T: Float>(
+pub(crate) fn multitaper_u<T: Float>(
     x: &[T],
     std_dev: &[T],
     rate: T,
