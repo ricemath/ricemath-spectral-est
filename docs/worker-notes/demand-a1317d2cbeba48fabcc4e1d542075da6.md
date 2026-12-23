@@ -1,2 +1,3 @@
 Fix perlcritic 'no critic' line format in FFI.pm (needs named policy and ' -- ' reason). Check tools/gate.sh rule.
 - 2026-12-23T13:42:17Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: AGENTS.md, docs/worker-notes/demand-a1317d2cbeba48fabcc4e1d542075da6.md, excel/eslint.config.mjs, excel/package.json, excel/src/engine.ts, excel/src/functions.ts, excel/tests/dispatch.test.ts, excel/tsconfig.json, tools/gate.sh.
+- 2026-12-23T13:43:17Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: AGENTS.md, docs/worker-notes/demand-a1317d2cbeba48fabcc4e1d542075da6.md, excel/eslint.config.mjs, excel/package.json, excel/src/engine.ts, excel/src/functions.ts, excel/tests/dispatch.test.ts, excel/tsconfig.json, tools/gate.sh.
