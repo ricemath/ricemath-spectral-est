@@ -447,7 +447,7 @@ function taperCall(exportName, x, rate, halfBandwidth, tapers, output) {
     [...TAPER_FIELDS, [output, 'Bf'], ['scratch', 'Bf']],
     {
       x: xs, rate, half_bandwidth: halfBandwidth, taper_count: tapers, [output]: Math.floor(n / 2) + 1,
-      scratch: whole('tapers', tapers) * (n + 4) + 3 * n,
+      scratch: whole('tapers', tapers) * (n + 4) + 5 * n,
     },
   );
   return /** @type {Float64Array} */ (r[output]);

@@ -255,7 +255,7 @@ fn run<T: Float>(
 ///
 /// The power is the two-sided density for the `n/2 + 1` frequencies `0..=rate/2`. No mean is
 /// taken off. The tapers are the Slepian sequences of [`dpss`]. `scratch` takes
-/// `count*(n + 4) + 3*n` values.
+/// `count*(n + 4) + 5*n` values.
 ///
 /// # How it fits
 /// [`multitaper_adaptive`](fn@crate::multitaper_adaptive) weights the tapers by their quality. [`multitaper_f_test`](fn@crate::multitaper_f_test) tests for a pure tone. [`multitaper_u`](fn@crate::multitaper_u) adds errors. The tapers come from [`dpss`](fn@crate::dpss). The method is the [multitaper method](https://en.wikipedia.org/wiki/Multitaper).

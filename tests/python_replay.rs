@@ -139,7 +139,7 @@ fn multitaper_part(json: &mut String, x: &[f64], std: &[f64]) -> Result<(), Erro
         Weighting::Adaptive,
         &mut p,
         uncertainty,
-        &mut vec![0.0; 3 * (n + 4) + 3 * n],
+        &mut vec![0.0; 3 * (n + 4) + 5 * n],
     )?;
     let _ = write!(
         json,

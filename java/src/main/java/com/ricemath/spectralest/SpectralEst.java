@@ -184,7 +184,7 @@ public final class SpectralEst {
     }
 
     private static long scratchTapers(long count, int n) {
-        return count * ((long) n + 4) + 3L * n;
+        return count * ((long) n + 4) + 5L * n;
     }
 
     private static int flag(boolean b) {

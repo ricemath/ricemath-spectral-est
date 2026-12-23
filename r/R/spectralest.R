@@ -150,7 +150,7 @@ analytic_signal <- function(x, std_dev = NULL, precision = "double") {
 .taper <- function(op, x, rate, half_bandwidth, taper_count, weighting, std_dev, precision) {
   x <- .real(x, "x"); n <- length(x); count <- .whole(taper_count, "taper_count"); bins <- n %/% 2 + 1
   a <- list(x = x, rate = .real(rate, "rate"), half_bandwidth = .real(half_bandwidth, "half_bandwidth"),
-            taper_count = count, scratch = .zeros(count * (n + 4) + 3 * n))
+            taper_count = count, scratch = .zeros(count * (n + 4) + 5 * n))
   key <- if (op == "multitaper_f_test") "f" else "power"
   a[[key]] <- .zeros(bins)
   if (is.null(std_dev)) return(.call(op, a, precision)[[key]])
