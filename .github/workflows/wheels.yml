@@ -1,0 +1,22 @@
+name: Python wheels
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@cf8d8115f098bbce09c3b430c688cb653932723a
+    with:
+      python-package: pyrmathspectralest
+      c-library-package: ricemath-spectral-est-capi
+      replay-package: ricemath-spectral-est
+      replay-results-variable: PYRMATHSPECTRALEST_EXPECTED
+      package-kind: ctypes
+      library-stem: ricemath_spectral_est_capi
+      c-library-dir: capi
+      test-command: python -m unittest discover -s python/tests -t python -v

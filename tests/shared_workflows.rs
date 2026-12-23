@@ -1,0 +1,56 @@
+//! Checks the shared workflow calls and checkout attributes.
+
+#[test]
+fn build_and_test_jobs_call_pinned_shared_workflows_without_publish() {
+    // Given the package manifests, when the workflow calls are read, then they use these packages.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let pin = "cf8d8115f098bbce09c3b430c688cb653932723a";
+    for (file, shared) in [
+        ("release-ci.yml", "platform-tests"),
+        ("wheels.yml", "platform-wheels"),
+    ] {
+        let text = std::fs::read_to_string(root.join(".github/workflows").join(file)).unwrap();
+        assert!(text.contains(&format!(
+            "uses: ricemath/ricemath-beams/.github/workflows/{shared}.yml@{pin}"
+        )));
+        assert!(text.contains("tags: ['v*']"));
+        assert!(text.contains("workflow_dispatch:"));
+        assert!(text.contains("c-library-package: ricemath-spectral-est-capi"));
+        assert!(!text.contains("runs-on:"));
+        assert!(!text.contains("publish:"));
+        assert!(!text.contains("id-token: write"));
+    }
+    let release = std::fs::read_to_string(root.join(".github/workflows/release-ci.yml")).unwrap();
+    assert!(release.contains("crate-name: ricemath-spectral-est\n"));
+    assert!(release.contains("wasm-package: ricemath-spectral-est-wasm\n"));
+    let wheels = std::fs::read_to_string(root.join(".github/workflows/wheels.yml")).unwrap();
+    for input in [
+        "python-package: pyrmathspectralest",
+        "package-kind: ctypes",
+        "library-stem: ricemath_spectral_est_capi",
+        "c-library-dir: capi",
+        "replay-package: ricemath-spectral-est",
+        "replay-results-variable: PYRMATHSPECTRALEST_EXPECTED",
+        "test-command: python -m unittest discover -s python/tests -t python -v",
+    ] {
+        assert!(wheels.contains(input), "missing input: {input}");
+    }
+}
+
+#[test]
+fn text_checkout_uses_lf_and_binary_assets_stay_binary() {
+    // Given checkout attributes, when Git reads them, then text uses LF and binary assets stay binary.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let attributes = std::fs::read_to_string(root.join(".gitattributes")).unwrap();
+    assert!(attributes.lines().any(|line| line == "* text=auto eol=lf"));
+    for pattern in [
+        "*.wasm", "*.png", "*.jpg", "*.jpeg", "*.gif", "*.ico", "*.pdf", "*.so", "*.dylib",
+        "*.dll", "*.a", "*.lib", "*.whl",
+    ] {
+        assert!(
+            attributes
+                .lines()
+                .any(|line| line == format!("{pattern} binary"))
+        );
+    }
+}
