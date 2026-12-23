@@ -98,10 +98,14 @@ fn python_replay_is_required_by_gate_and_opt_in_elsewhere() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let manifest = std::fs::read_to_string(root.join("Cargo.toml")).unwrap();
     assert!(manifest.contains("python-replay = []"));
-    assert!(manifest.contains(
-        "[[test]]\nname = \"python_replay\"\nrequired-features = [\"python-replay\"]"
-    ));
+    assert!(
+        manifest.contains(
+            "[[test]]\nname = \"python_replay\"\nrequired-features = [\"python-replay\"]"
+        )
+    );
     // Given the gate, when it runs, then the binding replay remains mandatory.
     let gate = std::fs::read_to_string(root.join("tools/gate.sh")).unwrap();
-    assert!(gate.contains("cargo test --offline --locked $J --features python-replay --test python_replay\n"));
+    assert!(gate.contains(
+        "cargo test --offline --locked $J --features python-replay --test python_replay\n"
+    ));
 }

@@ -1,5 +1,5 @@
 //! Replays the fixtures through the Python package and compares the uncertainty functions bit
-//! by bit. The gate builds the C library (`target/release`) before it runs this test.
+//! by bit. This test builds the C library before it runs the Python tests.
 use core::fmt::Write as _;
 use ricemath_spectral_est::{
     Complex, ComplexVariance, CosineWindow, Detrend, Error, LombScargle, LombScargleUncertainty,
@@ -204,6 +204,19 @@ fn python_replays_fixtures_and_uncertainties() {
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("expected.json");
     std::fs::write(&file, json).unwrap();
+    let build = Command::new(env!("CARGO"))
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "--release",
+            "-p",
+            "ricemath-spectral-est-capi",
+        ])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .status()
+        .expect("cargo is needed to build the C library");
+    assert!(build.success(), "the C library build failed");
     let status = Command::new("python3")
         .args([
             "-B",
