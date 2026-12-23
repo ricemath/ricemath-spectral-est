@@ -227,7 +227,7 @@ func TestWelchUncertaintyValuesHaveBatchBitsAndZeroNoiseIsZero(t *testing.T) {
 	welchValueBits[float32](t)
 }
 
-func filled(n int, v float64) []float64 {
+func welchFilled(n int, v float64) []float64 {
 	out := make([]float64, n)
 	for i := range out {
 		out[i] = v
@@ -236,16 +236,16 @@ func filled(n int, v float64) []float64 {
 }
 
 func TestWelchUncertaintyRejectsInvalidStdDevAndShortBuffers(t *testing.T) {
-	ones := filled(4, 1)
+	ones := welchFilled(4, 1)
 	for _, sigma := range [][]float64{
-		{}, filled(2, 0.1), {-0.1}, {math.NaN()}, {math.Inf(1)}, {0.1, 0.1, -0.1, 0.1},
+		{}, welchFilled(2, 0.1), {-0.1}, {math.NaN()}, {math.Inf(1)}, {0.1, 0.1, -0.1, 0.1},
 	} {
-		bufs := [4][]float64{filled(3, 42), filled(3, 42), filled(3, 42), filled(3, 42)}
+		bufs := [4][]float64{welchFilled(3, 42), welchFilled(3, 42), welchFilled(3, 42), welchFilled(3, 42)}
 		err := WelchU(ones, sigma, 1, ones, WelchOptions{}, bufs[0],
 			WelchUncertainty[float64]{StdDev: bufs[1], Bias: bufs[2], DegreesOfFreedom: bufs[3]}, make([]float64, 12))
 		welchNamed(t, err, "std_dev")
 		for _, b := range bufs {
-			if !slices.Equal(b, filled(3, 42)) {
+			if !slices.Equal(b, welchFilled(3, 42)) {
 				t.Fatalf("buffer changed: %v", b)
 			}
 		}
@@ -254,13 +254,13 @@ func TestWelchUncertaintyRejectsInvalidStdDevAndShortBuffers(t *testing.T) {
 	for short, name := range names {
 		var bufs [4][]float64
 		for i := range bufs {
-			bufs[i] = filled(3, 42)
+			bufs[i] = welchFilled(3, 42)
 		}
-		scratch := filled(20, 0)
+		scratch := welchFilled(20, 0)
 		if short < 4 {
-			bufs[short] = filled(2, 42)
+			bufs[short] = welchFilled(2, 42)
 		} else {
-			scratch = filled(19, 0)
+			scratch = welchFilled(19, 0)
 		}
 		err := WelchU(ones, []float64{0.1}, 1, ones, WelchOptions{}, bufs[0],
 			WelchUncertainty[float64]{StdDev: bufs[1], Bias: bufs[2], DegreesOfFreedom: bufs[3]}, scratch)
@@ -366,7 +366,7 @@ func TestWelchFixedSeedMonteCarloChecksScatterBiasAndDegreesOfFreedom(t *testing
 
 func TestWelchSingletonAndZeroDetrendedFiltersHaveZeroUncertaintyBiasAndDegrees(t *testing.T) {
 	for _, n := range []int{1, 2, 3, 9} {
-		x, w := filled(3*n, 2), filled(n, 1)
+		x, w := welchFilled(3*n, 2), welchFilled(n, 1)
 		r := welchUncertain(t, x, []float64{0.1}, w, WelchOptions{})
 		// Subtracting a computed mean can leave roundoff in the value.
 		if math.Abs(r[0][0]) > 64*0x1p-104*float64(n) || r[1][0] != 0 || r[2][0] != 0 || r[3][0] != 0 {
@@ -435,8 +435,8 @@ func TestWelchDensityObeysParsevalAndSpectrumHasTheWindowGain(t *testing.T) {
 }
 
 func TestWelchInvalidStreamBlocksAreAtomicAndIncompleteStreamsReturnAnError(t *testing.T) {
-	p, scratch := filled(3, 42), make([]float64, 12)
-	ones := filled(4, 1)
+	p, scratch := welchFilled(3, 42), make([]float64, 12)
+	ones := welchFilled(4, 1)
 	state, err := NewWelch(1, ones, WelchOptions{}, p, scratch)
 	must(t, err)
 	must(t, state.Push([]float64{1, 2}))
@@ -465,9 +465,9 @@ func TestWelchInvalidStreamBlocksAreAtomicAndIncompleteStreamsReturnAnError(t *t
 func TestWelchUncertaintyPreservesBufferTailsAndIgnoresIncompleteSegments(t *testing.T) {
 	o := WelchOptions{Overlap: 1, Detrend: DetrendNone}
 	x := []float64{1, 2, 3, 4, 5, 6, 7, 100}
-	bufs := [4][]float64{filled(4, 42), filled(4, 42), filled(4, 42), filled(4, 42)}
-	scratch := filled(25, 42)
-	err := WelchU(x, []float64{0.1}, 2, filled(4, 1), o, bufs[0],
+	bufs := [4][]float64{welchFilled(4, 42), welchFilled(4, 42), welchFilled(4, 42), welchFilled(4, 42)}
+	scratch := welchFilled(25, 42)
+	err := WelchU(x, []float64{0.1}, 2, welchFilled(4, 1), o, bufs[0],
 		WelchUncertainty[float64]{StdDev: bufs[1], Bias: bufs[2], DegreesOfFreedom: bufs[3]}, scratch)
 	must(t, err)
 	for i, b := range bufs {
@@ -478,7 +478,7 @@ func TestWelchUncertaintyPreservesBufferTailsAndIgnoresIncompleteSegments(t *tes
 	if scratch[24] != 42 {
 		t.Fatal("scratch tail changed")
 	}
-	want := welchUncertain(t, x[:7], []float64{0.1}, filled(4, 1), o)
+	want := welchUncertain(t, x[:7], []float64{0.1}, welchFilled(4, 1), o)
 	for i := range want {
 		if !slices.Equal(bufs[i][:3], want[i]) {
 			t.Fatalf("output %d: %v != %v", i, bufs[i][:3], want[i])
@@ -488,17 +488,17 @@ func TestWelchUncertaintyPreservesBufferTailsAndIgnoresIncompleteSegments(t *tes
 
 func TestWelchExtremeFiniteInputsReturnOverflowWithoutPanics(t *testing.T) {
 	o := WelchOptions{Detrend: DetrendNone}
-	err := ComputeWelch(filled(2, math.MaxFloat64), 1, filled(2, 1), o, make([]float64, 2), make([]float64, 6))
+	err := ComputeWelch(welchFilled(2, math.MaxFloat64), 1, welchFilled(2, 1), o, make([]float64, 2), make([]float64, 6))
 	if !errors.Is(err, ErrOverflow) {
 		t.Fatalf("welch: %v", err)
 	}
 	two := func() []float64 { return make([]float64, 2) }
-	err = WelchU(filled(2, 1), []float64{math.MaxFloat64}, 1, filled(2, 1), o, two(),
+	err = WelchU(welchFilled(2, 1), []float64{math.MaxFloat64}, 1, welchFilled(2, 1), o, two(),
 		WelchUncertainty[float64]{StdDev: two(), Bias: two(), DegreesOfFreedom: two()}, make([]float64, 16))
 	if !errors.Is(err, ErrOverflow) {
 		t.Fatalf("welch_u: %v", err)
 	}
 	spectrum := WelchOptions{Detrend: DetrendNone, Scaling: ScalingSpectrum}
-	welchNamed(t, ComputeWelch(filled(2, 1), 1, []float64{1, -1}, spectrum, two(), two()), "window")
-	welchNamed(t, ComputeWelch(filled(2, 1), 1, filled(2, 1), WelchOptions{Overlap: math.MaxInt, Detrend: DetrendNone}, two(), two()), "overlap")
+	welchNamed(t, ComputeWelch(welchFilled(2, 1), 1, []float64{1, -1}, spectrum, two(), two()), "window")
+	welchNamed(t, ComputeWelch(welchFilled(2, 1), 1, welchFilled(2, 1), WelchOptions{Overlap: math.MaxInt, Detrend: DetrendNone}, two(), two()), "overlap")
 }
