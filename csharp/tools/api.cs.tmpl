@@ -1,0 +1,370 @@
+    // ---- precision @T@ ----
+
+    /// <summary>Makes a cosine window of the given length.</summary>
+    public static @T@[] CosineWindow@S@(Window window, Symmetry symmetry, int length)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<@T@>(length);
+        var a = new Cosinewindowargs@A@ { Window = (uint)window, Symmetry = (uint)symmetry, Out = o.Native };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_cosine_window@X@(a, &d), &d);
+        return o.Data;
+    }
+
+    /// <summary>Makes a Kaiser window of the given length. The result has no unit.</summary>
+    public static @T@[] Kaiser(@T@ beta, int length)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<@T@>(length);
+        var a = new Kaiserargs@A@ { Beta = beta, Out = o.Native };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_kaiser@X@(a, &d), &d);
+        return o.Data;
+    }
+
+    /// <summary>Gives the mean value of a window.</summary>
+    public static @T@ CoherentGain(ReadOnlySpan<@T@> window)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<@T@>(1);
+        var a = new Coherentgainargs@A@ { Window = p.View(window), Result = o.Native };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_coherent_gain@X@(a, &d), &d);
+        return o.Data[0];
+    }
+
+    /// <summary>Gives the equivalent noise bandwidth of a window, in bins.</summary>
+    public static @T@ NoiseBandwidth(ReadOnlySpan<@T@> window)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<@T@>(1);
+        var a = new Noisebandwidthargs@A@ { Window = p.View(window), Result = o.Native };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_noise_bandwidth@X@(a, &d), &d);
+        return o.Data[0];
+    }
+
+    /// <summary>Makes unit-energy Slepian tapers of the given length. The product is n times W.</summary>
+    public static DpssTapers@S@ Dpss(@T@ halfBandwidth, int count, int length)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<@T@>((long)count * length);
+        var r = p.Buffer<@T@>(count);
+        var w = p.Buffer<double>(3L * length);
+        var a = new Dpssargs@A@ { HalfBandwidth = halfBandwidth, Count = (nuint)count, Out = o.Native, Ratios = r.Native, Work = w.Native };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_dpss@X@(a, &d), &d);
+        return new DpssTapers@S@(Helpers.Rows(o.Data, length, count), r.Data);
+    }
+
+    /// <summary>Gives amplitude and phase (radians) of a complex value, with standard uncertainties.</summary>
+    public static Polar@S@ Polar(Complex@S@ value, ComplexVariance@S@ variance)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<Polar@S@>(1);
+        var a = new Polarargs@A@ { Value = value, Variance = variance, Result = o.Native };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_polar@X@(a, &d), &d);
+        return o.Data[0];
+    }
+
+    /// <summary>Estimates a one-sided Welch power spectrum.</summary>
+    public static @T@[] Welch(ReadOnlySpan<@T@> x, @T@ rate, ReadOnlySpan<@T@> window, int overlap, Detrend detrend, Scaling scaling)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<@T@>(window.Length / 2 + 1);
+        var s = p.Buffer<@T@>((long)x.Length + (2L * window.Length));
+        var a = new Welchargs@A@
+        {
+            X = p.View(x), Rate = rate, Window = p.View(window), Overlap = (nuint)overlap,
+            Detrend = (uint)detrend, Scaling = (uint)scaling, Power = o.Native, Scratch = s.Native,
+        };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_welch@X@(a, &d), &d);
+        return o.Data;
+    }
+
+    /// <summary>Estimates a Welch power spectrum with its standard uncertainty. The std_dev has one value or one for each sample.</summary>
+    public static PowerUncertainty@S@ WelchU(ReadOnlySpan<@T@> x, ReadOnlySpan<@T@> stdDev, @T@ rate, ReadOnlySpan<@T@> window, int overlap, Detrend detrend, Scaling scaling)
+    {
+        using var p = new Pins();
+        var bins = window.Length / 2 + 1;
+        var pw = p.Buffer<@T@>(bins);
+        var un = p.Buffer<@T@>(bins);
+        var bi = p.Buffer<@T@>(bins);
+        var df = p.Buffer<@T@>(bins);
+        var s = p.Buffer<@T@>((long)x.Length + (2L * window.Length));
+        var a = new Welchuargs@A@
+        {
+            X = p.View(x), StdDev = p.View(stdDev), Rate = rate, Window = p.View(window), Overlap = (nuint)overlap,
+            Detrend = (uint)detrend, Scaling = (uint)scaling, Power = pw.Native, UncertaintyStdDev = un.Native,
+            Bias = bi.Native, DegreesOfFreedom = df.Native, Scratch = s.Native,
+        };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_welch_u@X@(a, &d), &d);
+        return new PowerUncertainty@S@(pw.Data, un.Data, bi.Data, df.Data);
+    }
+
+    /// <summary>Makes short-time Fourier frames. Each frame has window.Length / 2 + 1 bins.</summary>
+    public static Complex@S@[][] Stft(ReadOnlySpan<@T@> x, ReadOnlySpan<@T@> window, int hop)
+    {
+        using var p = new Pins();
+        var bins = window.Length / 2 + 1;
+        var size = (long)Helpers.FrameCount(x.Length, window.Length, hop) * bins;
+        var o = p.Buffer<Complex@S@>(size);
+        var s = p.Buffer<Complex@S@>(2L * window.Length);
+        var r = p.Buffer<nuint>(1);
+        var a = new Stftargs@A@ { X = p.View(x), Window = p.View(window), Hop = (nuint)hop, Out = o.Native, Scratch = s.Native, Result = r.Native };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_stft@X@(a, &d), &d);
+        return Helpers.Rows(o.Data, bins, (int)r.Data[0]);
+    }
+
+    /// <summary>Makes short-time Fourier frames with the exact variance of each value.</summary>
+    public static StftUncertainty@S@ StftU(ReadOnlySpan<@T@> x, ReadOnlySpan<@T@> stdDev, ReadOnlySpan<@T@> window, int hop)
+    {
+        using var p = new Pins();
+        var bins = window.Length / 2 + 1;
+        var size = (long)Helpers.FrameCount(x.Length, window.Length, hop) * bins;
+        var o = p.Buffer<Complex@S@>(size);
+        var v = p.Buffer<ComplexVariance@S@>(size);
+        var s = p.Buffer<Complex@S@>(2L * window.Length);
+        var r = p.Buffer<nuint>(1);
+        var a = new Stftuargs@A@
+        {
+            X = p.View(x), StdDev = p.View(stdDev), Window = p.View(window), Hop = (nuint)hop,
+            Out = o.Native, Variance = v.Native, Scratch = s.Native, Result = r.Native,
+        };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_stft_u@X@(a, &d), &d);
+        var n = (int)r.Data[0];
+        return new StftUncertainty@S@(Helpers.Rows(o.Data, bins, n), Helpers.Rows(v.Data, bins, n));
+    }
+
+    /// <summary>Rebuilds samples from short-time Fourier frames by overlap-add.</summary>
+    public static @T@[] Istft(Complex@S@[][] frames, ReadOnlySpan<@T@> window, int hop)
+    {
+        using var p = new Pins();
+        var flat = Helpers.Flatten(frames);
+        var covered = frames.Length > 0 ? ((long)(frames.Length - 1) * hop) + window.Length : 0;
+        var o = p.Buffer<@T@>(covered);
+        var s = p.Buffer<Complex@S@>(2L * window.Length);
+        var r = p.Buffer<nuint>(1);
+        var a = new Istftargs@A@ { X = p.View<Complex@S@>(flat), Window = p.View(window), Hop = (nuint)hop, Out = o.Native, Scratch = s.Native, Result = r.Native };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_istft@X@(a, &d), &d);
+        return o.Data.AsSpan(0, (int)r.Data[0]).ToArray();
+    }
+
+    /// <summary>Gives the analytic signal of real samples.</summary>
+    public static Complex@S@[] AnalyticSignal(ReadOnlySpan<@T@> x)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<Complex@S@>(x.Length);
+        var s = p.Buffer<Complex@S@>(2L * x.Length);
+        var a = new Analyticsignalargs@A@ { X = p.View(x), Out = o.Native, Scratch = s.Native };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_analytic_signal@X@(a, &d), &d);
+        return o.Data;
+    }
+
+    /// <summary>Gives the analytic signal with the exact variance of each sample.</summary>
+    public static AnalyticUncertainty@S@ AnalyticSignalU(ReadOnlySpan<@T@> x, ReadOnlySpan<@T@> stdDev)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<Complex@S@>(x.Length);
+        var v = p.Buffer<ComplexVariance@S@>(x.Length);
+        var s = p.Buffer<Complex@S@>(3L * x.Length);
+        var a = new Analyticsignaluargs@A@ { X = p.View(x), StdDev = p.View(stdDev), Out = o.Native, Variance = v.Native, Scratch = s.Native };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_analytic_signal_u@X@(a, &d), &d);
+        return new AnalyticUncertainty@S@(o.Data, v.Data);
+    }
+
+    /// <summary>Estimates a one-sided multitaper power density with equal weights.</summary>
+    public static @T@[] Multitaper(ReadOnlySpan<@T@> x, @T@ rate, @T@ halfBandwidth, int taperCount)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<@T@>((x.Length / 2) + 1);
+        var s = p.Buffer<double>(Helpers.TaperScratch(taperCount, x.Length));
+        var a = new Multitaperargs@A@ { X = p.View(x), Rate = rate, HalfBandwidth = halfBandwidth, TaperCount = (nuint)taperCount, Power = o.Native, Scratch = s.Native };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_multitaper@X@(a, &d), &d);
+        return o.Data;
+    }
+
+    /// <summary>Estimates a one-sided multitaper power density with adaptive weights.</summary>
+    public static @T@[] MultitaperAdaptive(ReadOnlySpan<@T@> x, @T@ rate, @T@ halfBandwidth, int taperCount)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<@T@>((x.Length / 2) + 1);
+        var s = p.Buffer<double>(Helpers.TaperScratch(taperCount, x.Length));
+        var a = new Multitaperadaptiveargs@A@ { X = p.View(x), Rate = rate, HalfBandwidth = halfBandwidth, TaperCount = (nuint)taperCount, Power = o.Native, Scratch = s.Native };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_multitaper_adaptive@X@(a, &d), &d);
+        return o.Data;
+    }
+
+    /// <summary>Gives the F statistic for a line at each frequency. It needs at least two tapers.</summary>
+    public static @T@[] MultitaperFTest(ReadOnlySpan<@T@> x, @T@ rate, @T@ halfBandwidth, int taperCount)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<@T@>((x.Length / 2) + 1);
+        var s = p.Buffer<double>(Helpers.TaperScratch(taperCount, x.Length));
+        var a = new Multitaperftestargs@A@ { X = p.View(x), Rate = rate, HalfBandwidth = halfBandwidth, TaperCount = (nuint)taperCount, F = o.Native, Scratch = s.Native };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_multitaper_f_test@X@(a, &d), &d);
+        return o.Data;
+    }
+
+    /// <summary>Estimates a multitaper power density with its standard uncertainty.</summary>
+    public static PowerUncertainty@S@ MultitaperU(ReadOnlySpan<@T@> x, ReadOnlySpan<@T@> stdDev, @T@ rate, @T@ halfBandwidth, int taperCount, Weighting weighting)
+    {
+        using var p = new Pins();
+        var bins = (x.Length / 2) + 1;
+        var pw = p.Buffer<@T@>(bins);
+        var un = p.Buffer<@T@>(bins);
+        var bi = p.Buffer<@T@>(bins);
+        var df = p.Buffer<@T@>(bins);
+        var s = p.Buffer<double>(Helpers.TaperScratch(taperCount, x.Length));
+        var a = new Multitaperuargs@A@
+        {
+            X = p.View(x), StdDev = p.View(stdDev), Rate = rate, HalfBandwidth = halfBandwidth, TaperCount = (nuint)taperCount,
+            Weighting = (uint)weighting, Power = pw.Native, UncertaintyStdDev = un.Native, Bias = bi.Native,
+            DegreesOfFreedom = df.Native, Scratch = s.Native,
+        };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_multitaper_u@X@(a, &d), &d);
+        return new PowerUncertainty@S@(pw.Data, un.Data, bi.Data, df.Data);
+    }
+
+    /// <summary>Gives the Lomb-Scargle power of uneven samples. Frequencies are in cycles per time unit.</summary>
+    public static @T@[] LombScargle(ReadOnlySpan<@T@> t, ReadOnlySpan<@T@> y, ReadOnlySpan<@T@> stdDev, ReadOnlySpan<@T@> frequencies, int terms, bool fitMean)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<@T@>(frequencies.Length);
+        var a = new Lombscargleargs@A@
+        {
+            T = p.View(t), Y = p.View(y), StdDev = p.View(stdDev), Frequencies = p.View(frequencies),
+            Terms = (nuint)terms, FitMean = fitMean ? 1u : 0u, Power = o.Native,
+        };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_lomb_scargle@X@(a, &d), &d);
+        return o.Data;
+    }
+
+    /// <summary>Gives the number of doubles that the fast Lomb-Scargle method needs as scratch.</summary>
+    public static long FastScratchLen@S@(int count, int terms, bool fitMean)
+    {
+        using var p = new Pins();
+        var r = p.Buffer<nuint>(1);
+        var a = new Fastscratchlenargs@A@ { Count = (nuint)count, Terms = (nuint)terms, FitMean = fitMean ? 1u : 0u, Result = r.Native };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_fast_scratch_len@X@(a, &d), &d);
+        return (long)r.Data[0];
+    }
+
+    /// <summary>Gives a fast approximation of the Lomb-Scargle power. The frequencies are evenly spaced.</summary>
+    public static @T@[] LombScargleFast(ReadOnlySpan<@T@> t, ReadOnlySpan<@T@> y, ReadOnlySpan<@T@> stdDev, ReadOnlySpan<@T@> frequencies, int terms, bool fitMean)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<@T@>(frequencies.Length);
+        var s = p.Buffer<double>(FastScratchLen@S@(frequencies.Length, terms, fitMean));
+        var a = new Lombscarglefastargs@A@
+        {
+            T = p.View(t), Y = p.View(y), StdDev = p.View(stdDev), Frequencies = p.View(frequencies),
+            Terms = (nuint)terms, FitMean = fitMean ? 1u : 0u, Power = o.Native, Scratch = s.Native,
+        };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_lomb_scargle_fast@X@(a, &d), &d);
+        return o.Data;
+    }
+
+    /// <summary>Gives the Lomb-Scargle power with its standard uncertainty and bias.</summary>
+    public static LombScargleUncertainty@S@ LombScargleU(ReadOnlySpan<@T@> t, ReadOnlySpan<@T@> y, ReadOnlySpan<@T@> stdDev, ReadOnlySpan<@T@> frequencies, int terms, bool fitMean)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<@T@>(frequencies.Length);
+        var u = p.Buffer<@T@>(frequencies.Length);
+        var b = p.Buffer<@T@>(frequencies.Length);
+        var a = new Lombscargleuargs@A@
+        {
+            T = p.View(t), Y = p.View(y), StdDev = p.View(stdDev), Frequencies = p.View(frequencies),
+            Terms = (nuint)terms, FitMean = fitMean ? 1u : 0u, Power = o.Native, UncertaintyStdDev = u.Native, Bias = b.Native,
+        };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_lomb_scargle_u@X@(a, &d), &d);
+        return new LombScargleUncertainty@S@(o.Data, u.Data, b.Data);
+    }
+
+    /// <summary>Gives the probability that noise alone makes a Lomb-Scargle peak of this power.</summary>
+    public static @T@ FalseAlarmProbability(@T@ power, int samples, int terms, bool fitMean)
+    {
+        using var p = new Pins();
+        var r = p.Buffer<@T@>(1);
+        var a = new Falsealarmprobabilityargs@A@ { Power = power, Samples = (nuint)samples, Terms = (nuint)terms, FitMean = fitMean ? 1u : 0u, Result = r.Native };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_false_alarm_probability@X@(a, &d), &d);
+        return r.Data[0];
+    }
+
+    /// <summary>Gives the frequency of the strongest tone, in cycles per sample.</summary>
+    public static @T@ ToneFrequency(ReadOnlySpan<Complex@S@> x)
+    {
+        using var p = new Pins();
+        var w = p.Buffer<Complex@S@>(x.Length);
+        var r = p.Buffer<@T@>(1);
+        var a = new Tonefrequencyargs@A@ { X = p.View(x), Work = w.Native, Result = r.Native };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_tone_frequency@X@(a, &d), &d);
+        return r.Data[0];
+    }
+
+    /// <summary>Gives the tone frequency and its standard uncertainty. The std_dev has one value or one for each sample.</summary>
+    public static ToneResult@S@ ToneFrequencyU(ReadOnlySpan<Complex@S@> x, ReadOnlySpan<Complex@S@> stdDev)
+    {
+        using var p = new Pins();
+        var w = p.Buffer<Complex@S@>(x.Length);
+        var r = p.Buffer<ToneResult@S@>(1);
+        var a = new Tonefrequencyuargs@A@ { X = p.View(x), StdDev = p.View(stdDev), Work = w.Native, Result = r.Native };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_tone_frequency_u@X@(a, &d), &d);
+        return r.Data[0];
+    }
+
+    /// <summary>Gives the frequencies of the strongest tones, strongest first, in cycles per sample.</summary>
+    public static @T@[] Naff(ReadOnlySpan<Complex@S@> x, int count)
+    {
+        using var p = new Pins();
+        var w = p.Buffer<Complex@S@>(x.Length);
+        var o = p.Buffer<@T@>(count);
+        var a = new Naffargs@A@ { X = p.View(x), Count = (nuint)count, Out = o.Native, Work = w.Native };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_naff@X@(a, &d), &d);
+        return o.Data;
+    }
+
+    internal static @T@[] WelchStreamCall(int op, @T@ rate, int overlap, Detrend detrend, Scaling scaling, @T@[] window, @T@[] block, @T@[] archive, int used)
+    {
+        using var p = new Pins();
+        var ar = p.Buffer<@T@>((@T@[])archive.Clone());
+        var us = p.Buffer<nuint>(new[] { (nuint)used });
+        var r = p.Buffer<nuint>(1);
+        var o = p.Buffer<@T@>((window.Length / 2) + 1);
+        var s = p.Buffer<@T@>(window.Length);
+        var a = new Welchstreamargs@A@
+        {
+            Rate = rate, Overlap = (nuint)overlap, Detrend = (uint)detrend, Scaling = (uint)scaling,
+            Window = p.View<@T@>(window), X = p.View<@T@>(op == 1 ? block : Array.Empty<@T@>()),
+            Archive = ar.Native, Used = us.Native, Result = r.Native, Power = o.Native, Scratch = s.Native,
+        };
+        Detail d = default;
+        var status = op switch
+        {
+            0 => Native.rm_spectralest_welch_new@X@(a, &d),
+            1 => Native.rm_spectralest_welch_push@X@(a, &d),
+            _ => Native.rm_spectralest_welch_finish@X@(a, &d),
+        };
+        Errors.Check(status, &d);
+        return o.Data;
+    }

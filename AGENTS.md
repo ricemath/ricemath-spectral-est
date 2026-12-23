@@ -36,5 +36,6 @@ Read `PLAN.md` first.
 6. Write documents in short, simple sentences (ASD-STE100).
 7. The Excel add-in `excel/` holds Office.js custom functions over the wasm wrapper (erasable TypeScript, no runtime dependency, namespace `SPECTRALEST`); Excel rows edit only `excel/` (the document row also `docs/excel.md` and `README.md`), add at most 30 new files, keep every file prettier clean and the Excel steps of `tools/gate.sh` green, never run `npm install` in the gate, and write a lint exception only as `// eslint-disable-next-line <rule> -- <reason>`.
 8. The Perl dist `perl/` (Math::RiceMath::SpectralEst) binds the C library with FFI::Platypus (its only runtime dependency; tests use Test2::V0); Perl rows edit only `perl/` (the document row also `docs/perl.md` and `README.md`), add at most 30 new files, keep the Perl steps of `tools/gate.sh` green, and write a lint exception only as `## no critic (Policy::Name) -- reason`.
+9. The C# assembly `csharp/` (RiceMath.SpectralEst) binds the C library with `LibraryImport` and no package; C# rows edit only `csharp/` (`csharp/src/Native.g.cs` and `csharp/src/SpectralEst.g.cs` come from `csharp/tools/gen.py`), add at most 30 new files, keep the C# steps of `tools/gate.sh` green, and keep `dotnet format --verify-no-changes` clean.
 
 The `capi/` crate uses `unsafe` only at the C boundary. Each use needs a `// SAFETY:` comment.
