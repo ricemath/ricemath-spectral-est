@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** One call of the C library: builds the request struct, calls, and reads the buffers back. */
+@SuppressWarnings("restricted")
 final class Native {
     static final String PROPERTY = "ricemath.spectral-est.lib";
     static final String ENVIRONMENT = "RICEMATH_SPECTRAL_EST_LIB";

@@ -22,6 +22,7 @@ import com.ricemath.spectralest.Types.Symmetry;
 import com.ricemath.spectralest.Types.ToneResult;
 import com.ricemath.spectralest.Types.ToneResultF;
 import com.ricemath.spectralest.Types.Weighting;
+import com.ricemath.spectralest.Types.Window;
 import java.util.Map;
 
 /**
@@ -217,7 +218,7 @@ public final class SpectralEst {
      * @param length the number of samples
      * @return the window values
      */
-    public static float[] cosineWindow(Window window, Symmetry symmetry, int length, float unused) {
+    public static float[] cosineWindowF(Window window, Symmetry symmetry, int length) {
         return narrow(cosineWindowImpl(true, window, symmetry, length));
     }
 
@@ -853,10 +854,9 @@ public final class SpectralEst {
      * @param count the number of frequencies
      * @param terms the number of harmonics
      * @param fitMean true to fit a mean
-     * @param unused marks the float form
      * @return the length in numbers
      */
-    public static long fastScratchLen(int count, int terms, boolean fitMean, float unused) {
+    public static long fastScratchLenF(int count, int terms, boolean fitMean) {
         return (long) call("fast_scratch_len", true).size("count", count).size("terms", terms)
                 .code("fit_mean", flag(fitMean)).buffer("result", 'z', 1).run().get("result")[0];
     }
@@ -1021,7 +1021,7 @@ public final class SpectralEst {
 
     static double[] stream(String op, boolean s, double rate, int overlap, Detrend d, Scaling sc, double[] window,
             double[] block, double[] archive, int used) {
-        Map<String, double[]> r = call(op, s).real("rate", rate).size("overlap", overlap).code("detrend", d.ordinal())
+        Map<String, double[]> r = new Native(op, s).real("rate", rate).size("overlap", overlap).code("detrend", d.ordinal())
                 .code("scaling", sc.ordinal()).view("window", 'f', window).view("x", 'f', block)
                 .buffer("archive", 'f', archive).buffer("used", 'z', new double[] {used}).buffer("result", 'z', 1)
                 .buffer("power", 'f', window.length / 2 + 1).buffer("scratch", 'f', window.length).run();
