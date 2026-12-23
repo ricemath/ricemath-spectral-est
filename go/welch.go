@@ -455,3 +455,252 @@ func ComputeWelch[T Float](x []T, rate T, window []T, options WelchOptions, powe
 	_, err = state.Finish()
 	return err
 }
+
+// welchKernels fills a and b with the window times cos and sin at bin k, minus
+// their means when the detrend is constant.
+func welchKernels[T Float](window []T, detrend Detrend, k int, table []T, a, b []T) error {
+	sumA, sumB := 0.0, 0.0
+	n := len(window)
+	step := welchReduce(k, 1, n)
+	r := 0
+	for j, w := range window {
+		sin, cos := welchLookup(table, r)
+		r = welchAdvance(r, step, n)
+		va, err := welchFinite[T](float64(toF64(w) * cos))
+		if err != nil {
+			return err
+		}
+		vb, err := welchFinite[T](float64(toF64(w) * sin))
+		if err != nil {
+			return err
+		}
+		a[j], b[j] = va, vb
+		sumA += toF64(va)
+		sumB += toF64(vb)
+	}
+	if detrend != DetrendConstant {
+		return nil
+	}
+	for j := range window {
+		va, err := welchFinite[T](toF64(a[j]) - sumA/welchReal(n))
+		if err != nil {
+			return err
+		}
+		vb, err := welchFinite[T](toF64(b[j]) - sumB/welchReal(n))
+		if err != nil {
+			return err
+		}
+		a[j], b[j] = va, vb
+	}
+	return nil
+}
+
+// welchLagSums gives the four cross sums of the kernels at one lag.
+func welchLagSums[T Float](a, b []T, offset int) (aa, ab, ba, bb float64) {
+	for i := offset; i < len(a); i++ {
+		a1, b1 := toF64(a[i]), toF64(b[i])
+		a2, b2 := toF64(a[i-offset]), toF64(b[i-offset])
+		aa += float64(a1 * a2)
+		ab += float64(a1 * b2)
+		ba += float64(b1 * a2)
+		bb += float64(b1 * b2)
+	}
+	return aa, ab, ba, bb
+}
+
+// welchDegrees gives tr(A)^2/tr(A^2), with all real and imaginary cross
+// terms. This includes the noncircular bins of finite windows and the effects
+// of detrending.
+func welchDegrees[T Float](a, b []T, hop, count int) float64 {
+	trace := 0.0
+	for i := range a {
+		trace = trace + float64(toF64(a[i])*toF64(a[i])) + float64(toF64(b[i])*toF64(b[i]))
+	}
+	if trace == 0 {
+		return 0.0
+	}
+	squareTrace := 0.0
+	last := min(count-1, (len(a)-1)/hop)
+	for lag := 0; lag <= last; lag++ {
+		aa, ab, ba, bb := welchLagSums(a, b, lag*hop)
+		pairs := welchReal(count - lag)
+		if lag != 0 {
+			pairs *= 2.0
+		}
+		cross := float64(aa*aa) + float64(ab*ab) + float64(ba*ba) + float64(bb*bb)
+		squareTrace += float64(pairs * cross)
+	}
+	return welchReal(count) * welchReal(count) * trace * trace / squareTrace
+}
+
+func welchSigma[T Float](stdDev []T, i int) float64 {
+	switch {
+	case i < len(stdDev):
+		return toF64(stdDev[i])
+	case len(stdDev) > 0:
+		return toF64(stdDev[0])
+	}
+	return 0.0
+}
+
+// welchNoiseBin holds what the moments of one bin need.
+type welchNoiseBin[T Float] struct {
+	x, stdDev, window []T
+	options           WelchOptions
+	a, b, table       []T
+}
+
+// moments gives the standard uncertainty and the noise bias of bin k, before
+// the scaling. gradient is the workspace with len(x) entries.
+func (nb *welchNoiseBin[T]) moments(k int, gradient []T) (std, bias float64, err error) {
+	clear(gradient)
+	n := len(nb.window)
+	hop := n - nb.options.Overlap
+	for start := 0; start+n <= len(nb.x); start += hop {
+		frame := nb.x[start : start+n]
+		mean := welchMean(frame, nb.options.Detrend)
+		re, im := welchTransform(frame, nb.window, mean, nb.table, k)
+		shared := gradient[start : start+n]
+		for j := range shared {
+			a, b := toF64(nb.a[j]), toF64(nb.b[j])
+			cross := float64(re*a) + float64(im*b)
+			shared[j], err = welchFinite[T](toF64(shared[j]) + float64(2.0*cross))
+			if err != nil {
+				return 0, 0, err
+			}
+			sd := welchSigma(nb.stdDev, start+j)
+			bias += float64(float64(sd*sd) * (float64(a*a) + float64(b*b)))
+		}
+	}
+	variance := 0.0
+	for i, d := range gradient {
+		v := toF64(d) * welchSigma(nb.stdDev, i)
+		variance += float64(v * v)
+	}
+	return math.Sqrt(variance), bias, nil
+}
+
+func welchValidateNoise[T Float](x, stdDev []T, bins int, out WelchUncertainty[T]) error {
+	if len(stdDev) != 1 && len(stdDev) != len(x) {
+		return welchLength("std_dev", len(x), len(stdDev))
+	}
+	for _, v := range stdDev {
+		if !isFinite(v) || v < 0 {
+			return welchInvalid("std_dev", "each value must be finite and nonnegative")
+		}
+	}
+	if err := welchBuffer("uncertainty.std_dev", bins, len(out.StdDev)); err != nil {
+		return err
+	}
+	if err := welchBuffer("uncertainty.bias", bins, len(out.Bias)); err != nil {
+		return err
+	}
+	return welchBuffer("uncertainty.degrees_of_freedom", bins, len(out.DegreesOfFreedom))
+}
+
+// welchUSize checks the sizes of WelchU and gives the number of segments and
+// the length of scratch that it needs.
+func welchUSize[T Float](x, stdDev, window []T, options WelchOptions, power []T, out WelchUncertainty[T]) (count, needed int, err error) {
+	n := len(window)
+	bins := n/2 + 1
+	count = 1 + (len(x)-n)/(n-options.Overlap)
+	if uint64(count) > math.MaxUint32 {
+		return 0, 0, welchOverflow()
+	}
+	if err = welchBuffer("power", bins, len(power)); err != nil {
+		return 0, 0, err
+	}
+	if err = welchValidateNoise(x, stdDev, bins, out); err != nil {
+		return 0, 0, err
+	}
+	table, ok := welchTableLen[T](n)
+	if !ok || n > (math.MaxInt-len(x)-table)/2 {
+		return 0, 0, welchOverflow()
+	}
+	return count, 2*n + len(x) + table, nil
+}
+
+// WelchU gives the Welch power, its uncertainty, its noise bias and its
+// degrees of freedom (Rust welch_u). Use it when the samples have a known
+// error.
+//
+// stdDev has one standard uncertainty per sample, or one for all samples, in
+// the unit of x. Sample errors are independent. Power is quadratic, so the
+// standard uncertainty is a first-order approximation. Derivatives of shared
+// samples are added across segments before their squares are summed. The bias
+// is the exact expected power of the noise alone, including constant
+// detrending. It is returned, not subtracted. The degrees of freedom are
+// tr(A)^2/tr(A*A) for the quadratic power matrix A, with no unit. They
+// describe independent white Gaussian input samples, including overlap and
+// finite-window real and imaginary correlations. A zero filter gives zero
+// degrees.
+//
+// Power has the same bits as ComputeWelch. A zero stdDev gives zero
+// uncertainty and bias. The uncertainty outputs have the unit of power and
+// need n/2+1 entries each. scratch needs len(x)+2*n entries and the table of
+// sine and cosine values: 2*n more for float64, 6*n more for float32. Extra
+// output and scratch entries are unchanged.
+//
+// It gives the errors of ComputeWelch. An invalid stdDev length, a negative
+// value or a non-finite value gives an error that names std_dev. A short
+// uncertainty buffer names its field. A short scratch names scratch. Input
+// errors leave outputs unchanged. Size arithmetic or a non-finite result
+// gives an *OverflowError; outputs may then be partial. At most 2^32-1
+// complete segments are supported.
+func WelchU[T Float](x []T, stdDev []T, rate T, window []T, options WelchOptions, power []T, uncertainty WelchUncertainty[T], scratch []T) error {
+	denominator, err := welchNormalization(rate, window, options)
+	if err != nil {
+		return err
+	}
+	if err = welchBuffer("x", len(window), len(x)); err != nil {
+		return err
+	}
+	if err = welchSamples(x); err != nil {
+		return err
+	}
+	count, needed, err := welchUSize(x, stdDev, window, options, power, uncertainty)
+	if err != nil {
+		return err
+	}
+	if err = welchBuffer("scratch", needed, len(scratch)); err != nil {
+		return err
+	}
+	if err = ComputeWelch(x, rate, window, options, power, scratch); err != nil {
+		return err
+	}
+	n := len(window)
+	used := scratch[:needed]
+	gradient := used[:len(x)]
+	nb := &welchNoiseBin[T]{
+		x: x, stdDev: stdDev, window: window, options: options,
+		a: used[len(x) : len(x)+n], b: used[len(x)+n : len(x)+2*n], table: used[len(x)+2*n:],
+	}
+	welchFill(nb.table, n)
+	for k := 0; k < n/2+1; k++ {
+		if err = welchUBin(nb, k, gradient, uncertainty, denominator, count); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// welchUBin writes the uncertainty outputs of bin k.
+func welchUBin[T Float](nb *welchNoiseBin[T], k int, gradient []T, out WelchUncertainty[T], denominator float64, count int) error {
+	n := len(nb.window)
+	if err := welchKernels(nb.window, nb.options.Detrend, k, nb.table, nb.a, nb.b); err != nil {
+		return err
+	}
+	std, expected, err := nb.moments(k, gradient)
+	if err != nil {
+		return err
+	}
+	scale := welchSide(k, n) / denominator / welchReal(count)
+	if out.StdDev[k], err = welchFinite[T](float64(std * scale)); err != nil {
+		return err
+	}
+	if out.Bias[k], err = welchFinite[T](float64(expected * scale)); err != nil {
+		return err
+	}
+	out.DegreesOfFreedom[k], err = welchFinite[T](welchDegrees(nb.a, nb.b, n-nb.options.Overlap, count))
+	return err
+}
