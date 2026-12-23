@@ -46,6 +46,14 @@ sed -n '/^```c$/,/^```$/p' docs/c-api.md | sed '1d;$d' > target/c-api-example.c
 gcc -std=c99 -Wall -Wextra -Werror -I capi/include target/c-api-example.c target/release/libricemath_spectral_est_capi.a -ldl -lpthread -lm -o target/release/c-api-example
 diff -u <(sed -n '/^```text$/,/^```$/p' docs/c-api.md | sed '1d;$d') <(target/release/c-api-example)
 
+step "WebAssembly package: build the wasm file, check the JavaScript types"
+if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-spectral-est-wasm
+  cp target/wasm32-unknown-unknown/release/ricemath_spectral_est_wasm.wasm wasm/js/ricemath_spectral_est.wasm
+else
+  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed on this host"
+fi
+
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi

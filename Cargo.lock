@@ -26,5 +26,6 @@ dependencies = [
 name = "ricemath-spectral-est-wasm"
 version = "0.0.0"
 dependencies = [
+ "ricemath-spectral-est",
  "ricemath-spectral-est-capi",
 ]

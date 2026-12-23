@@ -53,8 +53,11 @@ for (const r of rows('stft')) {
   const n = Number(r.args[0]);
   const got = lib.stft(list(r.args[2]), hann(n), Number(r.args[1]));
   close(got.values, list(r.value), 128 * EPS * r.scale, 'stft');
-  const back = lib.istft(got.values, hann(n), Number(r.args[1]));
-  assert.ok(back.length >= n);
+  const rect = lib.cosineWindow('rectangular', 'periodic', n);
+  const signal = list(r.args[2]);
+  const frames = lib.stft(signal, rect, Number(r.args[1]));
+  const back = lib.istft(frames.values, rect, Number(r.args[1]));
+  close(back, signal.slice(0, back.length), 1e-12, 'istft');
 }
 for (const r of rows('analytic_signal')) {
   close(lib.analyticSignal(list(r.args[0])), list(r.value), 128 * EPS * r.scale, 'analytic');
@@ -69,10 +72,9 @@ for (const [name, f] of Object.entries(taper)) {
   }
 }
 for (const r of rows('lomb_scargle')) {
-  const got = lib.lombScargle(list(r.args[2]), list(r.args[3]), list(r.args[5]), {
-    terms: Number(r.args[0]), fitMean: r.args[1] === '1', stdDev: undefined,
-  });
-  close(got, list(r.value), 64 * EPS * r.scale, 'lomb');
+  const o = { terms: Number(r.args[0]), fitMean: r.args[1] === '1' };
+  const got = lib.lombScargle(list(r.args[2]), list(r.args[3]), list(r.args[5]), { ...o, stdDev: list(r.args[4]) });
+  close(got.power, list(r.value), 64 * EPS * r.scale, 'lomb');
 }
 for (const r of rows('tone')) {
   const [n, amplitude, phase] = r.args.map(Number);

@@ -16,3 +16,6 @@ ricemath-spectral-est-capi = { path = "../capi" }
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+ricemath-spectral-est = { path = ".." }
