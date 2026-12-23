@@ -123,13 +123,15 @@ func TestMultitaperFTestIsLargeAtALineAndScaleFree(t *testing.T) {
 // namedPrefix checks that an error names the argument at the start.
 func namedPrefix(t *testing.T, err error, argument string) {
 	t.Helper()
-	switch e := err.(type) { //nolint:errorlint // the test needs the exact type
-	case *InvalidInputError:
-		if strings.HasPrefix(e.Name, argument) {
+	var invalidErr *InvalidInputError
+	var lengthError *LengthError
+	switch {
+	case errors.As(err, &invalidErr):
+		if strings.HasPrefix(invalidErr.Name, argument) {
 			return
 		}
-	case *LengthError:
-		if strings.HasPrefix(e.Name, argument) {
+	case errors.As(err, &lengthError):
+		if strings.HasPrefix(lengthError.Name, argument) {
 			return
 		}
 	}
