@@ -219,7 +219,7 @@ sub _run_multitaper {
     my ( $name, $rate, $nw, $k, $x ) = @_;
     my $n       = scalar @{$x};
     my $out     = _zeros( int( $n / 2 ) + 1 );
-    my $scratch = _zeros( $k * ( $n + 4 ) + 3 * $n );
+    my $scratch = _zeros( $k * ( $n + 4 ) + 5 * $n );
     my $tapers  = { half_bandwidth => $nw, count => $k };
     my $sub     = $SUB{$name};
     $sub->( $x, $rate, $tapers, $out, $scratch );
