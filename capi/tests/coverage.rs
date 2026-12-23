@@ -30,3 +30,13 @@ fn every_public_function_has_both_precisions() {
         }
     }
 }
+
+#[test]
+fn streaming_methods_have_both_precisions() {
+    let exports = include_str!("../src/lib.rs");
+    for method in ["new", "push", "finish"] {
+        for suffix in ["", "_f32"] {
+            assert!(exports.contains(&format!("fn rm_spectralest_welch_{method}{suffix}(")));
+        }
+    }
+}

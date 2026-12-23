@@ -61,6 +61,13 @@ static void coverage(void)
     { const rm_tonefrequencyargsf32 args = {0}; check_status(rm_spectralest_tone_frequency_f32(args, &detail)); }
     { const rm_tonefrequencyuargsf32 args = {0}; check_status(rm_spectralest_tone_frequency_u_f32(args, &detail)); }
     { const rm_naffargsf32 args = {0}; check_status(rm_spectralest_naff_f32(args, &detail)); }
+    { const rm_welchstreamargs args = {0}; check_status(rm_spectralest_welch_new(args, &detail)); }
+    { const rm_welchstreamargs args = {0}; check_status(rm_spectralest_welch_push(args, &detail)); }
+    { const rm_welchstreamargs args = {0}; check_status(rm_spectralest_welch_finish(args, &detail)); }
+    { const rm_welchstreamargsf32 args = {0}; check_status(rm_spectralest_welch_new_f32(args, &detail)); }
+    { const rm_welchstreamargsf32 args = {0}; check_status(rm_spectralest_welch_push_f32(args, &detail)); }
+    { const rm_welchstreamargsf32 args = {0}; check_status(rm_spectralest_welch_finish_f32(args, &detail)); }
+
 }
 
 int main(void)

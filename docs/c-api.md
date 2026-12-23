@@ -102,6 +102,22 @@ separately. The value part has the same bits as the plain function. Zero sample
 uncertainty gives zero output uncertainty. `polar` gives amplitude and phase uncertainty
 from complex variance, and rejects a value that is zero within uncertainty.
 
+## Streaming Welch
+
+`rm_spectralest_welch_new`, `rm_spectralest_welch_push`, and
+`rm_spectralest_welch_finish` expose the Rust `Welch` methods in both precisions.
+They use `rm_welchstreamargs` or `rm_welchstreamargsf32` by value.
+Supply the same settings and buffers for all calls in one stream.
+`archive` holds all samples so far. Its length is the stream capacity.
+`used` and `result` are buffers of one `size_t`. New clears `used` and starts
+an empty spectrum. Push appends `x` and updates the unnormalized sums in `power`.
+Finish normalizes `power` and returns the complete segment count in `result`.
+For new and finish, `x` must be empty. New and push set `result` to zero.
+Each push replays the retained history through Rust's streaming methods.
+Its cost grows with the sample history. No opaque Rust references persist across
+calls. An archive that is too short returns a length error and changes no data.
+All three operations use the same staging and error rules as the other exports.
+
 ## Complete example
 
 Compile the following with
