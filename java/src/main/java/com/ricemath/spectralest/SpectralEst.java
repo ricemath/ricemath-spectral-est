@@ -372,7 +372,7 @@ public final class SpectralEst {
     }
 
     private static long welchScratch(double[] x, double[] window) {
-        return (long) x.length + 2L * window.length;
+        return (long) x.length + 4L * window.length;
     }
 
     /**
@@ -1024,7 +1024,7 @@ public final class SpectralEst {
         Map<String, double[]> r = new Native(op, s).real("rate", rate).size("overlap", overlap).code("detrend", d.ordinal())
                 .code("scaling", sc.ordinal()).view("window", 'f', window).view("x", 'f', block)
                 .buffer("archive", 'f', archive).buffer("used", 'z', new double[] {used}).buffer("result", 'z', 1)
-                .buffer("power", 'f', window.length / 2 + 1).buffer("scratch", 'f', window.length).run();
+                .buffer("power", 'f', window.length / 2 + 1).buffer("scratch", 'f', 4L * window.length).run();
         return r.get("power");
     }
 }

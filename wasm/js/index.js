@@ -334,7 +334,7 @@ export function welch(x, rate, window, options = {}) {
       'rm_spectralest_welch',
       [['x', 'Vf'], ['rate', 'f'], ['window', 'Vf'], ['overlap', 'z'], ['detrend', 'u'], ['scaling', 'u'],
         ['power', 'Bf'], ['scratch', 'Bf']],
-      { ...common, scratch: xs.length + 2 * ws.length },
+      { ...common, scratch: xs.length + 4 * ws.length },
     );
     return /** @type {Float64Array} */ (r.power);
   }
@@ -345,7 +345,7 @@ export function welch(x, rate, window, options = {}) {
       ['degrees_of_freedom', 'Bf'], ['scratch', 'Bf']],
     {
       ...common, std_dev: spread(options.stdDev), uncertainty_std_dev: bins, bias: bins,
-      degrees_of_freedom: bins, scratch: xs.length + 2 * ws.length,
+      degrees_of_freedom: bins, scratch: xs.length + 4 * ws.length,
     },
   );
   return {
@@ -479,7 +479,7 @@ export function multitaper(x, rate, halfBandwidth, tapers, options = {}) {
       x: xs, std_dev: spread(options.stdDev), rate, half_bandwidth: halfBandwidth, taper_count: tapers,
       weighting: choose('weighting', options.weighting, ['equal', 'adaptive'], 0),
       power: bins, uncertainty_std_dev: bins, bias: bins, degrees_of_freedom: bins,
-      scratch: whole('tapers', tapers) * (xs.length + 4) + 3 * xs.length,
+      scratch: whole('tapers', tapers) * (xs.length + 4) + 5 * xs.length,
     },
   );
   return {
