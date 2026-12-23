@@ -8,7 +8,7 @@ use ricemath_spectral_est::{Complex, Error, Float, naff, tone_frequency, tone_fr
 fn signal<T: Float>(n: usize, amplitude: f64, phase: f64, f: f64) -> Vec<Complex<T>> {
     (0..n)
         .map(|j| {
-            let a = std::f64::consts::TAU * (f * j as f64 + phase);
+            let a = core::f64::consts::TAU * (f * r(j) + phase);
             Complex::new(
                 T::from_f64(amplitude * a.cos()),
                 T::from_f64(amplitude * a.sin()),
@@ -53,7 +53,7 @@ fn fixtures_f32() {
 fn naff_finds_two_tones_ten_bins_apart() {
     for n in [64_usize, 100, 256, 300] {
         for a in [0.0123, -0.2, 0.17, 0.3] {
-            let b = a + 10.0 / n as f64;
+            let b = a + 10.0 / r(n);
             let b = if b > 0.5 { b - 1.0 } else { b };
             let one = signal::<f64>(n, 2.0, 0.1, a);
             let two = signal::<f64>(n, 1.0, 0.7, b);
@@ -73,9 +73,9 @@ fn property_sizes_and_frequencies() {
     for n in [5_usize, 9, 17, 31, 100, 129, 500] {
         for _ in 0..4 {
             seed = seed
-                .wrapping_mul(6364136223846793005)
-                .wrapping_add(1442695040888963407);
-            let f = ((seed >> 11) as f64 / (1_u64 << 53) as f64 - 0.5) * 0.98;
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            let f = (unit(seed) - 0.5) * 0.98;
             let x = signal::<f64>(n, 1.0, 0.3, f);
             let mut work = vec![Complex::new(0.0, 0.0); n];
             let got = tone_frequency(&x, &mut work).unwrap();
@@ -141,16 +141,16 @@ fn uncertainty_bits_zero_monte_carlo_and_bound() {
     let each = vec![Complex::new(s, s); n];
     let (_, u_each) = tone_frequency_u(&clean, &each, &mut work).unwrap();
     assert!((u - u_each).abs() <= 1e-12 * u);
-    let nf = n as f64;
-    let bound = 6.0_f64.sqrt() * s / (std::f64::consts::TAU * (nf * (nf * nf - 1.0)).sqrt());
+    let nf = r(n);
+    let bound = 6.0_f64.sqrt() * s / (core::f64::consts::TAU * (nf * (nf * nf - 1.0)).sqrt());
     assert!(u >= bound, "{u} below the bound {bound}");
     // Monte Carlo with a fixed seed.
     let mut state = 12345_u64;
     let mut uniform = || {
         state = state
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
-        ((state >> 11) as f64 + 0.5) / (1_u64 << 53) as f64
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        unit(state)
     };
     let trials = 2000;
     let mut found = Vec::new();
@@ -159,15 +159,25 @@ fn uncertainty_bits_zero_monte_carlo_and_bound() {
             .iter()
             .map(|c| {
                 let r = (-2.0 * uniform().ln()).sqrt() * s;
-                let a = std::f64::consts::TAU * uniform();
+                let a = core::f64::consts::TAU * uniform();
                 Complex::new(c.re + r * a.cos(), c.im + r * a.sin())
             })
             .collect();
         found.push(tone_frequency(&x, &mut work).unwrap());
     }
-    let mean = found.iter().sum::<f64>() / trials as f64;
-    let var = found.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / (trials as f64 - 1.0);
+    let mean = found.iter().sum::<f64>() / f64::from(trials);
+    let var = found.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / (f64::from(trials) - 1.0);
     let ratio = var.sqrt() / u;
     // The sampling error of a standard deviation is 1 / sqrt(2 trials) = 1.6 percent.
     assert!((ratio - 1.0).abs() < 0.08, "ratio {ratio}");
+}
+
+#[cfg(test)]
+fn r(n: usize) -> f64 {
+    f64::from(u32::try_from(n).unwrap())
+}
+
+#[cfg(test)]
+fn unit(state: u64) -> f64 {
+    (f64::from(u32::try_from(state >> 32).unwrap()) + 0.5) / 4_294_967_296.0
 }
