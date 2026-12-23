@@ -38,7 +38,7 @@ while ( my $line = <$cfh> ) {
 }
 close $cfh or croak "close: $!";
 
-require_ok('Math::RiceMath::SpectralEst');
+ok( lives { require Math::RiceMath::SpectralEst }, 'the module loads' );
 is( $Math::RiceMath::SpectralEst::VERSION, $cargo, 'VERSION equals Cargo.toml' );
 
 done_testing;
