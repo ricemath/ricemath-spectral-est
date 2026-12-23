@@ -54,3 +54,40 @@ fn text_checkout_uses_lf_and_binary_assets_stay_binary() {
         );
     }
 }
+
+#[test]
+fn git_resolves_lf_with_windows_checkout_settings() {
+    // Given Windows checkout settings, when Git resolves attributes, then text has LF line ends.
+    let output = std::process::Command::new("git")
+        .args([
+            "-c",
+            "core.autocrlf=true",
+            "check-attr",
+            "text",
+            "eol",
+            "diff",
+            "--",
+            "README.md",
+            "wasm/js/ricemath_spectral_est.wasm",
+        ])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output();
+    let output = match output {
+        Ok(output) => output,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            eprintln!("SKIPPED: git is not installed; cannot check repository checkout attributes");
+            return;
+        }
+        Err(error) => panic!("could not run git: {error}"),
+    };
+    assert!(output.status.success(), "git check-attr failed: {output:?}");
+    let text = String::from_utf8(output.stdout).unwrap();
+    for attribute in [
+        "README.md: text: auto",
+        "README.md: eol: lf",
+        "wasm/js/ricemath_spectral_est.wasm: text: unset",
+        "wasm/js/ricemath_spectral_est.wasm: diff: unset",
+    ] {
+        assert!(text.contains(attribute), "missing attribute: {attribute}");
+    }
+}
