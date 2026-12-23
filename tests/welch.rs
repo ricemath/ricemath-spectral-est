@@ -25,7 +25,7 @@ fn replay<T: Float>() {
                 Scaling::Spectrum
             },
         };
-        let mut window = vec![T::ZERO; n];
+        let mut window = vec![T::ZERO; 7 * n];
         let kind = if row.args[3] == "hann" {
             CosineWindow::Hann
         } else {
@@ -43,7 +43,7 @@ fn replay<T: Float>() {
             &window,
             options,
             &mut power,
-            &mut vec![T::ZERO; n],
+            &mut vec![T::ZERO; 7 * n],
         )
         .unwrap();
         let expected = common::list::<f64>(row.value);
@@ -78,7 +78,7 @@ fn stream_properties<T: Float>() {
         let x: Vec<T> = (0..(4 * n + 3))
             .map(|i| T::from_f64((f64::from(u32::try_from(i).unwrap()) * 0.73).sin() + 0.3))
             .collect();
-        let mut window = vec![T::ZERO; n];
+        let mut window = vec![T::ZERO; 7 * n];
         cosine_window(CosineWindow::Hamming, Symmetry::Periodic, &mut window).unwrap();
         for overlap in [0, n / 2, n - 1] {
             for detrend in [Detrend::None, Detrend::Constant] {
@@ -95,13 +95,13 @@ fn stream_properties<T: Float>() {
                         &window,
                         options,
                         &mut batch,
-                        &mut vec![T::ZERO; n],
+                        &mut vec![T::ZERO; 7 * n],
                     )
                     .unwrap();
                     for block in [1, 2, n + 1, x.len()] {
                         let mut out = vec![T::ZERO; batch.len() + 1];
                         *out.last_mut().unwrap() = T::from_f64(42.0);
-                        let mut scratch = vec![T::ZERO; n];
+                        let mut scratch = vec![T::ZERO; 7 * n];
                         let mut state =
                             Welch::new(T::from_f64(3.0), &window, options, &mut out, &mut scratch)
                                 .unwrap();
@@ -134,7 +134,7 @@ fn named<T: core::fmt::Debug>(result: Result<T, Error>, argument: &str) {
 #[test]
 fn invalid_inputs_name_arguments_and_leave_power_unchanged() {
     let mut out = [42.0; 3];
-    let mut scratch = [0.0; 4];
+    let mut scratch = [0.0; 12];
     let options = WelchOptions::default();
     for rate in [0.0, -1.0, f64::NAN, f64::INFINITY] {
         named(
@@ -287,7 +287,7 @@ fn uncertainty_rejects_invalid_std_dev_and_short_buffers() {
         let mut u = vec![42.0; if short == 1 { 2 } else { 3 }];
         let mut b = vec![42.0; if short == 2 { 2 } else { 3 }];
         let mut d = vec![42.0; if short == 3 { 2 } else { 3 }];
-        let mut scratch = vec![0.0; if short == 4 { 11 } else { 12 }];
+        let mut scratch = vec![0.0; if short == 4 { 19 } else { 20 }];
         named(
             welch_u(
                 &[1.0; 4],
@@ -484,7 +484,7 @@ fn density_obeys_parseval_and_spectrum_has_the_window_gain() {
             };
             let mut density = vec![0.0; n / 2 + 1];
             let mut spectrum = density.clone();
-            welch(&x, 2.0, &w, options, &mut density, &mut vec![0.0; n]).unwrap();
+            welch(&x, 2.0, &w, options, &mut density, &mut vec![0.0; 3 * n]).unwrap();
             welch(
                 &x,
                 2.0,
@@ -494,7 +494,7 @@ fn density_obeys_parseval_and_spectrum_has_the_window_gain() {
                     ..options
                 },
                 &mut spectrum,
-                &mut vec![0.0; n],
+                &mut vec![0.0; 3 * n],
             )
             .unwrap();
             let hop = n - options.overlap;
@@ -527,7 +527,7 @@ fn density_obeys_parseval_and_spectrum_has_the_window_gain() {
 #[test]
 fn invalid_stream_blocks_are_atomic_and_incomplete_streams_return_an_error() {
     let mut p = [42.0; 3];
-    let mut scratch = [0.0; 4];
+    let mut scratch = [0.0; 12];
     let mut state = Welch::new(
         1.0,
         &[1.0; 4],
@@ -578,7 +578,7 @@ fn uncertainty_preserves_buffer_tails_and_ignores_incomplete_segments() {
     let mut u = [42.0; 4];
     let mut b = [42.0; 4];
     let mut d = [42.0; 4];
-    let mut scratch = [42.0; 17];
+    let mut scratch = [42.0; 25];
     welch_u(
         &x,
         &[0.1],
@@ -595,7 +595,7 @@ fn uncertainty_preserves_buffer_tails_and_ignores_incomplete_segments() {
     )
     .unwrap();
     assert_eq!(
-        (p[3], u[3], b[3], d[3], scratch[16]),
+        (p[3], u[3], b[3], d[3], scratch[24]),
         (42.0, 42.0, 42.0, 42.0, 42.0)
     );
     let (expected, std, bias, degrees) = uncertain(&x[..7], &[0.1], &[1.0; 4], options);

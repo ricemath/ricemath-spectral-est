@@ -175,7 +175,7 @@ impl<'a, T: Float> Welch<'a, T> {
     /// Starts a Welch average that takes its samples in blocks. Use it when the whole record does not fit in memory, or when data arrive over time.
     ///
     /// Starts a mean with zero complete segments. Clears the used part of `power`.
-    /// `power` needs `window.len()/2 + 1` entries and `scratch` needs `window.len()`.
+    /// `power` needs `window.len()/2 + 1` entries and `scratch` needs `window.len()` entries and the table of sine and cosine values: `2 * window.len()` more for `f64`, `6 * window.len()` more for `f32`.
     /// Supply a periodic window for the usual Welch convention.
     ///
     /// # How it fits
@@ -453,6 +453,7 @@ impl<T: Float> NoiseBin<'_, T> {
         let mut bias = 0.0;
         for (segment, frame) in self.x.windows(self.window.len()).step_by(hop).enumerate() {
             let start = segment * hop;
+            let mean = segment_mean(frame, self.options.detrend);
             let (re, im) = transform(frame, self.window, mean, self.table, k);
             let found = gradient.len();
             let shared = gradient
@@ -513,7 +514,7 @@ fn validate_noise<T: Float>(
 /// They do not estimate the spectrum's uncertainty for arbitrary colored input.
 ///
 /// Power has the same bits as [`welch`]. Zero `std_dev` gives zero uncertainty and
-/// bias. Each output needs `n/2 + 1` entries. `scratch` needs `x.len() + 2*n` entries.
+/// bias. Each output needs `n/2 + 1` entries. `scratch` needs `x.len() + 2*n` entries and the table of sine and cosine values: `2 * n` more for `f64`, `6 * n` more for `f32`.
 /// Extra output and scratch entries are unchanged. Frequencies and segments follow
 /// [`welch`]. The direct Fourier method uses no allocation.
 ///
