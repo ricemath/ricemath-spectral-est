@@ -3,8 +3,8 @@ package Math::RiceMath::SpectralEst::FFI;
 use strict;
 use warnings;
 
-use Carp ();
-use Cwd  ();
+use Carp           ();
+use Cwd            ();
 use File::Basename ();
 use File::Spec     ();
 use FFI::Platypus 2.00;
@@ -27,7 +27,8 @@ sub library_candidates {
     my $ext  = $^O eq 'darwin' ? 'dylib' : 'so';
     my $here = File::Basename::dirname( Cwd::abs_path(__FILE__) );
     my $root = Cwd::abs_path( File::Spec->catdir( $here, ('..') x 5 ) );
-    my $built = File::Spec->catfile( $root, 'target', 'release', "libricemath_spectral_est_capi.$ext" );
+    my $built
+        = File::Spec->catfile( $root, 'target', 'release', "libricemath_spectral_est_capi.$ext" );
     return ( $ENV{RICEMATH_SPECTRAL_EST_LIB}, $built );
 }
 
@@ -46,7 +47,7 @@ sub library_path {
 sub _record_class {
     my ( $class, @fields ) = @_;
     my $ffi    = platypus();
-    my $layout = join q{, }, map { "'$_->[0]' => '$_->[1]'" } @fields;
+    my $layout = join q{, }, map {"'$_->[0]' => '$_->[1]'"} @fields;
     ## no critic (BuiltinFunctions::ProhibitStringyEval) -- a record class needs a literal package
     ## no critic (ErrorHandling::RequireCheckingReturnValueOfEval) -- the value 1 is tested next line
     my $ok = eval "package $class; \$ffi->record_layout_1($layout); 1";
@@ -58,7 +59,12 @@ sub platypus {
     return $platypus if $platypus;
     my $ffi = FFI::Platypus->new( api => 2, lib => [ library_path() ] );
     $platypus = $ffi;
-    _record_class( $detail_class, [ sint32 => 'kind' ], [ 'string(64)' => 'argument' ], [ 'string(256)' => 'reason' ], );
+    _record_class(
+        $detail_class,
+        [ sint32        => 'kind' ],
+        [ 'string(64)'  => 'argument' ],
+        [ 'string(256)' => 'reason' ],
+    );
     return $platypus;
 }
 
@@ -78,7 +84,7 @@ sub _pack_elements {
 sub _unpack_elements {
     my ( $element, $prec, $bytes ) = @_;
     my @values = unpack _letter( $element, $prec ) . q{*}, $bytes;
-    my $names = $ELEMENT{$element};
+    my $names  = $ELEMENT{$element};
     return \@values unless $names;
     my @items;
     while (@values) {
@@ -98,10 +104,12 @@ sub _slots {
     for my $token ( @{$tokens} ) {
         my ( $name, $kind ) = split /:/x, $token;
         if ( $kind eq 'K' ) {
-            push @slots, [ half_bandwidth => 'F', $index, 'half_bandwidth' ], [ taper_count => 'S', $index, 'count' ];
+            push @slots, [ half_bandwidth => 'F', $index, 'half_bandwidth' ],
+                [ taper_count => 'S', $index, 'count' ];
         }
         elsif ( $kind eq 'X' ) {
-            push @slots, [ uncertainty_std_dev => 'bF', $index, 'std_dev' ], [ bias => 'bF', $index, 'bias' ],
+            push @slots, [ uncertainty_std_dev => 'bF', $index, 'std_dev' ],
+                [ bias               => 'bF', $index, 'bias' ],
                 [ degrees_of_freedom => 'bF', $index, 'degrees_of_freedom' ];
         }
         else {
@@ -119,14 +127,16 @@ sub _float_fields {
 
 sub _layout {
     my ( $slots, $prec ) = @_;
-    my $float = $prec eq 'f32' ? 'float' : 'double';
+    my $float  = $prec eq 'f32' ? 'float' : 'double';
     my %scalar = ( F => $float, S => 'size_t', U => 'uint32' );
     my @fields;
     for my $slot ( @{$slots} ) {
         my ( $name, $kind ) = @{$slot};
-        if ( $scalar{$kind} ) { push @fields, [ $scalar{$kind} => $name ] }
-        elsif ( $kind eq 'Z' ) { push @fields, _float_fields( $float, $name, qw(re im) ) }
-        elsif ( $kind eq 'V' ) { push @fields, _float_fields( $float, $name, qw(re im covariance) ) }
+        if    ( $scalar{$kind} ) { push @fields, [ $scalar{$kind} => $name ] }
+        elsif ( $kind eq 'Z' )   { push @fields, _float_fields( $float, $name, qw(re im) ) }
+        elsif ( $kind eq 'V' ) {
+            push @fields, _float_fields( $float, $name, qw(re im covariance) );
+        }
         else {
             push @fields, [ opaque => "${name}_data" ], [ size_t => "${name}_len" ];
             push @fields, [ opaque => "${name}_staging" ] unless $kind =~ /^v/x;
@@ -174,8 +184,8 @@ sub _finish {
     for my $post ( @{ $state->{post} } ) {
         my ( $kind, $value, $data_ref ) = @{$post};
         my $items = _unpack_elements( substr( $kind, 1, 1 ), $prec, ${$data_ref} );
-        if   ( $kind =~ /^r/x ) { $result = $items->[0] }
-        else                   { @{$value} = @{$items} }
+        if   ( $kind =~ /^r/x ) { $result   = $items->[0] }
+        else                    { @{$value} = @{$items} }
     }
     return $result;
 }
@@ -189,7 +199,11 @@ sub _text {
 sub _throw_detail {
     my ( $status, $detail ) = @_;
     my %text = map { $_ => _text( $detail->$_ ) } qw(argument reason);
-    return Math::RiceMath::SpectralEst::Error->throw_status( $status, field => $text{argument}, reason => $text{reason} );
+    return Math::RiceMath::SpectralEst::Error->throw_status(
+        $status,
+        field  => $text{argument},
+        reason => $text{reason}
+    );
 }
 
 sub _arguments {
@@ -213,7 +227,8 @@ sub make_function {
     my $class = 'Math::RiceMath::SpectralEst::FFI::Args::' . $cname;
     my $ffi   = platypus();
     _record_class( $class, _layout( $slots, $prec ) );
-    my $call = $ffi->function( $cname => [ "record($class)", "record($detail_class)*" ] => 'sint32' );
+    my $call
+        = $ffi->function( $cname => [ "record($class)", "record($detail_class)*" ] => 'sint32' );
     return sub {
         Carp::croak("$name takes $count arguments") unless @_ == $count;
         my $state  = _arguments( $slots, \@_, $prec );
