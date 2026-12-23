@@ -20,8 +20,11 @@ public final class SpectralEstException extends RuntimeException {
         LIBRARY
     }
 
+    /** The error kind. */
     private final Kind kind;
+    /** The name of the argument. */
     private final String argument;
+    /** The reason text. */
     private final String reason;
 
     /**

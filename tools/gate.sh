@@ -125,12 +125,15 @@ case "$(uname -s)" in Darwin) JAVA_OS=macos ;; esac
 case "$JAVA_ARCH" in arm64) JAVA_ARCH=aarch64 ;; esac
 rm -rf target/java
 mkdir -p target/java/classes "target/java/native/$JAVA_OS-$JAVA_ARCH"
-javac -d target/java/classes $(find java/src/main -name '*.java')
+javac -Xlint:all -Werror --release 22 -d target/java/classes $(find java/src/main -name '*.java')
+javadoc -Xdoclint:all -Werror -quiet -d target/java/doc $(find java/src/main -name '*.java')
 case "$JAVA_OS" in macos) JAVA_LIB=libricemath_spectral_est_capi.dylib ;; *) JAVA_LIB=libricemath_spectral_est_capi.so ;; esac
 cp "target/release/$JAVA_LIB" "target/java/native/$JAVA_OS-$JAVA_ARCH/"
 jar --create --file target/java/ricemath-spectral-est.jar -C target/java/classes . -C target/java native
 mkdir -p target/java/test
-javac -cp target/java/ricemath-spectral-est.jar -d target/java/test java/src/test/java/ReplayTest.java
+javac -Xlint:all -Werror -cp target/java/ricemath-spectral-est.jar -d target/java/test java/src/test/java/ReplayTest.java java/src/test/java/CoverageTest.java
+java --enable-native-access=ALL-UNNAMED -Dricemath.spectral-est.mode=jar-only \
+  -cp target/java/ricemath-spectral-est.jar:target/java/test CoverageTest capi/include/ricemath_spectral_est.h
 # No library property and no library path: the loader must take the file from the jar.
 (
   unset RICEMATH_SPECTRAL_EST_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH
