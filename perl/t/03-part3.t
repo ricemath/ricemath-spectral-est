@@ -4,6 +4,7 @@ use strict;
 use warnings;
 
 use Test2::V0;
+use Carp qw(croak);
 use File::Spec;
 use FindBin qw($Bin);
 use Math::RiceMath::SpectralEst;
@@ -75,10 +76,25 @@ sub thrown {
     return $ok ? undef : $@;
 }
 
-sub zc { my ($n) = @_; return [ map { { re => 0, im => 0 } } 1 .. $n ] }
-sub zv { my ($n) = @_; return [ map { { re => 0, im => 0, covariance => 0 } } 1 .. $n ] }
-sub zr { my ($n) = @_; return [ (0) x $n ] }
-sub cx { return [ map { { re => $_->[0], im => $_->[1] } } @_ ] }
+sub zc {
+    my ($n) = @_;
+    return [ map { +{ re => 0, im => 0 } } 1 .. $n ];
+}
+
+sub zv {
+    my ($n) = @_;
+    return [ map { +{ re => 0, im => 0, covariance => 0 } } 1 .. $n ];
+}
+
+sub zr {
+    my ($n) = @_;
+    return [ (0) x $n ];
+}
+
+sub cx {
+    my @pairs = @_;
+    return [ map { +{ re => $_->[0], im => $_->[1] } } @pairs ];
+}
 
 my @X1 = ( 1, -2, 3, 0.5, -1, 2, 0.25, -0.5 );
 my @X2 = ( 0.5, 1.5, -1, 2, -2.5, 1, 0, 3, -1, 0.75, 2, -0.25 );
@@ -102,10 +118,16 @@ my @FR2 = ( 0.0625, 0.1875, 0.3125, 0.4375, 0.5625 );
 my $O1  = { terms => 1, fit_mean => 1 };
 my $O2  = { terms => 2, fit_mean => 0 };
 
+sub _row {
+    my ( $item, @keys ) = @_;
+    return @{$item}{@keys};
+}
+
 # Flat list of the values of an array of hashes, in the order of the keys.
 sub flat {
     my ( $items, @keys ) = @_;
-    return map { my $i = $_; map { $i->{$_} } @keys } @{$items};
+    my @rows = map { _row( $_, @keys ) } @{$items};
+    return @rows;
 }
 
 # Each case returns a list of numbers; $b turns a float into its bits.
@@ -214,9 +236,9 @@ subtest 'export list and POD' => sub {
     is( scalar @Math::RiceMath::SpectralEst::EXPORT_OK, 50, '25 functions and 25 twins' );
     my $file = File::Spec->catfile( $Bin, File::Spec->updir, 'lib', 'Math', 'RiceMath',
         'SpectralEst.pm' );
-    open my $fh, '<', $file or die "cannot open $file: $!";
+    open my $fh, '<', $file or croak("cannot open $file: $!");
     my $text = do { local $/ = undef; <$fh> };
-    close $fh or die "cannot close $file: $!";
+    close $fh or croak("cannot close $file: $!");
     for my $name (@Math::RiceMath::SpectralEst::EXPORT_OK) {
         ok( $pkg->can($name), "$name is defined" );
         like( $text, qr/^=head2\ \Q$name\E$/mx, "$name has POD" );
@@ -253,3 +275,5 @@ subtest 'errors' => sub {
 };
 
 done_testing;
+
+1;
