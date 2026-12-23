@@ -27,6 +27,27 @@ my @TABLE = (
     [ tone_frequency_u => 'x:vC std_dev:vC work:bC result:rT' ],
     [ naff             => 'x:vC count:S out:bF work:bC' ],
     [ polar            => 'value:Z variance:V result:rP' ],
+    [ stft             => 'x:vF window:vF hop:S out:bC scratch:bC result:rS' ],
+    [ istft            => 'x:vC window:vF hop:S out:bF scratch:bC result:rS' ],
+    [ analytic_signal  => 'x:vF out:bC scratch:bC' ],
+    [   stft_u =>
+            'x:vF std_dev:vF window:vF hop:S out:bC variance:bV scratch:bC result:rS'
+    ],
+    [ analytic_signal_u => 'x:vF std_dev:vF out:bC variance:bV scratch:bC' ],
+    [ lomb_scargle      => 't:vF y:vF std_dev:vF frequencies:vF options:L power:bF' ],
+    [ fast_scratch_len  => 'count:S options:L result:rS' ],
+    [   lomb_scargle_fast =>
+            't:vF y:vF std_dev:vF frequencies:vF options:L power:bF scratch:bD'
+    ],
+    [   lomb_scargle_u =>
+            't:vF y:vF std_dev:vF frequencies:vF options:L power:bF uncertainty:Y'
+    ],
+    [ false_alarm_probability => 'power:F samples:S options:L result:rF' ],
+    [ welch                   => 'x:vF rate:F window:vF options:W power:bF scratch:bF' ],
+    [   welch_u =>
+            'x:vF std_dev:vF rate:F window:vF options:W power:bF uncertainty:X scratch:bF'
+    ],
+    [ cosine_window => 'window:U symmetry:U out:bF' ],
 );
 
 sub _install {
@@ -134,6 +155,73 @@ C<naff(\@x, $count, \@out, \@work)> fills the strongest frequencies in C<@out>.
 C<polar($value, $variance)> returns C<{ amplitude, amplitude_std_dev, phase,
 phase_std_dev }>. C<$variance> has C<re>, C<im> and C<covariance>.
 
+=head2 stft
+
+C<stft(\@x, \@window, $hop, \@out, \@scratch)> fills C<@out> with the complex frames
+and returns the frame count. C<@out> and C<@scratch> hold complex numbers.
+
+=head2 istft
+
+C<istft(\@frames, \@window, $hop, \@out, \@scratch)> fills C<@out> with real samples
+and returns the covered sample count.
+
+=head2 analytic_signal
+
+C<analytic_signal(\@x, \@out, \@scratch)> fills C<@out> with the complex analytic signal.
+
+=head2 stft_u
+
+C<stft_u(\@x, \@std_dev, \@window, $hop, \@out, \@variance, \@scratch)> is C<stft>
+with the complex variance of each bin in C<@variance>, as hash references with
+C<re>, C<im> and C<covariance>.
+
+=head2 analytic_signal_u
+
+C<analytic_signal_u(\@x, \@std_dev, \@out, \@variance, \@scratch)> is C<analytic_signal>
+with the complex variance of each sample.
+
+=head2 lomb_scargle
+
+C<lomb_scargle(\@t, \@y, \@std_dev, \@frequencies, $options, \@power)> fills the
+normalized power. C<$options> is C<{ terms =E<gt> $n, fit_mean =E<gt> 0 or 1 }>.
+
+=head2 fast_scratch_len
+
+C<fast_scratch_len($count, $options)> returns the number of doubles that
+C<lomb_scargle_fast> needs as scratch.
+
+=head2 lomb_scargle_fast
+
+C<lomb_scargle_fast(\@t, \@y, \@std_dev, \@frequencies, $options, \@power, \@scratch)>
+is the fast approximation. C<@scratch> is double for both precisions.
+
+=head2 lomb_scargle_u
+
+C<lomb_scargle_u(\@t, \@y, \@std_dev, \@frequencies, $options, \@power, $uncertainty)>
+fills the power and C<$uncertainty>, a hash reference of the array references
+C<std_dev> and C<bias>.
+
+=head2 false_alarm_probability
+
+C<false_alarm_probability($power, $samples, $options)> returns the probability.
+
+=head2 welch
+
+C<welch(\@x, $rate, \@window, $options, \@power, \@scratch)> fills the one-sided power.
+C<$options> is C<{ overlap =E<gt> $n, detrend =E<gt> 0 or 1, scaling =E<gt> 0 or 1 }>:
+detrend 0 keeps the samples and 1 subtracts the mean; scaling 0 is density and 1 is spectrum.
+
+=head2 welch_u
+
+C<welch_u(\@x, \@std_dev, $rate, \@window, $options, \@power, $uncertainty, \@scratch)>
+fills the power and C<$uncertainty>, a hash reference of the array references
+C<std_dev>, C<bias> and C<degrees_of_freedom>.
+
+=head2 cosine_window
+
+C<cosine_window($window, $symmetry, \@out)> fills C<@out> with a cosine-sum window.
+C<$window> is the index of the window kind and C<$symmetry> is 0 (symmetric) or 1 (periodic).
+
 =head2 kaiser_f32
 
 Single precision C<kaiser>.
@@ -181,6 +269,58 @@ Single precision C<naff>.
 =head2 polar_f32
 
 Single precision C<polar>.
+
+=head2 stft_f32
+
+Single precision C<stft>.
+
+=head2 istft_f32
+
+Single precision C<istft>.
+
+=head2 analytic_signal_f32
+
+Single precision C<analytic_signal>.
+
+=head2 stft_u_f32
+
+Single precision C<stft_u>.
+
+=head2 analytic_signal_u_f32
+
+Single precision C<analytic_signal_u>.
+
+=head2 lomb_scargle_f32
+
+Single precision C<lomb_scargle>.
+
+=head2 fast_scratch_len_f32
+
+Single precision C<fast_scratch_len>.
+
+=head2 lomb_scargle_fast_f32
+
+Single precision C<lomb_scargle_fast>.
+
+=head2 lomb_scargle_u_f32
+
+Single precision C<lomb_scargle_u>.
+
+=head2 false_alarm_probability_f32
+
+Single precision C<false_alarm_probability>.
+
+=head2 welch_f32
+
+Single precision C<welch>.
+
+=head2 welch_u_f32
+
+Single precision C<welch_u>.
+
+=head2 cosine_window_f32
+
+Single precision C<cosine_window>.
 
 =head1 ERRORS
 

@@ -22,6 +22,24 @@ my %ELEMENT = (
     C => [qw(re im)],
     T => [qw(frequency std_dev)],
     P => [qw(amplitude amplitude_std_dev phase phase_std_dev)],
+    V => [qw(re im covariance)],
+);
+
+# Tokens that stand for several fields of one hash reference: [field, kind, hash key].
+my %EXPAND = (
+    K => [ [ half_bandwidth => 'F', 'half_bandwidth' ], [ taper_count => 'S', 'count' ] ],
+    X => [
+        [ uncertainty_std_dev => 'bF', 'std_dev' ],
+        [ bias                => 'bF', 'bias' ],
+        [ degrees_of_freedom  => 'bF', 'degrees_of_freedom' ]
+    ],
+    Y => [ [ uncertainty_std_dev => 'bF', 'std_dev' ], [ bias => 'bF', 'bias' ] ],
+    L => [ [ terms               => 'S',  'terms' ],   [ fit_mean => 'U', 'fit_mean' ] ],
+    W => [
+        [ overlap => 'S', 'overlap' ],
+        [ detrend => 'U', 'detrend' ],
+        [ scaling => 'U', 'scaling' ]
+    ],
 );
 
 sub library_candidates {
@@ -71,6 +89,7 @@ sub platypus {
 
 sub _letter {
     my ( $element, $prec ) = @_;
+    return 'Q' if $element eq 'S';
     return 'd' if $element eq 'D' || $prec eq 'f64';
     return 'f';
 }
@@ -97,21 +116,18 @@ sub _unpack_elements {
 }
 
 # A token is "name:kind". Kinds: F float, S size_t, U uint32, Z complex, V complex variance,
-# K tapers (half_bandwidth, count), X uncertainty buffers, vE view, bE buffer, rE result buffer.
+# K tapers (half_bandwidth, count), X and Y uncertainty buffers, L Lomb-Scargle options
+# (terms, fit_mean), W Welch options (overlap, detrend, scaling), vE view, bE buffer, rE result
+# buffer. An element letter E is F float, D double, C complex, V complex variance, S size_t,
+# T tone result or P polar result.
 sub _slots {
     my ( $tokens, $prec ) = @_;
     my @slots;
     my $index = 0;
     for my $token ( @{$tokens} ) {
         my ( $name, $kind ) = split /:/x, $token;
-        if ( $kind eq 'K' ) {
-            push @slots, [ half_bandwidth => 'F', $index, 'half_bandwidth' ],
-                [ taper_count => 'S', $index, 'count' ];
-        }
-        elsif ( $kind eq 'X' ) {
-            push @slots, [ uncertainty_std_dev => 'bF', $index, 'std_dev' ],
-                [ bias               => 'bF', $index, 'bias' ],
-                [ degrees_of_freedom => 'bF', $index, 'degrees_of_freedom' ];
+        if ( $EXPAND{$kind} ) {
+            push @slots, map { [ @{$_}[ 0, 1 ], $index, $_->[2] ] } @{ $EXPAND{$kind} };
         }
         else {
             push @slots, [ $name, $kind, $kind =~ /^r/x ? undef : $index, undef ];
