@@ -161,6 +161,10 @@ def _array(kind: str, data: Sequence[float]) -> Any:
     return (ctype * len(data))(*data)
 
 
+def _zeros(kind: str, length: int) -> Any:
+    return ((ctypes.c_size_t if kind == "z" else ctypes.c_double) * length)()
+
+
 def call(export: str, schema: Schema, values: dict[str, Any]) -> dict[str, list[Any]]:
     """Run one export. Kinds: f u z c cv, ``V<t>`` view, ``B<t>`` buffer (t: f z c v p t).
 
@@ -193,8 +197,8 @@ def call(export: str, schema: Schema, values: dict[str, Any]) -> dict[str, list[
                 count = len(value) // _WIDTH[t]
             else:
                 count = whole(name, value)
-                data = _array(t, [0.0] * (count * _WIDTH[t]))
-            staging = _array(t, [0.0] * (count * _WIDTH[t]))
+                data = _zeros(t, count * _WIDTH[t])
+            staging = _zeros(t, count * _WIDTH[t])
             keep.extend((data, staging))
             setattr(
                 request,
