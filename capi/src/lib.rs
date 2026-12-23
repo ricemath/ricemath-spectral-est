@@ -23,6 +23,21 @@ pub struct ToneResult<T> {
     pub std_dev: T,
 }
 
+// Keep request layout and field documentation consistent across all exports.
+macro_rules! request {
+    (pub struct $name:ident { $(pub $field:ident: $kind:ty,)* }) => {
+        #[doc = concat!("C request `", stringify!($name), "`. See the C API reference.")]
+        #[repr(C)]
+        #[derive(Debug, Clone, Copy)]
+        pub struct $name {
+            $(
+                #[doc = concat!("The `", stringify!($field), "` argument. Slice lengths count elements.")]
+                pub $field: $kind,
+            )*
+        }
+    };
+}
+
 // Each precision uses the same validation and call path.
 macro_rules! c_export {
     (pub unsafe extern "C" fn $name:ident($a:ident: $args:ty, $detail:ident: *mut Detail $(,)?) -> i32 $body:block) => {
@@ -42,16 +57,12 @@ macro_rules! c_export {
 }
 macro_rules! precision {
     ($real:ty, $CosineWindowArgs:ident, $PolarArgs:ident, $KaiserArgs:ident, $CoherentGainArgs:ident, $NoiseBandwidthArgs:ident, $DpssArgs:ident, $WelchArgs:ident, $WelchUArgs:ident, $StftArgs:ident, $IstftArgs:ident, $AnalyticSignalArgs:ident, $StftUArgs:ident, $AnalyticSignalUArgs:ident, $MultitaperArgs:ident, $MultitaperAdaptiveArgs:ident, $MultitaperFTestArgs:ident, $MultitaperUArgs:ident, $LombScargleArgs:ident, $FastScratchLenArgs:ident, $LombScargleFastArgs:ident, $LombScargleUArgs:ident, $FalseAlarmProbabilityArgs:ident, $ToneFrequencyArgs:ident, $ToneFrequencyUArgs:ident, $NaffArgs:ident, $WelchStreamArgs:ident, $rm_spectralest_cosine_window:ident, $rm_spectralest_polar:ident, $rm_spectralest_kaiser:ident, $rm_spectralest_coherent_gain:ident, $rm_spectralest_noise_bandwidth:ident, $rm_spectralest_dpss:ident, $rm_spectralest_welch:ident, $rm_spectralest_welch_u:ident, $rm_spectralest_stft:ident, $rm_spectralest_istft:ident, $rm_spectralest_analytic_signal:ident, $rm_spectralest_stft_u:ident, $rm_spectralest_analytic_signal_u:ident, $rm_spectralest_multitaper:ident, $rm_spectralest_multitaper_adaptive:ident, $rm_spectralest_multitaper_f_test:ident, $rm_spectralest_multitaper_u:ident, $rm_spectralest_lomb_scargle:ident, $rm_spectralest_fast_scratch_len:ident, $rm_spectralest_lomb_scargle_fast:ident, $rm_spectralest_lomb_scargle_u:ident, $rm_spectralest_false_alarm_probability:ident, $rm_spectralest_tone_frequency:ident, $rm_spectralest_tone_frequency_u:ident, $rm_spectralest_naff:ident, $rm_spectralest_welch_new:ident, $rm_spectralest_welch_push:ident, $rm_spectralest_welch_finish:ident) => {
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_cosine_window), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $CosineWindowArgs {
-    /// The `window` argument. Slice lengths count elements.
     pub window: u32,
-    /// The `symmetry` argument. Slice lengths count elements.
     pub symmetry: u32,
-    /// The `out` argument. Slice lengths count elements.
     pub out: Buffer<$real>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_cosine_window(
@@ -88,16 +99,12 @@ pub unsafe extern "C" fn $rm_spectralest_cosine_window(
 }
 }
 
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_polar), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $PolarArgs {
-    /// The `value` argument. Slice lengths count elements.
     pub value: Complex<$real>,
-    /// The `variance` argument. Slice lengths count elements.
     pub variance: ComplexVariance<$real>,
-    /// The `result` argument. Slice lengths count elements.
     pub result: Buffer<Polar<$real>>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_polar(a: $PolarArgs, detail: *mut Detail) -> i32 {
@@ -113,14 +120,11 @@ pub unsafe extern "C" fn $rm_spectralest_polar(a: $PolarArgs, detail: *mut Detai
 }
 }
 
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_kaiser), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $KaiserArgs {
-    /// The `beta` argument. Slice lengths count elements.
     pub beta: $real,
-    /// The `out` argument. Slice lengths count elements.
     pub out: Buffer<$real>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_kaiser(a: $KaiserArgs, detail: *mut Detail) -> i32 {
@@ -138,14 +142,11 @@ pub unsafe extern "C" fn $rm_spectralest_kaiser(a: $KaiserArgs, detail: *mut Det
 }
 }
 
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_coherent_gain), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $CoherentGainArgs {
-    /// The `window` argument. Slice lengths count elements.
     pub window: View<$real>,
-    /// The `result` argument. Slice lengths count elements.
     pub result: Buffer<$real>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_coherent_gain(
@@ -171,14 +172,11 @@ pub unsafe extern "C" fn $rm_spectralest_coherent_gain(
 }
 }
 
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_noise_bandwidth), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $NoiseBandwidthArgs {
-    /// The `window` argument. Slice lengths count elements.
     pub window: View<$real>,
-    /// The `result` argument. Slice lengths count elements.
     pub result: Buffer<$real>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_noise_bandwidth(
@@ -204,20 +202,14 @@ pub unsafe extern "C" fn $rm_spectralest_noise_bandwidth(
 }
 }
 
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_dpss), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $DpssArgs {
-    /// The `half_bandwidth` argument. Slice lengths count elements.
     pub half_bandwidth: $real,
-    /// The `count` argument. Slice lengths count elements.
     pub count: usize,
-    /// The `out` argument. Slice lengths count elements.
     pub out: Buffer<$real>,
-    /// The `ratios` argument. Slice lengths count elements.
     pub ratios: Buffer<$real>,
-    /// The `work` argument. Slice lengths count elements.
     pub work: Buffer<f64>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_dpss(a: $DpssArgs, detail: *mut Detail) -> i32 {
@@ -247,26 +239,17 @@ pub unsafe extern "C" fn $rm_spectralest_dpss(a: $DpssArgs, detail: *mut Detail)
 }
 }
 
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_welch), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $WelchArgs {
-    /// The `x` argument. Slice lengths count elements.
     pub x: View<$real>,
-    /// The `rate` argument. Slice lengths count elements.
     pub rate: $real,
-    /// The `window` argument. Slice lengths count elements.
     pub window: View<$real>,
-    /// The `overlap` argument. Slice lengths count elements.
     pub overlap: usize,
-    /// The `detrend` argument. Slice lengths count elements.
     pub detrend: u32,
-    /// The `scaling` argument. Slice lengths count elements.
     pub scaling: u32,
-    /// The `power` argument. Slice lengths count elements.
     pub power: Buffer<$real>,
-    /// The `scratch` argument. Slice lengths count elements.
     pub scratch: Buffer<$real>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_welch(a: $WelchArgs, detail: *mut Detail) -> i32 {
@@ -302,34 +285,21 @@ pub unsafe extern "C" fn $rm_spectralest_welch(a: $WelchArgs, detail: *mut Detai
 }
 }
 
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_welch_u), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $WelchUArgs {
-    /// The `x` argument. Slice lengths count elements.
     pub x: View<$real>,
-    /// The `std_dev` argument. Slice lengths count elements.
     pub std_dev: View<$real>,
-    /// The `rate` argument. Slice lengths count elements.
     pub rate: $real,
-    /// The `window` argument. Slice lengths count elements.
     pub window: View<$real>,
-    /// The `overlap` argument. Slice lengths count elements.
     pub overlap: usize,
-    /// The `detrend` argument. Slice lengths count elements.
     pub detrend: u32,
-    /// The `scaling` argument. Slice lengths count elements.
     pub scaling: u32,
-    /// The `power` argument. Slice lengths count elements.
     pub power: Buffer<$real>,
-    /// The `uncertainty_std_dev` argument. Slice lengths count elements.
     pub uncertainty_std_dev: Buffer<$real>,
-    /// The `bias` argument. Slice lengths count elements.
     pub bias: Buffer<$real>,
-    /// The `degrees_of_freedom` argument. Slice lengths count elements.
     pub degrees_of_freedom: Buffer<$real>,
-    /// The `scratch` argument. Slice lengths count elements.
     pub scratch: Buffer<$real>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_welch_u(a: $WelchUArgs, detail: *mut Detail) -> i32 {
@@ -381,22 +351,15 @@ unsafe { a.degrees_of_freedom.slice() } },
 }
 }
 
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_stft), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $StftArgs {
-    /// The `x` argument. Slice lengths count elements.
     pub x: View<$real>,
-    /// The `window` argument. Slice lengths count elements.
     pub window: View<$real>,
-    /// The `hop` argument. Slice lengths count elements.
     pub hop: usize,
-    /// The `out` argument. Slice lengths count elements.
     pub out: Buffer<Complex<$real>>,
-    /// The `scratch` argument. Slice lengths count elements.
     pub scratch: Buffer<Complex<$real>>,
-    /// The `result` argument. Slice lengths count elements.
     pub result: Buffer<usize>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_stft(a: $StftArgs, detail: *mut Detail) -> i32 {
@@ -431,22 +394,15 @@ pub unsafe extern "C" fn $rm_spectralest_stft(a: $StftArgs, detail: *mut Detail)
 }
 }
 
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_istft), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $IstftArgs {
-    /// The `x` argument. Slice lengths count elements.
     pub x: View<Complex<$real>>,
-    /// The `window` argument. Slice lengths count elements.
     pub window: View<$real>,
-    /// The `hop` argument. Slice lengths count elements.
     pub hop: usize,
-    /// The `out` argument. Slice lengths count elements.
     pub out: Buffer<$real>,
-    /// The `scratch` argument. Slice lengths count elements.
     pub scratch: Buffer<Complex<$real>>,
-    /// The `result` argument. Slice lengths count elements.
     pub result: Buffer<usize>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_istft(a: $IstftArgs, detail: *mut Detail) -> i32 {
@@ -481,16 +437,12 @@ pub unsafe extern "C" fn $rm_spectralest_istft(a: $IstftArgs, detail: *mut Detai
 }
 }
 
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_analytic_signal), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $AnalyticSignalArgs {
-    /// The `x` argument. Slice lengths count elements.
     pub x: View<$real>,
-    /// The `out` argument. Slice lengths count elements.
     pub out: Buffer<Complex<$real>>,
-    /// The `scratch` argument. Slice lengths count elements.
     pub scratch: Buffer<Complex<$real>>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_analytic_signal(
@@ -520,26 +472,17 @@ pub unsafe extern "C" fn $rm_spectralest_analytic_signal(
 }
 }
 
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_stft_u), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $StftUArgs {
-    /// The `x` argument. Slice lengths count elements.
     pub x: View<$real>,
-    /// The `std_dev` argument. Slice lengths count elements.
     pub std_dev: View<$real>,
-    /// The `window` argument. Slice lengths count elements.
     pub window: View<$real>,
-    /// The `hop` argument. Slice lengths count elements.
     pub hop: usize,
-    /// The `out` argument. Slice lengths count elements.
     pub out: Buffer<Complex<$real>>,
-    /// The `variance` argument. Slice lengths count elements.
     pub variance: Buffer<ComplexVariance<$real>>,
-    /// The `scratch` argument. Slice lengths count elements.
     pub scratch: Buffer<Complex<$real>>,
-    /// The `result` argument. Slice lengths count elements.
     pub result: Buffer<usize>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_stft_u(a: $StftUArgs, detail: *mut Detail) -> i32 {
@@ -581,20 +524,14 @@ pub unsafe extern "C" fn $rm_spectralest_stft_u(a: $StftUArgs, detail: *mut Deta
 }
 }
 
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_analytic_signal_u), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $AnalyticSignalUArgs {
-    /// The `x` argument. Slice lengths count elements.
     pub x: View<$real>,
-    /// The `std_dev` argument. Slice lengths count elements.
     pub std_dev: View<$real>,
-    /// The `out` argument. Slice lengths count elements.
     pub out: Buffer<Complex<$real>>,
-    /// The `variance` argument. Slice lengths count elements.
     pub variance: Buffer<ComplexVariance<$real>>,
-    /// The `scratch` argument. Slice lengths count elements.
     pub scratch: Buffer<Complex<$real>>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_analytic_signal_u(
@@ -631,22 +568,15 @@ pub unsafe extern "C" fn $rm_spectralest_analytic_signal_u(
 }
 }
 
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_multitaper), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $MultitaperArgs {
-    /// The `x` argument. Slice lengths count elements.
     pub x: View<$real>,
-    /// The `rate` argument. Slice lengths count elements.
     pub rate: $real,
-    /// The `half_bandwidth` argument. Slice lengths count elements.
     pub half_bandwidth: $real,
-    /// The `taper_count` argument. Slice lengths count elements.
     pub taper_count: usize,
-    /// The `power` argument. Slice lengths count elements.
     pub power: Buffer<$real>,
-    /// The `scratch` argument. Slice lengths count elements.
     pub scratch: Buffer<f64>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_multitaper(a: $MultitaperArgs, detail: *mut Detail) -> i32 {
@@ -678,22 +608,15 @@ pub unsafe extern "C" fn $rm_spectralest_multitaper(a: $MultitaperArgs, detail: 
 }
 }
 
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_multitaper_adaptive), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $MultitaperAdaptiveArgs {
-    /// The `x` argument. Slice lengths count elements.
     pub x: View<$real>,
-    /// The `rate` argument. Slice lengths count elements.
     pub rate: $real,
-    /// The `half_bandwidth` argument. Slice lengths count elements.
     pub half_bandwidth: $real,
-    /// The `taper_count` argument. Slice lengths count elements.
     pub taper_count: usize,
-    /// The `power` argument. Slice lengths count elements.
     pub power: Buffer<$real>,
-    /// The `scratch` argument. Slice lengths count elements.
     pub scratch: Buffer<f64>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_multitaper_adaptive(
@@ -728,22 +651,15 @@ pub unsafe extern "C" fn $rm_spectralest_multitaper_adaptive(
 }
 }
 
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_multitaper_f_test), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $MultitaperFTestArgs {
-    /// The `x` argument. Slice lengths count elements.
     pub x: View<$real>,
-    /// The `rate` argument. Slice lengths count elements.
     pub rate: $real,
-    /// The `half_bandwidth` argument. Slice lengths count elements.
     pub half_bandwidth: $real,
-    /// The `taper_count` argument. Slice lengths count elements.
     pub taper_count: usize,
-    /// The `f` argument. Slice lengths count elements.
     pub f: Buffer<$real>,
-    /// The `scratch` argument. Slice lengths count elements.
     pub scratch: Buffer<f64>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_multitaper_f_test(
@@ -778,32 +694,20 @@ pub unsafe extern "C" fn $rm_spectralest_multitaper_f_test(
 }
 }
 
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_multitaper_u), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $MultitaperUArgs {
-    /// The `x` argument. Slice lengths count elements.
     pub x: View<$real>,
-    /// The `std_dev` argument. Slice lengths count elements.
     pub std_dev: View<$real>,
-    /// The `rate` argument. Slice lengths count elements.
     pub rate: $real,
-    /// The `half_bandwidth` argument. Slice lengths count elements.
     pub half_bandwidth: $real,
-    /// The `taper_count` argument. Slice lengths count elements.
     pub taper_count: usize,
-    /// The `weighting` argument. Slice lengths count elements.
     pub weighting: u32,
-    /// The `power` argument. Slice lengths count elements.
     pub power: Buffer<$real>,
-    /// The `uncertainty_std_dev` argument. Slice lengths count elements.
     pub uncertainty_std_dev: Buffer<$real>,
-    /// The `bias` argument. Slice lengths count elements.
     pub bias: Buffer<$real>,
-    /// The `degrees_of_freedom` argument. Slice lengths count elements.
     pub degrees_of_freedom: Buffer<$real>,
-    /// The `scratch` argument. Slice lengths count elements.
     pub scratch: Buffer<f64>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_multitaper_u(
@@ -859,24 +763,16 @@ unsafe { a.degrees_of_freedom.slice() } },
 }
 }
 
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_lomb_scargle), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $LombScargleArgs {
-    /// The `t` argument. Slice lengths count elements.
     pub t: View<$real>,
-    /// The `y` argument. Slice lengths count elements.
     pub y: View<$real>,
-    /// The `std_dev` argument. Slice lengths count elements.
     pub std_dev: View<$real>,
-    /// The `frequencies` argument. Slice lengths count elements.
     pub frequencies: View<$real>,
-    /// The `terms` argument. Slice lengths count elements.
     pub terms: usize,
-    /// The `fit_mean` argument. Slice lengths count elements.
     pub fit_mean: u32,
-    /// The `power` argument. Slice lengths count elements.
     pub power: Buffer<$real>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_lomb_scargle(
@@ -915,18 +811,13 @@ pub unsafe extern "C" fn $rm_spectralest_lomb_scargle(
 }
 }
 
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_fast_scratch_len), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $FastScratchLenArgs {
-    /// The `count` argument. Slice lengths count elements.
     pub count: usize,
-    /// The `terms` argument. Slice lengths count elements.
     pub terms: usize,
-    /// The `fit_mean` argument. Slice lengths count elements.
     pub fit_mean: u32,
-    /// The `result` argument. Slice lengths count elements.
     pub result: Buffer<usize>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_fast_scratch_len(
@@ -951,26 +842,17 @@ pub unsafe extern "C" fn $rm_spectralest_fast_scratch_len(
 }
 }
 
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_lomb_scargle_fast), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $LombScargleFastArgs {
-    /// The `t` argument. Slice lengths count elements.
     pub t: View<$real>,
-    /// The `y` argument. Slice lengths count elements.
     pub y: View<$real>,
-    /// The `std_dev` argument. Slice lengths count elements.
     pub std_dev: View<$real>,
-    /// The `frequencies` argument. Slice lengths count elements.
     pub frequencies: View<$real>,
-    /// The `terms` argument. Slice lengths count elements.
     pub terms: usize,
-    /// The `fit_mean` argument. Slice lengths count elements.
     pub fit_mean: u32,
-    /// The `power` argument. Slice lengths count elements.
     pub power: Buffer<$real>,
-    /// The `scratch` argument. Slice lengths count elements.
     pub scratch: Buffer<f64>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_lomb_scargle_fast(
@@ -1013,28 +895,18 @@ pub unsafe extern "C" fn $rm_spectralest_lomb_scargle_fast(
 }
 }
 
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_lomb_scargle_u), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $LombScargleUArgs {
-    /// The `t` argument. Slice lengths count elements.
     pub t: View<$real>,
-    /// The `y` argument. Slice lengths count elements.
     pub y: View<$real>,
-    /// The `std_dev` argument. Slice lengths count elements.
     pub std_dev: View<$real>,
-    /// The `frequencies` argument. Slice lengths count elements.
     pub frequencies: View<$real>,
-    /// The `terms` argument. Slice lengths count elements.
     pub terms: usize,
-    /// The `fit_mean` argument. Slice lengths count elements.
     pub fit_mean: u32,
-    /// The `power` argument. Slice lengths count elements.
     pub power: Buffer<$real>,
-    /// The `uncertainty_std_dev` argument. Slice lengths count elements.
     pub uncertainty_std_dev: Buffer<$real>,
-    /// The `bias` argument. Slice lengths count elements.
     pub bias: Buffer<$real>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_lomb_scargle_u(
@@ -1082,20 +954,14 @@ unsafe { a.bias.slice() } },
 }
 }
 
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_false_alarm_probability), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $FalseAlarmProbabilityArgs {
-    /// The `power` argument. Slice lengths count elements.
     pub power: $real,
-    /// The `samples` argument. Slice lengths count elements.
     pub samples: usize,
-    /// The `terms` argument. Slice lengths count elements.
     pub terms: usize,
-    /// The `fit_mean` argument. Slice lengths count elements.
     pub fit_mean: u32,
-    /// The `result` argument. Slice lengths count elements.
     pub result: Buffer<$real>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_false_alarm_probability(
@@ -1121,16 +987,12 @@ pub unsafe extern "C" fn $rm_spectralest_false_alarm_probability(
 }
 }
 
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_tone_frequency), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $ToneFrequencyArgs {
-    /// The `x` argument. Slice lengths count elements.
     pub x: View<Complex<$real>>,
-    /// The `work` argument. Slice lengths count elements.
     pub work: Buffer<Complex<$real>>,
-    /// The `result` argument. Slice lengths count elements.
     pub result: Buffer<$real>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_tone_frequency(
@@ -1160,18 +1022,13 @@ pub unsafe extern "C" fn $rm_spectralest_tone_frequency(
 }
 }
 
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_tone_frequency_u), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $ToneFrequencyUArgs {
-    /// The `x` argument. Slice lengths count elements.
     pub x: View<Complex<$real>>,
-    /// The `std_dev` argument. Slice lengths count elements.
     pub std_dev: View<Complex<$real>>,
-    /// The `work` argument. Slice lengths count elements.
     pub work: Buffer<Complex<$real>>,
-    /// The `result` argument. Slice lengths count elements.
     pub result: Buffer<ToneResult<$real>>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_tone_frequency_u(
@@ -1204,18 +1061,13 @@ pub unsafe extern "C" fn $rm_spectralest_tone_frequency_u(
 }
 }
 
-#[doc = concat!("Arguments for `", stringify!($rm_spectralest_naff), "`. See the C API reference.")]
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $NaffArgs {
-    /// The `x` argument. Slice lengths count elements.
     pub x: View<Complex<$real>>,
-    /// The `count` argument. Slice lengths count elements.
     pub count: usize,
-    /// The `out` argument. Slice lengths count elements.
     pub out: Buffer<$real>,
-    /// The `work` argument. Slice lengths count elements.
     pub work: Buffer<Complex<$real>>,
+}
 }
 c_export! {
 pub unsafe extern "C" fn $rm_spectralest_naff(a: $NaffArgs, detail: *mut Detail) -> i32 {
@@ -1243,32 +1095,20 @@ pub unsafe extern "C" fn $rm_spectralest_naff(a: $NaffArgs, detail: *mut Detail)
 }
 }
 
-/// Caller-owned Welch stream. See the C API reference.
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
+request! {
 pub struct $WelchStreamArgs {
-    /// The `rate` argument.
     pub rate: $real,
-    /// The `overlap` argument.
     pub overlap: usize,
-    /// The `detrend` argument.
     pub detrend: u32,
-    /// The `scaling` argument.
     pub scaling: u32,
-    /// The `window` argument.
     pub window: View<$real>,
-    /// The `x` argument.
     pub x: View<$real>,
-    /// The `archive` argument.
     pub archive: Buffer<$real>,
-    /// The `used` argument.
     pub used: Buffer<usize>,
-    /// The `result` argument.
     pub result: Buffer<usize>,
-    /// The `power` argument.
     pub power: Buffer<$real>,
-    /// The `scratch` argument.
     pub scratch: Buffer<$real>,
+}
 }
 impl $WelchStreamArgs {
     unsafe fn call(self, mode: stream::Mode, detail: *mut Detail) -> i32 {
