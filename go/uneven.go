@@ -10,10 +10,10 @@ package spectralest
 import "math"
 
 const (
-	lsMaxTerms     = 4                // the most harmonics that the functions accept
-	lsMaxCols      = 2 * lsMaxTerms   // the most wave columns of the model
-	lsMaxMultiples = 2 * lsMaxTerms   // the most harmonic multiples in the Gram matrix
-	lsPivot        = 1e-12            // a pivot below this part of its diagonal marks a dependent column
+	lsMaxTerms     = 4                  // the most harmonics that the functions accept
+	lsMaxCols      = 2 * lsMaxTerms     // the most wave columns of the model
+	lsMaxMultiples = 2 * lsMaxTerms     // the most harmonic multiples in the Gram matrix
+	lsPivot        = 1e-12              // a pivot below this part of its diagonal marks a dependent column
 	lsMaxPower     = lsMaxMultiples + 1 // length of the sum arrays by multiple
 )
 
@@ -166,8 +166,8 @@ func lsCheckLen(name string, needed, found int) error {
 
 // lsSums holds the weighted sums at one frequency, by harmonic multiple.
 type lsSums struct {
-	c  [lsMaxPower]float64 // sum w cos(2 pi m f t); entry 0 is the sum of the weights
-	s  [lsMaxPower]float64 // sum w sin(2 pi m f t); entry 0 is 0
+	c  [lsMaxPower]float64     // sum w cos(2 pi m f t); entry 0 is the sum of the weights
+	s  [lsMaxPower]float64     // sum w sin(2 pi m f t); entry 0 is 0
 	yc [lsMaxTerms + 1]float64 // sum w yc cos(2 pi j f t) with yc = y - mean
 	ys [lsMaxTerms + 1]float64 // sum w yc sin(2 pi j f t)
 }
