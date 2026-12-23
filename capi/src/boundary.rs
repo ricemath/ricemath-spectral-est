@@ -39,6 +39,7 @@ pub struct Buffer<T> {
 
 #[derive(Clone, Copy)]
 pub(crate) struct Region {
+    pointer: *mut u8,
     start: usize,
     bytes: usize,
     alignment: usize,
@@ -50,6 +51,7 @@ pub(crate) struct Region {
 impl<T> View<T> {
     pub(crate) fn region(&self, name: &'static str) -> Region {
         Region {
+            pointer: self.data.cast_mut().cast(),
             start: self.data.addr(),
             bytes: self.len.saturating_mul(size_of::<T>()),
             alignment: align_of::<T>(),
@@ -70,6 +72,7 @@ impl<T> View<T> {
 impl<T: Copy> Buffer<T> {
     pub(crate) fn regions(&self, name: &'static str) -> [Region; 2] {
         let region = Region {
+            pointer: self.data.cast(),
             start: self.data.addr(),
             bytes: self.len.saturating_mul(size_of::<T>()),
             alignment: align_of::<T>(),
@@ -80,6 +83,7 @@ impl<T: Copy> Buffer<T> {
         [
             region,
             Region {
+                pointer: self.staging.cast(),
                 start: self.staging.addr(),
                 staging: ptr::null_mut(),
                 ..region
@@ -190,6 +194,7 @@ pub(crate) unsafe fn run<const N: usize>(
     operation: impl FnOnce() -> Result<(), Failure>,
 ) -> i32 {
     let detail_region = Region {
+        pointer: detail.cast(),
         start: detail.addr(),
         bytes: if detail.is_null() {
             0
@@ -215,7 +220,7 @@ pub(crate) unsafe fn run<const N: usize>(
         if !r.staging.is_null() && r.bytes != 0 {
             // SAFETY: Validated disjoint byte ranges; initialized input is a caller precondition.
             unsafe {
-                ptr::copy_nonoverlapping(r.start as *const u8, r.staging, r.bytes);
+                ptr::copy_nonoverlapping(r.pointer.cast_const(), r.staging, r.bytes);
             }
         }
     }
@@ -226,7 +231,7 @@ pub(crate) unsafe fn run<const N: usize>(
             if !r.staging.is_null() && r.bytes != 0 {
                 // SAFETY: Validated disjoint byte ranges; the operation has returned and its borrows ended.
                 unsafe {
-                    ptr::copy_nonoverlapping(r.staging, r.start as *mut u8, r.bytes);
+                    ptr::copy_nonoverlapping(r.staging, r.pointer, r.bytes);
                 }
             }
         }

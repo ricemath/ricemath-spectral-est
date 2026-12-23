@@ -20,83 +20,7 @@ fn null_lengths_alignment_aliases_and_enums_are_checked() {
             staging: staging.as_mut_ptr(),
         },
     };
-    let cases = [
-        (
-            CosineWindowArgs {
-                out: Buffer {
-                    data: ptr::null_mut(),
-                    ..args.out
-                },
-                ..args
-            },
-            4,
-        ),
-        (
-            CosineWindowArgs {
-                out: Buffer {
-                    staging: ptr::null_mut(),
-                    ..args.out
-                },
-                ..args
-            },
-            4,
-        ),
-        (
-            CosineWindowArgs {
-                out: Buffer {
-                    len: usize::MAX,
-                    ..args.out
-                },
-                ..args
-            },
-            3,
-        ),
-        (
-            CosineWindowArgs {
-                out: Buffer {
-                    staging: out.as_mut_ptr(),
-                    ..args.out
-                },
-                ..args
-            },
-            1,
-        ),
-        (
-            CosineWindowArgs {
-                out: Buffer {
-                    data: out.as_mut_ptr().cast::<u8>().wrapping_add(1).cast(),
-                    ..args.out
-                },
-                ..args
-            },
-            1,
-        ),
-        (
-            CosineWindowArgs {
-                window: u32::MAX,
-                ..args
-            },
-            1,
-        ),
-        (
-            CosineWindowArgs {
-                symmetry: u32::MAX,
-                ..args
-            },
-            1,
-        ),
-        (
-            CosineWindowArgs {
-                out: Buffer {
-                    data: ptr::null_mut(),
-                    len: 0,
-                    staging: ptr::null_mut(),
-                },
-                ..args
-            },
-            2,
-        ),
-    ];
+    let cases = cases(args);
     for (request, expected) in cases {
         // SAFETY: Invalid ranges are rejected before use; all other arrays are valid and separate.
         let status = unsafe { rm_spectralest_cosine_window(request, &raw mut detail) };
@@ -130,10 +54,8 @@ fn four_threads_have_no_shared_state() {
                         },
                     };
                     // SAFETY: This thread owns the separate initialized output and staging arrays.
-                    assert_eq!(
-                        unsafe { rm_spectralest_cosine_window(args, ptr::null_mut()) },
-                        0
-                    );
+                    let status = unsafe { rm_spectralest_cosine_window(args, ptr::null_mut()) };
+                    assert_eq!(status, 0);
                     assert_eq!(
                         out.map(f64::to_bits),
                         [0.0_f64, 0.5, 1.0, 0.5].map(f64::to_bits)
@@ -145,4 +67,94 @@ fn four_threads_have_no_shared_state() {
     for handle in handles {
         handle.join().unwrap();
     }
+}
+
+#[cfg(test)]
+fn cases(args: CosineWindowArgs) -> [(CosineWindowArgs, i32); 7] {
+    [
+        (
+            CosineWindowArgs {
+                out: Buffer {
+                    data: ptr::null_mut(),
+                    ..args.out
+                },
+                ..args
+            },
+            4,
+        ),
+        (
+            CosineWindowArgs {
+                out: Buffer {
+                    staging: ptr::null_mut(),
+                    ..args.out
+                },
+                ..args
+            },
+            4,
+        ),
+        (
+            CosineWindowArgs {
+                out: Buffer {
+                    staging: args.out.data,
+                    ..args.out
+                },
+                ..args
+            },
+            1,
+        ),
+        (
+            CosineWindowArgs {
+                out: Buffer {
+                    data: args.out.data.cast::<u8>().wrapping_add(1).cast(),
+                    ..args.out
+                },
+                ..args
+            },
+            1,
+        ),
+        (
+            CosineWindowArgs {
+                window: u32::MAX,
+                ..args
+            },
+            1,
+        ),
+        (
+            CosineWindowArgs {
+                symmetry: u32::MAX,
+                ..args
+            },
+            1,
+        ),
+        (
+            CosineWindowArgs {
+                out: Buffer {
+                    data: ptr::null_mut(),
+                    len: 0,
+                    staging: ptr::null_mut(),
+                },
+                ..args
+            },
+            2,
+        ),
+    ]
+}
+
+#[test]
+fn overflowing_pointer_length_is_rejected() {
+    let mut out = [42.0; 4];
+    let mut stage = [0.0; 4];
+    let args = CosineWindowArgs {
+        window: 1,
+        symmetry: 1,
+        out: Buffer {
+            data: out.as_mut_ptr(),
+            len: usize::MAX,
+            staging: stage.as_mut_ptr(),
+        },
+    };
+    // SAFETY: The impossible range must be rejected without a dereference.
+    let status = unsafe { rm_spectralest_cosine_window(args, ptr::null_mut()) };
+    assert_eq!(status, 3);
+    assert_eq!(out.map(f64::to_bits), [42.0_f64; 4].map(f64::to_bits));
 }
