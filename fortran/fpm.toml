@@ -1,0 +1,12 @@
+name = "ricemath-spectral-est"
+version = "0.0.0"
+license = "MIT OR Apache-2.0"
+description = "Spectrum estimation through the ricemath C library"
+[build]
+auto-executables = false
+auto-tests = true
+link = ["ricemath_spectral_est_capi", "dl", "pthread", "m"]
+[library]
+source-dir = "src"
+[install]
+library = true
