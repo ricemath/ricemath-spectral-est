@@ -86,7 +86,7 @@ internal static class Program
     private static List<Row> Rows(string function) =>
         File.ReadAllLines(Path.Combine(Root, "tests/fixtures/values.tsv")).Skip(2)
             .Select(l => l.Split('\t')).Where(c => c[0] == function)
-            .Select(c => new Row(c[1].Split(';'), c[2], c[3], Num(c[4]))).ToList();
+            .Select(c => new Row(c[1].Split(';'), c[2], c[3], c[4].Length == 0 ? 1.0 : Num(c[4]))).ToList();
 
     private static float[] F(double[] a) => a.Select(v => (float)v).ToArray();
 
@@ -400,7 +400,7 @@ internal static class Program
             Close(streamed[i], whole[i], 1e-12 * Math.Max(1, Math.Abs(whole[i])), "stream");
         }
 
-        var rect = SpectralEst.CosineWindow(Window.Hann, Symmetry.Periodic, 16);
+        var rect = SpectralEst.CosineWindow(Window.Hamming, Symmetry.Periodic, 16);
         var frames = SpectralEst.Stft(x, rect, 4);
         var back = SpectralEst.Istft(frames, rect, 4);
         Check(back.Length > 0, "istft length");
@@ -412,6 +412,8 @@ internal static class Program
             Close(floatSpectrum[i], whole[i], 1e-3 * Math.Max(1, Math.Abs(whole[i])), "float welch");
         }
 
+        var ex = Assert<SpectralEstException>(() => SpectralEst.Polar(new Complex(0, 0), new ComplexVariance(0, 0, 0)));
+        Check(ex.Message == "InvalidInput: value: is zero within its uncertainty", ex.Message);
         Check(Math.Abs(SpectralEst.CoherentGain(win) - 0.5) < 1e-12, "coherent gain of Hann");
         Check(SpectralEst.NoiseBandwidth(win) > 1.4, "noise bandwidth of Hann");
         var tapers = SpectralEst.Dpss(2.5, 2, 16);
