@@ -3,7 +3,7 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+export PATH="$HOME/.local/rlang/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
@@ -60,6 +60,21 @@ grep -qx "version = \"$CARGO_VERSION\"" python/pyproject.toml
 if have ruff; then ruff check --config python/ruff.toml python; fi
 if have mypy; then mypy --config-file python/pyproject.toml python/pyrmathspectralest; fi
 python3 -B -m unittest discover -s python/tests -t python
+
+step "R package: required tools, install, fixtures, and direct C replay"
+have R || exit 1
+have Rscript || exit 1
+Rscript -e 'if (!requireNamespace("testthat", quietly = TRUE)) stop("required R package testthat is not installed")'
+python3 -B r/tools/generate_bridge.py --check
+python3 -B r/tools/generate_oracle.py --check
+gcc -std=c99 -Wall -Wextra -Werror -I capi/include r/tests/oracle.c target/release/libricemath_spectral_est_capi.a -ldl -lpthread -lm -o target/r-oracle
+target/r-oracle > target/r-oracle.tsv
+export RICEMATH_SPECTRAL_EST_ROOT="$PWD"
+mkdir -p target/r-library
+# Compile a source copy so that the package folder stays free of build output.
+python3 -B -c 'import shutil; shutil.copytree("r", "target/r-package", dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.o", "*.so", "*.dll", "__pycache__"))'
+R CMD INSTALL --preclean --clean --no-multiarch --library=target/r-library target/r-package
+R_LIBS="$PWD/target/r-library${R_LIBS:+:$R_LIBS}" Rscript -e 'library(rmathspectralest); testthat::test_dir("r/tests/testthat", stop_on_failure = TRUE, reporter = "summary"); tools::Rd2ex("r/man/spectralest.Rd", out = "target/r-examples.R"); source("target/r-examples.R")'
 
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)

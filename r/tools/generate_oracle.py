@@ -1,5 +1,6 @@
 """Write independent direct C calls for every header export, without R marshalling."""
 import runpy
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -82,4 +83,10 @@ for export, struct in exports:
         code += ['        }', '        putchar(\'\\n\');']
     code += ['    }']
 code += ['    return 0;', '}']
-(ROOT / 'r/tests/oracle.c').write_text('\n'.join(code)+'\n')
+output = '\n'.join(code)+'\n'
+path = ROOT / 'r/tests/oracle.c'
+if '--check' in sys.argv:
+    if path.read_text() != output:
+        raise SystemExit('generated file differs: r/tests/oracle.c')
+else:
+    path.write_text(output)

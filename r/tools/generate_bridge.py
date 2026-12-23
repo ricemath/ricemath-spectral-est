@@ -1,5 +1,6 @@
 """Generate the R marshalling bridge from this repository's C header only."""
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -117,4 +118,10 @@ void R_init_rmathspectralest(DllInfo *dll) {
     R_forceSymbols(dll, TRUE);
 }
 ''']
-(ROOT / 'r/src/bridge.c').write_text('\n'.join(code))
+output = '\n'.join(code)
+path = ROOT / 'r/src/bridge.c'
+if '--check' in sys.argv:
+    if path.read_text() != output:
+        raise SystemExit('generated file differs: r/src/bridge.c')
+else:
+    path.write_text(output)
