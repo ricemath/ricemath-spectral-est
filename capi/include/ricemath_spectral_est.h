@@ -228,6 +228,19 @@ typedef struct {
     rm_buffer_complex_f64 work;
 } rm_naffargs;
 typedef struct {
+    double rate;
+    size_t overlap;
+    uint32_t detrend;
+    uint32_t scaling;
+    rm_view_f64 window;
+    rm_view_f64 x;
+    rm_buffer_f64 archive;
+    rm_buffer_usize used;
+    rm_buffer_usize result;
+    rm_buffer_f64 power;
+    rm_buffer_f64 scratch;
+} rm_welchstreamargs;
+typedef struct {
     uint32_t window;
     uint32_t symmetry;
     rm_buffer_f32 out;
@@ -416,19 +429,6 @@ typedef struct {
     rm_buffer_complex_f32 work;
 } rm_naffargsf32;
 typedef struct {
-    double rate;
-    size_t overlap;
-    uint32_t detrend;
-    uint32_t scaling;
-    rm_view_f64 window;
-    rm_view_f64 x;
-    rm_buffer_f64 archive;
-    rm_buffer_usize used;
-    rm_buffer_usize result;
-    rm_buffer_f64 power;
-    rm_buffer_f64 scratch;
-} rm_welchstreamargs;
-typedef struct {
     float rate;
     size_t overlap;
     uint32_t detrend;
@@ -466,6 +466,9 @@ int32_t rm_spectralest_false_alarm_probability(rm_falsealarmprobabilityargs a, r
 int32_t rm_spectralest_tone_frequency(rm_tonefrequencyargs a, rm_detail *detail);
 int32_t rm_spectralest_tone_frequency_u(rm_tonefrequencyuargs a, rm_detail *detail);
 int32_t rm_spectralest_naff(rm_naffargs a, rm_detail *detail);
+int32_t rm_spectralest_welch_new(rm_welchstreamargs a, rm_detail *detail);
+int32_t rm_spectralest_welch_push(rm_welchstreamargs a, rm_detail *detail);
+int32_t rm_spectralest_welch_finish(rm_welchstreamargs a, rm_detail *detail);
 int32_t rm_spectralest_cosine_window_f32(rm_cosinewindowargsf32 a, rm_detail *detail);
 int32_t rm_spectralest_polar_f32(rm_polarargsf32 a, rm_detail *detail);
 int32_t rm_spectralest_kaiser_f32(rm_kaiserargsf32 a, rm_detail *detail);
@@ -491,9 +494,6 @@ int32_t rm_spectralest_false_alarm_probability_f32(rm_falsealarmprobabilityargsf
 int32_t rm_spectralest_tone_frequency_f32(rm_tonefrequencyargsf32 a, rm_detail *detail);
 int32_t rm_spectralest_tone_frequency_u_f32(rm_tonefrequencyuargsf32 a, rm_detail *detail);
 int32_t rm_spectralest_naff_f32(rm_naffargsf32 a, rm_detail *detail);
-int32_t rm_spectralest_welch_new(rm_welchstreamargs a, rm_detail *detail);
-int32_t rm_spectralest_welch_push(rm_welchstreamargs a, rm_detail *detail);
-int32_t rm_spectralest_welch_finish(rm_welchstreamargs a, rm_detail *detail);
 int32_t rm_spectralest_welch_new_f32(rm_welchstreamargsf32 a, rm_detail *detail);
 int32_t rm_spectralest_welch_push_f32(rm_welchstreamargsf32 a, rm_detail *detail);
 int32_t rm_spectralest_welch_finish_f32(rm_welchstreamargsf32 a, rm_detail *detail);
