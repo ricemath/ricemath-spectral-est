@@ -15,33 +15,45 @@ pub(crate) fn parts<T>() -> usize {
     }
 }
 
-/// The position `k j mod n` as an integer. A size that does not fit in 32 bits counts as 1.
+/// `v` as `f64`; exact up to 2^53, and a size beyond 32 bits keeps its high part.
+fn to_f64(v: u64) -> f64 {
+    let high = u32::try_from(v >> 32).unwrap_or(u32::MAX);
+    let low = u32::try_from(v & 0xFFFF_FFFF).unwrap_or(u32::MAX);
+    f64::from(high) * 4_294_967_296.0 + f64::from(low)
+}
+
+/// The position `k j mod n` as an integer. The product is exact for any `usize` size.
+/// A size of 0 gives position 0.
 pub(crate) fn reduce(k: usize, j: usize, n: usize) -> usize {
-    let product =
-        u64::from(u32::try_from(k).unwrap_or(0)) * u64::from(u32::try_from(j).unwrap_or(0));
-    let size = u64::from(u32::try_from(n).unwrap_or(1));
+    let size = u128::try_from(n).unwrap_or(1);
+    if size == 0 {
+        return 0;
+    }
+    let product = u128::try_from(k).unwrap_or(0) * u128::try_from(j).unwrap_or(0);
     usize::try_from(product % size).unwrap_or(0)
 }
 
 /// `(sin, cos)` of `2 pi r / n`, with exact values at the quadrants.
 pub(crate) fn exact(r: usize, n: usize) -> (f64, f64) {
-    let r = u64::from(u32::try_from(r).unwrap_or(0));
-    let size = u64::from(u32::try_from(n).unwrap_or(1));
+    let r = u64::try_from(r).unwrap_or(0);
+    let size = u64::try_from(n).unwrap_or(1).max(1);
     if r == 0 {
         return (0.0, 1.0);
     }
-    if 2 * r == size {
+    let r2 = u128::from(r) * 2;
+    let r4 = u128::from(r) * 4;
+    let size = u128::from(size);
+    if r2 == size {
         return (0.0, -1.0);
     }
-    if 4 * r == size {
+    if r4 == size {
         return (1.0, 0.0);
     }
-    if 4 * r == 3 * size {
+    if r4 == 3 * size {
         return (-1.0, 0.0);
     }
-    let position = f64::from(u32::try_from(r).unwrap_or(0));
-    let total = f64::from(u32::try_from(n).unwrap_or(1));
-    libm::sincos(core::f64::consts::TAU * position / total)
+    let total = u64::try_from(size).unwrap_or(1);
+    libm::sincos(core::f64::consts::TAU * to_f64(r) / to_f64(total))
 }
 
 /// Splits `x` into three `T` values whose sum in `f64` is `x`. For `f64` only the first is used.
@@ -136,6 +148,16 @@ mod tests {
             }
         }
         assert_eq!(exact(0, n), (0.0, 1.0));
+    }
+
+    #[test]
+    fn a_size_beyond_32_bits_is_not_counted_as_1() {
+        let n = (1_usize << 40) + 3;
+        assert_eq!(reduce(1 << 20, 1 << 21, n), (1_usize << 41) % n);
+        assert_eq!(reduce(n - 1, n - 1, n), 1);
+        assert_eq!(reduce(5, 7, 0), 0);
+        let (s, c) = exact(n / 4, n);
+        assert!(s > 0.99 && c.abs() < 1e-9);
     }
 
     #[test]
