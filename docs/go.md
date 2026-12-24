@@ -13,7 +13,7 @@ The module path is `ricemath.com/spectral-est`. The package name is `spectralest
 The module is not published. Use it from a clone of the repository. Add a `replace` line to the `go.mod` of your program:
 
 ```text
-require ricemath.com/spectral-est v0.0.0
+require ricemath.com/spectral-est v0.1.0
 replace ricemath.com/spectral-est => ../ricemath-spectral-est/go
 ```
 
@@ -755,7 +755,7 @@ Choose the pure Go package for most programs: it needs no C compiler and no Rust
 
 ## Release notes
 
-Version 0.0.0. The package is not published.
+Version 0.1.0.
 
 ## Help
 

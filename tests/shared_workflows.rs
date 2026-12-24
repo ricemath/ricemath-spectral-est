@@ -13,12 +13,20 @@ fn build_and_test_jobs_call_pinned_shared_workflows_without_publish() {
         assert!(text.contains(&format!(
             "uses: ricemath/ricemath-beams/.github/workflows/{shared}.yml@{pin}"
         )));
-        assert!(text.contains("tags: ['v*']"));
+        let tags = if file == "wheels.yml" { "tags: ['py-v*']" } else { "tags: ['v*']" };
+        assert!(text.contains(tags));
         assert!(text.contains("workflow_dispatch:"));
         assert!(text.contains("c-library-package: ricemath-spectral-est-capi"));
         assert!(!text.contains("runs-on:"));
-        assert!(!text.contains("publish:"));
-        assert!(!text.contains("id-token: write"));
+        if file == "wheels.yml" {
+            assert!(text.contains("environment: pypi"));
+            assert!(text.contains("id-token: write"));
+            assert!(text.contains("needs: wheels"));
+            assert!(text.contains("startsWith(github.ref, 'refs/tags/py-v')"));
+        } else {
+            assert!(!text.contains("publish:"));
+            assert!(!text.contains("id-token: write"));
+        }
     }
     let release = std::fs::read_to_string(root.join(".github/workflows/release-ci.yml")).unwrap();
     assert!(release.contains("crate-name: ricemath-spectral-est\n"));

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pyrmathspectralest"
 # The version of Cargo.toml.
-version = "0.0.0"
+version = "0.1.0"
 description = "Spectrum estimation for Python: windows, Welch, short-time Fourier transform, multitaper, Lomb-Scargle and tone frequency, each with uncertainties."
 readme = "README.md"
 requires-python = ">=3.10"

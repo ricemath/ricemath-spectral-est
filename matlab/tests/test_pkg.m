@@ -37,4 +37,4 @@ end
 %! pkg('unload', 'ricemath-spectralest');
 %! pkg('uninstall', 'ricemath-spectralest');
 %! % Nothing is written into the source tree.
-%! assert(exist(fullfile(root, 'ricemath-spectralest-0.0.0'), 'dir') == 0);
+%! assert(exist(fullfile(root, 'ricemath-spectralest-0.1.0'), 'dir') == 0);
