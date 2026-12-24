@@ -789,3 +789,195 @@ functions.json is current: 25 functions
 == Excel: tsc --strict --noEmit
 
 == Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+manifest is valid
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: functions.json is current and holds 25 functions
+ok 1 - functions.json is current and holds 25 functions
+  ---
+  duration_ms: 62.421448
+  type: 'test'
+  ...
+# Subtest: one changed @param makes --check fail naming the function
+ok 2 - one changed @param makes --check fail naming the function
+  ---
+  duration_ms: 64.134355
+  type: 'test'
+  ...
+# Subtest: a block without a @param text fails and names the function
+ok 3 - a block without a @param text fails and names the function
+  ---
+  duration_ms: 73.727511
+  type: 'test'
+  ...
+# Subtest: check-manifest passes on the manifest
+ok 4 - check-manifest passes on the manifest
+  ---
+  duration_ms: 73.436054
+  type: 'test'
+  ...
+# Subtest: a wrong namespace or a missing resource fails check-manifest
+ok 5 - a wrong namespace or a missing resource fails check-manifest
+  ---
+  duration_ms: 162.701642
+  type: 'test'
+  ...
+# Subtest: the map of register.ts holds every id of functions.json and no other
+ok 6 - the map of register.ts holds every id of functions.json and no other
+  ---
+  duration_ms: 7.12854
+  type: 'test'
+  ...
+# Subtest: the build writes the compiled sources, the page and the metadata
+ok 7 - the build writes the compiled sources, the page and the metadata
+  ---
+  duration_ms: 1843.3158
+  type: 'test'
+  ...
+# Subtest: engine() before setEngine throws
+ok 8 - engine() before setEngine throws
+  ---
+  duration_ms: 1.63128
+  type: 'test'
+  ...
+# Subtest: the module loads from RICEMATH_SPECTRAL_EST_WASM
+ok 9 - the module loads from RICEMATH_SPECTRAL_EST_WASM
+  ---
+  duration_ms: 3.87462
+  type: 'test'
+  ...
+# Subtest: each function equals the wrapper member bit for bit
+ok 10 - each function equals the wrapper member bit for bit
+  ---
+  duration_ms: 6.498423
+  type: 'test'
+  ...
+# Subtest: an invalid input throws \#NUM! naming the input
+ok 11 - an invalid input throws \#NUM! naming the input
+  ---
+  duration_ms: 0.892205
+  type: 'test'
+  ...
+# Subtest: the example output equals the block after the marker
+ok 12 - the example output equals the block after the marker
+  ---
+  duration_ms: 183.080129
+  type: 'test'
+  ...
+# Subtest: the ts block equals the source of the example
+ok 13 - the ts block equals the source of the example
+  ---
+  duration_ms: 0.489756
+  type: 'test'
+  ...
+# Subtest: the document names every id of functions.json
+ok 14 - the document names every id of functions.json
+  ---
+  duration_ms: 1.074597
+  type: 'test'
+  ...
+# Subtest: the document has its sections, owner steps and no TODO
+ok 15 - the document has its sections, owner steps and no TODO
+  ---
+  duration_ms: 0.487594
+  type: 'test'
+  ...
+# replayed 160 rows; not bound: []
+# Subtest: the module loads from RICEMATH_SPECTRAL_EST_WASM
+ok 16 - the module loads from RICEMATH_SPECTRAL_EST_WASM
+  ---
+  duration_ms: 4.738141
+  type: 'test'
+  ...
+# Subtest: every fixture row is replayed through its custom function
+ok 17 - every fixture row is replayed through its custom function
+  ---
+  duration_ms: 720.112564
+  type: 'test'
+  ...
+# Subtest: every wrapper member has a custom function and every id is declared
+ok 18 - every wrapper member has a custom function and every id is declared
+  ---
+  duration_ms: 1.199009
+  type: 'test'
+  ...
+# Subtest: functions without a fixture equal the wrapper bit for bit
+ok 19 - functions without a fixture equal the wrapper bit for bit
+  ---
+  duration_ms: 17.457664
+  type: 'test'
+  ...
+# Subtest: a bad enum or integer gives \#NUM! naming the input
+ok 20 - a bad enum or integer gives \#NUM! naming the input
+  ---
+  duration_ms: 1.941644
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2524.443704
+
+== Excel: add-in build
+add-in built in /data2/skybuild-keeper-runs/run-158863-2cc5c2e0971b4bd785cd97e1a4f877d8/demand-b166582e6abf46a3b30dc7c0b40551e9-20261224-121126/work/target/excel/dist
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/SpectralEst/Error.pm syntax OK
+perl/lib/Math/RiceMath/SpectralEst/FFI.pm syntax OK
+perl/lib/Math/RiceMath/SpectralEst.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/lib/Math/RiceMath/SpectralEst/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/SpectralEst/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/SpectralEst.pm pod syntax OK.
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/SpectralEst/Error.pm source OK
+perl/lib/Math/RiceMath/SpectralEst/FFI.pm source OK
+perl/lib/Math/RiceMath/SpectralEst.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.04s
+perl/t/00-dist.t .... ok
+perl/t/02-part2.t ... ok
+Use of uninitialized value in subroutine entry at /home/kevin/perl5/lib/perl5/x86_64-linux-gnu-thread-multi/FFI/Platypus/Record.pm line 162.
+Use of uninitialized value in subroutine entry at /home/kevin/perl5/lib/perl5/x86_64-linux-gnu-thread-multi/FFI/Platypus/Record.pm line 162.
+Use of uninitialized value in subroutine entry at /home/kevin/perl5/lib/perl5/x86_64-linux-gnu-thread-multi/FFI/Platypus/Record.pm line 162.
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+All tests successful.
+Files=6, Tests=94,  3 wallclock secs ( 0.07 usr  0.02 sys +  2.20 cusr  0.33 csys =  2.62 CPU)
+Result: PASS
+
+== C#: dotnet build (restore uses no package source)
