@@ -1065,3 +1065,11 @@ ok  	ricemath.com/spectral-est/cgo	0.048s
 ?   	ricemath.com/spectral-est/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Ada: version equals Cargo.toml
+
+== Ada: build the library with warnings as errors
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
