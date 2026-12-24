@@ -1,0 +1,35 @@
+name: cosine_window
+module: window
+status: implemented
+functions:
+  - cosine_window
+signatures: |
+  pub fn cosine_window<T: Float>(
+      window: CosineWindow,
+      symmetry: Symmetry,
+      out: &mut [T],
+  ) -> Result<(), Error>
+summary: Fills a buffer with a window made from a short sum of cosines (rectangular, Hann, Hamming, Blackman, Blackman-Harris, flat top), in the symmetric or the periodic form.
+fixture: tests/fixtures/values.tsv function=cosine_window
+formula: |
+  The window has out.len() points: sum over j of (-1)^j a_j cos(2 pi j i / m), where m is
+  out.len() - 1 for the symmetric form and out.len() for the periodic form.
+range_note: |
+  out.len() is from 1 to 2^32 - 1; an empty or longer buffer is Error::Length. A window of one
+  point is 1. The two halves of the window have the same bits.
+citations:
+  - source: Harris 1978
+    locator: "missing"
+    read: none
+  - source: Wikipedia article "Window function", linked in the doc comment
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: 60 fixture rows against scipy.signal.windows values, for f64 and f32
+    test: tests/window.rs::cosine_window_replays_the_fixtures
+  - route: P
+    what: an empty buffer is an error
+    test: tests/window.rs::an_empty_window_is_an_error
+types: |
+  Generic over T: Float (f32 and f64). The window kind is CosineWindow, the form is Symmetry.

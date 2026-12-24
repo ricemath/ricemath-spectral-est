@@ -1,0 +1,37 @@
+name: kaiser
+module: taper
+status: implemented
+functions:
+  - kaiser
+signatures: |
+  pub fn kaiser<T: Float>(beta: T, out: &mut [T]) -> Result<(), Error>
+summary: Fills a buffer with a symmetric Kaiser window. A larger beta gives lower side lobes and a wider main peak.
+fixture: tests/fixtures/values.tsv function=kaiser
+formula: |
+  w(i) = I0(beta sqrt(1 - r*r)) / I0(beta), with r = 2*i/(n-1) - 1 and n = out.len().
+  A one-point window is 1.
+range_note: |
+  beta must be finite and not negative, else Error naming beta. out.len() is from 1 to u32::MAX,
+  else Error naming out. On an input error out is unchanged.
+citations:
+  - source: Harris 1978
+    locator: "missing"
+    read: none
+  - source: Wikipedia article "Kaiser window", linked in the doc comment
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: 15 fixture rows, for f64 and f32
+    test: tests/taper.rs::fixtures_f64
+  - route: O
+    what: the same 15 rows in f32
+    test: tests/taper.rs::fixtures_f32
+  - route: P
+    what: the window is finite, in 0 to 1 and symmetric for betas up to 1e300
+    test: tests/taper.rs::window_figures_and_kaiser_properties
+  - route: P
+    what: an invalid beta or length names its argument
+    test: tests/taper.rs::invalid_inputs_name_the_argument_and_preserve_outputs
+types: |
+  Generic over T: Float (f32 and f64).
