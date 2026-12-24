@@ -20,6 +20,7 @@ mod error;
 mod float;
 mod frames;
 mod multitaper;
+mod phase;
 mod spread;
 mod taper;
 mod tone;

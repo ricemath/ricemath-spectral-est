@@ -32,7 +32,7 @@ macro_rules! replay {
             let mut archive_stage = archive;
             let mut power = [42.0; 3];
             let mut power_stage = power;
-            let mut scratch = [42.0; 4];
+            let mut scratch = [42.0; 28];
             let mut scratch_stage = scratch;
             let mut used = [0];
             let mut used_stage = used;
@@ -72,7 +72,7 @@ macro_rules! replay {
             let status = unsafe { $finish(args, ptr::null_mut()) };
             assert_eq!(status, 0);
             let mut expected = [42.0; 3];
-            let mut work = [42.0; 4];
+            let mut work = [42.0; 28];
             let mut state = Welch::new(
                 1.0,
                 &window,

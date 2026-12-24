@@ -106,7 +106,7 @@ welch <- function(x, rate, window, overlap = 0, detrend = "constant", scaling = 
   a <- list(x = x, rate = .real(rate, "rate"), window = window, overlap = .whole(overlap, "overlap"),
       detrend = .pick(detrend, c("none", "constant"), "detrend"),
       scaling = .pick(scaling, c("density", "spectrum"), "scaling"), power = .zeros(bins),
-      scratch = .zeros(length(x) + 2 * length(window)))
+      scratch = .zeros(length(x) + 8 * length(window)))
   if (is.null(std_dev)) return(.call("welch", a, precision)$power)
   a <- c(a, list(std_dev = .real(std_dev, "std_dev"), uncertainty_std_dev = .zeros(bins),
                  bias = .zeros(bins), degrees_of_freedom = .zeros(bins)))
@@ -150,7 +150,7 @@ analytic_signal <- function(x, std_dev = NULL, precision = "double") {
 .taper <- function(op, x, rate, half_bandwidth, taper_count, weighting, std_dev, precision) {
   x <- .real(x, "x"); n <- length(x); count <- .whole(taper_count, "taper_count"); bins <- n %/% 2 + 1
   a <- list(x = x, rate = .real(rate, "rate"), half_bandwidth = .real(half_bandwidth, "half_bandwidth"),
-            taper_count = count, scratch = .zeros(count * (n + 4) + 3 * n))
+            taper_count = count, scratch = .zeros(count * (n + 4) + 5 * n))
   key <- if (op == "multitaper_f_test") "f" else "power"
   a[[key]] <- .zeros(bins)
   if (is.null(std_dev)) return(.call(op, a, precision)[[key]])
@@ -240,7 +240,7 @@ welch_stream <- function(rate, window, overlap = 0, detrend = "constant", scalin
   a <- list(rate = .real(rate, "rate"), window = window, overlap = .whole(overlap, "overlap"),
       detrend = .pick(detrend, c("none", "constant"), "detrend"),
       scaling = .pick(scaling, c("density", "spectrum"), "scaling"), x = numeric(),
-      archive = numeric(), used = 0, result = 0, power = .zeros(bins), scratch = .zeros(2 * length(window)))
+      archive = numeric(), used = 0, result = 0, power = .zeros(bins), scratch = .zeros(8 * length(window)))
   state <- .call("welch_new", a, precision)
   list(push = function(block) {
     block <- .real(block, "block")
@@ -248,7 +248,7 @@ welch_stream <- function(rate, window, overlap = 0, detrend = "constant", scalin
     next_a$x <- block
     next_a$archive <- c(state$archive[seq_len(state$used)], .zeros(length(block)))
     next_a$used <- state$used
-    next_a$scratch <- .zeros(length(next_a$archive) + 2 * length(window))
+    next_a$scratch <- .zeros(length(next_a$archive) + 8 * length(window))
     next_state <- .call("welch_push", next_a, precision)
     a <<- next_a; state <<- next_state
     invisible(NULL)

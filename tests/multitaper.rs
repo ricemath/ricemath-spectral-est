@@ -17,7 +17,7 @@ type Four = (Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>);
 
 #[cfg(test)]
 fn scratch_len(n: usize, count: usize) -> usize {
-    count * (n + 4) + 3 * n
+    count * (n + 4) + 5 * n
 }
 
 #[cfg(test)]

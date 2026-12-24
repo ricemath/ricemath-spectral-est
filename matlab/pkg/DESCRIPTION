@@ -1,0 +1,9 @@
+Name: ricemath-spectralest
+Version: 0.0.0
+Date: 2026-12-23
+Author: Kevin J. Rice
+Maintainer: Kevin J. Rice
+Title: Spectral estimation with the RiceMath C library
+Description: Functions of ricemath.spectralest that call the RiceMath spectral estimation C library through a MEX file.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)

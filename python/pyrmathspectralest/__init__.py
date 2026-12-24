@@ -276,7 +276,7 @@ def welch(
         "detrend": _choose("detrend", detrend, _DETREND),
         "scaling": _choose("scaling", scaling, _SCALING),
         "power": bins,
-        "scratch": len(xs) + 2 * len(ws),
+        "scratch": len(xs) + 4 * len(ws),
     }
     base = [("x", "Vf"), ("rate", "f"), ("window", "Vf"), ("overlap", "z"), ("detrend", "u"), ("scaling", "u")]
     if std_dev is None:
@@ -412,7 +412,7 @@ def _taper(export: str, x: Reals, rate: float, half_bandwidth: float, taper_coun
             "half_bandwidth": half_bandwidth,
             "taper_count": taper_count,
             name: n // 2 + 1,
-            "scratch": whole("taper_count", taper_count) * (n + 4) + 3 * n,
+            "scratch": whole("taper_count", taper_count) * (n + 4) + 5 * n,
         },
     )
     return r[name]
@@ -467,7 +467,7 @@ def multitaper(
             "uncertainty_std_dev": bins,
             "bias": bins,
             "degrees_of_freedom": bins,
-            "scratch": whole("taper_count", taper_count) * (len(xs) + 4) + 3 * len(xs),
+            "scratch": whole("taper_count", taper_count) * (len(xs) + 4) + 5 * len(xs),
         },
     )
     return PowerUncertainty(r["power"], r["uncertainty_std_dev"], r["bias"], r["degrees_of_freedom"])
@@ -718,7 +718,7 @@ class WelchStream:
                 "used": used,
                 "result": 1,
                 "power": bins,
-                "scratch": len(self._window),
+                "scratch": 4 * len(self._window),
             },
         )
         return r["power"]

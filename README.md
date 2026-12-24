@@ -53,6 +53,8 @@ MIT OR Apache-2.0. See `PROVENANCE.md` for the sources.
 The `capi/` workspace crate provides static and shared C libraries.
 See [the C API](docs/c-api.md) for build steps, buffer rules, and an example.
 
+A pure Go port of every function is in `go/` (package `spectralest`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## Python package
 
 The `python/` directory holds the package `pyrmathspectralest`. It calls the C library with `ctypes`, has no dependency, and is not published. See `python/README.md`.
@@ -61,3 +63,7 @@ The `python/` directory holds the package `pyrmathspectralest`. It calls the C l
 
 The `fortran/` directory has an `iso_c_binding` module and an fpm package.
 It calls every C function in both precisions. See [the Fortran page](fortran/README.md).
+
+- [Excel add-in](docs/excel.md)
+- MATLAB and Octave functions: [docs/matlab.md](docs/matlab.md)
+- Perl module `Math::RiceMath::SpectralEst`: [docs/perl.md](docs/perl.md)
