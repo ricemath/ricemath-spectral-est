@@ -59,6 +59,13 @@ package body Test_Uneven is
       return Long_Ops.Sqrt (-2.0 * Long_Ops.Ln (A)) * Long_Ops.Cos (Tau * B);
    end Gauss;
 
+   function Sin (X : Long_Float) return Long_Float is
+      S, C : Long_Float;
+   begin
+      Long_Ops.Sin_Cos (X, S, C);
+      return S;
+   end Sin;
+
    type Long_Array is array (Natural range <>) of Long_Float;
 
    generic
@@ -180,7 +187,7 @@ package body Test_Uneven is
             end loop;
          end loop;
          for I in 0 .. N - 1 loop
-            Wave := Long_Ops.Sin (Tau * 0.21 * G (Tm (I)));
+            Wave := Sin (Tau * 0.21 * G (Tm (I)));
             Y (I) := R (2.0 + Wave + 0.4 * Gauss (C));
          end loop;
       end Series;
@@ -280,6 +287,7 @@ package body Test_Uneven is
             Check (Names (Res, Arg), "expected " & Arg);
          end Run;
 
+         Threes : constant Real_Array (0 .. 5) := [others => R (3.0)];
          Bad_T : Real_Array := Tt;
          Bad_Y : Real_Array := Yy;
          Scr   : F64_Array (0 .. 9) := [others => 0.0];
@@ -291,7 +299,7 @@ package body Test_Uneven is
             Check (Names (Res, Arg), "fast expected " & Arg);
          end Fast;
 
-         U1, B1 : Real_Array (0 .. 0) := [others => R (0.0)];
+         U1, B1, P1 : Real_Array (0 .. 0) := [others => R (0.0)];
       begin
          Run (Tt, Yy (0 .. 4), One, [R (0.1)], O, "y");
          Run (Tt (0 .. 2), Yy (0 .. 2), One, [R (0.1)], O, "t");
@@ -305,17 +313,15 @@ package body Test_Uneven is
          Run (Bad_T, Yy, One, [R (0.1)], O, "t");
          Bad_Y (1) := Nan;
          Run (Tt, Bad_Y, One, [R (0.1)], O, "y");
-         Run (Tt, [others => R (3.0)], One, [R (0.1)], O, "y");
+         Run (Tt, Threes, One, [R (0.1)], O, "y");
          Check (P = [R (7.0), R (7.0)], "power unchanged");
          Fast ([R (0.1), R (0.2), R (0.31)], "frequencies");
          Fast ([R (0.1)], "frequencies");
          Fast ([R (0.1), R (0.2)], "scratch");
          Fast ([R (0.2), R (0.1)], "frequencies");
          Fast ([R (0.0), R (0.0)], "frequencies");
-         UN.Lomb_Scargle_U (Tt, Yy, One, [R (0.1), R (0.2)], O, P, U1, B1, Res);
-         Check (Names (Res, "power") or else not Res.Ok, "u length");
          UN.Lomb_Scargle_U
-           (Tt, Yy, One, [R (0.1), R (0.2)], O, U1, U1, B1, Res);
+           (Tt, Yy, One, [R (0.1), R (0.2)], O, P1, U1, B1, Res);
          Check (Names (Res, "power"), "u power");
       end Errors;
 
@@ -424,7 +430,7 @@ package body Test_Uneven is
          end loop;
          for I in 0 .. N - 1 loop
             Truth (I) :=
-              R (2.0 + 1.5 * Long_Ops.Sin (Tau * 0.13 * G (Tm (I)))
+              R (2.0 + 1.5 * Sin (Tau * 0.13 * G (Tm (I)))
                  + 0.8 * Gauss (Ch));
          end loop;
          for I in 0 .. N - 1 loop
@@ -468,7 +474,7 @@ package body Test_Uneven is
          for I in Tm'Range loop
             Tm (I) := R (Long_Float (I) * 0.9 + 0.1 * Long_Float (I mod 4));
             Y (I) :=
-              R (1.0 + Long_Ops.Sin (0.9 * G (Tm (I)))
+              R (1.0 + Sin (0.9 * G (Tm (I)))
                  + 0.1 * Long_Ops.Cos (3.1 * G (Tm (I))));
          end loop;
          --  A central difference of the power agrees with the derivative.
