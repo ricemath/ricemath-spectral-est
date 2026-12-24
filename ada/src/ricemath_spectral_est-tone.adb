@@ -1,8 +1,8 @@
 with Ada.Numerics;
 with Ricemath_Spectral_Est.Float_Ops;
 
-package body Ricemath_Spectral_Est.Tone with
-    SPARK_Mode => Off  --  float arithmetic and elementary functions
+package body Ricemath_Spectral_Est.Tone
+  with SPARK_Mode => Off  --  float arithmetic and elementary functions
 is
 
    package Ops is new Ricemath_Spectral_Est.Float_Ops (Real);
@@ -56,11 +56,12 @@ is
    begin
       for J in 0 .. N - 1 loop
          declare
-            R    : constant Natural :=
-              Natural ((Long_Long_Integer (J) * Long_Long_Integer (K))
-                       mod Long_Long_Integer (N));
-            A    : constant Long_Float := Ops.To_F64 (W (W'First + J).Re);
-            B    : constant Long_Float := Ops.To_F64 (W (W'First + J).Im);
+            R : constant Natural :=
+              Natural
+                ((Long_Long_Integer (J) * Long_Long_Integer (K))
+                 mod Long_Long_Integer (N));
+            A : constant Long_Float := Ops.To_F64 (W (W'First + J).Re);
+            B : constant Long_Float := Ops.To_F64 (W (W'First + J).Im);
          begin
             Long_Ops.Sin_Cos (-Tau * Real_Of (R) / Real_Of (N), S, C);
             Re := Re + (A * C - B * S);
@@ -109,7 +110,10 @@ is
       Slope := 2.0 * (S.X.A * S.D1.A + S.X.B * S.D1.B);
       Curve :=
         2.0
-        * (S.D1.A * S.D1.A + S.D1.B * S.D1.B + S.X.A * S.D2.A
+        * (S.D1.A
+           * S.D1.A
+           + S.D1.B * S.D1.B
+           + S.X.A * S.D2.A
            + S.X.B * S.D2.B);
    end Slopes;
 
@@ -119,10 +123,10 @@ is
    --  Newton steps in a bracket; a step out of it gives a bisection step.
    procedure Refine (W : Complex_Array; Start : Long_Float; F : out Long_Float)
    is
-      Limit        : constant Long_Float := 1.0 / Real_Of (W'Length);
-      Lo           : Long_Float := Start - Limit;
-      Hi           : Long_Float := Start + Limit;
-      Slope, Curve : Long_Float;
+      Limit              : constant Long_Float := 1.0 / Real_Of (W'Length);
+      Lo                 : Long_Float := Start - Limit;
+      Hi                 : Long_Float := Start + Limit;
+      Slope, Curve       : Long_Float;
       Newton, Next, Step : Long_Float;
    begin
       F := Start;
@@ -193,7 +197,8 @@ is
          return;
       end if;
       declare
-         W : Complex_Array renames Work (Work'First .. Work'First + X'Length - 1);
+         W : Complex_Array renames
+           Work (Work'First .. Work'First + X'Length - 1);
       begin
          Load (X, W);
          Peak (W, F, Result);
@@ -235,19 +240,20 @@ is
       for J in 0 .. N - 1 loop
          Long_Ops.Sin_Cos (-Tau * F * Real_Of (J), Sn, Cs);
          declare
-            H      : constant Long_Float := Hann (J, N);
-            Cr     : constant Long_Float := H * Cs;
-            Ci     : constant Long_Float := H * Sn;
-            T      : constant Long_Float := Tau * Real_Of (J);
-            Dr     : constant Long_Float := T * Ci;
-            Di     : constant Long_Float := -T * Cr;
-            Gu     : constant Long_Float :=
+            H  : constant Long_Float := Hann (J, N);
+            Cr : constant Long_Float := H * Cs;
+            Ci : constant Long_Float := H * Sn;
+            T  : constant Long_Float := Tau * Real_Of (J);
+            Dr : constant Long_Float := T * Ci;
+            Di : constant Long_Float := -T * Cr;
+            Gu : constant Long_Float :=
               2.0 * ((Cr * S.D1.A + Ci * S.D1.B) + (S.X.A * Dr + S.X.B * Di));
-            Gv     : constant Long_Float :=
+            Gv : constant Long_Float :=
               2.0 * ((Cr * S.D1.B - Ci * S.D1.A) - (S.X.A * Di - S.X.B * Dr));
-            Sg     : constant Pair := Sigma (Std_Dev, J);
+            Sg : constant Pair := Sigma (Std_Dev, J);
          begin
-            Variance := Variance + Sg.A * Sg.A * Gu * Gu + Sg.B * Sg.B * Gv * Gv;
+            Variance :=
+              Variance + Sg.A * Sg.A * Gu * Gu + Sg.B * Sg.B * Gv * Gv;
          end;
       end loop;
       return Variance;
@@ -274,7 +280,8 @@ is
          return;
       end if;
       declare
-         W : Complex_Array renames Work (Work'First .. Work'First + X'Length - 1);
+         W : Complex_Array renames
+           Work (Work'First .. Work'First + X'Length - 1);
          S : Sums;
       begin
          Load (X, W);
@@ -340,7 +347,8 @@ is
          return;
       end if;
       declare
-         W : Complex_Array renames Work (Work'First .. Work'First + X'Length - 1);
+         W : Complex_Array renames
+           Work (Work'First .. Work'First + X'Length - 1);
       begin
          Load (X, W);
          for I in 0 .. Count - 1 loop

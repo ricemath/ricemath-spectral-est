@@ -1,7 +1,7 @@
 with Ricemath_Spectral_Est.Float_Ops;
 
-package body Ricemath_Spectral_Est.Uncertainty with
-    SPARK_Mode => Off  --  float arithmetic and elementary functions
+package body Ricemath_Spectral_Est.Uncertainty
+  with SPARK_Mode => Off  --  float arithmetic and elementary functions
 is
 
    package Ops is new Ricemath_Spectral_Est.Float_Ops (Real);
@@ -15,11 +15,16 @@ is
       Item     : out Polar_Value;
       Result   : out Outcome)
    is
-      Re    : constant Real := Variance.Re;
-      Im    : constant Real := Variance.Im;
-      Cov   : constant Real := Variance.Covariance;
-      Half  : constant Real := Ops.From_F64 (0.5);
-      Two   : constant Real := Ops.From_F64 (2.0);
+      Re                                                 : constant Real :=
+        Variance.Re;
+      Im                                                 : constant Real :=
+        Variance.Im;
+      Cov                                                : constant Real :=
+        Variance.Covariance;
+      Half                                               : constant Real :=
+        Ops.From_F64 (0.5);
+      Two                                                : constant Real :=
+        Ops.From_F64 (2.0);
       Largest, Amplitude, Cos, Sin, Cross, Along, Across : Real;
    begin
       Item := (others => 0.0);

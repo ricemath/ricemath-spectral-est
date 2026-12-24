@@ -1,0 +1,60 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty3
+A -gnatya
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyx
+A -gnatyM100
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_spectral_est.complex_types%s  ricemath_spectral_est-complex_types.ads  0f7b9010 NE OO PK GE
+W ricemath_spectral_est%s  ricemath_spectral_est.adb  ricemath_spectral_est.ali
+
+D ricemath_spectral_est.ads  20261224031335 6a2012a3 ricemath_spectral_est%s
+D ricemath_spectral_est-complex_types.ads  20261224031335 655b82b3 ricemath_spectral_est.complex_types%s
+D system.ads		20250523110204 14286b0f system%s
+G a e
+X 1 ricemath_spectral_est.ads
+3K9*Ricemath_Spectral_Est 83e26 2|5r9 27r5
+X 2 ricemath_spectral_est-complex_types.ads
+4F9 Real 10r12 11r12 16r35 20r20 21r20 22r20
+5k31*Complex_Types 1|3k9 2|4z9 27l27 27e40
+9R9*Complex 12e14 14r20 16r48
+10*7 Re{4F9} 14m32 17m9
+11*7 Im{4F9} 14m43 17m19
+14r4*Zero{9R9}
+16V13*New_Complex{9R9} 16>26 16>30
+16*26 Re{4F9} 17r15
+16*30 Im{4F9} 17r25
+19R9*Complex_Variance 23e14 25r29
+20*7 Re{4F9}
+21*7 Im{4F9}
+22*7 Covariance{4F9}
+25r4*Zero_Variance{19R9}
+
