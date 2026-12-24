@@ -69,7 +69,7 @@ end
 
 %!function value = rm_fixture_value(case_line)
 %!  lines = strsplit(fileread(fullfile('tests', 'fixtures', 'values.tsv')), "\n");
-%!  cols = strsplit(lines{case_line}, "\t");
+%!  cols = strsplit(lines{case_line}, "\t", 'CollapseDelimiters', false);
 %!  value = str2double(cols{4});
 %!endfunction
 
@@ -93,7 +93,6 @@ end
 %!    case 'stft'
 %!      w = ricemath.spectralest.cosine_window(1, 1, a{1});
 %!      [r, ~, err] = ricemath.spectralest.stft(a{3}, w, a{2});
-%!      r = r.';
 %!    case 'analytic_signal'
 %!      [r, err] = ricemath.spectralest.analytic_signal(a{1});
 %!    case 'multitaper'
