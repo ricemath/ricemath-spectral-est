@@ -181,7 +181,9 @@ package body Test_Cross is
       CR.Cross_Spectrum
         (X, X (0 .. 6), 1.0, Ones, Options, Cmp, Work, Count, Res);
       AUnit.Assertions.Assert (Names (Res, "y"), "length of y");
-      Bad (2) := Long_Float'Last * 2.0 - Long_Float'Last * 2.0;
+      --  A static expression is exact in Ada, so build the NaN at run time.
+      Bad (2) := Bad (0) * Long_Float'Last;
+      Bad (2) := Bad (2) * 2.0 - Bad (2) * 2.0;
       CR.Transfer_H1 (X, Bad, 1.0, Ones, Options, Cmp, Work, Count, Res);
       AUnit.Assertions.Assert (Names (Res, "y"), "y not finite");
       CR.Coherence
