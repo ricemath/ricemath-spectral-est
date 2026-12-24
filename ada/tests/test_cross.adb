@@ -172,7 +172,7 @@ package body Test_Cross is
       Bad     : F64_Array (0 .. 7) := X;
       Options : constant Welch_Options :=
         (Overlap => 0, Detrend => No_Detrend, Scaling => Density);
-      Work    : F64_Array (0 .. 7) := [others => 0.0];
+      Work    : F64_Array (0 .. 15) := [others => 0.0];
       Cmp     : C_Array (0 .. 2) := [others => CT.Zero];
       Real_V  : F64_Array (0 .. 2) := [others => 0.0];
       Count   : Natural;
