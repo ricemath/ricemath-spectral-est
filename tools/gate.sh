@@ -4,6 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 export PATH="$HOME/.local/rlang/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; fi
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
@@ -328,5 +329,35 @@ if have_go "Go cross builds"; then
   done
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
+
+require_tool() { command -v "$1" >/dev/null 2>&1 || { echo "FAILED: required tool $1 is not installed"; exit 1; }; }
+for tool in gnat gprbuild gnatformat gnatcheck gnatprove; do require_tool "$tool"; done
+# AUnit is a GNAT project, not a program: gprls finds it on the project path.
+printf 'with "aunit"; project Aunit_Probe is end Aunit_Probe;\n' > target/aunit_probe.gpr 2>/dev/null || { mkdir -p target; printf 'with "aunit"; project Aunit_Probe is end Aunit_Probe;\n' > target/aunit_probe.gpr; }
+gprls -P target/aunit_probe.gpr >/dev/null 2>&1 || { echo "FAILED: required tool AUnit is not installed"; exit 1; }
+
+export RICEMATH_ADA_BUILD="$PWD/target/ada"
+step "Ada: version equals Cargo.toml"
+grep -qx "version = \"$CARGO_VERSION\"" ada/alire.toml
+grep -q "Version : constant String := \"$CARGO_VERSION\";" ada/src/ricemath_spectral_est.ads
+
+step "Ada: build the library with warnings as errors"
+(cd ada && gprbuild -q -P ricemath_spectral_est.gpr)
+
+step "Ada: gnatformat --check"
+(cd ada && gnatformat --check -P ricemath_spectral_est.gpr)
+
+step "Ada: gnatcheck"
+(cd ada && gnatcheck -q -P ricemath_spectral_est.gpr -rules -from=gnatcheck.rules)
+
+step "Ada: gnatprove level 2 (silver) on the SPARK units"
+(cd ada && gnatprove -P ricemath_spectral_est.gpr --level=2 -j2 --warnings=error)
+
+step "Ada: AUnit tests for Float and Long_Float"
+(cd ada && gprbuild -q -P tests.gpr)
+target/ada/test_main | tee target/ada/test.out
+grep -q 'Failed Assertions: 0' target/ada/test.out
+grep -q 'Unexpected Errors: 0' target/ada/test.out
+test -z "$(find ada \( -name '*.ali' -o -name '*.o' -o -name obj -o -name gnatprove -o -name '*.bexch' \) -print)" || { echo "FAILED: the Ada build left files under ada/"; exit 1; }
 
 printf '\nGATE GREEN\n'

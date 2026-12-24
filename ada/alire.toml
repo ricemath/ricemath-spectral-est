@@ -1,0 +1,8 @@
+name = "ricemath_spectral_est"
+description = "Spectral estimation: Ada 2022 port of the ricemath-spectral-est crate"
+version = "0.0.0"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_spectral_est.gpr"]
+authors = ["Kevin J. Rice"]
+maintainers = ["Kevin J. Rice"]
+maintainers-logins = ["kevinjrice"]
