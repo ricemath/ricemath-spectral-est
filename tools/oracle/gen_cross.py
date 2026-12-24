@@ -70,12 +70,12 @@ def spectra(x: list[float], y: list[float], c: Setup) -> list[tuple[Any, ...]]:
     return out
 
 
-def fmt(v: Any) -> str:
+def fmt(v: object) -> str:
     """Give one number with 17 significant digits."""
-    return str(mp.nstr(v, 17))
+    return str(mp.nstr(v, 17))  # type: ignore[arg-type]
 
 
-def text(values: Any) -> str:
+def text(values: list) -> str:
     """Give a list of numbers as items with commas, with 17 significant digits."""
     return ",".join(fmt(v) for v in values)
 
