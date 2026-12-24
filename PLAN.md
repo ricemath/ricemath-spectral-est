@@ -60,3 +60,4 @@ between them, list items a comma, and lists of lists a vertical bar. The generat
 5. `SPECTRALEST-LOMB-SCARGLE`: Lomb-Scargle for uneven samples, with weights, a fitted mean and more terms
 6. `SPECTRALEST-FREQUENCY-OF-TONES`: the frequency of tones, better than one spectrum bin
 7. The C library in `capi/`, then the wasm package in `wasm/`, then the Python package in `python/`.
+8. `SPECTRALEST-EXACT-NUMBERS-IN-THE-NEW-FUNCTIONS-RS`: done. The gate checks that exact numbers of the new functions stay exact (`tools/check_exact_numbers.py`).

@@ -914,3 +914,7 @@ let walk = DampedRandomWalk { std_dev: 1.0f64, tau: 4.0 };
 let mut out = [0.0; 3];
 drw_simulate(&[0.0, 1.0, 2.5], &[0.0], 10.0, walk, 7, &mut out).unwrap();
 ```
+
+## Exact numbers
+
+An exact number of a formula is a fraction of two integers, such as 1/3 or 4/405. The code of the new functions writes it as one division, for example `1.0 / 3.0`. It never writes the number as rounded decimal text. So the result has the fewest roundings. A number that a paper measured or fitted is not exact. The code marks it with the source. The gate runs `tools/check_exact_numbers.py` to keep this rule.

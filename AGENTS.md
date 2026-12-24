@@ -42,3 +42,5 @@ Read `PLAN.md` first.
 11. The Ada crate `ada/` (Alire crate `ricemath_spectral_est`, Ada 2022, generic over `Real`) edits only `ada/` (the document row also `docs/ada.md` and `README.md`), may add up to 8 new files per row (a package is one spec and one body), builds into `target/ada` through `RICEMATH_ADA_BUILD`, keeps every Ada step of `tools/gate.sh` green (the Ada rows after the first do not edit it), and writes a lint exception only as `pragma Annotate (GNATcheck, Exempt_On, "Rule", "reason")` with its closing `Exempt_Off`, or `pragma Warnings (Off, "text", Reason => "reason")`.
 
 The `capi/` crate uses `unsafe` only at the C boundary. Each use needs a `// SAFETY:` comment.
+
+In the files of tools/exact_scope.txt an exact number is a fraction of two integers, never rounded decimal text; `tools/check_exact_numbers.py` stops the gate on each other decimal literal. A task that adds a source file with new functions adds its path to tools/exact_scope.txt.
