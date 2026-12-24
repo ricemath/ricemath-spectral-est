@@ -143,7 +143,7 @@ def check_text(text: str, name: str) -> list[str]:
     for no, (raw, code) in enumerate(zip(text.split("\n"), mask(text).split("\n"), strict=True), 1):
         m = MARK.search(raw)
         kind = m.group(1) if m else None
-        if m and not kind.endswith("-end") and not (m.group(2) and m.group(3).strip()):
+        if m and kind and not kind.endswith("-end") and not (m.group(2) and m.group(3).strip()):
             errors.append(f"{name}:{no}: mark without text after the colon")
         elif kind in ("cited-begin", "exact-ok-begin"):
             block = kind
