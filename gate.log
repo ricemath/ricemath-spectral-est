@@ -374,3 +374,251 @@ test tone::uncertainty_bits_zero_monte_carlo_and_bound ... ok
 test tone::fixtures_f32 ... ok
 test tone::fixtures_f64 ... ok
 test welch::fixed_seed_monte_carlo_checks_scatter_bias_and_degrees_of_freedom ... ok
+test multitaper::monte_carlo_scatter_and_bias_match_the_uncertainty ... ok
+test multitaper::white_noise_has_mean_density_of_variance_over_rate ... ok
+
+test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.51s
+
+     Running tests/stream.rs (target/debug/build/ricemath-spectral-est-capi/5d566061aa1edc24/out/stream-5d566061aa1edc24)
+
+running 2 tests
+test f64_stream ... ok
+test f32_stream ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-spectral-est-wasm/bead07a2ecf5b751/out/ricemath_spectral_est_wasm-bead07a2ecf5b751)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/coverage.rs (target/debug/build/ricemath-spectral-est-wasm/a0297e223c3ba076/out/coverage-a0297e223c3ba076)
+
+running 1 test
+test every_public_function_has_a_javascript_function_and_a_type ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/fixture_results.rs (target/debug/build/ricemath-spectral-est-wasm/3e075584795ae410/out/fixture_results-3e075584795ae410)
+
+running 2 tests
+test one_line_per_fixture_row_and_the_exceptions_are_listed ... ok
+test each_line_has_eight_fields_and_two_runs_are_equal ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.94s
+
+     Running tests/node_replay.rs (target/debug/build/ricemath-spectral-est-wasm/041e55003c6ae208/out/node_replay-041e55003c6ae208)
+
+running 1 test
+node replay ok
+test node_replays_fixtures_and_uncertainties ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
+
+   Doc-tests ricemath_spectral_est
+
+running 34 tests
+test src/cross.rs - cross::periodogram (line 165) ... ok
+test src/cross.rs - cross::cross_spectrum (line 209) ... ok
+test src/cross.rs - cross::coherence (line 251) ... ok
+test src/frames.rs - frames::analytic_signal (line 277) ... ok
+test src/cross.rs - cross::cross_spectrum_scratch_len (line 41) ... ok
+test src/cross.rs - cross::transfer_h1 (line 304) ... ok
+test src/cross.rs - cross::transfer_h2 (line 351) ... ok
+test src/frames.rs - frames::analytic_signal_u (line 502) ... ok
+test src/frames.rs - frames::istft (line 212) ... ok
+test src/frames.rs - frames::stft (line 96) ... ok
+test src/taper.rs - taper::coherent_gain (line 128) ... ok
+test src/frames.rs - frames::stft_u (line 385) ... ok
+test src/multitaper.rs - multitaper::multitaper_adaptive (line 302) ... ok
+test src/multitaper.rs - multitaper::multitaper (line 268) ... ok
+test src/multitaper.rs - multitaper::multitaper_f_test (line 336) ... ok
+test src/taper.rs - taper::dpss (line 307) ... ok
+test src/taper.rs - taper::noise_bandwidth (line 151) ... ok
+test src/taper.rs - taper::kaiser (line 62) ... ok
+test src/multitaper.rs - multitaper::multitaper_u (line 428) ... ok
+test src/tone.rs - tone::tone_frequency_u (line 249) ... ok
+test src/uncertainty.rs - uncertainty::polar (line 54) ... ok
+test src/tone.rs - tone::tone_frequency (line 204) ... ok
+test src/uneven.rs - uneven::false_alarm_probability (line 768) ... ok
+test src/uneven.rs - uneven::fast_scratch_len (line 455) ... ok
+test src/welch.rs - welch::Welch<'a,T>::finish (line 315) ... ok
+test src/welch.rs - welch::Welch<'a,T>::new (line 202) ... ok
+test src/uneven.rs - uneven::lomb_scargle_fast (line 520) ... ok
+test src/uneven.rs - uneven::lomb_scargle (line 413) ... ok
+test src/welch.rs - welch::Welch<'a,T>::push (line 260) ... ok
+test src/uneven.rs - uneven::lomb_scargle_u (line 660) ... ok
+test src/welch.rs - welch::welch (line 361) ... ok
+test src/welch.rs - welch::welch_u (line 544) ... ok
+test src/window.rs - window::cosine_window (line 66) ... ok
+test src/tone.rs - tone::naff (line 327) ... ok
+
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+all doctests ran in 0.88s; merged doctests compilation took 0.84s
+   Doc-tests ricemath_spectral_est_capi
+
+running 68 tests
+test capi/src/lib.rs - rm_spectralest_analytic_signal_u_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_coherent_gain_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_coherence (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_coherent_gain (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_coherence_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_analytic_signal_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_analytic_signal (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_analytic_signal_u (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_cross_spectrum (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_cross_spectrum_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_cosine_window (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_cross_spectrum_scratch_len (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_cross_spectrum_scratch_len_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_cosine_window_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_dpss_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_dpss (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_false_alarm_probability_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_false_alarm_probability (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_fast_scratch_len (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_fast_scratch_len_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_istft (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_kaiser_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_kaiser (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_lomb_scargle (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_lomb_scargle_fast (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_istft_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_lomb_scargle_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_lomb_scargle_fast_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_lomb_scargle_u (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_multitaper (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_lomb_scargle_u_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_multitaper_adaptive (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_multitaper_f_test (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_multitaper_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_multitaper_adaptive_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_multitaper_f_test_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_multitaper_u_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_multitaper_u (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_naff_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_noise_bandwidth_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_naff (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_periodogram_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_periodogram (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_polar_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_noise_bandwidth (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_stft (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_polar (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_stft_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_stft_u (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_transfer_h1 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_tone_frequency_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_tone_frequency_u_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_tone_frequency_u (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_stft_u_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_transfer_h2 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_transfer_h1_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_tone_frequency (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_transfer_h2_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_welch (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_welch_finish_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_welch_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_welch_finish (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_welch_push (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_welch_new (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_welch_u (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_welch_push_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_welch_u_f32 (line 54) ... ok
+test capi/src/lib.rs - rm_spectralest_welch_new_f32 (line 54) ... ok
+
+test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 0.54s; merged doctests compilation took 0.51s
+   Doc-tests ricemath_spectral_est_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== Python binding replay
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running tests/python_replay.rs (target/debug/build/ricemath-spectral-est/8f7ec18e7e4726db/out/python_replay-8f7ec18e7e4726db)
+
+running 1 test
+    Finished `release` profile [optimized] target(s) in 0.02s
+..................
+----------------------------------------------------------------------
+Ran 18 tests in 4.054s
+
+OK
+test python_replays_fixtures_and_uncertainties ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.35s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (target/debug/build/ricemath-spectral-est/09949b2a0db244dd/out/ricemath_spectral_est-09949b2a0db244dd)
+
+running 2 tests
+test phase::tests::a_size_beyond_32_bits_is_not_counted_as_1 ... ok
+test phase::tests::table_has_the_bits_of_the_direct_calls ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/bench_welch.rs (target/debug/build/ricemath-spectral-est/88374bcdd3171374/out/bench_welch-88374bcdd3171374)
+
+running 1 test
+test time_welch ... ignored, benchmark by hand
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/c_release_workflow.rs (target/debug/build/ricemath-spectral-est/3f41770a1a9f5431/out/c_release_workflow-3f41770a1a9f5431)
+
+running 3 tests
+test only_a_tag_publishes_and_names_match_cargo ... ok
+test actions_have_full_commit_ids_and_no_retired_runner ... ok
+test six_targets_in_both_lists_and_one_checksum_file ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cross.rs (target/debug/build/ricemath-spectral-est/a4cd3d561fcb883e/out/cross-a4cd3d561fcb883e)
+
+running 10 tests
+test periodogram_is_one_segment_welch ... ok
+test f32_runs ... ok
+test delay_gives_negative_linear_phase ... ok
+test invalid_inputs_give_errors ... ok
+test one_segment_and_short_inputs_give_errors ... ok
+test self_cross_spectrum_is_welch ... ok
+test scaled_copy_has_unit_coherence_and_the_gain ... ok
+test coherence_matches_the_direct_sum ... ok
+test cross_spectrum_matches_the_direct_sum ... ok
+test transfer_functions_match_the_direct_sum ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/frames.rs (target/debug/build/ricemath-spectral-est/4fd77d22a3ed157b/out/frames-4fd77d22a3ed157b)
+
+running 8 tests
+test all_zero_windows_gaps_and_extreme_values_return_errors_without_panics ... ok
+test input_errors_name_arguments_and_preserve_output ... ok
+test uncertainty_errors_name_std_dev_and_short_buffers ... ok
+test fixtures_f32 ... ok
+test analytic_harmonics_at_other_odd_and_even_lengths ... ok
+test fixtures_f64 ... ok
+test inverse_recovers_covered_samples_at_other_sizes ... ok
+test exact_uncertainties_match_impulse_sums_and_values_have_identical_bits ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/multitaper.rs (target/debug/build/ricemath-spectral-est/09b15efbaea6e5c1/out/multitaper-09b15efbaea6e5c1)
+
+running 9 tests
+test invalid_inputs_name_arguments_and_leave_power_unchanged ... ok
+test invalid_std_dev_names_std_dev ... ok
+test uncertainty_values_have_the_bits_of_the_plain_functions_and_zero_gives_zero ... ok
+test f_test_is_large_at_a_line_and_scale_free ... ok
+test fixtures_f64 ... ok
+test fixtures_f32 ... ok
+test sizes_without_fixtures_give_finite_nonnegative_results_without_panics ... ok
+test monte_carlo_scatter_and_bias_match_the_uncertainty ... ok
