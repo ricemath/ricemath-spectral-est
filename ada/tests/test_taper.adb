@@ -235,9 +235,12 @@ package body Test_Taper is
 
    type Floats is array (Positive range <>) of Long_Float;
 
-   Two : Long_Float := 2.0;
-   pragma Volatile (Two);
-   Inf : constant Long_Float := Long_Float'Last * Two;
+   --  A product that the compiler cannot fold, so it is a run-time infinity.
+   function Scaled (X : Long_Float) return Long_Float
+   is (Long_Float'Last * X);
+   pragma No_Inline (Scaled);
+
+   Inf : constant Long_Float := Scaled (2.0);
    Nan : constant Long_Float := Inf - Inf;
 
    --  Port of invalid_inputs_name_the_argument_and_preserve_outputs.
