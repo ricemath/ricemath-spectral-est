@@ -1,0 +1,37 @@
+name: periodogram
+module: cross
+status: implemented
+functions:
+  - periodogram
+signatures: |
+  pub fn periodogram<T: Float>(
+      x: &[T],
+      rate: T,
+      window: &[T],
+      scaling: Scaling,
+      detrend: Detrend,
+      power: &mut [T],
+      scratch: &mut [T],
+  ) -> Result<(), Error>
+summary: The power spectrum of one real signal from one segment, with no averaging.
+fixture: none
+formula: |
+  The segment is all of x. The result is welch with no overlap on one segment, with the same
+  window, detrending and scaling. Units: the square of the unit of x per hertz for density, or the
+  square of the unit of x for spectrum.
+range_note: |
+  x.len() must equal window.len(), else Error naming x; every error of welch applies. power needs
+  n/2 + 1 entries. scratch needs n entries plus cross_spectrum_scratch_len.
+citations:
+  - source: Wikipedia article "Periodogram", linked in the doc comment
+    locator: "missing"
+    read: none
+validation:
+  - route: P
+    what: the periodogram is a one-segment welch result
+    test: tests/cross.rs::periodogram_is_one_segment_welch
+  - route: P
+    what: invalid input gives errors
+    test: tests/cross.rs::invalid_inputs_give_errors
+types: |
+  Generic over T: Float (f32 and f64).

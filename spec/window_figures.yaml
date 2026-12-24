@@ -1,0 +1,34 @@
+name: window_figures
+module: taper
+status: implemented
+functions:
+  - coherent_gain
+  - noise_bandwidth
+signatures: |
+  pub fn coherent_gain<T: Float>(window: &[T]) -> Result<T, Error>
+
+  pub fn noise_bandwidth<T: Float>(window: &[T]) -> Result<T, Error>
+summary: The mean of a window (coherent gain) and its equivalent noise bandwidth in bins.
+fixture: none
+formula: |
+  coherent_gain = sum(window) / n.
+  noise_bandwidth = n * sum(w*w) / sum(w)^2.
+range_note: |
+  window has 1 to u32::MAX finite samples, else Error naming window. noise_bandwidth also needs a
+  nonzero sum, and gives Error::Overflow when the result does not fit in T.
+citations:
+  - source: Wikipedia article "Equivalent noise bandwidth", linked in the doc comment
+    locator: "missing"
+    read: none
+  - source: Wikipedia article "Window function", linked in the doc comment
+    locator: "missing"
+    read: none
+validation:
+  - route: P
+    what: exact values for a rectangular window, a triangle and large samples
+    test: tests/taper.rs::window_figures_and_kaiser_properties
+  - route: P
+    what: an empty, nonfinite or zero-sum window names window
+    test: tests/taper.rs::invalid_inputs_name_the_argument_and_preserve_outputs
+types: |
+  Generic over T: Float (f32 and f64).

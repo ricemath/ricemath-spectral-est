@@ -1,0 +1,38 @@
+name: naff
+module: tone
+status: implemented
+functions:
+  - naff
+signatures: |
+  pub fn naff<T: Float>(
+      x: &[Complex<T>],
+      count: usize,
+      out: &mut [T],
+      work: &mut [Complex<T>],
+  ) -> Result<(), Error>
+summary: The frequencies of the count strongest tones in a complex record, strongest first.
+fixture: tests/fixtures/values.tsv function=tone
+formula: |
+  Each step finds the strongest tone as tone_frequency does, removes it from the samples by its
+  windowed projection, and searches again. The first tone has the bits of tone_frequency.
+range_note: |
+  Tones closer than about 4 bins are not separated well. work needs at least x.len() places. out
+  has at least count places, else Error::Length naming out; count is not zero, else
+  Error::InvalidInput naming count. After an error the first places of out can hold the tones found
+  so far. The errors of tone_frequency apply.
+citations:
+  - source: Laskar 1990
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: for the 15 fixture rows of tone, the first tone has the bits of tone_frequency
+    test: tests/tone.rs::fixtures_f64
+  - route: P
+    what: two tones ten bins apart are found at four sizes
+    test: tests/tone.rs::naff_finds_two_tones_ten_bins_apart
+  - route: P
+    what: out and count errors are named
+    test: tests/tone.rs::errors_name_the_argument
+types: |
+  Generic over T: Float (f32 and f64). Samples are Complex<T>; out holds T.

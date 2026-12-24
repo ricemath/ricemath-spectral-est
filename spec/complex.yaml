@@ -1,0 +1,23 @@
+name: complex
+module: complex
+status: implemented
+functions:
+  - Complex::new
+signatures: |
+  pub const fn new(re: T, im: T) -> Self
+summary: Builds the complex number re + i im.
+fixture: none
+formula: |
+  The number is re + i im. The function only stores its two parts.
+range_note: |
+  No range limit: any value of T is stored as given.
+citations:
+  - source: the definition of a complex number (no source is recorded in the repository)
+    locator: "missing"
+    read: none
+validation:
+  - route: P
+    what: the tone tests build every complex sample with Complex::new and check the result
+    test: tests/tone.rs::property_sizes_and_frequencies
+types: |
+  Generic over T: Float (f32 and f64).

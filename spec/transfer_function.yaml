@@ -1,0 +1,55 @@
+name: transfer_function
+module: cross
+status: implemented
+functions:
+  - transfer_h1
+  - transfer_h2
+signatures: |
+  pub fn transfer_h1<T: Float>(
+      x: &[T],
+      y: &[T],
+      rate: T,
+      window: &[T],
+      options: WelchOptions,
+      out: &mut [Complex<T>],
+      scratch: &mut [T],
+  ) -> Result<usize, Error>
+
+  pub fn transfer_h2<T: Float>(
+      x: &[T],
+      y: &[T],
+      rate: T,
+      window: &[T],
+      options: WelchOptions,
+      out: &mut [Complex<T>],
+      scratch: &mut [T],
+  ) -> Result<usize, Error>
+summary: The transfer function of a system with input x and output y, as H1 (noise in the output) and H2 (noise in the input).
+fixture: tests/fixtures/cross.tsv function=h1,h2
+formula: |
+  H1 = Pxy / Pxx. H2 = Pyy / Pyx, with Pyx = conj(Pxy), so H2 = Pyy / conj(Pxy). x is conjugated in
+  Pxy, so the phase is the phase of the output minus that of the input; a pure delay of d samples
+  gives -2 pi k d / n. The unit is the unit of y over the unit of x. A bin where Pxx (H1) or Pxy
+  (H2) is zero gives 0. Both return the number of segments.
+range_note: |
+  The errors are those of cross_spectrum. out needs n/2 + 1 entries. The two estimates agree when
+  the coherence is 1.
+citations:
+  - source: Wikipedia article "Coherence (signal processing)", linked in the doc comment of coherence
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: 24 fixture rows each of H1 and H2 against a direct sum in the generator
+    test: tests/cross.rs::transfer_functions_match_the_direct_sum
+  - route: P
+    what: a delay gives a negative linear phase
+    test: tests/cross.rs::delay_gives_negative_linear_phase
+  - route: P
+    what: a scaled copy gives the gain
+    test: tests/cross.rs::scaled_copy_has_unit_coherence_and_the_gain
+  - route: P
+    what: invalid input gives errors
+    test: tests/cross.rs::invalid_inputs_give_errors
+types: |
+  Generic over T: Float (f32 and f64). out is Complex<T>.

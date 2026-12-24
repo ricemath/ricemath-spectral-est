@@ -53,6 +53,8 @@ MIT OR Apache-2.0. See `PROVENANCE.md` for the sources.
 The `capi/` workspace crate provides static and shared C libraries.
 See [the C API](docs/c-api.md) for build steps, buffer rules, and an example.
 
+Each public function has a spec file in `spec/` (formula, range, sources and checks). The measured error of every fixture function is in `docs/validation-report.json`; the gate makes it again with `cargo run --example validation_report`.
+
 A pure Go port of every function is in `go/` (package `spectralest`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 A native Ada 2022 port of every function is in `ada/` (Alire crate `ricemath_spectral_est`, generic over `Float` and `Long_Float`); see [docs/ada.md](docs/ada.md).
 

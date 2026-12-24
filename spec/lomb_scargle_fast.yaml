@@ -1,0 +1,50 @@
+name: lomb_scargle_fast
+module: uneven
+status: implemented
+functions:
+  - lomb_scargle_fast
+  - fast_scratch_len
+signatures: |
+  pub fn lomb_scargle_fast<T: Float>(
+      t: &[T],
+      y: &[T],
+      std_dev: &[T],
+      frequencies: &[T],
+      options: LombScargle,
+      power: &mut [T],
+      scratch: &mut [f64],
+  ) -> Result<(), Error>
+
+  pub fn fast_scratch_len(count: usize, options: LombScargle) -> Result<usize, Error>
+summary: The Lomb-Scargle power by a fast method for evenly spaced frequencies, and the scratch size that it needs.
+fixture: none
+formula: |
+  The method spreads the weighted samples on a periodic grid with the crate's own code, applies an
+  FFT, and builds the least-squares sums of every harmonic from them. The result agrees with
+  lomb_scargle to about 1e-10 for well-posed input. The cost is O(samples + frequencies * log
+  frequencies) for each harmonic, against O(samples * frequencies) for the direct method.
+range_note: |
+  frequencies rise by an equal step (to 16 times the machine epsilon of the type, relative to the
+  larger of the step and the last one) and there are at least 2 of them, else Error naming
+  frequencies. scratch needs fast_scratch_len entries; its content on return is not defined.
+  fast_scratch_len gives Error naming frequencies when count is below 2, and Overflow when the
+  length does not fit. The errors of lomb_scargle apply; power is unchanged on an error.
+citations:
+  - source: Zechmeister and Kuerster 2009
+    locator: "missing"
+    read: none
+  - source: Wikipedia article "Non-uniform discrete Fourier transform", linked in the doc comment
+    locator: "missing"
+    read: none
+validation:
+  - route: S
+    what: the fast result agrees with the direct method lomb_scargle
+    test: tests/uneven.rs::fast_agrees_with_direct
+  - route: P
+    what: the f32 form runs
+    test: tests/uneven.rs::fast_f32_runs
+  - route: P
+    what: errors name the argument
+    test: tests/uneven.rs::errors_name_the_argument
+types: |
+  Generic over T: Float (f32 and f64); scratch is f64 for both. Options are LombScargle.

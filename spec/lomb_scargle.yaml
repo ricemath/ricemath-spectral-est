@@ -1,0 +1,77 @@
+name: lomb_scargle
+module: uneven
+status: implemented
+functions:
+  - lomb_scargle
+  - lomb_scargle_u
+signatures: |
+  pub fn lomb_scargle<T: Float>(
+      t: &[T],
+      y: &[T],
+      std_dev: &[T],
+      frequencies: &[T],
+      options: LombScargle,
+      power: &mut [T],
+  ) -> Result<(), Error>
+
+  pub fn lomb_scargle_u<T: Float>(
+      t: &[T],
+      y: &[T],
+      std_dev: &[T],
+      frequencies: &[T],
+      options: LombScargle,
+      power: &mut [T],
+      uncertainty: LombScargleUncertainty<'_, T>,
+  ) -> Result<(), Error>
+summary: The Lomb-Scargle power at each requested frequency for samples at uneven times, by weighted least squares, and the same with its uncertainty and noise bias.
+fixture: tests/fixtures/values.tsv function=lomb_scargle
+formula: |
+  power = 1 - chi2(waves) / chi2(no waves), from 0 to 1, with weights 1 / std_dev^2. The sums use
+  f64 inside. A model column that the data cannot tell from the others adds nothing to the power.
+  lomb_scargle_u: the first-order uncertainty is the derivative of the power with respect to each
+  y, with the weights and the model columns held. The bias is the mean power of pure noise,
+  rank / (samples - fit_mean), where rank is the number of wave columns that the fit keeps; it is
+  returned, not subtracted. The power has the bits of lomb_scargle.
+range_note: |
+  frequencies are in cycles per unit of t, finite and not negative, in any order. std_dev has one
+  value for all or one per sample, each finite and above 0. At least 2 * terms + fit_mean + 1
+  samples; terms from 1 to 4. An error names the argument, and power is unchanged on an error.
+  power has at least one entry for each frequency. A power near 0 has no symmetric uncertainty.
+citations:
+  - source: Lomb 1976
+    locator: "missing"
+    read: none
+  - source: Scargle 1982
+    locator: "missing"
+    read: none
+  - source: Zechmeister and Kuerster 2009
+    locator: "missing"
+    read: none
+  - source: Wikipedia article "Least-squares spectral analysis", linked in the doc comment
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: 8 fixture rows against the generator, in f64
+    test: tests/uneven.rs::fixtures_f64
+  - route: O
+    what: the same rows in f32
+    test: tests/uneven.rs::fixtures_f32
+  - route: P
+    what: errors name the argument
+    test: tests/uneven.rs::errors_name_the_argument
+  - route: P
+    what: a bad std_dev is named
+    test: tests/uneven.rs::std_dev_errors_name_std_dev
+  - route: P
+    what: no input makes the function panic
+    test: tests/uneven.rs::no_input_panics
+  - route: P
+    what: the value has the bits of lomb_scargle and the scatter matches
+    test: tests/uneven.rs::uncertainty_value_bits_and_scatter
+  - route: P
+    what: the uncertainty is exact for small errors
+    test: tests/uneven.rs::uncertainty_is_exact_for_small_errors
+types: |
+  Generic over T: Float (f32 and f64). Options are LombScargle (terms, fit_mean); the outputs of
+  lomb_scargle_u are in LombScargleUncertainty.

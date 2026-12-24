@@ -14,6 +14,9 @@ step() { printf '\n== %s\n' "$*"; }
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "spec files: every public function has a spec (standard-library check)"
+python3 -I tools/check_specs.py
+
 step "exact numbers in the new functions (self-test, then check)"
 python3 -I tools/check_exact_numbers.py --self-test
 python3 -I tools/check_exact_numbers.py
@@ -169,6 +172,11 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
+
+step "validation report: the example output equals docs/validation-report.json"
+mkdir -p target
+cargo run --offline --locked $J --quiet --example validation_report -- target/validation-report.json
+cmp docs/validation-report.json target/validation-report.json
 
 step "Python binding replay"
 cargo test --offline --locked $J --features python-replay --test python_replay
