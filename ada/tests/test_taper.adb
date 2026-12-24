@@ -74,7 +74,7 @@ package body Test_Taper is
             AUnit.Assertions.Assert
               (FR.Within
                  (RO.To_F64 (Got (I)),
-                  Num (Items (I - Got'First + 1)),
+                  Num (Items.Element (I - Got'First + 1)),
                   Scale,
                   Ulps,
                   Eps),
@@ -88,36 +88,36 @@ package body Test_Taper is
          declare
             F    : FR.Field_Vectors.Vector renames Row.Fields;
             Args : constant FR.Field_Vectors.Vector :=
-              FR.Split_On (F (2), ';');
+              FR.Split_On (F.Element (2), ';');
          begin
-            if F (1) = "kaiser" then
+            if F.Element (1) = "kaiser" then
                declare
-                  N   : constant Natural := Natural (Num (Args (2)));
+                  N   : constant Natural := Natural (Num (Args.Element (2)));
                   Buf : Real_Array (0 .. N - 1);
                begin
-                  AUnit.Assertions.Assert (F (3) = "", "no error rows");
-                  TP.Kaiser (RO.From_F64 (Num (Args (1))), Buf, Res);
+                  AUnit.Assertions.Assert (F.Element (3) = "", "no error rows");
+                  TP.Kaiser (RO.From_F64 (Num (Args.Element (1))), Buf, Res);
                   AUnit.Assertions.Assert (Res.Ok, "kaiser ok");
-                  Compare ("kaiser " & F (2), Buf, F (4), Num (F (5)), 128.0);
+                  Compare ("kaiser " & F.Element (2), Buf, F.Element (4), Num (F.Element (5)), 128.0);
                end;
-            elsif F (1) = "dpss" or else F (1) = "dpss_ratios" then
+            elsif F.Element (1) = "dpss" or else F.Element (1) = "dpss_ratios" then
                declare
-                  N     : constant Natural := Natural (Num (Args (1)));
-                  Count : constant Natural := Natural (Num (Args (3)));
+                  N     : constant Natural := Natural (Num (Args.Element (1)));
+                  Count : constant Natural := Natural (Num (Args.Element (3)));
                   Buf   : Real_Array (0 .. N * Count - 1);
                   Rat   : Real_Array (0 .. Count - 1);
                   Work  : F64_Array (0 .. 3 * N - 1);
                begin
-                  AUnit.Assertions.Assert (F (3) = "", "no error rows");
+                  AUnit.Assertions.Assert (F.Element (3) = "", "no error rows");
                   TP.Dpss
-                    (RO.From_F64 (Num (Args (2))), Count, Buf, Rat, Work, Res);
+                    (RO.From_F64 (Num (Args.Element (2))), Count, Buf, Rat, Work, Res);
                   AUnit.Assertions.Assert (Res.Ok, "dpss ok");
-                  if F (1) = "dpss" then
+                  if F.Element (1) = "dpss" then
                      Compare
-                       ("dpss " & F (2), Buf, F (4), Num (F (5)), 256.0);
+                       ("dpss " & F.Element (2), Buf, F.Element (4), Num (F.Element (5)), 256.0);
                   else
                      Compare
-                       ("dpss_ratios " & F (2), Rat, F (4), Num (F (5)), 256.0);
+                       ("dpss_ratios " & F.Element (2), Rat, F.Element (4), Num (F.Element (5)), 256.0);
                   end if;
                end;
             end if;
@@ -233,7 +233,11 @@ package body Test_Taper is
       AUnit.Assertions.Assert (Res.Ok and then V = 1.0, "bandwidth at 1e308");
    end Test_Figures;
 
-   Inf : constant Long_Float := Long_Float'Last * 2.0;
+   type Floats is array (Positive range <>) of Long_Float;
+
+   Two : Long_Float := 2.0;
+   pragma Volatile (Two);
+   Inf : constant Long_Float := Long_Float'Last * Two;
    Nan : constant Long_Float := Inf - Inf;
 
    --  Port of invalid_inputs_name_the_argument_and_preserve_outputs.
@@ -246,13 +250,13 @@ package body Test_Taper is
       Res  : Outcome;
       V    : Long_Float;
    begin
-      for Beta of [-1.0, Nan, Inf] loop
+      for Beta of Floats'(-1.0, Nan, Inf) loop
          Long_Taper.Kaiser (Beta, Buf, Res);
          AUnit.Assertions.Assert (Names (Res, "beta"), "kaiser beta");
       end loop;
       Long_Taper.Kaiser (1.0, None, Res);
       AUnit.Assertions.Assert (Names (Res, "out"), "kaiser out");
-      for Half of [0.0, -1.0, 2.0, Nan, Inf] loop
+      for Half of Floats'(0.0, -1.0, 2.0, Nan, Inf) loop
          Long_Taper.Dpss (Half, 3, Buf, Rat, Work, Res);
          AUnit.Assertions.Assert (Names (Res, "half_bandwidth"), "half");
       end loop;
@@ -267,7 +271,7 @@ package body Test_Taper is
       Long_Taper.Dpss (1.0, 3, Buf, Rat, None, Res);
       AUnit.Assertions.Assert (Names (Res, "work"), "work");
       AUnit.Assertions.Assert
-        (Buf = [0 .. 11 => 42.0] and then Rat = [0 .. 2 => 42.0],
+        (Buf = F64_Array'(0 .. 11 => 42.0) and then Rat = F64_Array'(0 .. 2 => 42.0),
          "outputs unchanged");
       Long_Taper.Coherent_Gain (None, V, Res);
       AUnit.Assertions.Assert (Names (Res, "window"), "empty window");
