@@ -995,3 +995,24 @@ Build succeeded.
 Time Elapsed 00:00:12.86
 
 == C#: dotnet format --verify-no-changes --no-restore
+
+== C#: tests (replay of the fixtures, errors, 4 threads)
+    Finished `release` profile [optimized] target(s) in 0.02s
+ok   every function of the header has a method or a named reason
+ok   fixture replay: windows and kaiser
+ok   fixture replay: dpss
+ok   fixture replay: polar
+ok   fixture replay: welch (double and float)
+ok   fixture replay: cross spectrum, coherence, transfer functions
+ok   cross spectrum: scratch length, periodogram, invalid input
+ok   fixture replay: stft and analytic signal
+ok   fixture replay: multitaper
+ok   fixture replay: lomb-scargle
+ok   fixture replay: tone
+ok   errors are exceptions with kind and fields
+ok   uncertainty forms agree with plain forms
+ok   stream, istft round trip, float forms
+ok   four threads give the same result
+15 passed, 0 failed
+
+== C#: dotnet pack for this platform, then replay against the package only
