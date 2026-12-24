@@ -81,3 +81,32 @@ Fortran replay PASS: all 60 C exports, both precisions
 Fortran smoke PASS
 
 == Fortran documentation example
+
+== COBOL package: required tools, generated files, C replay, errors, and documentation example
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+COBOL replay PASS: all 68 C exports, both precisions, and three rejected inputs
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+
+== Java package: pom.xml, jar with the C library, replay from the jar
+CoverageTest ok: 68 header functions covered
+error example: INVALID_INPUT window length must be in 1..=u32::MAX
+ReplayTest ok: 86 outputs agree
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling ricemath-spectral-est-capi v0.0.0 (/data2/skybuild-keeper-runs/run-158863-2cc5c2e0971b4bd785cd97e1a4f877d8/demand-b166582e6abf46a3b30dc7c0b40551e9-20261224-121126/work/capi)
+   Compiling libm v0.2.16
+   Compiling ricemath-spectral-est v0.0.0 (/data2/skybuild-keeper-runs/run-158863-2cc5c2e0971b4bd785cd97e1a4f877d8/demand-b166582e6abf46a3b30dc7c0b40551e9-20261224-121126/work)
+   Compiling ricemath-spectral-est-wasm v0.0.0 (/data2/skybuild-keeper-runs/run-158863-2cc5c2e0971b4bd785cd97e1a4f877d8/demand-b166582e6abf46a3b30dc7c0b40551e9-20261224-121126/work/wasm)
