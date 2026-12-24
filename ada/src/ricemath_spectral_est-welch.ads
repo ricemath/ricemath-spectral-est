@@ -87,17 +87,17 @@ is
    --  and uncertainty.degrees_of_freedom (too short); scratch (too short);
    --  overflow in welch.
    procedure Welch_U
-     (X          : Real_Array;
-      Std_Dev    : Real_Array;
-      Rate       : Real;
-      Window     : Real_Array;
-      Options    : Welch_Options;
-      Power      : in out Real_Array;
-      U_Std_Dev  : in out Real_Array;
-      U_Bias     : in out Real_Array;
-      U_Dof      : in out Real_Array;
-      Scratch    : in out Real_Array;
-      Result     : out Outcome);
+     (X         : Real_Array;
+      Std_Dev   : Real_Array;
+      Rate      : Real;
+      Window    : Real_Array;
+      Options   : Welch_Options;
+      Power     : in out Real_Array;
+      U_Std_Dev : in out Real_Array;
+      U_Bias    : in out Real_Array;
+      U_Dof     : in out Real_Array;
+      Scratch   : in out Real_Array;
+      Result    : out Outcome);
 
 private
 

@@ -13,7 +13,8 @@ is
    type Term_Array is array (Positive range <>) of Long_Float;
 
    --  The size of each cosine term; the signs change from term to term.
-   function Terms (Kind : Ricemath_Spectral_Est.Cosine_Window) return Term_Array
+   function Terms
+     (Kind : Ricemath_Spectral_Est.Cosine_Window) return Term_Array
    is (case Kind is
          when Rectangular     => [1.0],
          when Hann            => [0.5, 0.5],
@@ -50,8 +51,7 @@ is
             Sum         : Long_Float := 0.0;
          begin
             for J in A'Range loop
-               Sum :=
-                 Sum + A (J) * LF.Cos (Tau * Long_Float (J - 1) * Turns);
+               Sum := Sum + A (J) * LF.Cos (Tau * Long_Float (J - 1) * Turns);
             end loop;
             Out_Buf (Out_Buf'First + I) :=
               RO.From_F64 (if N = 1 then 1.0 else Sum);

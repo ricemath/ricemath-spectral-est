@@ -21,8 +21,8 @@ is
    is (LF.Is_Finite (V));
 
    --  The value as Real, or an overflow when it or its f64 is not finite.
-   procedure Finite
-     (Value : Long_Float; To : out Real; Bad : in out Boolean) is
+   procedure Finite (Value : Long_Float; To : out Real; Bad : in out Boolean)
+   is
    begin
       To := RO.From_F64 (Value);
       if not (Is_Fin (Value) and then RO.Is_Finite (To)) then
@@ -194,7 +194,8 @@ is
          Look (Tab, TF, R, S, C);
          R := Advance (R, Step, N);
          Wt :=
-           (RO.To_F64 (X (XF + J)) - Mean) * RO.To_F64 (Window (Window'First + J));
+           (RO.To_F64 (X (XF + J)) - Mean)
+           * RO.To_F64 (Window (Window'First + J));
          Re := Re + Wt * C;
          Im := Im + Wt * S;
       end loop;
@@ -257,15 +258,22 @@ is
          return;
       end if;
       State.Segments := State.Segments + 1;
-      Mean :=
-        Segment_Mean (Scratch, Scratch'First, N, State.Options.Detrend);
+      Mean := Segment_Mean (Scratch, Scratch'First, N, State.Options.Detrend);
       for K in 0 .. N / 2 loop
          Transform
-           (Scratch, Scratch'First, Window, Mean, Scratch,
-            Scratch'First + N, K, Re, Im);
+           (Scratch,
+            Scratch'First,
+            Window,
+            Mean,
+            Scratch,
+            Scratch'First + N,
+            K,
+            Re,
+            Im);
          Finite
            (RO.To_F64 (Power (Power'First + K)) + Re * Re + Im * Im,
-            Power (Power'First + K), Bad);
+            Power (Power'First + K),
+            Bad);
          if Bad then
             Result := Overflow_In ("welch");
             return;
@@ -297,7 +305,8 @@ is
                return;
             end if;
             for I in 0 .. State.Options.Overlap - 1 loop
-               Scratch (Scratch'First + I) := Scratch (Scratch'First + Hop + I);
+               Scratch (Scratch'First + I) :=
+                 Scratch (Scratch'First + Hop + I);
             end loop;
             State.Filled := State.Options.Overlap;
          end if;
@@ -320,9 +329,12 @@ is
       end if;
       for K in 0 .. State.N / 2 loop
          Finite
-           (RO.To_F64 (Power (Power'First + K)) / Real_Of (State.Segments)
-            * Side (K, State.N) / State.Denominator,
-            Power (Power'First + K), Bad);
+           (RO.To_F64 (Power (Power'First + K))
+            / Real_Of (State.Segments)
+            * Side (K, State.N)
+            / State.Denominator,
+            Power (Power'First + K),
+            Bad);
          if Bad then
             Result := Overflow_In ("welch");
             return;
@@ -398,10 +410,12 @@ is
          for J in 0 .. N - 1 loop
             Finite
               (RO.To_F64 (Scratch (AF + J)) - Sum_A / Real_Of (N),
-               Scratch (AF + J), Bad);
+               Scratch (AF + J),
+               Bad);
             Finite
               (RO.To_F64 (Scratch (BF + J)) - Sum_B / Real_Of (N),
-               Scratch (BF + J), Bad);
+               Scratch (BF + J),
+               Bad);
          end loop;
       end if;
    end Kernels;
@@ -413,7 +427,8 @@ is
      (S : Real_Array; AF, BF, N, Hop, Count : Natural) return Long_Float
    is
       Trace, Square_Trace : Long_Float := 0.0;
-      Last : constant Natural := Natural'Min (Count - 1, (N - 1) / Hop);
+      Last                : constant Natural :=
+        Natural'Min (Count - 1, (N - 1) / Hop);
    begin
       for I in 0 .. N - 1 loop
          Trace :=
@@ -484,15 +499,14 @@ is
       end loop;
       while Start + N <= X'Length loop
          Mean := Segment_Mean (X, X'First + Start, N, Options.Detrend);
-         Transform
-           (X, X'First + Start, Window, Mean, Scratch, TF, K, Re, Im);
+         Transform (X, X'First + Start, Window, Mean, Scratch, TF, K, Re, Im);
          for J in 0 .. N - 1 loop
             A := RO.To_F64 (Scratch (AF + J));
             B := RO.To_F64 (Scratch (BF + J));
             Finite
-              (RO.To_F64 (Scratch (GF + Start + J))
-               + 2.0 * (Re * A + Im * B),
-               Scratch (GF + Start + J), Bad);
+              (RO.To_F64 (Scratch (GF + Start + J)) + 2.0 * (Re * A + Im * B),
+               Scratch (GF + Start + J),
+               Bad);
             Sd := Sigma (Std_Dev, Start + J);
             Bias := Bias + Sd * Sd * (A * A + B * B);
          end loop;
@@ -519,8 +533,7 @@ is
       for V of Std_Dev loop
          if not RO.Is_Finite (V) or else V < 0.0 then
             return
-              Invalid
-                ("std_dev", "each value must be finite and nonnegative");
+              Invalid ("std_dev", "each value must be finite and nonnegative");
          end if;
       end loop;
       return
@@ -529,32 +542,30 @@ is
          elsif U_Bias'Length < Bins
          then Length_Of ("uncertainty.bias", Bins, U_Bias'Length)
          elsif U_Dof'Length < Bins
-         then
-           Length_Of
-             ("uncertainty.degrees_of_freedom", Bins, U_Dof'Length)
+         then Length_Of ("uncertainty.degrees_of_freedom", Bins, U_Dof'Length)
          else Outcome'(Ok => True));
    end Validate_Noise;
 
    procedure Welch_U
-     (X          : Real_Array;
-      Std_Dev    : Real_Array;
-      Rate       : Real;
-      Window     : Real_Array;
-      Options    : Welch_Options;
-      Power      : in out Real_Array;
-      U_Std_Dev  : in out Real_Array;
-      U_Bias     : in out Real_Array;
-      U_Dof      : in out Real_Array;
-      Scratch    : in out Real_Array;
-      Result     : out Outcome)
+     (X         : Real_Array;
+      Std_Dev   : Real_Array;
+      Rate      : Real;
+      Window    : Real_Array;
+      Options   : Welch_Options;
+      Power     : in out Real_Array;
+      U_Std_Dev : in out Real_Array;
+      U_Bias    : in out Real_Array;
+      U_Dof     : in out Real_Array;
+      Scratch   : in out Real_Array;
+      Result    : out Outcome)
    is
-      N      : constant Natural := Window'Length;
-      Bins   : constant Natural := N / 2 + 1;
-      Den    : Long_Float;
-      Bad    : Boolean := False;
-      Count  : Natural;
-      Needed : Natural;
-      GF, AF, BF, TF : Natural;
+      N                    : constant Natural := Window'Length;
+      Bins                 : constant Natural := N / 2 + 1;
+      Den                  : Long_Float;
+      Bad                  : Boolean := False;
+      Count                : Natural;
+      Needed               : Natural;
+      GF, AF, BF, TF       : Natural;
       Std, Expected, Scale : Long_Float;
    begin
       Normalization (Rate, Window, Options, Den, Result);
@@ -569,8 +580,7 @@ is
          Result := Buffer ("power", Bins, Power'Length);
       end if;
       if Result.Ok then
-         Result :=
-           Validate_Noise (X, Std_Dev, Bins, U_Std_Dev, U_Bias, U_Dof);
+         Result := Validate_Noise (X, Std_Dev, Bins, U_Std_Dev, U_Bias, U_Dof);
       end if;
       if not Result.Ok then
          return;
@@ -596,14 +606,26 @@ is
             return;
          end if;
          Moments
-           (X, Std_Dev, Window, Options, K, Scratch, GF, AF, BF, TF,
-            Std, Expected, Bad);
+           (X,
+            Std_Dev,
+            Window,
+            Options,
+            K,
+            Scratch,
+            GF,
+            AF,
+            BF,
+            TF,
+            Std,
+            Expected,
+            Bad);
          Scale := Side (K, N) / Den / Real_Of (Count);
          Finite (Std * Scale, U_Std_Dev (U_Std_Dev'First + K), Bad);
          Finite (Expected * Scale, U_Bias (U_Bias'First + K), Bad);
          Finite
            (Degrees (Scratch, AF, BF, N, N - Options.Overlap, Count),
-            U_Dof (U_Dof'First + K), Bad);
+            U_Dof (U_Dof'First + K),
+            Bad);
          if Bad then
             Result := Overflow_In ("welch");
             return;
