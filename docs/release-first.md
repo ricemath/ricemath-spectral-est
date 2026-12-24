@@ -1,6 +1,6 @@
 # First release: the steps of the owner
 
-Nothing is published yet. Cargo.toml, wasm/Cargo.toml and capi/Cargo.toml say `publish = false`. The version is 0.0.0.
+Nothing is published yet. Cargo.toml, wasm/Cargo.toml and capi/Cargo.toml say `publish = false`. The version is 0.1.0.
 The workflows publish only for their own tag. A manual start of a workflow is a dry run.
 No workflow stores a registry token. Each uses trusted publishing (OpenID Connect).
 

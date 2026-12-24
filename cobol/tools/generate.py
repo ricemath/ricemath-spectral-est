@@ -601,7 +601,7 @@ Samples have the unit of your data. `rate` is in samples per unit of time. Frequ
 
 README_TAIL = '''## Release notes
 
-Version 0.0.0 adds all 60 C functions in both precisions, the copybooks, the C twins, and the replay test.
+Version 0.1.0 adds all 60 C functions in both precisions, the copybooks, the C twins, and the replay test.
 
 [Source folder](https://github.com/ricemath/ricemath-spectral-est/tree/main/cobol)'''
 

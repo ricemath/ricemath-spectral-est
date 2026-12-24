@@ -832,7 +832,7 @@ The Ada results follow the Rust results. The tests replay the fixture files of `
 
 ## Release notes
 
-Version 0.0.0. The crate is not published.
+Version 0.1.0. The crate is not published.
 
 ## Help
 

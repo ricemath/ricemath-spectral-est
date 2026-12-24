@@ -7,7 +7,7 @@ use Exporter 'import';
 use Math::RiceMath::SpectralEst::Error;
 use Math::RiceMath::SpectralEst::FFI;
 
-our $VERSION   = '0.0.0';
+our $VERSION   = '0.1.0';
 our @EXPORT_OK = ();
 
 # One line for each public function: name, then the tokens of the C request struct in

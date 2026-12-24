@@ -767,7 +767,7 @@ The results equal the results of the Rust core bit for bit. The test `perl/t/10-
 
 ## Release notes
 
-Version 0.0.0. The module is not published.
+Version 0.1.0. The module is not published.
 
 ## Help
 
