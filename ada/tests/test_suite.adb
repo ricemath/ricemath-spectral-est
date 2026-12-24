@@ -2,6 +2,7 @@ with Test_Errors;
 with Test_Fixtures;
 with Test_Multitaper;
 with Test_Taper;
+with Test_Tone_Frames;
 
 package body Test_Suite is
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -12,6 +13,7 @@ package body Test_Suite is
       Result.Add_Test (new Test_Fixtures.Fixture_Test);
       Result.Add_Test (new Test_Taper.Taper_Test);
       Result.Add_Test (new Test_Multitaper.Multitaper_Test);
+      Result.Add_Test (new Test_Tone_Frames.Tone_Frames_Test);
       return Result;
    end Suite;
 end Test_Suite;
