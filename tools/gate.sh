@@ -17,6 +17,10 @@ python3 -I tools/check_fixtures.py
 step "spec files: every public function has a spec (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "exact numbers in the new functions (self-test, then check)"
+python3 -I tools/check_exact_numbers.py --self-test
+python3 -I tools/check_exact_numbers.py
+
 step "generated C header"
 python3 -I tools/gen_capi.py --check
 
