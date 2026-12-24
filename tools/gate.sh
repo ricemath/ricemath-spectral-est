@@ -295,6 +295,27 @@ python3 -I -c 'import sys,zipfile; sys.exit(0 if sys.argv[2] in zipfile.ZipFile(
 dotnet build csharp/tests-package/Tests.Package.csproj --nologo -v quiet -p:SpectralEstVersion="$cs_version" -p:RestoreSources="$PWD/target/nupkg" -p:RestorePackagesPath="$PWD/target/nuget-packages"
 env -u RICEMATH_SPECTRAL_EST_LIB dotnet target/csharp/Tests.Package/bin/Debug/net10.0/RiceMath.SpectralEst.Tests.dll
 
+step "MATLAB and Octave: build the MEX gateway and run every test of matlab/tests in Octave"
+need_tool octave-cli
+need_tool mkoctfile
+cargo build --offline --locked $J --release -p ricemath-spectral-est-capi
+mkdir -p target/mexb target/matlab
+# -fno-lto: the Octave compiler flags ask for link-time optimisation, which cannot read the Rust archive.
+mkoctfile --mex -fno-lto -Icapi/include -Imatlab/generated matlab/src/mex_core.c \
+  target/release/libricemath_spectral_est_capi.a -ldl -lpthread -lm -o target/mexb/ricemath_spectralest_mex.mex
+cargo run --offline --locked $J --quiet -p ricemath-spectral-est-wasm --example fixture_results > target/matlab/fixture_results.tsv
+# Absolute paths: the test runner changes folder. matlab/examples comes before the Octave function "example".
+RICEMATH_SPECTRAL_EST_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave-cli --no-gui --norc --eval \
+  "addpath('$PWD/target/mexb'); addpath('$PWD/matlab/src'); addpath('$PWD/matlab/generated'); addpath('$PWD/matlab/pkg'); addpath('$PWD/matlab/examples'); addpath('$PWD/matlab/tests'); f = run_tests(); if f ~= 0, error('MATLAB tests failed: %d', f); end"
+
+step "JavaScript: build the wasm package with wasm/build-npm.sh, then run the Node tests of wasm/tests"
+need_tool node
+need_tool npm
+rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown || { echo "FAILED: rust target wasm32-unknown-unknown is not installed"; exit 1; }
+bash wasm/build-npm.sh
+node --test wasm/tests/package.mjs
+cargo test --offline --locked $J -p ricemath-spectral-est-wasm
+
 export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 have_go() {

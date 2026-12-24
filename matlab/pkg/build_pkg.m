@@ -20,6 +20,7 @@ copyfile(fullfile(root, 'matlab', 'generated', '+ricemath'), fullfile(inst, '+ri
 copyfile(mex_file, inst);
 copyfile(fullfile(here, 'DESCRIPTION'), stage);
 copyfile(fullfile(root, 'LICENSE-MIT'), stage);
+copyfile(fullfile(root, 'LICENSE-MIT'), fullfile(stage, 'COPYING'));
 copyfile(fullfile(root, 'LICENSE-APACHE'), stage);
 write_index(fullfile(stage, 'INDEX'), inst);
 archive = fullfile(out_dir, [pkg_name '.tar.gz']);

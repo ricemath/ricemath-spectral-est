@@ -943,6 +943,7 @@ Type `help ricemath.spectralest.<name>` for the text of one function.
 - `tools/matlab/gen_mex.py` makes `matlab/generated/`. Run it again and check that nothing changes.
 - `matlab/tests/run_tests.m` runs every `matlab/tests/test_*.m`, with the fixture replay.
 - A test block has the Octave form `%!test`.
+- `tools/gate.sh` builds the gateway with `mkoctfile --mex` and runs these tests in Octave. A missing `octave-cli` or `mkoctfile` fails the gate.
 
 ## Example
 

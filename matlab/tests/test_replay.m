@@ -69,7 +69,7 @@ end
 
 %!function value = rm_fixture_value(case_line)
 %!  lines = strsplit(fileread(fullfile('tests', 'fixtures', 'values.tsv')), "\n");
-%!  cols = strsplit(lines{case_line}, "\t");
+%!  cols = strsplit(lines{case_line}, "\t", 'CollapseDelimiters', false);
 %!  value = str2double(cols{4});
 %!endfunction
 
@@ -88,12 +88,11 @@ end
 %!      end
 %!    case 'welch'
 %!      w = ricemath.spectralest.cosine_window(rm_code(a{4}), 1, a{2});
-%!      [r, err] = ricemath.spectralest.welch(a{7}, a{1}, w, a{3}, double(~strcmp(a{5}, 'none')), ...
+%!      [r, err] = ricemath.spectralest.welch(a{7}, a{1}, w, str2double(a{3}), double(~strcmp(a{5}, 'none')), ...
 %!                         double(~strcmp(a{6}, 'density')));
 %!    case 'stft'
 %!      w = ricemath.spectralest.cosine_window(1, 1, a{1});
 %!      [r, ~, err] = ricemath.spectralest.stft(a{3}, w, a{2});
-%!      r = r.';
 %!    case 'analytic_signal'
 %!      [r, err] = ricemath.spectralest.analytic_signal(a{1});
 %!    case 'multitaper'
@@ -116,7 +115,8 @@ end
 %!  end
 %!  if ~isempty(err)
 %!    vals = [];
-%!  elseif ~isreal(r)
+%!  elseif ~isreal(r) || any(strcmp(name, {'analytic_signal', 'stft'}))
+%!    % Octave drops a zero imaginary part, so these complex outputs always give pairs.
 %!    vals = reshape([real(r(:)).'; imag(r(:)).'], 1, []);
 %!  else
 %!    vals = r(:).';
@@ -181,7 +181,7 @@ end
 %!     got = '-';
 %!   end
 %!   if got_status ~= status || ~strcmp(got_detail, f{8}) || ~strcmp(got, f{6})
-%!     diffs{end + 1} = sprintf('line %d, function %s', k, name);
+%!     diffs{end + 1} = sprintf('line %d, function %s, status %d/%d, detail %s/%s, got %.50s, want %.50s', k, name, got_status, status, got_detail, f{8}, got, f{6});
 %!   end
 %! end
 %! printf('replayed %d R lines, %d differences, %.1f s\n', total, numel(diffs), toc(t0));
