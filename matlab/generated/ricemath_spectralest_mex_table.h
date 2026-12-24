@@ -670,7 +670,7 @@ static int32_t rm_mex_vcall_multitaper(const rm_mex_vin *in, const double *sc,
     const size_t len_b_power = (len_x / 2 + 1);
     double *const b_power = rm_mex_alloc(len_b_power, sizeof *b_power);
     double *const s_power = rm_mex_alloc(len_b_power, sizeof *s_power);
-    const size_t len_b_scratch = (taper_count * (len_x + 4) + 3 * len_x);
+    const size_t len_b_scratch = (taper_count * (len_x + 4) + 5 * len_x);
     double *const b_scratch = rm_mex_alloc(len_b_scratch, sizeof *b_scratch);
     double *const s_scratch = rm_mex_alloc(len_b_scratch, sizeof *s_scratch);
     const rm_multitaperargs a = {
@@ -705,7 +705,7 @@ static int32_t rm_mex_vcall_multitaper_adaptive(const rm_mex_vin *in, const doub
     const size_t len_b_power = (len_x / 2 + 1);
     double *const b_power = rm_mex_alloc(len_b_power, sizeof *b_power);
     double *const s_power = rm_mex_alloc(len_b_power, sizeof *s_power);
-    const size_t len_b_scratch = (taper_count * (len_x + 4) + 3 * len_x);
+    const size_t len_b_scratch = (taper_count * (len_x + 4) + 5 * len_x);
     double *const b_scratch = rm_mex_alloc(len_b_scratch, sizeof *b_scratch);
     double *const s_scratch = rm_mex_alloc(len_b_scratch, sizeof *s_scratch);
     const rm_multitaperadaptiveargs a = {
@@ -740,7 +740,7 @@ static int32_t rm_mex_vcall_multitaper_f_test(const rm_mex_vin *in, const double
     const size_t len_b_f = (len_x / 2 + 1);
     double *const b_f = rm_mex_alloc(len_b_f, sizeof *b_f);
     double *const s_f = rm_mex_alloc(len_b_f, sizeof *s_f);
-    const size_t len_b_scratch = (taper_count * (len_x + 4) + 3 * len_x);
+    const size_t len_b_scratch = (taper_count * (len_x + 4) + 5 * len_x);
     double *const b_scratch = rm_mex_alloc(len_b_scratch, sizeof *b_scratch);
     double *const s_scratch = rm_mex_alloc(len_b_scratch, sizeof *s_scratch);
     const rm_multitaperftestargs a = {
@@ -786,7 +786,7 @@ static int32_t rm_mex_vcall_multitaper_u(const rm_mex_vin *in, const double *sc,
     const size_t len_b_degrees_of_freedom = (len_x / 2 + 1);
     double *const b_degrees_of_freedom = rm_mex_alloc(len_b_degrees_of_freedom, sizeof *b_degrees_of_freedom);
     double *const s_degrees_of_freedom = rm_mex_alloc(len_b_degrees_of_freedom, sizeof *s_degrees_of_freedom);
-    const size_t len_b_scratch = (taper_count * (len_x + 4) + 3 * len_x);
+    const size_t len_b_scratch = (taper_count * (len_x + 4) + 5 * len_x);
     double *const b_scratch = rm_mex_alloc(len_b_scratch, sizeof *b_scratch);
     double *const s_scratch = rm_mex_alloc(len_b_scratch, sizeof *s_scratch);
     const rm_multitaperuargs a = {

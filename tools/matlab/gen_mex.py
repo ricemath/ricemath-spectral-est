@@ -125,7 +125,7 @@ ENUMS = ("window", "symmetry", "detrend", "scaling", "weighting", "fit_mean")
 BINS_W = "(len_window / 2 + 1)"
 FRAMES = "(len_window > 0 && hop > 0 && len_x >= len_window ? 1 + (len_x - len_window) / hop : 1)"
 BINS_X = "(len_x / 2 + 1)"
-TAPER_SCRATCH = "(taper_count * (len_x + 4) + 3 * len_x)"
+TAPER_SCRATCH = "(taper_count * (len_x + 4) + 5 * len_x)"
 Rule = tuple[str, str | None, bool]
 # Per function: buffer name -> (length rule in C, rows rule or None, returned).
 # The rules are those of the Rust function (docs/c-api.md, "Buffers and ownership").

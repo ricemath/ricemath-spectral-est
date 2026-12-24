@@ -182,7 +182,7 @@ end
 %!     got = '-';
 %!   end
 %!   if got_status ~= status || ~strcmp(got_detail, f{8}) || ~strcmp(got, f{6})
-%!     diffs{end + 1} = sprintf('line %d, function %s', k, name);
+%!     diffs{end + 1} = sprintf('line %d, function %s, status %d/%d, detail %s/%s, got %.50s, want %.50s', k, name, got_status, status, got_detail, f{8}, got, f{6});
 %!   end
 %! end
 %! printf('replayed %d R lines, %d differences, %.1f s\n', total, numel(diffs), toc(t0));
