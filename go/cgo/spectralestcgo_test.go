@@ -525,13 +525,17 @@ func syntheticCalls[T se.Float]() []synthetic[T] {
 			return append(append(append(p, u.StdDev...), u.Bias...), u.DegreesOfFreedom...), err
 		}},
 		{"stft_istft", func(a api[T]) ([]T, error) {
+			lifted := make([]T, len(win))
+			for j := range win {
+				lifted[j] = win[j] + 0.1
+			}
 			out := make([]se.Complex[T], 7*9)
-			frames, err := a.stft(x, win, 8, out, make([]se.Complex[T], 32))
+			frames, err := a.stft(x, lifted, 8, out, make([]se.Complex[T], 32))
 			if err != nil {
 				return nil, err
 			}
 			back := make([]T, n)
-			covered, err := a.istft(out[:frames*9], win, 8, back, make([]se.Complex[T], 32))
+			covered, err := a.istft(out[:frames*9], lifted, 8, back, make([]se.Complex[T], 32))
 			return append(back, T(covered)), err
 		}},
 		{"stft_u", func(a api[T]) ([]T, error) {
