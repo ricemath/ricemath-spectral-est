@@ -1,16 +1,17 @@
 """Write tests/fixtures/drw.tsv and its MANIFEST line: python3 -I tools/oracle/gen_drw.py.
 
 Rows for the damped random walk. The likelihood is the dense form
--(n ln(2 pi) + ln det C + z^T C^-1 z) / 2 with C_ij = sigma^2 exp(-|t_i - t_j| / tau) + s_i^2 (i = j),
-and the mean is the generalized least-squares mean 1^T C^-1 y / 1^T C^-1 1, both in mpmath (40
-digits). The simulation rows follow the generator of the definition (SplitMix64 and Box-Muller)
+-(n ln(2 pi) + ln det C + z^T C^-1 z) / 2 with C_ij = sigma^2 exp(-|t_i - t_j| / tau) + s_i^2
+(i = j), and the mean is the generalized least-squares mean 1^T C^-1 y / 1^T C^-1 1, both in mpmath (40 digits). The simulation rows follow the generator of the definition (SplitMix64 and Box-Muller)
 written here again in integer and mpmath arithmetic. The generator shares no code with the crate.
 Columns: function, args, error, value, scale. Arguments are separated by a semicolon, list items
 by a comma. Run gen_fixtures.py first: it rewrites the MANIFEST, and this script adds its lines.
 """
 
 import hashlib
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import mpmath as mp
 
@@ -20,23 +21,36 @@ ROWS: list[str] = []
 MASK = (1 << 64) - 1
 
 
-def text(values: list) -> str:
+def text(values: list[Any]) -> str:
     """List items as shortest round-trip decimal text of the double."""
     return ",".join(repr(float(v)) for v in values)
 
 
-def num(v) -> str:
+def num(v: Any) -> str:
     """One mpmath value as text with 25 significant digits."""
     return mp.nstr(v, 25)
 
 
-def row(function: str, args: list[str], value: str, scale) -> None:
+def row(function: str, args: list[str], value: str, scale: Any) -> None:
     """Add one row."""
     ROWS.append("\t".join([function, ";".join(args), "", value, num(scale)]))
 
 
-def covariance_matrix(t, s, sigma, tau):
-    """The dense covariance matrix of the samples."""
+@dataclass
+class Case:
+    """The samples and the walk of one row."""
+
+    t: list[float]
+    y: list[float]
+    s: list[float]
+    mean: Any
+    sigma: float
+    tau: float
+
+
+def covariance_matrix(k: Case) -> Any:
+    """Build the dense covariance matrix of the samples."""
+    t, s, sigma, tau = k.t, k.s, k.sigma, k.tau
     n = len(t)
     c = mp.matrix(n, n)
     for i in range(n):
@@ -46,27 +60,27 @@ def covariance_matrix(t, s, sigma, tau):
     return c
 
 
-def dense_ll(t, y, s, mean, sigma, tau):
-    """The dense log-likelihood."""
-    c = covariance_matrix(t, s, sigma, tau)
-    z = mp.matrix([mp.mpf(v) - mp.mpf(mean) for v in y])
+def dense_ll(k: Case) -> Any:
+    """Compute the dense log-likelihood."""
+    c = covariance_matrix(k)
+    z = mp.matrix([mp.mpf(v) - mp.mpf(k.mean) for v in k.y])
     quad = (z.T * mp.lu_solve(c, z))[0]
-    n = len(t)
+    n = len(k.t)
     return -(n * mp.log(2 * mp.pi) + mp.log(mp.det(c)) + quad) / 2
 
 
-def dense_mean(t, y, s, sigma, tau):
-    """The dense generalized least-squares mean and its standard error."""
-    c = covariance_matrix(t, s, sigma, tau)
-    ones = mp.matrix([1] * len(t))
-    yv = mp.matrix([mp.mpf(v) for v in y])
+def dense_mean(k: Case) -> tuple[Any, Any]:
+    """Compute the dense generalized least-squares mean and its standard error."""
+    c = covariance_matrix(k)
+    ones = mp.matrix([1] * len(k.t))
+    yv = mp.matrix([mp.mpf(v) for v in k.y])
     a = (ones.T * mp.lu_solve(c, ones))[0]
     b = (ones.T * mp.lu_solve(c, yv))[0]
     return b / a, 1 / mp.sqrt(a)
 
 
 def splitmix(seed: int, count: int) -> list[int]:
-    """The first `count` values of the generator of the definition."""
+    """Give the first `count` values of the generator of the definition."""
     state, out = seed, []
     for _ in range(count):
         state = (state + 0x9E3779B97F4A7C15) & MASK
@@ -77,8 +91,8 @@ def splitmix(seed: int, count: int) -> list[int]:
     return out
 
 
-def normals(seed: int, count: int) -> list:
-    """The first `count` normal numbers (Box-Muller, cosine value only)."""
+def normals(seed: int, count: int) -> list[Any]:
+    """Give the first `count` normal numbers (Box-Muller, cosine value only)."""
     w = splitmix(seed, 2 * count)
     res = []
     for k in range(count):
@@ -88,8 +102,9 @@ def normals(seed: int, count: int) -> list:
     return res
 
 
-def simulate(t, s, mean, sigma, tau, seed):
-    """The exact simulation step of the definition."""
+def simulate(k: Case, seed: int) -> list[Any]:
+    """Run the exact simulation step of the definition."""
+    t, s, mean, sigma, tau = k.t, k.s, k.mean, k.sigma, k.tau
     g = normals(seed, 2 * len(t))
     out, q = [], mp.mpf(0)
     for i in range(len(t)):
@@ -104,7 +119,7 @@ def simulate(t, s, mean, sigma, tau, seed):
 
 
 def times(n: int, step: float, shift: float) -> list[float]:
-    """Uneven times from a fixed formula."""
+    """Give uneven times from a fixed formula."""
     return [float(i * step + shift * mp.sin(1.7 * i + 0.3)) for i in range(n)]
 
 
@@ -123,15 +138,20 @@ def main() -> None:
         y = [float(mp.sin(2.3 * i) + 0.1 * i) for i in range(n)]
         for noisy in (True, False):
             s = [float(0.1 + 0.05 * (i % 3)) for i in range(n)] if noisy else [0.0]
-            sfull = s if len(s) == n else s * n
             sigma = 0.9
+            full = Case(t, y, s if len(s) == n else s * n, 0.25, sigma, tau)
             args = [text(t), text(y), text(s), "0.25", repr(sigma), repr(tau)]
-            ll = dense_ll(t, y, sfull, 0.25, sigma, tau)
+            ll = dense_ll(full)
             row("log_likelihood", args, num(ll), abs(ll))
-            mean, err = dense_mean(t, y, sfull, sigma, tau)
-            ll2 = dense_ll(t, y, sfull, mean, sigma, tau)
-            row("fit_mean", [text(t), text(y), text(s), repr(sigma), repr(tau)],
-                ",".join([num(mean), num(err), num(ll2)]), max(abs(mean), err, abs(ll2)))
+            mean, err = dense_mean(full)
+            full.mean = mean
+            ll2 = dense_ll(full)
+            row(
+                "fit_mean",
+                [text(t), text(y), text(s), repr(sigma), repr(tau)],
+                ",".join([num(mean), num(err), num(ll2)]),
+                max(abs(mean), err, abs(ll2)),
+            )
     for lag in (0.0, 1e-9, 0.3, 2.0, 50.0):
         for sigma, tau in ((1.0, 4.0), (0.3, 0.7)):
             a = [repr(lag), repr(sigma), repr(tau)]
@@ -139,14 +159,18 @@ def main() -> None:
             sf = mp.sqrt(2) * sigma * mp.sqrt(-mp.expm1(-mp.mpf(lag) / tau))
             pw = 4 * mp.mpf(sigma) ** 2 * tau / (1 + (2 * mp.pi * tau * lag) ** 2)
             row("covariance", a, num(cov), cov)
-            row("structure_function", a, num(sf), sf if sf else 1)
+            row("structure_function", a, num(sf), sf or 1)
             row("power", a, num(pw), pw)
     t = times(6, 0.9, 0.3)
     for seed in (0, 1, 12345):
         s = [0.1, 0.0, 0.2, 0.1, 0.0, 0.3]
-        out = simulate(t, s, 2.0, 0.8, 3.0, seed)
-        row("simulate", [text(t), text(s), "2.0", "0.8", "3.0", str(seed)], text(out),
-            max(abs(v) for v in out))
+        out = simulate(Case(t, [], s, 2.0, 0.8, 3.0), seed)
+        row(
+            "simulate",
+            [text(t), text(s), "2.0", "0.8", "3.0", str(seed)],
+            text(out),
+            max(abs(v) for v in out),
+        )
     w = splitmix(0, 4)
     row("splitmix", ["0"], ",".join(str(v) for v in w), 1)
     head = [
