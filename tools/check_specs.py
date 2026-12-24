@@ -204,8 +204,9 @@ def main() -> int:
     for path in specs:
         spec = parse(path.read_text(encoding="utf-8"))
         faults += check_spec(path, spec, sources)
-        if isinstance(spec.get("functions"), list):
-            listed |= {f"{spec.get('module')}:{f}" for f in spec["functions"]}
+        names = spec.get("functions")
+        if isinstance(names, list):
+            listed |= {f"{spec.get('module')}:{f}" for f in names}
     for name, file in sorted(public_functions(lib).items()):
         if f"{Path(file).stem}:{name}" not in listed:
             faults.append(f"{file}: public function {name} is in no spec")
