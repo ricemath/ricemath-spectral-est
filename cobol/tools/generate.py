@@ -150,6 +150,11 @@ SCALAR_VALUES = {'window': 1, 'symmetry': 1, 'beta': 2, 'half_bandwidth': 2.5, '
                  'weighting': 1, 'terms': 1, 'n': 8, 'fit_mean': 1, 'power': 0.5, 'samples': 16}
 
 
+def short(op):
+    """COBOL program names hold at most 31 characters: shorten the longest C name."""
+    return op.replace('cross_spectrum_scratch_len', 'cross_scratch_len')
+
+
 def scalar_value(op, name):
     base = op.removesuffix('_f32')
     if name == 'count':
@@ -230,7 +235,7 @@ def case(op, req):
             vals = [3, 4] if name == 'value' else [0.25, 0.25, 0]
             for (_, member, _), v in zip(STRUCTS[typ], vals):
                 out.append(f'    MOVE {v} TO {p}-{up(member)}')
-    shim = f'rmc_{op}'
+    shim = 'rmc_' + short(op)
     if base == 'welch_finish':
         push = 'rmc_welch_push' + ('_f32' if f32 else '')
         arr = array_names('x', 'f32' if f32 else 'f64')[0]
@@ -459,8 +464,8 @@ def shim():
            '#include "ricemath_spectral_est.h"', '']
     for export, req in EXPORTS:
         op = export.removeprefix('rm_spectralest_')
-        out += [f'int32_t rmc_{op}(const {req} *a, rm_detail *detail);',
-                f'int32_t rmc_{op}(const {req} *a, rm_detail *detail)',
+        out += [f'int32_t rmc_{short(op)}(const {req} *a, rm_detail *detail);',
+                f'int32_t rmc_{short(op)}(const {req} *a, rm_detail *detail)',
                 f'{{ return {export}(*a, detail); }}', '']
     return out
 
@@ -490,7 +495,7 @@ def readme():
             continue
         body = secs.get(op)
         if body:
-            out += [f'### {op}', '', f'Call it as `rmc_{op}` (and `rmc_{op}_f32`).', '', body, '']
+            out += [f'### {op}', '', f'Call it as `rmc_{short(op)}` (and `rmc_{short(op)}_f32`).', '', body, '']
     out += ['### welch_new, welch_push, welch_finish', '',
             'Call them as `rmc_welch_new`, `rmc_welch_push` and `rmc_welch_finish`, and the `_f32` forms.',
             '', secs.get('Welch (type)', ''), '']
