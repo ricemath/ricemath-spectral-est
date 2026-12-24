@@ -13,7 +13,11 @@ fn build_and_test_jobs_call_pinned_shared_workflows_without_publish() {
         assert!(text.contains(&format!(
             "uses: ricemath/ricemath-beams/.github/workflows/{shared}.yml@{pin}"
         )));
-        let tags = if file == "wheels.yml" { "tags: ['py-v*']" } else { "tags: ['v*']" };
+        let tags = if file == "wheels.yml" {
+            "tags: ['py-v*']"
+        } else {
+            "tags: ['v*']"
+        };
         assert!(text.contains(tags));
         assert!(text.contains("workflow_dispatch:"));
         assert!(text.contains("c-library-package: ricemath-spectral-est-capi"));
