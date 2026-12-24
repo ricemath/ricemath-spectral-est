@@ -3,7 +3,7 @@
 #define RICEMATH_SPECTRALEST_MEX_TABLE_H
 #include "ricemath_spectral_est.h"
 
-#define RM_MEX_VERSION "0.0.0"
+#define RM_MEX_VERSION "0.1.0"
 #define RM_MEX_COUNT 3
 #define RM_MEX_VCOUNT 22
 #define RM_MEX_MAX_IN 16

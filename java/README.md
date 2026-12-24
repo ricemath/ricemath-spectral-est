@@ -11,14 +11,14 @@ Java 22 or later is needed. Start the program with `--enable-native-access=ALL-U
 <dependency>
   <groupId>com.ricemath</groupId>
   <artifactId>ricemath-spectral-est</artifactId>
-  <version>0.0.0</version>
+  <version>0.1.0</version>
 </dependency>
 ```
 
 ## Gradle
 
 ```groovy
-implementation 'com.ricemath:ricemath-spectral-est:0.0.0'
+implementation 'com.ricemath:ricemath-spectral-est:0.1.0'
 ```
 
 ## Platforms
@@ -647,6 +647,6 @@ Java: `Polar polar(Complex value, ComplexVariance variance)`. The float form is 
 
 ## Release notes
 
-Version 0.0.0 has a Java method for each C function, in both precisions, with the optional uncertainty forms.
+Version 0.1.0 has a Java method for each C function, in both precisions, with the optional uncertainty forms.
 
 [Source folder](https://github.com/ricemath/ricemath-spectral-est/tree/main/java)

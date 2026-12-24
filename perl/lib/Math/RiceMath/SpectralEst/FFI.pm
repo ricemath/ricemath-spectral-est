@@ -12,7 +12,7 @@ use FFI::Platypus::Buffer ();
 use FFI::Platypus::Record ();
 use Math::RiceMath::SpectralEst::Error;
 
-our $VERSION = '0.0.0';
+our $VERSION = '0.1.0';
 
 my $platypus;
 my $detail_class = 'Math::RiceMath::SpectralEst::FFI::Detail';

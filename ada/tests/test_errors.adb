@@ -23,7 +23,7 @@ package body Test_Errors is
    procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Check (Version, "0.0.0");
+      Check (Version, "0.1.0");
    end Test_Version;
 
    procedure Test_Invalid (T : in out AUnit.Test_Cases.Test_Case'Class) is

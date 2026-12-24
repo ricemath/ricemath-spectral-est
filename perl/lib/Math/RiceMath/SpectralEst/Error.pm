@@ -8,7 +8,7 @@ use overload
     q{bool}  => sub { return 1 },
     fallback => 1;
 
-our $VERSION = '0.0.0';
+our $VERSION = '0.1.0';
 
 my %CLASS_OF = (
     1 => [ 'InvalidInput', 'invalid_input' ],
