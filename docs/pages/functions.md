@@ -823,3 +823,94 @@ use ricemath_spectral_est::lightcurve::correlation_interval;
 let e = correlation_interval(0.5f64, 11).unwrap();
 assert!(e.lower_error > 0.0 && e.upper_error > 0.0);
 ```
+
+## Damped random walk (module `drw`)
+
+These functions are in the module `ricemath_spectral_est::drw`. They are not re-exported at the crate root and are not yet in the other languages. All of them compute in `f64`. Times and lags have one unit; frequencies are in cycles for each time unit. The type `DampedRandomWalk { std_dev, tau }` holds the long-term standard deviation `sigma` and the damping time. Build it from the driving amplitude with `DampedRandomWalk::from_driving_amplitude(sigma_hat, tau)` (`std_dev = sigma_hat sqrt(tau / 2)`) or from the structure function at infinity with `DampedRandomWalk::from_sf_infinity(sf_infinity, tau)` (`std_dev = sf_infinity / sqrt(2)`).
+
+### drw_covariance
+
+**In plain words:** The covariance `sigma^2 exp(-|lag| / tau)` of the walk at a lag. `drw_covariance_u` adds the first-order standard uncertainty from those of `std_dev` and `tau`.
+
+**Errors:** `InvalidInput` for a lag that is not finite or a walk that is not valid.
+
+```rust
+use ricemath_spectral_est::drw::{DampedRandomWalk, drw_covariance};
+let walk = DampedRandomWalk { std_dev: 2.0f64, tau: 10.0 };
+assert_eq!(drw_covariance(0.0, walk).unwrap(), 4.0);
+```
+
+### drw_structure_function
+
+**In plain words:** The structure function `sqrt(2) sigma sqrt(1 - exp(-|lag| / tau))`. It uses `expm1`, so a short lag keeps its accuracy. `drw_structure_function_u` adds the uncertainty; at lag 0 both are 0.
+
+**Errors:** as `drw_covariance`.
+
+```rust
+use ricemath_spectral_est::drw::{DampedRandomWalk, drw_structure_function};
+let walk = DampedRandomWalk { std_dev: 1.0f64, tau: 5.0 };
+assert_eq!(drw_structure_function(0.0, walk).unwrap(), 0.0);
+```
+
+### drw_power
+
+**In plain words:** The one-sided power density `4 sigma^2 tau / (1 + (2 pi tau f)^2)`, with the scaling of `Scaling::Density`. `drw_power_u` adds the uncertainty.
+
+**Errors:** `InvalidInput` for a frequency that is negative or not finite, or a walk that is not valid.
+
+```rust
+use ricemath_spectral_est::drw::{DampedRandomWalk, drw_power};
+let walk = DampedRandomWalk { std_dev: 1.0f64, tau: 2.0 };
+assert_eq!(drw_power(0.0, walk).unwrap(), 8.0);
+```
+
+### bending_power_law and broken_power_law
+
+**In plain words:** `bending_power_law(frequency, amplitude, bend_frequency, slope_low, slope_high)` is `amplitude x^(-slope_low) / (1 + x^(slope_high - slope_low))` with `x = frequency / bend_frequency`; at the bend it is `amplitude / 2`. `broken_power_law` is `amplitude x^(-slope_low)` for `x <= 1` and `amplitude x^(-slope_high)` above. A positive slope is a falling spectrum.
+
+**Errors:** `InvalidInput` when frequency, amplitude or the bend is not finite and above 0, or a slope is not finite; for the bending law also when `slope_high` is not above `slope_low`.
+
+```rust
+use ricemath_spectral_est::drw::{bending_power_law, broken_power_law};
+assert_eq!(bending_power_law(1.0f64, 3.0, 1.0, 0.0, 2.0).unwrap(), 1.5);
+assert_eq!(broken_power_law(2.0f64, 3.0, 1.0, 0.0, 1.0).unwrap(), 1.5);
+```
+
+### drw_log_likelihood
+
+**In plain words:** The exact natural logarithm of the Gaussian likelihood of samples at uneven times with independent errors, in O(n) time and constant memory. `std_dev` has one value or one for each sample.
+
+**Errors:** `Length` for a wrong `y` or `std_dev` length; `InvalidInput` for empty or not strictly increasing `t`, a value that is not finite, a negative `std_dev` or an invalid walk; `Overflow` when a prediction variance is 0 or not finite.
+
+```rust
+use ricemath_spectral_est::drw::{DampedRandomWalk, drw_log_likelihood};
+let walk = DampedRandomWalk { std_dev: 1.0f64, tau: 4.0 };
+let ll = drw_log_likelihood(&[0.0, 1.0], &[0.1, -0.2], &[0.1], 0.0, walk).unwrap();
+assert!(ll.is_finite());
+```
+
+### drw_fit_mean
+
+**In plain words:** The best constant mean for a given walk (generalized least squares), its standard error and the log-likelihood there, in O(n) time.
+
+**Errors:** as `drw_log_likelihood`.
+
+```rust
+use ricemath_spectral_est::drw::{DampedRandomWalk, drw_fit_mean};
+let walk = DampedRandomWalk { std_dev: 1.0f64, tau: 4.0 };
+let fit = drw_fit_mean(&[0.0, 1.0, 2.0], &[3.0, 3.0, 3.0], &[0.1], walk).unwrap();
+assert!((fit.mean - 3.0).abs() < 1e-12);
+```
+
+### drw_simulate
+
+**In plain words:** One light curve of the walk at the given times by the exact step, with a fixed generator (`SplitMix64` and Box-Muller), so each language gives the same numbers for one seed. The generator is not for security. `[0.0]` as `std_dev` gives a curve without measurement noise.
+
+**Errors:** `Length` for a wrong `out` or `std_dev` length; `InvalidInput` for `t`, `mean`, `std_dev` or the walk that is not valid.
+
+```rust
+use ricemath_spectral_est::drw::{DampedRandomWalk, drw_simulate};
+let walk = DampedRandomWalk { std_dev: 1.0f64, tau: 4.0 };
+let mut out = [0.0; 3];
+drw_simulate(&[0.0, 1.0, 2.5], &[0.0], 10.0, walk, 7, &mut out).unwrap();
+```

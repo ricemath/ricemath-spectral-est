@@ -323,8 +323,6 @@ fn simulated_moments_agree_with_the_model() {
 #[test]
 fn every_limited_argument_has_an_error() {
     let w = walk(1.0, 2.0);
-    let bad = |x: f64| matches!(x, _ if !x.is_finite());
-    assert!(bad(f64::NAN));
     assert!(drw_covariance(1.0, walk(0.0, 2.0)).is_err());
     assert!(drw_covariance(1.0, walk(1.0, -2.0)).is_err());
     assert!(drw_covariance(f64::INFINITY, w).is_err());
@@ -332,12 +330,21 @@ fn every_limited_argument_has_an_error() {
     assert!(drw_power(-0.1, w).is_err());
     assert!(drw_covariance_u(1.0, w, -0.1, 0.0).is_err());
     assert!(drw_power_u(1.0, w, 0.0, f64::NAN).is_err());
+}
+
+#[test]
+fn power_laws_reject_invalid_arguments() {
     assert!(bending_power_law(0.0, 1.0, 1.0, 0.0, 2.0).is_err());
     assert!(bending_power_law(1.0, 0.0, 1.0, 0.0, 2.0).is_err());
     assert!(bending_power_law(1.0, 1.0, -1.0, 0.0, 2.0).is_err());
     assert!(bending_power_law(1.0, 1.0, 1.0, 2.0, 1.0).is_err());
     assert!(broken_power_law(1.0, 1.0, 0.0, 0.0, 2.0).is_err());
     assert!(broken_power_law(1.0, 1.0, 1.0, f64::NAN, 2.0).is_err());
+}
+
+#[test]
+fn likelihood_fit_and_simulation_reject_invalid_arguments() {
+    let w = walk(1.0, 2.0);
     let (t, y) = ([0.0, 1.0, 2.0], [0.0, 1.0, 0.0]);
     assert!(drw_log_likelihood(&[], &[], &[0.0], 0.0, w).is_err());
     assert!(drw_log_likelihood(&t, &y, &[0.0], f64::NAN, w).is_err());
