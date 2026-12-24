@@ -1,4 +1,9 @@
 //! The C cross-spectrum exports replay the reference file and reject one invalid input.
+#![allow(
+    clippy::unwrap_used,
+    clippy::indexing_slicing,
+    reason = "test code replays fixed reference tables"
+)]
 use ricemath_spectral_est::{Complex, CosineWindow, Symmetry, cosine_window};
 use ricemath_spectral_est_capi::{
     Buffer, CoherenceArgs, CrossArgs, CrossScratchLenArgs, Detail, PeriodogramArgs, View,
@@ -158,12 +163,12 @@ fn coherence_matches_the_reference_and_one_segment_is_an_error() {
 
 #[test]
 fn periodogram_and_scratch_len_work() {
-    let n = 8;
-    let x: Vec<f64> = (0..n).map(|i| f64::from(i).sin()).collect();
-    let window = vec![1.0; n as usize];
+    let n: usize = 8;
+    let x: Vec<f64> = (0..8_i32).map(|i| f64::from(i).sin()).collect();
+    let window = vec![1.0; n];
     let mut out = vec![0.0; 5];
     let mut out_s = out.clone();
-    let mut scratch = vec![0.0; 3 * n as usize];
+    let mut scratch = vec![0.0; 3 * n];
     let mut scratch_s = scratch.clone();
     let args = PeriodogramArgs {
         x: view(&x),
@@ -185,9 +190,7 @@ fn periodogram_and_scratch_len_work() {
         result: buffer(&mut len, &mut len_s),
     };
     // SAFETY: all arrays are valid, aligned and disjoint.
-    assert_eq!(
-        unsafe { rm_spectralest_cross_spectrum_scratch_len(a, &raw mut d) },
-        0
-    );
+    let status = unsafe { rm_spectralest_cross_spectrum_scratch_len(a, &raw mut d) };
+    assert_eq!(status, 0);
     assert_eq!(len[0], 16);
 }
