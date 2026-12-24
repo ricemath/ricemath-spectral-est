@@ -88,7 +88,7 @@ end
 %!      end
 %!    case 'welch'
 %!      w = ricemath.spectralest.cosine_window(rm_code(a{4}), 1, a{2});
-%!      [r, err] = ricemath.spectralest.welch(a{7}, a{1}, w, a{3}, double(~strcmp(a{5}, 'none')), ...
+%!      [r, err] = ricemath.spectralest.welch(a{7}, a{1}, w, str2double(a{3}), double(~strcmp(a{5}, 'none')), ...
 %!                         double(~strcmp(a{6}, 'density')));
 %!    case 'stft'
 %!      w = ricemath.spectralest.cosine_window(1, 1, a{1});
@@ -116,7 +116,8 @@ end
 %!  end
 %!  if ~isempty(err)
 %!    vals = [];
-%!  elseif ~isreal(r)
+%!  elseif ~isreal(r) || any(strcmp(name, {'analytic_signal', 'stft'}))
+%!    % Octave drops a zero imaginary part, so these complex outputs always give pairs.
 %!    vals = reshape([real(r(:)).'; imag(r(:)).'], 1, []);
 %!  else
 %!    vals = r(:).';
