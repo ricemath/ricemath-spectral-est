@@ -476,6 +476,52 @@ is
       end if;
    end Check_U;
 
+   --  The power and its uncertainty at bin K, after Transforms.
+   procedure Power_Bin
+     (Std_Dev   : Real_Array;
+      L         : Layout;
+      S         : in out F64_Array;
+      K         : Natural;
+      Rate      : Long_Float;
+      Noise     : Long_Float;
+      Adaptive  : Boolean;
+      Power     : out Real;
+      Power_Std : out Real;
+      Bias      : out Real;
+      Dof       : out Real;
+      Result    : in out Outcome)
+   is
+      Value                              : constant Long_Float :=
+        Adapt (L, S, Noise, Rate, Adaptive);
+      Total, Squares, Variance, Expected : Long_Float := 0.0;
+      Edge                               : constant Boolean :=
+        K = 0 or else (L.N mod 2 = 0 and then K = L.N / 2);
+   begin
+      Power_Std := 0.0;
+      Bias := 0.0;
+      Dof := 0.0;
+      To_Real (Value, Power, Result);
+      for T in 0 .. L.Count - 1 loop
+         Total := Total + S (L.Weight + T);
+      end loop;
+      for T in 0 .. L.Count - 1 loop
+         Squares := Squares + S (L.Weight + T) * S (L.Weight + T);
+      end loop;
+      Variance_Terms (Std_Dev, L, S, K, Rate, Total, Variance, Expected);
+      if Result.Ok then
+         To_Real (LF.Sqrt (Variance), Power_Std, Result);
+      end if;
+      if Result.Ok then
+         To_Real (Expected / Total / Rate, Bias, Result);
+      end if;
+      if Result.Ok then
+         To_Real
+           ((if Edge then 1.0 else 2.0) * Total * Total / Squares,
+            Dof,
+            Result);
+      end if;
+   end Power_Bin;
+
    procedure Multitaper_U
      (X         : Real_Array;
       Std_Dev   : Real_Array;
@@ -513,46 +559,24 @@ is
          return;
       end if;
       declare
-         Rate64                                    : constant Long_Float :=
-           RO.To_F64 (Rate);
-         Noise                                     : constant Long_Float :=
-           Mean_Square (X, Rate64);
-         Value, Total, Squares, Variance, Expected : Long_Float;
+         Rate64 : constant Long_Float := RO.To_F64 (Rate);
+         Noise  : constant Long_Float := Mean_Square (X, Rate64);
       begin
          for K in 0 .. Bins - 1 loop
             Transforms (X, L, Scratch, K);
-            Value := Adapt (L, Scratch, Noise, Rate64, Mode = Adaptive);
-            To_Real (Value, Power (Power'First + K), Result);
-            Total := 0.0;
-            Squares := 0.0;
-            for T in 0 .. L.Count - 1 loop
-               Total := Total + Scratch (L.Weight + T);
-            end loop;
-            for T in 0 .. L.Count - 1 loop
-               Squares :=
-                 Squares + Scratch (L.Weight + T) * Scratch (L.Weight + T);
-            end loop;
-            Variance_Terms
-              (Std_Dev, L, Scratch, K, Rate64, Total, Variance, Expected);
-            if Result.Ok then
-               To_Real
-                 (LF.Sqrt (Variance), Power_Std (Power_Std'First + K), Result);
-            end if;
-            if Result.Ok then
-               To_Real
-                 (Expected / Total / Rate64, Bias (Bias'First + K), Result);
-            end if;
-            if Result.Ok then
-               To_Real
-                 ((if K = 0 or else (N mod 2 = 0 and then K = N / 2)
-                   then 1.0
-                   else 2.0)
-                  * Total
-                  * Total
-                  / Squares,
-                  Dof (Dof'First + K),
-                  Result);
-            end if;
+            Power_Bin
+              (Std_Dev,
+               L,
+               Scratch,
+               K,
+               Rate64,
+               Noise,
+               Mode = Adaptive,
+               Power (Power'First + K),
+               Power_Std (Power_Std'First + K),
+               Bias (Bias'First + K),
+               Dof (Dof'First + K),
+               Result);
             exit when not Result.Ok;
          end loop;
       end;
