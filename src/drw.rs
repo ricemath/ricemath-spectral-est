@@ -435,7 +435,8 @@ impl<T: Float> Samples<'_, T> {
                 found: s.len(),
             });
         }
-        if !t.iter().all(|v| v.is_finite()) || !t.windows(2).all(|w| w[0] < w[1]) {
+        if !t.iter().all(|v| v.is_finite()) || !t.iter().zip(t.iter().skip(1)).all(|(a, b)| *a < *b)
+        {
             return Err(invalid("t", "must be finite and strictly increasing"));
         }
         if !y.iter().all(|v| v.is_finite()) {
@@ -485,7 +486,12 @@ fn check_f(f: f64) -> Result<f64, Error> {
     }
 }
 
-fn likelihood64<T: Float>(d: &Samples<'_, T>, mean: f64, sigma: f64, tau: f64) -> Result<f64, Error> {
+fn likelihood64<T: Float>(
+    d: &Samples<'_, T>,
+    mean: f64,
+    sigma: f64,
+    tau: f64,
+) -> Result<f64, Error> {
     let sigma2 = sigma * sigma;
     let (mut h, mut p, mut sum) = (0.0, sigma2, 0.0);
     for i in 0..d.t.len() {
@@ -493,7 +499,7 @@ fn likelihood64<T: Float>(d: &Samples<'_, T>, mean: f64, sigma: f64, tau: f64) -
         let f = check_f(p + s * s)?;
         let z = d.value(i) - mean;
         let v = z - h;
-        sum -= (libm::log(core::f64::consts::TAU * f) + v * v / f) / 2.0;
+        sum -= f64::midpoint(libm::log(core::f64::consts::TAU * f), v * v / f);
         if i + 1 < d.t.len() {
             let (r, pn) = step_state(p, f, s * s, sigma2, d.dt(i), tau);
             h = r * (h + p / f * v);
@@ -603,7 +609,14 @@ pub fn drw_fit_mean<T: Float>(
     })
 }
 
-/// The SplitMix64 generator. It is part of the definition of [`drw_simulate`]. It is not for
+/// The value of an integer below 2^54 as `f64` (exact).
+fn exact(x: u64) -> f64 {
+    let high = u32::try_from(x >> 32).unwrap_or(0);
+    let low = u32::try_from(x & 0xFFFF_FFFF).unwrap_or(0);
+    f64::from(high) * 4_294_967_296.0 + f64::from(low)
+}
+
+/// The `SplitMix64` generator. It is part of the definition of [`drw_simulate`]. It is not for
 /// security.
 struct Generator(u64);
 
@@ -620,8 +633,8 @@ impl Generator {
     fn normal(&mut self) -> f64 {
         let (w1, w2) = (self.next(), self.next());
         let scale = 1.0 / 9_007_199_254_740_992.0;
-        let u1 = ((w1 >> 11) + 1) as f64 * scale;
-        let u2 = (w2 >> 11) as f64 * scale;
+        let u1 = exact((w1 >> 11) + 1) * scale;
+        let u2 = exact(w2 >> 11) * scale;
         libm::sqrt(-2.0 * libm::log(u1)) * libm::cos(core::f64::consts::TAU * u2)
     }
 }
@@ -631,7 +644,7 @@ impl Generator {
 /// `out[i] = mean + q_i + s_i e_i`.
 ///
 /// `std_dev` is as in [`drw_log_likelihood`]; `[0.0]` gives a curve without measurement noise.
-/// The generator is SplitMix64 with Box-Muller normal numbers: the state starts at `seed`; each
+/// The generator is `SplitMix64` with Box-Muller normal numbers: the state starts at `seed`; each
 /// sample draws `g_i` and then `e_i` (also when `s_i` is 0), so one seed gives the same process
 /// with and without noise. The first value for seed 0 is `0xE220A8397B1DCDAF`. The generator is
 /// not for security. The same seed gives the same bits on every platform.
