@@ -128,6 +128,9 @@ def sizes(op, name):
              else 25 if base.startswith('stft') else 1 if base == 'naff' else 16)
     if name == 'variance' and base.startswith('stft'):
         n = 25
+    if base in ('cross_spectrum', 'transfer_h1', 'transfer_h2', 'coherence', 'periodogram'):
+        n = {'x': 16 if base == 'coherence' else 8, 'y': 16 if base == 'coherence' else 8,
+             'out': 5}.get(name, n)
     if name == 'x' and base == 'istft':
         n = 5
     if name == 'out' and base == 'istft':
@@ -144,7 +147,7 @@ def view_len(op, name):
 
 SCALAR_VALUES = {'window': 1, 'symmetry': 1, 'beta': 2, 'half_bandwidth': 2.5, 'rate': 2,
                  'overlap': 4, 'detrend': 1, 'scaling': 0, 'hop': 2, 'taper_count': 3,
-                 'weighting': 1, 'terms': 1, 'fit_mean': 1, 'power': 0.5, 'samples': 16}
+                 'weighting': 1, 'terms': 1, 'n': 8, 'fit_mean': 1, 'power': 0.5, 'samples': 16}
 
 
 def scalar_value(op, name):

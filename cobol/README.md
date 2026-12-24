@@ -423,6 +423,40 @@ Call it as `rmc_tone_frequency` (and `rmc_tone_frequency_f32`).
 
 **It fails when:** The errors of [tone_frequency](#tone_frequency) apply. `out` with fewer than `count` places gives `Error::Length` naming `out`. A `count` of zero gives `Error::InvalidInput` naming `count`.
 
+### periodogram
+
+Call it as `rmc_periodogram` (and `rmc_periodogram_f32`).
+
+**In plain words:** The power spectrum of one short record, with no averaging.
+
+**Inputs:** `x` (length equal to the window), `rate` in hertz, `window`, `scaling`, `detrend`, `power` (`n/2 + 1` entries), `scratch` (`n` entries plus `cross_spectrum_scratch_len`).
+
+**Result:** The same values as [welch](#welch) with one segment. Units: unit of `x` squared per hertz (density) or unit of `x` squared (spectrum).
+
+**It fails when:** `x.len()` differs from `window.len()` (names `x`), and the errors of [welch](#welch).
+
+**In plain words:** The power that two signals share at each frequency, with their phase.
+
+**Inputs:** `x`, `y`, `rate`, `window`, `options`, `out` (`n/2 + 1` complex values), `scratch` (`cross_spectrum_scratch_len::<T>(n)` entries: `2n` for `f64`, `6n` for `f32`).
+
+**Result:** The number of segments. `out[k]` is the one-sided mean of `conj(X_k) * Y_k`. With `y == x` it is the [welch](#welch) power with zero imaginary part.
+
+**It fails when:** The errors of [welch](#welch) for `x`, `rate`, `window`, `overlap`; `y` with another length or a non-finite sample names `y`; a short `out` or `scratch` names it.
+
+**In plain words:** How well `y` follows `x` through a fixed linear link at each frequency: 0 to 1.
+
+**It fails when:** Fewer than two segments fit (names `x`): one segment always gives 1. Also the errors of [cross_spectrum](#cross_spectrum).
+
+**In plain words:** The gain and phase of a system from its input `x` to its output `y`, best when noise is in the output.
+
+**It fails when:** The errors of [cross_spectrum](#cross_spectrum).
+
+**In plain words:** The same system estimate, best when noise is in the input.
+
+**It fails when:** The errors of [cross_spectrum](#cross_spectrum).
+
+**In plain words:** How many `scratch` entries the functions above need for segments of length `n`: `Some(2n)` for `f64`, `Some(6n)` for `f32`, `None` if the size overflows.
+
 ### welch_new, welch_push, welch_finish
 
 Call them as `rmc_welch_new`, `rmc_welch_push` and `rmc_welch_finish`, and the `_f32` forms.

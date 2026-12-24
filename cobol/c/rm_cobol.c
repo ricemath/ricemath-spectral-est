@@ -115,6 +115,30 @@ int32_t rmc_welch_finish(const rm_welchstreamargs *a, rm_detail *detail);
 int32_t rmc_welch_finish(const rm_welchstreamargs *a, rm_detail *detail)
 { return rm_spectralest_welch_finish(*a, detail); }
 
+int32_t rmc_periodogram(const rm_periodogramargs *a, rm_detail *detail);
+int32_t rmc_periodogram(const rm_periodogramargs *a, rm_detail *detail)
+{ return rm_spectralest_periodogram(*a, detail); }
+
+int32_t rmc_cross_spectrum(const rm_crossargs *a, rm_detail *detail);
+int32_t rmc_cross_spectrum(const rm_crossargs *a, rm_detail *detail)
+{ return rm_spectralest_cross_spectrum(*a, detail); }
+
+int32_t rmc_transfer_h1(const rm_crossargs *a, rm_detail *detail);
+int32_t rmc_transfer_h1(const rm_crossargs *a, rm_detail *detail)
+{ return rm_spectralest_transfer_h1(*a, detail); }
+
+int32_t rmc_transfer_h2(const rm_crossargs *a, rm_detail *detail);
+int32_t rmc_transfer_h2(const rm_crossargs *a, rm_detail *detail)
+{ return rm_spectralest_transfer_h2(*a, detail); }
+
+int32_t rmc_coherence(const rm_coherenceargs *a, rm_detail *detail);
+int32_t rmc_coherence(const rm_coherenceargs *a, rm_detail *detail)
+{ return rm_spectralest_coherence(*a, detail); }
+
+int32_t rmc_cross_spectrum_scratch_len(const rm_crossscratchlenargs *a, rm_detail *detail);
+int32_t rmc_cross_spectrum_scratch_len(const rm_crossscratchlenargs *a, rm_detail *detail)
+{ return rm_spectralest_cross_spectrum_scratch_len(*a, detail); }
+
 int32_t rmc_cosine_window_f32(const rm_cosinewindowargsf32 *a, rm_detail *detail);
 int32_t rmc_cosine_window_f32(const rm_cosinewindowargsf32 *a, rm_detail *detail)
 { return rm_spectralest_cosine_window_f32(*a, detail); }
@@ -226,3 +250,27 @@ int32_t rmc_welch_push_f32(const rm_welchstreamargsf32 *a, rm_detail *detail)
 int32_t rmc_welch_finish_f32(const rm_welchstreamargsf32 *a, rm_detail *detail);
 int32_t rmc_welch_finish_f32(const rm_welchstreamargsf32 *a, rm_detail *detail)
 { return rm_spectralest_welch_finish_f32(*a, detail); }
+
+int32_t rmc_periodogram_f32(const rm_periodogramargsf32 *a, rm_detail *detail);
+int32_t rmc_periodogram_f32(const rm_periodogramargsf32 *a, rm_detail *detail)
+{ return rm_spectralest_periodogram_f32(*a, detail); }
+
+int32_t rmc_cross_spectrum_f32(const rm_crossargsf32 *a, rm_detail *detail);
+int32_t rmc_cross_spectrum_f32(const rm_crossargsf32 *a, rm_detail *detail)
+{ return rm_spectralest_cross_spectrum_f32(*a, detail); }
+
+int32_t rmc_transfer_h1_f32(const rm_crossargsf32 *a, rm_detail *detail);
+int32_t rmc_transfer_h1_f32(const rm_crossargsf32 *a, rm_detail *detail)
+{ return rm_spectralest_transfer_h1_f32(*a, detail); }
+
+int32_t rmc_transfer_h2_f32(const rm_crossargsf32 *a, rm_detail *detail);
+int32_t rmc_transfer_h2_f32(const rm_crossargsf32 *a, rm_detail *detail)
+{ return rm_spectralest_transfer_h2_f32(*a, detail); }
+
+int32_t rmc_coherence_f32(const rm_coherenceargsf32 *a, rm_detail *detail);
+int32_t rmc_coherence_f32(const rm_coherenceargsf32 *a, rm_detail *detail)
+{ return rm_spectralest_coherence_f32(*a, detail); }
+
+int32_t rmc_cross_spectrum_scratch_len_f32(const rm_crossscratchlenargsf32 *a, rm_detail *detail);
+int32_t rmc_cross_spectrum_scratch_len_f32(const rm_crossscratchlenargsf32 *a, rm_detail *detail)
+{ return rm_spectralest_cross_spectrum_scratch_len_f32(*a, detail); }
