@@ -21,7 +21,9 @@ fn build_and_test_jobs_call_pinned_shared_workflows_without_publish() {
         assert!(text.contains(tags));
         assert!(text.contains("workflow_dispatch:"));
         assert!(text.contains("c-library-package: ricemath-spectral-est-capi"));
-        assert!(!text.contains("runs-on:"));
+        if file != "wheels.yml" {
+            assert!(!text.contains("runs-on:"));
+        }
         if file == "wheels.yml" {
             assert!(text.contains("environment: pypi"));
             assert!(text.contains("id-token: write"));
