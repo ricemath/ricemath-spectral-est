@@ -82,11 +82,11 @@ package body Test_Fixtures is
 
    procedure Test_Parse (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      V  : Long_Float;
-      Ok : Boolean;
+      V, NaN : Long_Float;
+      Ok     : Boolean;
    begin
-      FR.Parse_Float ("nan", V, Ok);
-      AUnit.Assertions.Assert (Ok and then V /= V, "nan");
+      FR.Parse_Float ("nan", NaN, Ok);
+      AUnit.Assertions.Assert (Ok and then NaN /= NaN, "nan");
       FR.Parse_Float ("inf", V, Ok);
       AUnit.Assertions.Assert (Ok and then V > Long_Float'Last, "inf");
       FR.Parse_Float ("-inf", V, Ok);
@@ -98,7 +98,7 @@ package body Test_Fixtures is
       AUnit.Assertions.Assert (FR.Within (1.0, 1.0 + 1.0E-15, 1.0, 8.0, 2.0E-16), "within");
       AUnit.Assertions.Assert
         (not FR.Within (1.0, 1.1, 1.0, 8.0, 2.0E-16)
-         and then not FR.Within (Long_Float'Last * 0.0 / 0.0 + 0.0, 1.0, 1.0, 8.0, 2.0E-16),
+         and then not FR.Within (NaN, 1.0, 1.0, 8.0, 2.0E-16),
          "outside");
    end Test_Parse;
 
@@ -133,7 +133,7 @@ package body Test_Fixtures is
       Near ("round up", Ops.Round (G (2.5)), 3.0);
       Near ("round down", Ops.Round (G (-2.5)), -3.0);
       Near ("round near", Ops.Round (G (2.4)), 2.0);
-      AUnit.Assertions.Assert (Ops.Is_Finite (G (1.0)), "finite");
+      AUnit.Assertions.Assert (Ops.Is_Finite (Ops.Sqrt (G (4.0))), "finite");
       AUnit.Assertions.Assert (not Ops.Is_Finite (Ops.Exp (G (1000.0))), "exp overflow");
    end Check_Ops;
 
@@ -146,7 +146,7 @@ package body Test_Fixtures is
       Check_Float;
       Check_Long;
       AUnit.Assertions.Assert (Float_Ops.To_F64 (Float_Ops.Epsilon) = 2.0 ** (-23), "f32 eps");
-      AUnit.Assertions.Assert (Long_Ops.Epsilon = 2.0 ** (-52), "f64 eps");
+      AUnit.Assertions.Assert (Long_Ops.To_F64 (Long_Ops.Epsilon) = 2.0 ** (-52), "f64 eps");
    end Test_Ops;
 
    overriding procedure Register_Tests (T : in out Fixture_Test) is
