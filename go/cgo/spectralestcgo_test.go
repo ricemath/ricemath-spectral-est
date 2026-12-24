@@ -1,0 +1,873 @@
+//go:build cgo
+
+package spectralestcgo
+
+import (
+	"errors"
+	"fmt"
+	"math"
+	"strings"
+	"sync"
+	"testing"
+
+	se "github.com/ricemath/ricemath-spectral-est/go"
+	"github.com/ricemath/ricemath-spectral-est/go/internal/fixture"
+)
+
+// This file checks that the cgo functions and the pure Go functions agree.
+// The row helpers are short copies of the helpers of go/replay_test.go: a test
+// package cannot import them. The tolerance of a row is the one of the replay
+// test of the function; the cgo and the pure Go result differ by at most twice
+// that tolerance.
+
+const valuesPath = "../../tests/fixtures/values.tsv"
+
+type fixtureRow struct {
+	Args  []string
+	Error string
+	Value string
+	Scale string
+}
+
+func fixtureRows(t testing.TB, function string) []fixtureRow {
+	t.Helper()
+	table, err := fixture.Read(valuesPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var found []fixtureRow
+	for _, c := range table.Rows {
+		if c[0] == function {
+			found = append(found, fixtureRow{Args: strings.Split(c[1], ";"), Error: c[2], Value: c[3], Scale: c[4]})
+		}
+	}
+	if len(found) == 0 {
+		t.Fatalf("no fixture rows for %s", function)
+	}
+	return found
+}
+
+func list(t testing.TB, text string) []float64 {
+	t.Helper()
+	var out []float64
+	for _, item := range strings.Split(text, ",") {
+		if item == "" {
+			continue
+		}
+		v, ok, err := fixture.Float(item)
+		if err != nil || !ok {
+			t.Fatalf("bad list item %q", item)
+		}
+		out = append(out, v)
+	}
+	return out
+}
+
+func argF[T se.Float](t testing.TB, r fixtureRow, i int) T {
+	t.Helper()
+	v, ok, err := fixture.Float(r.Args[i])
+	if err != nil || !ok {
+		t.Fatalf("bad argument %d: %q", i, r.Args[i])
+	}
+	return T(v)
+}
+
+func argInt(t testing.TB, r fixtureRow, i int) int {
+	t.Helper()
+	var n int
+	if _, err := fmt.Sscanf(r.Args[i], "%d", &n); err != nil {
+		t.Fatalf("bad argument %d: %q", i, r.Args[i])
+	}
+	return n
+}
+
+func argList[T se.Float](t testing.TB, r fixtureRow, i int) []T {
+	t.Helper()
+	values := list(t, r.Args[i])
+	out := make([]T, len(values))
+	for k, v := range values {
+		out[k] = T(v)
+	}
+	return out
+}
+
+// epsilon gives the machine epsilon of T.
+func epsilon[T se.Float]() float64 {
+	if float64(T(1)/3) != 1.0/3 {
+		return 0x1p-23
+	}
+	return 0x1p-52
+}
+
+var windowKinds = map[string]se.CosineWindow{
+	"rectangular":     se.CosineWindowRectangular,
+	"hann":            se.CosineWindowHann,
+	"hamming":         se.CosineWindowHamming,
+	"blackman":        se.CosineWindowBlackman,
+	"blackman_harris": se.CosineWindowBlackmanHarris,
+	"flat_top":        se.CosineWindowFlatTop,
+}
+
+// api holds the functions of one implementation: the pure Go package or the cgo package.
+type api[T se.Float] struct {
+	cosine   func(se.CosineWindow, se.Symmetry, []T) error
+	kaiser   func(T, []T) error
+	coherent func([]T) (T, error)
+	noiseBW  func([]T) (T, error)
+	dpss     func(T, int, []T, []T, []float64) error
+	welch    func([]T, T, []T, se.WelchOptions, []T, []T) error
+	welchU   func([]T, []T, T, []T, se.WelchOptions, []T, se.WelchUncertainty[T], []T) error
+	stft     func([]T, []T, int, []se.Complex[T], []se.Complex[T]) (int, error)
+	istft    func([]se.Complex[T], []T, int, []T, []se.Complex[T]) (int, error)
+	analytic func([]T, []se.Complex[T], []se.Complex[T]) error
+	stftU    func([]T, []T, []T, int, []se.Complex[T], []se.ComplexVariance[T], []se.Complex[T]) (int, error)
+	analyU   func([]T, []T, []se.Complex[T], []se.ComplexVariance[T], []se.Complex[T]) error
+	mt       func([]T, T, se.Tapers[T], []T, []float64) error
+	mtAdapt  func([]T, T, se.Tapers[T], []T, []float64) error
+	mtF      func([]T, T, se.Tapers[T], []T, []float64) error
+	mtU      func([]T, []T, T, se.Tapers[T], se.Weighting, []T, se.MultitaperUncertainty[T], []float64) error
+	ls       func(t, y, s, f []T, o se.LombScargle, p []T) error
+	scratch  func(int, se.LombScargle) (int, error)
+	lsFast   func(t, y, s, f []T, o se.LombScargle, p []T, scratch []float64) error
+	lsU      func(t, y, s, f []T, o se.LombScargle, p []T, u se.LombScargleUncertainty[T]) error
+	fap      func(T, int, se.LombScargle) (T, error)
+	tone     func(x, work []se.Complex[T]) (T, error)
+	toneU    func(x, s, work []se.Complex[T]) (T, T, error)
+	naff     func([]se.Complex[T], int, []T, []se.Complex[T]) error
+	polar    func(se.Complex[T], se.ComplexVariance[T]) (se.Polar[T], error)
+	stream   func(T, []T, se.WelchOptions, []T, []T) (streamer[T], error)
+}
+
+type streamer[T se.Float] interface {
+	Push([]T) error
+	Finish() (int, error)
+}
+
+func goAPI[T se.Float]() api[T] {
+	return api[T]{
+		cosine: se.NewCosineWindow[T], kaiser: se.Kaiser[T], coherent: se.CoherentGain[T], noiseBW: se.NoiseBandwidth[T],
+		dpss: se.Dpss[T], welch: se.ComputeWelch[T], welchU: se.WelchU[T], stft: se.Stft[T], istft: se.Istft[T],
+		analytic: se.AnalyticSignal[T], stftU: se.StftU[T], analyU: se.AnalyticSignalU[T],
+		mt: se.Multitaper[T], mtAdapt: se.MultitaperAdaptive[T], mtF: se.MultitaperFTest[T], mtU: se.MultitaperU[T],
+		ls: se.NewLombScargle[T], scratch: se.FastScratchLen, lsFast: se.LombScargleFast[T], lsU: se.LombScargleU[T],
+		fap: se.FalseAlarmProbability[T], tone: se.ToneFrequency[T], toneU: se.ToneFrequencyU[T], naff: se.Naff[T],
+		polar: se.NewPolar[T],
+		stream: func(rate T, w []T, o se.WelchOptions, p, s []T) (streamer[T], error) {
+			v, err := se.NewWelch(rate, w, o, p, s)
+			if err != nil {
+				return nil, err
+			}
+			return v, nil
+		},
+	}
+}
+
+func cgoAPI64() api[float64] {
+	return api[float64]{
+		cosine: NewCosineWindow, kaiser: Kaiser, coherent: CoherentGain, noiseBW: NoiseBandwidth,
+		dpss: Dpss, welch: ComputeWelch, welchU: WelchU, stft: Stft, istft: Istft,
+		analytic: AnalyticSignal, stftU: StftU, analyU: AnalyticSignalU,
+		mt: Multitaper, mtAdapt: MultitaperAdaptive, mtF: MultitaperFTest, mtU: MultitaperU,
+		ls: NewLombScargle, scratch: FastScratchLen, lsFast: LombScargleFast, lsU: LombScargleU,
+		fap: FalseAlarmProbability, tone: ToneFrequency, toneU: ToneFrequencyU, naff: Naff,
+		polar: NewPolar,
+		stream: func(rate float64, w []float64, o se.WelchOptions, p, s []float64) (streamer[float64], error) {
+			v, err := NewWelch(rate, w, o, p, s)
+			if err != nil {
+				return nil, err
+			}
+			return v, nil
+		},
+	}
+}
+
+func cgoAPI32() api[float32] {
+	return api[float32]{
+		cosine: NewCosineWindowF32, kaiser: KaiserF32, coherent: CoherentGainF32, noiseBW: NoiseBandwidthF32,
+		dpss: DpssF32, welch: ComputeWelchF32, welchU: WelchUF32, stft: StftF32, istft: IstftF32,
+		analytic: AnalyticSignalF32, stftU: StftUF32, analyU: AnalyticSignalUF32,
+		mt: MultitaperF32, mtAdapt: MultitaperAdaptiveF32, mtF: MultitaperFTestF32, mtU: MultitaperUF32,
+		ls: NewLombScargleF32, scratch: FastScratchLenF32, lsFast: LombScargleFastF32, lsU: LombScargleUF32,
+		fap: FalseAlarmProbabilityF32, tone: ToneFrequencyF32, toneU: ToneFrequencyUF32, naff: NaffF32,
+		polar: NewPolarF32,
+		stream: func(rate float32, w []float32, o se.WelchOptions, p, s []float32) (streamer[float32], error) {
+			v, err := NewWelchF32(rate, w, o, p, s)
+			if err != nil {
+				return nil, err
+			}
+			return v, nil
+		},
+	}
+}
+
+func flatten[T se.Float](v []se.Complex[T]) []T {
+	out := make([]T, 0, 2*len(v))
+	for _, c := range v {
+		out = append(out, c.Re, c.Im)
+	}
+	return out
+}
+
+func hann[T se.Float](n int) []T {
+	w := make([]T, n)
+	for j := range w {
+		w[j] = T(0.5 - 0.5*math.Cos(2*math.Pi*float64(j)/float64(n)))
+	}
+	return w
+}
+
+func toneSignal[T se.Float](n int, amplitude, phase, f float64) []se.Complex[T] {
+	x := make([]se.Complex[T], n)
+	for j := range x {
+		a := 2 * math.Pi * (f*float64(j) + phase)
+		x[j] = se.Complex[T]{Re: T(amplitude * math.Cos(a)), Im: T(amplitude * math.Sin(a))}
+	}
+	return x
+}
+
+// welchRow gives the arguments of a welch row.
+func welchRow[T se.Float](t testing.TB, a api[T], r fixtureRow) (power []T, err error) {
+	t.Helper()
+	n := argInt(t, r, 1)
+	o := se.WelchOptions{Overlap: argInt(t, r, 2), Detrend: se.DetrendConstant, Scaling: se.ScalingSpectrum}
+	if r.Args[4] == "none" {
+		o.Detrend = se.DetrendNone
+	}
+	if r.Args[5] == "density" {
+		o.Scaling = se.ScalingDensity
+	}
+	kind := se.CosineWindowRectangular
+	if r.Args[3] == "hann" {
+		kind = se.CosineWindowHann
+	}
+	window := make([]T, n)
+	if err := a.cosine(kind, se.SymmetryPeriodic, window); err != nil {
+		t.Fatal(err)
+	}
+	power = make([]T, n/2+1)
+	err = a.welch(argList[T](t, r, 6), argF[T](t, r, 0), window, o, power, make([]T, 7*n))
+	return power, err
+}
+
+// spec is the check of one function of values.tsv.
+type spec[T se.Float] struct {
+	name string
+	tol  func(want, scale float64) float64
+	call func(t testing.TB, a api[T], r fixtureRow) ([]T, error)
+}
+
+func ulpsTol[T se.Float](ulps float64) func(want, scale float64) float64 {
+	return func(_, scale float64) float64 { return ulps * epsilon[T]() * scale }
+}
+
+func specs[T se.Float]() []spec[T] { return append(specsA[T](), specsB[T]()...) }
+
+func specsA[T se.Float]() []spec[T] {
+	dpssCall := func(ratios bool) func(testing.TB, api[T], fixtureRow) ([]T, error) {
+		return func(t testing.TB, a api[T], r fixtureRow) ([]T, error) {
+			n, count := argInt(t, r, 0), argInt(t, r, 2)
+			out, rat := make([]T, n*count), make([]T, count)
+			if err := a.dpss(argF[T](t, r, 1), count, out, rat, make([]float64, 3*n)); err != nil {
+				return nil, err
+			}
+			if ratios {
+				return rat, nil
+			}
+			return out, nil
+		}
+	}
+	return []spec[T]{
+		{"cosine_window", ulpsTol[T](8), func(t testing.TB, a api[T], r fixtureRow) ([]T, error) {
+			kind, ok := windowKinds[r.Args[0]]
+			if !ok {
+				t.Fatalf("window %s", r.Args[0])
+			}
+			symmetry := se.SymmetrySymmetric
+			if r.Args[1] == "periodic" {
+				symmetry = se.SymmetryPeriodic
+			}
+			out := make([]T, argInt(t, r, 2))
+			err := a.cosine(kind, symmetry, out)
+			return out, err
+		}},
+		{"kaiser", ulpsTol[T](128), func(t testing.TB, a api[T], r fixtureRow) ([]T, error) {
+			out := make([]T, argInt(t, r, 1))
+			err := a.kaiser(argF[T](t, r, 0), out)
+			return out, err
+		}},
+		{"dpss", ulpsTol[T](256), dpssCall(false)},
+		{"dpss_ratios", ulpsTol[T](256), dpssCall(true)},
+		{"welch", ulpsTol[T](64), func(t testing.TB, a api[T], r fixtureRow) ([]T, error) {
+			power, err := welchRow(t, a, r)
+			n, rate := argInt(t, r, 1), argF[T](t, r, 0)
+			out := make([]T, 0, 2*len(power))
+			for k := range power {
+				out = append(out, T(float64(rate)*float64(k)/float64(n)))
+			}
+			return append(out, power...), err
+		}},
+		{"stft", ulpsTol[T](128), func(t testing.TB, a api[T], r fixtureRow) ([]T, error) {
+			n, hop := argInt(t, r, 0), argInt(t, r, 1)
+			out := make([]se.Complex[T], len(list(t, r.Value))/2)
+			_, err := a.stft(argList[T](t, r, 2), hann[T](n), hop, out, make([]se.Complex[T], 3*n))
+			return flatten(out), err
+		}},
+		{"analytic_signal", ulpsTol[T](128), func(t testing.TB, a api[T], r fixtureRow) ([]T, error) {
+			x := argList[T](t, r, 0)
+			out := make([]se.Complex[T], len(x))
+			err := a.analytic(x, out, make([]se.Complex[T], 2*len(x)))
+			return flatten(out), err
+		}},
+	}
+}
+
+func specsB[T se.Float]() []spec[T] {
+	mtCall := func(pick func(a api[T]) func([]T, T, se.Tapers[T], []T, []float64) error) func(testing.TB, api[T], fixtureRow) ([]T, error) {
+		return func(t testing.TB, a api[T], r fixtureRow) ([]T, error) {
+			tapers := se.Tapers[T]{HalfBandwidth: argF[T](t, r, 1), Count: argInt(t, r, 2)}
+			x := argList[T](t, r, 3)
+			out := make([]T, len(x)/2+1)
+			err := pick(a)(x, argF[T](t, r, 0), tapers, out, make([]float64, tapers.Count*(len(x)+4)+5*len(x)))
+			return out, err
+		}
+	}
+	return []spec[T]{
+		{"multitaper", ulpsTol[T](64), mtCall(func(a api[T]) func([]T, T, se.Tapers[T], []T, []float64) error { return a.mt })},
+		{"multitaper_adaptive", ulpsTol[T](64), mtCall(func(a api[T]) func([]T, T, se.Tapers[T], []T, []float64) error { return a.mtAdapt })},
+		{"multitaper_f_test", ulpsTol[T](64), mtCall(func(a api[T]) func([]T, T, se.Tapers[T], []T, []float64) error { return a.mtF })},
+		{"lomb_scargle", ulpsTol[T](64), func(t testing.TB, a api[T], r fixtureRow) ([]T, error) {
+			o := se.LombScargle{Terms: argInt(t, r, 0), FitMean: r.Args[1] == "1"}
+			f := argList[T](t, r, 5)
+			p := make([]T, len(f))
+			err := a.ls(argList[T](t, r, 2), argList[T](t, r, 3), argList[T](t, r, 4), f, o, p)
+			return p, err
+		}},
+		{"tone", func(_, scale float64) float64 {
+			if epsilon[T]() < 1e-10 {
+				return 1e-10
+			}
+			return 64 * epsilon[T]() * scale
+		}, func(t testing.TB, a api[T], r fixtureRow) ([]T, error) {
+			n := argInt(t, r, 0)
+			want := list(t, r.Value)[0]
+			x := toneSignal[T](n, argF[float64](t, r, 1), argF[float64](t, r, 2), want)
+			f, err := a.tone(x, make([]se.Complex[T], n))
+			if err != nil {
+				return nil, err
+			}
+			out := make([]T, 1)
+			if err := a.naff(x, 1, out, make([]se.Complex[T], n)); err != nil {
+				return nil, err
+			}
+			return []T{f, out[0]}, nil
+		}},
+		{"polar", func(want, _ float64) float64 {
+			if epsilon[T]() < 1e-10 {
+				return 1e-14 * (1 + math.Abs(want))
+			}
+			return 1e-4 * (1 + math.Abs(want))
+		}, func(t testing.TB, a api[T], r fixtureRow) ([]T, error) {
+			v := make([]T, len(r.Args))
+			for i := range v {
+				v[i] = argF[T](t, r, i)
+			}
+			p, err := a.polar(se.Complex[T]{Re: v[0], Im: v[1]}, se.ComplexVariance[T]{Re: v[2], Im: v[3], Covariance: v[4]})
+			return []T{p.Amplitude, p.AmplitudeStdDev, p.Phase, p.PhaseStdDev}, err
+		}},
+	}
+}
+
+// kindOf gives the error kind of a spectralest error and the input name.
+func kindOf(err error) (kind, name string) {
+	var in *se.InvalidInputError
+	var ln *se.LengthError
+	var ov *se.OverflowError
+	switch {
+	case errors.As(err, &in):
+		return "invalid_input", in.Name
+	case errors.As(err, &ln):
+		return "length", ln.Name
+	case errors.As(err, &ov):
+		return "overflow", ov.Function
+	default:
+		return "other", err.Error()
+	}
+}
+
+// pairRows runs the rows of one function with both implementations.
+func pairRows[T se.Float](t *testing.T, sp spec[T], goA, cgoA api[T]) (rows, equal int) {
+	t.Helper()
+	for i, r := range fixtureRows(t, sp.name) {
+		rows++
+		goOut, goErr := sp.call(t, goA, r)
+		cgoOut, cgoErr := sp.call(t, cgoA, r)
+		if (goErr == nil) != (cgoErr == nil) {
+			t.Errorf("%s row %d: go error %v, cgo error %v", sp.name, i, goErr, cgoErr)
+			continue
+		}
+		if goErr != nil {
+			gk, gn := kindOf(goErr)
+			ck, cn := kindOf(cgoErr)
+			wantKind, _, _ := strings.Cut(r.Error, ":")
+			if gk != ck || gn != cn || ck != wantKind {
+				t.Errorf("%s row %d: go error %s %q, cgo error %s %q, row %q", sp.name, i, gk, gn, ck, cn, r.Error)
+			}
+			equal++
+			continue
+		}
+		if r.Error != "" {
+			t.Errorf("%s row %d: no error, want %s", sp.name, i, r.Error)
+			continue
+		}
+		scale := 1.0
+		if s := list(t, r.Scale); len(s) > 0 {
+			scale = s[0]
+		}
+		want := list(t, r.Value)
+		if sp.name == "tone" {
+			want = []float64{want[0], want[0]}
+		}
+		if len(want) != len(goOut) || len(want) != len(cgoOut) {
+			t.Errorf("%s row %d: %d values (go), %d (cgo), want %d", sp.name, i, len(goOut), len(cgoOut), len(want))
+			continue
+		}
+		bitsEqual := true
+		for k, w := range want {
+			tol := sp.tol(w, scale)
+			g, c := float64(goOut[k]), float64(cgoOut[k])
+			if !(math.Abs(g-w) <= tol) || !(math.Abs(c-w) <= tol) || !(math.Abs(g-c) <= 2*tol) {
+				t.Errorf("%s row %d value %d: go %v, cgo %v, want %v, tolerance %v", sp.name, i, k, g, c, w, tol)
+			}
+			bitsEqual = bitsEqual && goOut[k] == cgoOut[k]
+		}
+		if bitsEqual {
+			equal++
+		}
+	}
+	return rows, equal
+}
+
+func agreeFixtures[T se.Float](t *testing.T, cgoA api[T]) {
+	t.Helper()
+	totalRows, totalEqual := 0, 0
+	for _, sp := range specs[T]() {
+		rows, equal := pairRows(t, sp, goAPI[T](), cgoA)
+		t.Logf("%s: %d rows, %d with equal bits", sp.name, rows, equal)
+		totalRows += rows
+		totalEqual += equal
+	}
+	t.Logf("all functions: %d rows, %d rows with equal bits", totalRows, totalEqual)
+}
+
+func TestCgoAgreesWithPureGoOnTheFixturesF64(t *testing.T) { agreeFixtures(t, cgoAPI64()) }
+
+func TestCgoAgreesWithPureGoOnTheFixturesF32(t *testing.T) { agreeFixtures(t, cgoAPI32()) }
+
+// signal gives a test signal of n samples.
+func signal[T se.Float](n int) []T {
+	x := make([]T, n)
+	for i := range x {
+		a := float64(i)
+		x[i] = T(math.Sin(2*math.Pi*0.1*a) + 0.3*math.Cos(2*math.Pi*0.31*a) + 0.1*math.Sin(a*a))
+	}
+	return x
+}
+
+func constant[T se.Float](n int, v T) []T {
+	out := make([]T, n)
+	for i := range out {
+		out[i] = v
+	}
+	return out
+}
+
+// near reports whether two lists agree within rel times the largest value.
+func near[T se.Float](a, b []T, rel float64) error {
+	if len(a) != len(b) {
+		return fmt.Errorf("%d values and %d values", len(a), len(b))
+	}
+	big := 1e-300
+	for _, v := range b {
+		big = math.Max(big, math.Abs(float64(v)))
+	}
+	for i := range a {
+		if d := math.Abs(float64(a[i]) - float64(b[i])); !(d <= rel*big) {
+			return fmt.Errorf("value %d: %v and %v", i, a[i], b[i])
+		}
+	}
+	return nil
+}
+
+// synthetic is a call on inputs that values.tsv does not hold.
+type synthetic[T se.Float] struct {
+	name string
+	run  func(a api[T]) ([]T, error)
+}
+
+func syntheticCalls[T se.Float]() []synthetic[T] {
+	const n = 64
+	x, sd := signal[T](n), constant[T](n, 0.05)
+	opts := se.WelchOptions{Overlap: 8, Detrend: se.DetrendConstant, Scaling: se.ScalingDensity}
+	win := hann[T](16)
+	tapers := se.Tapers[T]{HalfBandwidth: 3, Count: 4}
+	mtScratch := make([]float64, tapers.Count*(n+4)+5*n)
+	cx := toneSignal[T](n, 1, 0.1, 0.123)
+	csd := make([]se.Complex[T], n)
+	for i := range csd {
+		csd[i] = se.Complex[T]{Re: 0.01, Im: 0.02}
+	}
+	return append(syntheticLomb[T](), []synthetic[T]{
+		{"coherent_gain", func(a api[T]) ([]T, error) { v, err := a.coherent(win); return []T{v}, err }},
+		{"noise_bandwidth", func(a api[T]) ([]T, error) { v, err := a.noiseBW(win); return []T{v}, err }},
+		{"welch_u", func(a api[T]) ([]T, error) {
+			p := make([]T, 9)
+			u := se.WelchUncertainty[T]{StdDev: make([]T, 9), Bias: make([]T, 9), DegreesOfFreedom: make([]T, 9)}
+			err := a.welchU(x, sd, 2, win, opts, p, u, make([]T, 12*16))
+			return join(p, u.StdDev, u.Bias, u.DegreesOfFreedom), err
+		}},
+		{"stft_istft", func(a api[T]) ([]T, error) {
+			lifted := make([]T, len(win))
+			for j := range win {
+				lifted[j] = win[j] + 0.1
+			}
+			out := make([]se.Complex[T], 7*9)
+			frames, err := a.stft(x, lifted, 8, out, make([]se.Complex[T], 32))
+			if err != nil {
+				return nil, err
+			}
+			back := make([]T, n)
+			covered, err := a.istft(out[:frames*9], lifted, 8, back, make([]se.Complex[T], 32))
+			return join(back, []T{T(covered)}), err
+		}},
+		{"stft_u", func(a api[T]) ([]T, error) {
+			out, v := make([]se.Complex[T], 7*9), make([]se.ComplexVariance[T], 7*9)
+			_, err := a.stftU(x, sd, win, 8, out, v, make([]se.Complex[T], 32))
+			flat := flatten(out)
+			for _, c := range v {
+				flat = append(flat, c.Re, c.Im, c.Covariance)
+			}
+			return flat, err
+		}},
+		{"analytic_signal_u", func(a api[T]) ([]T, error) {
+			out, v := make([]se.Complex[T], n), make([]se.ComplexVariance[T], n)
+			err := a.analyU(x, sd, out, v, make([]se.Complex[T], 3*n))
+			flat := flatten(out)
+			for _, c := range v {
+				flat = append(flat, c.Re, c.Im, c.Covariance)
+			}
+			return flat, err
+		}},
+		{"multitaper_u", func(a api[T]) ([]T, error) {
+			p := make([]T, n/2+1)
+			u := se.MultitaperUncertainty[T]{StdDev: make([]T, n/2+1), Bias: make([]T, n/2+1), DegreesOfFreedom: make([]T, n/2+1)}
+			err := a.mtU(x, sd, 2, tapers, se.WeightingAdaptive, p, u, mtScratch)
+			return join(p, u.StdDev, u.Bias, u.DegreesOfFreedom), err
+		}},
+		{"tone_frequency_u", func(a api[T]) ([]T, error) {
+			f, s, err := a.toneU(cx, csd, make([]se.Complex[T], n))
+			return []T{f, s}, err
+		}},
+		{"welch_stream", func(a api[T]) ([]T, error) {
+			p := make([]T, 9)
+			w, err := a.stream(2, win, opts, p, make([]T, 12*16))
+			if err != nil {
+				return nil, err
+			}
+			for _, block := range [][]T{x[:10], x[10:37], x[37:]} {
+				if err := w.Push(block); err != nil {
+					return nil, err
+				}
+			}
+			segments, err := w.Finish()
+			return join(p, []T{T(segments)}), err
+		}},
+	}...)
+}
+
+// syntheticLomb gives the calls of the Lomb-Scargle functions.
+func syntheticLomb[T se.Float]() []synthetic[T] {
+	tt := make([]T, 40)
+	for i := range tt {
+		tt[i] = T(float64(i) + 0.3*math.Sin(float64(i)))
+	}
+	freqs := []T{0.01, 0.02, 0.03, 0.05, 0.08, 0.13}
+	ls := se.LombScargle{Terms: 2, FitMean: true}
+	return []synthetic[T]{
+		{"fast_scratch_len", func(a api[T]) ([]T, error) { v, err := a.scratch(100, ls); return []T{T(v)}, err }},
+		{"lomb_scargle_fast", func(a api[T]) ([]T, error) {
+			p := make([]T, 64)
+			f := make([]T, 64)
+			for i := range f {
+				f[i] = T(0.005 * float64(i+1))
+			}
+			need, err := a.scratch(len(f), ls)
+			if err != nil {
+				return nil, err
+			}
+			err = a.lsFast(tt, signal[T](40), constant[T](40, 0.1), f, ls, p, make([]float64, need))
+			return p, err
+		}},
+		{"lomb_scargle_u", func(a api[T]) ([]T, error) {
+			p := make([]T, len(freqs))
+			u := se.LombScargleUncertainty[T]{StdDev: make([]T, len(freqs)), Bias: make([]T, len(freqs))}
+			err := a.lsU(tt, signal[T](40), constant[T](40, 0.1), freqs, ls, p, u)
+			return join(p, u.StdDev, u.Bias), err
+		}},
+		{"false_alarm_probability", func(a api[T]) ([]T, error) { v, err := a.fap(0.3, 40, ls); return []T{v}, err }},
+	}
+}
+
+func agreeSynthetic[T se.Float](t *testing.T, cgoA api[T], rel float64) {
+	t.Helper()
+	for _, c := range syntheticCalls[T]() {
+		goOut, goErr := c.run(goAPI[T]())
+		cgoOut, cgoErr := c.run(cgoA)
+		if goErr != nil || cgoErr != nil {
+			t.Errorf("%s: go error %v, cgo error %v", c.name, goErr, cgoErr)
+			continue
+		}
+		if err := near(cgoOut, goOut, rel); err != nil {
+			t.Errorf("%s: %v", c.name, err)
+		}
+	}
+}
+
+func TestCgoAgreesWithPureGoOnOtherInputsF64(t *testing.T) { agreeSynthetic(t, cgoAPI64(), 1e-9) }
+
+func TestCgoAgreesWithPureGoOnOtherInputsF32(t *testing.T) { agreeSynthetic(t, cgoAPI32(), 2e-3) }
+
+func TestCgoStreamHasTheBitsOfTheBatchFunction(t *testing.T) {
+	x, win := signal[float64](100), hann[float64](16)
+	opts := se.WelchOptions{Overlap: 4, Detrend: se.DetrendConstant, Scaling: se.ScalingSpectrum}
+	batch := make([]float64, 9)
+	if err := ComputeWelch(x, 1, win, opts, batch, make([]float64, 7*16)); err != nil {
+		t.Fatal(err)
+	}
+	power := make([]float64, 9)
+	w, err := NewWelch(1, win, opts, power, make([]float64, 7*16))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, block := range [][]float64{x[:7], x[7:50], x[50:]} {
+		if err := w.Push(block); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := w.Finish(); err != nil {
+		t.Fatal(err)
+	}
+	for i := range power {
+		if power[i] != batch[i] {
+			t.Fatalf("bin %d: stream %v, batch %v", i, power[i], batch[i])
+		}
+	}
+}
+
+// invalidCase is a call with an invalid input for both implementations.
+type invalidCase struct {
+	name string
+	goFn func() error
+	cgo  func() error
+}
+
+func invalidCases() []invalidCase {
+	x, win := signal[float64](32), hann[float64](8)
+	bad := se.WelchOptions{Overlap: 8}
+	return []invalidCase{
+		{
+			"kaiser beta", func() error { return se.Kaiser(math.NaN(), make([]float64, 8)) },
+			func() error { return Kaiser(math.NaN(), make([]float64, 8)) },
+		},
+		{"kaiser out", func() error { return se.Kaiser[float64](5, nil) }, func() error { return Kaiser(5, nil) }},
+		{
+			"window", func() error { return se.NewCosineWindow(se.CosineWindowHann, se.SymmetryPeriodic, []float64{}) },
+			func() error { return NewCosineWindow(se.CosineWindowHann, se.SymmetryPeriodic, []float64{}) },
+		},
+		{
+			"welch overlap", func() error { return se.ComputeWelch(x, 1, win, bad, make([]float64, 5), make([]float64, 56)) },
+			func() error { return ComputeWelch(x, 1, win, bad, make([]float64, 5), make([]float64, 56)) },
+		},
+		{"welch rate", func() error {
+			return se.ComputeWelch(x, -1, win, se.WelchOptions{}, make([]float64, 5), make([]float64, 56))
+		}, func() error {
+			return ComputeWelch(x, -1, win, se.WelchOptions{}, make([]float64, 5), make([]float64, 56))
+		}},
+		{
+			"welch power", func() error {
+				return se.ComputeWelch(x, 1, win, se.WelchOptions{}, make([]float64, 2), make([]float64, 56))
+			},
+			func() error {
+				return ComputeWelch(x, 1, win, se.WelchOptions{}, make([]float64, 2), make([]float64, 56))
+			},
+		},
+		{
+			"dpss", func() error { return se.Dpss(0, 2, make([]float64, 16), make([]float64, 2), make([]float64, 24)) },
+			func() error { return Dpss(0, 2, make([]float64, 16), make([]float64, 2), make([]float64, 24)) },
+		},
+		{
+			"tone", func() error { _, err := se.ToneFrequency[float64](nil, nil); return err },
+			func() error { _, err := ToneFrequency(nil, nil); return err },
+		},
+		{
+			"polar", func() error { _, err := se.NewPolar(se.Complex[float64]{}, se.ComplexVariance[float64]{}); return err },
+			func() error { _, err := NewPolar(se.Complex[float64]{}, se.ComplexVariance[float64]{}); return err },
+		},
+		{"lomb", func() error {
+			return se.NewLombScargle([]float64{1}, []float64{1}, []float64{1}, []float64{1}, se.LombScargle{Terms: 9}, make([]float64, 1))
+		}, func() error {
+			return NewLombScargle([]float64{1}, []float64{1}, []float64{1}, []float64{1}, se.LombScargle{Terms: 9}, make([]float64, 1))
+		}},
+	}
+}
+
+func TestInvalidInputGivesTheSameErrorTypeAndNameAsPureGo(t *testing.T) {
+	for _, c := range invalidCases() {
+		goErr, cgoErr := c.goFn(), c.cgo()
+		if goErr == nil || cgoErr == nil {
+			t.Errorf("%s: go error %v, cgo error %v", c.name, goErr, cgoErr)
+			continue
+		}
+		gk, gn := kindOf(goErr)
+		ck, cn := kindOf(cgoErr)
+		if gk == "other" || gk != ck || gn != cn {
+			t.Errorf("%s: go %s %q (%v), cgo %s %q (%v)", c.name, gk, gn, goErr, ck, cn, cgoErr)
+		}
+		var in *se.InvalidInputError
+		if ck == "invalid_input" && (!errors.As(cgoErr, &in) || !errors.Is(cgoErr, se.ErrInvalidInput)) {
+			t.Errorf("%s: %v is not an InvalidInputError", c.name, cgoErr)
+		}
+	}
+}
+
+// hammer holds the inputs and the expected results of the goroutine test.
+type hammer struct {
+	x, win                []float64
+	opts                  se.WelchOptions
+	wantKaiser, wantWelch [][]float64
+	failures              chan string
+}
+
+// round runs one valid and one invalid call of worker g and checks the results.
+func (h *hammer) round(g int) {
+	failures, x, win, opts := h.failures, h.x, h.win, h.opts
+	out := make([]float64, 8+g)
+	if err := Kaiser(float64(g+1), out); err != nil {
+		failures <- fmt.Sprintf("worker %d: kaiser error %v", g, err)
+	}
+	for i := range out {
+		if out[i] != h.wantKaiser[g][i] {
+			failures <- fmt.Sprintf("worker %d: kaiser value %d differs", g, i)
+			break
+		}
+	}
+	power := make([]float64, 9)
+	if err := ComputeWelch(x, float64(g+1), win, opts, power, make([]float64, 7*16)); err != nil {
+		failures <- fmt.Sprintf("worker %d: welch error %v", g, err)
+	}
+	for i := range power {
+		if power[i] != h.wantWelch[g][i] {
+			failures <- fmt.Sprintf("worker %d: welch value %d differs", g, i)
+			break
+		}
+	}
+	// An invalid call of this worker: a NaN beta, a short power or a bad rate.
+	var err error
+	var wantName string
+	switch g % 3 {
+	case 0:
+		err, wantName = Kaiser(math.NaN(), make([]float64, 4)), "beta"
+	case 1:
+		err, wantName = ComputeWelch(x, 1, win, opts, make([]float64, 2), make([]float64, 7*16)), "power"
+	default:
+		err, wantName = ComputeWelch(x, -1, win, opts, make([]float64, 9), make([]float64, 7*16)), "rate"
+	}
+	if _, name := kindOf(err); err == nil || name != wantName {
+		failures <- fmt.Sprintf("worker %d: error %v, want name %s", g, err, wantName)
+	}
+}
+
+func TestEightGoroutinesGetTheValueOrErrorOfTheirOwnCall(t *testing.T) {
+	const workers, rounds = 8, 100
+	x, win := signal[float64](64), hann[float64](16)
+	opts := se.WelchOptions{Overlap: 4}
+	// The expected results come from serial calls.
+	wantKaiser := make([][]float64, workers)
+	wantWelch := make([][]float64, workers)
+	for g := range workers {
+		wantKaiser[g] = make([]float64, 8+g)
+		if err := Kaiser(float64(g+1), wantKaiser[g]); err != nil {
+			t.Fatal(err)
+		}
+		wantWelch[g] = make([]float64, 9)
+		if err := ComputeWelch(x, float64(g+1), win, opts, wantWelch[g], make([]float64, 7*16)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var wg sync.WaitGroup
+	failures := make(chan string, workers*rounds*3)
+	h := &hammer{x: x, win: win, opts: opts, wantKaiser: wantKaiser, wantWelch: wantWelch, failures: failures}
+	for g := range workers {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for range rounds {
+				h.round(g)
+			}
+		}()
+	}
+	wg.Wait()
+	close(failures)
+	for f := range failures {
+		t.Error(f)
+	}
+}
+
+// benchRow gives the first row of a function that has no error.
+func benchRow(b *testing.B, function string) fixtureRow {
+	b.Helper()
+	for _, r := range fixtureRows(b, function) {
+		if r.Error == "" {
+			return r
+		}
+	}
+	b.Fatalf("no good row of %s", function)
+	return fixtureRow{}
+}
+
+func benchWelch(b *testing.B, a api[float64]) {
+	r := benchRow(b, "welch")
+	b.ResetTimer()
+	for range b.N {
+		if _, err := welchRow(b, a, r); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+func benchKaiser(b *testing.B, a api[float64]) {
+	r := benchRow(b, "kaiser")
+	beta, out := argF[float64](b, r, 0), make([]float64, argInt(b, r, 1))
+	b.ResetTimer()
+	for range b.N {
+		if err := a.kaiser(beta, out); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+func BenchmarkComputeWelchGo(b *testing.B) { benchWelch(b, goAPI[float64]()) }
+
+func BenchmarkComputeWelchCgo(b *testing.B) { benchWelch(b, cgoAPI64()) }
+
+func BenchmarkKaiserGo(b *testing.B) { benchKaiser(b, goAPI[float64]()) }
+
+func BenchmarkKaiserCgo(b *testing.B) { benchKaiser(b, cgoAPI64()) }
+
+// join gives the lists one after the other in a new list.
+func join[T se.Float](parts ...[]T) []T {
+	var out []T
+	for _, p := range parts {
+		out = append(out, p...)
+	}
+	return out
+}

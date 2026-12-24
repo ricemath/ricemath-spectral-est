@@ -702,6 +702,35 @@ The Go functions take the steps of the Rust code. But the functions of the Go `m
 The Go tests hold every result within the tolerance of each fixture row, the same bounds as the Rust tests.
 A product that feeds a sum is written `T(x*y) + z`. So no processor architecture fuses it into an FMA (fused multiply-add) and changes the rounding.
 
+## cgo package
+
+The optional package `spectralestcgo` calls the Rust code itself through the C library of `capi/`.
+Use it when you need the exact Rust results. Its import path is `github.com/ricemath/ricemath-spectral-est/go/cgo`.
+It needs cgo (`CGO_ENABLED=1` and a C compiler). With `CGO_ENABLED=0` only its package comment is built.
+The status of this part of the Go library is done.
+
+Build the static library first. Run this command in the root of the repository:
+
+```text
+cargo build --release -p ricemath-spectral-est-capi
+```
+
+The package links `target/release/libricemath_spectral_est_capi.a`. It has the names and the arguments of the functions of package `spectralest`. The `float32` forms end in `F32`, for example `KaiserF32`. The package gives the types `spectralest.Complex`, `spectralest.WelchOptions` and the others from the pure Go package. Its errors are the error types of package `spectralest`. A `LengthError` from the C library has its `Name` and no sizes, because the error record of the C library has no sizes.
+`NewWelch` and `NewWelchF32` keep the samples of the stream, because the C library keeps no state. Each `Push` replays the history, so its cost grows with the samples so far.
+A Rust function without a C function stays in the pure Go package only: the `Complex` methods and the `Float` helpers.
+
+The test `go/cgo/spectralestcgo_test.go` checks that the cgo and the pure Go functions agree on every row of `tests/fixtures/values.tsv`. The two results differ by at most twice the tolerance of the row. With `float32` all 160 rows have equal bits. With `float64` 89 of 160 rows have equal bits.
+
+One run of `go test -bench . -benchtime 2s ./cgo/` on an Intel Xeon E5-2699 v4 gave these times:
+
+| Benchmark | Pure Go (ns/op) | cgo (ns/op) |
+| --- | --- | --- |
+| `ComputeWelch`, first good row of `welch` | 16982 | 17935 |
+| `Kaiser`, first good row of `kaiser` | 96 | 670 |
+
+Each cgo call copies its buffers and crosses the C boundary. So a small input costs more than in pure Go, and a large input costs about the same.
+Choose the pure Go package for most programs: it needs no C compiler and no Rust build, and it builds for every target. Choose the cgo package when you need the exact Rust results and you can build the static library.
+
 ## Release notes
 
 Version 0.0.0. The package is not published.
