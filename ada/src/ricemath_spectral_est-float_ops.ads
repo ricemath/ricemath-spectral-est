@@ -7,7 +7,7 @@ package Ricemath_Spectral_Est.Float_Ops with
     SPARK_Mode => Off  --  float arithmetic and elementary functions
 is
 
-   Epsilon : constant Real := 2.0 ** (1 - Real'Machine_Mantissa);
+   Epsilon : constant Real := 2.0**(1 - Real'Machine_Mantissa);
 
    --  The value nearest to V.
    function From_F64 (V : Long_Float) return Real;
