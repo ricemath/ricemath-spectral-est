@@ -4,6 +4,8 @@
 
 - Add `periodogram`, `cross_spectrum`, `coherence`, `transfer_h1`, `transfer_h2` and `cross_spectrum_scratch_len` in Rust, Go and Ada. They are not yet in WebAssembly, JavaScript and the Excel add-in.
 
+- Add the COBOL binding in `cobol/`: GnuCOBOL copybooks for the structs and status codes, a C pointer twin for each C function (a COBOL `CALL` cannot pass a record by value), a replay test of the C results, a gate step, and the user page `cobol/README.md`.
+
 - Add the NuGet package `RiceMath.SpectralEst` with the C library for six platforms, the workflow `.github/workflows/nuget.yml`, and a gate step that packs and replays against the package.
 
 - Make `welch`, `welch_u` and `multitaper` faster: they store one table of sine and cosine values. The results are the same bits. `scratch` is longer by `2*n` values (`6*n` for `f32` in `welch`); see the function pages. Callers who allocate the scratch themselves need the new length.

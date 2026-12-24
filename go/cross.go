@@ -83,9 +83,9 @@ func (s *crossSetup[T]) factor(k int) float64 {
 	return welchSide(k, len(s.window)) / float64(welchReal(s.count)*s.denominator)
 }
 
-func crossOutLen(name string, n, found int) (int, error) {
+func crossOutLen(n, found int) (int, error) {
 	bins := n/2 + 1
-	if err := welchBuffer(name, bins, found); err != nil {
+	if err := welchBuffer("out", bins, found); err != nil {
 		return 0, err
 	}
 	return bins, nil
@@ -128,7 +128,7 @@ func CrossSpectrum[T Float](x, y []T, rate T, window []T, options WelchOptions, 
 	if err != nil {
 		return 0, err
 	}
-	bins, err := crossOutLen("out", len(window), len(out))
+	bins, err := crossOutLen(len(window), len(out))
 	if err != nil {
 		return 0, err
 	}
@@ -154,7 +154,7 @@ func Coherence[T Float](x, y []T, rate T, window []T, options WelchOptions, out,
 	if s.count < 2 {
 		return 0, welchInvalid("x", "coherence needs two or more segments; one segment always gives 1")
 	}
-	bins, err := crossOutLen("out", len(window), len(out))
+	bins, err := crossOutLen(len(window), len(out))
 	if err != nil {
 		return 0, err
 	}
@@ -179,7 +179,7 @@ func TransferH1[T Float](x, y []T, rate T, window []T, options WelchOptions, out
 	if err != nil {
 		return 0, err
 	}
-	bins, err := crossOutLen("out", len(window), len(out))
+	bins, err := crossOutLen(len(window), len(out))
 	if err != nil {
 		return 0, err
 	}
@@ -203,7 +203,7 @@ func TransferH2[T Float](x, y []T, rate T, window []T, options WelchOptions, out
 	if err != nil {
 		return 0, err
 	}
-	bins, err := crossOutLen("out", len(window), len(out))
+	bins, err := crossOutLen(len(window), len(out))
 	if err != nil {
 		return 0, err
 	}

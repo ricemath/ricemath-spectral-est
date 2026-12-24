@@ -22,8 +22,9 @@ type crossCase struct {
 
 func crossList(t *testing.T, text string) []float64 {
 	t.Helper()
-	var out []float64
-	for _, v := range strings.Split(text, ",") {
+	parts := strings.Split(text, ",")
+	out := make([]float64, 0, len(parts))
+	for _, v := range parts {
 		f, err := strconv.ParseFloat(v, 64)
 		if err != nil {
 			t.Fatal(err)
