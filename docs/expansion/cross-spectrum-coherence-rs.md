@@ -31,3 +31,10 @@ Reference values: `tools/oracle/gen_cross.py` (mpmath, 40 digits, direct sums, n
 - `cross_spectrum_u`, `coherence_u`, `transfer_h1_u` and `transfer_h2_u`: not written in this task. A first-order rule exists for noise in the samples, but the rule for the ratios needs the covariance between `Pxy`, `Pxx` and `Pyy` across overlapping segments. This is for a later task.
 - `periodogram_u`: it equals `welch_u` with one segment; use that function.
 - `capi/` and other languages: the next tasks.
+
+## Languages that have the functions now
+
+- Rust: all five functions and `cross_spectrum_scratch_len`.
+- Go (`go/cross.go`): `Periodogram`, `CrossSpectrum`, `Coherence`, `TransferH1`, `TransferH2`, `CrossSpectrumScratchLen`. Tests in `go/cross_test.go`.
+- Ada (`ada/src/ricemath_spectral_est-cross.ads`): `Periodogram`, `Cross_Spectrum`, `Coherence`, `Transfer_H1`, `Transfer_H2`, `Scratch_Len`. Tests in `ada/tests/test_cross.adb`. The test program was built here but not run.
+- WebAssembly, JavaScript and the Excel add-in: not yet. Both call the C functions of `capi/`, and `capi/` has no cross-spectrum function. `capi/` is outside the files that this task may change. A task for `capi/` must come first.

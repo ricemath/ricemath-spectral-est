@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Add `periodogram`, `cross_spectrum`, `coherence`, `transfer_h1`, `transfer_h2` and `cross_spectrum_scratch_len` (Rust only).
+- Add `periodogram`, `cross_spectrum`, `coherence`, `transfer_h1`, `transfer_h2` and `cross_spectrum_scratch_len` in Rust, Go and Ada. They are not yet in WebAssembly, JavaScript and the Excel add-in.
 
 - Add the NuGet package `RiceMath.SpectralEst` with the C library for six platforms, the workflow `.github/workflows/nuget.yml`, and a gate step that packs and replays against the package.
 
