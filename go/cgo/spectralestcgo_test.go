@@ -316,7 +316,7 @@ func specs[T se.Float]() []spec[T] {
 		{"stft", ulpsTol[T](128), func(t testing.TB, a api[T], r fixtureRow) ([]T, error) {
 			n, hop := argInt(t, r, 0), argInt(t, r, 1)
 			out := make([]se.Complex[T], len(list(t, r.Value))/2)
-			_, err := a.stft(argList[T](t, r, 2), hann[T](n), hop, out, make([]se.Complex[T], 2*n))
+			_, err := a.stft(argList[T](t, r, 2), hann[T](n), hop, out, make([]se.Complex[T], 3*n))
 			return flatten(out), err
 		}},
 		{"analytic_signal", ulpsTol[T](128), func(t testing.TB, a api[T], r fixtureRow) ([]T, error) {
@@ -412,7 +412,10 @@ func pairRows[T se.Float](t *testing.T, sp spec[T], goA, cgoA api[T]) (rows, equ
 			t.Errorf("%s row %d: no error, want %s", sp.name, i, r.Error)
 			continue
 		}
-		scale := list(t, r.Scale)[0]
+		scale := 1.0
+		if s := list(t, r.Scale); len(s) > 0 {
+			scale = s[0]
+		}
 		want := list(t, r.Value)
 		if sp.name == "tone" {
 			want = []float64{want[0], want[0]}
@@ -518,11 +521,11 @@ func syntheticCalls[T se.Float]() []synthetic[T] {
 		{"welch_u", func(a api[T]) ([]T, error) {
 			p := make([]T, 9)
 			u := se.WelchUncertainty[T]{StdDev: make([]T, 9), Bias: make([]T, 9), DegreesOfFreedom: make([]T, 9)}
-			err := a.welchU(x, sd, 2, win, opts, p, u, make([]T, 7*16))
+			err := a.welchU(x, sd, 2, win, opts, p, u, make([]T, 12*16))
 			return append(append(append(p, u.StdDev...), u.Bias...), u.DegreesOfFreedom...), err
 		}},
 		{"stft_istft", func(a api[T]) ([]T, error) {
-			out := make([]se.Complex[T], 5*9)
+			out := make([]se.Complex[T], 7*9)
 			frames, err := a.stft(x, win, 8, out, make([]se.Complex[T], 32))
 			if err != nil {
 				return nil, err
@@ -532,7 +535,7 @@ func syntheticCalls[T se.Float]() []synthetic[T] {
 			return append(back, T(covered)), err
 		}},
 		{"stft_u", func(a api[T]) ([]T, error) {
-			out, v := make([]se.Complex[T], 5*9), make([]se.ComplexVariance[T], 5*9)
+			out, v := make([]se.Complex[T], 7*9), make([]se.ComplexVariance[T], 7*9)
 			_, err := a.stftU(x, sd, win, 8, out, v, make([]se.Complex[T], 32))
 			flat := flatten(out)
 			for _, c := range v {
@@ -542,7 +545,7 @@ func syntheticCalls[T se.Float]() []synthetic[T] {
 		}},
 		{"analytic_signal_u", func(a api[T]) ([]T, error) {
 			out, v := make([]se.Complex[T], n), make([]se.ComplexVariance[T], n)
-			err := a.analyU(x, sd, out, v, make([]se.Complex[T], 2*n))
+			err := a.analyU(x, sd, out, v, make([]se.Complex[T], 3*n))
 			flat := flatten(out)
 			for _, c := range v {
 				flat = append(flat, c.Re, c.Im, c.Covariance)
@@ -582,7 +585,7 @@ func syntheticCalls[T se.Float]() []synthetic[T] {
 		}},
 		{"welch_stream", func(a api[T]) ([]T, error) {
 			p := make([]T, 9)
-			w, err := a.stream(2, win, opts, p, make([]T, 7*16))
+			w, err := a.stream(2, win, opts, p, make([]T, 12*16))
 			if err != nil {
 				return nil, err
 			}
@@ -660,8 +663,8 @@ func invalidCases() []invalidCase {
 		},
 		{"kaiser out", func() error { return se.Kaiser[float64](5, nil) }, func() error { return Kaiser(5, nil) }},
 		{
-			"window", func() error { return se.NewCosineWindow(se.CosineWindow(9), se.SymmetryPeriodic, make([]float64, 8)) },
-			func() error { return NewCosineWindow(se.CosineWindow(9), se.SymmetryPeriodic, make([]float64, 8)) },
+			"window", func() error { return se.NewCosineWindow(se.CosineWindowHann, se.SymmetryPeriodic, []float64{}) },
+			func() error { return NewCosineWindow(se.CosineWindowHann, se.SymmetryPeriodic, []float64{}) },
 		},
 		{
 			"welch overlap", func() error { return se.ComputeWelch(x, 1, win, bad, make([]float64, 5), make([]float64, 56)) },
