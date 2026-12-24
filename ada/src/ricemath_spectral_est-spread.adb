@@ -141,7 +141,7 @@ is
       Cj, V  : Long_Float;
       X, Bs  : Long_Float;
       W      : Kernel_Weights;
-      N0, At : Natural;
+      N0, Node : Natural;
       Zr, Zi : Long_Float;
    begin
       Gre := [others => 0.0];
@@ -156,9 +156,9 @@ is
          W := Kernel (X - Bs);
          N0 := Natural (Bs) + Len - Left;
          for I in W'Range loop
-            At := (N0 + I) mod Len;
-            Gre (Gre'First + At) := Gre (Gre'First + At) + (W (I) * Cj) * C;
-            Gim (Gim'First + At) := Gim (Gim'First + At) + (W (I) * Cj) * S;
+            Node := (N0 + I) mod Len;
+            Gre (Gre'First + Node) := Gre (Gre'First + Node) + (W (I) * Cj) * C;
+            Gim (Gim'First + Node) := Gim (Gim'First + Node) + (W (I) * Cj) * S;
          end loop;
       end loop;
       Fft (Gre, Gim);
