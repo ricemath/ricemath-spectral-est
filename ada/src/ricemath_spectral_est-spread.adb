@@ -138,15 +138,15 @@ is
       Out_Re : in out F64_Array;
       Out_Im : in out F64_Array)
    is
-      Len    : constant Natural := Gre'Length;
-      M      : constant Long_Float := Long_Float (Len);
-      Tau_J  : Long_Float;
-      S, C   : Long_Float;
-      Cj, V  : Long_Float;
-      X, Bs  : Long_Float;
-      W      : Kernel_Weights;
+      Len      : constant Natural := Gre'Length;
+      M        : constant Long_Float := Long_Float (Len);
+      Tau_J    : Long_Float;
+      S, C     : Long_Float;
+      Cj, V    : Long_Float;
+      X, Bs    : Long_Float;
+      W        : Kernel_Weights;
       N0, Node : Natural;
-      Zr, Zi : Long_Float;
+      Zr, Zi   : Long_Float;
    begin
       Gre := [others => 0.0];
       Gim := [others => 0.0];
@@ -161,14 +161,15 @@ is
          N0 := Natural (Bs) + Len - Left;
          for I in W'Range loop
             Node := (N0 + I) mod Len;
-            Gre (Gre'First + Node) := Gre (Gre'First + Node) + (W (I) * Cj) * C;
-            Gim (Gim'First + Node) := Gim (Gim'First + Node) + (W (I) * Cj) * S;
+            Gre (Gre'First + Node) :=
+              Gre (Gre'First + Node) + (W (I) * Cj) * C;
+            Gim (Gim'First + Node) :=
+              Gim (Gim'First + Node) + (W (I) * Cj) * S;
          end loop;
       end loop;
       Fft (Gre, Gim);
       for K in 0 .. Out_Re'Length - 1 loop
-         Long_Ops.Sin_Cos
-           (Tau * (G0 + Long_Float (K) * Dg) * T0, S, C);
+         Long_Ops.Sin_Cos (Tau * (G0 + Long_Float (K) * Dg) * T0, S, C);
          Zr := Gre (Gre'First + K);
          Zi := Gim (Gim'First + K);
          Out_Re (Out_Re'First + K) := Zr * C - Zi * S;

@@ -35,7 +35,8 @@ is
 
    --  Sample J of V in Long_Float, or NaN past the end.
    function Value (V : Real_Array; J : Natural) return Long_Float is
-      Nan : constant Long_Float := Long_Float'Last * 2.0 - Long_Float'Last * 2.0;
+      Nan : constant Long_Float :=
+        Long_Float'Last * 2.0 - Long_Float'Last * 2.0;
    begin
       if J < V'Length then
          return Long_Float (V (V'First + J));
@@ -71,7 +72,8 @@ is
    is (if O.Fit_Mean then 1 else 0);
 
    function Power_Len (Name : String; Needed, Found : Natural) return Outcome
-   is (if Found < Needed then Length_Of (Name, Needed, Found)
+   is (if Found < Needed
+       then Length_Of (Name, Needed, Found)
        else (Ok => True));
 
    --  The checked inputs and the sums that do not depend on the frequency.
@@ -104,8 +106,8 @@ is
          return Invalid ("t", "each time must be finite");
       elsif not (for all V of Y => Ops.Is_Finite (V)) then
          return Invalid ("y", "each value must be finite");
-      elsif not
-        (for all F of Frequencies => Ops.Is_Finite (F) and then F >= 0.0)
+      elsif not (for all F of Frequencies =>
+                   Ops.Is_Finite (F) and then F >= 0.0)
       then
          return
            Invalid
@@ -150,7 +152,8 @@ is
 
    --  Weighted sums at one frequency, by harmonic multiple.
    type Sums_Data is record
-      C  : Mult_Array := [others => 0.0];  --  sum w cos (2 pi m f t); C (0) = sum w
+      C  : Mult_Array :=
+        [others => 0.0];  --  sum w cos (2 pi m f t); C (0) = sum w
       S  : Mult_Array := [others => 0.0];  --  sum w sin (2 pi m f t)
       Yc : Term_Array := [others => 0.0];  --  sum w yc cos (2 pi j f t)
       Ys : Term_Array := [others => 0.0];  --  sum w yc sin (2 pi j f t)
@@ -227,8 +230,10 @@ is
    end Factor;
 
    procedure Compute_Fit
-     (S : Sums_Data; Base : Long_Float; O : Lomb_Scargle_Options;
-      F : out Fit_Data)
+     (S    : Sums_Data;
+      Base : Long_Float;
+      O    : Lomb_Scargle_Options;
+      F    : out Fit_Data)
    is
       Q       : constant Natural := 2 * O.Terms;
       W       : constant Long_Float := S.C (0);
@@ -275,12 +280,14 @@ is
    end Compute_Fit;
 
    function Direct_Sums
-     (T, Y, Std_Dev : Real_Array; Prep : Prep_Data; F : Long_Float;
+     (T, Y, Std_Dev : Real_Array;
+      Prep          : Prep_Data;
+      F             : Long_Float;
       Terms         : Natural) return Sums_Data
    is
-      Sums    : Sums_Data;
+      Sums     : Sums_Data;
       W, D, Tj : Long_Float;
-      Sn, Cs  : Long_Float;
+      Sn, Cs   : Long_Float;
    begin
       for J in 0 .. T'Length - 1 loop
          W := Weight (Std_Dev, J);
@@ -326,7 +333,9 @@ is
             Compute_Fit
               (Direct_Sums
                  (T, Y, Std_Dev, Prep, Value (Frequencies, K), Options.Terms),
-               Prep.Base, Options, Fit);
+               Prep.Base,
+               Options,
+               Fit);
             if not Fits (Fit.Power) then
                Result := Overflow;
                return;
@@ -352,7 +361,8 @@ is
          Result := Invalid ("options", "terms must be from 1 to 4");
          return;
       elsif Count < 2 then
-         Result := Invalid ("frequencies", "the fast method needs 2 frequencies");
+         Result :=
+           Invalid ("frequencies", "the fast method needs 2 frequencies");
          return;
       end if;
       Sp.Grid_Len (Count, Grid, Result);
@@ -371,7 +381,8 @@ is
 
    --  The first frequency and the step of an evenly spaced list.
    procedure Even_Grid
-     (Frequencies : Real_Array; First, Step : out Long_Float;
+     (Frequencies : Real_Array;
+      First, Step : out Long_Float;
       Result      : out Outcome)
    is
       K     : constant Natural := Frequencies'Length;
@@ -383,7 +394,9 @@ is
       Last := (if K > 0 then Value (Frequencies, K - 1) else 0.0);
       Step := (Last - First) / Real_Of (Natural'Max (K - 1, 1));
       if not (Is_Fin (Step) and then Step > 0.0) then
-         Result := Invalid ("frequencies", "the frequencies must rise by an equal step");
+         Result :=
+           Invalid
+             ("frequencies", "the frequencies must rise by an equal step");
          return;
       end if;
       Limit := 16.0 * Ops.To_F64 (Ops.Epsilon) * Long_Float'Max (Step, Last);
@@ -391,7 +404,8 @@ is
          if abs (Value (Frequencies, I) - (First + Real_Of (I) * Step)) > Limit
          then
             Result :=
-              Invalid ("frequencies", "the frequencies must rise by an equal step");
+              Invalid
+                ("frequencies", "the frequencies must rise by an equal step");
             return;
          end if;
       end loop;
@@ -399,12 +413,16 @@ is
 
    --  The 3 * terms transforms of the weights and of the weighted y.
    procedure Spread_Blocks
-     (T, Y, Std_Dev : Real_Array; Prep : Prep_Data; Count : Natural;
-      Terms         : Natural; First, Step : Long_Float;
-      Scratch       : in out F64_Array; Grid : Natural)
+     (T, Y, Std_Dev : Real_Array;
+      Prep          : Prep_Data;
+      Count         : Natural;
+      Terms         : Natural;
+      First, Step   : Long_Float;
+      Scratch       : in out F64_Array;
+      Grid          : Natural)
    is
-      Rest : constant Natural := Scratch'First + 2 * Grid;
-      T0   : Long_Float := Long_Float'Last;
+      Rest   : constant Natural := Scratch'First + 2 * Grid;
+      T0     : Long_Float := Long_Float'Last;
       With_Y : Boolean := False;
 
       function Coeff (J : Natural) return Long_Float is
@@ -427,7 +445,11 @@ is
          M := Real_Of (Multiple);
          Base := Rest + Block * 2 * Count;
          Sp.Transform
-           (T, T0, Coeff'Access, M * First, M * Step,
+           (T,
+            T0,
+            Coeff'Access,
+            M * First,
+            M * Step,
             Scratch (Scratch'First .. Scratch'First + Grid - 1),
             Scratch (Scratch'First + Grid .. Scratch'First + 2 * Grid - 1),
             Scratch (Base .. Base + Count - 1),
@@ -437,8 +459,10 @@ is
 
    --  The sums at frequency number K from the transforms.
    function Fast_Sums
-     (Scratch : F64_Array; Rest, Count, K : Natural; Prep : Prep_Data;
-      Terms   : Natural) return Sums_Data
+     (Scratch        : F64_Array;
+      Rest, Count, K : Natural;
+      Prep           : Prep_Data;
+      Terms          : Natural) return Sums_Data
    is
       Sums : Sums_Data;
       Base : Natural;
@@ -467,11 +491,11 @@ is
       Scratch     : in out F64_Array;
       Result      : out Outcome)
    is
-      Prep        : Prep_Data;
-      Count       : constant Natural := Frequencies'Length;
+      Prep         : Prep_Data;
+      Count        : constant Natural := Frequencies'Length;
       Needed, Grid : Natural;
-      First, Step : Long_Float;
-      Fit         : Fit_Data;
+      First, Step  : Long_Float;
+      Fit          : Fit_Data;
    begin
       Prepare (T, Y, Std_Dev, Frequencies, Options, Prep, Result);
       if not Result.Ok then
@@ -498,15 +522,29 @@ is
          return;
       end if;
       Spread_Blocks
-        (T, Y, Std_Dev, Prep, Count, Options.Terms, First, Step, Scratch,
+        (T,
+         Y,
+         Std_Dev,
+         Prep,
+         Count,
+         Options.Terms,
+         First,
+         Step,
+         Scratch,
          Grid);
       for Pass in 1 .. 2 loop
          for K in 0 .. Count - 1 loop
             Compute_Fit
               (Fast_Sums
-                 (Scratch, Scratch'First + 2 * Grid, Count, K, Prep,
+                 (Scratch,
+                  Scratch'First + 2 * Grid,
+                  Count,
+                  K,
+                  Prep,
                   Options.Terms),
-               Prep.Base, Options, Fit);
+               Prep.Base,
+               Options,
+               Fit);
             if not Fits (Fit.Power) then
                Result := Overflow;
                return;
@@ -519,14 +557,18 @@ is
 
    --  The first-derivative standard uncertainty of the power at F.
    function Derivative_Std
-     (T, Y, Std_Dev : Real_Array; Prep : Prep_Data; F : Long_Float;
-      Options       : Lomb_Scargle_Options; R : Fit_Data) return Long_Float
+     (T, Y, Std_Dev : Real_Array;
+      Prep          : Prep_Data;
+      F             : Long_Float;
+      Options       : Lomb_Scargle_Options;
+      R             : Fit_Data) return Long_Float
    is
-      Q        : constant Natural := 2 * Options.Terms;
-      Residual : constant Long_Float := Long_Float'Max (R.Base - R.Explained, 0.0);
-      Variance : Long_Float := 0.0;
+      Q                                : constant Natural := 2 * Options.Terms;
+      Residual                         : constant Long_Float :=
+        Long_Float'Max (R.Base - R.Explained, 0.0);
+      Variance                         : Long_Float := 0.0;
       S, W, Yc, Tj, Model, Sn, Cs, Phi : Long_Float;
-      D_Residual, D_Base, Slope : Long_Float;
+      D_Residual, D_Base, Slope        : Long_Float;
    begin
       for J in 0 .. T'Length - 1 loop
          S := Sigma (Std_Dev, J);
@@ -541,7 +583,8 @@ is
          end loop;
          D_Residual := 2.0 * W * (Yc - Model);
          D_Base := 2.0 * W * Yc;
-         Slope := (Residual * D_Base - R.Base * D_Residual) / (R.Base * R.Base);
+         Slope :=
+           (Residual * D_Base - R.Base * D_Residual) / (R.Base * R.Base);
          Variance := Variance + Slope * Slope * S * S;
       end loop;
       return Long_Ops.Sqrt (Variance);
@@ -558,11 +601,11 @@ is
       Bias        : in out Real_Array;
       Result      : out Outcome)
    is
-      Prep   : Prep_Data;
-      Count  : constant Natural := Frequencies'Length;
-      Dof    : constant Long_Float :=
+      Prep      : Prep_Data;
+      Count     : constant Natural := Frequencies'Length;
+      Dof       : constant Long_Float :=
         Real_Of (T'Length) - Real_Of (Mean_Columns (Options));
-      Fit    : Fit_Data;
+      Fit       : Fit_Data;
       F, Spr, B : Long_Float;
    begin
       Prepare (T, Y, Std_Dev, Frequencies, Options, Prep, Result);
@@ -582,8 +625,10 @@ is
       for K in 0 .. Count - 1 loop
          F := Value (Frequencies, K);
          Compute_Fit
-           (Direct_Sums (T, Y, Std_Dev, Prep, F, Options.Terms), Prep.Base,
-            Options, Fit);
+           (Direct_Sums (T, Y, Std_Dev, Prep, F, Options.Terms),
+            Prep.Base,
+            Options,
+            Fit);
          Spr := Derivative_Std (T, Y, Std_Dev, Prep, F, Options, Fit);
          B := Real_Of (Fit.Rank) / Dof;
          if not (Fits (Fit.Power) and then Fits (Spr) and then Fits (B)) then
@@ -598,10 +643,10 @@ is
 
    --  ln Gamma (x) for x > 0: the Stirling series after a shift above 15.
    function Lgamma (X : Long_Float) return Long_Float is
-      Z    : Long_Float := X;
-      Prod : Long_Float := 1.0;
-      Inv  : Long_Float;
-      Inv2 : Long_Float;
+      Z           : Long_Float := X;
+      Prod        : Long_Float := 1.0;
+      Inv         : Long_Float;
+      Inv2        : Long_Float;
       Half_Ln_Tau : constant Long_Float := 0.9189385332046727;
    begin
       while Z < 15.0 loop
@@ -611,16 +656,24 @@ is
       Inv := 1.0 / Z;
       Inv2 := Inv * Inv;
       return
-        (Z - 0.5) * Long_Ops.Ln (Z) - Z + Half_Ln_Tau
+        (Z - 0.5)
+        * Long_Ops.Ln (Z)
+        - Z
+        + Half_Ln_Tau
         + Inv
-          * (1.0 / 12.0
+          * (1.0
+             / 12.0
              - Inv2
-               * (1.0 / 360.0
+               * (1.0
+                  / 360.0
                   - Inv2
-                    * (1.0 / 1260.0
+                    * (1.0
+                       / 1260.0
                        - Inv2
-                         * (1.0 / 1680.0
-                            - Inv2 * (1.0 / 1188.0 - Inv2 * 691.0 / 360360.0)))))
+                         * (1.0
+                            / 1680.0
+                            - Inv2
+                              * (1.0 / 1188.0 - Inv2 * 691.0 / 360360.0)))))
         - Long_Ops.Ln (Prod);
    end Lgamma;
 
@@ -632,13 +685,13 @@ is
       function Guard (V : Long_Float) return Long_Float
       is (if abs V < Tiny then Tiny else V);
 
-      Qab    : constant Long_Float := A + B;
-      Qap    : constant Long_Float := A + 1.0;
-      Qam    : constant Long_Float := A - 1.0;
-      C      : Long_Float := 1.0;
-      D      : Long_Float := 1.0 / Guard (1.0 - Qab * X / Qap);
-      H      : Long_Float := D;
-      M, M2  : Long_Float;
+      Qab              : constant Long_Float := A + B;
+      Qap              : constant Long_Float := A + 1.0;
+      Qam              : constant Long_Float := A - 1.0;
+      C                : Long_Float := 1.0;
+      D                : Long_Float := 1.0 / Guard (1.0 - Qab * X / Qap);
+      H                : Long_Float := D;
+      M, M2            : Long_Float;
       Even, Odd, Ratio : Long_Float;
    begin
       for I in 1 .. 500 loop
@@ -669,7 +722,10 @@ is
       end if;
       Front :=
         Long_Ops.Exp
-          (Lgamma (A + B) - Lgamma (A) - Lgamma (B) + A * Long_Ops.Ln (X)
+          (Lgamma (A + B)
+           - Lgamma (A)
+           - Lgamma (B)
+           + A * Long_Ops.Ln (X)
            + B * Long_Ops.Ln (1.0 - X));
       if X < (A + 1.0) / (A + B + 2.0) then
          return Front * Beta_Fraction (X, A, B) / A;
@@ -700,7 +756,8 @@ is
       else
          R :=
            Inc_Beta
-             (1.0 - P, (Real_Of (Samples) - Real_Of (Used)) / 2.0,
+             (1.0 - P,
+              (Real_Of (Samples) - Real_Of (Used)) / 2.0,
               Real_Of (Options.Terms));
          if Fits (R) then
             Value := Ops.From_F64 (R);
