@@ -102,6 +102,7 @@ gfortran -Wall -Wextra -Werror -fcheck=all -frecursive -J target/fortran-mod -I 
 diff -u <(sed -n '/^```text$/,/^```$/p' fortran/README.md | sed '1d;$d') <(target/fortran-example)
 
 step "COBOL package: required tools, generated files, C replay, errors, and documentation example"
+export COB_CC=/usr/bin/gcc
 have cobc || exit 1
 cobc --version | head -n 1 | grep -Eq 'GnuCOBOL\) ([3-9]|[1-9][0-9])\.' || { echo "FAILED: cobc is not GnuCOBOL 3 or later"; exit 1; }
 python3 -B cobol/tools/generate.py --check
