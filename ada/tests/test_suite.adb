@@ -1,3 +1,4 @@
+with Test_Cross;
 with Test_Docs;
 with Test_Errors;
 with Test_Fixtures;
@@ -20,6 +21,7 @@ package body Test_Suite is
       Result.Add_Test (new Test_Tone_Frames.Tone_Frames_Test);
       Result.Add_Test (new Test_Uneven.Uneven_Test);
       Result.Add_Test (new Test_Welch.Welch_Test);
+      Result.Add_Test (new Test_Cross.Cross_Test);
       return Result;
    end Suite;
 end Test_Suite;
