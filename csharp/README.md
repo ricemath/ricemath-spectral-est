@@ -143,6 +143,6 @@ End Module
 
 ## Release notes
 
-Version 0.0.0 adds the C# assembly. It has both precisions, sample uncertainty and streaming Welch.
+Version 0.1.0 adds the C# assembly. It has both precisions, sample uncertainty and streaming Welch.
 
 [Source folder](https://github.com/ricemath/ricemath-spectral-est/tree/main/csharp)

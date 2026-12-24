@@ -465,6 +465,6 @@ Call them as `rmc_welch_new`, `rmc_welch_push` and `rmc_welch_finish`, and the `
 
 ## Release notes
 
-Version 0.0.0 adds all 60 C functions in both precisions, the copybooks, the C twins, and the replay test.
+Version 0.1.0 adds all 60 C functions in both precisions, the copybooks, the C twins, and the replay test.
 
 [Source folder](https://github.com/ricemath/ricemath-spectral-est/tree/main/cobol)

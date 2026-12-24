@@ -1,6 +1,6 @@
 # First release: the steps of the owner
 
-Nothing is published yet. Cargo.toml, wasm/Cargo.toml and capi/Cargo.toml say `publish = false`. The version is 0.0.0.
+The crate `ricemath-spectral-est` has the version 0.1.0 and no `publish = false` guard. `wasm/Cargo.toml` and `capi/Cargo.toml` still say `publish = false`. The Python package goes to PyPI on the tag `py-v<version>` (job `publish` of `wheels.yml`, environment `pypi`, trusted publishing).
 The workflows publish only for their own tag. A manual start of a workflow is a dry run.
 No workflow stores a registry token. Each uses trusted publishing (OpenID Connect).
 
@@ -12,7 +12,6 @@ No workflow stores a registry token. Each uses trusted publishing (OpenID Connec
 
 ## crates.io
 
-1. In Cargo.toml remove the `publish = false` guard of the crate `ricemath-spectral-est`.
 2. On crates.io add a trusted publisher: repository `ricemath/ricemath-spectral-est`, workflow `release.yml`, environment `crates-io`. For a new name, make the first release by hand, then add the publisher.
 3. In GitHub create the environment `crates-io`.
 4. Start `release.yml` by hand once. Only the job `check` runs.

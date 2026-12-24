@@ -552,7 +552,7 @@ Invalid options, insufficient archive space, or short result buffers return an e
 
 ## Release notes
 
-Version 0.0.0 adds all 60 C exports in both precisions.
+Version 0.1.0 adds all 60 C exports in both precisions.
 It has array calls, optional sample uncertainty, and status details.
 
 [Source folder](https://github.com/ricemath/ricemath-spectral-est/tree/main/fortran)

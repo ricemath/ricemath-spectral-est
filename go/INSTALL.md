@@ -5,7 +5,7 @@ The module path is `ricemath.com/spectral-est`. You need Go 1.24 or newer. The m
 Nothing is published yet. Until the first release, use a local copy:
 
 ```
-require ricemath.com/spectral-est v0.0.0
+require ricemath.com/spectral-est v0.1.0
 replace ricemath.com/spectral-est => ../ricemath-spectral-est/go
 ```
 

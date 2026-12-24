@@ -1,7 +1,7 @@
 Package: rmathspectralest
 Type: Package
 Title: Spectrum Estimates with Measurement Uncertainty
-Version: 0.0.0
+Version: 0.1.0
 Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre"), email = "kevin@ricemath.com")
 Description: Windows, Welch spectra, short-time Fourier transforms, multitaper
     spectra, Lomb-Scargle power, and tone frequencies with measurement
