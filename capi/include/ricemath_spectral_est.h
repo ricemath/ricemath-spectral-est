@@ -241,6 +241,43 @@ typedef struct {
     rm_buffer_f64 scratch;
 } rm_welchstreamargs;
 typedef struct {
+    rm_view_f64 x;
+    double rate;
+    rm_view_f64 window;
+    uint32_t detrend;
+    uint32_t scaling;
+    rm_buffer_f64 out;
+    rm_buffer_f64 scratch;
+} rm_periodogramargs;
+typedef struct {
+    rm_view_f64 x;
+    rm_view_f64 y;
+    double rate;
+    rm_view_f64 window;
+    size_t overlap;
+    uint32_t detrend;
+    uint32_t scaling;
+    rm_buffer_complex_f64 out;
+    rm_buffer_f64 scratch;
+    rm_buffer_usize result;
+} rm_crossargs;
+typedef struct {
+    rm_view_f64 x;
+    rm_view_f64 y;
+    double rate;
+    rm_view_f64 window;
+    size_t overlap;
+    uint32_t detrend;
+    uint32_t scaling;
+    rm_buffer_f64 out;
+    rm_buffer_f64 scratch;
+    rm_buffer_usize result;
+} rm_coherenceargs;
+typedef struct {
+    size_t n;
+    rm_buffer_usize result;
+} rm_crossscratchlenargs;
+typedef struct {
     uint32_t window;
     uint32_t symmetry;
     rm_buffer_f32 out;
@@ -441,6 +478,43 @@ typedef struct {
     rm_buffer_f32 power;
     rm_buffer_f32 scratch;
 } rm_welchstreamargsf32;
+typedef struct {
+    rm_view_f32 x;
+    float rate;
+    rm_view_f32 window;
+    uint32_t detrend;
+    uint32_t scaling;
+    rm_buffer_f32 out;
+    rm_buffer_f32 scratch;
+} rm_periodogramargsf32;
+typedef struct {
+    rm_view_f32 x;
+    rm_view_f32 y;
+    float rate;
+    rm_view_f32 window;
+    size_t overlap;
+    uint32_t detrend;
+    uint32_t scaling;
+    rm_buffer_complex_f32 out;
+    rm_buffer_f32 scratch;
+    rm_buffer_usize result;
+} rm_crossargsf32;
+typedef struct {
+    rm_view_f32 x;
+    rm_view_f32 y;
+    float rate;
+    rm_view_f32 window;
+    size_t overlap;
+    uint32_t detrend;
+    uint32_t scaling;
+    rm_buffer_f32 out;
+    rm_buffer_f32 scratch;
+    rm_buffer_usize result;
+} rm_coherenceargsf32;
+typedef struct {
+    size_t n;
+    rm_buffer_usize result;
+} rm_crossscratchlenargsf32;
 int32_t rm_spectralest_cosine_window(rm_cosinewindowargs a, rm_detail *detail);
 int32_t rm_spectralest_polar(rm_polarargs a, rm_detail *detail);
 int32_t rm_spectralest_kaiser(rm_kaiserargs a, rm_detail *detail);
@@ -469,6 +543,12 @@ int32_t rm_spectralest_naff(rm_naffargs a, rm_detail *detail);
 int32_t rm_spectralest_welch_new(rm_welchstreamargs a, rm_detail *detail);
 int32_t rm_spectralest_welch_push(rm_welchstreamargs a, rm_detail *detail);
 int32_t rm_spectralest_welch_finish(rm_welchstreamargs a, rm_detail *detail);
+int32_t rm_spectralest_periodogram(rm_periodogramargs a, rm_detail *detail);
+int32_t rm_spectralest_cross_spectrum(rm_crossargs a, rm_detail *detail);
+int32_t rm_spectralest_transfer_h1(rm_crossargs a, rm_detail *detail);
+int32_t rm_spectralest_transfer_h2(rm_crossargs a, rm_detail *detail);
+int32_t rm_spectralest_coherence(rm_coherenceargs a, rm_detail *detail);
+int32_t rm_spectralest_cross_spectrum_scratch_len(rm_crossscratchlenargs a, rm_detail *detail);
 int32_t rm_spectralest_cosine_window_f32(rm_cosinewindowargsf32 a, rm_detail *detail);
 int32_t rm_spectralest_polar_f32(rm_polarargsf32 a, rm_detail *detail);
 int32_t rm_spectralest_kaiser_f32(rm_kaiserargsf32 a, rm_detail *detail);
@@ -497,6 +577,12 @@ int32_t rm_spectralest_naff_f32(rm_naffargsf32 a, rm_detail *detail);
 int32_t rm_spectralest_welch_new_f32(rm_welchstreamargsf32 a, rm_detail *detail);
 int32_t rm_spectralest_welch_push_f32(rm_welchstreamargsf32 a, rm_detail *detail);
 int32_t rm_spectralest_welch_finish_f32(rm_welchstreamargsf32 a, rm_detail *detail);
+int32_t rm_spectralest_periodogram_f32(rm_periodogramargsf32 a, rm_detail *detail);
+int32_t rm_spectralest_cross_spectrum_f32(rm_crossargsf32 a, rm_detail *detail);
+int32_t rm_spectralest_transfer_h1_f32(rm_crossargsf32 a, rm_detail *detail);
+int32_t rm_spectralest_transfer_h2_f32(rm_crossargsf32 a, rm_detail *detail);
+int32_t rm_spectralest_coherence_f32(rm_coherenceargsf32 a, rm_detail *detail);
+int32_t rm_spectralest_cross_spectrum_scratch_len_f32(rm_crossscratchlenargsf32 a, rm_detail *detail);
 #ifdef __cplusplus
 }
 #endif

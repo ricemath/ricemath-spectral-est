@@ -28,6 +28,12 @@
 #define rm_spectralest_welch_new rm_spectralest_welch_new_f32
 #define rm_spectralest_welch_push rm_spectralest_welch_push_f32
 #define rm_spectralest_welch_finish rm_spectralest_welch_finish_f32
+#define rm_spectralest_periodogram rm_spectralest_periodogram_f32
+#define rm_spectralest_cross_spectrum rm_spectralest_cross_spectrum_f32
+#define rm_spectralest_transfer_h1 rm_spectralest_transfer_h1_f32
+#define rm_spectralest_transfer_h2 rm_spectralest_transfer_h2_f32
+#define rm_spectralest_coherence rm_spectralest_coherence_f32
+#define rm_spectralest_cross_spectrum_scratch_len rm_spectralest_cross_spectrum_scratch_len_f32
 #define rm_cosinewindowargs rm_cosinewindowargsf32
 #define rm_polarargs rm_polarargsf32
 #define rm_kaiserargs rm_kaiserargsf32
@@ -54,6 +60,10 @@
 #define rm_tonefrequencyuargs rm_tonefrequencyuargsf32
 #define rm_naffargs rm_naffargsf32
 #define rm_welchstreamargs rm_welchstreamargsf32
+#define rm_periodogramargs rm_periodogramargsf32
+#define rm_crossargs rm_crossargsf32
+#define rm_coherenceargs rm_coherenceargsf32
+#define rm_crossscratchlenargs rm_crossscratchlenargsf32
 #define rm_complex_f64 rm_complex_f32
 #define rm_complexvariance_f64 rm_complexvariance_f32
 #define rm_polar_f64 rm_polar_f32
@@ -96,6 +106,12 @@
 #define welch_new welch_new_f32
 #define welch_push welch_push_f32
 #define welch_finish welch_finish_f32
+#define periodogram periodogram_f32
+#define cross_spectrum cross_spectrum_f32
+#define transfer_h1 transfer_h1_f32
+#define transfer_h2 transfer_h2_f32
+#define coherence coherence_f32
+#define cross_spectrum_scratch_len cross_spectrum_scratch_len_f32
 #define analytic_signal_values analytic_signal_f32_values
 #define lomb_scargle_values lomb_scargle_f32_values
 #define multitaper_values multitaper_f32_values

@@ -121,6 +121,34 @@ class Replay(unittest.TestCase):
             signal = nums(a[2])
             back = lib.istft(lib.stft(signal, rect, int(a[1])), rect, int(a[1]))  # type: ignore[arg-type]
             close(self, back, signal[: len(back)], 1e-12)
+    def test_fixtures_cross(self) -> None:
+        """Given the cross fixtures, when Python replays them, then the results match Rust; one segment fails."""
+        text = (ROOT / "tests" / "fixtures" / "cross.tsv").read_text().splitlines()[2:]
+        for line in text:
+            c = line.split("\t")
+            a = c[1].split(";")
+            n = int(a[1])
+            w = lib.cosine_window("hann" if a[3] == "hann" else "rectangular", "periodic", n)
+            args = (nums(a[6]), nums(a[7]), float(a[0]), w, int(a[2]), a[4], a[5])
+            scale = float(c[4])
+            if c[0] == "coherence":
+                got = lib.coherence(*args)
+                want = nums(c[2 + 1])
+                for k, g in enumerate(got):
+                    if want[k] != 0.0:
+                        self.assertLessEqual(abs(g - want[k]), 1e-10)
+                continue
+            fn = {"cross": lib.cross_spectrum, "h1": lib.transfer_h1, "h2": lib.transfer_h2}[c[0]]
+            re, im = (nums(t) for t in c[3].split("|"))
+            for k, g in enumerate(fn(*args)):
+                if re[k] != 0.0 or im[k] != 0.0:
+                    self.assertLessEqual(abs(g.real - re[k]), 1e-10 * scale)
+                    self.assertLessEqual(abs(g.imag - im[k]), 1e-10 * scale)
+        self.assertEqual(lib.periodogram([1.0] * 4, 2.0, [1.0] * 4, detrend="none"), [2.0, 0.0, 0.0])
+        self.assertEqual(lib.cross_spectrum_scratch_len(8), 16)
+        with self.assertRaises(lib.SpectralEstError):
+            lib.coherence([1.0, 2.0, 3.0, 4.0], [1.0, 2.0, 3.0, 4.0], 1.0, [1.0] * 4)
+
     def test_fixtures_analytic(self) -> None:
         """Given the analytic and multitaper fixtures, when Python replays them, then they match Rust."""
         for a, v, s in rows("analytic_signal"):

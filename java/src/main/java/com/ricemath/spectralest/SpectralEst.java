@@ -460,6 +460,230 @@ public final class SpectralEst {
                 narrow(r.get("bias")), narrow(r.get("degrees_of_freedom")));
     }
 
+    // ---- cross spectrum, transfer function, coherence and periodogram ----
+
+    private static long crossScratch(int count, int window, boolean s) {
+        return crossSpectrumScratchLen(window, s) + count + 8L * window + 64L;
+    }
+
+    private static long crossSpectrumScratchLen(int n, boolean s) {
+        return (long) call("cross_spectrum_scratch_len", s).size("n", n).buffer("result", 'z', 1).run()
+                .get("result")[0];
+    }
+
+    /**
+     * Gives the length of the scratch array that the cross spectrum methods need for one window length.
+     *
+     * @param n the window length in samples
+     * @return the length in numbers
+     */
+    public static long crossSpectrumScratchLen(int n) {
+        return crossSpectrumScratchLen(n, false);
+    }
+
+    /**
+     * Gives the length of the scratch array that the cross spectrum methods need, in float.
+     *
+     * @param n the window length in samples
+     * @return the length in numbers
+     */
+    public static long crossSpectrumScratchLenF(int n) {
+        return crossSpectrumScratchLen(n, true);
+    }
+
+    private static double[] periodogramImpl(boolean s, double[] x, double rate, double[] w, Detrend d, Scaling sc) {
+        return call("periodogram", s).view("x", 'f', x).real("rate", rate).view("window", 'f', w)
+                .code("detrend", d.ordinal()).code("scaling", sc.ordinal()).buffer("out", 'f', w.length / 2 + 1)
+                .buffer("scratch", 'f', (long) x.length + 8L * w.length + 64L).run().get("out");
+    }
+
+    /**
+     * Estimates the periodogram of one record. The record and the window have the same length.
+     *
+     * @param x the samples, in any unit U
+     * @param rate the sample rate in samples per second
+     * @param window the window
+     * @param detrend none or constant
+     * @param scaling density (U squared per hertz) or spectrum (U squared)
+     * @return the power of each bin
+     */
+    public static double[] periodogram(double[] x, double rate, double[] window, Detrend detrend, Scaling scaling) {
+        return periodogramImpl(false, x, rate, window, detrend, scaling);
+    }
+
+    /**
+     * Estimates the periodogram of one record, in float.
+     *
+     * @param x the samples, in any unit U
+     * @param rate the sample rate in samples per second
+     * @param window the window
+     * @param detrend none or constant
+     * @param scaling density or spectrum
+     * @return the power of each bin
+     */
+    public static float[] periodogram(float[] x, float rate, float[] window, Detrend detrend, Scaling scaling) {
+        return narrow(periodogramImpl(true, widen(x), rate, widen(window), detrend, scaling));
+    }
+
+    private static Native crossBase(String op, boolean s, double[] x, double[] y, double rate, double[] w,
+            int overlap, Detrend d, Scaling sc, char outKind, int bins) {
+        return call(op, s).view("x", 'f', x).view("y", 'f', y).real("rate", rate).view("window", 'f', w)
+                .size("overlap", overlap).code("detrend", d.ordinal()).code("scaling", sc.ordinal())
+                .buffer("out", outKind, bins).buffer("scratch", 'f', crossScratch(x.length, w.length, s))
+                .buffer("result", 'z', 1);
+    }
+
+    private static Complex[] crossComplex(String op, double[] x, double[] y, double rate, double[] w, int overlap,
+            Detrend d, Scaling sc) {
+        int bins = w.length / 2 + 1;
+        return pairs(crossBase(op, false, x, y, rate, w, overlap, d, sc, 'c', bins).run().get("out"), bins);
+    }
+
+    private static ComplexF[] crossComplexF(String op, float[] x, float[] y, float rate, float[] w, int overlap,
+            Detrend d, Scaling sc) {
+        int bins = w.length / 2 + 1;
+        return pairsF(crossBase(op, true, widen(x), widen(y), rate, widen(w), overlap, d, sc, 'c', bins).run()
+                .get("out"), bins);
+    }
+
+    /**
+     * Estimates the cross spectrum of two records with the Welch method.
+     *
+     * @param x the first samples, in any unit U
+     * @param y the second samples, in any unit V, with the length of x
+     * @param rate the sample rate in samples per second
+     * @param window the segment window
+     * @param overlap the overlap in samples
+     * @param detrend none or constant
+     * @param scaling density (U times V per hertz) or spectrum (U times V)
+     * @return the complex cross power of each bin
+     */
+    public static Complex[] crossSpectrum(double[] x, double[] y, double rate, double[] window, int overlap,
+            Detrend detrend, Scaling scaling) {
+        return crossComplex("cross_spectrum", x, y, rate, window, overlap, detrend, scaling);
+    }
+
+    /**
+     * Estimates the cross spectrum of two records, in float.
+     *
+     * @param x the first samples
+     * @param y the second samples, with the length of x
+     * @param rate the sample rate in samples per second
+     * @param window the segment window
+     * @param overlap the overlap in samples
+     * @param detrend none or constant
+     * @param scaling density or spectrum
+     * @return the complex cross power of each bin
+     */
+    public static ComplexF[] crossSpectrum(float[] x, float[] y, float rate, float[] window, int overlap,
+            Detrend detrend, Scaling scaling) {
+        return crossComplexF("cross_spectrum", x, y, rate, window, overlap, detrend, scaling);
+    }
+
+    /**
+     * Estimates the H1 transfer function from x to y (cross power of x and y over power of x).
+     *
+     * @param x the input samples
+     * @param y the output samples, with the length of x
+     * @param rate the sample rate in samples per second
+     * @param window the segment window
+     * @param overlap the overlap in samples
+     * @param detrend none or constant
+     * @param scaling density or spectrum
+     * @return the complex gain of each bin
+     */
+    public static Complex[] transferH1(double[] x, double[] y, double rate, double[] window, int overlap,
+            Detrend detrend, Scaling scaling) {
+        return crossComplex("transfer_h1", x, y, rate, window, overlap, detrend, scaling);
+    }
+
+    /**
+     * Estimates the H1 transfer function from x to y, in float.
+     *
+     * @param x the input samples
+     * @param y the output samples, with the length of x
+     * @param rate the sample rate in samples per second
+     * @param window the segment window
+     * @param overlap the overlap in samples
+     * @param detrend none or constant
+     * @param scaling density or spectrum
+     * @return the complex gain of each bin
+     */
+    public static ComplexF[] transferH1(float[] x, float[] y, float rate, float[] window, int overlap,
+            Detrend detrend, Scaling scaling) {
+        return crossComplexF("transfer_h1", x, y, rate, window, overlap, detrend, scaling);
+    }
+
+    /**
+     * Estimates the H2 transfer function from x to y (power of y over cross power of y and x).
+     *
+     * @param x the input samples
+     * @param y the output samples, with the length of x
+     * @param rate the sample rate in samples per second
+     * @param window the segment window
+     * @param overlap the overlap in samples
+     * @param detrend none or constant
+     * @param scaling density or spectrum
+     * @return the complex gain of each bin
+     */
+    public static Complex[] transferH2(double[] x, double[] y, double rate, double[] window, int overlap,
+            Detrend detrend, Scaling scaling) {
+        return crossComplex("transfer_h2", x, y, rate, window, overlap, detrend, scaling);
+    }
+
+    /**
+     * Estimates the H2 transfer function from x to y, in float.
+     *
+     * @param x the input samples
+     * @param y the output samples, with the length of x
+     * @param rate the sample rate in samples per second
+     * @param window the segment window
+     * @param overlap the overlap in samples
+     * @param detrend none or constant
+     * @param scaling density or spectrum
+     * @return the complex gain of each bin
+     */
+    public static ComplexF[] transferH2(float[] x, float[] y, float rate, float[] window, int overlap,
+            Detrend detrend, Scaling scaling) {
+        return crossComplexF("transfer_h2", x, y, rate, window, overlap, detrend, scaling);
+    }
+
+    /**
+     * Estimates the magnitude-squared coherence of two records. Each value is between 0 and 1.
+     *
+     * @param x the first samples
+     * @param y the second samples, with the length of x
+     * @param rate the sample rate in samples per second
+     * @param window the segment window
+     * @param overlap the overlap in samples
+     * @param detrend none or constant
+     * @param scaling density or spectrum
+     * @return the coherence of each bin
+     */
+    public static double[] coherence(double[] x, double[] y, double rate, double[] window, int overlap,
+            Detrend detrend, Scaling scaling) {
+        return crossBase("coherence", false, x, y, rate, window, overlap, detrend, scaling, 'f',
+                window.length / 2 + 1).run().get("out");
+    }
+
+    /**
+     * Estimates the magnitude-squared coherence of two records, in float.
+     *
+     * @param x the first samples
+     * @param y the second samples, with the length of x
+     * @param rate the sample rate in samples per second
+     * @param window the segment window
+     * @param overlap the overlap in samples
+     * @param detrend none or constant
+     * @param scaling density or spectrum
+     * @return the coherence of each bin
+     */
+    public static float[] coherence(float[] x, float[] y, float rate, float[] window, int overlap,
+            Detrend detrend, Scaling scaling) {
+        return narrow(crossBase("coherence", true, widen(x), widen(y), rate, widen(window), overlap, detrend,
+                scaling, 'f', window.length / 2 + 1).run().get("out"));
+    }
+
     // ---- Fourier frames ----
 
     private static Map<String, double[]> stftImpl(boolean s, double[] x, double[] sd, double[] w, int hop) {

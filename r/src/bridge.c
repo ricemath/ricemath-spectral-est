@@ -807,6 +807,112 @@ static SEXP dispatch(SEXP operation, SEXP args) {
         int32_t status = rm_spectralest_welch_finish(a, &detail);
         return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
     }
+    if (strcmp(op, "periodogram") == 0) {
+        rm_periodogramargs a = {0};
+        a.x.data = read_f64(args, "x", &a.x.len);
+        a.rate = (double)scalar(args, "rate");
+        a.window.data = read_f64(args, "window", &a.window.len);
+        a.detrend = (uint32_t)whole(scalar(args, "detrend"));
+        a.scaling = (uint32_t)whole(scalar(args, "scaling"));
+        a.out = buffer_f64(args, "out");
+        a.scratch = buffer_f64(args, "scratch");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f64},
+            {"scratch", a.scratch.data, a.scratch.len, pack_f64}
+        };
+        int32_t status = rm_spectralest_periodogram(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "cross_spectrum") == 0) {
+        rm_crossargs a = {0};
+        a.x.data = read_f64(args, "x", &a.x.len);
+        a.y.data = read_f64(args, "y", &a.y.len);
+        a.rate = (double)scalar(args, "rate");
+        a.window.data = read_f64(args, "window", &a.window.len);
+        a.overlap = (size_t)whole(scalar(args, "overlap"));
+        a.detrend = (uint32_t)whole(scalar(args, "detrend"));
+        a.scaling = (uint32_t)whole(scalar(args, "scaling"));
+        a.out = buffer_complex_f64(args, "out");
+        a.scratch = buffer_f64(args, "scratch");
+        a.result = buffer_usize(args, "result");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_complex_f64},
+            {"scratch", a.scratch.data, a.scratch.len, pack_f64},
+            {"result", a.result.data, a.result.len, pack_usize}
+        };
+        int32_t status = rm_spectralest_cross_spectrum(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "transfer_h1") == 0) {
+        rm_crossargs a = {0};
+        a.x.data = read_f64(args, "x", &a.x.len);
+        a.y.data = read_f64(args, "y", &a.y.len);
+        a.rate = (double)scalar(args, "rate");
+        a.window.data = read_f64(args, "window", &a.window.len);
+        a.overlap = (size_t)whole(scalar(args, "overlap"));
+        a.detrend = (uint32_t)whole(scalar(args, "detrend"));
+        a.scaling = (uint32_t)whole(scalar(args, "scaling"));
+        a.out = buffer_complex_f64(args, "out");
+        a.scratch = buffer_f64(args, "scratch");
+        a.result = buffer_usize(args, "result");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_complex_f64},
+            {"scratch", a.scratch.data, a.scratch.len, pack_f64},
+            {"result", a.result.data, a.result.len, pack_usize}
+        };
+        int32_t status = rm_spectralest_transfer_h1(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "transfer_h2") == 0) {
+        rm_crossargs a = {0};
+        a.x.data = read_f64(args, "x", &a.x.len);
+        a.y.data = read_f64(args, "y", &a.y.len);
+        a.rate = (double)scalar(args, "rate");
+        a.window.data = read_f64(args, "window", &a.window.len);
+        a.overlap = (size_t)whole(scalar(args, "overlap"));
+        a.detrend = (uint32_t)whole(scalar(args, "detrend"));
+        a.scaling = (uint32_t)whole(scalar(args, "scaling"));
+        a.out = buffer_complex_f64(args, "out");
+        a.scratch = buffer_f64(args, "scratch");
+        a.result = buffer_usize(args, "result");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_complex_f64},
+            {"scratch", a.scratch.data, a.scratch.len, pack_f64},
+            {"result", a.result.data, a.result.len, pack_usize}
+        };
+        int32_t status = rm_spectralest_transfer_h2(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "coherence") == 0) {
+        rm_coherenceargs a = {0};
+        a.x.data = read_f64(args, "x", &a.x.len);
+        a.y.data = read_f64(args, "y", &a.y.len);
+        a.rate = (double)scalar(args, "rate");
+        a.window.data = read_f64(args, "window", &a.window.len);
+        a.overlap = (size_t)whole(scalar(args, "overlap"));
+        a.detrend = (uint32_t)whole(scalar(args, "detrend"));
+        a.scaling = (uint32_t)whole(scalar(args, "scaling"));
+        a.out = buffer_f64(args, "out");
+        a.scratch = buffer_f64(args, "scratch");
+        a.result = buffer_usize(args, "result");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f64},
+            {"scratch", a.scratch.data, a.scratch.len, pack_f64},
+            {"result", a.result.data, a.result.len, pack_usize}
+        };
+        int32_t status = rm_spectralest_coherence(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "cross_spectrum_scratch_len") == 0) {
+        rm_crossscratchlenargs a = {0};
+        a.n = (size_t)whole(scalar(args, "n"));
+        a.result = buffer_usize(args, "result");
+        output out[] = {
+            {"result", a.result.data, a.result.len, pack_usize}
+        };
+        int32_t status = rm_spectralest_cross_spectrum_scratch_len(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
     if (strcmp(op, "cosine_window_f32") == 0) {
         rm_cosinewindowargsf32 a = {0};
         a.window = (uint32_t)whole(scalar(args, "window"));
@@ -1248,6 +1354,112 @@ static SEXP dispatch(SEXP operation, SEXP args) {
             {"scratch", a.scratch.data, a.scratch.len, pack_f32}
         };
         int32_t status = rm_spectralest_welch_finish_f32(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "periodogram_f32") == 0) {
+        rm_periodogramargsf32 a = {0};
+        a.x.data = read_f32(args, "x", &a.x.len);
+        a.rate = (float)scalar(args, "rate");
+        a.window.data = read_f32(args, "window", &a.window.len);
+        a.detrend = (uint32_t)whole(scalar(args, "detrend"));
+        a.scaling = (uint32_t)whole(scalar(args, "scaling"));
+        a.out = buffer_f32(args, "out");
+        a.scratch = buffer_f32(args, "scratch");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f32},
+            {"scratch", a.scratch.data, a.scratch.len, pack_f32}
+        };
+        int32_t status = rm_spectralest_periodogram_f32(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "cross_spectrum_f32") == 0) {
+        rm_crossargsf32 a = {0};
+        a.x.data = read_f32(args, "x", &a.x.len);
+        a.y.data = read_f32(args, "y", &a.y.len);
+        a.rate = (float)scalar(args, "rate");
+        a.window.data = read_f32(args, "window", &a.window.len);
+        a.overlap = (size_t)whole(scalar(args, "overlap"));
+        a.detrend = (uint32_t)whole(scalar(args, "detrend"));
+        a.scaling = (uint32_t)whole(scalar(args, "scaling"));
+        a.out = buffer_complex_f32(args, "out");
+        a.scratch = buffer_f32(args, "scratch");
+        a.result = buffer_usize(args, "result");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_complex_f32},
+            {"scratch", a.scratch.data, a.scratch.len, pack_f32},
+            {"result", a.result.data, a.result.len, pack_usize}
+        };
+        int32_t status = rm_spectralest_cross_spectrum_f32(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "transfer_h1_f32") == 0) {
+        rm_crossargsf32 a = {0};
+        a.x.data = read_f32(args, "x", &a.x.len);
+        a.y.data = read_f32(args, "y", &a.y.len);
+        a.rate = (float)scalar(args, "rate");
+        a.window.data = read_f32(args, "window", &a.window.len);
+        a.overlap = (size_t)whole(scalar(args, "overlap"));
+        a.detrend = (uint32_t)whole(scalar(args, "detrend"));
+        a.scaling = (uint32_t)whole(scalar(args, "scaling"));
+        a.out = buffer_complex_f32(args, "out");
+        a.scratch = buffer_f32(args, "scratch");
+        a.result = buffer_usize(args, "result");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_complex_f32},
+            {"scratch", a.scratch.data, a.scratch.len, pack_f32},
+            {"result", a.result.data, a.result.len, pack_usize}
+        };
+        int32_t status = rm_spectralest_transfer_h1_f32(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "transfer_h2_f32") == 0) {
+        rm_crossargsf32 a = {0};
+        a.x.data = read_f32(args, "x", &a.x.len);
+        a.y.data = read_f32(args, "y", &a.y.len);
+        a.rate = (float)scalar(args, "rate");
+        a.window.data = read_f32(args, "window", &a.window.len);
+        a.overlap = (size_t)whole(scalar(args, "overlap"));
+        a.detrend = (uint32_t)whole(scalar(args, "detrend"));
+        a.scaling = (uint32_t)whole(scalar(args, "scaling"));
+        a.out = buffer_complex_f32(args, "out");
+        a.scratch = buffer_f32(args, "scratch");
+        a.result = buffer_usize(args, "result");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_complex_f32},
+            {"scratch", a.scratch.data, a.scratch.len, pack_f32},
+            {"result", a.result.data, a.result.len, pack_usize}
+        };
+        int32_t status = rm_spectralest_transfer_h2_f32(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "coherence_f32") == 0) {
+        rm_coherenceargsf32 a = {0};
+        a.x.data = read_f32(args, "x", &a.x.len);
+        a.y.data = read_f32(args, "y", &a.y.len);
+        a.rate = (float)scalar(args, "rate");
+        a.window.data = read_f32(args, "window", &a.window.len);
+        a.overlap = (size_t)whole(scalar(args, "overlap"));
+        a.detrend = (uint32_t)whole(scalar(args, "detrend"));
+        a.scaling = (uint32_t)whole(scalar(args, "scaling"));
+        a.out = buffer_f32(args, "out");
+        a.scratch = buffer_f32(args, "scratch");
+        a.result = buffer_usize(args, "result");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f32},
+            {"scratch", a.scratch.data, a.scratch.len, pack_f32},
+            {"result", a.result.data, a.result.len, pack_usize}
+        };
+        int32_t status = rm_spectralest_coherence_f32(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "cross_spectrum_scratch_len_f32") == 0) {
+        rm_crossscratchlenargsf32 a = {0};
+        a.n = (size_t)whole(scalar(args, "n"));
+        a.result = buffer_usize(args, "result");
+        output out[] = {
+            {"result", a.result.data, a.result.len, pack_usize}
+        };
+        int32_t status = rm_spectralest_cross_spectrum_scratch_len_f32(a, &detail);
         return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
     }
     Rf_error("unknown C operation: %s", op);
