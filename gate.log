@@ -1073,3 +1073,12 @@ ok  	ricemath.com/spectral-est/cgo	0.048s
 == Ada: gnatformat --check
 
 == Ada: gnatcheck
+
+== Ada: gnatprove level 2 (silver) on the SPARK units
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (20 checks).
+Summary logged in /data2/skybuild-keeper-runs/run-158863-2cc5c2e0971b4bd785cd97e1a4f877d8/demand-b166582e6abf46a3b30dc7c0b40551e9-20261224-121126/work/target/ada/lib/gnatprove/gnatprove.out
+
+== Ada: AUnit tests for Float and Long_Float
