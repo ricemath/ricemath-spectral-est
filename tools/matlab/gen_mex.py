@@ -139,7 +139,7 @@ RULES: dict[str, dict[str, Rule]] = {
         "ratios": ("count", None, True),
         "work": ("3 * n", None, False),
     },
-    "welch": {"power": (BINS_W, None, True), "scratch": ("len_window", None, False)},
+    "welch": {"power": (BINS_W, None, True), "scratch": ("3 * len_window", None, False)},
     "welch_u": {
         "power": (BINS_W, None, True),
         "uncertainty_std_dev": (BINS_W, None, True),

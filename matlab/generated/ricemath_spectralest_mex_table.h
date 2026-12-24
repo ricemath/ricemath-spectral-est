@@ -350,7 +350,7 @@ static int32_t rm_mex_vcall_welch(const rm_mex_vin *in, const double *sc,
     const size_t len_b_power = (len_window / 2 + 1);
     double *const b_power = rm_mex_alloc(len_b_power, sizeof *b_power);
     double *const s_power = rm_mex_alloc(len_b_power, sizeof *s_power);
-    const size_t len_b_scratch = len_window;
+    const size_t len_b_scratch = 3 * len_window;
     double *const b_scratch = rm_mex_alloc(len_b_scratch, sizeof *b_scratch);
     double *const s_scratch = rm_mex_alloc(len_b_scratch, sizeof *s_scratch);
     const rm_welchargs a = {
