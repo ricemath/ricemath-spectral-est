@@ -11,13 +11,19 @@ is
    Pi  : constant Long_Float := Long_Float (Ada.Numerics.Pi);
    Tau : constant Long_Float := 2.0 * Pi;
 
-   Max_U32 : constant := 2**32 - 1;
+   --  The f64 epsilon. A Natural is below 2**32, so the Rust u32 length
+   --  checks have no case here.
+   Eps : constant Long_Float := 2.0 ** (-52);
 
    function Real_Of (N : Natural) return Long_Float
    is (Long_Float (N));
 
-   function Fits_U32 (N : Natural) return Boolean
-   is (Long_Long_Integer (N) <= Max_U32);
+   function Sine (X : Long_Float) return Long_Float is
+      S, C : Long_Float;
+   begin
+      LF.Sin_Cos (X, S, C);
+      return S;
+   end Sine;
 
    --  Log of exp (-x) I0 (x). The positive series has no cancellation.
    function Log_Scaled_I0 (X : Long_Float) return Long_Float is
@@ -31,7 +37,7 @@ is
             begin
                Term := Term * (Factor * Factor);
                Sum := Sum + Term;
-               exit when Term <= 2.0**(-52) * Sum;
+               exit when Term <= Eps * Sum;
             end;
          end loop;
          return LF.Ln (Sum) - X;
@@ -58,7 +64,7 @@ is
          Result := Invalid ("beta", "must be finite and nonnegative");
          return;
       end if;
-      if N = 0 or else not Fits_U32 (N) then
+      if N = 0 then
          Result := Length_Of ("out", 1, N);
          return;
       end if;
@@ -95,7 +101,7 @@ is
       Scale := 0.0;
       Sum := 0.0;
       Squares := 0.0;
-      if Window'Length = 0 or else not Fits_U32 (Window'Length) then
+      if Window'Length = 0 then
          Result := Length_Of ("window", 1, Window'Length);
          return;
       end if;
@@ -333,7 +339,7 @@ is
       Result := (Ok => True);
       if Count = 0 then
          Result := Invalid ("count", "must be positive");
-      elsif N = 0 or else Total mod Count /= 0 or else not Fits_U32 (N) then
+      elsif N = 0 or else Total mod Count /= 0 then
          Result := Invalid ("out", "length must be count times a positive u32 length");
       elsif Count > N then
          Result := Invalid ("count", "must not exceed the taper length");
@@ -380,7 +386,7 @@ is
                Factor (Matrix, Eigen, Pivots, Upper);
                for I in 0 .. N - 1 loop
                   Vector (W + I) :=
-                    LF.Sin_Of
+                    Sine
                       (Pi * (Real_Of (I) + 0.5) * (Real_Of (K) + 1.0) / Real_Of (N));
                end loop;
                for Pass in 1 .. 8 loop
