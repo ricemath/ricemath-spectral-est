@@ -32,3 +32,4 @@ FFTW, NFFT3 and every other GPL or LGPL code: do not read, run or copy it.
 The functions `interpolated_cross_correlation` and `discrete_correlation` are derived from the definitions (`read: none`, `locator: missing`). The papers astro-ph/0307420 (Vaughan et al. 2003) and 1302.1508 (Alexander 2013) are not yet fetched: `excess_variance` and `correlation_interval` wait for them.
 | https://arxiv.org/pdf/astro-ph/0307420 | 2026-12-24 | 37f87de46c9eb4a8978b2f66afb1810cd0da34e82fd798eb5cd8f106dc68b5d3 | docs/sources/arxiv-astro-ph-0307420.pdf |
 | https://arxiv.org/pdf/1302.1508 | 2026-12-24 | e92b168148e7e1bf2cb240ecb4de1e7be2f82eaf448aca77d301ddb064014901 | docs/sources/arxiv-1302.1508.pdf |
+| https://arxiv.org/pdf/0903.5315 | 2026-12-24 | fa5acaea685aa5169095108af771deaaedcbdc720e10ce4fc8026477253dce51 | docs/sources/arxiv-0903.5315.pdf |
