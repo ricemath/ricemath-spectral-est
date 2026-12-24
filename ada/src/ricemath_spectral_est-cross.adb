@@ -241,11 +241,25 @@ is
          XF := X'First + I * Hop;
          YF := Y'First + I * Hop;
          Transform
-           (X, XF, Window, Segment_Mean (X, XF, N, Options.Detrend),
-            Scratch, Scratch'First, K, Xr, Xi);
+           (X,
+            XF,
+            Window,
+            Segment_Mean (X, XF, N, Options.Detrend),
+            Scratch,
+            Scratch'First,
+            K,
+            Xr,
+            Xi);
          Transform
-           (Y, YF, Window, Segment_Mean (Y, YF, N, Options.Detrend),
-            Scratch, Scratch'First, K, Yr, Yi);
+           (Y,
+            YF,
+            Window,
+            Segment_Mean (Y, YF, N, Options.Detrend),
+            Scratch,
+            Scratch'First,
+            K,
+            Yr,
+            Yi);
          S.Xx := S.Xx + (Xr * Xr + Xi * Xi);
          S.Yy := S.Yy + (Yr * Yr + Yi * Yi);
          --  Transform has the kernel exp (+i ...); the kernel exp (-i ...)
@@ -264,17 +278,20 @@ is
       Detrend : Ricemath_Spectral_Est.Detrend;
       Power   : in out Real_Array;
       Scratch : in out Real_Array;
-      Result  : out Outcome)
-   is
+      Result  : out Outcome) is
    begin
       if X'Length /= Window'Length then
          Result := Invalid ("x", "length must equal the window length");
          return;
       end if;
       WE.Welch
-        (X, Rate, Window,
+        (X,
+         Rate,
+         Window,
          (Overlap => 0, Detrend => Detrend, Scaling => Scaling),
-         Power, Scratch, Result);
+         Power,
+         Scratch,
+         Result);
    end Periodogram;
 
    procedure Cross_Spectrum
