@@ -550,7 +550,7 @@ def cargo_version() -> str:
         match = re.match(r'version = "([^"]+)"', line)
         if match:
             return match.group(1)
-    return "0.0.0"
+    return "0.1.0"
 
 
 def render_table(

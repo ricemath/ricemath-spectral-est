@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-spectral-est"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Spectrum estimation for f32 and f64 with stated statistics: windows, Welch, short-time Fourier transform, multitaper with F-test, Lomb-Scargle for uneven samples and precise frequency finding, each with uncertainties. no_std, no allocation, bit-identical on every platform through libm."
@@ -9,8 +9,6 @@ readme = "README.md"
 keywords = ["spectrum", "welch", "lomb-scargle", "multitaper", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-spectral-est"
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
 
 [lib]
 name = "ricemath_spectral_est"

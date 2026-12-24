@@ -6,7 +6,7 @@ tones. Each function that takes measured samples can also return the uncertainty
 
 The package calls the C library of `ricemath-spectral-est` with `ctypes`. The results have the
 same bits as the Rust results. The package has no dependency. It needs Python 3.10 or later.
-The licence is MIT or Apache-2.0. This package is not published yet.
+The licence is MIT or Apache-2.0. The package goes to PyPI on a `py-v` tag.
 
 ## Install
 

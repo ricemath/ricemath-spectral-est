@@ -17,7 +17,7 @@ The library is `no_std`, does not allocate, and gives the same bits on every pla
 
 ## Status
 
-Started. Nothing is published. `PLAN.md` lists the functions that follow.
+Started. The crate has the version 0.1.0. `PLAN.md` lists the functions that follow.
 
 ## Example
 
@@ -58,7 +58,7 @@ A native Ada 2022 port of every function is in `ada/` (Alire crate `ricemath_spe
 
 ## Python package
 
-The `python/` directory holds the package `pyrmathspectralest`. It calls the C library with `ctypes`, has no dependency, and is not published. See `python/README.md`.
+The `python/` directory holds the package `pyrmathspectralest`. It calls the C library with `ctypes`, has no dependency, and goes to PyPI on a `py-v` tag. See `python/README.md`.
 
 ## Fortran package
 

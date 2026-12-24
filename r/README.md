@@ -250,6 +250,6 @@ Inputs and units are those of welch. The result has push(block) and finish() fun
 
 ## Release notes
 
-Version 0.0.0 adds the R package. It supports both C precisions, sample uncertainty, and streaming Welch.
+Version 0.1.0 adds the R package. It supports both C precisions, sample uncertainty, and streaming Welch.
 
 [Source folder](https://github.com/ricemath/ricemath-spectral-est/tree/main/r)
