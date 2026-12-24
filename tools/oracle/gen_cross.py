@@ -16,7 +16,6 @@ from typing import Any
 
 import mpmath as mp
 
-mp.mp.dps = 40
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "fixtures" / "cross.tsv"
 ROWS: list[str] = []
@@ -71,9 +70,14 @@ def spectra(x: list[float], y: list[float], c: Setup) -> list[tuple[Any, ...]]:
     return out
 
 
-def text(values: object) -> str:
+def fmt(v: Any) -> str:
+    """Give one number with 17 significant digits."""
+    return str(mp.nstr(v, 17))
+
+
+def text(values: Any) -> str:
     """Give a list of numbers as items with commas, with 17 significant digits."""
-    return ",".join(mp.nstr(v, 17) for v in values)
+    return ",".join(fmt(v) for v in values)
 
 
 def row(name: str, args: list[str], value: str, scale: str) -> None:
@@ -112,7 +116,7 @@ def main() -> None:
                         ",".join(repr(v) for v in y),
                     ]
                     peak = max(abs(v[2]) for v in r)
-                    scale = mp.nstr(max(peak, mp.mpf(10) ** -30), 17)
+                    scale = fmt(max(peak, mp.mpf(10) ** -30))
                     row(
                         "cross",
                         args,
@@ -142,13 +146,13 @@ def main() -> None:
                         "h1",
                         args,
                         text([v.real for v in h1]) + "|" + text([v.imag for v in h1]),
-                        mp.nstr(max(abs(v) for v in h1), 17),
+                        fmt(max(abs(v) for v in h1)),
                     )
                     row(
                         "h2",
                         args,
                         text([v.real for v in h2]) + "|" + text([v.imag for v in h2]),
-                        mp.nstr(max(abs(v) for v in h2), 17),
+                        fmt(max(abs(v) for v in h2)),
                     )
     head = [
         "# generator: tools/oracle/gen_cross.py (mpmath " + mp.__version__ + ")",
@@ -168,4 +172,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(40):
+        main()
