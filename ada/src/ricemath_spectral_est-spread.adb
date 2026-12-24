@@ -147,7 +147,7 @@ is
       Gre := [others => 0.0];
       Gim := [others => 0.0];
       for J in 0 .. T'Length - 1 loop
-         Tau_J := Long_Ops.To_F64 (Long_Ops.From_F64 (Long_Float (T (T'First + J)))) - T0;
+         Tau_J := Long_Float (T (T'First + J)) - T0;
          Long_Ops.Sin_Cos (Tau * G0 * Tau_J, S, C);
          Cj := Coeff (J);
          V := Dg * Tau_J;

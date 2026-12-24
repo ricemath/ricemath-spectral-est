@@ -18,10 +18,8 @@ is
    procedure Grid_Len
      (Count : Natural; Len : out Natural; Result : out Outcome);
 
-   --  A real coefficient for each sample.
-   type Coefficient is access function (J : Natural) return Long_Float;
-
-   --  Z (k) = sum_j c (j) exp (2 pi i (g0 + k dg) t (j)) for k below the
+   --  Z (k) =  --  Coeff (J) is the coefficient c (j) of sample J.
+   -- sum_j c (j) exp (2 pi i (g0 + k dg) t (j)) for k below the
    --  length of Out_Re. T0 is the smallest time. Gre and Gim are workspace
    --  of equal power-of-two length m with m >= Oversample * Out_Re'Length.
    --  Out_Re and Out_Im have equal length.
