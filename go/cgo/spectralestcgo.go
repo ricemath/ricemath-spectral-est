@@ -28,17 +28,17 @@ func at[E, T any](s []T) *E {
 	if len(s) == 0 {
 		return nil
 	}
-	return (*E)(unsafe.Pointer(unsafe.SliceData(s))) //nolint:gosec // the C boundary: the layout of E is the layout of T
+	return (*E)(unsafe.Pointer(unsafe.SliceData(s)))
 }
 
 // sz gives a C size. A negative count gives a huge size that the library rejects.
 func sz(n int) C.size_t {
-	return C.size_t(n) //nolint:gosec // a negative count wraps to a size that the library rejects
+	return C.size_t(n)
 }
 
 // enum gives a C enumeration value. An unknown value stays unknown for the library.
 func enum(n int) C.uint32_t {
-	return C.uint32_t(n) //nolint:gosec // an out of range value is rejected by the library
+	return C.uint32_t(n)
 }
 
 // detrendOf maps a Go detrend to the code of the C library (none is 0).

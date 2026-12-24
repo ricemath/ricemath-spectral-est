@@ -522,7 +522,7 @@ func syntheticCalls[T se.Float]() []synthetic[T] {
 			p := make([]T, 9)
 			u := se.WelchUncertainty[T]{StdDev: make([]T, 9), Bias: make([]T, 9), DegreesOfFreedom: make([]T, 9)}
 			err := a.welchU(x, sd, 2, win, opts, p, u, make([]T, 12*16))
-			return append(append(append(p, u.StdDev...), u.Bias...), u.DegreesOfFreedom...), err
+			return join(p, u.StdDev, u.Bias, u.DegreesOfFreedom), err
 		}},
 		{"stft_istft", func(a api[T]) ([]T, error) {
 			lifted := make([]T, len(win))
@@ -536,7 +536,7 @@ func syntheticCalls[T se.Float]() []synthetic[T] {
 			}
 			back := make([]T, n)
 			covered, err := a.istft(out[:frames*9], lifted, 8, back, make([]se.Complex[T], 32))
-			return append(back, T(covered)), err
+			return join(back, []T{T(covered)}), err
 		}},
 		{"stft_u", func(a api[T]) ([]T, error) {
 			out, v := make([]se.Complex[T], 7*9), make([]se.ComplexVariance[T], 7*9)
@@ -560,7 +560,7 @@ func syntheticCalls[T se.Float]() []synthetic[T] {
 			p := make([]T, n/2+1)
 			u := se.MultitaperUncertainty[T]{StdDev: make([]T, n/2+1), Bias: make([]T, n/2+1), DegreesOfFreedom: make([]T, n/2+1)}
 			err := a.mtU(x, sd, 2, tapers, se.WeightingAdaptive, p, u, mtScratch)
-			return append(append(append(p, u.StdDev...), u.Bias...), u.DegreesOfFreedom...), err
+			return join(p, u.StdDev, u.Bias, u.DegreesOfFreedom), err
 		}},
 		{"fast_scratch_len", func(a api[T]) ([]T, error) { v, err := a.scratch(100, ls); return []T{T(v)}, err }},
 		{"lomb_scargle_fast", func(a api[T]) ([]T, error) {
@@ -580,7 +580,7 @@ func syntheticCalls[T se.Float]() []synthetic[T] {
 			p := make([]T, len(freqs))
 			u := se.LombScargleUncertainty[T]{StdDev: make([]T, len(freqs)), Bias: make([]T, len(freqs))}
 			err := a.lsU(tt, signal[T](40), constant[T](40, 0.1), freqs, ls, p, u)
-			return append(append(p, u.StdDev...), u.Bias...), err
+			return join(p, u.StdDev, u.Bias), err
 		}},
 		{"false_alarm_probability", func(a api[T]) ([]T, error) { v, err := a.fap(0.3, 40, ls); return []T{v}, err }},
 		{"tone_frequency_u", func(a api[T]) ([]T, error) {
@@ -599,7 +599,7 @@ func syntheticCalls[T se.Float]() []synthetic[T] {
 				}
 			}
 			segments, err := w.Finish()
-			return append(p, T(segments)), err
+			return join(p, []T{T(segments)}), err
 		}},
 	}
 }
@@ -834,3 +834,12 @@ func BenchmarkComputeWelchCgo(b *testing.B) { benchWelch(b, cgoAPI64()) }
 func BenchmarkKaiserGo(b *testing.B) { benchKaiser(b, goAPI[float64]()) }
 
 func BenchmarkKaiserCgo(b *testing.B) { benchKaiser(b, cgoAPI64()) }
+
+// join gives the lists one after the other in a new list.
+func join[T se.Float](parts ...[]T) []T {
+	var out []T
+	for _, p := range parts {
+		out = append(out, p...)
+	}
+	return out
+}
