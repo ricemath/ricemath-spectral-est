@@ -5,8 +5,8 @@
 generic
    type Real is digits <>;
    type Real_Array is array (Natural range <>) of Real;
-package Ricemath_Spectral_Est.Taper
-  with SPARK_Mode => Off  --  float arithmetic and elementary functions
+package Ricemath_Spectral_Est.Taper with
+    SPARK_Mode => Off  --  float arithmetic and elementary functions
 is
 
    --  Kaiser window of Out_Buf'Length points:

@@ -6,8 +6,8 @@
 generic
    type Real is digits <>;
    type Real_Array is array (Natural range <>) of Real;
-package Ricemath_Spectral_Est.Multitaper
-  with SPARK_Mode => Off  --  float arithmetic and elementary functions
+package Ricemath_Spectral_Est.Multitaper with
+    SPARK_Mode => Off  --  float arithmetic and elementary functions
 is
 
    --  The taper set: half bandwidth in bins, and the number of tapers.

@@ -70,9 +70,10 @@ is
       end if;
    end Check;
 
-   function Buffer
-     (Name : String; Needed, Found : Natural) return Outcome
-   is (if Found < Needed then Length_Of (Name, Needed, Found) else (Ok => True));
+   function Buffer (Name : String; Needed, Found : Natural) return Outcome
+   is (if Found < Needed
+       then Length_Of (Name, Needed, Found)
+       else (Ok => True));
 
    --  The values (sin, cos) of 2 pi r / n; exact at the quarter turns.
    procedure Exact (R, N : Natural; Sin, Cos : out Long_Float) is
@@ -104,7 +105,8 @@ is
    is
       Count : constant Natural := Set.Count;
       Total : constant Long_Long_Integer :=
-        Long_Long_Integer (Count) * Long_Long_Integer (N + 4)
+        Long_Long_Integer (Count)
+        * Long_Long_Integer (N + 4)
         + 5 * Long_Long_Integer (N);
       F     : constant Natural := Scratch'First;
    begin
@@ -127,7 +129,8 @@ is
       L.Weight := L.Im + Count;
       L.Table := L.Weight + Count;
       for R in 0 .. N - 1 loop
-         Exact (R, N, Scratch (L.Table + 2 * R), Scratch (L.Table + 2 * R + 1));
+         Exact
+           (R, N, Scratch (L.Table + 2 * R), Scratch (L.Table + 2 * R + 1));
       end loop;
       TP.Dpss
         (RO.To_F64 (Set.Half_Bandwidth),
@@ -203,7 +206,8 @@ is
       Bottom : Long_Float := 0.0;
    begin
       for T in 0 .. L.Count - 1 loop
-         Top := Top + S (L.Weight + T) * Single (S (L.Re + T), S (L.Im + T), Rate);
+         Top :=
+           Top + S (L.Weight + T) * Single (S (L.Re + T), S (L.Im + T), Rate);
       end loop;
       for T in 0 .. L.Count - 1 loop
          Bottom := Bottom + S (L.Weight + T);
@@ -249,7 +253,8 @@ is
       return Spec;
    end Adapt;
 
-   function Mean_Square (X : Real_Array; Rate : Long_Float) return Long_Float is
+   function Mean_Square (X : Real_Array; Rate : Long_Float) return Long_Float
+   is
       Sum : Long_Float := 0.0;
    begin
       for V of X loop
@@ -319,7 +324,9 @@ is
       Run (X, Rate, Set, True, Power, Scratch, Result);
    end Multitaper_Adaptive;
 
-   function Taper_Sum (L : Layout; S : F64_Array; T : Natural) return Long_Float is
+   function Taper_Sum
+     (L : Layout; S : F64_Array; T : Natural) return Long_Float
+   is
       Sum : Long_Float := 0.0;
    begin
       for J in 0 .. L.N - 1 loop
@@ -329,7 +336,9 @@ is
    end Taper_Sum;
 
    --  The F statistic at the bin of the current transforms.
-   function F_Value (L : Layout; S : F64_Array; Flats : Long_Float) return Long_Float is
+   function F_Value
+     (L : Layout; S : F64_Array; Flats : Long_Float) return Long_Float
+   is
       Line_Re : Long_Float := 0.0;
       Line_Im : Long_Float := 0.0;
       Rest    : Long_Float := 0.0;
@@ -349,7 +358,9 @@ is
       end loop;
       declare
          Top : constant Long_Float :=
-           Real_Of (L.Count - 1) * (Line_Re * Line_Re + Line_Im * Line_Im) * Flats;
+           Real_Of (L.Count - 1)
+           * (Line_Re * Line_Re + Line_Im * Line_Im)
+           * Flats;
       begin
          return (if Top = 0.0 then 0.0 else Top / Rest);
       end;
@@ -384,7 +395,8 @@ is
          return;
       end if;
       for T in 0 .. Set.Count - 1 loop
-         Flats := Flats + Taper_Sum (L, Scratch, T) * Taper_Sum (L, Scratch, T);
+         Flats :=
+           Flats + Taper_Sum (L, Scratch, T) * Taper_Sum (L, Scratch, T);
       end loop;
       for K in 0 .. Bins - 1 loop
          Transforms (X, L, Scratch, K);
@@ -455,7 +467,8 @@ is
       Result := (Ok => True);
       if Std_Dev'Length /= 1 and then Std_Dev'Length /= N then
          Result := Length_Of ("std_dev", N, Std_Dev'Length);
-      elsif not (for all V of Std_Dev => RO.Is_Finite (V) and then V >= 0.0) then
+      elsif not (for all V of Std_Dev => RO.Is_Finite (V) and then V >= 0.0)
+      then
          Result :=
            Invalid ("std_dev", "each value must be finite and nonnegative");
       elsif Lengths < Bins then
@@ -500,8 +513,10 @@ is
          return;
       end if;
       declare
-         Rate64 : constant Long_Float := RO.To_F64 (Rate);
-         Noise  : constant Long_Float := Mean_Square (X, Rate64);
+         Rate64                                    : constant Long_Float :=
+           RO.To_F64 (Rate);
+         Noise                                     : constant Long_Float :=
+           Mean_Square (X, Rate64);
          Value, Total, Squares, Variance, Expected : Long_Float;
       begin
          for K in 0 .. Bins - 1 loop
@@ -514,19 +529,27 @@ is
                Total := Total + Scratch (L.Weight + T);
             end loop;
             for T in 0 .. L.Count - 1 loop
-               Squares := Squares + Scratch (L.Weight + T) * Scratch (L.Weight + T);
+               Squares :=
+                 Squares + Scratch (L.Weight + T) * Scratch (L.Weight + T);
             end loop;
-            Variance_Terms (Std_Dev, L, Scratch, K, Rate64, Total, Variance, Expected);
+            Variance_Terms
+              (Std_Dev, L, Scratch, K, Rate64, Total, Variance, Expected);
             if Result.Ok then
-               To_Real (LF.Sqrt (Variance), Power_Std (Power_Std'First + K), Result);
-            end if;
-            if Result.Ok then
-               To_Real (Expected / Total / Rate64, Bias (Bias'First + K), Result);
+               To_Real
+                 (LF.Sqrt (Variance), Power_Std (Power_Std'First + K), Result);
             end if;
             if Result.Ok then
                To_Real
-                 ((if K = 0 or else (N mod 2 = 0 and then K = N / 2) then 1.0 else 2.0)
-                  * Total * Total / Squares,
+                 (Expected / Total / Rate64, Bias (Bias'First + K), Result);
+            end if;
+            if Result.Ok then
+               To_Real
+                 ((if K = 0 or else (N mod 2 = 0 and then K = N / 2)
+                   then 1.0
+                   else 2.0)
+                  * Total
+                  * Total
+                  / Squares,
                   Dof (Dof'First + K),
                   Result);
             end if;

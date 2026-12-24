@@ -13,7 +13,7 @@ is
 
    --  The f64 epsilon. A Natural is below 2**32, so the Rust u32 length
    --  checks have no case here.
-   Eps : constant Long_Float := 2.0 ** (-52);
+   Eps : constant Long_Float := 2.0**(-52);
 
    function Real_Of (N : Natural) return Long_Float
    is (Long_Float (N));
@@ -81,7 +81,9 @@ is
                Log_Ratio : constant Long_Float :=
                  B * (Root - 1.0) + Log_Scaled_I0 (B * Root) - Denominator;
                Value     : constant Long_Float :=
-                 (if N = 1 then 1.0 else Long_Float'Min (LF.Exp (Log_Ratio), 1.0));
+                 (if N = 1
+                  then 1.0
+                  else Long_Float'Min (LF.Exp (Log_Ratio), 1.0));
             begin
                Out_Buf (Out_Buf'First + I) := RO.From_F64 (Value);
             end;
@@ -92,11 +94,11 @@ is
 
    --  Scale each sample before summation to avoid overflow.
    procedure Window_Sums
-     (Window : Real_Array;
-      Scale  : out Long_Float;
-      Sum    : out Long_Float;
+     (Window  : Real_Array;
+      Scale   : out Long_Float;
+      Sum     : out Long_Float;
       Squares : out Long_Float;
-      Result : out Outcome) is
+      Result  : out Outcome) is
    begin
       Scale := 0.0;
       Sum := 0.0;
@@ -178,7 +180,9 @@ is
 
    --  Entry between rows i-1 and i. The endpoints are zero.
    function Off (M : Tridiagonal; I : Natural) return Long_Float
-   is (0.5 * (Real_Of (I) / Real_Of (M.N)) * (Real_Of (M.N - I) / Real_Of (M.N)));
+   is (0.5
+       * (Real_Of (I) / Real_Of (M.N))
+       * (Real_Of (M.N - I) / Real_Of (M.N)));
 
    --  The eigenvalue of the given rank, by bisection on the pivot signs.
    function Eigenvalue (M : Tridiagonal; Rank : Natural) return Long_Float is
@@ -226,7 +230,8 @@ is
          declare
             P : constant Long_Float :=
               Diagonal (M, I) - Eigen - Off (M, I) * Previous_Upper;
-            Q : constant Long_Float := (if abs P < 1.0e-18 then 1.0e-18 else P);
+            Q : constant Long_Float :=
+              (if abs P < 1.0e-18 then 1.0e-18 else P);
          begin
             Pivots (Pivots'First + I) := Q;
             Upper_Part (Upper_Part'First + I) := Off (M, I + 1) / Q;
@@ -247,7 +252,8 @@ is
    begin
       for I in 0 .. M.N - 1 loop
          Vector (V + I) :=
-           (Vector (V + I) - Off (M, I) * Previous) / Pivots (Pivots'First + I);
+           (Vector (V + I) - Off (M, I) * Previous)
+           / Pivots (Pivots'First + I);
          Previous := Vector (V + I);
       end loop;
       for I in reverse 0 .. M.N - 1 loop
@@ -271,11 +277,15 @@ is
                Dot  : Long_Float := 0.0;
             begin
                for I in 0 .. N - 1 loop
-                  Dot := Dot + Vector (Vector'First + I) * RO.To_F64 (Tapers (Base + I));
+                  Dot :=
+                    Dot
+                    + Vector (Vector'First + I)
+                      * RO.To_F64 (Tapers (Base + I));
                end loop;
                for I in 0 .. N - 1 loop
                   Vector (Vector'First + I) :=
-                    Vector (Vector'First + I) - Dot * RO.To_F64 (Tapers (Base + I));
+                    Vector (Vector'First + I)
+                    - Dot * RO.To_F64 (Tapers (Base + I));
                end loop;
             end;
          end loop;
@@ -304,7 +314,9 @@ is
    end Parity;
 
    --  The share of the energy of the vector inside the bandwidth.
-   function Concentration (Vector : F64_Array; Bandwidth : Long_Float) return Long_Float is
+   function Concentration
+     (Vector : F64_Array; Bandwidth : Long_Float) return Long_Float
+   is
       F      : constant Natural := Vector'First;
       Result : Long_Float := 2.0 * Bandwidth;
    begin
@@ -326,12 +338,12 @@ is
 
    --  The checks of Dpss, in the order of the Rust function.
    procedure Check_Dpss
-     (Half    : Real;
-      Count   : Natural;
-      Total   : Natural;
-      Ratios  : Natural;
-      Work    : Natural;
-      Result  : out Outcome)
+     (Half   : Real;
+      Count  : Natural;
+      Total  : Natural;
+      Ratios : Natural;
+      Work   : Natural;
+      Result : out Outcome)
    is
       N : constant Natural := (if Count = 0 then 0 else Total / Count);
       H : constant Long_Float := RO.To_F64 (Half);
@@ -340,11 +352,16 @@ is
       if Count = 0 then
          Result := Invalid ("count", "must be positive");
       elsif N = 0 or else Total mod Count /= 0 then
-         Result := Invalid ("out", "length must be count times a positive u32 length");
+         Result :=
+           Invalid ("out", "length must be count times a positive u32 length");
       elsif Count > N then
          Result := Invalid ("count", "must not exceed the taper length");
-      elsif not RO.Is_Finite (Half) or else H <= 0.0 or else H >= Real_Of (N) / 2.0 then
-         Result := Invalid ("half_bandwidth", "must be finite and in (0, n/2)");
+      elsif not RO.Is_Finite (Half)
+        or else H <= 0.0
+        or else H >= Real_Of (N) / 2.0
+      then
+         Result :=
+           Invalid ("half_bandwidth", "must be finite and in (0, n/2)");
       elsif Ratios < Count then
          Result := Length_Of ("ratios", Count, Ratios);
       elsif Long_Long_Integer (N) * 3 > Long_Long_Integer (Natural'Last) then
@@ -364,7 +381,13 @@ is
    is
       Half : constant Long_Float := RO.To_F64 (Half_Bandwidth);
    begin
-      Check_Dpss (Half_Bandwidth, Count, Out_Buf'Length, Ratios'Length, Work'Length, Result);
+      Check_Dpss
+        (Half_Bandwidth,
+         Count,
+         Out_Buf'Length,
+         Ratios'Length,
+         Work'Length,
+         Result);
       if not Result.Ok then
          return;
       end if;
@@ -387,7 +410,10 @@ is
                for I in 0 .. N - 1 loop
                   Vector (W + I) :=
                     Sine
-                      (Pi * (Real_Of (I) + 0.5) * (Real_Of (K) + 1.0) / Real_Of (N));
+                      (Pi
+                       * (Real_Of (I) + 0.5)
+                       * (Real_Of (K) + 1.0)
+                       / Real_Of (N));
                end loop;
                for Pass in 1 .. 8 loop
                   Solve (Matrix, Vector, Pivots, Upper);
@@ -416,10 +442,12 @@ is
                declare
                   Sign_Test : constant Long_Float :=
                     (if K mod 2 = 0 then Sum else Vector (W));
-                  Sign      : constant Long_Float := (if Sign_Test < 0.0 then -1.0 else 1.0);
+                  Sign      : constant Long_Float :=
+                    (if Sign_Test < 0.0 then -1.0 else 1.0);
                begin
                   for I in 0 .. N - 1 loop
-                     Out_Buf (Start + I) := RO.From_F64 (Sign * Vector (W + I));
+                     Out_Buf (Start + I) :=
+                       RO.From_F64 (Sign * Vector (W + I));
                   end loop;
                end;
                Ratios (Ratios'First + K) :=
