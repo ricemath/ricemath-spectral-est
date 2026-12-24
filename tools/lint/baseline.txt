@@ -1,3 +1,4 @@
 # Only shrinks; a new exception adds its line in the same change.
 src/float.rs 1
 src/spread.rs 2
+src/lightcurve.rs 7

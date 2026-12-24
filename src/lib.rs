@@ -21,6 +21,7 @@ pub mod cross;
 mod error;
 mod float;
 mod frames;
+pub mod lightcurve;
 mod multitaper;
 mod phase;
 mod spread;

@@ -9,6 +9,8 @@ readme = "README.md"
 keywords = ["spectrum", "welch", "lomb-scargle", "multitaper", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-spectral-est"
+# The fetched papers are for reading only; they are not part of the package.
+exclude = ["docs/sources/"]
 
 [lib]
 name = "ricemath_spectral_est"

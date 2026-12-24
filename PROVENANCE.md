@@ -21,3 +21,14 @@ FFTW, NFFT3 and every other GPL or LGPL code: do not read, run or copy it.
 | numpy | BSD-3-Clause | called by the fixture generator |
 | scipy | BSD-3-Clause | called by the fixture generator |
 | https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-23 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
+| https://arxiv.org/pdf/1604.05858 | 2026-12-24 | 2f0eb53f8fa9ffe9a279a732bb4e00b952056cfc8409ae66ef317d4d0703e0b9 | docs/sources/arxiv-1604.05858.pdf |
+
+## Papers
+
+| Document | Terms | What is used |
+|---|---|---|
+| Kozlowski 2016, "Revisiting stochastic variability of AGNs with structure functions", arXiv:1604.05858 (`docs/sources/arxiv-1604.05858.pdf`, `read: direct`) | arXiv e-print, non-exclusive licence or more open: read and cite, do not republish | Eq. 7 and Eq. 9: the noise-corrected structure function `SF_true^2 = SF_obs^2 - 2 s_n^2`, `SF_obs = rms[y(t) - y(t+dt)]`. Used by `lightcurve::structure_function`. The file is not in the published package (`exclude` in `Cargo.toml`). |
+
+The functions `interpolated_cross_correlation` and `discrete_correlation` are derived from the definitions (`read: none`, `locator: missing`). The papers astro-ph/0307420 (Vaughan et al. 2003) and 1302.1508 (Alexander 2013) are not yet fetched: `excess_variance` and `correlation_interval` wait for them.
+| https://arxiv.org/pdf/astro-ph/0307420 | 2026-12-24 | 37f87de46c9eb4a8978b2f66afb1810cd0da34e82fd798eb5cd8f106dc68b5d3 | docs/sources/arxiv-astro-ph-0307420.pdf |
+| https://arxiv.org/pdf/1302.1508 | 2026-12-24 | e92b168148e7e1bf2cb240ecb4de1e7be2f82eaf448aca77d301ddb064014901 | docs/sources/arxiv-1302.1508.pdf |
