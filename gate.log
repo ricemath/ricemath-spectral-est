@@ -1047,3 +1047,21 @@ ok   four threads give the same result
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/spectral-est	26.031s
+ok  	ricemath.com/spectral-est/cgo	12.559s
+?   	ricemath.com/spectral-est/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/spectral-est	0.011s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/spectral-est/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkComputeWelchGo-88     	       1	    139301 ns/op
+BenchmarkComputeWelchCgo-88    	       1	    175343 ns/op
+BenchmarkKaiserGo-88           	       1	      2489 ns/op
+BenchmarkKaiserCgo-88          	       1	      7028 ns/op
+PASS
+ok  	ricemath.com/spectral-est/cgo	0.048s
+?   	ricemath.com/spectral-est/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
