@@ -28,6 +28,10 @@ jobs:
           toolchain: ${{ env.LIB_TOOLCHAIN }}
           components: clippy, rustfmt
       - run: cargo fetch --locked
+      - name: Build the WebAssembly file that the Node test reads
+        run: |
+          rustup target add wasm32-unknown-unknown
+          bash wasm/build-npm.sh
       - run: cargo test --workspace --locked --release
       - name: The tag is v plus the version of Cargo.toml
         if: startsWith(github.ref, 'refs/tags/')
