@@ -1,0 +1,37 @@
+package body Ricemath_Spectral_Est with SPARK_Mode => On is
+
+   function Make (S : String) return Text is
+      R : Text;
+   begin
+      R.Data (1 .. S'Length) := S;
+      R.Len := S'Length;
+      return R;
+   end Make;
+
+   function Image (T : Text) return String is
+   begin
+      return T.Data (1 .. T.Len);
+   end Image;
+
+   function Number (N : Natural) return String is
+      Digits_Text : constant String := Natural'Image (N);
+   begin
+      return Digits_Text (Digits_Text'First + 1 .. Digits_Text'Last);
+   end Number;
+
+   function Message (E : Error) return String is
+   begin
+      case E.Kind is
+         when Invalid_Input =>
+            return Image (E.Input_Name) & ": " & Image (E.Input_Reason);
+         when Length =>
+            return Image (E.Length_Name) & ": length " & Number (E.Found)
+              & ", expected " & Number (E.Expected);
+         when Overflow =>
+            return Image (E.Function_Name) & ": the value does not fit";
+         when Write =>
+            return "the writer reported an error";
+      end case;
+   end Message;
+
+end Ricemath_Spectral_Est;

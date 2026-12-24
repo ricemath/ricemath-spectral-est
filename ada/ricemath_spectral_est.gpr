@@ -13,7 +13,7 @@ project Ricemath_Spectral_Est is
          "-ffp-contract=off", "-O1",
          "-gnaty3", "-gnatya", "-gnatyb", "-gnatyc", "-gnatye", "-gnatyf",
          "-gnatyh", "-gnatyi", "-gnatyk", "-gnatyl", "-gnatym", "-gnatyn",
-         "-gnatyp", "-gnatyr", "-gnatyt", "-gnatyx");
+         "-gnatyp", "-gnatyr", "-gnatyt", "-gnatyx", "-gnatyM100");
    end Compiler;
 
    package Check is
