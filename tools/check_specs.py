@@ -38,9 +38,30 @@ KEYS = (
     "types",
 )
 ROUTES = {"O", "S", "X", "P"}
+TEXT_KEYS = ("signatures", "formula", "range_note", "summary", "types")
 TOP = re.compile(r"^([a-z_]+):[ ]?(.*)$")
 FN = re.compile(r"^(\s*)pub (?:const )?fn (\w+)")
 IMPL = re.compile(r"^impl(?:<[^>]*>)?\s+(?:[\w:]+(?:<[^>]*>)?\s+for\s+)?(\w+)")
+
+
+def pair_of(text: str) -> tuple[str, str] | None:
+    """Split `key: value` into its two parts, or return None."""
+    match = re.match(r"^\s*([a-z_]+):[ ]?(.*)$", text)
+    return (match.group(1), match.group(2).strip("\"'")) if match else None
+
+
+def add_line(value: list, mode: str, line: str) -> None:
+    """Add one indented line to a block or a list."""
+    if mode == "block":
+        value.append(line[2:] if line.startswith("  ") else line.strip())
+    elif line.startswith("  - "):
+        item = line[4:].strip()
+        pair = pair_of(item)
+        value.append({pair[0]: pair[1]} if pair else item)
+    elif line.strip() and value and isinstance(value[-1], dict):
+        pair = pair_of(line)
+        if pair:
+            value[-1][pair[0]] = pair[1]
 
 
 def parse(text: str) -> dict[str, object]:
@@ -52,30 +73,16 @@ def parse(text: str) -> dict[str, object]:
         top = TOP.match(line)
         if top and not line.startswith(" "):
             key, rest = top.group(1), top.group(2).strip()
-            if rest == "|":
-                found[key], mode = [], "block"
-            elif rest == "":
-                found[key], mode = [], "list"
-            else:
-                found[key], mode = rest.strip("\"'"), ""
+            mode = {"|": "block", "": "list"}.get(rest, "")
+            found[key] = [] if mode else rest.strip("\"'")
             continue
         value = found.get(key)
-        if not isinstance(value, list) or line.startswith("#"):
-            continue
-        if mode == "block":
-            value.append(line[2:] if line.startswith("  ") else line.strip())
-        elif line.startswith("  - "):
-            item = line[4:].strip()
-            pair = re.match(r"^([a-z_]+):[ ]?(.*)$", item)
-            value.append({pair.group(1): pair.group(2).strip("\"'")} if pair else item)
-        elif line.strip() and value and isinstance(value[-1], dict):
-            pair = re.match(r"^\s+([a-z_]+):[ ]?(.*)$", line)
-            if pair:
-                value[-1][pair.group(1)] = pair.group(2).strip("\"'")
-    for key, value in found.items():
-        if isinstance(value, list) and value and all(isinstance(v, str) for v in value):
-            if key in {"signatures", "formula", "range_note", "summary", "types"}:
-                found[key] = "\n".join(value).strip()
+        if isinstance(value, list) and not line.startswith("#"):
+            add_line(value, mode, line)
+    for key in TEXT_KEYS:
+        value = found.get(key)
+        if isinstance(value, list):
+            found[key] = "\n".join(str(v) for v in value).strip()
     return found
 
 
@@ -131,16 +138,19 @@ def check_spec(path: Path, spec: dict[str, object], sources: dict[str, str]) -> 
             faults.append(f"{where}: function {function} does not exist in module {module}")
         if not re.search(rf"fn {re.escape(short)}\b", str(spec["signatures"])):
             faults.append(f"{where}: no signature for {function}")
-    for chunk in re.split(r"\n\s*\n", str(spec["signatures"])):
-        if chunk.strip() and normal(chunk) not in normal(source):
-            faults.append(f"{where}: a signature is not in src/{module}.rs: {chunk.strip()[:40]}")
+    chunks = [c.strip() for c in re.split(r"\n\s*\n", str(spec["signatures"])) if c.strip()]
+    faults.extend(
+        f"{where}: a signature is not in src/{module}.rs: {c[:40]}"
+        for c in chunks
+        if normal(c) not in normal(source)
+    )
     faults += check_fixture(where, str(spec["fixture"]))
     faults += check_lists(where, spec)
     return faults
 
 
 def check_fixture(where: str, fixture: str) -> list[str]:
-    """The fixture is `none`, or a file and `function=a,b` of its column `function`."""
+    """Check a fixture: `none`, or a file and `function=a,b` of its column `function`."""
     if fixture == "none":
         return []
     match = re.match(r"^(\S+) function=(\S+)$", fixture)
@@ -158,7 +168,8 @@ def check_fixture(where: str, fixture: str) -> list[str]:
 def check_lists(where: str, spec: dict[str, object]) -> list[str]:
     """Check the citations and the validation lists."""
     faults = []
-    for item in spec["citations"] if isinstance(spec["citations"], list) else []:
+    citations = spec["citations"] if isinstance(spec["citations"], list) else []
+    for item in citations:
         if not isinstance(item, dict) or not {"source", "locator", "read"} <= item.keys():
             faults.append(f"{where}: a citation needs source, locator and read")
         elif item["read"] not in {"direct", "none"}:

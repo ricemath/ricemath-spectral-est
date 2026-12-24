@@ -43,8 +43,11 @@ validation:
     what: 24 fixture rows each of H1 and H2 against a direct sum in the generator
     test: tests/cross.rs::transfer_functions_match_the_direct_sum
   - route: P
-    what: a scaled copy gives the gain, and a delay gives a negative linear phase
+    what: a delay gives a negative linear phase
     test: tests/cross.rs::delay_gives_negative_linear_phase
+  - route: P
+    what: a scaled copy gives the gain
+    test: tests/cross.rs::scaled_copy_has_unit_coherence_and_the_gain
   - route: P
     what: invalid input gives errors
     test: tests/cross.rs::invalid_inputs_give_errors
