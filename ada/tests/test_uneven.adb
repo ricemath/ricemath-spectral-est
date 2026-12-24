@@ -248,7 +248,7 @@ package body Test_Uneven is
          Tm, Y   : Real_Array (0 .. 29);
          F       : Real_Array (0 .. 7);
          A, B    : Real_Array (0 .. 7) := [others => R (0.0)];
-         Scratch : F64_Array (0 .. 2 * 512 + 6 * 8 - 1) := [others => 0.0];
+         Scratch : F64_Array (0 .. 2 * 256 + 6 * 8 - 1) := [others => 0.0];
          Len     : Natural;
          Res     : Outcome;
       begin
