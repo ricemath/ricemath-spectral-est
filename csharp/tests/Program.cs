@@ -252,7 +252,11 @@ internal static class Program
                 var got = SpectralEst.Coherence(x, y, rate, win, overlap, detrend, scaling);
                 for (var k = 0; k < want.Length; k++)
                 {
-                    Close(got[k], want[k], limit, "coherence");
+                    // A fixture value of zero marks an undefined bin; the Rust test skips it too.
+                    if (want[k] != 0.0)
+                    {
+                        Close(got[k], want[k], limit, "coherence");
+                    }
                 }
 
                 continue;
