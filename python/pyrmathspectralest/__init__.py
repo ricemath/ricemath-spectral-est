@@ -313,58 +313,23 @@ def periodogram(x: Reals, rate: float, window: Reals, scaling: str = "density", 
 
     Example: ``periodogram([1.0] * 4, 2.0, [1.0] * 4, detrend="none")`` gives ``[2.0, 0.0, 0.0]``.
     """
-    xs = reals("x", x)
-    ws = reals("window", window)
-    return call(
-        "rm_spectralest_periodogram",
-        [("x", "Vf"), ("rate", "f"), ("window", "Vf"), ("detrend", "u"), ("scaling", "u"), ("out", "Bf"), ("scratch", "Bf")],
-        {
-            "x": xs,
-            "rate": rate,
-            "window": ws,
-            "detrend": _choose("detrend", detrend, _DETREND),
-            "scaling": _choose("scaling", scaling, _SCALING),
-            "out": len(ws) // 2 + 1,
-            "scratch": 3 * len(ws),
-        },
-    )["out"]
+    xs, ws = reals("x", x), reals("window", window)
+    sig = [("x", "Vf"), ("rate", "f"), ("window", "Vf"), ("detrend", "u"), ("scaling", "u"), ("out", "Bf"), ("scratch", "Bf")]
+    args = {"x": xs, "rate": rate, "window": ws, "detrend": _choose("detrend", detrend, _DETREND)}
+    args |= {"scaling": _choose("scaling", scaling, _SCALING), "out": len(ws) // 2 + 1, "scratch": 3 * len(ws)}
+    return call("rm_spectralest_periodogram", sig, args)["out"]
 
 
 def _cross(
     name: str, kind: str, x: Reals, y: Reals, rate: float, window: Reals, overlap: int, detrend: str, scaling: str
 ) -> list[float]:
-    xs = reals("x", x)
-    ys = reals("y", y)
-    ws = reals("window", window)
-    bins = len(ws) // 2 + 1
-    r = call(
-        "rm_spectralest_" + name,
-        [
-            ("x", "Vf"),
-            ("y", "Vf"),
-            ("rate", "f"),
-            ("window", "Vf"),
-            ("overlap", "z"),
-            ("detrend", "u"),
-            ("scaling", "u"),
-            ("out", kind),
-            ("scratch", "Bf"),
-            ("result", "Bz"),
-        ],
-        {
-            "x": xs,
-            "y": ys,
-            "rate": rate,
-            "window": ws,
-            "overlap": overlap,
-            "detrend": _choose("detrend", detrend, _DETREND),
-            "scaling": _choose("scaling", scaling, _SCALING),
-            "out": bins,
-            "scratch": 2 * len(ws),
-            "result": 1,
-        },
-    )
-    return r["out"]
+    xs, ys, ws = reals("x", x), reals("y", y), reals("window", window)
+    sig = [("x", "Vf"), ("y", "Vf"), ("rate", "f"), ("window", "Vf"), ("overlap", "z"), ("detrend", "u"),
+           ("scaling", "u"), ("out", kind), ("scratch", "Bf"), ("result", "Bz")]
+    args = {"x": xs, "y": ys, "rate": rate, "window": ws, "overlap": overlap, "out": len(ws) // 2 + 1}
+    args |= {"detrend": _choose("detrend", detrend, _DETREND), "scaling": _choose("scaling", scaling, _SCALING)}
+    args |= {"scratch": 2 * len(ws), "result": 1}
+    return call("rm_spectralest_" + name, sig, args)["out"]
 
 
 def cross_spectrum(
