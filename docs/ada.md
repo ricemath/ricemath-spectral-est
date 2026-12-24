@@ -1,0 +1,849 @@
+# SpectralEst for Ada
+
+**Languages:** [Rust](../README.md) | [C](c-api.md) | [Excel](excel.md) | [MATLAB and Octave](matlab.md) | [Perl](perl.md) | [Go](go.md) | Ada
+
+SpectralEst tells you which frequencies are in a signal and how much power each one has.
+It works on evenly timed and on unevenly timed samples, and it can say how sure it is of each answer.
+The Ada crate `ricemath_spectral_est` is a native Ada 2022 port of every function of the Rust library.
+See [the plain-words guide](pages/functions.md) for the ideas behind each function.
+
+## Install
+
+The crate is not in the Alire index yet. When it is, add it to your crate with Alire:
+
+```text
+alr with ricemath_spectral_est
+```
+
+Until then, use it from a clone of the repository. Run this command in your crate:
+
+```text
+alr with ricemath_spectral_est --use=../ricemath-spectral-est/ada
+```
+
+You can also use the project file `ada/ricemath_spectral_est.gpr` with `gprbuild`. You need a GNAT compiler for Ada 2022.
+
+## Quick start
+
+Copy this program. The test `ada/tests/test_docs.adb` checks that it is the same as `ada/examples/quick_start.adb`. The program makes a Kaiser window and a Hann window. The last part shows an error.
+
+<!-- code of ada/examples/quick_start.adb -->
+
+```ada
+with Ada.Long_Float_Text_IO;
+with Ada.Text_IO;
+with Ricemath_Spectral_Est;
+with Ricemath_Spectral_Est.Taper;
+with Ricemath_Spectral_Est.Window;
+
+procedure Quick_Start is
+   use Ricemath_Spectral_Est;
+
+   package Taper is new Ricemath_Spectral_Est.Taper (Long_Float, F64_Array);
+   package Window is new Ricemath_Spectral_Est.Window (Long_Float, F64_Array);
+
+   Kaiser_Window : F64_Array (0 .. 4) := [others => 0.0];
+   Hann_Window   : F64_Array (0 .. 3) := [others => 0.0];
+   Gain          : Long_Float;
+   Bandwidth     : Long_Float;
+   Result        : Outcome;
+
+   procedure Show (Name : String; Value : Long_Float) is
+   begin
+      Ada.Text_IO.Put (Name & " = ");
+      Ada.Long_Float_Text_IO.Put (Value, Fore => 1, Aft => 6, Exp => 0);
+      Ada.Text_IO.New_Line;
+   end Show;
+begin
+   Taper.Kaiser (5.0, Kaiser_Window, Result);
+   if not Result.Ok then
+      Ada.Text_IO.Put_Line ("error: " & Message (Result.Failure));
+      return;
+   end if;
+   for I in Kaiser_Window'Range loop
+      Show ("kaiser(" & Natural'Image (I) (2 .. 2) & ")", Kaiser_Window (I));
+   end loop;
+
+   Taper.Coherent_Gain (Kaiser_Window, Gain, Result);
+   Show ("coherent gain", Gain);
+   Taper.Noise_Bandwidth (Kaiser_Window, Bandwidth, Result);
+   Show ("noise bandwidth", Bandwidth);
+
+   Window.Cosine_Window (Hann, Periodic, Hann_Window, Result);
+   for I in Hann_Window'Range loop
+      Show ("hann(" & Natural'Image (I) (2 .. 2) & ")", Hann_Window (I));
+   end loop;
+
+   --  An error case: beta must not be negative.
+   Taper.Kaiser (-1.0, Kaiser_Window, Result);
+   if not Result.Ok then
+      Ada.Text_IO.Put_Line ("error: " & Message (Result.Failure));
+   end if;
+end Quick_Start;
+```
+
+The printed output is:
+
+<!-- output of ada/examples/quick_start.adb -->
+
+```text
+kaiser(0) = 0.036711
+kaiser(1) = 0.552852
+kaiser(2) = 1.000000
+kaiser(3) = 0.552852
+kaiser(4) = 0.036711
+coherent gain = 0.435825
+noise bandwidth = 1.699438
+hann(0) = 0.000000
+hann(1) = 0.500000
+hann(2) = 1.000000
+hann(3) = 0.500000
+error: beta: must be finite and nonnegative
+```
+
+The test runs the program and compares each line of its output with this block. When one line is different, the test fails and names the line.
+
+## Functions
+
+Each package is generic. You give it the number type `Real` and its array type. For example, `Taper` is made with `Ricemath_Spectral_Est.Taper (Long_Float, F64_Array)`.
+The packages with complex numbers also take an instance of `Complex_Types`. Your arrays and buffers belong to you: a subprogram writes into them and does not allocate.
+Every subprogram has an `out` parameter `Result` of type `Outcome`. The name in the table is the Ada name; the Rust name is in the third column.
+
+| Ada subprogram | Package | Rust function | What it does |
+| --- | --- | --- | --- |
+| [`Cosine_Window`](#cosine_window) | `Window` | `cosine_window` | Makes a window from a short sum of cosines (Hann, Hamming, Blackman and others). |
+| [`Kaiser`](#kaiser) | `Taper` | `kaiser` | Fills a buffer with a Kaiser window. |
+| [`Coherent_Gain`](#coherent_gain) | `Taper` | `coherent_gain` | Gives the mean of a window. |
+| [`Noise_Bandwidth`](#noise_bandwidth) | `Taper` | `noise_bandwidth` | Gives the equivalent noise bandwidth of a window, in bins. |
+| [`Dpss`](#dpss) | `Taper` | `dpss` | Makes Slepian tapers and their energy ratios. |
+| [`Multitaper`](#multitaper) | `Multitaper` | `multitaper` | Estimates the power density with equal taper weights. |
+| [`Multitaper_Adaptive`](#multitaper_adaptive) | `Multitaper` | `multitaper_adaptive` | Estimates the power density with adaptive taper weights. |
+| [`Multitaper_F_Test`](#multitaper_f_test) | `Multitaper` | `multitaper_f_test` | Tests each frequency for a pure tone. |
+| [`Multitaper_U`](#multitaper_u) | `Multitaper` | `multitaper_u` | Estimates the power density and its uncertainty. |
+| [`Tone_Frequency`](#tone_frequency) | `Tone` | `tone_frequency` | Finds the frequency of the strongest tone. |
+| [`Tone_Frequency_U`](#tone_frequency_u) | `Tone` | `tone_frequency_u` | Finds the frequency of the strongest tone and its uncertainty. |
+| [`Naff`](#naff) | `Tone` | `naff` | Finds the strongest frequencies, strongest first. |
+| [`Polar`](#polar) | `Uncertainty` | `polar` | Turns a complex value and its variance into amplitude and phase with uncertainties. |
+| [`Stft`](#stft) | `Frames` | `stft` | Makes the short-time Fourier transform. |
+| [`Istft`](#istft) | `Frames` | `istft` | Goes back from frames to samples. |
+| [`Analytic_Signal`](#analytic_signal) | `Frames` | `analytic_signal` | Makes the complex analytic signal of a real signal. |
+| [`Stft_U`](#stft_u) | `Frames` | `stft_u` | Makes the STFT with the variance of each bin. |
+| [`Analytic_Signal_U`](#analytic_signal_u) | `Frames` | `analytic_signal_u` | Makes the analytic signal with the variance of each sample. |
+| [`Lomb_Scargle`](#lomb_scargle) | `Uneven` | `lomb_scargle` | Finds periods in samples taken at uneven times. |
+| [`Fast_Scratch_Len`](#fast_scratch_len) | `Uneven` | `fast_scratch_len` | Gives the work space size that `Lomb_Scargle_Fast` needs. |
+| [`Lomb_Scargle_Fast`](#lomb_scargle_fast) | `Uneven` | `lomb_scargle_fast` | Gives a fast approximation of `Lomb_Scargle`. |
+| [`Lomb_Scargle_U`](#lomb_scargle_u) | `Uneven` | `lomb_scargle_u` | Gives `Lomb_Scargle` with its uncertainty. |
+| [`False_Alarm_Probability`](#false_alarm_probability) | `Uneven` | `false_alarm_probability` | Gives the chance that noise makes a peak this high. |
+| [`Start`](#start) | `Welch` | `Welch::new` | Starts a streamed Welch estimate. |
+| [`Push`](#push) | `Welch` | `Welch::push` | Adds samples to a streamed Welch estimate. |
+| [`Finish`](#finish) | `Welch` | `Welch::finish` | Ends a streamed Welch estimate. |
+| [`Welch`](#welch) | `Welch` | `welch` | Estimates the one-sided power by Welch averaging. |
+| [`Welch_U`](#welch_u) | `Welch` | `welch_u` | Gives `Welch` with its uncertainty. |
+
+These types are also public: `Outcome`, `Error`, `Weighting`, `Scaling`, `Detrend`, `Cosine_Window`, `Symmetry`, `Welch_Options`, `Lomb_Scargle_Options`, `Tapers`, `Complex` and `Complex_Variance`.
+### `Cosine_Window`
+
+**In plain words:** Makes a window from a short sum of cosines (Hann, Hamming, Blackman and others). The Rust function is `cosine_window`.
+
+**Call:** `Window.Cosine_Window (Kind, Form, Out_Buf, Result)`; the package is `Window`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Kind` | `Cosine_Window` | none | Which window. | Rectangular, Hann, Hamming, Blackman, Blackman_Harris or Flat_Top. |
+| `Form` | `Symmetry` | none | Symmetric or Periodic. | Periodic for spectral work. |
+| `Out_Buf` | `Real_Array` | none | Output; its length is the window length. | 1 or more points. |
+
+**Result:** `Out_Buf` holds the window. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `length` when `Out_Buf` is empty. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** See the quick start. It makes a periodic Hann window of 4 points. The printed output is:
+
+```text
+hann(0) = 0.000000
+hann(1) = 0.500000
+hann(2) = 1.000000
+hann(3) = 0.500000
+```
+
+**Method:** The window is the sum of (-1)**j * a(j) * cos(2 pi j i / m). The buffer is not changed on an error.
+
+### `Kaiser`
+
+**In plain words:** Fills a buffer with a Kaiser window. The Rust function is `kaiser`.
+
+**Call:** `Taper.Kaiser (Beta, Out_Buf, Result)`; the package is `Taper`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Beta` | `Real` | none | Shape; 0 gives a flat window. | Finite, not negative. |
+| `Out_Buf` | `Real_Array` | none | Output; its length is the window length. | 1 or more points. |
+
+**Result:** `Out_Buf` holds the window. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `beta`; `length` for `out`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** See the quick start. It makes a Kaiser window of 5 points with `Beta` 5.0, and then the error case with `Beta` -1.0. The printed output is:
+
+```text
+kaiser(0) = 0.036711
+kaiser(1) = 0.552852
+kaiser(2) = 1.000000
+kaiser(3) = 0.552852
+kaiser(4) = 0.036711
+error: beta: must be finite and nonnegative
+```
+
+**Method:** w(i) = I0 (beta * sqrt (1 - r*r)) / I0 (beta), with r = 2 i / (n - 1) - 1.
+
+### `Coherent_Gain`
+
+**In plain words:** Gives the mean of a window. The Rust function is `coherent_gain`.
+
+**Call:** `Taper.Coherent_Gain (Window, Value, Result)`; the package is `Taper`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Window` | `Real_Array` | none | Window values. | Finite; 1 or more points. |
+
+**Result:** `Value` is the mean of the window. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `window`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** See the quick start. It gives the gain of the Kaiser window above. The printed output is:
+
+```text
+coherent gain = 0.435825
+```
+
+**Method:** The sum of the window divided by its length.
+
+### `Noise_Bandwidth`
+
+**In plain words:** Gives the equivalent noise bandwidth of a window, in bins. The Rust function is `noise_bandwidth`.
+
+**Call:** `Taper.Noise_Bandwidth (Window, Value, Result)`; the package is `Taper`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Window` | `Real_Array` | none | Window values. | Finite; 1 or more points; not all zero. |
+
+**Result:** `Value` is the bandwidth in bins. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `window`; `overflow` when the result is not finite. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** See the quick start. It gives the bandwidth of the Kaiser window above. The printed output is:
+
+```text
+noise bandwidth = 1.699438
+```
+
+**Method:** n * sum (w * w) / sum (w) ** 2.
+
+### `Dpss`
+
+**In plain words:** Makes Slepian tapers and their energy ratios. The Rust function is `dpss`.
+
+**Call:** `Taper.Dpss (Half_Bandwidth, Count, Out_Buf, Ratios, Work, Result)`; the package is `Taper`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Half_Bandwidth` | `Real` | bins | Time-bandwidth product. | Finite; above 0 and below n / 2. |
+| `Count` | `Natural` | none | Number of tapers. | 1 to n. |
+| `Out_Buf` | `Real_Array` | none | Output: Count tapers, one after the other. | Length Count times n. |
+| `Ratios` | `Real_Array` | none | Output: energy ratio of each taper. | At least Count places. |
+| `Work` | `F64_Array` | none | Work space. | At least 3 * n places. |
+
+**Result:** `Out_Buf` holds the tapers (sum of squares 1). `Ratios` holds values from 0 to 1. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `count` or `half_bandwidth`; `length` for `out`, `ratios` or `work`; `overflow`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** Make the package, fill the buffers with your data and call `Taper.Dpss (Half_Bandwidth, Count, Out_Buf, Ratios, Work, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `dpss` with real data and checks every output value.
+
+**Method:** The tapers are the eigenvectors of the Slepian matrix with the largest eigenvalues.
+
+### `Multitaper`
+
+**In plain words:** Estimates the power density with equal taper weights. The Rust function is `multitaper`.
+
+**Call:** `Multitaper.Multitaper (X, Rate, Set, Power, Scratch, Result)`; the package is `Multitaper`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `X` | `Real_Array` | signal unit | Samples. | Finite; 1 or more. |
+| `Rate` | `Real` | samples per second | Sample rate. | Finite, above 0. |
+| `Set` | `Tapers` | none | Half bandwidth and taper count. | Count 1 to n. |
+| `Power` | `Real_Array` | signal unit squared per hertz | Output, bins 0 to n / 2. | At least n / 2 + 1 places. |
+| `Scratch` | `F64_Array` | none | Work space. | Count * (n + 4) + 5 * n places. |
+
+**Result:** `Power` holds the power density. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `rate`, `x` or `tapers`; `length` for `power` or `scratch`; `overflow`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** Make the package, fill the buffers with your data and call `Multitaper.Multitaper (X, Rate, Set, Power, Scratch, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `multitaper` with real data and checks every output value.
+
+**Method:** The mean of the tapered periodograms.
+
+### `Multitaper_Adaptive`
+
+**In plain words:** Estimates the power density with adaptive taper weights. The Rust function is `multitaper_adaptive`.
+
+**Call:** `Multitaper.Multitaper_Adaptive (X, Rate, Set, Power, Scratch, Result)`; the package is `Multitaper`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `X` | `Real_Array` | signal unit | Samples. | Finite; 1 or more. |
+| `Rate` | `Real` | samples per second | Sample rate. | Finite, above 0. |
+| `Set` | `Tapers` | none | Half bandwidth and taper count. | Count 1 to n. |
+| `Power` | `Real_Array` | signal unit squared per hertz | Output. | At least n / 2 + 1 places. |
+| `Scratch` | `F64_Array` | none | Work space. | As `Multitaper`. |
+
+**Result:** `Power` holds the power density. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. The errors of `Multitaper`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** Make the package, fill the buffers with your data and call `Multitaper.Multitaper_Adaptive (X, Rate, Set, Power, Scratch, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `multitaper_adaptive` with real data and checks every output value.
+
+**Method:** The weights of Thomson (1982), found by iteration.
+
+### `Multitaper_F_Test`
+
+**In plain words:** Tests each frequency for a pure tone. The Rust function is `multitaper_f_test`.
+
+**Call:** `Multitaper.Multitaper_F_Test (X, Rate, Set, F, Scratch, Result)`; the package is `Multitaper`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `X` | `Real_Array` | signal unit | Samples. | Finite; 1 or more. |
+| `Rate` | `Real` | samples per second | Sample rate. | Finite, above 0. |
+| `Set` | `Tapers` | none | Half bandwidth and taper count. | Count 2 to n. |
+| `F` | `Real_Array` | none | Output F statistic, bins 0 to n / 2. | At least n / 2 + 1 places. |
+| `Scratch` | `F64_Array` | none | Work space. | As `Multitaper`. |
+
+**Result:** `F` holds the F statistic of each bin. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. The errors of `Multitaper`; `tapers` when `Count` is below 2. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** Make the package, fill the buffers with your data and call `Multitaper.Multitaper_F_Test (X, Rate, Set, F, Scratch, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `multitaper_f_test` with real data and checks every output value.
+
+**Method:** Thomson F statistic of a line: (count - 1) |mu|**2 sum (s) / sum of the residual energies.
+
+### `Multitaper_U`
+
+**In plain words:** Estimates the power density and its uncertainty. The Rust function is `multitaper_u`.
+
+**Call:** `Multitaper.Multitaper_U (X, Std_Dev, Rate, Set, Mode, Power, Power_Std, Bias, Dof, Scratch, Result)`; the package is `Multitaper`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `X` | `Real_Array` | signal unit | Samples. | Finite; 1 or more. |
+| `Std_Dev` | `Real_Array` | signal unit | Standard uncertainty: one value, or one per sample. | Finite, not negative. |
+| `Rate` | `Real` | samples per second | Sample rate. | Finite, above 0. |
+| `Set` | `Tapers` | none | Half bandwidth and taper count. | Count 1 to n. |
+| `Mode` | `Weighting` | none | Equal or Adaptive. | Either value. |
+| `Power, Power_Std, Bias, Dof` | `Real_Array` | see Result | Outputs. | At least n / 2 + 1 places each. |
+| `Scratch` | `F64_Array` | none | Work space. | As `Multitaper`. |
+
+**Result:** `Power` is the power density. `Power_Std` is its standard uncertainty. `Bias` is the expected bias from the sample noise. `Dof` is the degrees of freedom. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. The errors of `Multitaper`; `invalid input` for `std_dev`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** Make the package, fill the buffers with your data and call `Multitaper.Multitaper_U (X, Std_Dev, Rate, Set, Mode, Power, Power_Std, Bias, Dof, Scratch, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `multitaper_u` with real data and checks every output value.
+
+**Method:** The first derivative of the power gives the uncertainty. `Power` has the bits of the plain function.
+
+### `Tone_Frequency`
+
+**In plain words:** Finds the frequency of the strongest tone. The Rust function is `tone_frequency`.
+
+**Call:** `Tone.Tone_Frequency (X, Work, Value, Result)`; the package is `Tone`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `X` | `Complex_Array` | signal unit | Samples. | Finite; 4 or more; not all zero. |
+| `Work` | `Complex_Array` | none | Work space. | At least X'Length places. |
+
+**Result:** `Value` is the frequency in cycles per sample, from -0.5 to 0.5. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `x`; `length` for `work`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** Make the package, fill the buffers with your data and call `Tone.Tone_Frequency (X, Work, Value, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `tone_frequency` with real data and checks every output value.
+
+**Method:** A Hann window, the largest bin of the transform, then Newton steps on the squared size of the windowed transform.
+
+### `Tone_Frequency_U`
+
+**In plain words:** Finds the frequency of the strongest tone and its uncertainty. The Rust function is `tone_frequency_u`.
+
+**Call:** `Tone.Tone_Frequency_U (X, Std_Dev, Work, Value, Uncertainty, Result)`; the package is `Tone`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `X` | `Complex_Array` | signal unit | Samples. | As `Tone_Frequency`. |
+| `Std_Dev` | `Complex_Array` | signal unit | Standard uncertainty (Re and Im): one value, or one per sample. | Finite, not negative. |
+| `Work` | `Complex_Array` | none | Work space. | At least X'Length places. |
+
+**Result:** `Value` is the frequency. `Uncertainty` is its standard uncertainty, in cycles per sample. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. The errors of `Tone_Frequency`; `invalid input` for `std_dev`; `overflow`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** Make the package, fill the buffers with your data and call `Tone.Tone_Frequency_U (X, Std_Dev, Work, Value, Uncertainty, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `tone_frequency_u` with real data and checks every output value.
+
+**Method:** The first derivative of the frequency.
+
+### `Naff`
+
+**In plain words:** Finds the strongest frequencies, strongest first. The Rust function is `naff`.
+
+**Call:** `Tone.Naff (X, Count, Out_Buf, Work, Result)`; the package is `Tone`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `X` | `Complex_Array` | signal unit | Samples. | As `Tone_Frequency`. |
+| `Count` | `Natural` | none | How many tones. | 1 or more. |
+| `Out_Buf` | `Real_Array` | cycles per sample | Output. | At least Count places. |
+| `Work` | `Complex_Array` | none | Work space. | At least X'Length places. |
+
+**Result:** `Out_Buf` holds the frequencies. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. The errors of `Tone_Frequency`; `invalid input` for `count`; `length` for `out`. After an error `Out_Buf` can hold the tones found so far. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** Make the package, fill the buffers with your data and call `Tone.Naff (X, Count, Out_Buf, Work, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `naff` with real data and checks every output value.
+
+**Method:** Each step finds the peak and removes the tone by its windowed projection.
+
+### `Polar`
+
+**In plain words:** Turns a complex value and its variance into amplitude and phase with uncertainties. The Rust function is `polar`.
+
+**Call:** `Uncertainty.Polar (Value, Variance, Item, Result)`; the package is `Uncertainty`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Value` | `Complex` | signal unit | The complex value. | Finite. |
+| `Variance` | `Complex_Variance` | signal unit squared | Variance of Re and Im, and covariance. | Variances finite and not negative. |
+
+**Result:** `Item` holds `Amplitude`, `Amplitude_Std_Dev`, `Phase` (radians) and `Phase_Std_Dev`. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `value` (not finite, or zero within its uncertainty) or `variance`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** Make the package, fill the buffers with your data and call `Uncertainty.Polar (Value, Variance, Item, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `polar` with real data and checks every output value.
+
+**Method:** The first derivative of the amplitude and the phase.
+
+### `Stft`
+
+**In plain words:** Makes the short-time Fourier transform. The Rust function is `stft`.
+
+**Call:** `Frames.Stft (X, Window, Hop, Out_Buf, Scratch, Count, Result)`; the package is `Frames`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `X` | `Real_Array` | signal unit | Samples. | Finite; at least the window length. |
+| `Window` | `Real_Array` | none | Window. | Finite; 1 or more. |
+| `Hop` | `Natural` | samples | Step between frames. | 1 or more. |
+| `Out_Buf` | `Complex_Array` | signal unit | Output frames, n / 2 + 1 bins each. | Count * (n / 2 + 1) places. |
+| `Scratch` | `Complex_Array` | none | Work space. | 2 * n places. |
+
+**Result:** `Out_Buf` holds the frames. `Count` is the number of frames. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `window`, `hop` or `x`; `length` for `out` or `scratch`; `overflow`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** Make the package, fill the buffers with your data and call `Frames.Stft (X, Window, Hop, Out_Buf, Scratch, Count, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `stft` with real data and checks every output value.
+
+**Method:** Frame f is sum x (f * hop + j) w (j) exp (-2 pi i k j / n).
+
+### `Istft`
+
+**In plain words:** Goes back from frames to samples. The Rust function is `istft`.
+
+**Call:** `Frames.Istft (X, Window, Hop, Out_Buf, Scratch, Covered, Result)`; the package is `Frames`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `X` | `Complex_Array` | signal unit | Frames. | Whole one-sided frames; finite. |
+| `Window` | `Real_Array` | none | Window. | Nonzero weight at every sample. |
+| `Hop` | `Natural` | samples | Step between frames. | No sample without a frame. |
+| `Out_Buf` | `Real_Array` | signal unit | Output samples. | Enough places for `Covered`. |
+| `Scratch` | `Complex_Array` | none | Work space. | 2 * n places. |
+
+**Result:** `Out_Buf` holds the samples. `Covered` is their number. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `x`, `hop` or `window`; `length` for `out` or `scratch`; `overflow`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** Make the package, fill the buffers with your data and call `Frames.Istft (X, Window, Hop, Out_Buf, Scratch, Covered, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `istft` with real data and checks every output value.
+
+**Method:** The least-squares overlap-add: sum (w * ifft (frame)) / sum (w * w).
+
+### `Analytic_Signal`
+
+**In plain words:** Makes the complex analytic signal of a real signal. The Rust function is `analytic_signal`.
+
+**Call:** `Frames.Analytic_Signal (X, Out_Buf, Scratch, Result)`; the package is `Frames`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `X` | `Real_Array` | signal unit | Samples. | Finite; 1 or more. |
+| `Out_Buf` | `Complex_Array` | signal unit | Output. | At least n places. |
+| `Scratch` | `Complex_Array` | none | Work space. | 2 * n places. |
+
+**Result:** `Out_Buf` holds x + i H (x), where H is the Hilbert transform. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `x`; `length` for `out` or `scratch`; `overflow`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** Make the package, fill the buffers with your data and call `Frames.Analytic_Signal (X, Out_Buf, Scratch, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `analytic_signal` with real data and checks every output value.
+
+**Method:** The spectrum is doubled for 0 < k < n / 2 and zeroed above, then inverted.
+
+### `Stft_U`
+
+**In plain words:** Makes the STFT with the variance of each bin. The Rust function is `stft_u`.
+
+**Call:** `Frames.Stft_U (X, Std_Dev, Window, Hop, Out_Buf, Variance, Scratch, Count, Result)`; the package is `Frames`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `X` | `Real_Array` | signal unit | Samples. | As `Stft`. |
+| `Std_Dev` | `Real_Array` | signal unit | Standard uncertainty: one value, or one per sample. | Finite, not negative. |
+| `Window, Hop, Out_Buf, Scratch` | As `Stft` | As `Stft` | As `Stft`. | As `Stft`. |
+| `Variance` | `Variance_Array` | signal unit squared | Output variance of each bin. | As `Out_Buf`. |
+
+**Result:** `Out_Buf` holds the frames. `Variance` holds the variance of each bin. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. The errors of `Stft`; `invalid input` for `std_dev`; `length` for `variance`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** Make the package, fill the buffers with your data and call `Frames.Stft_U (X, Std_Dev, Window, Hop, Out_Buf, Variance, Scratch, Count, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `stft_u` with real data and checks every output value.
+
+**Method:** The variance follows from the squared window sum.
+
+### `Analytic_Signal_U`
+
+**In plain words:** Makes the analytic signal with the variance of each sample. The Rust function is `analytic_signal_u`.
+
+**Call:** `Frames.Analytic_Signal_U (X, Std_Dev, Out_Buf, Variance, Scratch, Result)`; the package is `Frames`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `X` | `Real_Array` | signal unit | Samples. | As `Analytic_Signal`. |
+| `Std_Dev` | `Real_Array` | signal unit | Standard uncertainty: one value, or one per sample. | Finite, not negative. |
+| `Out_Buf` | `Complex_Array` | signal unit | Output. | At least n places. |
+| `Variance` | `Variance_Array` | signal unit squared | Output variance of each sample. | At least n places. |
+| `Scratch` | `Complex_Array` | none | Work space. | 3 * n places. |
+
+**Result:** `Out_Buf` holds the analytic signal. `Variance` holds its variance. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. The errors of `Analytic_Signal`; `invalid input` for `std_dev`; `length` for `variance`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** Make the package, fill the buffers with your data and call `Frames.Analytic_Signal_U (X, Std_Dev, Out_Buf, Variance, Scratch, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `analytic_signal_u` with real data and checks every output value.
+
+**Method:** The imaginary part has the variance of the circular convolution of s * s with the squared Hilbert kernel.
+
+### `Lomb_Scargle`
+
+**In plain words:** Finds periods in samples taken at uneven times. The Rust function is `lomb_scargle`.
+
+**Call:** `Uneven.Lomb_Scargle (T, Y, Std_Dev, Frequencies, Options, Power, Result)`; the package is `Uneven`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `T` | `Real_Array` | unit of time | Sample times. | Finite. |
+| `Y` | `Real_Array` | signal unit | Sample values. | Finite; not all equal. |
+| `Std_Dev` | `Real_Array` | signal unit | Standard uncertainty: one value, or one per sample. | Finite, above 0. |
+| `Frequencies` | `Real_Array` | cycles per unit of time | Where to compute the power. | Finite, not negative. |
+| `Options` | `Lomb_Scargle_Options` | none | `Terms` (1 to 4) and `Fit_Mean`. | Enough samples. |
+| `Power` | `Real_Array` | none | Output, from 0 to 1. | One place per frequency. |
+
+**Result:** `Power` holds the power at each frequency. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `options`, `y`, `t`, `std_dev` or `frequencies`; `length` for `power`; `overflow`. `Power` is not changed on an error. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** Make the package, fill the buffers with your data and call `Uneven.Lomb_Scargle (T, Y, Std_Dev, Frequencies, Options, Power, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `lomb_scargle` with real data and checks every output value.
+
+**Method:** Weighted least squares: power = 1 - chi2 (waves) / chi2 (no waves).
+
+### `Fast_Scratch_Len`
+
+**In plain words:** Gives the work space size that `Lomb_Scargle_Fast` needs. The Rust function is `fast_scratch_len`.
+
+**Call:** `Uneven.Fast_Scratch_Len (Count, Options, Len, Result)`; the package is `Uneven`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Count` | `Natural` | none | Number of frequencies. | 2 or more. |
+| `Options` | `Lomb_Scargle_Options` | none | `Terms` and `Fit_Mean`. | Terms 1 to 4. |
+
+**Result:** `Len` is the number of `Long_Float` places. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `options` or `frequencies`; `overflow`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** Make the package, fill the buffers with your data and call `Uneven.Fast_Scratch_Len (Count, Options, Len, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `fast_scratch_len` with real data and checks every output value.
+
+**Method:** 2 * grid + 6 * terms * count.
+
+### `Lomb_Scargle_Fast`
+
+**In plain words:** Gives a fast approximation of `Lomb_Scargle`. The Rust function is `lomb_scargle_fast`.
+
+**Call:** `Uneven.Lomb_Scargle_Fast (T, Y, Std_Dev, Frequencies, Options, Power, Scratch, Result)`; the package is `Uneven`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `T` | `Real_Array` | unit of time | Sample times. | Finite. |
+| `Y` | `Real_Array` | signal unit | Sample values. | Finite; not all equal. |
+| `Std_Dev` | `Real_Array` | signal unit | Standard uncertainty: one value, or one per sample. | Finite, above 0. |
+| `Frequencies` | `Real_Array` | cycles per unit of time | Where to compute the power. | Finite, not negative. |
+| `Options` | `Lomb_Scargle_Options` | none | `Terms` (1 to 4) and `Fit_Mean`. | Enough samples. |
+| `Power` | `Real_Array` | none | Output. | One place per frequency. |
+| `Scratch` | `F64_Array` | none | Work space. | `Fast_Scratch_Len` places. |
+
+**Result:** `Power` holds the power at each frequency. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. The errors of `Lomb_Scargle`; `invalid input` for `frequencies` when they do not rise by an equal step; `length` for `scratch`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** Make the package, fill the buffers with your data and call `Uneven.Lomb_Scargle_Fast (T, Y, Std_Dev, Frequencies, Options, Power, Scratch, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `lomb_scargle_fast` with real data and checks every output value.
+
+**Method:** The samples are spread on a grid and transformed by an FFT.
+
+### `Lomb_Scargle_U`
+
+**In plain words:** Gives `Lomb_Scargle` with its uncertainty. The Rust function is `lomb_scargle_u`.
+
+**Call:** `Uneven.Lomb_Scargle_U (T, Y, Std_Dev, Frequencies, Options, Power, U_Std_Dev, Bias, Result)`; the package is `Uneven`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `T` | `Real_Array` | unit of time | Sample times. | Finite. |
+| `Y` | `Real_Array` | signal unit | Sample values. | Finite; not all equal. |
+| `Std_Dev` | `Real_Array` | signal unit | Standard uncertainty: one value, or one per sample. | Finite, above 0. |
+| `Frequencies` | `Real_Array` | cycles per unit of time | Where to compute the power. | Finite, not negative. |
+| `Options` | `Lomb_Scargle_Options` | none | `Terms` (1 to 4) and `Fit_Mean`. | Enough samples. |
+| `Power, U_Std_Dev, Bias` | `Real_Array` | none | Outputs. | One place per frequency. |
+
+**Result:** `Power` is the power. `U_Std_Dev` is its standard uncertainty. `Bias` is the noise bias. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. The errors of `Lomb_Scargle`; `length` for `u_std_dev` or `bias`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** Make the package, fill the buffers with your data and call `Uneven.Lomb_Scargle_U (T, Y, Std_Dev, Frequencies, Options, Power, U_Std_Dev, Bias, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `lomb_scargle_u` with real data and checks every output value.
+
+**Method:** The first derivative of the power. Bias = rank / (samples - fit_mean).
+
+### `False_Alarm_Probability`
+
+**In plain words:** Gives the chance that noise makes a peak this high. The Rust function is `false_alarm_probability`.
+
+**Call:** `Uneven.False_Alarm_Probability (Power, Samples, Options, Value, Result)`; the package is `Uneven`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Power` | `Real` | none | Peak power. | From 0 to 1. |
+| `Samples` | `Natural` | none | Number of samples. | Above 2 * terms + fit_mean. |
+| `Options` | `Lomb_Scargle_Options` | none | `Terms` and `Fit_Mean`. | Terms 1 to 4. |
+
+**Result:** `Value` is a probability from 0 to 1. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `options`, `power` or `samples`; `overflow`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** Make the package, fill the buffers with your data and call `Uneven.False_Alarm_Probability (Power, Samples, Options, Value, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `false_alarm_probability` with real data and checks every output value.
+
+**Method:** The upper tail of a Beta distribution, as an incomplete beta function.
+
+### `Start`
+
+**In plain words:** Starts a streamed Welch estimate. The Rust function is `Welch::new`.
+
+**Call:** `Welch.Start (State, Rate, Window, Options, Power, Scratch, Result)`; the package is `Welch`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Rate` | `Real` | samples per second | Sample rate. | Finite, above 0. |
+| `Window` | `Real_Array` | none | Window. | As `Welch`. |
+| `Options` | `Welch_Options` | none | `Overlap`, `Detrend` and `Scaling`. | Overlap below the window length. |
+| `Power` | `Real_Array` | see Welch | Output; cleared. | n / 2 + 1 places. |
+| `Scratch` | `Real_Array` | none | Work space. | See `Welch`. |
+
+**Result:** `State` is ready for `Push`. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `rate`, `window` or `overlap`; `length` for `power` or `scratch`; `overflow`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** Make the package, fill the buffers with your data and call `Welch.Start (State, Rate, Window, Options, Power, Scratch, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `Welch::new` with real data and checks every output value.
+
+**Method:** The density denominator is rate * sum (w * w). The spectrum denominator is sum (w) ** 2.
+
+### `Push`
+
+**In plain words:** Adds samples to a streamed Welch estimate. The Rust function is `Welch::push`.
+
+**Call:** `Welch.Push (State, X, Window, Power, Scratch, Result)`; the package is `Welch`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `X` | `Real_Array` | signal unit | New samples. | Finite. |
+| `Window, Power, Scratch` | As `Start` | As `Start` | The same buffers as in `Start`. Do not change them between calls. | As `Start`. |
+
+**Result:** `Power` holds the sums so far. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `x`; `overflow`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** Make the package, fill the buffers with your data and call `Welch.Push (State, X, Window, Power, Scratch, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `Welch::push` with real data and checks every output value.
+
+**Method:** A segment is added each time the frame is full.
+
+### `Finish`
+
+**In plain words:** Ends a streamed Welch estimate. The Rust function is `Welch::finish`.
+
+**Call:** `Welch.Finish (State, Power, Count, Result)`; the package is `Welch`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Power` | `Real_Array` | see Welch | The buffer of `Start`. | n / 2 + 1 places. |
+
+**Result:** `Power` holds the estimate. `Count` is the number of segments. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `x` when no segment is complete; `overflow`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** Make the package, fill the buffers with your data and call `Welch.Finish (State, Power, Count, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `Welch::finish` with real data and checks every output value.
+
+**Method:** power (k) = sum / segments * side (k) / denominator.
+
+### `Welch`
+
+**In plain words:** Estimates the one-sided power by Welch averaging. The Rust function is `welch`.
+
+**Call:** `Welch.Welch (X, Rate, Window, Options, Power, Scratch, Result)`; the package is `Welch`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `X` | `Real_Array` | signal unit | Samples. | Finite; at least the window length. |
+| `Rate` | `Real` | samples per second | Sample rate. | Finite, above 0. |
+| `Window` | `Real_Array` | none | Window; its length is the segment length. | Finite; not zero in sum. |
+| `Options` | `Welch_Options` | none | `Overlap`, `Detrend` and `Scaling`. | Overlap below the window length. |
+| `Power` | `Real_Array` | signal unit squared per hertz (Density) or squared (Spectrum) | Output; bin k is at k * Rate / n. | n / 2 + 1 places. |
+| `Scratch` | `Real_Array` | none | Work space. | n places for the segment, then 2 * n (`Long_Float`) or 6 * n (`Float`). |
+
+**Result:** `Power` holds the estimate. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `rate`, `window`, `overlap` or `x`; `length` for `power` or `scratch`; `overflow`. On an error `Power` can hold part sums. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** Make the package, fill the buffers with your data and call `Welch.Welch (X, Rate, Window, Options, Power, Scratch, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `welch` with real data and checks every output value.
+
+**Method:** The mean of the windowed periodograms of the segments.
+
+### `Welch_U`
+
+**In plain words:** Gives `Welch` with its uncertainty. The Rust function is `welch_u`.
+
+**Call:** `Welch.Welch_U (X, Std_Dev, Rate, Window, Options, Power, U_Std_Dev, U_Bias, U_Dof, Scratch, Result)`; the package is `Welch`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `X` | `Real_Array` | signal unit | Samples. | Finite; at least the window length. |
+| `Rate` | `Real` | samples per second | Sample rate. | Finite, above 0. |
+| `Window` | `Real_Array` | none | Window; its length is the segment length. | Finite; not zero in sum. |
+| `Options` | `Welch_Options` | none | `Overlap`, `Detrend` and `Scaling`. | Overlap below the window length. |
+| `Std_Dev` | `Real_Array` | signal unit | Standard uncertainty: one value, or one per sample. | Finite, not negative. |
+| `Power, U_Std_Dev, U_Bias, U_Dof` | `Real_Array` | see Result | Outputs. | n / 2 + 1 places each. |
+| `Scratch` | `Real_Array` | none | Work space. | x'Length + 2 * n places and the table. |
+
+**Result:** `Power` is the estimate. `U_Std_Dev` is its standard uncertainty. `U_Bias` is the expected bias. `U_Dof` is the degrees of freedom. `Result.Ok` is True on success.
+
+**Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. The errors of `Welch`; `invalid input` for `std_dev`; `length` for the uncertainty buffers. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
+
+**Example:** Make the package, fill the buffers with your data and call `Welch.Welch_U (X, Std_Dev, Rate, Window, Options, Power, U_Std_Dev, U_Bias, U_Dof, Scratch, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `welch_u` with real data and checks every output value.
+
+**Method:** The first-order standard deviation. Dof = tr (A) ** 2 / tr (A ** 2).
+
+## Errors
+
+A subprogram does not raise an exception for bad input. It sets `Result` to an `Outcome`. When `Result.Ok` is False, `Result.Failure` is an `Error` of one of four kinds:
+
+| Kind | Cause | Fix |
+| --- | --- | --- |
+| `Invalid_Input` | An argument has a value that is not allowed. `Input_Name` names it. | Change that argument. |
+| `Length` | A buffer has the wrong length. `Length_Name`, `Expected` and `Found` say which and how long. | Give a buffer of the right length. |
+| `Overflow` | A result does not fit in the number type. | Scale the data, or use `Long_Float`. |
+| `Write` | A result cannot be written. | Check the output buffer. |
+
+`Message (Result.Failure)` gives the text of the error, the same as the Rust message. On an input error the output buffer is not changed.
+
+## Number types
+
+Use `Float` (32 bits) or `Long_Float` (64 bits) as `Real`. The work buffers of type `F64_Array` always hold `Long_Float`. The sums inside a subprogram use `Long_Float`.
+
+## Accuracy
+
+The Ada results follow the Rust results. The tests replay the fixture files of `tests/fixtures/` and compare each value with its tolerance. A tool makes each fixture; nobody types it by hand.
+
+## Release notes
+
+Version 0.0.0. The crate is not published.
+
+## Help
+
+Open an issue in the repository. Give the call, the error text and your GNAT version.
+
+## Technical notes
+
+- Tests: `ada/tests/` has AUnit tests for `Float` and `Long_Float`. They replay the fixture files. `ada/tests/test_docs.adb` checks this page, the example and `ada/alire.toml`.
+- Steps of `tools/gate.sh` for Ada: `gprbuild` with warnings as errors, `gnatformat --check`, `gnatcheck`, `gnatprove` level 2 and the AUnit tests.
+- A lint exception is written as `pragma Annotate (GNATcheck, Exempt_On, "Rule", "reason")` with its closing `Exempt_Off`, or `pragma Warnings (Off, "text", Reason => "reason")`.
+
+Written by [justanyone.com](https://justanyone.com).
+
+<!-- user-page -->
