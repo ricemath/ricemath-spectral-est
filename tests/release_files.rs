@@ -17,10 +17,25 @@ fn workflows_publish_only_for_their_own_tag_without_a_stored_token() {
         assert!(text.contains("workflow_dispatch:"), "{file}");
         assert!(text.contains(tag), "{file}");
         assert!(!text.contains("NPM_TOKEN"), "{file}");
-        assert!(!text.contains("CARGO_REGISTRY_TOKEN: ${{ secrets."), "{file}");
-        for line in text.lines().filter(|l| l.contains("uses:") && l.contains('@')) {
-            let id = line.split('@').nth(1).unwrap().split_whitespace().next().unwrap();
-            assert!(id.len() == 40 && id.bytes().all(|b| b.is_ascii_hexdigit()), "{line}");
+        assert!(
+            !text.contains("CARGO_REGISTRY_TOKEN: ${{ secrets."),
+            "{file}"
+        );
+        for line in text
+            .lines()
+            .filter(|l| l.contains("uses:") && l.contains('@'))
+        {
+            let id = line
+                .split('@')
+                .nth(1)
+                .unwrap()
+                .split_whitespace()
+                .next()
+                .unwrap();
+            assert!(
+                id.len() == 40 && id.bytes().all(|b| b.is_ascii_hexdigit()),
+                "{line}"
+            );
         }
     }
     let cpan = read(".github/workflows/cpan.yml");
@@ -54,8 +69,15 @@ fn go_has_licence_files_and_the_release_document_names_each_registry() {
     assert!(read("go/go.mod").starts_with("module ricemath.com/spectral-est\n"));
     let doc = read("docs/release-first.md");
     for want in [
-        "## crates.io", "`v<version>`", "## npm", "`npm-v<version>`", "## CPAN", "`perl-v<version>`", "## Go",
-        "`go/v<version>`", "Check:",
+        "## crates.io",
+        "`v<version>`",
+        "## npm",
+        "`npm-v<version>`",
+        "## CPAN",
+        "`perl-v<version>`",
+        "## Go",
+        "`go/v<version>`",
+        "Check:",
     ] {
         assert!(doc.contains(want), "{want}");
     }
