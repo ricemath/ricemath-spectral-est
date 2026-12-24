@@ -36,6 +36,11 @@ pub enum Interpolate {
     Both,
 }
 
+#[expect(clippy::cast_precision_loss, reason = "the length is far below 2^53")]
+fn len_f64(n: usize) -> f64 {
+    n as f64
+}
+
 fn invalid(name: &'static str, reason: &'static str) -> Error {
     Error::InvalidInput { name, reason }
 }
@@ -372,8 +377,7 @@ fn interpolate_generic<T: Float>(ts: &[T], ys: &[T], x: f64) -> Option<f64> {
 
 /// The mean and the variance (divisor `N`) of a series, and the mean of the noise variance.
 fn series_moments<T: Float>(name: &'static str, y: &[T], s: &[T]) -> Result<(f64, f64), Error> {
-    #[expect(clippy::cast_precision_loss, reason = "the length is far below 2^53")]
-    let n = y.len() as f64;
+    let n = len_f64(y.len());
     let mean = y.iter().map(|v| v.to_f64()).sum::<f64>() / n;
     let var = y
         .iter()
@@ -559,8 +563,7 @@ pub fn excess_variance<T: Float>(y: &[T], std_dev: &[T]) -> Result<ExcessVarianc
     }
     all_finite("y", y)?;
     check_std_dev("std_dev", std_dev, len)?;
-    #[expect(clippy::cast_precision_loss, reason = "the length is far below 2^53")]
-    let n = len as f64;
+    let n = len_f64(len);
     let mean = y.iter().map(|v| v.to_f64()).sum::<f64>() / n;
     if mean == 0.0 {
         return Err(invalid("y", "the mean must not be 0"));
