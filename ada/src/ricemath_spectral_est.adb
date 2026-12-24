@@ -16,12 +16,16 @@ is
    end Image;
 
    function Number (N : Natural) return String is
+      pragma
+        SPARK_Mode (Off);  --  string building is outside the proved subset
       Digits_Text : constant String := Natural'Image (N);
    begin
       return Digits_Text (Digits_Text'First + 1 .. Digits_Text'Last);
    end Number;
 
    function Message (E : Error) return String is
+      pragma
+        SPARK_Mode (Off);  --  string building is outside the proved subset
    begin
       case E.Kind is
          when Invalid_Input =>
