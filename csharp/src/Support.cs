@@ -18,6 +18,10 @@ internal static class Loader
         : OperatingSystem.IsMacOS() ? "lib" + Library + ".dylib"
         : "lib" + Library + ".so";
 
+    private static string PortableRid =>
+        (OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux")
+        + "-" + RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant();
+
 #pragma warning disable CA2255
     [ModuleInitializer]
     internal static void Init() => NativeLibrary.SetDllImportResolver(typeof(Loader).Assembly, Resolve);
@@ -36,15 +40,14 @@ internal static class Loader
             return fromEnv;
         }
 
-        var packaged = System.IO.Path.Combine(
-            System.IO.Path.GetDirectoryName(assembly.Location) ?? string.Empty,
-            "runtimes",
-            RuntimeInformation.RuntimeIdentifier,
-            "native",
-            FileName);
-        if (System.IO.File.Exists(packaged) && NativeLibrary.TryLoad(packaged, out var fromPackage))
+        var baseDir = System.IO.Path.GetDirectoryName(assembly.Location) ?? string.Empty;
+        foreach (var rid in new[] { RuntimeInformation.RuntimeIdentifier, PortableRid })
         {
-            return fromPackage;
+            var packaged = System.IO.Path.Combine(baseDir, "runtimes", rid, "native", FileName);
+            if (System.IO.File.Exists(packaged) && NativeLibrary.TryLoad(packaged, out var fromPackage))
+            {
+                return fromPackage;
+            }
         }
 
         if (NativeLibrary.TryLoad(FileName, assembly, path, out var fromSystem))

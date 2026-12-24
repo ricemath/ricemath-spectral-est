@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the NuGet package `RiceMath.SpectralEst` with the C library for six platforms, the workflow `.github/workflows/nuget.yml`, and a gate step that packs and replays against the package.
+
 - Make `welch`, `welch_u` and `multitaper` faster: they store one table of sine and cosine values. The results are the same bits. `scratch` is longer by `2*n` values (`6*n` for `f32` in `welch`); see the function pages. Callers who allocate the scratch themselves need the new length.
 
 - Add the C# assembly `RiceMath.SpectralEst` in `csharp/`: source-generated P/Invoke over the C library, both precisions, `U` forms for sample uncertainty, one exception class with the error kind, a console test program that replays the fixtures and runs 4 threads, gate steps, and the user page `csharp/README.md`.

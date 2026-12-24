@@ -10,6 +10,18 @@
     <AssemblyName>RiceMath.SpectralEst</AssemblyName>
     <PackageId>RiceMath.SpectralEst</PackageId>
     <Description>Spectrum estimation over the ricemath_spectral_est C library.</Description>
-    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-spectral-est</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeBuildOutput>true</IncludeBuildOutput>
+    <NativeStage></NativeStage>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <None Include="$(NativeStage)/runtimes/**/*" Condition="'$(NativeStage)' != ''" Pack="true" PackagePath="runtimes/" />
+  </ItemGroup>
 </Project>

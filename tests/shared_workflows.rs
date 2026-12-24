@@ -135,6 +135,30 @@ fn maven_workflow_publishes_only_on_version_tags_with_pinned_actions() {
 }
 
 #[test]
+fn nuget_workflow_publishes_only_on_version_tags_with_pinned_actions() {
+    // Given nuget.yml, when it is read, then only a `v*` tag publishes, each action has a full commit id,
+    // and no `uses:` line names a workflow of another repository.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let text = std::fs::read_to_string(root.join(".github/workflows/nuget.yml")).unwrap();
+    assert!(text.contains("tags: ['v*']"));
+    assert!(text.contains("environment: nuget"));
+    assert!(text.contains("startsWith(github.ref, 'refs/tags/v')"));
+    assert!(!text.contains("uses: ricemath/"));
+    for line in text
+        .lines()
+        .filter(|l| l.trim_start().starts_with("- uses:"))
+    {
+        let spec = line.split("uses:").nth(1).unwrap().trim();
+        let (_, id) = spec.split_once('@').unwrap();
+        let id = id.split_whitespace().next().unwrap();
+        assert!(
+            id.len() == 40 && id.chars().all(|c| c.is_ascii_hexdigit()),
+            "{line}"
+        );
+    }
+}
+
+#[test]
 fn repository_checkout_check_skips_with_a_reason_without_git() {
     // Given no Git, when the repository check runs, then it reports why it skips.
     let output = std::process::Command::new(std::env::current_exe().unwrap())
