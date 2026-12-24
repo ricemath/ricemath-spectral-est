@@ -43,6 +43,30 @@ is
    --  The Rust Display text of an error.
    function Message (E : Error) return String;
 
+   --  A function result: no error, or the error.
+   type Outcome (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            null;
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+
+   --  The error constructors. Each text is at most Max_Text characters.
+   function Invalid (Name, Reason : String) return Outcome
+   with Pre => Name'Length <= Max_Text and then Reason'Length <= Max_Text;
+
+   function Length_Of (Name : String; Expected, Found : Natural) return Outcome
+   with Pre => Name'Length <= Max_Text;
+
+   function Overflow_In (Name : String) return Outcome
+   with Pre => Name'Length <= Max_Text;
+
+   --  The caller's f64 buffer type (scratch and work space).
+   type F64_Array is array (Natural range <>) of Long_Float;
+
    type Weighting is (Equal, Adaptive);
    type Scaling is (Density, Spectrum);
    type Detrend is (No_Detrend, Constant_Mean);
