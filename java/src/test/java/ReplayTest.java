@@ -196,6 +196,23 @@ public final class ReplayTest {
         PowerUncertainty wu = SpectralEst.welchU(x, sd, 2, ones8, 4, Detrend.CONSTANT, Scaling.DENSITY);
         var wuf = SpectralEst.welchU(xf, sdf, 2f, ones8f, 4, Detrend.CONSTANT, Scaling.DENSITY);
         powerAll("welch_u", wu, wuf.power(), wuf.stdDev(), wuf.bias(), wuf.degreesOfFreedom());
+        double[] x8 = java.util.Arrays.copyOf(x, 8);
+        float[] x8f = narrow(x8);
+        both("periodogram", "out", SpectralEst.periodogram(x8, 2, ones8, Detrend.CONSTANT, Scaling.DENSITY),
+                widen(SpectralEst.periodogram(x8f, 2f, ones8f, Detrend.CONSTANT, Scaling.DENSITY)));
+        both("cross_spectrum", "out",
+                flat(SpectralEst.crossSpectrum(x8, x8, 2, ones8, 4, Detrend.CONSTANT, Scaling.DENSITY)),
+                flat(SpectralEst.crossSpectrum(x8f, x8f, 2f, ones8f, 4, Detrend.CONSTANT, Scaling.DENSITY)));
+        both("transfer_h1", "out",
+                flat(SpectralEst.transferH1(x8, x8, 2, ones8, 4, Detrend.CONSTANT, Scaling.DENSITY)),
+                flat(SpectralEst.transferH1(x8f, x8f, 2f, ones8f, 4, Detrend.CONSTANT, Scaling.DENSITY)));
+        both("transfer_h2", "out",
+                flat(SpectralEst.transferH2(x8, x8, 2, ones8, 4, Detrend.CONSTANT, Scaling.DENSITY)),
+                flat(SpectralEst.transferH2(x8f, x8f, 2f, ones8f, 4, Detrend.CONSTANT, Scaling.DENSITY)));
+        both("coherence", "out", SpectralEst.coherence(x, x, 2, ones8, 4, Detrend.CONSTANT, Scaling.DENSITY),
+                widen(SpectralEst.coherence(xf, xf, 2f, ones8f, 4, Detrend.CONSTANT, Scaling.DENSITY)));
+        both("cross_spectrum_scratch_len", "result", new double[] {SpectralEst.crossSpectrumScratchLen(8)},
+                new double[] {SpectralEst.crossSpectrumScratchLenF(8)});
 
         both("stft", "out", flat(rows(SpectralEst.stft(x, ones8, 2)).toArray(new Complex[0])),
                 flat(rows(SpectralEst.stft(xf, ones8f, 2)).toArray(new ComplexF[0])));
