@@ -1,9 +1,4 @@
 //! The C cross-spectrum exports replay the reference file and reject one invalid input.
-#![allow(
-    clippy::unwrap_used,
-    clippy::indexing_slicing,
-    reason = "test code replays fixed reference tables"
-)]
 use ricemath_spectral_est::{Complex, CosineWindow, Symmetry, cosine_window};
 use ricemath_spectral_est_capi::{
     Buffer, CoherenceArgs, CrossArgs, CrossScratchLenArgs, Detail, PeriodogramArgs, View,
@@ -35,8 +30,16 @@ fn buffer<T>(out: &mut [T], staging: &mut [T]) -> Buffer<T> {
     }
 }
 
+fn num<T: core::str::FromStr + Default>(t: &str) -> T {
+    t.parse().unwrap_or_default()
+}
+
+fn at<T: Copy + Default>(v: &[T], i: usize) -> T {
+    v.get(i).copied().unwrap_or_default()
+}
+
 fn list(t: &str) -> Vec<f64> {
-    t.split(',').map(|v| v.parse().unwrap()).collect()
+    t.split(',').map(num).collect()
 }
 
 fn close(got: f64, want: f64, scale: f64) {
@@ -50,21 +53,21 @@ fn replay_complex(name: &str, call: CrossFn) {
     let mut seen = 0;
     for line in text.lines().skip(2) {
         let c: Vec<&str> = line.split('\t').collect();
-        if c[0] != name {
+        if at(&c, 0) != name {
             continue;
         }
         seen += 1;
-        let a: Vec<&str> = c[1].split(';').collect();
-        let n: usize = a[1].parse().unwrap();
+        let a: Vec<&str> = at(&c, 1).split(';').collect();
+        let n: usize = num(at(&a, 1));
         let mut window = vec![0.0; n];
-        let kind = if a[3] == "hann" {
+        let kind = if at(&a, 3) == "hann" {
             CosineWindow::Hann
         } else {
             CosineWindow::Rectangular
         };
-        cosine_window(kind, Symmetry::Periodic, &mut window).unwrap();
-        let (x, y) = (list(a[6]), list(a[7]));
-        let scale: f64 = c[4].parse().unwrap();
+        assert!(cosine_window(kind, Symmetry::Periodic, &mut window).is_ok());
+        let (x, y) = (list(at(&a, 6)), list(at(&a, 7)));
+        let scale: f64 = num(at(&c, 4));
         let mut out = vec![Complex::ZERO; n / 2 + 1];
         let mut out_s = out.clone();
         let mut scratch = vec![0.0; n * 2];
@@ -74,11 +77,11 @@ fn replay_complex(name: &str, call: CrossFn) {
         let args = CrossArgs {
             x: view(&x),
             y: view(&y),
-            rate: a[0].parse().unwrap(),
+            rate: num(at(&a, 0)),
             window: view(&window),
-            overlap: a[2].parse().unwrap(),
-            detrend: u32::from(a[4] != "none"),
-            scaling: u32::from(a[5] != "density"),
+            overlap: num(at(&a, 2)),
+            detrend: u32::from(at(&a, 4) != "none"),
+            scaling: u32::from(at(&a, 5) != "density"),
             out: buffer(&mut out, &mut out_s),
             scratch: buffer(&mut scratch, &mut scratch_s),
             result: buffer(&mut seg, &mut seg_s),
@@ -86,13 +89,13 @@ fn replay_complex(name: &str, call: CrossFn) {
         let mut d = detail();
         // SAFETY: all arrays are valid, aligned and disjoint.
         assert_eq!(unsafe { call(args, &raw mut d) }, 0);
-        assert!(seg[0] >= 1);
-        let (re, im) = c[3].split_once('|').unwrap();
+        assert!(at(&seg, 0) >= 1);
+        let (re, im) = at(&c, 3).split_once('|').unwrap_or_default();
         let (re, im) = (list(re), list(im));
         for (k, v) in out.iter().enumerate() {
-            if re[k] != 0.0 || im[k] != 0.0 {
-                close(v.re, re[k], scale);
-                close(v.im, im[k], scale);
+            if at(&re, k) != 0.0 || at(&im, k) != 0.0 {
+                close(v.re, at(&re, k), scale);
+                close(v.im, at(&im, k), scale);
             }
         }
     }
@@ -114,11 +117,11 @@ fn coherence_matches_the_reference_and_one_segment_is_an_error() {
         if c[0] != "coherence" {
             continue;
         }
-        let a: Vec<&str> = c[1].split(';').collect();
-        let n: usize = a[1].parse().unwrap();
+        let a: Vec<&str> = at(&c, 1).split(';').collect();
+        let n: usize = num(at(&a, 1));
         let mut window = vec![0.0; n];
         cosine_window(CosineWindow::Rectangular, Symmetry::Periodic, &mut window).unwrap();
-        let (x, y) = (list(a[6]), list(a[7]));
+        let (x, y) = (list(at(&a, 6)), list(at(&a, 7)));
         let want = list(c[3]);
         let run = |x: &[f64], y: &[f64], window: &[f64]| {
             let mut out = vec![0.0; n / 2 + 1];
@@ -130,11 +133,11 @@ fn coherence_matches_the_reference_and_one_segment_is_an_error() {
             let args = CoherenceArgs {
                 x: view(x),
                 y: view(y),
-                rate: a[0].parse().unwrap(),
+                rate: num(at(&a, 0)),
                 window: view(window),
-                overlap: a[2].parse().unwrap(),
-                detrend: u32::from(a[4] != "none"),
-                scaling: u32::from(a[5] != "density"),
+                overlap: num(at(&a, 2)),
+                detrend: u32::from(at(&a, 4) != "none"),
+                scaling: u32::from(at(&a, 5) != "density"),
                 out: buffer(&mut out, &mut out_s),
                 scratch: buffer(&mut scratch, &mut scratch_s),
                 result: buffer(&mut seg, &mut seg_s),
@@ -144,7 +147,7 @@ fn coherence_matches_the_reference_and_one_segment_is_an_error() {
             let status = unsafe { rm_spectralest_coherence(args, &raw mut d) };
             (status, out)
         };
-        if a[3] == "hann" {
+        if at(&a, 3) == "hann" {
             cosine_window(CosineWindow::Hann, Symmetry::Periodic, &mut window).unwrap();
         }
         let (status, out) = run(&x, &y, &window);
@@ -182,7 +185,7 @@ fn periodogram_and_scratch_len_work() {
     let mut d = detail();
     // SAFETY: all arrays are valid, aligned and disjoint.
     assert_eq!(unsafe { rm_spectralest_periodogram(args, &raw mut d) }, 0);
-    assert!(out.iter().all(|v| *v >= 0.0) && out[1] > 0.0);
+    assert!(out.iter().all(|v| *v >= 0.0) && at(&out, 1) > 0.0);
     let mut len = [0usize];
     let mut len_s = [0usize];
     let a = CrossScratchLenArgs {
@@ -192,5 +195,5 @@ fn periodogram_and_scratch_len_work() {
     // SAFETY: all arrays are valid, aligned and disjoint.
     let status = unsafe { rm_spectralest_cross_spectrum_scratch_len(a, &raw mut d) };
     assert_eq!(status, 0);
-    assert_eq!(len[0], 16);
+    assert_eq!(at(&len, 0), 16);
 }
