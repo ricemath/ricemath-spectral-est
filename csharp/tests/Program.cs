@@ -29,6 +29,8 @@ internal static class Program
         Run("fixture replay: dpss", ReplayDpss);
         Run("fixture replay: polar", ReplayPolar);
         Run("fixture replay: welch (double and float)", ReplayWelch);
+        Run("fixture replay: cross spectrum, coherence, transfer functions", ReplayCross);
+        Run("cross spectrum: scratch length, periodogram, invalid input", CrossErrors);
         Run("fixture replay: stft and analytic signal", ReplayFrames);
         Run("fixture replay: multitaper", ReplayMultitaper);
         Run("fixture replay: lomb-scargle", ReplayLomb);
@@ -108,7 +110,7 @@ internal static class Program
         var header = File.ReadAllText(Path.Combine(Root, "capi/include/ricemath_spectral_est.h"));
         var readme = File.ReadAllText(Path.Combine(Root, "csharp/README.md"));
         var names = Regex.Matches(header, @"int32_t rm_spectralest_(\w+)\(").Select(m => m.Groups[1].Value).ToList();
-        Check(names.Count == 56, $"expected 56 functions in the header, found {names.Count}");
+        Check(names.Count == 68, $"expected 68 functions in the header, found {names.Count}");
         var methods = typeof(SpectralEst).GetMethods(BindingFlags.Public | BindingFlags.Static).Select(m => m.Name).ToList();
         foreach (var n in names)
         {
@@ -224,6 +226,85 @@ internal static class Program
                 Close(gotF[k], want[bins + k], 256 * 1.1920929e-7 * r.Scale, "welch f32 " + string.Join(";", r.Args.Take(6)));
             }
         }
+    }
+
+    private static void ReplayCross()
+    {
+        var lines = File.ReadAllLines(Path.Combine(Root, "tests/fixtures/cross.tsv")).Skip(2).Select(l => l.Split('\t')).ToList();
+        var seen = 0;
+        foreach (var c in lines)
+        {
+            var a = c[1].Split(';');
+            var rate = Num(a[0]);
+            var n = int.Parse(a[1], CultureInfo.InvariantCulture);
+            var overlap = int.Parse(a[2], CultureInfo.InvariantCulture);
+            var win = SpectralEst.CosineWindow(a[3] == "hann" ? Window.Hann : Window.Rectangular, Symmetry.Periodic, n);
+            var detrend = a[4] == "none" ? Detrend.None : Detrend.Constant;
+            var scaling = a[5] == "density" ? Scaling.Density : Scaling.Spectrum;
+            var x = List(a[6]);
+            var y = List(a[7]);
+            var scale = Num(c[4]);
+            var limit = 1e-10 * scale;
+            seen++;
+            if (c[0] == "coherence")
+            {
+                var want = List(c[3]);
+                var got = SpectralEst.Coherence(x, y, rate, win, overlap, detrend, scaling);
+                for (var k = 0; k < want.Length; k++)
+                {
+                    // A fixture value of zero marks an undefined bin; the Rust test skips it too.
+                    if (want[k] != 0.0)
+                    {
+                        Close(got[k], want[k], limit, "coherence");
+                    }
+                }
+
+                continue;
+            }
+
+            if (c[0] != "cross" && c[0] != "h1" && c[0] != "h2")
+            {
+                seen--;
+                continue;
+            }
+
+            var parts = c[3].Split('|');
+            var re = List(parts[0]);
+            var im = List(parts[1]);
+            var res = c[0] == "cross" ? SpectralEst.CrossSpectrum(x, y, rate, win, overlap, detrend, scaling)
+                : c[0] == "h1" ? SpectralEst.TransferH1(x, y, rate, win, overlap, detrend, scaling)
+                : SpectralEst.TransferH2(x, y, rate, win, overlap, detrend, scaling);
+            for (var k = 0; k < re.Length; k++)
+            {
+                if (re[k] != 0.0 || im[k] != 0.0)
+                {
+                    Close(res[k].Re, re[k], limit, c[0] + " re");
+                    Close(res[k].Im, im[k], limit, c[0] + " im");
+                }
+            }
+        }
+
+        Check(seen > 0, "no cross rows");
+    }
+
+    private static void CrossErrors()
+    {
+        var w = SpectralEst.CosineWindow(Window.Rectangular, Symmetry.Periodic, 8);
+        Check(SpectralEst.CrossSpectrumScratchLen(8) == 16 && SpectralEst.CrossSpectrumScratchLenF(8) == 48, "scratch length");
+        var x = new double[8];
+        for (var i = 0; i < 8; i++)
+        {
+            x[i] = Math.Sin(i);
+        }
+
+        var pg = SpectralEst.Periodogram(x, 8.0, w, Detrend.None, Scaling.Density);
+        Check(pg.Length == 5, "periodogram length");
+        var pf = SpectralEst.Periodogram(F(x), 8f, F(w), Detrend.None, Scaling.Density);
+        Check(pf.Length == 5, "periodogram float length");
+        var e = Assert<SpectralEstException>(() => SpectralEst.Coherence(x, x, 8.0, w, 0, Detrend.None, Scaling.Density));
+        Check(Enum.IsDefined(e.Kind), "coherence one segment error");
+        var e2 = Assert<SpectralEstException>(() => SpectralEst.CrossSpectrum(x, new double[4], 8.0, w, 0, Detrend.None, Scaling.Density));
+        Check(Enum.IsDefined(e2.Kind), "cross spectrum length mismatch");
     }
 
     private static void ReplayFrames()

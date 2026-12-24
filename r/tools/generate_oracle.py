@@ -65,6 +65,8 @@ for export, struct in exports:
             if name == 'out':
                 n = 32 if base == 'dpss' else 8 if base in ('cosine_window','kaiser') else 25 if base.startswith('stft') else 1 if base=='naff' else 16
             if name == 'variance' and base.startswith('stft'): n = 25
+            if base in ('cross_spectrum','transfer_h1','transfer_h2','coherence','periodogram'):
+                n = {'x':16 if base == 'coherence' else 8, 'y':16 if base == 'coherence' else 8, 'out':5}.get(name, n)
             if name == 'x' and base == 'istft': n = 5
             if name == 'out' and base == 'istft': n = 8
             if name == 'x' and base in ('welch_new', 'welch_finish'): n = 0
@@ -80,7 +82,7 @@ for export, struct in exports:
         elif typ in ('double','float','size_t','uint32_t'):
             val = {'window':1,'symmetry':1,'beta':2,'half_bandwidth':2.5,'count':2 if base=='dpss' else 3 if base=='fast_scratch_len' else 1,
                    'rate':2,'overlap':4,'detrend':1,'scaling':0,'hop':2,'taper_count':3,'weighting':1,
-                   'terms':1,'fit_mean':1,'power':0.5,'samples':16}[name]
+                   'n':8,'terms':1,'fit_mean':1,'power':0.5,'samples':16}[name]
             code += [f'        a.{name} = {val};']
         else:
             vals = [3,4] if name=='value' else [0.25,0.25,0]

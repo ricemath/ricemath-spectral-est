@@ -4,6 +4,9 @@ mod boundary;
 mod stream;
 pub use boundary::{Buffer, Detail, View};
 use boundary::{choice, run};
+use ricemath_spectral_est::cross::{
+    coherence, cross_spectrum, cross_spectrum_scratch_len, periodogram, transfer_h1, transfer_h2,
+};
 use ricemath_spectral_est::{
     Complex, ComplexVariance, CosineWindow, Detrend, LombScargle, LombScargleUncertainty,
     MultitaperUncertainty, Polar, Scaling, Symmetry, Tapers, Weighting, WelchOptions,
@@ -56,7 +59,7 @@ macro_rules! c_export {
     };
 }
 macro_rules! precision {
-    ($real:ty, $CosineWindowArgs:ident, $PolarArgs:ident, $KaiserArgs:ident, $CoherentGainArgs:ident, $NoiseBandwidthArgs:ident, $DpssArgs:ident, $WelchArgs:ident, $WelchUArgs:ident, $StftArgs:ident, $IstftArgs:ident, $AnalyticSignalArgs:ident, $StftUArgs:ident, $AnalyticSignalUArgs:ident, $MultitaperArgs:ident, $MultitaperAdaptiveArgs:ident, $MultitaperFTestArgs:ident, $MultitaperUArgs:ident, $LombScargleArgs:ident, $FastScratchLenArgs:ident, $LombScargleFastArgs:ident, $LombScargleUArgs:ident, $FalseAlarmProbabilityArgs:ident, $ToneFrequencyArgs:ident, $ToneFrequencyUArgs:ident, $NaffArgs:ident, $WelchStreamArgs:ident, $rm_spectralest_cosine_window:ident, $rm_spectralest_polar:ident, $rm_spectralest_kaiser:ident, $rm_spectralest_coherent_gain:ident, $rm_spectralest_noise_bandwidth:ident, $rm_spectralest_dpss:ident, $rm_spectralest_welch:ident, $rm_spectralest_welch_u:ident, $rm_spectralest_stft:ident, $rm_spectralest_istft:ident, $rm_spectralest_analytic_signal:ident, $rm_spectralest_stft_u:ident, $rm_spectralest_analytic_signal_u:ident, $rm_spectralest_multitaper:ident, $rm_spectralest_multitaper_adaptive:ident, $rm_spectralest_multitaper_f_test:ident, $rm_spectralest_multitaper_u:ident, $rm_spectralest_lomb_scargle:ident, $rm_spectralest_fast_scratch_len:ident, $rm_spectralest_lomb_scargle_fast:ident, $rm_spectralest_lomb_scargle_u:ident, $rm_spectralest_false_alarm_probability:ident, $rm_spectralest_tone_frequency:ident, $rm_spectralest_tone_frequency_u:ident, $rm_spectralest_naff:ident, $rm_spectralest_welch_new:ident, $rm_spectralest_welch_push:ident, $rm_spectralest_welch_finish:ident) => {
+    ($real:ty, $CosineWindowArgs:ident, $PolarArgs:ident, $KaiserArgs:ident, $CoherentGainArgs:ident, $NoiseBandwidthArgs:ident, $DpssArgs:ident, $WelchArgs:ident, $WelchUArgs:ident, $StftArgs:ident, $IstftArgs:ident, $AnalyticSignalArgs:ident, $StftUArgs:ident, $AnalyticSignalUArgs:ident, $MultitaperArgs:ident, $MultitaperAdaptiveArgs:ident, $MultitaperFTestArgs:ident, $MultitaperUArgs:ident, $LombScargleArgs:ident, $FastScratchLenArgs:ident, $LombScargleFastArgs:ident, $LombScargleUArgs:ident, $FalseAlarmProbabilityArgs:ident, $ToneFrequencyArgs:ident, $ToneFrequencyUArgs:ident, $NaffArgs:ident, $WelchStreamArgs:ident, $PeriodogramArgs:ident, $CrossArgs:ident, $CoherenceArgs:ident, $CrossScratchLenArgs:ident, $rm_spectralest_cosine_window:ident, $rm_spectralest_polar:ident, $rm_spectralest_kaiser:ident, $rm_spectralest_coherent_gain:ident, $rm_spectralest_noise_bandwidth:ident, $rm_spectralest_dpss:ident, $rm_spectralest_welch:ident, $rm_spectralest_welch_u:ident, $rm_spectralest_stft:ident, $rm_spectralest_istft:ident, $rm_spectralest_analytic_signal:ident, $rm_spectralest_stft_u:ident, $rm_spectralest_analytic_signal_u:ident, $rm_spectralest_multitaper:ident, $rm_spectralest_multitaper_adaptive:ident, $rm_spectralest_multitaper_f_test:ident, $rm_spectralest_multitaper_u:ident, $rm_spectralest_lomb_scargle:ident, $rm_spectralest_fast_scratch_len:ident, $rm_spectralest_lomb_scargle_fast:ident, $rm_spectralest_lomb_scargle_u:ident, $rm_spectralest_false_alarm_probability:ident, $rm_spectralest_tone_frequency:ident, $rm_spectralest_tone_frequency_u:ident, $rm_spectralest_naff:ident, $rm_spectralest_welch_new:ident, $rm_spectralest_welch_push:ident, $rm_spectralest_welch_finish:ident, $rm_spectralest_periodogram:ident, $rm_spectralest_cross_spectrum:ident, $rm_spectralest_coherence:ident, $rm_spectralest_transfer_h1:ident, $rm_spectralest_transfer_h2:ident, $rm_spectralest_cross_spectrum_scratch_len:ident) => {
 request! {
 pub struct $CosineWindowArgs {
     pub window: u32,
@@ -1183,6 +1186,263 @@ pub unsafe extern "C" fn $rm_spectralest_welch_finish(
 }
 }
 
+request! {
+pub struct $PeriodogramArgs {
+    pub x: View<$real>,
+
+    pub rate: $real,
+    pub window: View<$real>,
+    pub detrend: u32,
+    pub scaling: u32,
+    pub out: Buffer<$real>,
+    pub scratch: Buffer<$real>,
+
+}
+}
+
+c_export! {
+pub unsafe extern "C" fn $rm_spectralest_periodogram(a: $PeriodogramArgs, detail: *mut Detail) -> i32 {
+    let regions = [
+        a.x.region("x"),
+
+        a.window.region("window"),
+        a.out.regions("out")[0],
+        a.out.regions("out")[1],
+        a.scratch.regions("scratch")[0],
+        a.scratch.regions("scratch")[1],
+
+    ];
+    let operation = || {
+        periodogram::<$real>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            a.rate,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.window.slice() },
+            choice(a.scaling, &[Scaling::Density, Scaling::Spectrum], "scaling")?,
+            choice(a.detrend, &[Detrend::None, Detrend::Constant], "detrend")?,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.out.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+        Ok(())
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
+}
+}
+
+request! {
+pub struct $CrossArgs {
+    pub x: View<$real>,
+    pub y: View<$real>,
+    pub rate: $real,
+    pub window: View<$real>,
+    pub overlap: usize,
+    pub detrend: u32,
+    pub scaling: u32,
+    pub out: Buffer<Complex<$real>>,
+    pub scratch: Buffer<$real>,
+    pub result: Buffer<usize>,
+}
+}
+
+c_export! {
+pub unsafe extern "C" fn $rm_spectralest_cross_spectrum(a: $CrossArgs, detail: *mut Detail) -> i32 {
+    let regions = [
+        a.x.region("x"),
+        a.y.region("y"),
+        a.window.region("window"),
+        a.out.regions("out")[0],
+        a.out.regions("out")[1],
+        a.scratch.regions("scratch")[0],
+        a.scratch.regions("scratch")[1],
+        a.result.regions("result")[0], a.result.regions("result")[1],
+    ];
+    let operation = || {
+        let value = cross_spectrum::<$real>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.y.slice() },
+            a.rate,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.window.slice() },
+            WelchOptions {
+                overlap: a.overlap,
+                detrend: choice(a.detrend, &[Detrend::None, Detrend::Constant], "detrend")?,
+                scaling: choice(a.scaling, &[Scaling::Density, Scaling::Spectrum], "scaling")?,
+            },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.out.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(value) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
+}
+}
+
+c_export! {
+pub unsafe extern "C" fn $rm_spectralest_transfer_h1(a: $CrossArgs, detail: *mut Detail) -> i32 {
+    let regions = [
+        a.x.region("x"),
+        a.y.region("y"),
+        a.window.region("window"),
+        a.out.regions("out")[0],
+        a.out.regions("out")[1],
+        a.scratch.regions("scratch")[0],
+        a.scratch.regions("scratch")[1],
+        a.result.regions("result")[0], a.result.regions("result")[1],
+    ];
+    let operation = || {
+        let value = transfer_h1::<$real>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.y.slice() },
+            a.rate,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.window.slice() },
+            WelchOptions {
+                overlap: a.overlap,
+                detrend: choice(a.detrend, &[Detrend::None, Detrend::Constant], "detrend")?,
+                scaling: choice(a.scaling, &[Scaling::Density, Scaling::Spectrum], "scaling")?,
+            },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.out.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(value) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
+}
+}
+
+c_export! {
+pub unsafe extern "C" fn $rm_spectralest_transfer_h2(a: $CrossArgs, detail: *mut Detail) -> i32 {
+    let regions = [
+        a.x.region("x"),
+        a.y.region("y"),
+        a.window.region("window"),
+        a.out.regions("out")[0],
+        a.out.regions("out")[1],
+        a.scratch.regions("scratch")[0],
+        a.scratch.regions("scratch")[1],
+        a.result.regions("result")[0], a.result.regions("result")[1],
+    ];
+    let operation = || {
+        let value = transfer_h2::<$real>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.y.slice() },
+            a.rate,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.window.slice() },
+            WelchOptions {
+                overlap: a.overlap,
+                detrend: choice(a.detrend, &[Detrend::None, Detrend::Constant], "detrend")?,
+                scaling: choice(a.scaling, &[Scaling::Density, Scaling::Spectrum], "scaling")?,
+            },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.out.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(value) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
+}
+}
+
+request! {
+pub struct $CoherenceArgs {
+    pub x: View<$real>,
+    pub y: View<$real>,
+    pub rate: $real,
+    pub window: View<$real>,
+    pub overlap: usize,
+    pub detrend: u32,
+    pub scaling: u32,
+    pub out: Buffer<$real>,
+    pub scratch: Buffer<$real>,
+    pub result: Buffer<usize>,
+}
+}
+
+c_export! {
+pub unsafe extern "C" fn $rm_spectralest_coherence(a: $CoherenceArgs, detail: *mut Detail) -> i32 {
+    let regions = [
+        a.x.region("x"),
+        a.y.region("y"),
+        a.window.region("window"),
+        a.out.regions("out")[0],
+        a.out.regions("out")[1],
+        a.scratch.regions("scratch")[0],
+        a.scratch.regions("scratch")[1],
+        a.result.regions("result")[0], a.result.regions("result")[1],
+    ];
+    let operation = || {
+        let value = coherence::<$real>(
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.x.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.y.slice() },
+            a.rate,
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.window.slice() },
+            WelchOptions {
+                overlap: a.overlap,
+                detrend: choice(a.detrend, &[Detrend::None, Detrend::Constant], "detrend")?,
+                scaling: choice(a.scaling, &[Scaling::Density, Scaling::Spectrum], "scaling")?,
+            },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.out.slice() },
+            // SAFETY: run checked this region and all its aliases before the operation.
+            unsafe { a.scratch.slice() },
+        )?;
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(value) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
+}
+}
+
+request! {
+pub struct $CrossScratchLenArgs {
+    pub n: usize,
+    pub result: Buffer<usize>,
+}
+}
+c_export! {
+pub unsafe extern "C" fn $rm_spectralest_cross_spectrum_scratch_len(
+    a: $CrossScratchLenArgs,
+    detail: *mut Detail,
+) -> i32 {
+    let regions = [a.result.regions("result")[0], a.result.regions("result")[1]];
+    let operation = || {
+        let value = cross_spectrum_scratch_len::<$real>(a.n).ok_or(
+            ricemath_spectral_est::Error::Overflow { function: "cross_spectrum_scratch_len" },
+        )?;
+        // SAFETY: run checked the result region before the operation.
+        unsafe { a.result.set(value) }
+    };
+    // SAFETY: run validates all regions before it calls the operation.
+    unsafe { run(detail, regions, operation) }
+}
+}
+
     };
 }
 precision!(
@@ -1213,6 +1473,10 @@ precision!(
     ToneFrequencyUArgs,
     NaffArgs,
     WelchStreamArgs,
+    PeriodogramArgs,
+    CrossArgs,
+    CoherenceArgs,
+    CrossScratchLenArgs,
     rm_spectralest_cosine_window,
     rm_spectralest_polar,
     rm_spectralest_kaiser,
@@ -1240,7 +1504,13 @@ precision!(
     rm_spectralest_naff,
     rm_spectralest_welch_new,
     rm_spectralest_welch_push,
-    rm_spectralest_welch_finish
+    rm_spectralest_welch_finish,
+    rm_spectralest_periodogram,
+    rm_spectralest_cross_spectrum,
+    rm_spectralest_coherence,
+    rm_spectralest_transfer_h1,
+    rm_spectralest_transfer_h2,
+    rm_spectralest_cross_spectrum_scratch_len
 );
 precision!(
     f32,
@@ -1270,6 +1540,10 @@ precision!(
     ToneFrequencyUArgsF32,
     NaffArgsF32,
     WelchStreamArgsF32,
+    PeriodogramArgsF32,
+    CrossArgsF32,
+    CoherenceArgsF32,
+    CrossScratchLenArgsF32,
     rm_spectralest_cosine_window_f32,
     rm_spectralest_polar_f32,
     rm_spectralest_kaiser_f32,
@@ -1297,5 +1571,11 @@ precision!(
     rm_spectralest_naff_f32,
     rm_spectralest_welch_new_f32,
     rm_spectralest_welch_push_f32,
-    rm_spectralest_welch_finish_f32
+    rm_spectralest_welch_finish_f32,
+    rm_spectralest_periodogram_f32,
+    rm_spectralest_cross_spectrum_f32,
+    rm_spectralest_coherence_f32,
+    rm_spectralest_transfer_h1_f32,
+    rm_spectralest_transfer_h2_f32,
+    rm_spectralest_cross_spectrum_scratch_len_f32
 );

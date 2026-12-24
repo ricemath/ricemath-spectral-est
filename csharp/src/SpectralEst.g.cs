@@ -113,6 +113,82 @@ public static unsafe partial class SpectralEst
         return new PowerUncertainty(pw.Data, un.Data, bi.Data, df.Data);
     }
 
+    /// <summary>Estimates the one-sided power spectrum of one segment, as long as the window.</summary>
+    public static double[] Periodogram(ReadOnlySpan<double> x, double rate, ReadOnlySpan<double> window, Detrend detrend, Scaling scaling)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<double>(window.Length / 2 + 1);
+        var s = p.Buffer<double>((long)window.Length * (sizeof(double) == 8 ? 3L : 7L));
+        var a = new Periodogramargs
+        {
+            X = p.View(x), Rate = rate, Window = p.View(window), Detrend = (uint)detrend, Scaling = (uint)scaling,
+            Out = o.Native, Scratch = s.Native,
+        };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_periodogram(a, &d), &d);
+        return o.Data;
+    }
+
+    /// <summary>Gives the scratch length that the cross-spectrum functions need for a segment of n samples.</summary>
+    public static int CrossSpectrumScratchLen(int n)
+    {
+        using var p = new Pins();
+        var r = p.Buffer<nuint>(1);
+        var a = new Crossscratchlenargs { N = (nuint)n, Result = r.Native };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_cross_spectrum_scratch_len(a, &d), &d);
+        return (int)r.Data[0];
+    }
+
+    /// <summary>Estimates the cross spectrum of x and y with Welch averaging. The result has window.Length / 2 + 1 bins.</summary>
+    public static Complex[] CrossSpectrum(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double rate, ReadOnlySpan<double> window, int overlap, Detrend detrend, Scaling scaling) =>
+        CrossCall(0, x, y, rate, window, overlap, detrend, scaling);
+
+    /// <summary>Estimates the H1 transfer function from x to y.</summary>
+    public static Complex[] TransferH1(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double rate, ReadOnlySpan<double> window, int overlap, Detrend detrend, Scaling scaling) =>
+        CrossCall(1, x, y, rate, window, overlap, detrend, scaling);
+
+    /// <summary>Estimates the H2 transfer function from x to y.</summary>
+    public static Complex[] TransferH2(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double rate, ReadOnlySpan<double> window, int overlap, Detrend detrend, Scaling scaling) =>
+        CrossCall(2, x, y, rate, window, overlap, detrend, scaling);
+
+    private static Complex[] CrossCall(int which, ReadOnlySpan<double> x, ReadOnlySpan<double> y, double rate, ReadOnlySpan<double> window, int overlap, Detrend detrend, Scaling scaling)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<Complex>(window.Length / 2 + 1);
+        var s = p.Buffer<double>((sizeof(double) == 8 ? 2L : 6L) * window.Length);
+        var r = p.Buffer<nuint>(1);
+        var a = new Crossargs
+        {
+            X = p.View(x), Y = p.View(y), Rate = rate, Window = p.View(window), Overlap = (nuint)overlap,
+            Detrend = (uint)detrend, Scaling = (uint)scaling, Out = o.Native, Scratch = s.Native, Result = r.Native,
+        };
+        Detail d = default;
+        Errors.Check(
+            which == 0 ? Native.rm_spectralest_cross_spectrum(a, &d)
+            : which == 1 ? Native.rm_spectralest_transfer_h1(a, &d)
+            : Native.rm_spectralest_transfer_h2(a, &d),
+            &d);
+        return o.Data;
+    }
+
+    /// <summary>Estimates the magnitude-squared coherence of x and y. One segment is an error.</summary>
+    public static double[] Coherence(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double rate, ReadOnlySpan<double> window, int overlap, Detrend detrend, Scaling scaling)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<double>(window.Length / 2 + 1);
+        var s = p.Buffer<double>((sizeof(double) == 8 ? 2L : 6L) * window.Length);
+        var r = p.Buffer<nuint>(1);
+        var a = new Coherenceargs
+        {
+            X = p.View(x), Y = p.View(y), Rate = rate, Window = p.View(window), Overlap = (nuint)overlap,
+            Detrend = (uint)detrend, Scaling = (uint)scaling, Out = o.Native, Scratch = s.Native, Result = r.Native,
+        };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_coherence(a, &d), &d);
+        return o.Data;
+    }
+
     /// <summary>Makes short-time Fourier frames. Each frame has window.Length / 2 + 1 bins.</summary>
     public static Complex[][] Stft(ReadOnlySpan<double> x, ReadOnlySpan<double> window, int hop)
     {
@@ -482,6 +558,82 @@ public static unsafe partial class SpectralEst
         Detail d = default;
         Errors.Check(Native.rm_spectralest_welch_u_f32(a, &d), &d);
         return new PowerUncertaintyF(pw.Data, un.Data, bi.Data, df.Data);
+    }
+
+    /// <summary>Estimates the one-sided power spectrum of one segment, as long as the window.</summary>
+    public static float[] Periodogram(ReadOnlySpan<float> x, float rate, ReadOnlySpan<float> window, Detrend detrend, Scaling scaling)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<float>(window.Length / 2 + 1);
+        var s = p.Buffer<float>((long)window.Length * (sizeof(float) == 8 ? 3L : 7L));
+        var a = new Periodogramargsf32
+        {
+            X = p.View(x), Rate = rate, Window = p.View(window), Detrend = (uint)detrend, Scaling = (uint)scaling,
+            Out = o.Native, Scratch = s.Native,
+        };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_periodogram_f32(a, &d), &d);
+        return o.Data;
+    }
+
+    /// <summary>Gives the scratch length that the cross-spectrum functions need for a segment of n samples.</summary>
+    public static int CrossSpectrumScratchLenF(int n)
+    {
+        using var p = new Pins();
+        var r = p.Buffer<nuint>(1);
+        var a = new Crossscratchlenargsf32 { N = (nuint)n, Result = r.Native };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_cross_spectrum_scratch_len_f32(a, &d), &d);
+        return (int)r.Data[0];
+    }
+
+    /// <summary>Estimates the cross spectrum of x and y with Welch averaging. The result has window.Length / 2 + 1 bins.</summary>
+    public static ComplexF[] CrossSpectrum(ReadOnlySpan<float> x, ReadOnlySpan<float> y, float rate, ReadOnlySpan<float> window, int overlap, Detrend detrend, Scaling scaling) =>
+        CrossCall(0, x, y, rate, window, overlap, detrend, scaling);
+
+    /// <summary>Estimates the H1 transfer function from x to y.</summary>
+    public static ComplexF[] TransferH1(ReadOnlySpan<float> x, ReadOnlySpan<float> y, float rate, ReadOnlySpan<float> window, int overlap, Detrend detrend, Scaling scaling) =>
+        CrossCall(1, x, y, rate, window, overlap, detrend, scaling);
+
+    /// <summary>Estimates the H2 transfer function from x to y.</summary>
+    public static ComplexF[] TransferH2(ReadOnlySpan<float> x, ReadOnlySpan<float> y, float rate, ReadOnlySpan<float> window, int overlap, Detrend detrend, Scaling scaling) =>
+        CrossCall(2, x, y, rate, window, overlap, detrend, scaling);
+
+    private static ComplexF[] CrossCall(int which, ReadOnlySpan<float> x, ReadOnlySpan<float> y, float rate, ReadOnlySpan<float> window, int overlap, Detrend detrend, Scaling scaling)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<ComplexF>(window.Length / 2 + 1);
+        var s = p.Buffer<float>((sizeof(float) == 8 ? 2L : 6L) * window.Length);
+        var r = p.Buffer<nuint>(1);
+        var a = new Crossargsf32
+        {
+            X = p.View(x), Y = p.View(y), Rate = rate, Window = p.View(window), Overlap = (nuint)overlap,
+            Detrend = (uint)detrend, Scaling = (uint)scaling, Out = o.Native, Scratch = s.Native, Result = r.Native,
+        };
+        Detail d = default;
+        Errors.Check(
+            which == 0 ? Native.rm_spectralest_cross_spectrum_f32(a, &d)
+            : which == 1 ? Native.rm_spectralest_transfer_h1_f32(a, &d)
+            : Native.rm_spectralest_transfer_h2_f32(a, &d),
+            &d);
+        return o.Data;
+    }
+
+    /// <summary>Estimates the magnitude-squared coherence of x and y. One segment is an error.</summary>
+    public static float[] Coherence(ReadOnlySpan<float> x, ReadOnlySpan<float> y, float rate, ReadOnlySpan<float> window, int overlap, Detrend detrend, Scaling scaling)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<float>(window.Length / 2 + 1);
+        var s = p.Buffer<float>((sizeof(float) == 8 ? 2L : 6L) * window.Length);
+        var r = p.Buffer<nuint>(1);
+        var a = new Coherenceargsf32
+        {
+            X = p.View(x), Y = p.View(y), Rate = rate, Window = p.View(window), Overlap = (nuint)overlap,
+            Detrend = (uint)detrend, Scaling = (uint)scaling, Out = o.Native, Scratch = s.Native, Result = r.Native,
+        };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_coherence_f32(a, &d), &d);
+        return o.Data;
     }
 
     /// <summary>Makes short-time Fourier frames. Each frame has window.Length / 2 + 1 bins.</summary>

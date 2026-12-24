@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `periodogram`, `cross_spectrum`, `coherence`, `transfer_h1`, `transfer_h2` and `cross_spectrum_scratch_len` to the C library (`double` and `float`).
+
 ## 0.1.0 - 2026-12-24
 
 - Add `periodogram`, `cross_spectrum`, `coherence`, `transfer_h1`, `transfer_h2` and `cross_spectrum_scratch_len` in Rust, Go and Ada. They are not yet in WebAssembly, JavaScript and the Excel add-in.
