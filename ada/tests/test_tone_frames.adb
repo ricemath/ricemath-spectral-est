@@ -31,8 +31,10 @@ package body Test_Tone_Frames is
       return V;
    end Num;
 
-   procedure Check (Cond : Boolean; Message : String)
-   renames AUnit.Assertions.Assert;
+   procedure Check (Cond : Boolean; Message : String) is
+   begin
+      AUnit.Assertions.Assert (Cond, Message);
+   end Check;
 
    generic
       type Real is digits <>;
@@ -54,6 +56,8 @@ package body Test_Tone_Frames is
 
    package body Suite_For is
       package CT is new Ricemath_Spectral_Est.Complex_Types (Real);
+      use type CT.Complex;
+      use type CT.Complex_Variance;
       type Complex_Array is array (Natural range <>) of CT.Complex;
       type Variance_Array is array (Natural range <>) of CT.Complex_Variance;
       package TN is new
