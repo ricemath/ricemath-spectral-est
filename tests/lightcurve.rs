@@ -173,3 +173,51 @@ fn discrete_small_bins_and_errors() {
     assert!(dcf(&t, &a, &[0.0], &t, &a, &[0.0], &[1.0, 1.0]).is_err());
     assert!(dcf(&t, &a, &[0.0, 0.0], &t, &a, &[0.0], &[-1.0, 1.0]).is_err());
 }
+
+mod excess {
+    use ricemath_spectral_est::lightcurve::excess_variance;
+
+    #[test]
+    fn scale_invariance_and_error_relation() {
+        let y = [3.0, 5.0, 4.0, 8.0, 6.0];
+        let s = [0.5, 0.4, 0.6, 0.3, 0.5];
+        let a = excess_variance(&y, &s).unwrap();
+        let y2: Vec<f64> = y.iter().map(|v| v * 7.0).collect();
+        let s2: Vec<f64> = s.iter().map(|v| v * 7.0).collect();
+        let b = excess_variance(&y2, &s2).unwrap();
+        assert!((a.normalized - b.normalized).abs() < 1e-12);
+        assert!((a.normalized_std_err - b.normalized_std_err).abs() < 1e-12);
+        let f = a.fractional_variability.unwrap();
+        let fe = a.fractional_variability_std_err.unwrap();
+        assert!((a.normalized_std_err - 2.0 * f * fe).abs() < 1e-12);
+    }
+
+    #[test]
+    fn zero_noise_gives_std_over_mean() {
+        let y = [1.0, 2.0, 3.0, 4.0];
+        let r = excess_variance(&y, &[0.0]).unwrap();
+        let f = r.fractional_variability.unwrap();
+        assert!((f - (5.0f64 / 3.0).sqrt() / 2.5).abs() < 1e-12);
+        assert!((r.variance - 5.0 / 3.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn negative_excess_gives_none_and_first_term_error() {
+        let y = [10.0, 10.1, 9.9, 10.0];
+        let r = excess_variance(&y, &[1.0]).unwrap();
+        assert!(r.excess_variance < 0.0 && r.normalized < 0.0);
+        assert!(r.fractional_variability.is_none());
+        assert!(r.fractional_variability_std_err.is_none());
+        let want = (2.0f64 / 4.0).sqrt() * 1.0 / 100.0;
+        assert!((r.normalized_std_err - want).abs() < 1e-12);
+    }
+
+    #[test]
+    fn invalid_inputs() {
+        assert!(excess_variance(&[1.0f64], &[0.0]).is_err());
+        assert!(excess_variance(&[1.0f64, -1.0], &[0.0]).is_err());
+        assert!(excess_variance(&[1.0f64, f64::NAN], &[0.0]).is_err());
+        assert!(excess_variance(&[1.0f64, 2.0], &[0.0, 0.0, 0.0]).is_err());
+        assert!(excess_variance(&[1.0f64, 2.0], &[-1.0]).is_err());
+    }
+}

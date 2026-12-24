@@ -507,3 +507,93 @@ pub fn discrete_correlation<T: Float>(
     }
     Ok(())
 }
+
+/// The result of [`excess_variance`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ExcessVariance<T: Float> {
+    /// The mean of the samples, in the unit of `y`.
+    pub mean: T,
+    /// The sample variance `S^2` (divisor `N - 1`), in the square of the unit of `y`.
+    pub variance: T,
+    /// The mean of `std_dev^2`, in the square of the unit of `y`.
+    pub noise_variance: T,
+    /// `S^2 - noise_variance`. It can be negative.
+    pub excess_variance: T,
+    /// `excess_variance / mean^2`. It can be negative.
+    pub normalized: T,
+    /// The error of `normalized` from the measurement errors only (Eq. 11).
+    pub normalized_std_err: T,
+    /// `sqrt(normalized)`, or `None` when the excess variance is not above 0.
+    pub fractional_variability: Option<T>,
+    /// The error of `fractional_variability` (Eq. B2), or `None` when that is `None`.
+    pub fractional_variability_std_err: Option<T>,
+}
+
+/// The excess variance, the normalised excess variance and the fractional variability amplitude.
+///
+/// Follows Vaughan, Edelson, Warwick & Uttley 2003, arXiv:astro-ph/0307420, Eq. 6, 8, 9, 10
+/// (the variances and `F_var`) and Eq. 11, B2 (the errors) (`read: direct`). `S^2` has the
+/// divisor `N - 1`. Where the paper divides by the mean, this function uses `|mean|`.
+///
+/// In Eq. 11, `F_var^2 = max(normalized, 0)` is used. So the error is also given for a negative
+/// result: its second term is then 0. This is a choice of this library. The errors come from the
+/// measurement errors only: the random scatter of a red-noise process is not in them.
+///
+/// Units: `y` and `std_dev` in one unit; `normalized` and `fractional_variability` have no unit.
+///
+/// # Errors
+/// - `y`: fewer than 2 samples, a value not finite, or a mean equal to 0.
+/// - `std_dev`: it has neither 1 nor `y.len()` values, or a value is negative or not finite.
+///
+/// # Examples
+/// ```
+/// use ricemath_spectral_est::lightcurve::excess_variance;
+/// let r = excess_variance(&[1.0f64, 3.0, 2.0, 4.0], &[0.1]).unwrap();
+/// assert!((r.mean - 2.5).abs() < 1e-12);
+/// assert!(r.fractional_variability.is_some());
+/// ```
+pub fn excess_variance<T: Float>(y: &[T], std_dev: &[T]) -> Result<ExcessVariance<T>, Error> {
+    let len = y.len();
+    if len < 2 {
+        return Err(invalid("y", "at least 2 samples are needed"));
+    }
+    all_finite("y", y)?;
+    check_std_dev("std_dev", std_dev, len)?;
+    #[expect(clippy::cast_precision_loss, reason = "the length is far below 2^53")]
+    let n = len as f64;
+    let mean = y.iter().map(|v| v.to_f64()).sum::<f64>() / n;
+    if mean == 0.0 {
+        return Err(invalid("y", "the mean must not be 0"));
+    }
+    let var = y
+        .iter()
+        .map(|v| (v.to_f64() - mean) * (v.to_f64() - mean))
+        .sum::<f64>()
+        / (n - 1.0);
+    let msq = (0..len).map(|i| sigma(std_dev, i) * sigma(std_dev, i)).sum::<f64>() / n;
+    let excess = var - msq;
+    let m2 = mean * mean;
+    let norm = excess / m2;
+    let f2 = norm.max(0.0);
+    let q1 = libm::sqrt(2.0 / n) * msq / m2;
+    let q2 = libm::sqrt(msq / n) * 2.0 * libm::sqrt(f2) / mean.abs();
+    let norm_err = libm::sqrt(q1 * q1 + q2 * q2);
+    let (fvar, fvar_err) = if excess > 0.0 {
+        let f = libm::sqrt(norm);
+        let a = libm::sqrt(1.0 / (2.0 * n)) * msq / (m2 * f);
+        let b = libm::sqrt(msq / n) / mean.abs();
+        (Some(T::from_f64(f)), Some(T::from_f64(libm::sqrt(a * a + b * b))))
+    } else {
+        (None, None)
+    };
+    Ok(ExcessVariance {
+        mean: T::from_f64(mean),
+        variance: T::from_f64(var),
+        noise_variance: T::from_f64(msq),
+        excess_variance: T::from_f64(excess),
+        normalized: T::from_f64(norm),
+        normalized_std_err: T::from_f64(norm_err),
+        fractional_variability: fvar,
+        fractional_variability_std_err: fvar_err,
+    })
+}
