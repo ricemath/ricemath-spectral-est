@@ -11,3 +11,4 @@ set COB_CC=/usr/bin/gcc in gate (conda gcc lacked gmp.h); running full gate
 - 2026-12-24T12:28:16Z launcher: no commit for 60 s; 672 s elapsed. Files changed so far: docs/worker-notes/demand-70feaf9e2d9c47269cedefcc37b836b7.md, tools/gate.sh.
 - 2026-12-24T12:29:17Z launcher: no commit for 60 s; 733 s elapsed. Files changed so far: docs/worker-notes/demand-70feaf9e2d9c47269cedefcc37b836b7.md, tools/gate.sh.
 - 2026-12-24T12:30:20Z launcher: no commit for 61 s; 796 s elapsed. Files changed so far: docs/worker-notes/demand-70feaf9e2d9c47269cedefcc37b836b7.md, tools/gate.sh.
+- 2026-12-24T12:31:21Z launcher: no commit for 60 s; 857 s elapsed. Files changed so far: docs/worker-notes/demand-70feaf9e2d9c47269cedefcc37b836b7.md, tools/gate.sh.
