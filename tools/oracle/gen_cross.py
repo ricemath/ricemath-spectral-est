@@ -10,7 +10,6 @@ Run gen_fixtures.py first: it rewrites the MANIFEST, and this script adds its ow
 """
 
 import hashlib
-import random
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -72,7 +71,7 @@ def spectra(x: list[float], y: list[float], c: Setup) -> list[tuple[Any, ...]]:
     return out
 
 
-def text(values: Any) -> str:  # noqa: ANN401
+def text(values: object) -> str:
     """Give a list of numbers as items with commas, with 17 significant digits."""
     return ",".join(mp.nstr(v, 17) for v in values)
 
@@ -84,11 +83,17 @@ def row(name: str, args: list[str], value: str, scale: str) -> None:
 
 def main() -> None:
     """Make the rows and write the file and the MANIFEST line."""
-    rng = random.Random(20261224)  # noqa: S311
+    state = [20261224]
+
+    def uniform(low: float, high: float) -> float:
+        """Give a repeatable value from a linear congruential generator."""
+        state[0] = (state[0] * 6364136223846793005 + 1442695040888963407) % 2**64
+        return low + (high - low) * (state[0] >> 11) / 2**53
+
     for n, length, overlap in ((16, 64, 8), (12, 50, 0), (9, 40, 3)):
-        x = [round(rng.uniform(-2, 2), 6) for _ in range(length)]
+        x = [round(uniform(-2, 2), 6) for _ in range(length)]
         y = [
-            round(0.7 * x[i] + rng.uniform(-1, 1) + (0.3 * x[i - 1] if i else 0), 6)
+            round(0.7 * x[i] + uniform(-1, 1) + (0.3 * x[i - 1] if i else 0), 6)
             for i in range(length)
         ]
         for kind in ("hann", "rectangular"):

@@ -1,5 +1,5 @@
 # sha256, data rows, file
 500a5eb40624986036262ec86e81a5f8e6b0f27dde8eb270210b1dff4e0fdf3e 160 tests/fixtures/values.tsv
 57563200084fcccb7b073fd93e7064e53f83ec495b5f3e5f42103c92e7c610ed 0 tools/oracle/gen_fixtures.py
-3f617ad6ca5277818d0f181a0a92c376c8fc64df3ebf970521c8f5e46eb2b422 96 tests/fixtures/cross.tsv
-95b3567f014622e3438efdbd93035df02ccce46f6e497289e7c51f949d201e14 0 tools/oracle/gen_cross.py
+da82779dc097a9e7d30c42e9b4bc1938f716b57552608f892a75b083947c76be 96 tests/fixtures/cross.tsv
+70b71585cb51a98675c695b396c2e5a75138890a0f4b42b7b4cb090f17f6b1f0 0 tools/oracle/gen_cross.py
