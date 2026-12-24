@@ -1,1 +1,2 @@
 Plan: read src/tests, write spec/*.yaml, examples/validation_report.rs, tools/check_specs.py, gate steps.
+turn ~12: read all tests; writing examples/validation_report.rs (no indexing/unwrap: clippy deny; common mod needs #[expect] + baseline count)
