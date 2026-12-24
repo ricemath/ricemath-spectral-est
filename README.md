@@ -54,6 +54,7 @@ The `capi/` workspace crate provides static and shared C libraries.
 See [the C API](docs/c-api.md) for build steps, buffer rules, and an example.
 
 A pure Go port of every function is in `go/` (package `spectralest`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+A native Ada 2022 port of every function is in `ada/` (Alire crate `ricemath_spectral_est`, generic over `Float` and `Long_Float`); see [docs/ada.md](docs/ada.md).
 
 ## Python package
 

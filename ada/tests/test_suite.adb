@@ -1,3 +1,4 @@
+with Test_Docs;
 with Test_Errors;
 with Test_Fixtures;
 with Test_Multitaper;
@@ -12,6 +13,7 @@ package body Test_Suite is
         new AUnit.Test_Suites.Test_Suite;
    begin
       Result.Add_Test (new Test_Errors.Error_Test);
+      Result.Add_Test (new Test_Docs.Docs_Test);
       Result.Add_Test (new Test_Fixtures.Fixture_Test);
       Result.Add_Test (new Test_Taper.Taper_Test);
       Result.Add_Test (new Test_Multitaper.Multitaper_Test);
