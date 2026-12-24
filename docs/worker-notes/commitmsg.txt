@@ -1,0 +1,6 @@
+cobol: fix lint findings in tools/generate.py
+
+Remove unused import and function, use long regex flag names, avoid None
+member access, drop a redundant copy loop.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
