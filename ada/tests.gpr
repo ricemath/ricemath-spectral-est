@@ -13,6 +13,6 @@ project Tests is
    package Compiler is
       for Default_Switches ("Ada") use
         ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
-         "-ffp-contract=off", "-O1");
+         "-ffp-contract=off", "-O1", "-gnatw_A");
    end Compiler;
 end Tests;
