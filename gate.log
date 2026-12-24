@@ -1082,3 +1082,80 @@ Success: all checks proved (20 checks).
 Summary logged in /data2/skybuild-keeper-runs/run-158863-2cc5c2e0971b4bd785cd97e1a4f877d8/demand-b166582e6abf46a3b30dc7c0b40551e9-20261224-121126/work/target/ada/lib/gnatprove/gnatprove.out
 
 == Ada: AUnit tests for Float and Long_Float
+
+OK errors, version and constants : Version equals Cargo.toml
+OK errors, version and constants : invalid input text
+OK errors, version and constants : length text
+OK errors, version and constants : overflow text
+OK errors, version and constants : write text
+OK errors, version and constants : constants, both float types
+OK docs : example equals the page
+OK docs : each function has a section
+OK docs : page parts
+OK docs : alire manifest fields
+OK fixture reader and float helpers : row counts equal the Go reader
+OK fixture reader and float helpers : a bad row names the line
+OK fixture reader and float helpers : float fields and tolerance
+OK fixture reader and float helpers : float helpers, both float types
+OK taper : taper fixtures f64
+OK taper : taper fixtures f32
+OK taper : orthonormal tapers
+OK taper : window figures and kaiser
+OK taper : taper errors name the argument
+OK taper : bandwidth boundaries
+OK multitaper : multitaper fixtures f64
+OK multitaper : multitaper fixtures f32
+OK multitaper : F test at a line, scale free
+OK multitaper : errors name the argument
+OK multitaper : uncertainty bits and zeros
+OK multitaper : uncertainty errors
+OK multitaper : small sizes are finite
+OK tone, uncertainty and frames : tone fixtures f64
+OK tone, uncertainty and frames : tone fixtures f32
+OK tone, uncertainty and frames : polar fixtures f64
+OK tone, uncertainty and frames : polar fixtures f32
+OK tone, uncertainty and frames : frames fixtures f64
+OK tone, uncertainty and frames : frames fixtures f32
+OK tone, uncertainty and frames : naff two tones
+OK tone, uncertainty and frames : tone sizes and frequencies
+OK tone, uncertainty and frames : tone errors f64
+OK tone, uncertainty and frames : tone errors f32
+OK tone, uncertainty and frames : polar errors f64
+OK tone, uncertainty and frames : polar errors f32
+OK tone, uncertainty and frames : frame round trip f64
+OK tone, uncertainty and frames : frame round trip f32
+OK tone, uncertainty and frames : frame errors f64
+OK tone, uncertainty and frames : frame errors f32
+OK tone, uncertainty and frames : frame uncertainties f64
+OK tone, uncertainty and frames : frame uncertainties f32
+OK uneven: Lomb-Scargle : lomb_scargle fixtures f64
+OK uneven: Lomb-Scargle : lomb_scargle fixtures f32
+OK uneven: Lomb-Scargle : fast agrees with direct
+OK uneven: Lomb-Scargle : fast f32 runs
+OK uneven: Lomb-Scargle : errors name the argument f64
+OK uneven: Lomb-Scargle : errors name the argument f32
+OK uneven: Lomb-Scargle : std_dev errors f64
+OK uneven: Lomb-Scargle : std_dev errors f32
+OK uneven: Lomb-Scargle : no input raises
+OK uneven: Lomb-Scargle : uncertainty bits and scatter
+OK uneven: Lomb-Scargle : uncertainty small errors
+OK uneven: Lomb-Scargle : false alarm closed forms f64
+OK uneven: Lomb-Scargle : false alarm closed forms f32
+OK uneven: Lomb-Scargle : false alarm errors f64
+OK uneven: Lomb-Scargle : false alarm errors f32
+OK window and welch : cosine_window fixtures
+OK window and welch : welch fixtures
+OK window and welch : window errors
+OK window and welch : blocks have batch bits
+OK window and welch : welch errors name arguments
+OK window and welch : welch_u
+OK cross spectrum : cross fixtures
+OK cross spectrum : cross errors name arguments
+OK cross spectrum : cross example
+
+Total Tests Run:   69
+Successful Tests:  69
+Failed Assertions: 0
+Unexpected Errors: 0
+
+GATE GREEN
