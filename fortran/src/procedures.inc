@@ -680,6 +680,177 @@
     a%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
     status = rm_spectralest_welch_finish(a, detail)
   end function welch_finish
+  ! Call rm_spectralest_periodogram. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.F90, case_periodogram. See README.md for inputs.
+  function periodogram(x, rate, window, detrend, scaling, out, scratch, detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), intent(in) :: rate
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: window(:)
+    integer(c_int32_t), intent(in) :: detrend
+    integer(c_int32_t), intent(in) :: scaling
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_periodogramargs) :: a
+    real(RM_REAL_KIND), target :: stage_out(size(out))
+    real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
+    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    a%rate = rate
+    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    a%detrend = detrend
+    a%scaling = scaling
+    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    a%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_periodogram(a, detail)
+  end function periodogram
+  ! Call rm_spectralest_cross_spectrum. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.F90, case_cross_spectrum. See README.md for inputs.
+  function cross_spectrum(x, y, rate, window, overlap, detrend, scaling, out, scratch, result, &
+    detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
+    real(RM_REAL_KIND), intent(in) :: rate
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: window(:)
+    integer(c_size_t), intent(in) :: overlap
+    integer(c_int32_t), intent(in) :: detrend
+    integer(c_int32_t), intent(in) :: scaling
+    type(rm_complex_f64), contiguous, target, intent(inout) :: out(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    integer(c_size_t), contiguous, target, intent(inout) :: result(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_crossargs) :: a
+    type(rm_complex_f64), target :: stage_out(size(out))
+    real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
+    integer(c_size_t), target :: stage_result(size(result))
+    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    a%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
+    a%rate = rate
+    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    a%overlap = overlap
+    a%detrend = detrend
+    a%scaling = scaling
+    a%out = rm_buffer_complex_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    a%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_cross_spectrum(a, detail)
+  end function cross_spectrum
+  ! Call rm_spectralest_transfer_h1. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.F90, case_transfer_h1. See README.md for inputs.
+  function transfer_h1(x, y, rate, window, overlap, detrend, scaling, out, scratch, result, &
+    detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
+    real(RM_REAL_KIND), intent(in) :: rate
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: window(:)
+    integer(c_size_t), intent(in) :: overlap
+    integer(c_int32_t), intent(in) :: detrend
+    integer(c_int32_t), intent(in) :: scaling
+    type(rm_complex_f64), contiguous, target, intent(inout) :: out(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    integer(c_size_t), contiguous, target, intent(inout) :: result(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_crossargs) :: a
+    type(rm_complex_f64), target :: stage_out(size(out))
+    real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
+    integer(c_size_t), target :: stage_result(size(result))
+    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    a%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
+    a%rate = rate
+    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    a%overlap = overlap
+    a%detrend = detrend
+    a%scaling = scaling
+    a%out = rm_buffer_complex_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    a%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_transfer_h1(a, detail)
+  end function transfer_h1
+  ! Call rm_spectralest_transfer_h2. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.F90, case_transfer_h2. See README.md for inputs.
+  function transfer_h2(x, y, rate, window, overlap, detrend, scaling, out, scratch, result, &
+    detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
+    real(RM_REAL_KIND), intent(in) :: rate
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: window(:)
+    integer(c_size_t), intent(in) :: overlap
+    integer(c_int32_t), intent(in) :: detrend
+    integer(c_int32_t), intent(in) :: scaling
+    type(rm_complex_f64), contiguous, target, intent(inout) :: out(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    integer(c_size_t), contiguous, target, intent(inout) :: result(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_crossargs) :: a
+    type(rm_complex_f64), target :: stage_out(size(out))
+    real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
+    integer(c_size_t), target :: stage_result(size(result))
+    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    a%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
+    a%rate = rate
+    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    a%overlap = overlap
+    a%detrend = detrend
+    a%scaling = scaling
+    a%out = rm_buffer_complex_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    a%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_transfer_h2(a, detail)
+  end function transfer_h2
+  ! Call rm_spectralest_coherence. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.F90, case_coherence. See README.md for inputs.
+  function coherence(x, y, rate, window, overlap, detrend, scaling, out, scratch, result, &
+    detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
+    real(RM_REAL_KIND), intent(in) :: rate
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: window(:)
+    integer(c_size_t), intent(in) :: overlap
+    integer(c_int32_t), intent(in) :: detrend
+    integer(c_int32_t), intent(in) :: scaling
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    integer(c_size_t), contiguous, target, intent(inout) :: result(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_coherenceargs) :: a
+    real(RM_REAL_KIND), target :: stage_out(size(out))
+    real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
+    integer(c_size_t), target :: stage_result(size(result))
+    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    a%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
+    a%rate = rate
+    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    a%overlap = overlap
+    a%detrend = detrend
+    a%scaling = scaling
+    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    a%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_coherence(a, detail)
+  end function coherence
+  ! Call rm_spectralest_cross_spectrum_scratch_len. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.F90, case_cross_spectrum_scratch_len. See README.md for inputs.
+  function cross_spectrum_scratch_len(n, result, detail) result(status)
+    integer(c_size_t), intent(in) :: n
+    integer(c_size_t), contiguous, target, intent(inout) :: result(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_crossscratchlenargs) :: a
+    integer(c_size_t), target :: stage_result(size(result))
+    a%n = n
+    a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_cross_spectrum_scratch_len(a, detail)
+  end function cross_spectrum_scratch_len
   ! welch: optional std_dev selects uncertainty propagation.
   ! Supply each uncertainty output too. Missing outputs return RM_LENGTH.
   ! Tested example: test/replay.F90, case_welch_u.

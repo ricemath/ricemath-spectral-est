@@ -718,3 +718,179 @@
     call compare('welch_finish'//RM_SUFFIX, 'result', [(real(result(i),c_double), i=1,1)])
     call compare('welch_finish'//RM_SUFFIX, 'power', [(real(power(i),c_double), i=1,5)])
   end subroutine case_welch_finish
+  subroutine case_periodogram()
+    type(rm_detail) :: detail
+    integer(c_int32_t) :: status
+    integer :: i
+    real(RM_REAL_KIND), target :: x(8)
+    real(RM_REAL_KIND) :: rate
+    real(RM_REAL_KIND), target :: window(8)
+    integer(c_int32_t) :: detrend
+    integer(c_int32_t) :: scaling
+    real(RM_REAL_KIND), target :: out(5)
+    real(RM_REAL_KIND), target :: scratch(8192)
+    do i=1, size(x)
+      x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
+    end do
+    rate = real(2.0_c_double,RM_REAL_KIND)
+    window = real(1.0_c_double,RM_REAL_KIND)
+    detrend = 1
+    scaling = 0
+    out = 0
+    scratch = 0
+    status = periodogram(x=x, rate=rate, window=window, detrend=detrend, scaling=scaling, out=out, &
+    scratch=scratch, detail=detail)
+    call check_status(status, detail, 'periodogram'//RM_SUFFIX)
+    call compare('periodogram'//RM_SUFFIX, 'out', [(real(out(i),c_double), i=1,5)])
+  end subroutine case_periodogram
+  subroutine case_cross_spectrum()
+    type(rm_detail) :: detail
+    integer(c_int32_t) :: status
+    integer :: i
+    real(RM_REAL_KIND), target :: x(8)
+    real(RM_REAL_KIND), target :: y(8)
+    real(RM_REAL_KIND) :: rate
+    real(RM_REAL_KIND), target :: window(8)
+    integer(c_size_t) :: overlap
+    integer(c_int32_t) :: detrend
+    integer(c_int32_t) :: scaling
+    type(rm_complex_f64), target :: out(5)
+    real(RM_REAL_KIND), target :: scratch(8192)
+    integer(c_size_t), target :: result(1)
+    do i=1, size(x)
+      x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
+    end do
+    do i=1, size(y)
+      y(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
+    end do
+    rate = real(2.0_c_double,RM_REAL_KIND)
+    window = real(1.0_c_double,RM_REAL_KIND)
+    overlap = 4
+    detrend = 1
+    scaling = 0
+    out%re = 0
+    out%im = 0
+    scratch = 0
+    result = 0
+    status = cross_spectrum(x=x, y=y, rate=rate, window=window, overlap=overlap, detrend=detrend, &
+    scaling=scaling, out=out, scratch=scratch, result=result, detail=detail)
+    call check_status(status, detail, 'cross_spectrum'//RM_SUFFIX)
+    call compare('cross_spectrum'//RM_SUFFIX, 'out', [(real(out(i)%re,c_double), real(out(i)%im,c_double), i=1,5)])
+    call compare('cross_spectrum'//RM_SUFFIX, 'result', [(real(result(i),c_double), i=1,1)])
+  end subroutine case_cross_spectrum
+  subroutine case_transfer_h1()
+    type(rm_detail) :: detail
+    integer(c_int32_t) :: status
+    integer :: i
+    real(RM_REAL_KIND), target :: x(8)
+    real(RM_REAL_KIND), target :: y(8)
+    real(RM_REAL_KIND) :: rate
+    real(RM_REAL_KIND), target :: window(8)
+    integer(c_size_t) :: overlap
+    integer(c_int32_t) :: detrend
+    integer(c_int32_t) :: scaling
+    type(rm_complex_f64), target :: out(5)
+    real(RM_REAL_KIND), target :: scratch(8192)
+    integer(c_size_t), target :: result(1)
+    do i=1, size(x)
+      x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
+    end do
+    do i=1, size(y)
+      y(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
+    end do
+    rate = real(2.0_c_double,RM_REAL_KIND)
+    window = real(1.0_c_double,RM_REAL_KIND)
+    overlap = 4
+    detrend = 1
+    scaling = 0
+    out%re = 0
+    out%im = 0
+    scratch = 0
+    result = 0
+    status = transfer_h1(x=x, y=y, rate=rate, window=window, overlap=overlap, detrend=detrend, &
+    scaling=scaling, out=out, scratch=scratch, result=result, detail=detail)
+    call check_status(status, detail, 'transfer_h1'//RM_SUFFIX)
+    call compare('transfer_h1'//RM_SUFFIX, 'out', [(real(out(i)%re,c_double), real(out(i)%im,c_double), i=1,5)])
+    call compare('transfer_h1'//RM_SUFFIX, 'result', [(real(result(i),c_double), i=1,1)])
+  end subroutine case_transfer_h1
+  subroutine case_transfer_h2()
+    type(rm_detail) :: detail
+    integer(c_int32_t) :: status
+    integer :: i
+    real(RM_REAL_KIND), target :: x(8)
+    real(RM_REAL_KIND), target :: y(8)
+    real(RM_REAL_KIND) :: rate
+    real(RM_REAL_KIND), target :: window(8)
+    integer(c_size_t) :: overlap
+    integer(c_int32_t) :: detrend
+    integer(c_int32_t) :: scaling
+    type(rm_complex_f64), target :: out(5)
+    real(RM_REAL_KIND), target :: scratch(8192)
+    integer(c_size_t), target :: result(1)
+    do i=1, size(x)
+      x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
+    end do
+    do i=1, size(y)
+      y(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
+    end do
+    rate = real(2.0_c_double,RM_REAL_KIND)
+    window = real(1.0_c_double,RM_REAL_KIND)
+    overlap = 4
+    detrend = 1
+    scaling = 0
+    out%re = 0
+    out%im = 0
+    scratch = 0
+    result = 0
+    status = transfer_h2(x=x, y=y, rate=rate, window=window, overlap=overlap, detrend=detrend, &
+    scaling=scaling, out=out, scratch=scratch, result=result, detail=detail)
+    call check_status(status, detail, 'transfer_h2'//RM_SUFFIX)
+    call compare('transfer_h2'//RM_SUFFIX, 'out', [(real(out(i)%re,c_double), real(out(i)%im,c_double), i=1,5)])
+    call compare('transfer_h2'//RM_SUFFIX, 'result', [(real(result(i),c_double), i=1,1)])
+  end subroutine case_transfer_h2
+  subroutine case_coherence()
+    type(rm_detail) :: detail
+    integer(c_int32_t) :: status
+    integer :: i
+    real(RM_REAL_KIND), target :: x(16)
+    real(RM_REAL_KIND), target :: y(16)
+    real(RM_REAL_KIND) :: rate
+    real(RM_REAL_KIND), target :: window(8)
+    integer(c_size_t) :: overlap
+    integer(c_int32_t) :: detrend
+    integer(c_int32_t) :: scaling
+    real(RM_REAL_KIND), target :: out(5)
+    real(RM_REAL_KIND), target :: scratch(8192)
+    integer(c_size_t), target :: result(1)
+    do i=1, size(x)
+      x(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
+    end do
+    do i=1, size(y)
+      y(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
+    end do
+    rate = real(2.0_c_double,RM_REAL_KIND)
+    window = real(1.0_c_double,RM_REAL_KIND)
+    overlap = 4
+    detrend = 1
+    scaling = 0
+    out = 0
+    scratch = 0
+    result = 0
+    status = coherence(x=x, y=y, rate=rate, window=window, overlap=overlap, detrend=detrend, &
+    scaling=scaling, out=out, scratch=scratch, result=result, detail=detail)
+    call check_status(status, detail, 'coherence'//RM_SUFFIX)
+    call compare('coherence'//RM_SUFFIX, 'out', [(real(out(i),c_double), i=1,5)])
+    call compare('coherence'//RM_SUFFIX, 'result', [(real(result(i),c_double), i=1,1)])
+  end subroutine case_coherence
+  subroutine case_cross_spectrum_scratch_len()
+    type(rm_detail) :: detail
+    integer(c_int32_t) :: status
+    integer :: i
+    integer(c_size_t) :: n
+    integer(c_size_t), target :: result(1)
+    n = 8
+    result = 0
+    status = cross_spectrum_scratch_len(n=n, result=result, detail=detail)
+    call check_status(status, detail, 'cross_spectrum_scratch_len'//RM_SUFFIX)
+    call compare('cross_spectrum_scratch_len'//RM_SUFFIX, 'result', [(real(result(i),c_double), i=1,1)])
+  end subroutine case_cross_spectrum_scratch_len
