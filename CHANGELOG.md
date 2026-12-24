@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Run the tests of `matlab/` (Octave) and `wasm/` (Node) in `tools/gate.sh`; a missing tool fails the gate. Fix the MATLAB multitaper scratch size (5n, not 3n) and the replay test mapping.
+- Add `periodogram`, `cross_spectrum`, `coherence`, `transfer_h1`, `transfer_h2` and `cross_spectrum_scratch_len` to the C library (`double` and `float`).
 
 ## 0.1.0 - 2026-12-24
 

@@ -63,6 +63,18 @@ program replay
   call case_welch_push_f32()
   call case_welch_finish()
   call case_welch_finish_f32()
+  call case_periodogram()
+  call case_periodogram_f32()
+  call case_cross_spectrum()
+  call case_cross_spectrum_f32()
+  call case_transfer_h1()
+  call case_transfer_h1_f32()
+  call case_transfer_h2()
+  call case_transfer_h2_f32()
+  call case_coherence()
+  call case_coherence_f32()
+  call case_cross_spectrum_scratch_len()
+  call case_cross_spectrum_scratch_len_f32()
   block
     integer :: eof
     character :: extra
@@ -107,6 +119,12 @@ contains
 #define case_welch_new case_welch_new_f32
 #define case_welch_push case_welch_push_f32
 #define case_welch_finish case_welch_finish_f32
+#define case_periodogram case_periodogram_f32
+#define case_cross_spectrum case_cross_spectrum_f32
+#define case_transfer_h1 case_transfer_h1_f32
+#define case_transfer_h2 case_transfer_h2_f32
+#define case_coherence case_coherence_f32
+#define case_cross_spectrum_scratch_len case_cross_spectrum_scratch_len_f32
 #include "cases.inc"
 #include "../src/reset.inc"
   subroutine check_status(status, detail, name)

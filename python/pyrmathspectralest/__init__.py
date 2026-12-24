@@ -27,8 +27,11 @@ __all__ = [
     "ToneUncertainty",
     "WelchStream",
     "analytic_signal",
+    "coherence",
     "coherent_gain",
     "cosine_window",
+    "cross_spectrum",
+    "cross_spectrum_scratch_len",
     "dpss",
     "false_alarm_probability",
     "fast_scratch_len",
@@ -41,9 +44,12 @@ __all__ = [
     "multitaper_f_test",
     "naff",
     "noise_bandwidth",
+    "periodogram",
     "polar",
     "stft",
     "tone_frequency",
+    "transfer_h1",
+    "transfer_h2",
     "welch",
 ]
 
@@ -297,6 +303,92 @@ def welch(
         common | {"std_dev": _spread(std_dev), "uncertainty_std_dev": bins, "bias": bins, "degrees_of_freedom": bins},
     )
     return PowerUncertainty(r["power"], r["uncertainty_std_dev"], r["bias"], r["degrees_of_freedom"])
+
+
+def periodogram(x: Reals, rate: float, window: Reals, scaling: str = "density", detrend: str = "constant") -> list[float]:
+    """Return the power spectrum of one segment, `len(window) // 2 + 1` bins from 0 to the Nyquist rate.
+
+    `x` has the length of `window` and any unit U. `rate` is in samples per second. `scaling` is
+    ``density`` (U squared per hertz) or ``spectrum`` (U squared). `detrend` is ``none`` or ``constant``.
+
+    Example: ``periodogram([1.0] * 4, 2.0, [1.0] * 4, detrend="none")`` gives ``[2.0, 0.0, 0.0]``.
+    """
+    xs, ws = reals("x", x), reals("window", window)
+    sig = [("x", "Vf"), ("rate", "f"), ("window", "Vf"), ("detrend", "u"), ("scaling", "u"), ("out", "Bf"), ("scratch", "Bf")]
+    args = {"x": xs, "rate": rate, "window": ws, "detrend": _choose("detrend", detrend, _DETREND)}
+    args |= {"scaling": _choose("scaling", scaling, _SCALING), "out": len(ws) // 2 + 1, "scratch": 3 * len(ws)}
+    return call("rm_spectralest_periodogram", sig, args)["out"]
+
+
+def _cross(
+    name: str, kind: str, x: Reals, y: Reals, rate: float, window: Reals, overlap: int, detrend: str, scaling: str
+) -> list[float]:
+    xs, ys, ws = reals("x", x), reals("y", y), reals("window", window)
+    sig = [("x", "Vf"), ("y", "Vf"), ("rate", "f"), ("window", "Vf"), ("overlap", "z"), ("detrend", "u"),
+           ("scaling", "u"), ("out", kind), ("scratch", "Bf"), ("result", "Bz")]
+    args = {"x": xs, "y": ys, "rate": rate, "window": ws, "overlap": overlap, "out": len(ws) // 2 + 1}
+    args |= {"detrend": _choose("detrend", detrend, _DETREND), "scaling": _choose("scaling", scaling, _SCALING)}
+    args |= {"scratch": 2 * len(ws), "result": 1}
+    return call("rm_spectralest_" + name, sig, args)["out"]
+
+
+def cross_spectrum(
+    x: Reals, y: Reals, rate: float, window: Reals, overlap: int = 0, detrend: str = "constant", scaling: str = "density"
+) -> list[complex]:
+    """Return the cross power spectrum `mean(conj(X) * Y)`, `len(window) // 2 + 1` complex bins.
+
+    `x` and `y` have the same length. Units: unit of `x` times unit of `y`, per hertz (``density``)
+    or without the hertz (``spectrum``). A `y` that lags `x` by `d` samples has the phase
+    `-2 pi k d / n` at bin `k`.
+
+    Example: ``cross_spectrum([1.0] * 4, [1.0] * 4, 2.0, [1.0] * 4, detrend="none")`` gives ``[2+0j, 0j, 0j]``.
+    """
+    return _pairs(_cross("cross_spectrum", "Bc", x, y, rate, window, overlap, detrend, scaling))
+
+
+def coherence(
+    x: Reals, y: Reals, rate: float, window: Reals, overlap: int = 0, detrend: str = "constant", scaling: str = "density"
+) -> list[float]:
+    """Return the magnitude-squared coherence (0 to 1, no unit), `len(window) // 2 + 1` bins.
+
+    At least two segments are needed; one segment raises `SpectralEstError`. A bin with zero power gives 0.
+
+    Example: ``coherence(x, x, 1.0, [1.0] * 4, overlap=2)`` gives ones for a varying `x`.
+    """
+    return _cross("coherence", "Bf", x, y, rate, window, overlap, detrend, scaling)
+
+
+def transfer_h1(
+    x: Reals, y: Reals, rate: float, window: Reals, overlap: int = 0, detrend: str = "constant", scaling: str = "density"
+) -> list[complex]:
+    """Return the transfer function `H1 = Pxy / Pxx` from input `x` to output `y`, in unit of `y` per unit of `x`.
+
+    A bin with `Pxx = 0` gives 0.
+
+    Example: ``transfer_h1(x, [2 * v for v in x], 1.0, [1.0] * 4, overlap=2)`` gives about 2 in each bin.
+    """
+    return _pairs(_cross("transfer_h1", "Bc", x, y, rate, window, overlap, detrend, scaling))
+
+
+def transfer_h2(
+    x: Reals, y: Reals, rate: float, window: Reals, overlap: int = 0, detrend: str = "constant", scaling: str = "density"
+) -> list[complex]:
+    """Return the transfer function `H2 = Pyy / Pyx`, in unit of `y` per unit of `x`.
+
+    A bin with `Pxy = 0` gives 0.
+
+    Example: ``transfer_h2(x, [2 * v for v in x], 1.0, [1.0] * 4, overlap=2)`` gives about 2 in each bin.
+    """
+    return _pairs(_cross("transfer_h2", "Bc", x, y, rate, window, overlap, detrend, scaling))
+
+
+def cross_spectrum_scratch_len(n: int) -> int:
+    """Return the number of work numbers that the cross spectrum functions need for segments of length `n`.
+
+    Example: ``cross_spectrum_scratch_len(8)`` gives 16.
+    """
+    r = call("rm_spectralest_cross_spectrum_scratch_len", [("n", "z"), ("result", "Bz")], {"n": n, "result": 1})
+    return int(r["result"][0])
 
 
 def stft(x: Reals, window: Reals, hop: int, std_dev: StdDev | None = None) -> list[list[complex]] | StftUncertainty:

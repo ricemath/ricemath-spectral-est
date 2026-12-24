@@ -257,3 +257,62 @@ welch_stream <- function(rate, window, overlap = 0, detrend = "constant", scalin
     .call("welch_finish", next_a, precision)$power
   })
 }
+.cross_args <- function(x, y, rate, window, overlap, detrend, scaling, precision) {
+  x <- .real(x, "x"); y <- .real(y, "y"); window <- .real(window, "window")
+  n <- length(window)
+  table <- cross_spectrum_scratch_len(n, precision)
+  list(x = x, y = y, rate = .real(rate, "rate"), window = window, overlap = .whole(overlap, "overlap"),
+       detrend = .pick(detrend, c("none", "constant"), "detrend"),
+       scaling = .pick(scaling, c("density", "spectrum"), "scaling"), bins = n %/% 2 + 1,
+       scratch = .zeros(table + length(x) + 8 * n + 64), result = 0)
+}
+.cross_call <- function(op, a, complex_out, precision) {
+  bins <- a$bins; a$bins <- NULL
+  a$out <- .zeros(bins, if (complex_out) 2 else 1)
+  r <- .call(op, a, precision)
+  if (complex_out) .values(r$out) else r$out
+}
+#' Return the scratch length that the cross spectrum functions need for a window length.
+#' @examples
+#' cross_spectrum_scratch_len(8)
+cross_spectrum_scratch_len <- function(n, precision = "double") {
+  .call("cross_spectrum_scratch_len", list(n = .whole(n, "n"), result = 0), precision)$result
+}
+#' Estimate a periodogram of one record. Rejected inputs raise spectralest_error.
+#' @examples
+#' periodogram(rep(1, 4), 2, rep(1, 4), detrend = "none")
+periodogram <- function(x, rate, window, detrend = "constant", scaling = "density", precision = "double") {
+  x <- .real(x, "x"); window <- .real(window, "window"); bins <- length(window) %/% 2 + 1
+  .call("periodogram", list(x = x, rate = .real(rate, "rate"), window = window,
+      detrend = .pick(detrend, c("none", "constant"), "detrend"),
+      scaling = .pick(scaling, c("density", "spectrum"), "scaling"), out = .zeros(bins),
+      scratch = .zeros(length(x) + 8 * length(window) + 64)), precision)$out
+}
+#' Estimate the complex cross spectrum of x and y. Rejected inputs raise spectralest_error.
+#' @examples
+#' cross_spectrum(rep(1, 4), rep(1, 4), 2, rep(1, 4), detrend = "none")
+cross_spectrum <- function(x, y, rate, window, overlap = 0, detrend = "constant", scaling = "density",
+                           precision = "double") {
+  .cross_call("cross_spectrum", .cross_args(x, y, rate, window, overlap, detrend, scaling, precision), TRUE, precision)
+}
+#' Estimate the H1 transfer function from x to y. Rejected inputs raise spectralest_error.
+#' @examples
+#' transfer_h1(rep(1, 4), rep(1, 4), 2, rep(1, 4), detrend = "none")
+transfer_h1 <- function(x, y, rate, window, overlap = 0, detrend = "constant", scaling = "density",
+                        precision = "double") {
+  .cross_call("transfer_h1", .cross_args(x, y, rate, window, overlap, detrend, scaling, precision), TRUE, precision)
+}
+#' Estimate the H2 transfer function from x to y. Rejected inputs raise spectralest_error.
+#' @examples
+#' transfer_h2(rep(1, 4), rep(1, 4), 2, rep(1, 4), detrend = "none")
+transfer_h2 <- function(x, y, rate, window, overlap = 0, detrend = "constant", scaling = "density",
+                        precision = "double") {
+  .cross_call("transfer_h2", .cross_args(x, y, rate, window, overlap, detrend, scaling, precision), TRUE, precision)
+}
+#' Estimate the magnitude-squared coherence of x and y. Rejected inputs raise spectralest_error.
+#' @examples
+#' coherence(rep(1, 8), rep(1, 8), 2, rep(1, 4), detrend = "none")
+coherence <- function(x, y, rate, window, overlap = 0, detrend = "constant", scaling = "density",
+                      precision = "double") {
+  .cross_call("coherence", .cross_args(x, y, rate, window, overlap, detrend, scaling, precision), FALSE, precision)
+}

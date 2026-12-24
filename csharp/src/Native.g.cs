@@ -291,6 +291,55 @@ internal struct Welchstreamargs
 }
 
 [StructLayout(LayoutKind.Sequential)]
+internal struct Periodogramargs
+{
+    public View<double> X;
+    public double Rate;
+    public View<double> Window;
+    public uint Detrend;
+    public uint Scaling;
+    public Buffer<double> Out;
+    public Buffer<double> Scratch;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Crossargs
+{
+    public View<double> X;
+    public View<double> Y;
+    public double Rate;
+    public View<double> Window;
+    public nuint Overlap;
+    public uint Detrend;
+    public uint Scaling;
+    public Buffer<Complex> Out;
+    public Buffer<double> Scratch;
+    public Buffer<nuint> Result;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Coherenceargs
+{
+    public View<double> X;
+    public View<double> Y;
+    public double Rate;
+    public View<double> Window;
+    public nuint Overlap;
+    public uint Detrend;
+    public uint Scaling;
+    public Buffer<double> Out;
+    public Buffer<double> Scratch;
+    public Buffer<nuint> Result;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Crossscratchlenargs
+{
+    public nuint N;
+    public Buffer<nuint> Result;
+}
+
+[StructLayout(LayoutKind.Sequential)]
 internal struct Cosinewindowargsf32
 {
     public uint Window;
@@ -569,6 +618,55 @@ internal struct Welchstreamargsf32
     public Buffer<float> Scratch;
 }
 
+[StructLayout(LayoutKind.Sequential)]
+internal struct Periodogramargsf32
+{
+    public View<float> X;
+    public float Rate;
+    public View<float> Window;
+    public uint Detrend;
+    public uint Scaling;
+    public Buffer<float> Out;
+    public Buffer<float> Scratch;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Crossargsf32
+{
+    public View<float> X;
+    public View<float> Y;
+    public float Rate;
+    public View<float> Window;
+    public nuint Overlap;
+    public uint Detrend;
+    public uint Scaling;
+    public Buffer<ComplexF> Out;
+    public Buffer<float> Scratch;
+    public Buffer<nuint> Result;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Coherenceargsf32
+{
+    public View<float> X;
+    public View<float> Y;
+    public float Rate;
+    public View<float> Window;
+    public nuint Overlap;
+    public uint Detrend;
+    public uint Scaling;
+    public Buffer<float> Out;
+    public Buffer<float> Scratch;
+    public Buffer<nuint> Result;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Crossscratchlenargsf32
+{
+    public nuint N;
+    public Buffer<nuint> Result;
+}
+
 internal static unsafe partial class Native
 {
     [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_cosine_window")]
@@ -683,6 +781,30 @@ internal static unsafe partial class Native
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int rm_spectralest_welch_finish(Welchstreamargs a, Detail* detail);
 
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_periodogram")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_periodogram(Periodogramargs a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_cross_spectrum")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_cross_spectrum(Crossargs a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_transfer_h1")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_transfer_h1(Crossargs a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_transfer_h2")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_transfer_h2(Crossargs a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_coherence")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_coherence(Coherenceargs a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_cross_spectrum_scratch_len")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_cross_spectrum_scratch_len(Crossscratchlenargs a, Detail* detail);
+
     [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_cosine_window_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int rm_spectralest_cosine_window_f32(Cosinewindowargsf32 a, Detail* detail);
@@ -794,5 +916,29 @@ internal static unsafe partial class Native
     [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_welch_finish_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int rm_spectralest_welch_finish_f32(Welchstreamargsf32 a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_periodogram_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_periodogram_f32(Periodogramargsf32 a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_cross_spectrum_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_cross_spectrum_f32(Crossargsf32 a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_transfer_h1_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_transfer_h1_f32(Crossargsf32 a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_transfer_h2_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_transfer_h2_f32(Crossargsf32 a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_coherence_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_coherence_f32(Coherenceargsf32 a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_cross_spectrum_scratch_len_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_cross_spectrum_scratch_len_f32(Crossscratchlenargsf32 a, Detail* detail);
 
 }

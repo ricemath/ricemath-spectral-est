@@ -27,6 +27,12 @@
 #undef rm_spectralest_welch_new
 #undef rm_spectralest_welch_push
 #undef rm_spectralest_welch_finish
+#undef rm_spectralest_periodogram
+#undef rm_spectralest_cross_spectrum
+#undef rm_spectralest_transfer_h1
+#undef rm_spectralest_transfer_h2
+#undef rm_spectralest_coherence
+#undef rm_spectralest_cross_spectrum_scratch_len
 #undef rm_cosinewindowargs
 #undef rm_polarargs
 #undef rm_kaiserargs
@@ -53,6 +59,10 @@
 #undef rm_tonefrequencyuargs
 #undef rm_naffargs
 #undef rm_welchstreamargs
+#undef rm_periodogramargs
+#undef rm_crossargs
+#undef rm_coherenceargs
+#undef rm_crossscratchlenargs
 #undef rm_complex_f64
 #undef rm_complexvariance_f64
 #undef rm_polar_f64
@@ -95,6 +105,12 @@
 #undef welch_new
 #undef welch_push
 #undef welch_finish
+#undef periodogram
+#undef cross_spectrum
+#undef transfer_h1
+#undef transfer_h2
+#undef coherence
+#undef cross_spectrum_scratch_len
 #undef analytic_signal_values
 #undef lomb_scargle_values
 #undef multitaper_values

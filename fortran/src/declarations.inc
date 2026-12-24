@@ -263,6 +263,43 @@
     type(RM_BUFFER_REAL) :: power
     type(RM_BUFFER_REAL) :: scratch
   end type rm_welchstreamargs
+  type, bind(C), public :: rm_periodogramargs
+    type(rm_view_f64) :: x
+    real(RM_REAL_KIND) :: rate
+    type(rm_view_f64) :: window
+    integer(c_int32_t) :: detrend
+    integer(c_int32_t) :: scaling
+    type(RM_BUFFER_REAL) :: out
+    type(RM_BUFFER_REAL) :: scratch
+  end type rm_periodogramargs
+  type, bind(C), public :: rm_crossargs
+    type(rm_view_f64) :: x
+    type(rm_view_f64) :: y
+    real(RM_REAL_KIND) :: rate
+    type(rm_view_f64) :: window
+    integer(c_size_t) :: overlap
+    integer(c_int32_t) :: detrend
+    integer(c_int32_t) :: scaling
+    type(rm_buffer_complex_f64) :: out
+    type(RM_BUFFER_REAL) :: scratch
+    type(rm_buffer_usize) :: result
+  end type rm_crossargs
+  type, bind(C), public :: rm_coherenceargs
+    type(rm_view_f64) :: x
+    type(rm_view_f64) :: y
+    real(RM_REAL_KIND) :: rate
+    type(rm_view_f64) :: window
+    integer(c_size_t) :: overlap
+    integer(c_int32_t) :: detrend
+    integer(c_int32_t) :: scaling
+    type(RM_BUFFER_REAL) :: out
+    type(RM_BUFFER_REAL) :: scratch
+    type(rm_buffer_usize) :: result
+  end type rm_coherenceargs
+  type, bind(C), public :: rm_crossscratchlenargs
+    integer(c_size_t) :: n
+    type(rm_buffer_usize) :: result
+  end type rm_crossscratchlenargs
   interface
     ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
     ! Errors return status and detail. The process continues.
@@ -516,6 +553,60 @@
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_welch_finish
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.F90, case_periodogram.
+    function rm_spectralest_periodogram(a, detail) bind(C) result(status)
+      import
+      type(rm_periodogramargs), value :: a
+      type(rm_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function rm_spectralest_periodogram
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.F90, case_cross_spectrum.
+    function rm_spectralest_cross_spectrum(a, detail) bind(C) result(status)
+      import
+      type(rm_crossargs), value :: a
+      type(rm_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function rm_spectralest_cross_spectrum
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.F90, case_transfer_h1.
+    function rm_spectralest_transfer_h1(a, detail) bind(C) result(status)
+      import
+      type(rm_crossargs), value :: a
+      type(rm_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function rm_spectralest_transfer_h1
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.F90, case_transfer_h2.
+    function rm_spectralest_transfer_h2(a, detail) bind(C) result(status)
+      import
+      type(rm_crossargs), value :: a
+      type(rm_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function rm_spectralest_transfer_h2
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.F90, case_coherence.
+    function rm_spectralest_coherence(a, detail) bind(C) result(status)
+      import
+      type(rm_coherenceargs), value :: a
+      type(rm_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function rm_spectralest_coherence
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.F90, case_cross_spectrum_scratch_len.
+    function rm_spectralest_cross_spectrum_scratch_len(a, detail) bind(C) result(status)
+      import
+      type(rm_crossscratchlenargs), value :: a
+      type(rm_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function rm_spectralest_cross_spectrum_scratch_len
   end interface
   public :: rm_spectralest_cosine_window, cosine_window
   public :: rm_spectralest_polar, polar
@@ -545,3 +636,9 @@
   public :: rm_spectralest_welch_new, welch_new
   public :: rm_spectralest_welch_push, welch_push
   public :: rm_spectralest_welch_finish, welch_finish
+  public :: rm_spectralest_periodogram, periodogram
+  public :: rm_spectralest_cross_spectrum, cross_spectrum
+  public :: rm_spectralest_transfer_h1, transfer_h1
+  public :: rm_spectralest_transfer_h2, transfer_h2
+  public :: rm_spectralest_coherence, coherence
+  public :: rm_spectralest_cross_spectrum_scratch_len, cross_spectrum_scratch_len
