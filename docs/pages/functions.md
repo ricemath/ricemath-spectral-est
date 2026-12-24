@@ -252,6 +252,110 @@ The [Welch method](https://en.wikipedia.org/wiki/Welch%27s_method) cuts a record
 
 **How it fits:** Use it in place of [welch](#welch). For the same idea with tapers, see [multitaper_u](#multitaper_u). For the same idea on frames, see [stft_u](#stft_u).
 
+## Two signals: cross spectrum, coherence, transfer function
+
+All five functions use the segments, window, detrending and scaling of [welch](#welch). The kernel is `exp(-2 pi i j k / n)`. In a cross spectrum **`x` is conjugated**: `Pxy = mean(conj(X) * Y)`. The phase of a result is the phase of `y` minus the phase of `x`. A `y` that is `x` delayed by `d` samples has the phase `-2 pi k d / n` (negative). `x` and `y` must have the same length. A bin with zero power gives 0 for a ratio.
+
+### periodogram
+
+**In plain words:** The power spectrum of one short record, with no averaging.
+
+**Inputs:** `x` (length equal to the window), `rate` in hertz, `window`, `scaling`, `detrend`, `power` (`n/2 + 1` entries), `scratch` (`n` entries plus `cross_spectrum_scratch_len`).
+
+**Result:** The same values as [welch](#welch) with one segment. Units: unit of `x` squared per hertz (density) or unit of `x` squared (spectrum).
+
+**It fails when:** `x.len()` differs from `window.len()` (names `x`), and the errors of [welch](#welch).
+
+**Example:**
+```rust
+use ricemath_spectral_est::{cross::periodogram, Detrend, Scaling};
+let mut power = [0.0; 3];
+periodogram(&[1.0; 4], 2.0, &[1.0; 4], Scaling::Density, Detrend::None, &mut power, &mut [0.0; 12])?;
+assert_eq!(power, [2.0, 0.0, 0.0]);
+```
+
+### cross_spectrum
+
+**In plain words:** The power that two signals share at each frequency, with their phase.
+
+**Inputs:** `x`, `y`, `rate`, `window`, `options`, `out` (`n/2 + 1` complex values), `scratch` (`cross_spectrum_scratch_len::<T>(n)` entries: `2n` for `f64`, `6n` for `f32`).
+
+**Result:** The number of segments. `out[k]` is the one-sided mean of `conj(X_k) * Y_k`. With `y == x` it is the [welch](#welch) power with zero imaginary part.
+
+**It fails when:** The errors of [welch](#welch) for `x`, `rate`, `window`, `overlap`; `y` with another length or a non-finite sample names `y`; a short `out` or `scratch` names it.
+
+**Example:**
+```rust
+use ricemath_spectral_est::{cross::cross_spectrum, Complex, Detrend, WelchOptions};
+let options = WelchOptions { detrend: Detrend::None, ..WelchOptions::default() };
+let mut out = [Complex::ZERO; 3];
+let n = cross_spectrum(&[1.0; 4], &[2.0; 4], 2.0, &[1.0; 4], options, &mut out, &mut [0.0; 8])?;
+assert_eq!((n, out[0].re), (1, 4.0));
+```
+
+**Method:** Welch averaging of the product of two transforms (read: none, locator: missing), derived from the definition.
+
+### coherence
+
+**In plain words:** How well `y` follows `x` through a fixed linear link at each frequency: 0 to 1.
+
+**Inputs and result:** As [cross_spectrum](#cross_spectrum), but `out` has real values. `|Pxy|^2 / (Pxx * Pyy)`. It is 1 for `y = a * x`.
+
+**It fails when:** Fewer than two segments fit (names `x`): one segment always gives 1. Also the errors of [cross_spectrum](#cross_spectrum).
+
+**Example:**
+```rust
+use ricemath_spectral_est::{cross::coherence, Detrend, WelchOptions};
+let options = WelchOptions { detrend: Detrend::None, ..WelchOptions::default() };
+let x = [1.0, 2.0, -1.0, 0.5, 0.25, -2.0, 1.5, 1.0];
+let y: Vec<f64> = x.iter().map(|v| 3.0 * v).collect();
+let mut out = [0.0; 3];
+coherence(&x, &y, 1.0, &[1.0; 4], options, &mut out, &mut [0.0; 8])?;
+assert!((out[1] - 1.0).abs() < 1e-12);
+```
+
+### transfer_h1
+
+**In plain words:** The gain and phase of a system from its input `x` to its output `y`, best when noise is in the output.
+
+**Inputs and result:** As [cross_spectrum](#cross_spectrum). `H1 = Pxy / Pxx`, unit of `y` over unit of `x`.
+
+**It fails when:** The errors of [cross_spectrum](#cross_spectrum).
+
+**Example:**
+```rust
+use ricemath_spectral_est::{cross::transfer_h1, Complex, Detrend, WelchOptions};
+let options = WelchOptions { detrend: Detrend::None, ..WelchOptions::default() };
+let x = [1.0, 2.0, -1.0, 0.5];
+let y: Vec<f64> = x.iter().map(|v| 2.0 * v).collect();
+let mut out = [Complex::ZERO; 3];
+transfer_h1(&x, &y, 1.0, &[1.0; 4], options, &mut out, &mut [0.0; 8])?;
+assert!((out[1].re - 2.0).abs() < 1e-12);
+```
+
+### transfer_h2
+
+**In plain words:** The same system estimate, best when noise is in the input.
+
+**Inputs and result:** As [cross_spectrum](#cross_spectrum). `H2 = Pyy / Pyx` with `Pyx = conj(Pxy)`. It equals H1 when the coherence is 1. A bin with `Pxy = 0` gives 0.
+
+**It fails when:** The errors of [cross_spectrum](#cross_spectrum).
+
+**Example:**
+```rust
+use ricemath_spectral_est::{cross::transfer_h2, Complex, Detrend, WelchOptions};
+let options = WelchOptions { detrend: Detrend::None, ..WelchOptions::default() };
+let x = [1.0, 2.0, -1.0, 0.5];
+let y: Vec<f64> = x.iter().map(|v| 2.0 * v).collect();
+let mut out = [Complex::ZERO; 3];
+transfer_h2(&x, &y, 1.0, &[1.0; 4], options, &mut out, &mut [0.0; 8])?;
+assert!((out[1].re - 2.0).abs() < 1e-12);
+```
+
+### cross_spectrum_scratch_len
+
+**In plain words:** How many `scratch` entries the functions above need for segments of length `n`: `Some(2n)` for `f64`, `Some(6n)` for `f32`, `None` if the size overflows.
+
 ## Frames and the analytic signal
 
 These functions use whole [Fourier transforms](https://en.wikipedia.org/wiki/Discrete_Fourier_transform) of frames or of the whole record. Powers of two use an [FFT](https://en.wikipedia.org/wiki/Fast_Fourier_transform). Other lengths use a direct Fourier sum.
