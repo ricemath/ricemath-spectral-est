@@ -20,20 +20,21 @@ import mpmath as mp
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "fixtures" / "drw.tsv"
 ROWS: list[str] = []
+Mp = Any  # an mpmath value or matrix: mpmath has no type stubs
 MASK = (1 << 64) - 1
 
 
-def text(values: list[Any]) -> str:
+def text(values: list[Mp]) -> str:
     """List items as shortest round-trip decimal text of the double."""
     return ",".join(repr(float(v)) for v in values)
 
 
-def num(v: Any) -> str:
+def num(v: Mp) -> str:
     """One mpmath value as text with 25 significant digits."""
     return str(mp.nstr(v, 25))
 
 
-def row(function: str, args: list[str], value: str, scale: Any) -> None:
+def row(function: str, args: list[str], value: str, scale: Mp) -> None:
     """Add one row."""
     ROWS.append("\t".join([function, ";".join(args), "", value, num(scale)]))
 
@@ -45,12 +46,12 @@ class Case:
     t: list[float]
     y: list[float]
     s: list[float]
-    mean: Any
+    mean: Mp
     sigma: float
     tau: float
 
 
-def covariance_matrix(k: Case) -> Any:
+def covariance_matrix(k: Case) -> Mp:
     """Build the dense covariance matrix of the samples."""
     t, s, sigma, tau = k.t, k.s, k.sigma, k.tau
     n = len(t)
@@ -62,7 +63,7 @@ def covariance_matrix(k: Case) -> Any:
     return c
 
 
-def dense_ll(k: Case) -> Any:
+def dense_ll(k: Case) -> Mp:
     """Compute the dense log-likelihood."""
     c = covariance_matrix(k)
     z = mp.matrix([mp.mpf(v) - mp.mpf(k.mean) for v in k.y])
@@ -71,7 +72,7 @@ def dense_ll(k: Case) -> Any:
     return -(n * mp.log(2 * mp.pi) + mp.log(mp.det(c)) + quad) / 2
 
 
-def dense_mean(k: Case) -> tuple[Any, Any]:
+def dense_mean(k: Case) -> tuple[Mp, Mp]:
     """Compute the dense generalized least-squares mean and its standard error."""
     c = covariance_matrix(k)
     ones = mp.matrix([1] * len(k.t))
@@ -93,7 +94,7 @@ def splitmix(seed: int, count: int) -> list[int]:
     return out
 
 
-def normals(seed: int, count: int) -> list[Any]:
+def normals(seed: int, count: int) -> list[Mp]:
     """Give the first `count` normal numbers (Box-Muller, cosine value only)."""
     w = splitmix(seed, 2 * count)
     res = []
@@ -104,7 +105,7 @@ def normals(seed: int, count: int) -> list[Any]:
     return res
 
 
-def simulate(k: Case, seed: int) -> list[Any]:
+def simulate(k: Case, seed: int) -> list[Mp]:
     """Run the exact simulation step of the definition."""
     t, s, mean, sigma, tau = k.t, k.s, k.mean, k.sigma, k.tau
     g = normals(seed, 2 * len(t))
