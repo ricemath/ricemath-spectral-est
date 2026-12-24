@@ -726,4 +726,74 @@ A tone is a steady sine wave. A transform gives its frequency only to the neares
 
 **How it fits:** Take the value and the variance from [stft_u](#stft_u) or [analytic_signal_u](#analytic_signal_u). The types `Complex` and `ComplexVariance` are the same ones that those functions use.
 
+## Light curves (module `lightcurve`)
+
+These functions are in the module `ricemath_spectral_est::lightcurve`. They are not re-exported at the crate root and are not yet in the other languages.
+
+### structure_function
+
+**In plain words:** Measures how much a light curve changes between two times that are a given lag apart, with the noise taken out. The times can be uneven and in any order.
+
+**Inputs:**
+- `t`, `y`: times and samples, finite, at least 2.
+- `std_dev`: one value or one for each sample, 0 or more. Use `[0.0]` for the observed function.
+- `lag_edges`: finite, 0 or more, strictly increasing. `m + 1` edges give `m` bins.
+- `estimator`: `StructureEstimator::RootMeanSquare` or `MeanAbsolute`.
+- `squared`, `pairs`: `m` values each. `work`: `3 m` values of `f64`.
+
+**Result:** For each bin, `pairs` (the number of pairs) and `squared` (the square of the function, noise subtracted; it can be negative). A bin with no pair gets 0. The pairs of a bin are not independent, so no error is given.
+
+**It fails when:** a length is wrong, a value is not finite, `std_dev` is negative, or the edges do not increase strictly. The outputs do not change.
+
+**Method:** Kozlowski 2016, Eq. 7 and 9, for `mean(d^2) - mean(n)`. The mean-absolute form is `(pi/2) mean(|d|)^2 - mean(n)`.
+
+**Example:**
+```rust
+use ricemath_spectral_est::lightcurve::{StructureEstimator, structure_function};
+let t = [0.0, 1.0, 2.0, 3.0];
+let (mut sq, mut pairs, mut work) = ([0.0f64; 1], [0u64; 1], [0.0; 3]);
+structure_function(&t, &t, &[0.0], &[0.5, 1.5], StructureEstimator::RootMeanSquare, &mut sq, &mut pairs, &mut work).unwrap();
+assert_eq!(pairs[0], 3);
+```
+
+### interpolated_cross_correlation
+
+**In plain words:** For each lag, finds how well series `b` matches series `a` shifted by that lag. A positive lag means that `b` follows `a`.
+
+**Inputs:** `t_a`, `a`, `t_b`, `b` (each series: at least 2 finite samples, times strictly increasing), `lags` (finite), `mode` (`Interpolate::First`, `Second` or `Both`), `min_pairs` (3 or more), and the outputs `correlation` and `pairs`, one value for each lag.
+
+**Result:** The Pearson coefficient of the pairs made by linear interpolation, with no extrapolation. A lag with too few pairs or a zero sum of squares gets 0 and 0 pairs. You find the peak and the centroid.
+
+**It fails when:** a series is too short, not finite or not increasing, `min_pairs` is below 3, or an output length is wrong.
+
+**Example:**
+```rust
+use ricemath_spectral_est::lightcurve::{Interpolate, interpolated_cross_correlation};
+let t = [0.0, 1.0, 2.5, 3.0, 4.0];
+let a = [1.0, 3.0, 2.0, 5.0, 4.0];
+let (mut r, mut n) = ([0.0f64], [0usize]);
+interpolated_cross_correlation(&t, &a, &t, &a, &[0.0], Interpolate::Both, 3, &mut r, &mut n).unwrap();
+assert!((r[0] - 1.0).abs() < 1e-12);
+```
+
+### discrete_correlation
+
+**In plain words:** Correlates two uneven series without interpolation. Each pair of samples falls in a lag bin; the bin value is the mean of the normalized products.
+
+**Inputs:** the two series with their `std_dev` (one value or one for each sample), `lag_edges` (finite, strictly increasing, can be negative), the outputs `correlation`, `std_err` and `pairs` (`m` values each) and `work` (`2 m` values of `f64`).
+
+**Result:** `correlation = mean(u)` and `std_err` of the bin. A bin with fewer than 2 pairs gets 0 in both, and `pairs` holds 0 or 1. A value can be outside -1 to 1. `std_err` treats the pairs as independent; the pairs of a bin share samples, so it is a lower limit.
+
+**It fails when:** a length is wrong, a value is not finite, or the variance minus the noise variance of a series is not above 0 (the error names the series).
+
+**Example:**
+```rust
+use ricemath_spectral_est::lightcurve::discrete_correlation;
+let t = [0.0, 1.0, 2.0, 3.0];
+let a = [1.0, 3.0, 2.0, 5.0];
+let (mut r, mut e, mut n, mut w) = ([0.0f64], [0.0], [0u64], [0.0; 2]);
+discrete_correlation(&t, &a, &[0.0], &t, &a, &[0.0], &[-0.5, 0.5], &mut r, &mut e, &mut n, &mut w).unwrap();
+assert_eq!(n[0], 4);
+```
+
 <!-- user-page -->

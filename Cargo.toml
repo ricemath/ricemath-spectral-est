@@ -11,6 +11,8 @@ categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-spectral-est"
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
+# The fetched papers are for reading only; they are not part of the package.
+exclude = ["docs/sources/"]
 
 [lib]
 name = "ricemath_spectral_est"
