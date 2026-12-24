@@ -286,7 +286,7 @@ internal static class Program
     private static void CrossErrors()
     {
         var w = SpectralEst.CosineWindow(Window.Rectangular, Symmetry.Periodic, 8);
-        Check(SpectralEst.CrossSpectrumScratchLen(8) == 16 && SpectralEst.CrossSpectrumScratchLen(8f) == 48, "scratch length");
+        Check(SpectralEst.CrossSpectrumScratchLen(8) == 16 && SpectralEst.CrossSpectrumScratchLenF(8) == 48, "scratch length");
         var x = new double[8];
         for (var i = 0; i < 8; i++)
         {
