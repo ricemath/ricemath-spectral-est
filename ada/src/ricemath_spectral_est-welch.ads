@@ -103,6 +103,7 @@ private
 
    type Welch_State is record
       Options     : Welch_Options;
+      N           : Natural := 1;
       Filled      : Natural := 0;
       Segments    : Natural := 0;
       Denominator : Long_Float := 1.0;
