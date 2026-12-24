@@ -74,6 +74,11 @@ DPSS, multitaper, and fast Lomb-Scargle scratch use double in both precisions.
 | polar | complex value and variance | Amplitude in sample units and phase in radians, with standard uncertainties. Zero within uncertainty is an input error. |
 | welch | samples, rate, window, overlap, detrend, scaling | One-sided power in `power`. Density is sample units squared per rate unit; spectrum is sample units squared. |
 | welch_u | welch inputs and std_dev | Same power, standard uncertainty, noise bias, and degrees of freedom. |
+| periodogram | samples, rate, window, detrend, scaling | One-sided power of one segment in `out`. `scratch` needs `3*n` values for `f64` and `7*n` for `f32`. |
+| cross_spectrum | x, y, rate, window, overlap, detrend, scaling | Complex cross power `mean(conj(X)*Y)` in `out` (`n/2+1` entries); scalar result is the segment count. `scratch` has `rm_spectralest_cross_spectrum_scratch_len` values. |
+| transfer_h1, transfer_h2 | cross_spectrum inputs | Complex transfer function `Pxy/Pxx` (H1) or `Pyy/Pyx` (H2) in `out`. A bin with zero power gives 0. |
+| coherence | cross_spectrum inputs | Real value from 0 to 1 in `out`. One segment is an input error. |
+| cross_spectrum_scratch_len | n | Scratch length in elements in scalar result. |
 | stft | samples, window, hop in samples | Complex windowed DFT in `out`; scalar result is frame count. |
 | stft_u | stft inputs and std_dev | Same values and complex variance for each bin. |
 | istft | complex frames, window, hop | Real samples in `out`; scalar result is covered sample count. |
