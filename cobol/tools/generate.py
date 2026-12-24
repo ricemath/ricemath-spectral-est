@@ -4,7 +4,6 @@ Run `python3 -B cobol/tools/generate.py` to write the files and `--check` to com
 Only capi/include/ricemath_spectral_est.h is read.
 """
 
-import math
 import re
 import sys
 from pathlib import Path
@@ -24,14 +23,13 @@ def up(name):
 def parse():
     structs = {}
     order = []
-    for body, name in re.findall(r'typedef struct \{(.*?)\} (\w+);', HEADER, re.S):
+    for body, name in re.findall(r'typedef struct \{(.*?)\} (\w+);', HEADER, re.DOTALL):
         members = []
         for decl in body.split(';'):
             decl = decl.strip()
             if not decl:
                 continue
-            m = re.match(r'(?:const )?(\w+)\s*(\*?)\s*(.*)$', decl, re.S)
-            typ, star, names = m.groups()
+            typ, star, names = re.findall(r'(?:const )?(\w+)\s*(\*?)\s*(.*)$', decl, re.DOTALL)[0]
             for part in names.split(','):
                 part = part.strip().lstrip('*').strip()
                 arr = re.match(r'(\w+)\[(\d+)\]', part)
@@ -41,17 +39,10 @@ def parse():
                     members.append(('ptr', part, 0))
                 else:
                     members.append((typ, part, 0))
-        # A pointer is written "const double *data" or "double *staging".
-        fixed = []
-        for typ, name_, cnt in members:
-            fixed.append((typ, name_, cnt))
-        structs[name] = fixed
+        structs[name] = members
         order.append(name)
-    for s in order:
-        structs[s] = [(t, n, c) for t, n, c in structs[s]]
     exports = re.findall(r'int32_t (rm_spectralest_\w+)\((rm_\w+) a, rm_detail \*detail\);', HEADER)
-    enum = re.search(r'enum \{(.*?)\};', HEADER, re.S).group(1)
-    codes = re.findall(r'(RM_\w+)=(\d+)', enum)
+    codes = re.findall(r'(RM_\w+)=(\d+)', ''.join(re.findall(r'enum \{(.*?)\};', HEADER, re.DOTALL)[:1]))
     return structs, order, exports, codes
 
 
@@ -114,8 +105,7 @@ def group(tname):
 
 def element(typ):
     """Return (flat kind, members per element) of a view or buffer type."""
-    m = re.match(r'rm_(?:view|buffer)_(.+)$', typ)
-    e = m.group(1)
+    e = typ.split('_', 2)[2]
     if e in ('f64', 'f32', 'usize'):
         return e, 1
     base, _, prec = e.rpartition('_')
@@ -187,7 +177,7 @@ def plan():
 
 def fill_lines(op, name, typ, arr, n):
     base = op.removesuffix('_f32')
-    kind, k = element(typ)
+    k = element(typ)[1]
     out = []
     if k == 2:
         if name == 'std_dev':
@@ -252,7 +242,7 @@ def case(op, req):
         out += [f'    MOVE "{name}" TO OUT-NAME', f'    MOVE {cnt} TO OUT-COUNT',
                 f'    SET ADDRESS OF CMP-{kind.upper()} TO ADDRESS OF {arr}',
                 f'    PERFORM COMPARE-{kind.upper()}']
-    out.append(f'    ADD 1 TO CASES-DONE.')
+    out.append('    ADD 1 TO CASES-DONE.')
     return out
 
 
@@ -436,12 +426,7 @@ COMPARE-USIZE.
 
 {chr(10).join(body)}
 '''
-    # Paragraph names for the f32 cases carry the suffix from the op name.
-    return text.replace('-F32-F32', '-F32')
-
-
-def cases_fix(text):
-    return text
+    return text.replace('-F32-F32', '-F32')  # f32 paragraph names carry the op suffix
 
 
 def copybooks():
@@ -477,7 +462,7 @@ def sections():
     """Return the plain-word parts of each function page of docs/pages/functions.md."""
     text = (ROOT / 'docs/pages/functions.md').read_text()
     found = {}
-    for title, body in re.findall(r'^### (.+?)\n(.*?)(?=^##? |\Z)', text, re.S | re.M):
+    for title, body in re.findall(r'^### (.+?)\n(.*?)(?=^##? |\Z)', text, re.DOTALL | re.MULTILINE):
         keep, on = [], False
         for line in body.split('\n'):
             if line.startswith('**'):
