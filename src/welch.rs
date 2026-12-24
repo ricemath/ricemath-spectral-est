@@ -93,7 +93,11 @@ pub(crate) fn samples<T: Float>(x: &[T]) -> Result<(), Error> {
     }
 }
 
-pub(crate) fn normalization<T: Float>(rate: T, window: &[T], options: WelchOptions) -> Result<f64, Error> {
+pub(crate) fn normalization<T: Float>(
+    rate: T,
+    window: &[T],
+    options: WelchOptions,
+) -> Result<f64, Error> {
     if !rate.is_finite() || rate <= T::ZERO {
         return Err(invalid("rate", "must be finite and positive"));
     }
@@ -143,7 +147,13 @@ pub(crate) fn segment_mean<T: Float>(x: &[T], detrend: Detrend) -> f64 {
     }
 }
 
-pub(crate) fn transform<T: Float>(x: &[T], window: &[T], mean: f64, table: &[T], k: usize) -> (f64, f64) {
+pub(crate) fn transform<T: Float>(
+    x: &[T],
+    window: &[T],
+    mean: f64,
+    table: &[T],
+    k: usize,
+) -> (f64, f64) {
     let mut re = 0.0;
     let mut im = 0.0;
     let step = reduce(k, 1, window.len());

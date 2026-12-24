@@ -32,10 +32,10 @@ mod welch;
 mod window;
 
 pub use complex::Complex;
-pub use error::Error;
 pub use cross::{
     coherence, cross_spectrum, cross_spectrum_scratch_len, periodogram, transfer_h1, transfer_h2,
 };
+pub use error::Error;
 pub use float::Float;
 pub use frames::{analytic_signal, analytic_signal_u, istft, stft, stft_u};
 pub use multitaper::{

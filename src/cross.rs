@@ -71,13 +71,11 @@ fn setup<'a, T: Float>(
     let needed = table_len::<T>(window.len()).ok_or_else(overflow)?;
     buffer("scratch", needed, scratch.len())?;
     let found = scratch.len();
-    let table = scratch
-        .get_mut(..needed)
-        .ok_or(Error::Length {
-            name: "scratch",
-            expected: needed,
-            found,
-        })?;
+    let table = scratch.get_mut(..needed).ok_or(Error::Length {
+        name: "scratch",
+        expected: needed,
+        found,
+    })?;
     fill(table, window.len());
     let hop = window.len() - options.overlap;
     let count = (x.len() - window.len()) / hop + 1;
@@ -124,9 +122,10 @@ impl<T: Float> Setup<'_, T> {
             );
             s.xx += xr * xr + xi * xi;
             s.yy += yr * yr + yi * yi;
-            // conj(X) * Y
+            // `transform` has the kernel exp(+i...); the kernel exp(-i...) is its conjugate.
+            // conj(X) * Y with X = xr - i xi and Y = yr - i yi.
             s.re += xr * yr + xi * yi;
-            s.im += xr * yi - xi * yr;
+            s.im += xi * yr - xr * yi;
         }
         s
     }
@@ -382,4 +381,3 @@ pub fn transfer_h2<T: Float>(
     }
     Ok(s.count)
 }
-
