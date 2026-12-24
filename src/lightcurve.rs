@@ -136,7 +136,7 @@ fn bin_of<T: Float>(edges: &[T], lag: f64) -> Option<usize> {
 /// use ricemath_spectral_est::lightcurve::{StructureEstimator, structure_function};
 /// let t = [0.0, 1.0, 2.0, 3.0];
 /// let y = [0.0, 1.0, 2.0, 3.0];
-/// let (mut sq, mut pairs, mut work) = ([0.0; 1], [0u64; 1], [0.0; 3]);
+/// let (mut sq, mut pairs, mut work) = ([0.0f64; 1], [0u64; 1], [0.0; 3]);
 /// structure_function(&t, &y, &[0.0], &[0.5, 1.5], StructureEstimator::RootMeanSquare, &mut sq, &mut pairs, &mut work).unwrap();
 /// assert_eq!(pairs[0], 3);
 /// assert!((sq[0] - 1.0).abs() < 1e-12);
@@ -257,7 +257,7 @@ fn check_series<T: Float>(
 /// use ricemath_spectral_est::lightcurve::{Interpolate, interpolated_cross_correlation};
 /// let t = [0.0, 1.0, 2.5, 3.0, 4.0];
 /// let a = [1.0, 3.0, 2.0, 5.0, 4.0];
-/// let (mut r, mut n) = ([0.0], [0usize]);
+/// let (mut r, mut n) = ([0.0f64], [0usize]);
 /// interpolated_cross_correlation(&t, &a, &t, &a, &[0.0], Interpolate::Both, 3, &mut r, &mut n).unwrap();
 /// assert!((r[0] - 1.0).abs() < 1e-12);
 /// ```
