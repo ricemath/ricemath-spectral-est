@@ -207,14 +207,9 @@ def fill_lines(op, name, typ, arr, n):
             f'        COMPUTE {arr}-E(I) = {expr}', '    END-PERFORM']
 
 
-def case(op, req):
-    base = op.removesuffix('_f32')
-    st = up(req)
-    f32 = op.endswith('_f32')
-    out = [f'CASE-{up(op)}.', f'    MOVE "{op}" TO OP-NAME',
-           f'    MOVE {"0.001" if f32 else "0.00000001"} TO TOL',
-           f'    INITIALIZE {st}', '    INITIALIZE RM-DETAIL']
-    outputs = []
+def case_setup(op, req, st):
+    """Lines that fill one request struct; also the output arrays to compare."""
+    out, outputs = [], []
     for typ, name, _ in STRUCTS[req]:
         p = f'{st}-{up(name)}'
         if is_array(typ):
@@ -235,26 +230,46 @@ def case(op, req):
             vals = [3, 4] if name == 'value' else [0.25, 0.25, 0]
             for (_, member, _), v in zip(STRUCTS[typ], vals):
                 out.append(f'    MOVE {v} TO {p}-{up(member)}')
-    shim = 'rmc_' + short(op)
+    return out, outputs
+
+
+def welch_push_lines(st, f32):
+    push = 'rmc_welch_push' + ('_f32' if f32 else '')
+    arr = array_names('x', 'f32' if f32 else 'f64')[0]
+    return ['    PERFORM VARYING I FROM 1 BY 1 UNTIL I > 16',
+            f'        COMPUTE {arr}-E(I) = FUNCTION SIN(0.7 * (I - 1)) + 0.1 * (I - 1)',
+            '    END-PERFORM', f'    MOVE 16 TO {st}-X-LEN',
+            f'    CALL "{push}" USING {st} RM-DETAIL RETURNING RM-STATUS',
+            '    PERFORM CHECK-STATUS', f'    MOVE 0 TO {st}-X-LEN']
+
+
+def compare_lines(base, name, cnt, kind, arr):
+    out = []
+    if base in ('transfer_h1', 'transfer_h2') and name == 'out':
+        # The DC bin of a detrended record is rounding noise: the C result is 0 by its power guard.
+        # COBOL builds the input with its own sine, so the ratio of two noise values is not stable.
+        out += ['    *> DC bin is rounding noise after detrending; compare the other bins.',
+                f'    MOVE 0 TO {arr}-E(1)', f'    MOVE 0 TO {arr}-E(2)']
+    return out + [f'    MOVE "{name}" TO OUT-NAME', f'    MOVE {cnt} TO OUT-COUNT',
+                  f'    SET ADDRESS OF CMP-{kind.upper()} TO ADDRESS OF {arr}',
+                  f'    PERFORM COMPARE-{kind.upper()}']
+
+
+def case(op, req):
+    base = op.removesuffix('_f32')
+    st = up(req)
+    f32 = op.endswith('_f32')
+    out = [f'CASE-{up(op)}.', f'    MOVE "{op}" TO OP-NAME',
+           f'    MOVE {"0.001" if f32 else "0.00000001"} TO TOL',
+           f'    INITIALIZE {st}', '    INITIALIZE RM-DETAIL']
+    setup, outputs = case_setup(op, req, st)
+    out += setup
     if base == 'welch_finish':
-        push = 'rmc_welch_push' + ('_f32' if f32 else '')
-        arr = array_names('x', 'f32' if f32 else 'f64')[0]
-        out += ['    PERFORM VARYING I FROM 1 BY 1 UNTIL I > 16',
-                f'        COMPUTE {arr}-E(I) = FUNCTION SIN(0.7 * (I - 1)) + 0.1 * (I - 1)',
-                '    END-PERFORM', f'    MOVE 16 TO {st}-X-LEN',
-                f'    CALL "{push}" USING {st} RM-DETAIL RETURNING RM-STATUS',
-                '    PERFORM CHECK-STATUS', f'    MOVE 0 TO {st}-X-LEN']
-    out += [f'    CALL "{shim}" USING {st} RM-DETAIL RETURNING RM-STATUS',
+        out += welch_push_lines(st, f32)
+    out += [f'    CALL "rmc_{short(op)}" USING {st} RM-DETAIL RETURNING RM-STATUS',
             '    PERFORM CHECK-STATUS']
     for name, cnt, kind, arr in outputs:
-        if base in ('transfer_h1', 'transfer_h2') and name == 'out':
-            # The DC bin of a detrended record is rounding noise: the C result is 0 by its power guard.
-            # COBOL builds the input with its own sine, so the ratio of two noise values is not stable.
-            out += ['    *> DC bin is rounding noise after detrending; compare the other bins.',
-                    f'    MOVE 0 TO {arr}-E(1)', f'    MOVE 0 TO {arr}-E(2)']
-        out += [f'    MOVE "{name}" TO OUT-NAME', f'    MOVE {cnt} TO OUT-COUNT',
-                f'    SET ADDRESS OF CMP-{kind.upper()} TO ADDRESS OF {arr}',
-                f'    PERFORM COMPARE-{kind.upper()}']
+        out += compare_lines(base, name, cnt, kind, arr)
     out.append('    ADD 1 TO CASES-DONE.')
     return out
 
