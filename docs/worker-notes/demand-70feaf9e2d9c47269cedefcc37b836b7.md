@@ -3,3 +3,4 @@ start: fix gate failure gmp.h missing for cobc in cobol/
 - 2026-12-24T12:19:38Z launcher: no commit for 60 s; 154 s elapsed. Files changed so far: docs/worker-notes/demand-70feaf9e2d9c47269cedefcc37b836b7.md.
 set COB_CC=/usr/bin/gcc in gate (conda gcc lacked gmp.h); running full gate
 - 2026-12-24T12:22:12Z launcher: no commit for 60 s; 308 s elapsed. Files changed so far: docs/worker-notes/demand-70feaf9e2d9c47269cedefcc37b836b7.md, tools/gate.sh.
+- 2026-12-24T12:23:13Z launcher: no commit for 60 s; 369 s elapsed. Files changed so far: docs/worker-notes/demand-70feaf9e2d9c47269cedefcc37b836b7.md, tools/gate.sh.
