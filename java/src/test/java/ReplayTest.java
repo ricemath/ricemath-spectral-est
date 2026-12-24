@@ -318,6 +318,15 @@ public final class ReplayTest {
                 throw new AssertionError("wrong kind " + e.kind());
             }
         }
+        try {
+            SpectralEst.crossSpectrum(new double[] {1, 2, 3, 4}, new double[] {1, 2}, 1.0, new double[] {1, 1}, 0,
+                    Detrend.NONE, Scaling.DENSITY);
+            throw new AssertionError("different lengths must fail");
+        } catch (SpectralEstException e) {
+            if (e.kind() != SpectralEstException.Kind.INVALID_INPUT) {
+                throw new AssertionError("wrong kind " + e.kind());
+            }
+        }
         // The process is still alive and a good call works.
         if (SpectralEst.kaiser(0.0, 3).length != 3) {
             throw new AssertionError("call after error");
