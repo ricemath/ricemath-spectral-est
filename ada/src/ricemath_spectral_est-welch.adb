@@ -367,4 +367,248 @@ is
       Finish (State, Power, Count, Result);
    end Welch;
 
+   --  The kernels a and b of the bin K: the window times cos and sin, less
+   --  their means when detrending. They are stored at AF and BF of Scratch.
+   procedure Kernels
+     (Window  : Real_Array;
+      Mode    : Detrend;
+      K       : Natural;
+      Scratch : in out Real_Array;
+      AF, BF  : Natural;
+      TF      : Natural;
+      Bad     : in out Boolean)
+   is
+      N        : constant Natural := Window'Length;
+      Step     : constant Natural := K mod N;
+      R        : Natural := 0;
+      Sum_A    : Long_Float := 0.0;
+      Sum_B    : Long_Float := 0.0;
+      S, C, Wt : Long_Float;
+   begin
+      for J in 0 .. N - 1 loop
+         Look (Scratch, TF, R, S, C);
+         R := Advance (R, Step, N);
+         Wt := RO.To_F64 (Window (Window'First + J));
+         Finite (Wt * C, Scratch (AF + J), Bad);
+         Finite (Wt * S, Scratch (BF + J), Bad);
+         Sum_A := Sum_A + RO.To_F64 (Scratch (AF + J));
+         Sum_B := Sum_B + RO.To_F64 (Scratch (BF + J));
+      end loop;
+      if Mode = Constant_Mean then
+         for J in 0 .. N - 1 loop
+            Finite
+              (RO.To_F64 (Scratch (AF + J)) - Sum_A / Real_Of (N),
+               Scratch (AF + J), Bad);
+            Finite
+              (RO.To_F64 (Scratch (BF + J)) - Sum_B / Real_Of (N),
+               Scratch (BF + J), Bad);
+         end loop;
+      end if;
+   end Kernels;
+
+   --  tr (A) ** 2 / tr (A ** 2), with all real and imaginary cross terms.
+   --  This includes the noncircular bins of finite windows and the effects
+   --  of detrending.
+   function Degrees
+     (S : Real_Array; AF, BF, N, Hop, Count : Natural) return Long_Float
+   is
+      Trace, Square_Trace : Long_Float := 0.0;
+      Last : constant Natural := Natural'Min (Count - 1, (N - 1) / Hop);
+   begin
+      for I in 0 .. N - 1 loop
+         Trace :=
+           Trace
+           + RO.To_F64 (S (AF + I)) * RO.To_F64 (S (AF + I))
+           + RO.To_F64 (S (BF + I)) * RO.To_F64 (S (BF + I));
+      end loop;
+      if Trace = 0.0 then
+         return 0.0;
+      end if;
+      for Lag in 0 .. Last loop
+         declare
+            Offset         : constant Natural := Lag * Hop;
+            AA, AB, BA, BB : Long_Float := 0.0;
+            A1, B1, A2, B2 : Long_Float;
+            Pairs          : Long_Float;
+         begin
+            for I in 0 .. N - Offset - 1 loop
+               A1 := RO.To_F64 (S (AF + Offset + I));
+               B1 := RO.To_F64 (S (BF + Offset + I));
+               A2 := RO.To_F64 (S (AF + I));
+               B2 := RO.To_F64 (S (BF + I));
+               AA := AA + A1 * A2;
+               AB := AB + A1 * B2;
+               BA := BA + B1 * A2;
+               BB := BB + B1 * B2;
+            end loop;
+            Pairs := Real_Of (Count - Lag) * (if Lag = 0 then 1.0 else 2.0);
+            Square_Trace :=
+              Square_Trace + Pairs * (AA * AA + AB * AB + BA * BA + BB * BB);
+         end;
+      end loop;
+      return Real_Of (Count) * Real_Of (Count) * Trace * Trace / Square_Trace;
+   end Degrees;
+
+   --  The standard deviation of the sample I (the first when only one).
+   function Sigma (Std_Dev : Real_Array; I : Natural) return Long_Float
+   is (if I < Std_Dev'Length
+       then RO.To_F64 (Std_Dev (Std_Dev'First + I))
+       else RO.To_F64 (Std_Dev (Std_Dev'First)));
+
+   --  The standard deviation and the bias of the bin K. The gradient is
+   --  at GF of Scratch.
+   procedure Moments
+     (X, Std_Dev : Real_Array;
+      Window     : Real_Array;
+      Options    : Welch_Options;
+      K          : Natural;
+      Scratch    : in out Real_Array;
+      GF, AF, BF : Natural;
+      TF         : Natural;
+      Std, Bias  : out Long_Float;
+      Bad        : in out Boolean)
+   is
+      N        : constant Natural := Window'Length;
+      Hop      : constant Natural := N - Options.Overlap;
+      Start    : Natural := 0;
+      Mean     : Long_Float;
+      Re, Im   : Long_Float;
+      A, B, Sd : Long_Float;
+      Variance : Long_Float := 0.0;
+      V        : Long_Float;
+   begin
+      Bias := 0.0;
+      Std := 0.0;
+      for I in 0 .. X'Length - 1 loop
+         Scratch (GF + I) := 0.0;
+      end loop;
+      while Start + N <= X'Length loop
+         Mean := Segment_Mean (X, X'First + Start, N, Options.Detrend);
+         Transform
+           (X, X'First + Start, Window, Mean, Scratch, TF, K, Re, Im);
+         for J in 0 .. N - 1 loop
+            A := RO.To_F64 (Scratch (AF + J));
+            B := RO.To_F64 (Scratch (BF + J));
+            Finite
+              (RO.To_F64 (Scratch (GF + Start + J))
+               + 2.0 * (Re * A + Im * B),
+               Scratch (GF + Start + J), Bad);
+            Sd := Sigma (Std_Dev, Start + J);
+            Bias := Bias + Sd * Sd * (A * A + B * B);
+         end loop;
+         Start := Start + Hop;
+      end loop;
+      for I in 0 .. X'Length - 1 loop
+         V := RO.To_F64 (Scratch (GF + I)) * Sigma (Std_Dev, I);
+         Variance := Variance + V * V;
+      end loop;
+      Std := LF.Sqrt (Variance);
+   end Moments;
+
+   --  The checks of the noise arguments.
+   function Validate_Noise
+     (X, Std_Dev : Real_Array;
+      Bins       : Natural;
+      U_Std_Dev  : Real_Array;
+      U_Bias     : Real_Array;
+      U_Dof      : Real_Array) return Outcome is
+   begin
+      if Std_Dev'Length /= 1 and then Std_Dev'Length /= X'Length then
+         return Length_Of ("std_dev", X'Length, Std_Dev'Length);
+      end if;
+      for V of Std_Dev loop
+         if not RO.Is_Finite (V) or else V < 0.0 then
+            return
+              Invalid
+                ("std_dev", "each value must be finite and nonnegative");
+         end if;
+      end loop;
+      return
+        (if U_Std_Dev'Length < Bins
+         then Length_Of ("uncertainty.std_dev", Bins, U_Std_Dev'Length)
+         elsif U_Bias'Length < Bins
+         then Length_Of ("uncertainty.bias", Bins, U_Bias'Length)
+         elsif U_Dof'Length < Bins
+         then
+           Length_Of
+             ("uncertainty.degrees_of_freedom", Bins, U_Dof'Length)
+         else Outcome'(Ok => True));
+   end Validate_Noise;
+
+   procedure Welch_U
+     (X          : Real_Array;
+      Std_Dev    : Real_Array;
+      Rate       : Real;
+      Window     : Real_Array;
+      Options    : Welch_Options;
+      Power      : in out Real_Array;
+      U_Std_Dev  : in out Real_Array;
+      U_Bias     : in out Real_Array;
+      U_Dof      : in out Real_Array;
+      Scratch    : in out Real_Array;
+      Result     : out Outcome)
+   is
+      N      : constant Natural := Window'Length;
+      Bins   : constant Natural := N / 2 + 1;
+      Den    : Long_Float;
+      Bad    : Boolean := False;
+      Count  : Natural;
+      Needed : Natural;
+      GF, AF, BF, TF : Natural;
+      Std, Expected, Scale : Long_Float;
+   begin
+      Normalization (Rate, Window, Options, Den, Result);
+      if not Result.Ok then
+         return;
+      end if;
+      Result := Buffer ("x", N, X'Length);
+      if Result.Ok then
+         Result := Samples (X);
+      end if;
+      if Result.Ok then
+         Result := Buffer ("power", Bins, Power'Length);
+      end if;
+      if Result.Ok then
+         Result :=
+           Validate_Noise (X, Std_Dev, Bins, U_Std_Dev, U_Bias, U_Dof);
+      end if;
+      if not Result.Ok then
+         return;
+      end if;
+      Count := 1 + (X'Length - N) / (N - Options.Overlap);
+      Needed := 2 * N + X'Length + 2 * N * Parts;
+      Result := Buffer ("scratch", Needed, Scratch'Length);
+      if Result.Ok then
+         Welch (X, Rate, Window, Options, Power, Scratch, Result);
+      end if;
+      if not Result.Ok then
+         return;
+      end if;
+      GF := Scratch'First;
+      AF := GF + X'Length;
+      BF := AF + N;
+      TF := BF + N;
+      Fill (Scratch, TF, N);
+      for K in 0 .. Bins - 1 loop
+         Kernels (Window, Options.Detrend, K, Scratch, AF, BF, TF, Bad);
+         if Bad then
+            Result := Overflow_In ("welch");
+            return;
+         end if;
+         Moments
+           (X, Std_Dev, Window, Options, K, Scratch, GF, AF, BF, TF,
+            Std, Expected, Bad);
+         Scale := Side (K, N) / Den / Real_Of (Count);
+         Finite (Std * Scale, U_Std_Dev (U_Std_Dev'First + K), Bad);
+         Finite (Expected * Scale, U_Bias (U_Bias'First + K), Bad);
+         Finite
+           (Degrees (Scratch, AF, BF, N, N - Options.Overlap, Count),
+            U_Dof (U_Dof'First + K), Bad);
+         if Bad then
+            Result := Overflow_In ("welch");
+            return;
+         end if;
+      end loop;
+   end Welch_U;
+
 end Ricemath_Spectral_Est.Welch;
