@@ -1,0 +1,78 @@
+name: multitaper
+module: multitaper
+status: implemented
+functions:
+  - multitaper
+  - multitaper_u
+signatures: |
+  pub fn multitaper<T: Float>(
+      x: &[T],
+      rate: T,
+      tapers: Tapers<T>,
+      power: &mut [T],
+      scratch: &mut [f64],
+  ) -> Result<(), Error>
+
+  pub fn multitaper_u<T: Float>(
+      x: &[T],
+      std_dev: &[T],
+      rate: T,
+      tapers: Tapers<T>,
+      weighting: Weighting,
+      power: &mut [T],
+      uncertainty: MultitaperUncertainty<'_, T>,
+      scratch: &mut [f64],
+  ) -> Result<(), Error>
+summary: The multitaper power spectrum of one short record with equal weights, and the same with its uncertainty, noise bias and degrees of freedom.
+fixture: tests/fixtures/values.tsv function=multitaper
+formula: |
+  multitaper: the mean of |FFT(taper*x)|^2 / rate over the dpss tapers, as a two-sided density for
+  the n/2 + 1 frequencies 0..=rate/2. No mean is taken off.
+  multitaper_u: the standard uncertainty is first order from the derivative of
+  sum(w_k |X_k|^2) / sum(w_k) / rate with the weights w_k held (adaptive weights are not
+  differentiated). The bias is sum(w_k sum_j (h_kj s_j)^2) / sum(w_k) / rate, returned and not
+  subtracted. The degrees of freedom are 2 (sum w)^2 / sum w^2 for white Gaussian input, and half
+  of that at frequency 0 and at the Nyquist frequency of an even n.
+range_note: |
+  Input errors name rate, x, tapers, power or scratch and leave power unchanged. A nonfinite result
+  gives Error::Overflow. scratch takes count*(n + 4) + 5*n f64 values. power has n/2 + 1 entries.
+  std_dev has one value for all samples or one for each; a wrong length, a negative or a nonfinite
+  value names std_dev. Zero std_dev gives zero uncertainty and bias.
+citations:
+  - source: Thomson 1982
+    locator: "missing"
+    read: none
+  - source: Percival and Walden 1993
+    locator: "missing"
+    read: none
+  - source: Wikipedia article "Multitaper", linked in the doc comment
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: 2 fixture rows against the generator, in f64
+    test: tests/multitaper.rs::fixtures_f64
+  - route: O
+    what: the same rows in f32
+    test: tests/multitaper.rs::fixtures_f32
+  - route: P
+    what: white noise has a mean density of variance over rate
+    test: tests/multitaper.rs::white_noise_has_mean_density_of_variance_over_rate
+  - route: P
+    what: invalid input is named and power stays unchanged
+    test: tests/multitaper.rs::invalid_inputs_name_arguments_and_leave_power_unchanged
+  - route: P
+    what: uncertainty values have the bits of the plain functions and zero noise gives zero
+    test: tests/multitaper.rs::uncertainty_values_have_the_bits_of_the_plain_functions_and_zero_gives_zero
+  - route: P
+    what: a Monte Carlo with a fixed seed matches the scatter and the bias
+    test: tests/multitaper.rs::monte_carlo_scatter_and_bias_match_the_uncertainty
+  - route: P
+    what: a bad std_dev is named
+    test: tests/multitaper.rs::invalid_std_dev_names_std_dev
+  - route: P
+    what: other sizes give finite nonnegative results without panics
+    test: tests/multitaper.rs::sizes_without_fixtures_give_finite_nonnegative_results_without_panics
+types: |
+  Generic over T: Float (f32 and f64) for x and power; scratch is f64 for both. Tapers sets the
+  time-bandwidth product and the count; Weighting picks equal or adaptive weights.

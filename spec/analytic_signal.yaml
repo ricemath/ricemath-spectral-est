@@ -1,0 +1,58 @@
+name: analytic_signal
+module: frames
+status: implemented
+functions:
+  - analytic_signal
+  - analytic_signal_u
+signatures: |
+  pub fn analytic_signal<T: Float>(
+      x: &[T],
+      out: &mut [Complex<T>],
+      scratch: &mut [Complex<T>],
+  ) -> Result<(), Error>
+
+  pub fn analytic_signal_u<T: Float>(
+      x: &[T],
+      std_dev: &[T],
+      out: &mut [Complex<T>],
+      variance: &mut [ComplexVariance<T>],
+      scratch: &mut [Complex<T>],
+  ) -> Result<(), Error>
+summary: The periodic analytic signal of real samples, and its variance for independent sample errors.
+fixture: tests/fixtures/values.tsv function=analytic_signal
+formula: |
+  Keeps DC and the even-length Nyquist bin, doubles positive frequencies and removes negative
+  frequencies. The real part equals x; the imaginary part is the periodic Hilbert transform of x.
+  analytic_signal_u: the real variance is std_dev[j]^2; the imaginary variance is the circular
+  convolution of the input variances with the squared periodic Hilbert kernel; the covariance is
+  zero because that kernel is zero at lag zero. The values have the bits of analytic_signal.
+range_note: |
+  x is not empty, not too large and finite. out needs x.len() entries. scratch needs 2 * x.len()
+  complex entries (3 * x.len() for analytic_signal_u). Powers of two use an FFT, other lengths
+  direct Fourier sums. std_dev has one finite nonnegative value or one for each sample. Input
+  errors leave out unchanged; Overflow can leave partial output.
+citations:
+  - source: Wikipedia article "Analytic signal", linked in the doc comment
+    locator: "missing"
+    read: none
+  - source: Wikipedia article "Propagation of uncertainty", linked in the doc comment of analytic_signal_u
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: 4 fixture rows against scipy.signal.hilbert values, in f64
+    test: tests/frames.rs::fixtures_f64
+  - route: O
+    what: the same rows in f32
+    test: tests/frames.rs::fixtures_f32
+  - route: P
+    what: harmonics at odd and even lengths
+    test: tests/frames.rs::analytic_harmonics_at_other_odd_and_even_lengths
+  - route: P
+    what: exact variances match impulse sums and the values have the bits of analytic_signal
+    test: tests/frames.rs::exact_uncertainties_match_impulse_sums_and_values_have_identical_bits
+  - route: P
+    what: invalid input names its argument and keeps the output
+    test: tests/frames.rs::input_errors_name_arguments_and_preserve_output
+types: |
+  Generic over T: Float (f32 and f64). The signal is Complex<T>; variances are ComplexVariance<T>.

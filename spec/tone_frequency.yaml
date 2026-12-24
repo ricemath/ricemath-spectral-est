@@ -1,0 +1,60 @@
+name: tone_frequency
+module: tone
+status: implemented
+functions:
+  - tone_frequency
+  - tone_frequency_u
+signatures: |
+  pub fn tone_frequency<T: Float>(x: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>
+
+  pub fn tone_frequency_u<T: Float>(
+      x: &[Complex<T>],
+      std_dev: &[Complex<T>],
+      work: &mut [Complex<T>],
+  ) -> Result<(T, T), Error>
+summary: The frequency of the strongest tone in a complex record, to better than one bin, and the same with its standard uncertainty.
+fixture: tests/fixtures/values.tsv function=tone
+formula: |
+  A periodic Hann window, the largest bin of the transform, then Newton steps on the squared size
+  of the windowed transform. The result is in cycles per sample.
+  tone_frequency_u: the first-order standard uncertainty from the derivative of the estimate; the
+  errors of two samples are independent; std_dev gives the uncertainty of the real part in re and
+  of the imaginary part in im. The frequency has the bits of tone_frequency.
+range_note: |
+  The frequency is from -0.5 to 0.5. x has at least 4 finite samples and not all zero, else Error
+  naming x. work needs at least x.len() places, else Error::Length naming work. The function
+  reads x and changes only work. std_dev has one value or x.len() values, each finite and not
+  negative, else an error naming std_dev. A std_dev of zeros gives an uncertainty of zero. The
+  result is first order, exact only for small errors.
+citations:
+  - source: Laskar 1990
+    locator: "missing"
+    read: none
+  - source: Wikipedia article "Newton's method", linked in the doc comment
+    locator: "missing"
+    read: none
+  - source: Wikipedia article "Propagation of uncertainty", linked in the doc comment of tone_frequency_u
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: 15 fixture rows, error limit 1e-10 in f64
+    test: tests/tone.rs::fixtures_f64
+  - route: O
+    what: the same rows in f32, error limit 64 epsilon times the scale
+    test: tests/tone.rs::fixtures_f32
+  - route: P
+    what: random frequencies at 7 sizes are found to 1e-9
+    test: tests/tone.rs::property_sizes_and_frequencies
+  - route: P
+    what: invalid input names its argument
+    test: tests/tone.rs::errors_name_the_argument
+  - route: P
+    what: a bad std_dev is named
+    test: tests/tone.rs::std_dev_errors_name_std_dev
+  - route: P
+    what: bits, zero noise, a Monte Carlo of the scatter and a lower bound for the uncertainty
+    test: tests/tone.rs::uncertainty_bits_zero_monte_carlo_and_bound
+types: |
+  Generic over T: Float (f32 and f64). Samples are Complex<T>. tone_frequency_u returns the pair
+  (frequency, standard uncertainty).

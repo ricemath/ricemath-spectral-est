@@ -1,0 +1,37 @@
+name: multitaper_adaptive
+module: multitaper
+status: implemented
+functions:
+  - multitaper_adaptive
+signatures: |
+  pub fn multitaper_adaptive<T: Float>(
+      x: &[T],
+      rate: T,
+      tapers: Tapers<T>,
+      power: &mut [T],
+      scratch: &mut [f64],
+  ) -> Result<(), Error>
+summary: The multitaper power spectrum with an adaptive weight for each taper at each frequency.
+fixture: tests/fixtures/values.tsv function=multitaper_adaptive
+formula: |
+  Start from the mean of the first two single-taper spectra. Repeat S = sum(d_k^2 S_k) / sum(d_k^2)
+  with d_k = sqrt(r_k) S / (r_k S + (1 - r_k) V), r_k the taper concentration and
+  V = mean(x^2) / rate, until the change is below 1e-13 of S, at most 2000 steps.
+range_note: |
+  Units, buffers and errors follow multitaper. scratch takes count*(n + 4) + 5*n f64 values.
+citations:
+  - source: Thomson 1982
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: 2 fixture rows against the generator, in f64
+    test: tests/multitaper.rs::fixtures_f64
+  - route: O
+    what: the same rows in f32
+    test: tests/multitaper.rs::fixtures_f32
+  - route: P
+    what: invalid input is named and power stays unchanged
+    test: tests/multitaper.rs::invalid_inputs_name_arguments_and_leave_power_unchanged
+types: |
+  Generic over T: Float (f32 and f64) for x and power; scratch is f64.

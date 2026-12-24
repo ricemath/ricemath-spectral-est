@@ -1,0 +1,43 @@
+name: multitaper_f_test
+module: multitaper
+status: implemented
+functions:
+  - multitaper_f_test
+signatures: |
+  pub fn multitaper_f_test<T: Float>(
+      x: &[T],
+      rate: T,
+      tapers: Tapers<T>,
+      f: &mut [T],
+      scratch: &mut [f64],
+  ) -> Result<(), Error>
+summary: The F value of a pure sine line at each frequency, with 2 and 2K - 2 degrees of freedom.
+fixture: tests/fixtures/values.tsv function=multitaper_f_test
+formula: |
+  The line amplitude is mu = sum(s_k X_k) / sum(s_k^2), with s_k the sum of taper k. The value is
+  (K - 1) |mu|^2 sum(s_k^2) / sum |X_k - mu s_k|^2.
+range_note: |
+  At least 2 tapers are needed, else Error naming tapers. A bin with no line gives 0. A bin with a
+  line and no residual gives Error::Overflow. f has n/2 + 1 entries. scratch follows multitaper.
+citations:
+  - source: Thomson 1982
+    locator: "missing"
+    read: none
+  - source: Wikipedia article "F-test", linked in the doc comment
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: 2 fixture rows against the generator, in f64
+    test: tests/multitaper.rs::fixtures_f64
+  - route: O
+    what: the same rows in f32
+    test: tests/multitaper.rs::fixtures_f32
+  - route: P
+    what: the value is large at a line and does not depend on the scale
+    test: tests/multitaper.rs::f_test_is_large_at_a_line_and_scale_free
+  - route: P
+    what: invalid input is named and the output stays unchanged
+    test: tests/multitaper.rs::invalid_inputs_name_arguments_and_leave_power_unchanged
+types: |
+  Generic over T: Float (f32 and f64) for x and f; scratch is f64.
