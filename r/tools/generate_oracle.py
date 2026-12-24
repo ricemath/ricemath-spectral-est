@@ -65,6 +65,8 @@ for export, struct in exports:
             if name == 'out':
                 n = 32 if base == 'dpss' else 8 if base in ('cosine_window','kaiser') else 25 if base.startswith('stft') else 1 if base=='naff' else 16
             if name == 'variance' and base.startswith('stft'): n = 25
+            if base in ('cross_spectrum','transfer_h1','transfer_h2','coherence','periodogram'):
+                n = {'x':16 if base == 'coherence' else 8, 'y':16 if base == 'coherence' else 8, 'out':5}.get(name, n)
             if name == 'x' and base == 'istft': n = 5
             if name == 'out' and base == 'istft': n = 8
             if name == 'x' and base in ('welch_new', 'welch_finish'): n = 0

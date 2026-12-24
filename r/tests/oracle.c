@@ -714,33 +714,33 @@ static void print_usize(const char *op, const char *name, const size_t *p, size_
     { \
         P0 a = {0}; \
         rm_detail detail = {0}; \
-        P1 p_x[16] = {0}; \
-        P2(p_x, 16, "x", "periodogram"); \
-        a.x = (P3){p_x, 16}; \
+        P1 p_x[8] = {0}; \
+        P2(p_x, 8, "x", "periodogram"); \
+        a.x = (P3){p_x, 8}; \
         a.rate = 2; \
         P1 p_window[8] = {0}; \
         P2(p_window, 8, "window", "periodogram"); \
         a.window = (P3){p_window, 8}; \
         a.detrend = 1; \
         a.scaling = 0; \
-        P1 p_out[16] = {0}, s_out[16] = {0}; \
-        a.out = (P4){p_out, 16, s_out}; \
+        P1 p_out[5] = {0}, s_out[5] = {0}; \
+        a.out = (P4){p_out, 5, s_out}; \
         P1 p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
         a.scratch = (P4){p_scratch, 8192, s_scratch}; \
         int status = P5(a, &detail); \
         if (status != RM_OK) { fprintf(stderr, P6, detail.argument, detail.reason); return 1; } \
-        P7(P8, "out", p_out, 16); \
+        P7(P8, "out", p_out, 5); \
     }
 #define CASE_CROSS_SPECTRUM(P0, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10) \
     { \
         P0 a = {0}; \
         rm_detail detail = {0}; \
-        P1 p_x[16] = {0}; \
-        P2(p_x, 16, "x", "cross_spectrum"); \
-        a.x = (P3){p_x, 16}; \
-        P1 p_y[16] = {0}; \
-        P2(p_y, 16, "y", "cross_spectrum"); \
-        a.y = (P3){p_y, 16}; \
+        P1 p_x[8] = {0}; \
+        P2(p_x, 8, "x", "cross_spectrum"); \
+        a.x = (P3){p_x, 8}; \
+        P1 p_y[8] = {0}; \
+        P2(p_y, 8, "y", "cross_spectrum"); \
+        a.y = (P3){p_y, 8}; \
         a.rate = 2; \
         P1 p_window[8] = {0}; \
         P2(p_window, 8, "window", "cross_spectrum"); \
@@ -748,27 +748,27 @@ static void print_usize(const char *op, const char *name, const size_t *p, size_
         a.overlap = 4; \
         a.detrend = 1; \
         a.scaling = 0; \
-        P4 p_out[16] = {0}, s_out[16] = {0}; \
-        a.out = (P5){p_out, 16, s_out}; \
+        P4 p_out[5] = {0}, s_out[5] = {0}; \
+        a.out = (P5){p_out, 5, s_out}; \
         P1 p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
         a.scratch = (P6){p_scratch, 8192, s_scratch}; \
         size_t p_result[1] = {0}, s_result[1] = {0}; \
         a.result = (rm_buffer_usize){p_result, 1, s_result}; \
         int status = P7(a, &detail); \
         if (status != RM_OK) { fprintf(stderr, P8, detail.argument, detail.reason); return 1; } \
-        P9(P10, "out", p_out, 16); \
+        P9(P10, "out", p_out, 5); \
         print_usize(P10, "result", p_result, 1); \
     }
 #define CASE_TRANSFER_H1(P0, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10) \
     { \
         P0 a = {0}; \
         rm_detail detail = {0}; \
-        P1 p_x[16] = {0}; \
-        P2(p_x, 16, "x", "transfer_h1"); \
-        a.x = (P3){p_x, 16}; \
-        P1 p_y[16] = {0}; \
-        P2(p_y, 16, "y", "transfer_h1"); \
-        a.y = (P3){p_y, 16}; \
+        P1 p_x[8] = {0}; \
+        P2(p_x, 8, "x", "transfer_h1"); \
+        a.x = (P3){p_x, 8}; \
+        P1 p_y[8] = {0}; \
+        P2(p_y, 8, "y", "transfer_h1"); \
+        a.y = (P3){p_y, 8}; \
         a.rate = 2; \
         P1 p_window[8] = {0}; \
         P2(p_window, 8, "window", "transfer_h1"); \
@@ -776,27 +776,27 @@ static void print_usize(const char *op, const char *name, const size_t *p, size_
         a.overlap = 4; \
         a.detrend = 1; \
         a.scaling = 0; \
-        P4 p_out[16] = {0}, s_out[16] = {0}; \
-        a.out = (P5){p_out, 16, s_out}; \
+        P4 p_out[5] = {0}, s_out[5] = {0}; \
+        a.out = (P5){p_out, 5, s_out}; \
         P1 p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
         a.scratch = (P6){p_scratch, 8192, s_scratch}; \
         size_t p_result[1] = {0}, s_result[1] = {0}; \
         a.result = (rm_buffer_usize){p_result, 1, s_result}; \
         int status = P7(a, &detail); \
         if (status != RM_OK) { fprintf(stderr, P8, detail.argument, detail.reason); return 1; } \
-        P9(P10, "out", p_out, 16); \
+        P9(P10, "out", p_out, 5); \
         print_usize(P10, "result", p_result, 1); \
     }
 #define CASE_TRANSFER_H2(P0, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10) \
     { \
         P0 a = {0}; \
         rm_detail detail = {0}; \
-        P1 p_x[16] = {0}; \
-        P2(p_x, 16, "x", "transfer_h2"); \
-        a.x = (P3){p_x, 16}; \
-        P1 p_y[16] = {0}; \
-        P2(p_y, 16, "y", "transfer_h2"); \
-        a.y = (P3){p_y, 16}; \
+        P1 p_x[8] = {0}; \
+        P2(p_x, 8, "x", "transfer_h2"); \
+        a.x = (P3){p_x, 8}; \
+        P1 p_y[8] = {0}; \
+        P2(p_y, 8, "y", "transfer_h2"); \
+        a.y = (P3){p_y, 8}; \
         a.rate = 2; \
         P1 p_window[8] = {0}; \
         P2(p_window, 8, "window", "transfer_h2"); \
@@ -804,15 +804,15 @@ static void print_usize(const char *op, const char *name, const size_t *p, size_
         a.overlap = 4; \
         a.detrend = 1; \
         a.scaling = 0; \
-        P4 p_out[16] = {0}, s_out[16] = {0}; \
-        a.out = (P5){p_out, 16, s_out}; \
+        P4 p_out[5] = {0}, s_out[5] = {0}; \
+        a.out = (P5){p_out, 5, s_out}; \
         P1 p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
         a.scratch = (P6){p_scratch, 8192, s_scratch}; \
         size_t p_result[1] = {0}, s_result[1] = {0}; \
         a.result = (rm_buffer_usize){p_result, 1, s_result}; \
         int status = P7(a, &detail); \
         if (status != RM_OK) { fprintf(stderr, P8, detail.argument, detail.reason); return 1; } \
-        P9(P10, "out", p_out, 16); \
+        P9(P10, "out", p_out, 5); \
         print_usize(P10, "result", p_result, 1); \
     }
 #define CASE_COHERENCE(P0, P1, P2, P3, P4, P5, P6, P7, P8) \
@@ -832,15 +832,15 @@ static void print_usize(const char *op, const char *name, const size_t *p, size_
         a.overlap = 4; \
         a.detrend = 1; \
         a.scaling = 0; \
-        P1 p_out[16] = {0}, s_out[16] = {0}; \
-        a.out = (P4){p_out, 16, s_out}; \
+        P1 p_out[5] = {0}, s_out[5] = {0}; \
+        a.out = (P4){p_out, 5, s_out}; \
         P1 p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
         a.scratch = (P4){p_scratch, 8192, s_scratch}; \
         size_t p_result[1] = {0}, s_result[1] = {0}; \
         a.result = (rm_buffer_usize){p_result, 1, s_result}; \
         int status = P5(a, &detail); \
         if (status != RM_OK) { fprintf(stderr, P6, detail.argument, detail.reason); return 1; } \
-        P7(P8, "out", p_out, 16); \
+        P7(P8, "out", p_out, 5); \
         print_usize(P8, "result", p_result, 1); \
     }
 #define CASE_CROSS_SPECTRUM_SCRATCH_LEN(P0, P1, P2, P3) \
