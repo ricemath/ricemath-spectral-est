@@ -28,12 +28,12 @@ def text(values: list[Any]) -> str:
     return ",".join(repr(float(v)) for v in values)
 
 
-def num(v: mp.mpf) -> str:
+def num(v: Any) -> str:
     """One mpmath value as text with 25 significant digits."""
-    return mp.nstr(v, 25)
+    return str(mp.nstr(v, 25))
 
 
-def row(function: str, args: list[str], value: str, scale: mp.mpf) -> None:
+def row(function: str, args: list[str], value: str, scale: Any) -> None:
     """Add one row."""
     ROWS.append("\t".join([function, ";".join(args), "", value, num(scale)]))
 
@@ -50,7 +50,7 @@ class Case:
     tau: float
 
 
-def covariance_matrix(k: Case) -> mp.matrix:
+def covariance_matrix(k: Case) -> Any:
     """Build the dense covariance matrix of the samples."""
     t, s, sigma, tau = k.t, k.s, k.sigma, k.tau
     n = len(t)
@@ -62,7 +62,7 @@ def covariance_matrix(k: Case) -> mp.matrix:
     return c
 
 
-def dense_ll(k: Case) -> mp.mpf:
+def dense_ll(k: Case) -> Any:
     """Compute the dense log-likelihood."""
     c = covariance_matrix(k)
     z = mp.matrix([mp.mpf(v) - mp.mpf(k.mean) for v in k.y])
@@ -139,7 +139,7 @@ def main() -> None:
         t = times(n, step, shift)
         y = [float(mp.sin(2.3 * i) + 0.1 * i) for i in range(n)]
         for noisy in (True, False):
-            s = [float(0.1 + 0.05 * (i % 3)) for i in range(n)] if noisy else [0.0]
+            s = [0.1 + 0.05 * (i % 3) for i in range(n)] if noisy else [0.0]
             sigma = 0.9
             full = Case(t, y, s if len(s) == n else s * n, 0.25, sigma, tau)
             args = [text(t), text(y), text(s), "0.25", repr(sigma), repr(tau)]
