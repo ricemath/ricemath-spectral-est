@@ -39,4 +39,5 @@ Reference values: `tools/oracle/gen_cross.py` (mpmath, 40 digits, direct sums, n
 - Ada (`ada/src/ricemath_spectral_est-cross.ads`): `Periodogram`, `Cross_Spectrum`, `Coherence`, `Transfer_H1`, `Transfer_H2`, `Scratch_Len`. Tests in `ada/tests/test_cross.adb`. The test program was built here but not run.
 - WebAssembly, JavaScript and the Excel add-in: not yet. Both call the C functions of `capi/`, and `capi/` has no cross-spectrum function. `capi/` is outside the files that this task may change. A task for `capi/` must come first.
 - C library (`capi/`): `rm_spectralest_periodogram`, `rm_spectralest_cross_spectrum`, `rm_spectralest_coherence`, `rm_spectralest_transfer_h1`, `rm_spectralest_transfer_h2`, `rm_spectralest_cross_spectrum_scratch_len`, each with an `_f32` twin. Tests in `capi/tests/cross.rs`.
-- C#, Java, Python, Perl, MATLAB, R, Fortran, COBOL: not yet. They call the C functions above.
+- Python (ctypes module): all six functions. Tests in `python/tests/test_package.py`.
+- C#, Java, Perl, MATLAB, R, Fortran, COBOL: not yet. They call the C functions above.
