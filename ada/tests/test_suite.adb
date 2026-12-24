@@ -1,5 +1,6 @@
 with Test_Errors;
 with Test_Fixtures;
+with Test_Multitaper;
 with Test_Taper;
 
 package body Test_Suite is
@@ -10,6 +11,7 @@ package body Test_Suite is
       Result.Add_Test (new Test_Errors.Error_Test);
       Result.Add_Test (new Test_Fixtures.Fixture_Test);
       Result.Add_Test (new Test_Taper.Taper_Test);
+      Result.Add_Test (new Test_Multitaper.Multitaper_Test);
       return Result;
    end Suite;
 end Test_Suite;
