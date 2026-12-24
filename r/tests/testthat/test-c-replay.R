@@ -62,6 +62,13 @@ test_that("Given each header export, when called from R, then it agrees with dir
     # Push retains all 16 samples. Finish returns the estimate of that record.
     check("welch_push", list(used = length(x)))
     check("welch_finish", list(power = stream$finish()))
+    xc <- sin(0.7 * (0:7)) + 0.1 * (0:7); w8 <- rep(1, 8)
+    check("periodogram", list(out = periodogram(xc, 2, w8, precision = p)))
+    check("cross_spectrum", list(out = flat(cross_spectrum(xc, xc, 2, w8, 4, precision = p)), result = 1))
+    check("transfer_h1", list(out = flat(transfer_h1(xc, xc, 2, w8, 4, precision = p)), result = 1))
+    check("transfer_h2", list(out = flat(transfer_h2(xc, xc, 2, w8, 4, precision = p)), result = 1))
+    check("coherence", list(out = coherence(x, x, 2, w8, 4, precision = p), result = 3))
+    check("cross_spectrum_scratch_len", list(result = cross_spectrum_scratch_len(8, p)))
   }
   header <- readLines(file.path(Sys.getenv("RICEMATH_SPECTRAL_EST_ROOT"), "capi/include/ricemath_spectral_est.h"))
   declarations <- grep("^int32_t rm_spectralest_", header, value = TRUE)
