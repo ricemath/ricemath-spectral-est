@@ -1,5 +1,6 @@
 with Test_Errors;
 with Test_Fixtures;
+with Test_Taper;
 
 package body Test_Suite is
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -8,6 +9,7 @@ package body Test_Suite is
    begin
       Result.Add_Test (new Test_Errors.Error_Test);
       Result.Add_Test (new Test_Fixtures.Fixture_Test);
+      Result.Add_Test (new Test_Taper.Taper_Test);
       return Result;
    end Suite;
 end Test_Suite;
