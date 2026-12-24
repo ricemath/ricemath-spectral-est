@@ -3,10 +3,13 @@ with Ada.Text_IO;
 
 package body Fixture_Reader is
 
+   use type Ada.Containers.Count_Type;
+
    function Inf return Long_Float is
-      Big : constant Long_Float := Long_Float'Last;
+      Big : Long_Float := Long_Float'Last;
    begin
-      return Big * Big;
+      Big := Big * Big;
+      return Big;
    end Inf;
 
    function Split (Line : String) return Field_Vectors.Vector is
@@ -54,7 +57,7 @@ package body Fixture_Reader is
                             & Fields.Length'Image & " fields, expected"
                             & Result.Columns.Length'Image;
                   end if;
-                  Result.Rows.Append ((Fields => Fields));
+                  Result.Rows.Append (Row'(Fields => Fields));
                end;
             end if;
          end;
