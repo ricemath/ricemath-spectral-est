@@ -7,18 +7,21 @@ fixtures: OK
 == cargo fmt --check
 
 == cargo clippy -D warnings
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
 
 == lint standard v1
 lint standard v1: ok, 3 baseline exceptions
 lint standard v1: ok, 3 baseline exceptions
 
 == C lint v1
-    Finished `release` profile [optimized] target(s) in 0.08s
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `release` profile [optimized] target(s) in 0.09s
 892 warnings generated.
 
 == C API smoke and documentation example
-    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.02s
 
 == WebAssembly package: build the wasm file, check the JavaScript types
     Finished `release` profile [optimized] target(s) in 0.04s
@@ -28,7 +31,7 @@ All checks passed!
 SKIPPED: mypy is not installed
 s.................
 ----------------------------------------------------------------------
-Ran 18 tests in 3.548s
+Ran 18 tests in 3.552s
 
 OK (skipped=1)
 
@@ -51,48 +54,4 @@ installing to /data2/skybuild-keeper-runs/run-158863-2cc5c2e0971b4bd785cd97e1a4f
 ** testing if installed package can be loaded from final location
 ** testing if installed package keeps a record of temporary installation path
 * DONE (rmathspectralest)
-api: ...................................................................................................................................................................................................................................................................................................................................................................................................................................
-c-replay: .........................................................................................................................................................................................................................
-
-══ DONE ════════════════════════════════════════════════════════════════════════
-
-== Fortran package: required tools, header layouts, C replay, and errors
- + rm -rf build/gfortran_AAE936CCA93D4AA8
- + rm -rf build/gfortran_C345342AF7E2977E
-[  0%]      ricemath_spectral_est.F90
-[ 12%]      ricemath_spectral_est.F90  done.
-[ 12%]     libricemath-spectral-est.a
-[ 12%]                      smoke.f90
-[ 12%]                     replay.F90
-[ 12%]                     errors.f90
-[ 25%]     libricemath-spectral-est.a  done.
-[ 37%]                      smoke.f90  done.
-[ 50%]                     errors.f90  done.
-[ 62%]                     replay.F90  done.
-[ 62%]                         errors
-[ 62%]                          smoke
-[ 62%]                         replay
-[ 75%]                         replay  done.
-[ 87%]                         errors  done.
-[100%]                          smoke  done.
-[100%] Project compiled successfully.
-Fortran errors and optional arguments PASS
-Fortran replay PASS: all 60 C exports, both precisions
-Fortran smoke PASS
-
-== Fortran documentation example
-
-== COBOL package: required tools, generated files, C replay, errors, and documentation example
-<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
-<command-line>: note: this is the location of the previous definition
-<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
-<command-line>: note: this is the location of the previous definition
-COBOL replay PASS: all 68 C exports, both precisions, and three rejected inputs
-<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
-<command-line>: note: this is the location of the previous definition
-<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
-<command-line>: note: this is the location of the previous definition
-
-== Java package: pom.xml, jar with the C library, replay from the jar
-Exception in thread "main" java.lang.AssertionError: header functions seen 68, without a Java method: periodogram cross_spectrum transfer_h1 transfer_h2 coherence cross_spectrum_scratch_len periodogram_f32 cross_spectrum_f32 transfer_h1_f32 transfer_h2_f32 coherence_f32 cross_spectrum_scratch_len_f32
-	at CoverageTest.main(CoverageTest.java:47)
+api: ...............................................................................................................................
