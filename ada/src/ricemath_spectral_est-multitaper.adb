@@ -26,7 +26,7 @@ is
    function Real_Of (N : Natural) return Long_Float
    is (Long_Float (N));
 
-   function Overflow return Outcome
+   function Overflow_Multi return Outcome
    is (Overflow_In ("multitaper"));
 
    --  A value of the result type, or the overflow error.
@@ -37,7 +37,7 @@ is
       if Value - Value = 0.0 and then abs Value <= Long_Float (Real'Last) then
          Item := RO.From_F64 (Value);
       else
-         Result := Overflow;
+         Result := Overflow_Multi;
       end if;
    end To_Real;
 
@@ -108,9 +108,9 @@ is
         + 5 * Long_Long_Integer (N);
       F     : constant Natural := Scratch'First;
    begin
-      L := (N | Count | others => 0);
+      L := (others => 0);
       if Total > Long_Long_Integer (Natural'Last) then
-         Result := Overflow;
+         Result := Overflow_Multi;
          return;
       end if;
       Result := Buffer ("scratch", Natural (Total), Scratch'Length);
@@ -136,9 +136,6 @@ is
          Scratch (L.Ratios .. L.Dpss - 1),
          Scratch (L.Dpss .. L.Re - 1),
          Result);
-      if not Result.Ok then
-         Result := Overflow;
-      end if;
    end Prepare;
 
    --  The tapered transforms of X at bin K, in the Re and Im parts.
