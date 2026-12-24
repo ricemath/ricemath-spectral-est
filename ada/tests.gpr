@@ -4,7 +4,7 @@ with "ricemath_spectral_est";
 project Tests is
    Build_Dir := external ("RICEMATH_ADA_BUILD", "obj");
 
-   for Source_Dirs use ("tests");
+   for Source_Dirs use ("tests", "examples");
    for Object_Dir use Build_Dir & "/tests";
    for Exec_Dir use Build_Dir;
    for Main use ("test_main.adb");
