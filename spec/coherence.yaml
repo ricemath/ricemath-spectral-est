@@ -1,0 +1,39 @@
+name: coherence
+module: cross
+status: implemented
+functions:
+  - coherence
+signatures: |
+  pub fn coherence<T: Float>(
+      x: &[T],
+      y: &[T],
+      rate: T,
+      window: &[T],
+      options: WelchOptions,
+      out: &mut [T],
+      scratch: &mut [T],
+  ) -> Result<usize, Error>
+summary: The magnitude-squared coherence of two signals, from 0 to 1.
+fixture: tests/fixtures/cross.tsv function=coherence
+formula: |
+  out[k] = |Pxy|^2 / (Pxx * Pyy) from the Welch sums of cross_spectrum. It has no unit. A bin where
+  Pxx or Pyy is zero gives 0. Returns the number of segments.
+range_note: |
+  Two or more segments are needed; with one segment the value is always 1, so it is an error
+  naming x. The other errors are those of cross_spectrum. out needs n/2 + 1 entries.
+citations:
+  - source: Wikipedia article "Coherence (signal processing)", linked in the doc comment
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: 24 fixture rows against a direct sum in the generator
+    test: tests/cross.rs::coherence_matches_the_direct_sum
+  - route: P
+    what: a scaled copy has coherence 1 and a known gain
+    test: tests/cross.rs::scaled_copy_has_unit_coherence_and_the_gain
+  - route: P
+    what: one segment and short inputs give errors
+    test: tests/cross.rs::one_segment_and_short_inputs_give_errors
+types: |
+  Generic over T: Float (f32 and f64).

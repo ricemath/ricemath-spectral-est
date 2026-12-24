@@ -1,0 +1,80 @@
+name: stft
+module: frames
+status: implemented
+functions:
+  - stft
+  - stft_u
+  - istft
+signatures: |
+  pub fn stft<T: Float>(
+      x: &[T],
+      window: &[T],
+      hop: usize,
+      out: &mut [Complex<T>],
+      scratch: &mut [Complex<T>],
+  ) -> Result<usize, Error>
+
+  pub fn istft<T: Float>(
+      x: &[Complex<T>],
+      window: &[T],
+      hop: usize,
+      out: &mut [T],
+      scratch: &mut [Complex<T>],
+  ) -> Result<usize, Error>
+
+  pub fn stft_u<T: Float>(
+      x: &[T],
+      std_dev: &[T],
+      window: &[T],
+      hop: usize,
+      out: &mut [Complex<T>],
+      variance: &mut [ComplexVariance<T>],
+      scratch: &mut [Complex<T>],
+  ) -> Result<usize, Error>
+summary: The short-time Fourier transform of whole windowed frames, its variance for independent sample errors, and its inverse by overlap-add.
+fixture: tests/fixtures/values.tsv function=stft
+formula: |
+  stft: raw one-sided DFTs of real, windowed, whole frames that start at 0, hop, 2*hop, ... with no
+  padding and no scale factor. Returns the frame count.
+  istft: each inverse frame is divided by the frame length, multiplied by the window, then added;
+  the sum is divided by the sum of squared windows at each sample. The result has
+  (frames - 1) * hop + window.len() samples. DC and Nyquist imaginary parts are ignored.
+  stft_u: exact variances for independent real errors; a DFT of window^2 * std_dev^2 at twice each
+  frequency gives the moments. The values have the bits of stft.
+range_note: |
+  window has 1 to a finite size and finite entries; hop is above zero; x has at least one frame.
+  out holds frames of window.len()/2 + 1 bins. scratch needs 2 * window.len() complex entries.
+  Powers of two use an FFT, other lengths a direct Fourier sum. istft needs hop without gaps and a
+  window with nonzero total weight at every sample. Input errors leave out unchanged; Overflow can
+  leave partial output.
+citations:
+  - source: Wikipedia article "Short-time Fourier transform", linked in the doc comment
+    locator: "missing"
+    read: none
+  - source: Wikipedia article "Propagation of uncertainty", linked in the doc comment of stft_u
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: 2 fixture rows of stft, in f64
+    test: tests/frames.rs::fixtures_f64
+  - route: O
+    what: the same rows in f32
+    test: tests/frames.rs::fixtures_f32
+  - route: P
+    what: istft recovers the covered samples at other sizes
+    test: tests/frames.rs::inverse_recovers_covered_samples_at_other_sizes
+  - route: P
+    what: invalid input names its argument and keeps the output
+    test: tests/frames.rs::input_errors_name_arguments_and_preserve_output
+  - route: P
+    what: exact variances match impulse sums and the values have the bits of stft
+    test: tests/frames.rs::exact_uncertainties_match_impulse_sums_and_values_have_identical_bits
+  - route: P
+    what: a bad std_dev or a short variance buffer is named
+    test: tests/frames.rs::uncertainty_errors_name_std_dev_and_short_buffers
+  - route: P
+    what: all-zero windows, gaps and extreme values give errors and no panic
+    test: tests/frames.rs::all_zero_windows_gaps_and_extreme_values_return_errors_without_panics
+types: |
+  Generic over T: Float (f32 and f64). Frames are Complex<T>; variances are ComplexVariance<T>.
