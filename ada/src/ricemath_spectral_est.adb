@@ -10,6 +10,25 @@ is
       return R;
    end Make;
 
+   function Invalid (Name, Reason : String) return Outcome
+   is (Ok      => False,
+       Failure =>
+         (Kind         => Invalid_Input,
+          Input_Name   => Make (Name),
+          Input_Reason => Make (Reason)));
+
+   function Length_Of (Name : String; Expected, Found : Natural) return Outcome
+   is (Ok      => False,
+       Failure =>
+         (Kind        => Length,
+          Length_Name => Make (Name),
+          Expected    => Expected,
+          Found       => Found));
+
+   function Overflow_In (Name : String) return Outcome
+   is (Ok      => False,
+       Failure => (Kind => Overflow, Function_Name => Make (Name)));
+
    function Image (T : Text) return String is
    begin
       return T.Data (1 .. T.Len);

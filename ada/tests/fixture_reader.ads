@@ -27,6 +27,10 @@ package Fixture_Reader is
    --  column names. A row with another field count raises Bad_Row.
    function Read (Path : String) return Table;
 
+   --  The items of Text between the Sep characters (no item: empty vector).
+   function Split_On
+     (Text : String; Sep : Character) return Field_Vectors.Vector;
+
    --  The number of rows whose first field is Name.
    function Count (T : Table; Name : String) return Natural;
 

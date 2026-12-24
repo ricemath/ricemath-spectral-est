@@ -66,6 +66,25 @@ package body Fixture_Reader is
       return Result;
    end Read;
 
+   function Split_On
+     (Text : String; Sep : Character) return Field_Vectors.Vector
+   is
+      Result : Field_Vectors.Vector;
+      Start  : Positive := Text'First;
+   begin
+      if Text'Length = 0 then
+         return Result;
+      end if;
+      for I in Text'Range loop
+         if Text (I) = Sep then
+            Result.Append (Text (Start .. I - 1));
+            Start := I + 1;
+         end if;
+      end loop;
+      Result.Append (Text (Start .. Text'Last));
+      return Result;
+   end Split_On;
+
    function Count (T : Table; Name : String) return Natural is
       N : Natural := 0;
    begin
