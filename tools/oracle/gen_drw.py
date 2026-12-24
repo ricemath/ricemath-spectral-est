@@ -2,7 +2,9 @@
 
 Rows for the damped random walk. The likelihood is the dense form
 -(n ln(2 pi) + ln det C + z^T C^-1 z) / 2 with C_ij = sigma^2 exp(-|t_i - t_j| / tau) + s_i^2
-(i = j), and the mean is the generalized least-squares mean 1^T C^-1 y / 1^T C^-1 1, both in mpmath (40 digits). The simulation rows follow the generator of the definition (SplitMix64 and Box-Muller)
+(i = j), and the mean is the generalized least-squares mean 1^T C^-1 y / 1^T C^-1 1, both in
+mpmath (40 digits). The simulation rows follow the generator of the definition (SplitMix64 and
+Box-Muller)
 written here again in integer and mpmath arithmetic. The generator shares no code with the crate.
 Columns: function, args, error, value, scale. Arguments are separated by a semicolon, list items
 by a comma. Run gen_fixtures.py first: it rewrites the MANIFEST, and this script adds its lines.
@@ -26,12 +28,12 @@ def text(values: list[Any]) -> str:
     return ",".join(repr(float(v)) for v in values)
 
 
-def num(v: Any) -> str:
+def num(v: mp.mpf) -> str:
     """One mpmath value as text with 25 significant digits."""
     return mp.nstr(v, 25)
 
 
-def row(function: str, args: list[str], value: str, scale: Any) -> None:
+def row(function: str, args: list[str], value: str, scale: mp.mpf) -> None:
     """Add one row."""
     ROWS.append("\t".join([function, ";".join(args), "", value, num(scale)]))
 
@@ -48,7 +50,7 @@ class Case:
     tau: float
 
 
-def covariance_matrix(k: Case) -> Any:
+def covariance_matrix(k: Case) -> mp.matrix:
     """Build the dense covariance matrix of the samples."""
     t, s, sigma, tau = k.t, k.s, k.sigma, k.tau
     n = len(t)
@@ -60,7 +62,7 @@ def covariance_matrix(k: Case) -> Any:
     return c
 
 
-def dense_ll(k: Case) -> Any:
+def dense_ll(k: Case) -> mp.mpf:
     """Compute the dense log-likelihood."""
     c = covariance_matrix(k)
     z = mp.matrix([mp.mpf(v) - mp.mpf(k.mean) for v in k.y])
