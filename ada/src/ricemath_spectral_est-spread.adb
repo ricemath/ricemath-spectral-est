@@ -67,6 +67,7 @@ is
    procedure Fft (Re, Im : in out F64_Array) is
       N      : constant Natural := Natural'Min (Re'Length, Im'Length);
       Len    : Natural := 2;
+      Pow    : Natural := 1;
       Half   : Natural;
       S, C   : Long_Float;
       Start  : Natural;
@@ -75,7 +76,10 @@ is
       Tr, Ti : Long_Float;
       Ar, Ai : Long_Float;
    begin
-      if N = 0 or else (N and (N - 1)) /= 0 then
+      while Pow < N loop
+         Pow := Pow * 2;
+      end loop;
+      if N = 0 or else Pow /= N then
          return;
       end if;
       Permute (Re, Im, N);

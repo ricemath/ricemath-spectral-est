@@ -639,7 +639,7 @@ is
       D      : Long_Float := 1.0 / Guard (1.0 - Qab * X / Qap);
       H      : Long_Float := D;
       M, M2  : Long_Float;
-      Even, Odd, Delta : Long_Float;
+      Even, Odd, Ratio : Long_Float;
    begin
       for I in 1 .. 500 loop
          M := Real_Of (I);
@@ -651,9 +651,9 @@ is
          Odd := -(A + M) * (Qab + M) * X / ((A + M2) * (Qap + M2));
          D := 1.0 / Guard (1.0 + Odd * D);
          C := Guard (1.0 + Odd / C);
-         Delta := D * C;
-         H := H * Delta;
-         exit when abs (Delta - 1.0) < 1.0E-16;
+         Ratio := D * C;
+         H := H * Ratio;
+         exit when abs (Ratio - 1.0) < 1.0E-16;
       end loop;
       return H;
    end Beta_Fraction;
