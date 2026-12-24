@@ -12,7 +12,7 @@ import "C"
 import (
 	"unsafe"
 
-	se "github.com/ricemath/ricemath-spectral-est/go"
+	se "ricemath.com/spectral-est"
 )
 
 // InternalError means the C library caught an unexpected failure (status 5).
