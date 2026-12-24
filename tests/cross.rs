@@ -1,6 +1,6 @@
 //! Fixture, identity and error checks for the cross spectrum, coherence and transfer functions.
 use ricemath_spectral_est::{
-    Complex, CosineWindow, Detrend, Error, Scaling, Symmetry, WelchOptions, coherence,
+    Complex, CosineWindow, Detrend, Error, Float, Scaling, Symmetry, WelchOptions, coherence,
     cosine_window, cross_spectrum, cross_spectrum_scratch_len, periodogram, transfer_h1,
     transfer_h2, welch,
 };
@@ -277,7 +277,7 @@ fn periodogram_is_one_segment_welch() {
 
 #[test]
 fn f32_runs() {
-    let x: Vec<f32> = signal(48).iter().map(|v| *v as f32).collect();
+    let x: Vec<f32> = signal(48).iter().map(|v| f32::from_f64(*v)).collect();
     let mut window = [0.0_f32; 16];
     cosine_window(CosineWindow::Hann, Symmetry::Periodic, &mut window).unwrap();
     let mut out = [0.0_f32; 9];
@@ -296,17 +296,20 @@ fn f32_runs() {
     assert!((out[2] - 1.0).abs() < 1e-5);
 }
 
+#[cfg(test)]
+fn name(e: Result<usize, Error>) -> &'static str {
+    match e {
+        Err(Error::InvalidInput { name, .. } | Error::Length { name, .. }) => name,
+        other => panic!("{other:?}"),
+    }
+}
+
 #[test]
 fn invalid_inputs_give_errors() {
     let x = signal(48);
     let (window, options) = setup(16);
     let mut out = vec![Complex::ZERO; 9];
-    let mut cout = vec![0.0; 9];
     let mut s = vec![0.0; 32];
-    let name = |e: Result<usize, Error>| match e {
-        Err(Error::InvalidInput { name, .. } | Error::Length { name, .. }) => name,
-        other => panic!("{other:?}"),
-    };
     assert_eq!(
         name(cross_spectrum(
             &x,
@@ -358,18 +361,6 @@ fn invalid_inputs_give_errors() {
             1.0,
             &window,
             options,
-            &mut out[..4],
-            &mut s
-        )),
-        "out"
-    );
-    assert_eq!(
-        name(cross_spectrum(
-            &x,
-            &x,
-            1.0,
-            &window,
-            options,
             &mut out,
             &mut s[..4]
         )),
@@ -386,6 +377,27 @@ fn invalid_inputs_give_errors() {
             &mut s
         )),
         "x"
+    );
+}
+
+#[test]
+fn one_segment_and_short_inputs_give_errors() {
+    let x = signal(48);
+    let (window, options) = setup(16);
+    let mut out = vec![Complex::ZERO; 9];
+    let mut cout = vec![0.0; 9];
+    let mut s = vec![0.0; 32];
+    assert_eq!(
+        name(cross_spectrum(
+            &x,
+            &x,
+            1.0,
+            &window,
+            options,
+            &mut out[..4],
+            &mut s
+        )),
+        "out"
     );
     // One segment is an error for the coherence.
     assert_eq!(
