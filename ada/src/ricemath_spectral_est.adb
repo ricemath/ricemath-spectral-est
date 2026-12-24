@@ -1,4 +1,6 @@
-package body Ricemath_Spectral_Est with SPARK_Mode => On is
+package body Ricemath_Spectral_Est
+  with SPARK_Mode => On
+is
 
    function Make (S : String) return Text is
       R : Text;
@@ -24,12 +26,19 @@ package body Ricemath_Spectral_Est with SPARK_Mode => On is
       case E.Kind is
          when Invalid_Input =>
             return Image (E.Input_Name) & ": " & Image (E.Input_Reason);
-         when Length =>
-            return Image (E.Length_Name) & ": length " & Number (E.Found)
-              & ", expected " & Number (E.Expected);
-         when Overflow =>
+
+         when Length        =>
+            return
+              Image (E.Length_Name)
+              & ": length "
+              & Number (E.Found)
+              & ", expected "
+              & Number (E.Expected);
+
+         when Overflow      =>
             return Image (E.Function_Name) & ": the value does not fit";
-         when Write =>
+
+         when Write         =>
             return "the writer reported an error";
       end case;
    end Message;

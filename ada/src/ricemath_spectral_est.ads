@@ -1,6 +1,8 @@
 --  Spectral estimation. Ada 2022 port of the Rust crate; errors are values.
 
-package Ricemath_Spectral_Est with SPARK_Mode => On, Pure is
+package Ricemath_Spectral_Est
+  with SPARK_Mode => On, Pure
+is
 
    Version : constant String := "0.0.0";
 
@@ -13,7 +15,7 @@ package Ricemath_Spectral_Est with SPARK_Mode => On, Pure is
    end record;
 
    function Make (S : String) return Text
-     with Pre => S'Length <= Max_Text;
+   with Pre => S'Length <= Max_Text;
 
    function Image (T : Text) return String;
 
@@ -24,12 +26,15 @@ package Ricemath_Spectral_Est with SPARK_Mode => On, Pure is
          when Invalid_Input =>
             Input_Name   : Text;
             Input_Reason : Text;
+
          when Length =>
             Length_Name : Text;
             Expected    : Natural;
             Found       : Natural;
+
          when Overflow =>
             Function_Name : Text;
+
          when Write =>
             null;
       end case;

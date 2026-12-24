@@ -2,8 +2,8 @@
 
 generic
    type Real is digits <>;
-package Ricemath_Spectral_Est.Complex_Types
-  with SPARK_Mode => Off  --  float arithmetic
+package Ricemath_Spectral_Est.Complex_Types with
+    SPARK_Mode => Off  --  float arithmetic
 is
 
    type Complex is record
@@ -13,11 +13,12 @@ is
 
    Zero : constant Complex := (Re => 0.0, Im => 0.0);
 
-   function New_Complex (Re, Im : Real) return Complex is ((Re => Re, Im => Im));
+   function New_Complex (Re, Im : Real) return Complex
+   is ((Re => Re, Im => Im));
 
    type Complex_Variance is record
-      Re : Real := 0.0;
-      Im : Real := 0.0;
+      Re         : Real := 0.0;
+      Im         : Real := 0.0;
       Covariance : Real := 0.0;
    end record;
 
