@@ -80,7 +80,7 @@ for export, struct in exports:
         elif typ in ('double','float','size_t','uint32_t'):
             val = {'window':1,'symmetry':1,'beta':2,'half_bandwidth':2.5,'count':2 if base=='dpss' else 3 if base=='fast_scratch_len' else 1,
                    'rate':2,'overlap':4,'detrend':1,'scaling':0,'hop':2,'taper_count':3,'weighting':1,
-                   'terms':1,'fit_mean':1,'power':0.5,'samples':16}[name]
+                   'n':8,'terms':1,'fit_mean':1,'power':0.5,'samples':16}[name]
             code += [f'        a.{name} = {val};']
         else:
             vals = [3,4] if name=='value' else [0.25,0.25,0]

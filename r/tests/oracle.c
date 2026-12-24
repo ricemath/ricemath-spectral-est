@@ -710,6 +710,150 @@ static void print_usize(const char *op, const char *name, const size_t *p, size_
         print_usize(P8, "result", p_result, 1); \
         P9(P8, "power", p_power, 5); \
     }
+#define CASE_PERIODOGRAM(P0, P1, P2, P3, P4, P5, P6, P7, P8) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_x[16] = {0}; \
+        P2(p_x, 16, "x", "periodogram"); \
+        a.x = (P3){p_x, 16}; \
+        a.rate = 2; \
+        P1 p_window[8] = {0}; \
+        P2(p_window, 8, "window", "periodogram"); \
+        a.window = (P3){p_window, 8}; \
+        a.detrend = 1; \
+        a.scaling = 0; \
+        P1 p_out[16] = {0}, s_out[16] = {0}; \
+        a.out = (P4){p_out, 16, s_out}; \
+        P1 p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
+        a.scratch = (P4){p_scratch, 8192, s_scratch}; \
+        int status = P5(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P6, detail.argument, detail.reason); return 1; } \
+        P7(P8, "out", p_out, 16); \
+    }
+#define CASE_CROSS_SPECTRUM(P0, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_x[16] = {0}; \
+        P2(p_x, 16, "x", "cross_spectrum"); \
+        a.x = (P3){p_x, 16}; \
+        P1 p_y[16] = {0}; \
+        P2(p_y, 16, "y", "cross_spectrum"); \
+        a.y = (P3){p_y, 16}; \
+        a.rate = 2; \
+        P1 p_window[8] = {0}; \
+        P2(p_window, 8, "window", "cross_spectrum"); \
+        a.window = (P3){p_window, 8}; \
+        a.overlap = 4; \
+        a.detrend = 1; \
+        a.scaling = 0; \
+        P4 p_out[16] = {0}, s_out[16] = {0}; \
+        a.out = (P5){p_out, 16, s_out}; \
+        P1 p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
+        a.scratch = (P6){p_scratch, 8192, s_scratch}; \
+        size_t p_result[1] = {0}, s_result[1] = {0}; \
+        a.result = (rm_buffer_usize){p_result, 1, s_result}; \
+        int status = P7(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P8, detail.argument, detail.reason); return 1; } \
+        P9(P10, "out", p_out, 16); \
+        print_usize(P10, "result", p_result, 1); \
+    }
+#define CASE_TRANSFER_H1(P0, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_x[16] = {0}; \
+        P2(p_x, 16, "x", "transfer_h1"); \
+        a.x = (P3){p_x, 16}; \
+        P1 p_y[16] = {0}; \
+        P2(p_y, 16, "y", "transfer_h1"); \
+        a.y = (P3){p_y, 16}; \
+        a.rate = 2; \
+        P1 p_window[8] = {0}; \
+        P2(p_window, 8, "window", "transfer_h1"); \
+        a.window = (P3){p_window, 8}; \
+        a.overlap = 4; \
+        a.detrend = 1; \
+        a.scaling = 0; \
+        P4 p_out[16] = {0}, s_out[16] = {0}; \
+        a.out = (P5){p_out, 16, s_out}; \
+        P1 p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
+        a.scratch = (P6){p_scratch, 8192, s_scratch}; \
+        size_t p_result[1] = {0}, s_result[1] = {0}; \
+        a.result = (rm_buffer_usize){p_result, 1, s_result}; \
+        int status = P7(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P8, detail.argument, detail.reason); return 1; } \
+        P9(P10, "out", p_out, 16); \
+        print_usize(P10, "result", p_result, 1); \
+    }
+#define CASE_TRANSFER_H2(P0, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_x[16] = {0}; \
+        P2(p_x, 16, "x", "transfer_h2"); \
+        a.x = (P3){p_x, 16}; \
+        P1 p_y[16] = {0}; \
+        P2(p_y, 16, "y", "transfer_h2"); \
+        a.y = (P3){p_y, 16}; \
+        a.rate = 2; \
+        P1 p_window[8] = {0}; \
+        P2(p_window, 8, "window", "transfer_h2"); \
+        a.window = (P3){p_window, 8}; \
+        a.overlap = 4; \
+        a.detrend = 1; \
+        a.scaling = 0; \
+        P4 p_out[16] = {0}, s_out[16] = {0}; \
+        a.out = (P5){p_out, 16, s_out}; \
+        P1 p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
+        a.scratch = (P6){p_scratch, 8192, s_scratch}; \
+        size_t p_result[1] = {0}, s_result[1] = {0}; \
+        a.result = (rm_buffer_usize){p_result, 1, s_result}; \
+        int status = P7(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P8, detail.argument, detail.reason); return 1; } \
+        P9(P10, "out", p_out, 16); \
+        print_usize(P10, "result", p_result, 1); \
+    }
+#define CASE_COHERENCE(P0, P1, P2, P3, P4, P5, P6, P7, P8) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_x[16] = {0}; \
+        P2(p_x, 16, "x", "coherence"); \
+        a.x = (P3){p_x, 16}; \
+        P1 p_y[16] = {0}; \
+        P2(p_y, 16, "y", "coherence"); \
+        a.y = (P3){p_y, 16}; \
+        a.rate = 2; \
+        P1 p_window[8] = {0}; \
+        P2(p_window, 8, "window", "coherence"); \
+        a.window = (P3){p_window, 8}; \
+        a.overlap = 4; \
+        a.detrend = 1; \
+        a.scaling = 0; \
+        P1 p_out[16] = {0}, s_out[16] = {0}; \
+        a.out = (P4){p_out, 16, s_out}; \
+        P1 p_scratch[8192] = {0}, s_scratch[8192] = {0}; \
+        a.scratch = (P4){p_scratch, 8192, s_scratch}; \
+        size_t p_result[1] = {0}, s_result[1] = {0}; \
+        a.result = (rm_buffer_usize){p_result, 1, s_result}; \
+        int status = P5(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P6, detail.argument, detail.reason); return 1; } \
+        P7(P8, "out", p_out, 16); \
+        print_usize(P8, "result", p_result, 1); \
+    }
+#define CASE_CROSS_SPECTRUM_SCRATCH_LEN(P0, P1, P2, P3) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        a.n = 8; \
+        size_t p_result[1] = {0}, s_result[1] = {0}; \
+        a.result = (rm_buffer_usize){p_result, 1, s_result}; \
+        int status = P1(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P2, detail.argument, detail.reason); return 1; } \
+        print_usize(P3, "result", p_result, 1); \
+    }
 int main(void) {
     CASE_COSINE_WINDOW(rm_cosinewindowargs, double, rm_buffer_f64, rm_spectralest_cosine_window, "cosine_window: %s %s\n", print_f64, "cosine_window");
     CASE_COSINE_WINDOW(rm_cosinewindowargsf32, float, rm_buffer_f32, rm_spectralest_cosine_window_f32, "cosine_window_f32: %s %s\n", print_f32, "cosine_window_f32");
@@ -767,5 +911,17 @@ int main(void) {
     CASE_WELCH_PUSH(rm_welchstreamargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_welch_push_f32, "welch_push_f32: %s %s\n", "welch_push_f32", print_f32);
     CASE_WELCH_FINISH(rm_welchstreamargs, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_spectralest_welch_push, rm_spectralest_welch_finish, "welch_finish: %s %s\n", "welch_finish", print_f64);
     CASE_WELCH_FINISH(rm_welchstreamargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_welch_push_f32, rm_spectralest_welch_finish_f32, "welch_finish_f32: %s %s\n", "welch_finish_f32", print_f32);
+    CASE_PERIODOGRAM(rm_periodogramargs, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_spectralest_periodogram, "periodogram: %s %s\n", print_f64, "periodogram");
+    CASE_PERIODOGRAM(rm_periodogramargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_periodogram_f32, "periodogram_f32: %s %s\n", print_f32, "periodogram_f32");
+    CASE_CROSS_SPECTRUM(rm_crossargs, double, fill_f64, rm_view_f64, rm_complex_f64, rm_buffer_complex_f64, rm_buffer_f64, rm_spectralest_cross_spectrum, "cross_spectrum: %s %s\n", print_complex_f64, "cross_spectrum");
+    CASE_CROSS_SPECTRUM(rm_crossargsf32, float, fill_f32, rm_view_f32, rm_complex_f32, rm_buffer_complex_f32, rm_buffer_f32, rm_spectralest_cross_spectrum_f32, "cross_spectrum_f32: %s %s\n", print_complex_f32, "cross_spectrum_f32");
+    CASE_TRANSFER_H1(rm_crossargs, double, fill_f64, rm_view_f64, rm_complex_f64, rm_buffer_complex_f64, rm_buffer_f64, rm_spectralest_transfer_h1, "transfer_h1: %s %s\n", print_complex_f64, "transfer_h1");
+    CASE_TRANSFER_H1(rm_crossargsf32, float, fill_f32, rm_view_f32, rm_complex_f32, rm_buffer_complex_f32, rm_buffer_f32, rm_spectralest_transfer_h1_f32, "transfer_h1_f32: %s %s\n", print_complex_f32, "transfer_h1_f32");
+    CASE_TRANSFER_H2(rm_crossargs, double, fill_f64, rm_view_f64, rm_complex_f64, rm_buffer_complex_f64, rm_buffer_f64, rm_spectralest_transfer_h2, "transfer_h2: %s %s\n", print_complex_f64, "transfer_h2");
+    CASE_TRANSFER_H2(rm_crossargsf32, float, fill_f32, rm_view_f32, rm_complex_f32, rm_buffer_complex_f32, rm_buffer_f32, rm_spectralest_transfer_h2_f32, "transfer_h2_f32: %s %s\n", print_complex_f32, "transfer_h2_f32");
+    CASE_COHERENCE(rm_coherenceargs, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_spectralest_coherence, "coherence: %s %s\n", print_f64, "coherence");
+    CASE_COHERENCE(rm_coherenceargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_coherence_f32, "coherence_f32: %s %s\n", print_f32, "coherence_f32");
+    CASE_CROSS_SPECTRUM_SCRATCH_LEN(rm_crossscratchlenargs, rm_spectralest_cross_spectrum_scratch_len, "cross_spectrum_scratch_len: %s %s\n", "cross_spectrum_scratch_len");
+    CASE_CROSS_SPECTRUM_SCRATCH_LEN(rm_crossscratchlenargsf32, rm_spectralest_cross_spectrum_scratch_len_f32, "cross_spectrum_scratch_len_f32: %s %s\n", "cross_spectrum_scratch_len_f32");
     return 0;
 }
