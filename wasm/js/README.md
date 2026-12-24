@@ -99,3 +99,5 @@ with their standard uncertainties. It throws an `input` error at a value that is
 | `init(source)`, `initSync(bytes)`, `memoryBytes()` | start the library, and the size of its memory. |
 
 The streaming Welch state of the Rust crate is not part of this package.
+
+The gate runs `wasm/build-npm.sh`, then `node --test wasm/tests/package.mjs` and `cargo test -p ricemath-spectral-est-wasm`, which replays the fixtures under Node. A missing `node`, `npm` or wasm target fails the gate.
