@@ -141,10 +141,6 @@ fn bin_of<T: Float>(edges: &[T], lag: f64) -> Option<usize> {
 /// assert_eq!(pairs[0], 3);
 /// assert!((sq[0] - 1.0).abs() < 1e-12);
 /// ```
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the signature is the one of the task: series, noise, bins, estimator and outputs"
-)]
 pub fn structure_function<T: Float>(
     t: &[T],
     y: &[T],
@@ -220,60 +216,6 @@ pub fn structure_function<T: Float>(
     Ok(())
 }
 
-/// The value of the linear interpolation of `(ts, ys)` at `x`, when `x` is in the range.
-fn interpolate(ts: &[f64], ys: &[f64], x: f64) -> Option<f64> {
-    let first = *ts.first()?;
-    let last = *ts.last()?;
-    if x < first || x > last {
-        return None;
-    }
-    let p = ts.partition_point(|v| *v <= x);
-    if p >= ts.len() {
-        return ys.last().copied();
-    }
-    let i = p.checked_sub(1)?;
-    let (t0, t1) = (*ts.get(i)?, *ts.get(p)?);
-    let (y0, y1) = (*ys.get(i)?, *ys.get(p)?);
-    Some(y0 + (y1 - y0) * ((x - t0) / (t1 - t0)))
-}
-
-/// One pass: the pairs `(interpolated value of s at q + shift, value of q)`. The Pearson coefficient and the pair count.
-fn pass(
-    ts: &[f64],
-    ys: &[f64],
-    tq: &[f64],
-    yq: &[f64],
-    shift: f64,
-    min_pairs: usize,
-) -> Option<(f64, usize)> {
-    let pairs = || {
-        tq.iter()
-            .zip(yq)
-            .filter_map(|(tk, vk)| interpolate(ts, ys, tk + shift).map(|u| (u, *vk)))
-    };
-    let (mut n, mut su, mut sv) = (0usize, 0.0, 0.0);
-    for (u, v) in pairs() {
-        n += 1;
-        su += u;
-        sv += v;
-    }
-    if n < min_pairs {
-        return None;
-    }
-    #[expect(clippy::cast_precision_loss, reason = "the count is far below 2^53")]
-    let (mu, mv) = (su / n as f64, sv / n as f64);
-    let (mut suu, mut svv, mut suv) = (0.0, 0.0, 0.0);
-    for (u, v) in pairs() {
-        suu += (u - mu) * (u - mu);
-        svv += (v - mv) * (v - mv);
-        suv += (u - mu) * (v - mv);
-    }
-    if suu <= 0.0 || svv <= 0.0 {
-        return None;
-    }
-    Some((suv / libm::sqrt(suu * svv), n))
-}
-
 fn check_series<T: Float>(
     tn: &'static str,
     t: &[T],
@@ -347,8 +289,6 @@ pub fn interpolated_cross_correlation<T: Float>(
     }
     same_length("correlation", lags.len(), correlation.len())?;
     same_length("pairs", lags.len(), pairs.len())?;
-    // The series are read many times: convert once per call into f64 views through iterators.
-    // No allocation is allowed, so each pass reads the slices through `f64` closures below.
     let (ta, ya) = (Series(t_a), Series(a));
     let (tb, yb) = (Series(t_b), Series(b));
     for ((c, p), lag) in correlation.iter_mut().zip(pairs.iter_mut()).zip(lags) {
@@ -364,7 +304,7 @@ pub fn interpolated_cross_correlation<T: Float>(
             Interpolate::First => one(true),
             Interpolate::Second => one(false),
             Interpolate::Both => match (one(true), one(false)) {
-                (Some((r1, n1)), Some((r2, n2))) => Some(((r1 + r2) / 2.0, n1.min(n2))),
+                (Some((r1, n1)), Some((r2, n2))) => Some((f64::midpoint(r1, r2), n1.min(n2))),
                 _ => None,
             },
         };
