@@ -4,6 +4,7 @@ with Test_Multitaper;
 with Test_Taper;
 with Test_Tone_Frames;
 with Test_Uneven;
+with Test_Welch;
 
 package body Test_Suite is
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -16,6 +17,7 @@ package body Test_Suite is
       Result.Add_Test (new Test_Multitaper.Multitaper_Test);
       Result.Add_Test (new Test_Tone_Frames.Tone_Frames_Test);
       Result.Add_Test (new Test_Uneven.Uneven_Test);
+      Result.Add_Test (new Test_Welch.Welch_Test);
       return Result;
    end Suite;
 end Test_Suite;
