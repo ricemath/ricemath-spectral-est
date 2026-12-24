@@ -1,0 +1,103 @@
+name: welch
+module: welch
+status: implemented
+functions:
+  - welch
+  - welch_u
+  - Welch::new
+  - Welch::push
+  - Welch::finish
+signatures: |
+  pub fn welch<T: Float>(
+      x: &[T],
+      rate: T,
+      window: &[T],
+      options: WelchOptions,
+      power: &mut [T],
+      scratch: &mut [T],
+  ) -> Result<(), Error>
+
+  pub fn welch_u<T: Float>(
+      x: &[T],
+      std_dev: &[T],
+      rate: T,
+      window: &[T],
+      options: WelchOptions,
+      power: &mut [T],
+      uncertainty: WelchUncertainty<'_, T>,
+      scratch: &mut [T],
+  ) -> Result<(), Error>
+
+  pub fn new(
+      rate: T,
+      window: &'a [T],
+      options: WelchOptions,
+      power: &'a mut [T],
+      scratch: &'a mut [T],
+  ) -> Result<Self, Error>
+
+  pub fn push(&mut self, x: &[T]) -> Result<(), Error>
+
+  pub fn finish(self) -> Result<usize, Error>
+summary: Welch power spectrum of an evenly timed record, as a mean of one-sided periodograms; welch_u adds the uncertainty, the noise bias and the degrees of freedom; Welch takes the samples in blocks.
+fixture: tests/fixtures/values.tsv function=welch
+formula: |
+  The mean of the complete, one-sided real periodograms. The segment length is window.len() = n
+  and the hop is n - options.overlap. Frequencies are k*rate/n. Interior bins are doubled; DC and
+  the even-length Nyquist bin are not. Trailing incomplete samples are ignored; one full-length
+  segment is a periodogram.
+  welch_u: the standard uncertainty is the first-order propagation of independent sample errors
+  std_dev (derivatives of shared samples are added across segments before they are squared). The
+  bias is the exact expected power of the noise alone, including constant detrending; it is
+  returned, not subtracted. The degrees of freedom are tr(A)^2 / tr(A*A) for the quadratic power
+  matrix A, for white Gaussian input.
+range_note: |
+  rate finite and positive; window length from 1 to u32::MAX with finite entries and a positive
+  finite normalization; overlap less than n; x has at least n finite samples; at most u32::MAX
+  segments. power needs n/2 + 1 entries. scratch needs n entries and the sine table (2*n more for
+  f64, 6*n more for f32); welch_u needs x.len() + 2*n entries and the table. Input errors leave
+  outputs unchanged; Error::Overflow can leave partial output.
+citations:
+  - source: Welch 1967
+    locator: "missing"
+    read: none
+  - source: Harris 1978
+    locator: "missing"
+    read: none
+  - source: Wikipedia article "Welch's method", linked in the doc comment
+    locator: "missing"
+    read: none
+  - source: Wikipedia article "Propagation of uncertainty", linked in the doc comment
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: 32 fixture rows against scipy.signal.welch values, for f64
+    test: tests/welch.rs::fixtures_f64
+  - route: O
+    what: the same 32 rows in f32
+    test: tests/welch.rs::fixtures_f32
+  - route: P
+    what: block input has the bits of the batch function at 6 sizes
+    test: tests/welch.rs::blocks_have_the_same_bits_as_batch_at_other_sizes
+  - route: P
+    what: invalid input names its argument and leaves power unchanged
+    test: tests/welch.rs::invalid_inputs_name_arguments_and_leave_power_unchanged
+  - route: P
+    what: uncertainty values have the bits of the batch power; zero noise gives zero
+    test: tests/welch.rs::uncertainty_values_have_batch_bits_and_zero_noise_is_zero
+  - route: P
+    what: derivatives match finite differences and the bias is quadratic
+    test: tests/welch.rs::overlap_derivatives_match_finite_differences_and_bias_is_quadratic
+  - route: P
+    what: a fixed-seed Monte Carlo checks scatter, bias and degrees of freedom
+    test: tests/welch.rs::fixed_seed_monte_carlo_checks_scatter_bias_and_degrees_of_freedom
+  - route: P
+    what: density obeys Parseval and the spectrum has the window gain
+    test: tests/welch.rs::density_obeys_parseval_and_spectrum_has_the_window_gain
+  - route: P
+    what: an invalid block does not change the stream and an incomplete stream is an error
+    test: tests/welch.rs::invalid_stream_blocks_are_atomic_and_incomplete_streams_return_an_error
+types: |
+  Generic over T: Float (f32 and f64). Options: WelchOptions (overlap, Detrend, Scaling).
+  Outputs of welch_u are in WelchUncertainty. Welch holds the window and the buffers it is given.

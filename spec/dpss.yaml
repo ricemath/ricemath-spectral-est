@@ -1,0 +1,49 @@
+name: dpss
+module: taper
+status: implemented
+functions:
+  - dpss
+signatures: |
+  pub fn dpss<T: Float>(
+      half_bandwidth: T,
+      count: usize,
+      out: &mut [T],
+      ratios: &mut [T],
+      work: &mut [f64],
+  ) -> Result<(), Error>
+summary: Writes count unit-norm discrete prolate spheroidal sequences (Slepian tapers) and their band concentration ratios.
+fixture: tests/fixtures/values.tsv function=dpss,dpss_ratios
+formula: |
+  The length n is out.len()/count. half_bandwidth is the time-bandwidth product n*W. The tapers
+  occupy consecutive blocks of n samples. The first count entries of ratios receive the band
+  concentration. Even tapers have a positive sum; odd tapers have a positive first lobe.
+  Method: tridiagonal bisection and inverse iteration, O(count*n*n) time.
+range_note: |
+  1 <= count <= n <= u32::MAX, out.len() divisible by count, and 0 < half_bandwidth < n/2 finite.
+  work takes 3*n f64 values for both output types. Input errors leave all buffers unchanged.
+  Error::Overflow when iteration cannot give a finite norm (buffers can be partial).
+citations:
+  - source: Percival and Walden 1993
+    locator: "missing"
+    read: none
+  - source: Thomson 1982
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: 3 fixture rows of tapers and 3 of ratios, scipy.signal.windows.dpss values
+    test: tests/taper.rs::fixtures_f64
+  - route: O
+    what: the same rows in f32
+    test: tests/taper.rs::fixtures_f32
+  - route: P
+    what: orthonormality, symmetry and sign rules at 7 sizes
+    test: tests/taper.rs::orthonormal_tapers_at_other_sizes
+  - route: P
+    what: eigen-residual of the tridiagonal problem at the bandwidth limits, and the ratio sum 2W
+    test: tests/taper.rs::bandwidth_boundaries_and_singleton
+  - route: P
+    what: invalid arguments are named and outputs stay unchanged
+    test: tests/taper.rs::invalid_inputs_name_the_argument_and_preserve_outputs
+types: |
+  Generic over T: Float (f32 and f64) for out and ratios; work is f64 for both.

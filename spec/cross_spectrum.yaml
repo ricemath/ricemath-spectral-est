@@ -1,0 +1,51 @@
+name: cross_spectrum
+module: cross
+status: implemented
+functions:
+  - cross_spectrum
+  - cross_spectrum_scratch_len
+signatures: |
+  pub fn cross_spectrum_scratch_len<T: Float>(n: usize) -> Option<usize>
+
+  pub fn cross_spectrum<T: Float>(
+      x: &[T],
+      y: &[T],
+      rate: T,
+      window: &[T],
+      options: WelchOptions,
+      out: &mut [Complex<T>],
+      scratch: &mut [T],
+  ) -> Result<usize, Error>
+summary: The cross power spectral density of two signals by Welch averaging, and the scratch size that it and its relatives need.
+fixture: tests/fixtures/cross.tsv function=cross
+formula: |
+  out[k] = mean over segments of conj(X_k) * Y_k, scaled and made one-sided as in welch.
+  x is conjugated: the phase atan2(im, re) is the phase of y minus the phase of x; a y that is x
+  delayed by d samples has phase -2 pi k d / n. With y == x the result is the welch power with
+  zero imaginary part. Returns the number of segments.
+range_note: |
+  x and y have the same length. The input errors of welch apply; a different length or a nonfinite
+  y names y. out needs n/2 + 1 entries. scratch needs cross_spectrum_scratch_len entries. The
+  scratch length is None when the size does not fit in usize.
+citations:
+  - source: Welch 1967
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: 24 fixture rows of the cross spectrum against a direct sum in the generator
+    test: tests/cross.rs::cross_spectrum_matches_the_direct_sum
+  - route: P
+    what: with y equal to x the result is the welch power
+    test: tests/cross.rs::self_cross_spectrum_is_welch
+  - route: P
+    what: a delay gives a negative linear phase
+    test: tests/cross.rs::delay_gives_negative_linear_phase
+  - route: P
+    what: the f32 form runs
+    test: tests/cross.rs::f32_runs
+  - route: P
+    what: invalid input and short buffers give errors
+    test: tests/cross.rs::invalid_inputs_give_errors
+types: |
+  Generic over T: Float (f32 and f64). out is Complex<T>.
