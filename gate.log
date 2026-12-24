@@ -622,3 +622,170 @@ test fixtures_f64 ... ok
 test fixtures_f32 ... ok
 test sizes_without_fixtures_give_finite_nonnegative_results_without_panics ... ok
 test monte_carlo_scatter_and_bias_match_the_uncertainty ... ok
+test white_noise_has_mean_density_of_variance_over_rate ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.86s
+
+     Running tests/polar.rs (target/debug/build/ricemath-spectral-est/cea3dde789c9295b/out/polar-cea3dde789c9295b)
+
+running 2 tests
+test a_value_that_is_zero_within_its_uncertainty_is_an_error ... ok
+test polar_replays_the_fixtures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/release_files.rs (target/debug/build/ricemath-spectral-est/8a17e4100c0ee8cf/out/release_files-8a17e4100c0ee8cf)
+
+running 3 tests
+test go_has_licence_files_and_the_release_document_names_each_registry ... ok
+test workflows_are_valid_yaml_by_shape_and_use_files_that_exist ... ok
+test workflows_publish_only_for_their_own_tag_without_a_stored_token ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/shared_workflows.rs (target/debug/build/ricemath-spectral-est/751340c739347884/out/shared_workflows-751340c739347884)
+
+running 7 tests
+test build_and_test_jobs_call_pinned_shared_workflows_without_publish ... ok
+test python_replay_is_required_by_gate_and_opt_in_elsewhere ... ok
+test text_checkout_uses_lf_and_binary_assets_stay_binary ... ok
+test nuget_workflow_publishes_only_on_version_tags_with_pinned_actions ... ok
+test maven_workflow_publishes_only_on_version_tags_with_pinned_actions ... ok
+test repository_checkout_check_skips_with_a_reason_without_git ... ok
+test git_resolves_lf_with_windows_checkout_settings ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/speed_bits.rs (target/debug/build/ricemath-spectral-est/85ca644c2c360264/out/speed_bits-85ca644c2c360264)
+
+running 2 tests
+test bits_f64 ... ok
+test bits_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.45s
+
+     Running tests/taper.rs (target/debug/build/ricemath-spectral-est/a15079503c536939/out/taper-a15079503c536939)
+
+running 6 tests
+test invalid_inputs_name_the_argument_and_preserve_outputs ... ok
+test window_figures_and_kaiser_properties ... ok
+test fixtures_f64 ... ok
+test fixtures_f32 ... ok
+test orthonormal_tapers_at_other_sizes ... ok
+test bandwidth_boundaries_and_singleton ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/tone.rs (target/debug/build/ricemath-spectral-est/b781bf04ed612cbe/out/tone-b781bf04ed612cbe)
+
+running 7 tests
+test errors_name_the_argument ... ok
+test std_dev_errors_name_std_dev ... ok
+test property_sizes_and_frequencies ... ok
+test naff_finds_two_tones_ten_bins_apart ... ok
+test fixtures_f64 ... ok
+test uncertainty_bits_zero_monte_carlo_and_bound ... ok
+test fixtures_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.04s
+
+     Running tests/uneven.rs (target/debug/build/ricemath-spectral-est/b46ce9a4a1dbe17f/out/uneven-b46ce9a4a1dbe17f)
+
+running 11 tests
+test errors_name_the_argument ... ok
+test false_alarm_closed_forms ... ok
+test false_alarm_errors ... ok
+test std_dev_errors_name_std_dev ... ok
+test no_input_panics ... ok
+test fast_f32_runs ... ok
+test fixtures_f64 ... ok
+test fixtures_f32 ... ok
+test uncertainty_is_exact_for_small_errors ... ok
+test fast_agrees_with_direct ... ok
+test uncertainty_value_bits_and_scatter ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+     Running tests/welch.rs (target/debug/build/ricemath-spectral-est/d8a5a6e4b1104ec6/out/welch-d8a5a6e4b1104ec6)
+
+running 13 tests
+test extreme_finite_inputs_return_overflow_without_panics ... ok
+test invalid_inputs_name_arguments_and_leave_power_unchanged ... ok
+test invalid_stream_blocks_are_atomic_and_incomplete_streams_return_an_error ... ok
+test uncertainty_preserves_buffer_tails_and_ignores_incomplete_segments ... ok
+test singleton_and_zero_detrended_filters_have_zero_uncertainty_bias_and_degrees ... ok
+test uncertainty_rejects_invalid_std_dev_and_short_buffers ... ok
+test density_obeys_parseval_and_spectrum_has_the_window_gain ... ok
+test uncertainty_values_have_batch_bits_and_zero_noise_is_zero ... ok
+test fixtures_f64 ... ok
+test fixtures_f32 ... ok
+test overlap_derivatives_match_finite_differences_and_bias_is_quadratic ... ok
+test blocks_have_the_same_bits_as_batch_at_other_sizes ... ok
+test fixed_seed_monte_carlo_checks_scatter_bias_and_degrees_of_freedom ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.88s
+
+     Running tests/window.rs (target/debug/build/ricemath-spectral-est/d514a84d98987509/out/window-d514a84d98987509)
+
+running 2 tests
+test an_empty_window_is_an_error ... ok
+test cosine_window_replays_the_fixtures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_spectral_est
+
+running 34 tests
+test src/cross.rs - cross::cross_spectrum (line 209) ... ok
+test src/cross.rs - cross::periodogram (line 165) ... ok
+test src/cross.rs - cross::cross_spectrum_scratch_len (line 41) ... ok
+test src/frames.rs - frames::analytic_signal_u (line 502) ... ok
+test src/cross.rs - cross::transfer_h1 (line 304) ... ok
+test src/cross.rs - cross::coherence (line 251) ... ok
+test src/cross.rs - cross::transfer_h2 (line 351) ... ok
+test src/frames.rs - frames::analytic_signal (line 277) ... ok
+test src/frames.rs - frames::istft (line 212) ... ok
+test src/frames.rs - frames::stft_u (line 385) ... ok
+test src/frames.rs - frames::stft (line 96) ... ok
+test src/taper.rs - taper::coherent_gain (line 128) ... ok
+test src/multitaper.rs - multitaper::multitaper (line 268) ... ok
+test src/multitaper.rs - multitaper::multitaper_u (line 428) ... ok
+test src/taper.rs - taper::dpss (line 307) ... ok
+test src/taper.rs - taper::kaiser (line 62) ... ok
+test src/multitaper.rs - multitaper::multitaper_adaptive (line 302) ... ok
+test src/taper.rs - taper::noise_bandwidth (line 151) ... ok
+test src/multitaper.rs - multitaper::multitaper_f_test (line 336) ... ok
+test src/uneven.rs - uneven::lomb_scargle (line 413) ... ok
+test src/tone.rs - tone::tone_frequency_u (line 249) ... ok
+test src/uneven.rs - uneven::false_alarm_probability (line 768) ... ok
+test src/uncertainty.rs - uncertainty::polar (line 54) ... ok
+test src/uneven.rs - uneven::lomb_scargle_fast (line 520) ... ok
+test src/tone.rs - tone::tone_frequency (line 204) ... ok
+test src/welch.rs - welch::Welch<'a,T>::new (line 202) ... ok
+test src/uneven.rs - uneven::lomb_scargle_u (line 660) ... ok
+test src/welch.rs - welch::Welch<'a,T>::finish (line 315) ... ok
+test src/welch.rs - welch::Welch<'a,T>::push (line 260) ... ok
+test src/uneven.rs - uneven::fast_scratch_len (line 455) ... ok
+test src/welch.rs - welch::welch (line 361) ... ok
+test src/welch.rs - welch::welch_u (line 544) ... ok
+test src/window.rs - window::cosine_window (line 66) ... ok
+test src/tone.rs - tone::naff (line 327) ... ok
+
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+all doctests ran in 0.96s; merged doctests compilation took 0.92s
+
+== cargo doc, warnings are errors
+ Documenting ricemath-spectral-est v0.0.0 (/data2/skybuild-keeper-runs/run-158863-2cc5c2e0971b4bd785cd97e1a4f877d8/demand-b166582e6abf46a3b30dc7c0b40551e9-20261224-121126/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.36s
+   Generated /data2/skybuild-keeper-runs/run-158863-2cc5c2e0971b4bd785cd97e1a4f877d8/demand-b166582e6abf46a3b30dc7c0b40551e9-20261224-121126/work/target/doc/ricemath_spectral_est/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+
+== Excel: functions.json matches the JSDoc
+functions.json is current: 25 functions
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
