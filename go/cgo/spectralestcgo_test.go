@@ -504,25 +504,19 @@ type synthetic[T se.Float] struct {
 	run  func(a api[T]) ([]T, error)
 }
 
-func syntheticCalls[T se.Float]() []synthetic[T] { //nolint:funlen // a table of calls that share their inputs
+func syntheticCalls[T se.Float]() []synthetic[T] {
 	const n = 64
 	x, sd := signal[T](n), constant[T](n, 0.05)
 	opts := se.WelchOptions{Overlap: 8, Detrend: se.DetrendConstant, Scaling: se.ScalingDensity}
 	win := hann[T](16)
 	tapers := se.Tapers[T]{HalfBandwidth: 3, Count: 4}
 	mtScratch := make([]float64, tapers.Count*(n+4)+5*n)
-	tt := make([]T, 40)
-	for i := range tt {
-		tt[i] = T(float64(i) + 0.3*math.Sin(float64(i)))
-	}
-	freqs := []T{0.01, 0.02, 0.03, 0.05, 0.08, 0.13}
-	ls := se.LombScargle{Terms: 2, FitMean: true}
 	cx := toneSignal[T](n, 1, 0.1, 0.123)
 	csd := make([]se.Complex[T], n)
 	for i := range csd {
 		csd[i] = se.Complex[T]{Re: 0.01, Im: 0.02}
 	}
-	return []synthetic[T]{
+	return append(syntheticLomb[T](), []synthetic[T]{
 		{"coherent_gain", func(a api[T]) ([]T, error) { v, err := a.coherent(win); return []T{v}, err }},
 		{"noise_bandwidth", func(a api[T]) ([]T, error) { v, err := a.noiseBW(win); return []T{v}, err }},
 		{"welch_u", func(a api[T]) ([]T, error) {
@@ -569,6 +563,36 @@ func syntheticCalls[T se.Float]() []synthetic[T] { //nolint:funlen // a table of
 			err := a.mtU(x, sd, 2, tapers, se.WeightingAdaptive, p, u, mtScratch)
 			return join(p, u.StdDev, u.Bias, u.DegreesOfFreedom), err
 		}},
+		{"tone_frequency_u", func(a api[T]) ([]T, error) {
+			f, s, err := a.toneU(cx, csd, make([]se.Complex[T], n))
+			return []T{f, s}, err
+		}},
+		{"welch_stream", func(a api[T]) ([]T, error) {
+			p := make([]T, 9)
+			w, err := a.stream(2, win, opts, p, make([]T, 12*16))
+			if err != nil {
+				return nil, err
+			}
+			for _, block := range [][]T{x[:10], x[10:37], x[37:]} {
+				if err := w.Push(block); err != nil {
+					return nil, err
+				}
+			}
+			segments, err := w.Finish()
+			return join(p, []T{T(segments)}), err
+		}},
+	}...)
+}
+
+// syntheticLomb gives the calls of the Lomb-Scargle functions.
+func syntheticLomb[T se.Float]() []synthetic[T] {
+	tt := make([]T, 40)
+	for i := range tt {
+		tt[i] = T(float64(i) + 0.3*math.Sin(float64(i)))
+	}
+	freqs := []T{0.01, 0.02, 0.03, 0.05, 0.08, 0.13}
+	ls := se.LombScargle{Terms: 2, FitMean: true}
+	return []synthetic[T]{
 		{"fast_scratch_len", func(a api[T]) ([]T, error) { v, err := a.scratch(100, ls); return []T{T(v)}, err }},
 		{"lomb_scargle_fast", func(a api[T]) ([]T, error) {
 			p := make([]T, 64)
@@ -590,24 +614,6 @@ func syntheticCalls[T se.Float]() []synthetic[T] { //nolint:funlen // a table of
 			return join(p, u.StdDev, u.Bias), err
 		}},
 		{"false_alarm_probability", func(a api[T]) ([]T, error) { v, err := a.fap(0.3, 40, ls); return []T{v}, err }},
-		{"tone_frequency_u", func(a api[T]) ([]T, error) {
-			f, s, err := a.toneU(cx, csd, make([]se.Complex[T], n))
-			return []T{f, s}, err
-		}},
-		{"welch_stream", func(a api[T]) ([]T, error) {
-			p := make([]T, 9)
-			w, err := a.stream(2, win, opts, p, make([]T, 12*16))
-			if err != nil {
-				return nil, err
-			}
-			for _, block := range [][]T{x[:10], x[10:37], x[37:]} {
-				if err := w.Push(block); err != nil {
-					return nil, err
-				}
-			}
-			segments, err := w.Finish()
-			return join(p, []T{T(segments)}), err
-		}},
 	}
 }
 
@@ -733,7 +739,54 @@ func TestInvalidInputGivesTheSameErrorTypeAndNameAsPureGo(t *testing.T) {
 	}
 }
 
-func TestEightGoroutinesGetTheValueOrErrorOfTheirOwnCall(t *testing.T) { //nolint:funlen // one scenario with its own checks
+// hammer holds the inputs and the expected results of the goroutine test.
+type hammer struct {
+	x, win                []float64
+	opts                  se.WelchOptions
+	wantKaiser, wantWelch [][]float64
+	failures              chan string
+}
+
+// round runs one valid and one invalid call of worker g and checks the results.
+func (h *hammer) round(g int) {
+	failures, x, win, opts := h.failures, h.x, h.win, h.opts
+	out := make([]float64, 8+g)
+	if err := Kaiser(float64(g+1), out); err != nil {
+		failures <- fmt.Sprintf("worker %d: kaiser error %v", g, err)
+	}
+	for i := range out {
+		if out[i] != h.wantKaiser[g][i] {
+			failures <- fmt.Sprintf("worker %d: kaiser value %d differs", g, i)
+			break
+		}
+	}
+	power := make([]float64, 9)
+	if err := ComputeWelch(x, float64(g+1), win, opts, power, make([]float64, 7*16)); err != nil {
+		failures <- fmt.Sprintf("worker %d: welch error %v", g, err)
+	}
+	for i := range power {
+		if power[i] != h.wantWelch[g][i] {
+			failures <- fmt.Sprintf("worker %d: welch value %d differs", g, i)
+			break
+		}
+	}
+	// An invalid call of this worker: a NaN beta, a short power or a bad rate.
+	var err error
+	var wantName string
+	switch g % 3 {
+	case 0:
+		err, wantName = Kaiser(math.NaN(), make([]float64, 4)), "beta"
+	case 1:
+		err, wantName = ComputeWelch(x, 1, win, opts, make([]float64, 2), make([]float64, 7*16)), "power"
+	default:
+		err, wantName = ComputeWelch(x, -1, win, opts, make([]float64, 9), make([]float64, 7*16)), "rate"
+	}
+	if _, name := kindOf(err); err == nil || name != wantName {
+		failures <- fmt.Sprintf("worker %d: error %v, want name %s", g, err, wantName)
+	}
+}
+
+func TestEightGoroutinesGetTheValueOrErrorOfTheirOwnCall(t *testing.T) {
 	const workers, rounds = 8, 100
 	x, win := signal[float64](64), hann[float64](16)
 	opts := se.WelchOptions{Overlap: 4}
@@ -751,46 +804,14 @@ func TestEightGoroutinesGetTheValueOrErrorOfTheirOwnCall(t *testing.T) { //nolin
 		}
 	}
 	var wg sync.WaitGroup
-	failures := make(chan string, workers*rounds)
+	failures := make(chan string, workers*rounds*3)
+	h := &hammer{x: x, win: win, opts: opts, wantKaiser: wantKaiser, wantWelch: wantWelch, failures: failures}
 	for g := range workers {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			for range rounds {
-				out := make([]float64, 8+g)
-				if err := Kaiser(float64(g+1), out); err != nil {
-					failures <- fmt.Sprintf("worker %d: kaiser error %v", g, err)
-				}
-				for i := range out {
-					if out[i] != wantKaiser[g][i] {
-						failures <- fmt.Sprintf("worker %d: kaiser value %d differs", g, i)
-						break
-					}
-				}
-				power := make([]float64, 9)
-				if err := ComputeWelch(x, float64(g+1), win, opts, power, make([]float64, 7*16)); err != nil {
-					failures <- fmt.Sprintf("worker %d: welch error %v", g, err)
-				}
-				for i := range power {
-					if power[i] != wantWelch[g][i] {
-						failures <- fmt.Sprintf("worker %d: welch value %d differs", g, i)
-						break
-					}
-				}
-				// An invalid call of this worker: a NaN beta, a short power or a bad rate.
-				var err error
-				var wantName string
-				switch g % 3 {
-				case 0:
-					err, wantName = Kaiser(math.NaN(), make([]float64, 4)), "beta"
-				case 1:
-					err, wantName = ComputeWelch(x, 1, win, opts, make([]float64, 2), make([]float64, 7*16)), "power"
-				default:
-					err, wantName = ComputeWelch(x, -1, win, opts, make([]float64, 9), make([]float64, 7*16)), "rate"
-				}
-				if _, name := kindOf(err); err == nil || name != wantName {
-					failures <- fmt.Sprintf("worker %d: error %v, want name %s", g, err, wantName)
-				}
+				h.round(g)
 			}
 		}()
 	}
