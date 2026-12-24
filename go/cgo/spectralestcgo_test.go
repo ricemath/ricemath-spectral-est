@@ -654,26 +654,44 @@ func invalidCases() []invalidCase {
 	x, win := signal[float64](32), hann[float64](8)
 	bad := se.WelchOptions{Overlap: 8}
 	return []invalidCase{
-		{"kaiser beta", func() error { return se.Kaiser(math.NaN(), make([]float64, 8)) },
-			func() error { return Kaiser(math.NaN(), make([]float64, 8)) }},
-		{"kaiser out", func() error { return se.Kaiser(5, nil) }, func() error { return Kaiser(5, nil) }},
-		{"window", func() error { return se.NewCosineWindow(se.CosineWindow(9), se.SymmetryPeriodic, make([]float64, 8)) },
-			func() error { return NewCosineWindow(se.CosineWindow(9), se.SymmetryPeriodic, make([]float64, 8)) }},
-		{"welch overlap", func() error { return se.ComputeWelch(x, 1, win, bad, make([]float64, 5), make([]float64, 56)) },
-			func() error { return ComputeWelch(x, 1, win, bad, make([]float64, 5), make([]float64, 56)) }},
+		{
+			"kaiser beta", func() error { return se.Kaiser(math.NaN(), make([]float64, 8)) },
+			func() error { return Kaiser(math.NaN(), make([]float64, 8)) },
+		},
+		{"kaiser out", func() error { return se.Kaiser[float64](5, nil) }, func() error { return Kaiser(5, nil) }},
+		{
+			"window", func() error { return se.NewCosineWindow(se.CosineWindow(9), se.SymmetryPeriodic, make([]float64, 8)) },
+			func() error { return NewCosineWindow(se.CosineWindow(9), se.SymmetryPeriodic, make([]float64, 8)) },
+		},
+		{
+			"welch overlap", func() error { return se.ComputeWelch(x, 1, win, bad, make([]float64, 5), make([]float64, 56)) },
+			func() error { return ComputeWelch(x, 1, win, bad, make([]float64, 5), make([]float64, 56)) },
+		},
 		{"welch rate", func() error {
 			return se.ComputeWelch(x, -1, win, se.WelchOptions{}, make([]float64, 5), make([]float64, 56))
 		}, func() error {
 			return ComputeWelch(x, -1, win, se.WelchOptions{}, make([]float64, 5), make([]float64, 56))
 		}},
-		{"welch power", func() error { return se.ComputeWelch(x, 1, win, se.WelchOptions{}, make([]float64, 2), make([]float64, 56)) },
-			func() error { return ComputeWelch(x, 1, win, se.WelchOptions{}, make([]float64, 2), make([]float64, 56)) }},
-		{"dpss", func() error { return se.Dpss(0, 2, make([]float64, 16), make([]float64, 2), make([]float64, 24)) },
-			func() error { return Dpss(0, 2, make([]float64, 16), make([]float64, 2), make([]float64, 24)) }},
-		{"tone", func() error { _, err := se.ToneFrequency[float64](nil, nil); return err },
-			func() error { _, err := ToneFrequency(nil, nil); return err }},
-		{"polar", func() error { _, err := se.NewPolar(se.Complex[float64]{}, se.ComplexVariance[float64]{}); return err },
-			func() error { _, err := NewPolar(se.Complex[float64]{}, se.ComplexVariance[float64]{}); return err }},
+		{
+			"welch power", func() error {
+				return se.ComputeWelch(x, 1, win, se.WelchOptions{}, make([]float64, 2), make([]float64, 56))
+			},
+			func() error {
+				return ComputeWelch(x, 1, win, se.WelchOptions{}, make([]float64, 2), make([]float64, 56))
+			},
+		},
+		{
+			"dpss", func() error { return se.Dpss(0, 2, make([]float64, 16), make([]float64, 2), make([]float64, 24)) },
+			func() error { return Dpss(0, 2, make([]float64, 16), make([]float64, 2), make([]float64, 24)) },
+		},
+		{
+			"tone", func() error { _, err := se.ToneFrequency[float64](nil, nil); return err },
+			func() error { _, err := ToneFrequency(nil, nil); return err },
+		},
+		{
+			"polar", func() error { _, err := se.NewPolar(se.Complex[float64]{}, se.ComplexVariance[float64]{}); return err },
+			func() error { _, err := NewPolar(se.Complex[float64]{}, se.ComplexVariance[float64]{}); return err },
+		},
 		{"lomb", func() error {
 			return se.NewLombScargle([]float64{1}, []float64{1}, []float64{1}, []float64{1}, se.LombScargle{Terms: 9}, make([]float64, 1))
 		}, func() error {
