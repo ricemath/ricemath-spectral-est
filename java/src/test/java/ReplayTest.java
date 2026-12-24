@@ -323,7 +323,7 @@ public final class ReplayTest {
                     Detrend.NONE, Scaling.DENSITY);
             throw new AssertionError("different lengths must fail");
         } catch (SpectralEstException e) {
-            if (e.kind() != SpectralEstException.Kind.INVALID_INPUT) {
+            if (e.kind() != SpectralEstException.Kind.LENGTH) {
                 throw new AssertionError("wrong kind " + e.kind());
             }
         }

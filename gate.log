@@ -54,4 +54,51 @@ installing to /data2/skybuild-keeper-runs/run-158863-2cc5c2e0971b4bd785cd97e1a4f
 ** testing if installed package can be loaded from final location
 ** testing if installed package keeps a record of temporary installation path
 * DONE (rmathspectralest)
-api: ...............................................................................................................................
+api: ...................................................................................................................................................................................................................................................................................................................................................................................................................................
+c-replay: .........................................................................................................................................................................................................................
+
+══ DONE ════════════════════════════════════════════════════════════════════════
+
+== Fortran package: required tools, header layouts, C replay, and errors
+ + rm -rf build/gfortran_AAE936CCA93D4AA8
+ + rm -rf build/gfortran_C345342AF7E2977E
+[  0%]      ricemath_spectral_est.F90
+[ 12%]      ricemath_spectral_est.F90  done.
+[ 12%]     libricemath-spectral-est.a
+[ 12%]                     errors.f90
+[ 12%]                     replay.F90
+[ 12%]                      smoke.f90
+[ 25%]                      smoke.f90  done.
+[ 37%]     libricemath-spectral-est.a  done.
+[ 50%]                     errors.f90  done.
+[ 62%]                     replay.F90  done.
+[ 62%]                          smoke
+[ 62%]                         errors
+[ 62%]                         replay
+[ 75%]                         errors  done.
+[ 87%]                         replay  done.
+[100%]                          smoke  done.
+[100%] Project compiled successfully.
+Fortran errors and optional arguments PASS
+Fortran replay PASS: all 60 C exports, both precisions
+Fortran smoke PASS
+
+== Fortran documentation example
+
+== COBOL package: required tools, generated files, C replay, errors, and documentation example
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+COBOL replay PASS: all 68 C exports, both precisions, and three rejected inputs
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+
+== Java package: pom.xml, jar with the C library, replay from the jar
+CoverageTest ok: 68 header functions covered
+error example: INVALID_INPUT window length must be in 1..=u32::MAX
+Exception in thread "main" java.lang.AssertionError: wrong kind LENGTH
+	at ReplayTest.errors(ReplayTest.java:327)
+	at ReplayTest.main(ReplayTest.java:417)
