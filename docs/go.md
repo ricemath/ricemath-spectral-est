@@ -9,12 +9,12 @@ See [the plain-words guide](pages/functions.md) for the ideas behind each functi
 
 ## Install
 
-The module path is `github.com/ricemath/ricemath-spectral-est/go`. The package name is `spectralest`. You need Go 1.24 or newer.
+The module path is `ricemath.com/spectral-est`. The package name is `spectralest`. You need Go 1.24 or newer.
 The module is not published. Use it from a clone of the repository. Add a `replace` line to the `go.mod` of your program:
 
 ```text
-require github.com/ricemath/ricemath-spectral-est/go v0.0.0
-replace github.com/ricemath/ricemath-spectral-est/go => ../ricemath-spectral-est/go
+require ricemath.com/spectral-est v0.0.0
+replace ricemath.com/spectral-est => ../ricemath-spectral-est/go
 ```
 
 ## Quick start
@@ -705,7 +705,7 @@ A product that feeds a sum is written `T(x*y) + z`. So no processor architecture
 ## cgo package
 
 The optional package `spectralestcgo` calls the Rust code itself through the C library of `capi/`.
-Use it when you need the exact Rust results. Its import path is `github.com/ricemath/ricemath-spectral-est/go/cgo`.
+Use it when you need the exact Rust results. Its import path is `ricemath.com/spectral-est/cgo`.
 It needs cgo (`CGO_ENABLED=1` and a C compiler). With `CGO_ENABLED=0` only its package comment is built.
 The status of this part of the Go library is done.
 

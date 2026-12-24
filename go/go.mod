@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-spectral-est/go
+module ricemath.com/spectral-est
 
 go 1.24

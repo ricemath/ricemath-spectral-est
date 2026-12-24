@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-spectral-est/go/internal/fixture"
+	"ricemath.com/spectral-est/internal/fixture"
 )
 
 // This file ports tests/common/mod.rs (rows, list) and the closeness checks of
