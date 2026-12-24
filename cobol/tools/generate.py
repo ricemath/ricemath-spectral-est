@@ -473,8 +473,158 @@ def shim():
     return out
 
 
+def sections():
+    """Return the plain-word parts of each function page of docs/pages/functions.md."""
+    text = (ROOT / 'docs/pages/functions.md').read_text()
+    found = {}
+    for title, body in re.findall(r'^### (.+?)\n(.*?)(?=^##? |\Z)', text, re.S | re.M):
+        keep, on = [], False
+        for line in body.split('\n'):
+            if line.startswith('**'):
+                on = line.split(':')[0] in ('**In plain words', '**Inputs', '**Result', '**It fails when')
+            if on:
+                keep.append(line)
+        found[title.strip()] = '\n'.join(keep).strip()
+    return found
+
+
+def readme():
+    secs = sections()
+    names = [e.removeprefix('rm_spectralest_') for e, _ in EXPORTS if not e.endswith('_f32')]
+    stream = ('welch_new', 'welch_push', 'welch_finish')
+    out = [README_HEAD]
+    for op in names:
+        if op in stream:
+            continue
+        body = secs.get(op)
+        if body:
+            out += [f'### {op}', '', f'Call it as `rmc_{op}` (and `rmc_{op}_f32`).', '', body, '']
+    out += ['### welch_new, welch_push, welch_finish', '',
+            'Call them as `rmc_welch_new`, `rmc_welch_push` and `rmc_welch_finish`, and the `_f32` forms.',
+            '', secs.get('Welch (type)', ''), '']
+    out += [README_TAIL]
+    return '\n'.join(out).split('\n')
+
+
+README_HEAD = '''<!-- user-page -->
+# ricemath-spectral-est for COBOL
+
+This library tells you which frequencies are in a signal, and how much power each one carries.
+It works on evenly timed samples and on unevenly timed samples, and it says how sure it is of each answer.
+It has windows, Welch spectra, Fourier frames, multitaper spectra, Lomb-Scargle power, and tone frequencies.
+Use it from GnuCOBOL 3 or later. The licence is MIT or Apache-2.0. The package is not published yet.
+
+## Install
+
+You need Rust, a C compiler, and GnuCOBOL (`cobc`) 3 or later. Build the C library from a source checkout:
+
+```text
+cargo build --release -p ricemath-spectral-est-capi
+```
+
+The `cobol/` folder holds three things:
+
+- `cobol/copy/`: copybooks. `RMSTATUS.cpy` has the status codes. `RMTYPES.cpy` has the C structs. `RMARGS.cpy` has one argument record for each function.
+- `cobol/c/rm_cobol.c`: a small C file. Compile it with your program.
+- `cobol/test/replay.cob`: the test program.
+
+Compile your program with the copybooks, the shim, and the C library:
+
+```text
+cobc -x -free -I cobol/copy -I capi/include -o prog prog.cob cobol/c/rm_cobol.c \\
+    target/release/libricemath_spectral_est_capi.a -ldl -lpthread -lm
+```
+
+You can link the shared library `libricemath_spectral_est_capi.so` instead of the `.a` file.
+
+## Example
+
+This program gives the coherent gain of the window `0, 1, 1, 0`:
+
+```cobol
+IDENTIFICATION DIVISION.
+PROGRAM-ID. EXAMPLE.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY RMSTATUS.
+COPY RMTYPES.
+COPY RMARGS.
+01 WINDOW-TABLE.
+    05 WINDOW-VALUE USAGE COMP-2 OCCURS 4.
+01 RESULT-TABLE.
+    05 RESULT-VALUE USAGE COMP-2 OCCURS 1.
+01 STAGING-TABLE.
+    05 STAGING-VALUE USAGE COMP-2 OCCURS 1.
+01 RM-STATUS BINARY-LONG.
+01 SHOWN PIC 9.9999.
+PROCEDURE DIVISION.
+    INITIALIZE RM-COHERENTGAINARGS
+    INITIALIZE RM-DETAIL
+    MOVE 0 TO WINDOW-VALUE(1)
+    MOVE 1 TO WINDOW-VALUE(2)
+    MOVE 1 TO WINDOW-VALUE(3)
+    MOVE 0 TO WINDOW-VALUE(4)
+    SET RM-COHERENTGAINARGS-WINDOW-DATA TO ADDRESS OF WINDOW-TABLE
+    MOVE 4 TO RM-COHERENTGAINARGS-WINDOW-LEN
+    SET RM-COHERENTGAINARGS-RESULT-DATA TO ADDRESS OF RESULT-TABLE
+    MOVE 1 TO RM-COHERENTGAINARGS-RESULT-LEN
+    SET RM-COHERENTGAINARGS-RESULT-STAGING TO ADDRESS OF STAGING-TABLE
+    CALL "rmc_coherent_gain" USING RM-COHERENTGAINARGS RM-DETAIL
+        RETURNING RM-STATUS
+    IF RM-STATUS NOT = RM-OK
+        DISPLAY "error " RM-STATUS " " FUNCTION TRIM(RM-DETAIL-REASON)
+        STOP RUN RETURNING 1
+    END-IF
+    MOVE RESULT-VALUE(1) TO SHOWN
+    DISPLAY "coherent gain " SHOWN
+    STOP RUN RETURNING 0.
+```
+
+The output is:
+
+```text
+coherent gain 0.5000
+```
+
+## How to call a function
+
+The C functions take one argument record BY VALUE. A COBOL `CALL` cannot pass a record by value.
+So each function has a twin in `cobol/c/rm_cobol.c` named `rmc_` and the C name without `rm_spectralest_`.
+The twin takes the record and the detail record BY REFERENCE and makes the C call. It returns the status.
+This is the only way to reach the functions, so no function is called with BY VALUE scalars.
+
+- `double` is `COMP-2`. `float` is `COMP-1`. `size_t` is `BINARY-DOUBLE UNSIGNED`. `uint32_t` is `BINARY-LONG UNSIGNED`.
+- A C pointer is `POINTER`. Fill it with `SET field TO ADDRESS OF table`.
+- An array is a view (`DATA` and `LEN`) or a buffer (`DATA`, `LEN` and `STAGING`). `LEN` counts items, not bytes. A complex item is two numbers, `re` then `im`.
+- The `_f32` functions use `COMP-1` records, from the same copybooks (the names end in `F32`).
+- The optional `std_dev` array of the plain name is not optional in COBOL: use the function with `_u` at the end, such as `rmc_welch_u`.
+- A C callback does not exist in this library, so no function needs a `PROCEDURE-POINTER`.
+- Every function of the C header can be called through its twin. No function is left out.
+
+## How to read an error
+
+Each call returns a status. `RM-OK` is 0. The other values are `RM-INVALID-INPUT`, `RM-LENGTH`, `RM-OVERFLOW`, `RM-NULL-POINTER` and `RM-INTERNAL`.
+When the status is not 0, `RM-DETAIL-ARGUMENT` names the argument and `RM-DETAIL-REASON` says why.
+The program does not stop. A rejected call leaves the outputs unchanged.
+
+## Units
+
+Samples have the unit of your data. `rate` is in samples per unit of time. Frequencies are in cycles per unit of time. Phases are in radians.
+
+## Functions
+
+'''
+
+README_TAIL = '''## Release notes
+
+Version 0.0.0 adds all 60 C functions in both precisions, the copybooks, the C twins, and the replay test.
+
+[Source folder](https://github.com/ricemath/ricemath-spectral-est/tree/main/cobol)'''
+
+
 def outputs():
-    files = {'c/rm_cobol.c': shim(), 'test/replay.cob': replay().split('\n')}
+    files = {'c/rm_cobol.c': shim(), 'test/replay.cob': replay().split('\n'),
+             'README.md': readme()}
     files.update(copybooks())
     return files
 

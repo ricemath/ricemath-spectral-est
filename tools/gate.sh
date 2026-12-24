@@ -101,6 +101,16 @@ sed -n '/^```fortran$/,/^```$/p' fortran/README.md | sed '1d;$d' > target/fortra
 gfortran -Wall -Wextra -Werror -fcheck=all -frecursive -J target/fortran-mod -I target/fortran-mod fortran/src/ricemath_spectral_est.F90 target/fortran-example.f90 target/release/libricemath_spectral_est_capi.a -ldl -lpthread -lm -o target/fortran-example
 diff -u <(sed -n '/^```text$/,/^```$/p' fortran/README.md | sed '1d;$d') <(target/fortran-example)
 
+step "COBOL package: required tools, generated files, C replay, errors, and documentation example"
+have cobc || exit 1
+cobc --version | head -n 1 | grep -Eq 'GnuCOBOL\) ([3-9]|[1-9][0-9])\.' || { echo "FAILED: cobc is not GnuCOBOL 3 or later"; exit 1; }
+python3 -B cobol/tools/generate.py --check
+cobc -x -free -I cobol/copy -I capi/include -o target/cobol-replay cobol/test/replay.cob cobol/c/rm_cobol.c target/release/libricemath_spectral_est_capi.a -ldl -lpthread -lm
+RICEMATH_COBOL_ORACLE=target/r-oracle.tsv target/cobol-replay
+sed -n '/^```cobol$/,/^```$/p' cobol/README.md | sed '1d;$d' > target/cobol-example.cob
+cobc -x -free -I cobol/copy -I capi/include -o target/cobol-example target/cobol-example.cob cobol/c/rm_cobol.c target/release/libricemath_spectral_est_capi.a -ldl -lpthread -lm
+diff -u <(sed -n '/^```text$/,/^```$/p' cobol/README.md | sed -n '/coherent gain/p') <(target/cobol-example)
+
 step "Java package: pom.xml, jar with the C library, replay from the jar"
 have java || exit 1
 have javac || exit 1
