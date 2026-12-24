@@ -171,3 +171,206 @@ test f_test_is_large_at_a_line_and_scale_free ... ok
 test fixtures_f64 ... ok
 test fixtures_f32 ... ok
 test sizes_without_fixtures_give_finite_nonnegative_results_without_panics ... ok
+test monte_carlo_scatter_and_bias_match_the_uncertainty ... ok
+test white_noise_has_mean_density_of_variance_over_rate ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.85s
+
+     Running tests/polar.rs (target/debug/build/ricemath-spectral-est/eaac65585fa4f5ad/out/polar-eaac65585fa4f5ad)
+
+running 2 tests
+test a_value_that_is_zero_within_its_uncertainty_is_an_error ... ok
+test polar_replays_the_fixtures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/release_files.rs (target/debug/build/ricemath-spectral-est/179c2c44b4eca590/out/release_files-179c2c44b4eca590)
+
+running 3 tests
+test workflows_are_valid_yaml_by_shape_and_use_files_that_exist ... ok
+test workflows_publish_only_for_their_own_tag_without_a_stored_token ... ok
+test go_has_licence_files_and_the_release_document_names_each_registry ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/shared_workflows.rs (target/debug/build/ricemath-spectral-est/fa55996fa247bb59/out/shared_workflows-fa55996fa247bb59)
+
+running 7 tests
+test python_replay_is_required_by_gate_and_opt_in_elsewhere ... ok
+test text_checkout_uses_lf_and_binary_assets_stay_binary ... ok
+test build_and_test_jobs_call_pinned_shared_workflows_without_publish ... ok
+test nuget_workflow_publishes_only_on_version_tags_with_pinned_actions ... ok
+test maven_workflow_publishes_only_on_version_tags_with_pinned_actions ... ok
+test repository_checkout_check_skips_with_a_reason_without_git ... ok
+test git_resolves_lf_with_windows_checkout_settings ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/speed_bits.rs (target/debug/build/ricemath-spectral-est/d7d46f1946a69a07/out/speed_bits-d7d46f1946a69a07)
+
+running 2 tests
+test bits_f64 ... ok
+test bits_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.92s
+
+     Running tests/taper.rs (target/debug/build/ricemath-spectral-est/94d672f62a774a7a/out/taper-94d672f62a774a7a)
+
+running 6 tests
+test invalid_inputs_name_the_argument_and_preserve_outputs ... ok
+test window_figures_and_kaiser_properties ... ok
+test fixtures_f32 ... ok
+test fixtures_f64 ... ok
+test orthonormal_tapers_at_other_sizes ... ok
+test bandwidth_boundaries_and_singleton ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/tone.rs (target/debug/build/ricemath-spectral-est/b50ef26cc26f70d0/out/tone-b50ef26cc26f70d0)
+
+running 7 tests
+test errors_name_the_argument ... ok
+test std_dev_errors_name_std_dev ... ok
+test property_sizes_and_frequencies ... ok
+test naff_finds_two_tones_ten_bins_apart ... ok
+test uncertainty_bits_zero_monte_carlo_and_bound ... ok
+test fixtures_f64 ... ok
+test fixtures_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.88s
+
+     Running tests/uneven.rs (target/debug/build/ricemath-spectral-est/c87ab1db17d1683c/out/uneven-c87ab1db17d1683c)
+
+running 11 tests
+test false_alarm_errors ... ok
+test errors_name_the_argument ... ok
+test false_alarm_closed_forms ... ok
+test std_dev_errors_name_std_dev ... ok
+test no_input_panics ... ok
+test uncertainty_is_exact_for_small_errors ... ok
+test fixtures_f64 ... ok
+test fixtures_f32 ... ok
+test fast_f32_runs ... ok
+test fast_agrees_with_direct ... ok
+test uncertainty_value_bits_and_scatter ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests/welch.rs (target/debug/build/ricemath-spectral-est/57ab91f608d3f6db/out/welch-57ab91f608d3f6db)
+
+running 13 tests
+test extreme_finite_inputs_return_overflow_without_panics ... ok
+test invalid_inputs_name_arguments_and_leave_power_unchanged ... ok
+test invalid_stream_blocks_are_atomic_and_incomplete_streams_return_an_error ... ok
+test uncertainty_preserves_buffer_tails_and_ignores_incomplete_segments ... ok
+test uncertainty_rejects_invalid_std_dev_and_short_buffers ... ok
+test singleton_and_zero_detrended_filters_have_zero_uncertainty_bias_and_degrees ... ok
+test density_obeys_parseval_and_spectrum_has_the_window_gain ... ok
+test uncertainty_values_have_batch_bits_and_zero_noise_is_zero ... ok
+test overlap_derivatives_match_finite_differences_and_bias_is_quadratic ... ok
+test fixtures_f64 ... ok
+test fixtures_f32 ... ok
+test blocks_have_the_same_bits_as_batch_at_other_sizes ... ok
+test fixed_seed_monte_carlo_checks_scatter_bias_and_degrees_of_freedom ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.38s
+
+     Running tests/window.rs (target/debug/build/ricemath-spectral-est/095fab05ff2a7b73/out/window-095fab05ff2a7b73)
+
+running 2 tests
+test an_empty_window_is_an_error ... ok
+test cosine_window_replays_the_fixtures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-spectral-est-capi/0dc467a88417045a/out/ricemath_spectral_est_capi-0dc467a88417045a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/boundary.rs (target/debug/build/ricemath-spectral-est-capi/a86b35f9a5fa1fca/out/boundary-a86b35f9a5fa1fca)
+
+running 3 tests
+test overflowing_pointer_length_is_rejected ... ok
+test null_lengths_alignment_aliases_and_enums_are_checked ... ok
+test four_threads_have_no_shared_state ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/coverage.rs (target/debug/build/ricemath-spectral-est-capi/76b88266d45ab48c/out/coverage-76b88266d45ab48c)
+
+running 2 tests
+test streaming_methods_have_both_precisions ... ok
+test every_public_function_has_both_precisions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/cross.rs (target/debug/build/ricemath-spectral-est-capi/a8770a3b03662cf8/out/cross-a8770a3b03662cf8)
+
+running 3 tests
+test periodogram_and_scratch_len_work ... ok
+test coherence_matches_the_reference_and_one_segment_is_an_error ... ok
+test cross_spectrum_and_transfer_functions_match_the_reference ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/replay.rs (target/debug/build/ricemath-spectral-est-capi/acd8723a2c3043df/out/replay-acd8723a2c3043df)
+
+running 58 tests
+test frames::input_errors_name_arguments_and_preserve_output ... ok
+test frames::all_zero_windows_gaps_and_extreme_values_return_errors_without_panics ... ok
+test frames::uncertainty_errors_name_std_dev_and_short_buffers ... ok
+test frames::fixtures_f32 ... ok
+test frames::fixtures_f64 ... ok
+test multitaper::invalid_inputs_name_arguments_and_leave_power_unchanged ... ok
+test multitaper::invalid_std_dev_names_std_dev ... ok
+test frames::analytic_harmonics_at_other_odd_and_even_lengths ... ok
+test multitaper::uncertainty_values_have_the_bits_of_the_plain_functions_and_zero_gives_zero ... ok
+test multitaper::f_test_is_large_at_a_line_and_scale_free ... ok
+test polar::a_value_that_is_zero_within_its_uncertainty_is_an_error ... ok
+test polar::polar_replays_the_fixtures ... ok
+test frames::inverse_recovers_covered_samples_at_other_sizes ... ok
+test multitaper::fixtures_f64 ... ok
+test frames::exact_uncertainties_match_impulse_sums_and_values_have_identical_bits ... ok
+test taper::invalid_inputs_name_the_argument_and_preserve_outputs ... ok
+test taper::fixtures_f32 ... ok
+test taper::window_figures_and_kaiser_properties ... ok
+test tone::errors_name_the_argument ... ok
+test taper::fixtures_f64 ... ok
+test multitaper::fixtures_f32 ... ok
+test taper::bandwidth_boundaries_and_singleton ... ok
+test taper::orthonormal_tapers_at_other_sizes ... ok
+test tone::std_dev_errors_name_std_dev ... ok
+test multitaper::sizes_without_fixtures_give_finite_nonnegative_results_without_panics ... ok
+test uneven::errors_name_the_argument ... ok
+test uneven::false_alarm_closed_forms ... ok
+test uneven::false_alarm_errors ... ok
+test tone::property_sizes_and_frequencies ... ok
+test uneven::fast_f32_runs ... ok
+test uneven::fixtures_f32 ... ok
+test uneven::fixtures_f64 ... ok
+test tone::naff_finds_two_tones_ten_bins_apart ... ok
+test uneven::std_dev_errors_name_std_dev ... ok
+test uneven::uncertainty_is_exact_for_small_errors ... ok
+test uneven::no_input_panics ... ok
+test uneven::fast_agrees_with_direct ... ok
+test welch::density_obeys_parseval_and_spectrum_has_the_window_gain ... ok
+test welch::extreme_finite_inputs_return_overflow_without_panics ... ok
+test welch::blocks_have_the_same_bits_as_batch_at_other_sizes ... ok
+test welch::fixtures_f32 ... ok
+test welch::fixtures_f64 ... ok
+test welch::invalid_inputs_name_arguments_and_leave_power_unchanged ... ok
+test welch::invalid_stream_blocks_are_atomic_and_incomplete_streams_return_an_error ... ok
+test welch::overlap_derivatives_match_finite_differences_and_bias_is_quadratic ... ok
+test welch::singleton_and_zero_detrended_filters_have_zero_uncertainty_bias_and_degrees ... ok
+test welch::uncertainty_preserves_buffer_tails_and_ignores_incomplete_segments ... ok
+test welch::uncertainty_rejects_invalid_std_dev_and_short_buffers ... ok
+test welch::uncertainty_values_have_batch_bits_and_zero_noise_is_zero ... ok
+test window::an_empty_window_is_an_error ... ok
+test window::cosine_window_replays_the_fixtures ... ok
+test uneven::uncertainty_value_bits_and_scatter ... ok
+test tone::uncertainty_bits_zero_monte_carlo_and_bound ... ok
+test tone::fixtures_f32 ... ok
+test tone::fixtures_f64 ... ok
+test welch::fixed_seed_monte_carlo_checks_scatter_bias_and_degrees_of_freedom ... ok
