@@ -103,17 +103,15 @@ package body Test_Docs is
       pragma Unreferenced (T);
       Page  : constant Line_Vectors.Vector :=
         Read_Lines (Root & "docs/ada.md");
-      Units : constant array (1 .. 8) of access constant String :=
-        [new String'("taper"), new String'("window"),
-         new String'("multitaper"), new String'("tone"),
-         new String'("uncertainty"), new String'("frames"),
-         new String'("uneven"), new String'("welch")];
+      Units : constant Line_Vectors.Vector :=
+        ["taper", "window", "multitaper", "tone", "uncertainty", "frames",
+         "uneven", "welch"];
    begin
       for U of Units loop
          declare
             Spec : constant Line_Vectors.Vector :=
               Read_Lines
-                (Root & "ada/src/ricemath_spectral_est-" & U.all & ".ads");
+                (Root & "ada/src/ricemath_spectral_est-" & U & ".ads");
          begin
             for L of Spec loop
                for Kind in 1 .. 2 loop
@@ -146,19 +144,16 @@ package body Test_Docs is
    --  The page has each part that the user page check wants.
    procedure Test_Page (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Page : constant Line_Vectors.Vector :=
+      Page  : constant Line_Vectors.Vector :=
         Read_Lines (Root & "docs/ada.md");
+      Parts : constant Line_Vectors.Vector :=
+        ["## Install", "## Quick start", "## Functions", "## Errors",
+         "## Number types", "## Accuracy", "## Release notes", "## Help",
+         "## Technical notes", "<!-- user-page -->"];
    begin
-      for Part of
-        [new String'("## Install"), new String'("## Quick start"),
-         new String'("## Functions"), new String'("## Errors"),
-         new String'("## Number types"), new String'("## Accuracy"),
-         new String'("## Release notes"), new String'("## Help"),
-         new String'("## Technical notes"),
-         new String'("<!-- user-page -->")]
-      loop
+      for Part of Parts loop
          AUnit.Assertions.Assert
-           (Has_Line (Page, Part.all), "docs/ada.md lacks " & Part.all);
+           (Has_Line (Page, Part), "docs/ada.md lacks " & Part);
       end loop;
    end Test_Page;
 
@@ -178,14 +173,13 @@ package body Test_Docs is
          AUnit.Assertions.Assert (False, "ada/alire.toml lacks " & Key);
          return "";
       end Value;
+
+      Keys : constant Line_Vectors.Vector :=
+        ["description", "long-description", "website", "authors",
+         "maintainers", "maintainers-logins", "licenses", "tags"];
    begin
-      for Key of
-        [new String'("description"), new String'("long-description"),
-         new String'("website"), new String'("authors"),
-         new String'("maintainers"), new String'("maintainers-logins"),
-         new String'("licenses"), new String'("tags")]
-      loop
-         AUnit.Assertions.Assert (Value (Key.all)'Length > 2, Key.all);
+      for Key of Keys loop
+         AUnit.Assertions.Assert (Value (Key)'Length > 2, Key);
       end loop;
       --  The value of description has two quotes around its text.
       AUnit.Assertions.Assert

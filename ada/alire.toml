@@ -1,8 +1,11 @@
 name = "ricemath_spectral_est"
-description = "Spectral estimation: Ada 2022 port of the ricemath-spectral-est crate"
+description = "Spectral estimation for evenly and unevenly timed samples"
+long-description = "SpectralEst tells you which frequencies are in a signal and how much power each one has. It works on evenly timed and on unevenly timed samples, and it can say how sure it is of each answer. Main functions: Welch averaging, multitaper spectra, Lomb-Scargle periodograms, tone frequency, STFT and analytic signal. See https://ricemath.com/spectralest."
 version = "0.0.0"
+website = "https://ricemath.com/spectralest"
 licenses = "MIT OR Apache-2.0"
+tags = ["spectrum", "fft", "dsp", "signal", "welch", "multitaper"]
 project-files = ["ricemath_spectral_est.gpr"]
 authors = ["Kevin J. Rice"]
-maintainers = ["Kevin J. Rice"]
-maintainers-logins = ["kevinjrice"]
+maintainers = ["Kevin J. Rice <info@ricemath.com>"]
+maintainers-logins = ["justanyone"]
