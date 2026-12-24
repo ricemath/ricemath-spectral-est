@@ -37,4 +37,4 @@
 
 - Seed: `cosine_window`, `polar`, types `Complex`, `ComplexVariance`, `CosineWindow` and `Symmetry`, the error type, the fixtures and the gate.
 
-- Add module `lightcurve` (Rust only): `structure_function`, `interpolated_cross_correlation` and `discrete_correlation` for light curves with uneven times. `excess_variance` and `correlation_interval` follow when their sources are fetched.
+- Add module `lightcurve` (Rust only): `structure_function`, `interpolated_cross_correlation` and `discrete_correlation` for light curves with uneven times. `excess_variance` is added; `correlation_interval` follows when its source is fetched.

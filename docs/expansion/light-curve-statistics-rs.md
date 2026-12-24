@@ -1,11 +1,12 @@
 # Light-curve statistics in Rust (module `lightcurve`)
 
-State of the work: partial. Three of five functions are done.
+State of the work: partial. Four of five functions are done.
 
 ## New signatures (for the later ports)
 
 All functions are generic over `T: Float`. Sums use `f64`. Outputs do not change on an error.
 
+- `excess_variance(y, std_dev) -> Result<ExcessVariance<T>, Error>`. Struct `ExcessVariance<T> { mean, variance, noise_variance, excess_variance, normalized, normalized_std_err, fractional_variability: Option<T>, fractional_variability_std_err: Option<T> }`. Eq. 6, 8-11 and B2 of Vaughan et al. 2003 were read in the fetched document and equal the planner readings.
 - `structure_function(t, y, std_dev, lag_edges, estimator: StructureEstimator, squared: &mut [T], pairs: &mut [u64], work: &mut [f64]) -> Result<(), Error>`. `work` has `3 m` values for `m` bins. Enum `StructureEstimator { RootMeanSquare, MeanAbsolute }`.
 - `interpolated_cross_correlation(t_a, a, t_b, b, lags, mode: Interpolate, min_pairs: usize, correlation: &mut [T], pairs: &mut [usize]) -> Result<(), Error>`. Enum `Interpolate { First, Second, Both }`. No `work` slice.
 - `discrete_correlation(t_a, a, std_dev_a, t_b, b, std_dev_b, lag_edges, correlation: &mut [T], std_err: &mut [T], pairs: &mut [u64], work: &mut [f64]) -> Result<(), Error>`. `work` has `2 m` values (a Welford mean and sum of squares for each bin).
@@ -14,8 +15,7 @@ The `work` slice of `structure_function` and `discrete_correlation` is an additi
 
 ## Left out, and why
 
-- `excess_variance` and `ExcessVariance`: the paper Vaughan et al. 2003 (arXiv:astro-ph/0307420) is not in `docs/sources/` yet. The planner readings of Eq. 6 to 11 and B2 cannot be checked without it. A request for the fetch is in `NEEDS_INPUT.json`.
-- `correlation_interval` and `CorrelationInterval`: the paper Alexander 2013 (arXiv:1302.1508) is not fetched yet, for the same reason. This fetch follows the first one.
+- `correlation_interval` and `CorrelationInterval`: the paper Alexander 2013 (arXiv:1302.1508) is not fetched yet, A request for the fetch is in `NEEDS_INPUT.json`.
 - Reference fixtures from `tools/oracle/`: not written yet. The tests in `tests/lightcurve.rs` use the identities of the task (constant series, ramp, self correlation, swap and mirror) and exact small cases.
 - `_u` and `_f32` forms: the crate has no `_f32` forms of like functions. A `_u` form has no first-order rule here: the noise is an input of the three functions, and the bins share samples.
 

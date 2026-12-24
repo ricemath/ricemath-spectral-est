@@ -570,7 +570,10 @@ pub fn excess_variance<T: Float>(y: &[T], std_dev: &[T]) -> Result<ExcessVarianc
         .map(|v| (v.to_f64() - mean) * (v.to_f64() - mean))
         .sum::<f64>()
         / (n - 1.0);
-    let msq = (0..len).map(|i| sigma(std_dev, i) * sigma(std_dev, i)).sum::<f64>() / n;
+    let msq = (0..len)
+        .map(|i| sigma(std_dev, i) * sigma(std_dev, i))
+        .sum::<f64>()
+        / n;
     let excess = var - msq;
     let m2 = mean * mean;
     let norm = excess / m2;
@@ -582,7 +585,10 @@ pub fn excess_variance<T: Float>(y: &[T], std_dev: &[T]) -> Result<ExcessVarianc
         let f = libm::sqrt(norm);
         let a = libm::sqrt(1.0 / (2.0 * n)) * msq / (m2 * f);
         let b = libm::sqrt(msq / n) / mean.abs();
-        (Some(T::from_f64(f)), Some(T::from_f64(libm::sqrt(a * a + b * b))))
+        (
+            Some(T::from_f64(f)),
+            Some(T::from_f64(libm::sqrt(a * a + b * b))),
+        )
     } else {
         (None, None)
     };

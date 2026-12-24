@@ -796,4 +796,19 @@ discrete_correlation(&t, &a, &[0.0], &t, &a, &[0.0], &[-0.5, 0.5], &mut r, &mut 
 assert_eq!(n[0], 4);
 ```
 
+### excess_variance
+
+**In plain words:** Measures how much a light curve varies beyond what its measurement errors explain: the excess variance, the normalised excess variance and the fractional variability `F_var` (Vaughan et al. 2003, Eq. 6, 8-11, B2).
+**Call:** `excess_variance(y, std_dev) -> Result<ExcessVariance<T>, Error>`. `std_dev` has one value or one for each sample.
+**Result:** fields `mean`, `variance` (divisor N-1), `noise_variance`, `excess_variance`, `normalized` (can be negative), `normalized_std_err`, `fractional_variability` and `fractional_variability_std_err` (both `None` when the excess is not above 0). For the error of a negative result, `F_var^2 = max(normalized, 0)` is used: this is a choice of the library. The errors do not include the random scatter of a red-noise process.
+
+**It fails when:** there are fewer than 2 samples, a value is not finite, the mean is 0, or `std_dev` has a wrong length or a negative value.
+
+**Example:**
+```rust
+use ricemath_spectral_est::lightcurve::excess_variance;
+let r = excess_variance(&[1.0f64, 3.0, 2.0, 4.0], &[0.1]).unwrap();
+assert!((r.mean - 2.5).abs() < 1e-12);
+```
+
 <!-- user-page -->
