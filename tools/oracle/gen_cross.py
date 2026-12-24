@@ -82,9 +82,13 @@ def main() -> None:
                     peak = max(abs(v[2]) for v in r)
                     scale = mp.nstr(max(peak, mp.mpf(10) ** -30), 17)
                     row("cross", args, text([v[2].real for v in r]) + "|" + text([v[2].imag for v in r]), scale)
-                    row("coherence", args, text([abs(v[5]) ** 2 / (v[3] * v[4]) for v in r]), "1.0")
-                    h1 = [v[5] / v[3] for v in r]
-                    h2 = [v[4] / mp.conj(v[5]) for v in r]
+                    tiny = mp.mpf(10) ** -25 * max(max(v[3] for v in r), max(v[4] for v in r))
+                    # A bin with no power has no defined ratio: the value is 0, as in the crate.
+                    zero = [v[3] <= tiny or v[4] <= tiny for v in r]
+                    row("coherence", args, text([0 if z else abs(v[5]) ** 2 / (v[3] * v[4])
+                                                 for v, z in zip(r, zero)]), "1.0")
+                    h1 = [0 * mp.mpc(1) if z else v[5] / v[3] for v, z in zip(r, zero)]
+                    h2 = [0 * mp.mpc(1) if z else v[4] / mp.conj(v[5]) for v, z in zip(r, zero)]
                     row("h1", args, text([v.real for v in h1]) + "|" + text([v.imag for v in h1]),
                         mp.nstr(max(abs(v) for v in h1), 17))
                     row("h2", args, text([v.real for v in h2]) + "|" + text([v.imag for v in h2]),
