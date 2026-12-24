@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Add `periodogram`, `cross_spectrum`, `coherence`, `transfer_h1`, `transfer_h2` and `cross_spectrum_scratch_len` (Rust only).
+- Add `periodogram`, `cross_spectrum`, `coherence`, `transfer_h1`, `transfer_h2` and `cross_spectrum_scratch_len` in Rust, Go and Ada. They are not yet in WebAssembly, JavaScript and the Excel add-in.
 
 - Add the COBOL binding in `cobol/`: GnuCOBOL copybooks for the structs and status codes, a C pointer twin for each C function (a COBOL `CALL` cannot pass a record by value), a replay test of the C results, a gate step, and the user page `cobol/README.md`.
 

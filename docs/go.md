@@ -659,6 +659,28 @@ These types are also public: `Float`, `Complex`, `ComplexVariance`, `Polar`, `Ta
 
 **Method:** The function follows the steps of the Rust function. Its doc comment names the rule.
 
+### Two signals: `CrossSpectrum`, `Coherence`, `TransferH1`, `TransferH2`, `Periodogram`
+
+**In plain words:** These find what two signals share. `CrossSpectrum` gives the shared power and the phase. `Coherence` says from 0 to 1 how fixed the link is. `TransferH1` and `TransferH2` give the gain and phase of a system with input `x` and output `y`. `Periodogram` gives the power of one short record with no averaging. The Rust functions are `cross_spectrum`, `coherence`, `transfer_h1`, `transfer_h2` and `periodogram`.
+
+**Call:**
+
+- `spectralest.CrossSpectrum(x, y, rate, window, options, out, scratch)`; returns `(int, error)`.
+- `spectralest.Coherence(x, y, rate, window, options, out, scratch)`; returns `(int, error)`.
+- `spectralest.TransferH1(...)` and `spectralest.TransferH2(...)`: the same arguments as `CrossSpectrum`.
+- `spectralest.Periodogram(x, rate, window, scaling, detrend, power, scratch)`; returns `error`.
+- `spectralest.CrossSpectrumScratchLen[T](n)`; returns `(int, bool)`.
+
+**Inputs:** `x` and `y` have the same length, at least one window. `rate` is in hertz. `out` has `n/2 + 1` places (`Complex[T]`, or `T` for `Coherence`). `scratch` has `CrossSpectrumScratchLen` places (`2n` for `float64`, `6n` for `float32`); `Periodogram` needs `n` more. `x` is conjugated: a `y` that is `x` delayed by `d` samples has the phase `-2 pi k d / n`.
+
+**Result:** The number of segments. A bin with zero power gives 0 in `Coherence`, `TransferH1` and `TransferH2`.
+
+**Errors:** The errors of `ComputeWelch`. A `y` of another length gives `*LengthError` that names `y`; a `y` that is not finite gives `*InvalidInputError` that names `y`. `Coherence` with one segment gives `*InvalidInputError` that names `x`. `Periodogram` with `len(x)` unlike `len(window)` names `x`.
+
+**Example:** `TestCrossSpectrumExample` in `go/cross_test.go` gives `x` as 4 ones, `y` as 4 twos, rate 2, a window of 4 ones and no detrend. It returns 1 segment and `out[0].Re = 4`.
+
+**Method:** The functions follow the steps of the Rust functions in `src/cross.rs`. Tests replay `tests/fixtures/cross.tsv` with the tolerance of the Rust test.
+
 ### `NewCosineWindow`
 
 **In plain words:** Makes a cosine-sum window. The Rust function is `cosine_window`.
