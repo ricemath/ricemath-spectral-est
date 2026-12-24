@@ -260,16 +260,9 @@ func ulpsTol[T se.Float](ulps float64) func(want, scale float64) float64 {
 	return func(_, scale float64) float64 { return ulps * epsilon[T]() * scale }
 }
 
-func specs[T se.Float]() []spec[T] {
-	mtCall := func(pick func(a api[T]) func([]T, T, se.Tapers[T], []T, []float64) error) func(testing.TB, api[T], fixtureRow) ([]T, error) {
-		return func(t testing.TB, a api[T], r fixtureRow) ([]T, error) {
-			tapers := se.Tapers[T]{HalfBandwidth: argF[T](t, r, 1), Count: argInt(t, r, 2)}
-			x := argList[T](t, r, 3)
-			out := make([]T, len(x)/2+1)
-			err := pick(a)(x, argF[T](t, r, 0), tapers, out, make([]float64, tapers.Count*(len(x)+4)+5*len(x)))
-			return out, err
-		}
-	}
+func specs[T se.Float]() []spec[T] { return append(specsA[T](), specsB[T]()...) }
+
+func specsA[T se.Float]() []spec[T] {
 	dpssCall := func(ratios bool) func(testing.TB, api[T], fixtureRow) ([]T, error) {
 		return func(t testing.TB, a api[T], r fixtureRow) ([]T, error) {
 			n, count := argInt(t, r, 0), argInt(t, r, 2)
@@ -325,6 +318,20 @@ func specs[T se.Float]() []spec[T] {
 			err := a.analytic(x, out, make([]se.Complex[T], 2*len(x)))
 			return flatten(out), err
 		}},
+	}
+}
+
+func specsB[T se.Float]() []spec[T] {
+	mtCall := func(pick func(a api[T]) func([]T, T, se.Tapers[T], []T, []float64) error) func(testing.TB, api[T], fixtureRow) ([]T, error) {
+		return func(t testing.TB, a api[T], r fixtureRow) ([]T, error) {
+			tapers := se.Tapers[T]{HalfBandwidth: argF[T](t, r, 1), Count: argInt(t, r, 2)}
+			x := argList[T](t, r, 3)
+			out := make([]T, len(x)/2+1)
+			err := pick(a)(x, argF[T](t, r, 0), tapers, out, make([]float64, tapers.Count*(len(x)+4)+5*len(x)))
+			return out, err
+		}
+	}
+	return []spec[T]{
 		{"multitaper", ulpsTol[T](64), mtCall(func(a api[T]) func([]T, T, se.Tapers[T], []T, []float64) error { return a.mt })},
 		{"multitaper_adaptive", ulpsTol[T](64), mtCall(func(a api[T]) func([]T, T, se.Tapers[T], []T, []float64) error { return a.mtAdapt })},
 		{"multitaper_f_test", ulpsTol[T](64), mtCall(func(a api[T]) func([]T, T, se.Tapers[T], []T, []float64) error { return a.mtF })},
@@ -497,7 +504,7 @@ type synthetic[T se.Float] struct {
 	run  func(a api[T]) ([]T, error)
 }
 
-func syntheticCalls[T se.Float]() []synthetic[T] {
+func syntheticCalls[T se.Float]() []synthetic[T] { //nolint:funlen // a table of calls that share their inputs
 	const n = 64
 	x, sd := signal[T](n), constant[T](n, 0.05)
 	opts := se.WelchOptions{Overlap: 8, Detrend: se.DetrendConstant, Scaling: se.ScalingDensity}
@@ -726,7 +733,7 @@ func TestInvalidInputGivesTheSameErrorTypeAndNameAsPureGo(t *testing.T) {
 	}
 }
 
-func TestEightGoroutinesGetTheValueOrErrorOfTheirOwnCall(t *testing.T) {
+func TestEightGoroutinesGetTheValueOrErrorOfTheirOwnCall(t *testing.T) { //nolint:funlen // one scenario with its own checks
 	const workers, rounds = 8, 100
 	x, win := signal[float64](64), hann[float64](16)
 	opts := se.WelchOptions{Overlap: 4}
