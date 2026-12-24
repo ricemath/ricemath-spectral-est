@@ -5,6 +5,7 @@
 //! # How it fits
 //! - Windows: [`cosine_window`](fn@crate::cosine_window), [`kaiser`](fn@crate::kaiser), [`dpss`](fn@crate::dpss), [`coherent_gain`](fn@crate::coherent_gain) and [`noise_bandwidth`](fn@crate::noise_bandwidth).
 //! - Averaged power spectrum: [`welch`](fn@crate::welch), [`Welch`] and [`welch_u`](fn@crate::welch_u).
+//! - Two signals (module `cross`, not yet in the other languages): [`periodogram`](fn@crate::cross::periodogram), [`cross_spectrum`](fn@crate::cross::cross_spectrum), [`coherence`](fn@crate::cross::coherence), [`transfer_h1`](fn@crate::cross::transfer_h1) and [`transfer_h2`](fn@crate::cross::transfer_h2).
 //! - Frames and phase: [`stft`](fn@crate::stft), [`istft`](fn@crate::istft), [`analytic_signal`](fn@crate::analytic_signal), [`stft_u`](fn@crate::stft_u) and [`analytic_signal_u`](fn@crate::analytic_signal_u).
 //! - Few samples, low leakage: [`multitaper`](fn@crate::multitaper), [`multitaper_adaptive`](fn@crate::multitaper_adaptive), [`multitaper_f_test`](fn@crate::multitaper_f_test) and [`multitaper_u`](fn@crate::multitaper_u).
 //! - Uneven times: [`lomb_scargle`](fn@crate::lomb_scargle), [`lomb_scargle_fast`](fn@crate::lomb_scargle_fast), [`lomb_scargle_u`](fn@crate::lomb_scargle_u) and [`false_alarm_probability`](fn@crate::false_alarm_probability).
@@ -16,6 +17,7 @@
 #![forbid(unsafe_code)]
 
 mod complex;
+pub mod cross;
 mod error;
 mod float;
 mod frames;

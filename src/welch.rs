@@ -48,11 +48,11 @@ pub struct WelchUncertainty<'a, T> {
     pub degrees_of_freedom: &'a mut [T],
 }
 
-fn invalid(name: &'static str, reason: &'static str) -> Error {
+pub(crate) fn invalid(name: &'static str, reason: &'static str) -> Error {
     Error::InvalidInput { name, reason }
 }
 
-fn length(name: &'static str, expected: usize, found: usize) -> Error {
+pub(crate) fn length(name: &'static str, expected: usize, found: usize) -> Error {
     Error::Length {
         name,
         expected,
@@ -60,15 +60,15 @@ fn length(name: &'static str, expected: usize, found: usize) -> Error {
     }
 }
 
-fn overflow() -> Error {
+pub(crate) fn overflow() -> Error {
     Error::Overflow { function: "welch" }
 }
 
-fn real(n: usize) -> f64 {
+pub(crate) fn real(n: usize) -> f64 {
     u32::try_from(n).map_or(f64::INFINITY, f64::from)
 }
 
-fn finite<T: Float>(value: f64) -> Result<T, Error> {
+pub(crate) fn finite<T: Float>(value: f64) -> Result<T, Error> {
     let result = T::from_f64(value);
     if value.is_finite() && result.is_finite() {
         Ok(result)
@@ -77,7 +77,7 @@ fn finite<T: Float>(value: f64) -> Result<T, Error> {
     }
 }
 
-fn buffer(name: &'static str, needed: usize, found: usize) -> Result<(), Error> {
+pub(crate) fn buffer(name: &'static str, needed: usize, found: usize) -> Result<(), Error> {
     if found < needed {
         Err(length(name, needed, found))
     } else {
@@ -85,7 +85,7 @@ fn buffer(name: &'static str, needed: usize, found: usize) -> Result<(), Error> 
     }
 }
 
-fn samples<T: Float>(x: &[T]) -> Result<(), Error> {
+pub(crate) fn samples<T: Float>(x: &[T]) -> Result<(), Error> {
     if x.iter().all(|v| v.is_finite()) {
         Ok(())
     } else {
@@ -93,7 +93,11 @@ fn samples<T: Float>(x: &[T]) -> Result<(), Error> {
     }
 }
 
-fn normalization<T: Float>(rate: T, window: &[T], options: WelchOptions) -> Result<f64, Error> {
+pub(crate) fn normalization<T: Float>(
+    rate: T,
+    window: &[T],
+    options: WelchOptions,
+) -> Result<f64, Error> {
     if !rate.is_finite() || rate <= T::ZERO {
         return Err(invalid("rate", "must be finite and positive"));
     }
@@ -125,7 +129,7 @@ fn normalization<T: Float>(rate: T, window: &[T], options: WelchOptions) -> Resu
     Ok(denominator)
 }
 
-fn side(k: usize, n: usize) -> f64 {
+pub(crate) fn side(k: usize, n: usize) -> f64 {
     if k == 0 || (n % 2 == 0 && k == n / 2) {
         1.0
     } else {
@@ -134,7 +138,7 @@ fn side(k: usize, n: usize) -> f64 {
 }
 
 /// The mean of a segment, or 0 when the detrend is off.
-fn segment_mean<T: Float>(x: &[T], detrend: Detrend) -> f64 {
+pub(crate) fn segment_mean<T: Float>(x: &[T], detrend: Detrend) -> f64 {
     if detrend == Detrend::Constant {
         x.iter()
             .fold(0.0, |sum, v| sum + v.to_f64() / real(x.len()))
@@ -143,7 +147,13 @@ fn segment_mean<T: Float>(x: &[T], detrend: Detrend) -> f64 {
     }
 }
 
-fn transform<T: Float>(x: &[T], window: &[T], mean: f64, table: &[T], k: usize) -> (f64, f64) {
+pub(crate) fn transform<T: Float>(
+    x: &[T],
+    window: &[T],
+    mean: f64,
+    table: &[T],
+    k: usize,
+) -> (f64, f64) {
     let mut re = 0.0;
     let mut im = 0.0;
     let step = reduce(k, 1, window.len());
