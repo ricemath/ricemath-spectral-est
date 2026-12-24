@@ -1,0 +1,38 @@
+name: false_alarm_probability
+module: uneven
+status: implemented
+functions:
+  - false_alarm_probability
+signatures: |
+  pub fn false_alarm_probability<T: Float>(
+      power: T,
+      samples: usize,
+      options: LombScargle,
+  ) -> Result<T, Error>
+summary: The probability that noise alone gives a Lomb-Scargle power at one frequency of power or more.
+fixture: none
+formula: |
+  For Gaussian noise the power at one fixed frequency follows a beta distribution with shape
+  numbers terms and (samples - fit_mean - 2 * terms) / 2. The result is the upper tail of that
+  distribution. To search a band with M independent frequencies, use 1 - (1 - p)^M, which is M p
+  for small p.
+range_note: |
+  power is finite and in 0 to 1, else Error naming power. terms is from 1 to 4, else Error naming
+  options. samples is above 2 * terms + fit_mean, else Error naming samples. The result is for one
+  frequency chosen before the data are seen.
+citations:
+  - source: Wikipedia article "P-value", linked in the doc comment
+    locator: "missing"
+    read: none
+  - source: Wikipedia article "Beta distribution", linked in the doc comment
+    locator: "missing"
+    read: none
+validation:
+  - route: P
+    what: closed forms of the beta tail
+    test: tests/uneven.rs::false_alarm_closed_forms
+  - route: P
+    what: invalid arguments are errors
+    test: tests/uneven.rs::false_alarm_errors
+types: |
+  Generic over T: Float (f32 and f64). Options are LombScargle.

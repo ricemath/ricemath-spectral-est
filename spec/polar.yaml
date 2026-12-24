@@ -1,0 +1,30 @@
+name: polar
+module: uncertainty
+status: implemented
+functions:
+  - polar
+signatures: |
+  pub fn polar<T: Float>(value: Complex<T>, variance: ComplexVariance<T>) -> Result<Polar<T>, Error>
+summary: Turns a complex value and its variances into an amplitude and a phase, each with a standard uncertainty.
+fixture: tests/fixtures/values.tsv function=polar
+formula: |
+  The amplitude and the phase of value with their standard uncertainties, by the first derivative
+  of the amplitude and of the phase with respect to the real and the imaginary part.
+range_note: |
+  Error::InvalidInput when value or variance is not finite, when a variance is negative, and when
+  value is zero within its uncertainty: its squared amplitude is not above the largest variance in
+  any direction, so the phase has no meaning.
+citations:
+  - source: Wikipedia article "Propagation of uncertainty", linked in the doc comment
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: 12 fixture rows, error limit 1e-14 times (1 + abs(expected)), in f64
+    test: tests/polar.rs::polar_replays_the_fixtures
+  - route: P
+    what: a value that is zero within its uncertainty is an error
+    test: tests/polar.rs::a_value_that_is_zero_within_its_uncertainty_is_an_error
+types: |
+  Generic over T: Float (f32 and f64). The input variance is ComplexVariance<T>; the result is
+  Polar<T> with amplitude, amplitude_std_dev, phase and phase_std_dev.
