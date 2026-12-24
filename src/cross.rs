@@ -39,8 +39,8 @@ struct Setup<'a, T> {
 ///
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_spectral_est::cross_spectrum_scratch_len::<f64>(8), Some(16));
-/// assert_eq!(ricemath_spectral_est::cross_spectrum_scratch_len::<f32>(8), Some(48));
+/// assert_eq!(ricemath_spectral_est::cross::cross_spectrum_scratch_len::<f64>(8), Some(16));
+/// assert_eq!(ricemath_spectral_est::cross::cross_spectrum_scratch_len::<f32>(8), Some(48));
 /// ```
 #[must_use]
 pub fn cross_spectrum_scratch_len<T: Float>(n: usize) -> Option<usize> {
@@ -153,7 +153,7 @@ fn pair<T: Float>(re: f64, im: f64) -> Result<Complex<T>, Error> {
 /// detrending and scaling. Units: the square of the unit of `x` per hertz for
 /// [`Scaling::Density`] (with `rate` in hertz), or the square of the unit of `x` for
 /// [`Scaling::Spectrum`]. `power` needs `n/2 + 1` entries and `scratch` needs `n` entries plus
-/// [`cross_spectrum_scratch_len`](fn@crate::cross_spectrum_scratch_len).
+/// [`cross_spectrum_scratch_len`](fn@crate::cross::cross_spectrum_scratch_len).
 ///
 /// # How it fits
 /// For many segments, use [`welch`](fn@crate::welch). A [periodogram](https://en.wikipedia.org/wiki/Periodogram) has no averaging, so its error does not fall with more data.
@@ -163,7 +163,7 @@ fn pair<T: Float>(re: f64, im: f64) -> Result<Complex<T>, Error> {
 ///
 /// # Examples
 /// ```
-/// use ricemath_spectral_est::{periodogram, Detrend, Scaling};
+/// use ricemath_spectral_est::{cross::periodogram, Detrend, Scaling};
 /// let mut power = [0.0; 3];
 /// periodogram(&[1.0; 4], 2.0, &[1.0; 4], Scaling::Density, Detrend::None, &mut power, &mut [0.0; 12])?;
 /// assert_eq!(power, [2.0, 0.0, 0.0]);
@@ -197,17 +197,17 @@ pub fn periodogram<T: Float>(
 /// With `y == x` the result is the `welch` power with zero imaginary part. Units: unit of `x` times
 /// unit of `y` per hertz (density) or without "per hertz" (spectrum). `x` and `y` must have the
 /// same length. Returns the number of segments. `out` needs `n/2 + 1` entries and `scratch` needs
-/// [`cross_spectrum_scratch_len`](fn@crate::cross_spectrum_scratch_len) entries.
+/// [`cross_spectrum_scratch_len`](fn@crate::cross::cross_spectrum_scratch_len) entries.
 ///
 /// # How it fits
-/// [`coherence`](fn@crate::coherence) and the transfer functions [`transfer_h1`](fn@crate::transfer_h1) and [`transfer_h2`](fn@crate::transfer_h2) use the same segments.
+/// [`coherence`](fn@crate::cross::coherence) and the transfer functions [`transfer_h1`](fn@crate::cross::transfer_h1) and [`transfer_h2`](fn@crate::cross::transfer_h2) use the same segments.
 ///
 /// # Errors
 /// The input errors of [`welch`](fn@crate::welch) apply to `x`, `rate`, `window` and `overlap`. A different length of `y`, or a non-finite `y`, names `y`. A short `out` or `scratch` names it. A result that does not fit gives [`Error::Overflow`].
 ///
 /// # Examples
 /// ```
-/// use ricemath_spectral_est::{cross_spectrum, Detrend, WelchOptions};
+/// use ricemath_spectral_est::{cross::cross_spectrum, Detrend, WelchOptions};
 /// let options = WelchOptions { detrend: Detrend::None, ..WelchOptions::default() };
 /// let mut out = [ricemath_spectral_est::Complex::ZERO; 3];
 /// let n = cross_spectrum(&[1.0; 4], &[2.0; 4], 2.0, &[1.0; 4], options, &mut out, &mut [0.0; 8])?;
@@ -236,20 +236,20 @@ pub fn cross_spectrum<T: Float>(
 
 /// Estimates the magnitude-squared coherence of two signals. It is 0 to 1: 1 means a fixed linear link at that frequency.
 ///
-/// `out[k] = |Pxy|^2 / (Pxx * Pyy)` from the Welch sums of [`cross_spectrum`](fn@crate::cross_spectrum).
+/// `out[k] = |Pxy|^2 / (Pxx * Pyy)` from the Welch sums of [`cross_spectrum`](fn@crate::cross::cross_spectrum).
 /// It has no unit. Two or more segments are needed: with one segment the value is always 1,
 /// so one segment is an error. A bin where `Pxx` or `Pyy` is zero gives 0. `out` needs `n/2 + 1`
 /// entries. Returns the number of segments.
 ///
 /// # How it fits
-/// The method is [coherence](https://en.wikipedia.org/wiki/Coherence_(signal_processing)). For the gain and phase of the link, use [`transfer_h1`](fn@crate::transfer_h1).
+/// The method is [coherence](https://en.wikipedia.org/wiki/Coherence_(signal_processing)). For the gain and phase of the link, use [`transfer_h1`](fn@crate::cross::transfer_h1).
 ///
 /// # Errors
-/// The errors of [`cross_spectrum`](fn@crate::cross_spectrum), and `x` when fewer than two segments fit.
+/// The errors of [`cross_spectrum`](fn@crate::cross::cross_spectrum), and `x` when fewer than two segments fit.
 ///
 /// # Examples
 /// ```
-/// use ricemath_spectral_est::{coherence, Detrend, WelchOptions};
+/// use ricemath_spectral_est::{cross::coherence, Detrend, WelchOptions};
 /// let options = WelchOptions { detrend: Detrend::None, ..WelchOptions::default() };
 /// let x = [1.0, 2.0, -1.0, 0.5, 0.25, -2.0, 1.5, 1.0];
 /// let y: Vec<f64> = x.iter().map(|v| 3.0 * v).collect();
@@ -289,20 +289,20 @@ pub fn coherence<T: Float>(
 
 /// Estimates the transfer function `H1 = Pxy / Pxx` of a system with input `x` and output `y`. Use it when the noise is in the output.
 ///
-/// `x` is conjugated in `Pxy` (see [`cross_spectrum`](fn@crate::cross_spectrum)), so the phase of
+/// `x` is conjugated in `Pxy` (see [`cross_spectrum`](fn@crate::cross::cross_spectrum)), so the phase of
 /// `H1` is the phase of the output minus that of the input; a pure delay of `d` samples gives
 /// `-2 pi k d / n`. The result has the unit of `y` over the unit of `x`. A bin where `Pxx` is
 /// zero gives 0. `out` needs `n/2 + 1` entries. Returns the number of segments.
 ///
 /// # How it fits
-/// [`transfer_h2`](fn@crate::transfer_h2) is the other usual estimate (noise in the input). They agree when the coherence is 1.
+/// [`transfer_h2`](fn@crate::cross::transfer_h2) is the other usual estimate (noise in the input). They agree when the coherence is 1.
 ///
 /// # Errors
-/// The errors of [`cross_spectrum`](fn@crate::cross_spectrum).
+/// The errors of [`cross_spectrum`](fn@crate::cross::cross_spectrum).
 ///
 /// # Examples
 /// ```
-/// use ricemath_spectral_est::{transfer_h1, Complex, Detrend, WelchOptions};
+/// use ricemath_spectral_est::{cross::transfer_h1, Complex, Detrend, WelchOptions};
 /// let options = WelchOptions { detrend: Detrend::None, ..WelchOptions::default() };
 /// let x = [1.0, 2.0, -1.0, 0.5];
 /// let y: Vec<f64> = x.iter().map(|v| 2.0 * v).collect();
@@ -337,19 +337,19 @@ pub fn transfer_h1<T: Float>(
 /// Estimates the transfer function `H2 = Pyy / Pyx` of a system with input `x` and output `y`. Use it when the noise is in the input.
 ///
 /// `Pyx = conj(Pxy)`, so `H2 = Pyy / conj(Pxy)`. The phase has the same sign as in
-/// [`transfer_h1`](fn@crate::transfer_h1): output minus input, `-2 pi k d / n` for a delay of `d`
+/// [`transfer_h1`](fn@crate::cross::transfer_h1): output minus input, `-2 pi k d / n` for a delay of `d`
 /// samples. The unit is the unit of `y` over the unit of `x`. A bin where `Pxy` is zero gives 0.
 /// `out` needs `n/2 + 1` entries. Returns the number of segments.
 ///
 /// # How it fits
-/// See [`transfer_h1`](fn@crate::transfer_h1) for the other estimate.
+/// See [`transfer_h1`](fn@crate::cross::transfer_h1) for the other estimate.
 ///
 /// # Errors
-/// The errors of [`cross_spectrum`](fn@crate::cross_spectrum).
+/// The errors of [`cross_spectrum`](fn@crate::cross::cross_spectrum).
 ///
 /// # Examples
 /// ```
-/// use ricemath_spectral_est::{transfer_h2, Complex, Detrend, WelchOptions};
+/// use ricemath_spectral_est::{cross::transfer_h2, Complex, Detrend, WelchOptions};
 /// let options = WelchOptions { detrend: Detrend::None, ..WelchOptions::default() };
 /// let x = [1.0, 2.0, -1.0, 0.5];
 /// let y: Vec<f64> = x.iter().map(|v| 2.0 * v).collect();

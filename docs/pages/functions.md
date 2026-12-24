@@ -268,7 +268,7 @@ All five functions use the segments, window, detrending and scaling of [welch](#
 
 **Example:**
 ```rust
-use ricemath_spectral_est::{periodogram, Detrend, Scaling};
+use ricemath_spectral_est::{cross::periodogram, Detrend, Scaling};
 let mut power = [0.0; 3];
 periodogram(&[1.0; 4], 2.0, &[1.0; 4], Scaling::Density, Detrend::None, &mut power, &mut [0.0; 12])?;
 assert_eq!(power, [2.0, 0.0, 0.0]);
@@ -286,7 +286,7 @@ assert_eq!(power, [2.0, 0.0, 0.0]);
 
 **Example:**
 ```rust
-use ricemath_spectral_est::{cross_spectrum, Complex, Detrend, WelchOptions};
+use ricemath_spectral_est::{cross::cross_spectrum, Complex, Detrend, WelchOptions};
 let options = WelchOptions { detrend: Detrend::None, ..WelchOptions::default() };
 let mut out = [Complex::ZERO; 3];
 let n = cross_spectrum(&[1.0; 4], &[2.0; 4], 2.0, &[1.0; 4], options, &mut out, &mut [0.0; 8])?;
@@ -305,7 +305,7 @@ assert_eq!((n, out[0].re), (1, 4.0));
 
 **Example:**
 ```rust
-use ricemath_spectral_est::{coherence, Detrend, WelchOptions};
+use ricemath_spectral_est::{cross::coherence, Detrend, WelchOptions};
 let options = WelchOptions { detrend: Detrend::None, ..WelchOptions::default() };
 let x = [1.0, 2.0, -1.0, 0.5, 0.25, -2.0, 1.5, 1.0];
 let y: Vec<f64> = x.iter().map(|v| 3.0 * v).collect();
@@ -324,7 +324,7 @@ assert!((out[1] - 1.0).abs() < 1e-12);
 
 **Example:**
 ```rust
-use ricemath_spectral_est::{transfer_h1, Complex, Detrend, WelchOptions};
+use ricemath_spectral_est::{cross::transfer_h1, Complex, Detrend, WelchOptions};
 let options = WelchOptions { detrend: Detrend::None, ..WelchOptions::default() };
 let x = [1.0, 2.0, -1.0, 0.5];
 let y: Vec<f64> = x.iter().map(|v| 2.0 * v).collect();
@@ -343,7 +343,7 @@ assert!((out[1].re - 2.0).abs() < 1e-12);
 
 **Example:**
 ```rust
-use ricemath_spectral_est::{transfer_h2, Complex, Detrend, WelchOptions};
+use ricemath_spectral_est::{cross::transfer_h2, Complex, Detrend, WelchOptions};
 let options = WelchOptions { detrend: Detrend::None, ..WelchOptions::default() };
 let x = [1.0, 2.0, -1.0, 0.5];
 let y: Vec<f64> = x.iter().map(|v| 2.0 * v).collect();

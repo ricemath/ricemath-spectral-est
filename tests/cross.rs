@@ -1,8 +1,10 @@
 //! Fixture, identity and error checks for the cross spectrum, coherence and transfer functions.
+use ricemath_spectral_est::cross::{
+    coherence, cross_spectrum, cross_spectrum_scratch_len, periodogram, transfer_h1, transfer_h2,
+};
 use ricemath_spectral_est::{
-    Complex, CosineWindow, Detrend, Error, Float, Scaling, Symmetry, WelchOptions, coherence,
-    cosine_window, cross_spectrum, cross_spectrum_scratch_len, periodogram, transfer_h1,
-    transfer_h2, welch,
+    Complex, CosineWindow, Detrend, Error, Float, Scaling, Symmetry, WelchOptions, cosine_window,
+    welch,
 };
 
 struct Case {

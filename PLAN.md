@@ -11,7 +11,7 @@ Spectrum estimation for f32 and f64 with stated statistics: windows, Welch, shor
 - `uncertainty`: ComplexVariance, Polar, polar(value, variance) (seed)
 - `taper`: kaiser(beta, out), dpss(half_bandwidth, count, out, ratios, work) (tapers one after the other, sum of squares 1), noise_bandwidth(window) -> T, coherent_gain(window) -> T
 - `welch`: Scaling { Density, Spectrum }, Detrend { None, Constant }, WelchOptions, welch(x, rate, window, options, power, scratch), welch_u, Welch (a state that takes blocks of a long series)
-- `cross`: periodogram(x, rate, window, scaling, detrend, power, scratch), cross_spectrum(x, y, rate, window, options, out, scratch) -> segments, coherence(..), transfer_h1(..), transfer_h2(..), cross_spectrum_scratch_len(n) (no `_u` yet: see docs/expansion/cross-spectrum-coherence-rs.md)
+- `cross` (module `cross`, not re-exported at the crate root): periodogram(x, rate, window, scaling, detrend, power, scratch), cross_spectrum(x, y, rate, window, options, out, scratch) -> segments, coherence(..), transfer_h1(..), transfer_h2(..), cross_spectrum_scratch_len(n) (no `_u` yet: see docs/expansion/cross-spectrum-coherence-rs.md)
 - `frames`: stft(x, window, hop, out, scratch), istft(..), stft_u, analytic_signal(x, out, scratch), analytic_signal_u
 - `multitaper`: multitaper(x, rate, tapers, power, scratch), multitaper_adaptive(..), multitaper_f_test(..), multitaper_u
 - `uneven`: LombScargle { terms, fit_mean }, lomb_scargle(t, y, std_dev, frequencies, options, power), lomb_scargle_fast(.., scratch), lomb_scargle_u, false_alarm_probability(power, samples, options)
