@@ -993,3 +993,17 @@ Files=6, Tests=94,  2 wallclock secs ( 0.07 usr  0.02 sys +  1.91 cusr  0.34 csy
 Result: PASS
 
 == C#: dotnet build (restore uses no package source)
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:09.35
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:10.39
+
+== C#: dotnet format --verify-no-changes --no-restore
