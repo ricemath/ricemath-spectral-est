@@ -297,7 +297,7 @@ package body Test_Welch is
             "x short");
          WE.Welch (X, R (1.0), Win, Opt, Power (0 .. 3), Work, Res);
          AUnit.Assertions.Assert (Names (Res, "power"), "power short");
-         WE.Welch (X, R (1.0), Win, Opt, Power, Work (0 .. 23), Res);
+         WE.Welch (X, R (1.0), Win, Opt, Power, Work (0 .. 22), Res);
          AUnit.Assertions.Assert (Names (Res, "scratch"), "scratch short");
          AUnit.Assertions.Assert
            (Power = [42.0, 42.0, 42.0, 42.0, 42.0], "power unchanged");
