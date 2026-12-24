@@ -812,3 +812,14 @@ assert!((r.mean - 2.5).abs() < 1e-12);
 ```
 
 <!-- user-page -->
+
+### correlation_interval
+
+**Call:** `correlation_interval(r, pairs) -> Result<CorrelationInterval<T>, Error>`. `|r| < 1`, `pairs >= 4`.
+**Result:** `lower_error` and `upper_error` of `r` from `pairs` independent pairs by the Fisher z transform (Alexander 2013, Eq. 5 to 8, series cut after the printed terms). The bins of `discrete_correlation` in general share samples, so their pairs are not independent.
+
+```rust
+use ricemath_spectral_est::lightcurve::correlation_interval;
+let e = correlation_interval(0.5f64, 11).unwrap();
+assert!(e.lower_error > 0.0 && e.upper_error > 0.0);
+```

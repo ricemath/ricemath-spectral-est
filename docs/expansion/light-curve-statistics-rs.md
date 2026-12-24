@@ -1,6 +1,6 @@
 # Light-curve statistics in Rust (module `lightcurve`)
 
-State of the work: partial. Four of five functions are done.
+State of the work: all five functions are done.
 
 ## New signatures (for the later ports)
 
@@ -15,10 +15,13 @@ The `work` slice of `structure_function` and `discrete_correlation` is an additi
 
 ## Left out, and why
 
-- `correlation_interval` and `CorrelationInterval`: the paper Alexander 2013 (arXiv:1302.1508) is not fetched yet, A request for the fetch is in `NEEDS_INPUT.json`.
 - Reference fixtures from `tools/oracle/`: not written yet. The tests in `tests/lightcurve.rs` use the identities of the task (constant series, ramp, self correlation, swap and mirror) and exact small cases.
 - `_u` and `_f32` forms: the crate has no `_f32` forms of like functions. A `_u` form has no first-order rule here: the noise is an input of the three functions, and the bins share samples.
 
 ## Measured accuracy
 
 Identity tests agree within 1e-12 for `f64`. No reference fixtures were measured yet.
+
+## correlation_interval
+
+`correlation_interval<T: Float>(r: T, pairs: usize) -> Result<CorrelationInterval<T>, Error>`. Struct `CorrelationInterval<T> { lower_error, upper_error }`. Eq. 5 to 8 of Alexander 2013 were read in the fetched document and equal the planner readings. Errors: `|r| >= 1` or not finite, `pairs < 4`.

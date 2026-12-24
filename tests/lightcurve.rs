@@ -221,3 +221,33 @@ mod excess {
         assert!(excess_variance(&[1.0f64, 2.0], &[-1.0]).is_err());
     }
 }
+
+mod interval {
+    use ricemath_spectral_est::lightcurve::correlation_interval;
+
+    #[test]
+    fn zero_r_gives_equal_errors() {
+        let e = correlation_interval(0.0f64, 11).unwrap();
+        assert!((e.lower_error - e.upper_error).abs() < 1e-14);
+        // n = 11: s_z^2 = 0.1 (1 + 0.2 + 22/600), zbar = 0
+        let sz = (0.1f64 * (1.0 + 0.2 + 22.0 / 600.0)).sqrt();
+        assert!((e.lower_error - sz.tanh()).abs() < 1e-14);
+    }
+
+    #[test]
+    fn sign_swaps_errors_and_more_pairs_shrink() {
+        let a = correlation_interval(0.6f64, 11).unwrap();
+        let b = correlation_interval(-0.6f64, 11).unwrap();
+        assert!((a.lower_error - b.upper_error).abs() < 1e-14);
+        assert!((a.upper_error - b.lower_error).abs() < 1e-14);
+        let c = correlation_interval(0.6f64, 50).unwrap();
+        assert!(c.lower_error < a.lower_error && c.upper_error < a.upper_error);
+    }
+
+    #[test]
+    fn invalid_inputs() {
+        assert!(correlation_interval(1.0f64, 10).is_err());
+        assert!(correlation_interval(f64::NAN, 10).is_err());
+        assert!(correlation_interval(0.5f64, 3).is_err());
+    }
+}

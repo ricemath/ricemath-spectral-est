@@ -9,6 +9,7 @@
 //!   Gaussian difference `d`, `(pi/2) mean(|d|)^2` is the variance.
 //! - [`interpolated_cross_correlation`]: derived from the definition of the Pearson coefficient
 //!   and of linear interpolation (`read: none`, `locator: missing`).
+//! - [`correlation_interval`]: Fisher z errors, Alexander 2013, arXiv:1302.1508, Eq. 5 to 8 (`read: direct`).
 //! - [`discrete_correlation`]: derived from the definition of the covariance, without
 //!   interpolation (`read: none`, `locator: missing`).
 
@@ -604,5 +605,57 @@ pub fn excess_variance<T: Float>(y: &[T], std_dev: &[T]) -> Result<ExcessVarianc
         normalized_std_err: T::from_f64(norm_err),
         fractional_variability: fvar,
         fractional_variability_std_err: fvar_err,
+    })
+}
+
+/// The result of [`correlation_interval`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CorrelationInterval<T: Float> {
+    /// `|tanh(zbar - s_z) - r|`, no unit.
+    pub lower_error: T,
+    /// `|tanh(zbar + s_z) - r|`, no unit.
+    pub upper_error: T,
+}
+
+/// The errors of a correlation coefficient from `pairs` independent pairs, by the Fisher z transform.
+///
+/// Follows Alexander 2013, arXiv:1302.1508 (method of Alexander 1997), Eq. 5 to 8
+/// (`read: direct`), with `rho = r` and the series cut after the printed terms:
+/// `zbar = z + r/(2(n-1)) [1 + (5+r^2)/(4(n-1)) + (11+2r^2+3r^4)/(8(n-1)^2)]`,
+/// `s_z^2 = 1/(n-1) [1 + (4-r^2)/(2(n-1)) + (22-6r^2-3r^4)/(6(n-1)^2)]`, `z = atanh(r)`,
+/// `lower_error = |tanh(zbar - s_z) - r|`, `upper_error = |tanh(zbar + s_z) - r|`.
+///
+/// Units: `r` has no unit. The bins of [`discrete_correlation`] in general share samples, so
+/// their pairs are not independent: the result is then only a guide.
+///
+/// # Errors
+/// - `r`: not finite or `|r| >= 1`.
+/// - `pairs`: below 4.
+///
+/// # Examples
+/// ```
+/// use ricemath_spectral_est::lightcurve::correlation_interval;
+/// let e = correlation_interval(0.0f64, 11).unwrap();
+/// assert!((e.lower_error - e.upper_error).abs() < 1e-12);
+/// ```
+pub fn correlation_interval<T: Float>(r: T, pairs: usize) -> Result<CorrelationInterval<T>, Error> {
+    let r = r.to_f64();
+    if !r.is_finite() || r.abs() >= 1.0 {
+        return Err(invalid("r", "|r| must be finite and below 1"));
+    }
+    if pairs < 4 {
+        return Err(invalid("pairs", "at least 4 pairs are needed"));
+    }
+    let m = len_f64(pairs) - 1.0;
+    let r2 = r * r;
+    let z = 0.5 * libm::log((1.0 + r) / (1.0 - r));
+    let zbar = z + r / (2.0 * m)
+        * (1.0 + (5.0 + r2) / (4.0 * m) + (11.0 + 2.0 * r2 + 3.0 * r2 * r2) / (8.0 * m * m));
+    let sz2 = 1.0 / m
+        * (1.0 + (4.0 - r2) / (2.0 * m) + (22.0 - 6.0 * r2 - 3.0 * r2 * r2) / (6.0 * m * m));
+    let sz = libm::sqrt(sz2);
+    Ok(CorrelationInterval {
+        lower_error: T::from_f64((libm::tanh(zbar - sz) - r).abs()),
+        upper_error: T::from_f64((libm::tanh(zbar + sz) - r).abs()),
     })
 }
