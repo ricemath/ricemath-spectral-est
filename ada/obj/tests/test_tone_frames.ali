@@ -1,0 +1,1718 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnatw_A
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_DISPATCH
+RV NO_DISPATCHING_CALLS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_NESTED_FINALIZATION
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+RV NO_ELABORATION_CODE
+
+U test_tone_frames%b	test_tone_frames.adb	3a6fa3a7 OO PK
+W ada%s			ada.ads			ada.ali
+Z ada.exceptions%s	a-except.adb		a-except.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+Z ada.tags%s		a-tags.adb		a-tags.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.assertions%s	aunit-assertions.adb	aunit-assertions.ali
+W fixture_reader%s	fixture_reader.adb	fixture_reader.ali
+W ricemath_spectral_est%s  ricemath_spectral_est.adb  ricemath_spectral_est.ali
+W ricemath_spectral_est.complex_types%s  ricemath_spectral_est-complex_types.ads  ricemath_spectral_est-complex_types.ali
+W ricemath_spectral_est.float_ops%s  ricemath_spectral_est-float_ops.adb  ricemath_spectral_est-float_ops.ali  ED
+W ricemath_spectral_est.frames%s  ricemath_spectral_est-frames.adb  ricemath_spectral_est-frames.ali  ED
+W ricemath_spectral_est.tone%s  ricemath_spectral_est-tone.adb  ricemath_spectral_est-tone.ali  ED
+W ricemath_spectral_est.uncertainty%s  ricemath_spectral_est-uncertainty.adb  ricemath_spectral_est-uncertainty.ali  ED
+Z system%s		system.ads		system.ali
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.exn_flt%s	s-exnflt.ads		s-exnflt.ali
+Z system.exn_lflt%s	s-exnlfl.ads		s-exnlfl.ali
+Z system.fat_flt%s	s-fatflt.ads		s-fatflt.ali
+Z system.fat_lflt%s	s-fatlfl.ads		s-fatlfl.ali
+Z system.img_int%s	s-imgint.ads		s-imgint.ali
+Z system.img_lflt%s	s-imglfl.ads		s-imglfl.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+Z system.soft_links%s	s-soflin.adb		s-soflin.ali
+W test_taper%s		test_taper.adb		test_taper.ali
+
+U test_tone_frames%s	test_tone_frames.ads	d5226b16 EE OO PF PK
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+Z ada.tags%s		a-tags.adb		a-tags.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.test_cases%s	aunit-test_cases.adb	aunit-test_cases.ali
+Z system%s		system.ads		system.ali
+Z system.soft_links%s	s-soflin.adb		s-soflin.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-calend.ads		20261209135821 478f26d5 ada.calendar%s
+D a-contai.ads		20250523110204 61e5e089 ada.containers%s
+D a-conhel.ads		20250523110204 46fe1ce3 ada.containers.helpers%s
+D a-coinve.ads		20250523110204 728ad523 ada.containers.indefinite_vectors%s
+D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
+D a-finali.ads		20250523110204 bf4f806b ada.finalization%s
+D a-inteio.ads		20250523110204 f64b89a4 ada.integer_text_io%s
+D a-ioexce.ads		20250523110204 40018c65 ada.io_exceptions%s
+D a-iteint.ads		20250523110204 49a8bee2 ada.iterator_interfaces%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-stream.ads		20250523110204 119b8fb3 ada.streams%s
+D a-string.ads		20250523110204 90ac6797 ada.strings%s
+D a-sttebu.ads		20250523110204 f1ad67a2 ada.strings.text_buffers%s
+D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
+D a-textio.ads		20250523110204 34ef47de ada.text_io%s
+D a-tiinio.ads		20250523110204 76699c8f ada.text_io.integer_io%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ada_containers.ads	20240312145141 11329e00 ada_containers%s
+D ada_containers-aunit_lists.ads  20240312145141 d9ebc89a ada_containers.aunit_lists%s
+D aunit.ads		20240312145141 76cdf7c6 aunit%s
+D aunit-assertions.ads	20240312145141 b7f9ecd6 aunit.assertions%s
+D aunit-io.ads		20240312145141 fb5ed18b aunit.io%s
+D aunit-options.ads	20240312145141 6e5a02a6 aunit.options%s
+D aunit-simple_test_cases.ads  20240312145141 4111c32f aunit.simple_test_cases%s
+D aunit-test_cases.ads	20240312145141 3fb77584 aunit.test_cases%s
+D aunit-test_filters.ads  20240312145141 f10b2127 aunit.test_filters%s
+D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
+D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
+D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
+D fixture_reader.ads	20261224030848 14b9edc5 fixture_reader%s
+D gnat.ads		20250523110204 b5988c27 gnat%s
+D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
+D ricemath_spectral_est.ads  20261224031335 6a2012a3 ricemath_spectral_est%s
+D ricemath_spectral_est-complex_types.ads  20261224031335 655b82b3 ricemath_spectral_est.complex_types%s
+D ricemath_spectral_est-float_ops.ads  20261224031335 ff001ecc ricemath_spectral_est.float_ops%s
+D ricemath_spectral_est-float_ops.adb  20261224031336 fb074854 ricemath_spectral_est.float_ops%b
+D ricemath_spectral_est-frames.ads  20261224031336 0e708230 ricemath_spectral_est.frames%s
+D ricemath_spectral_est-frames.adb  20261224031337 379793c0 ricemath_spectral_est.frames%b
+D ricemath_spectral_est-tone.ads  20261224031339 48dd2416 ricemath_spectral_est.tone%s
+D ricemath_spectral_est-tone.adb  20261224031339 9e49dbd5 ricemath_spectral_est.tone%b
+D ricemath_spectral_est-uncertainty.ads  20261224031339 9de9835d ricemath_spectral_est.uncertainty%s
+D ricemath_spectral_est-uncertainty.adb  20261224031339 6f048587 ricemath_spectral_est.uncertainty%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
+D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-exnflt.ads		20250523110204 84371ff2 system.exn_flt%s
+D s-exnlfl.ads		20250523110204 3a76fe2b system.exn_lflt%s
+D s-exponr.ads		20250523110204 2127300b system.exponr%s
+D s-fatflt.ads		20250523110204 11beb392 system.fat_flt%s
+D s-fatgen.ads		20250523110204 d28c6cfe system.fat_gen%s
+D s-fatlfl.ads		20250523110204 378cba9f system.fat_lflt%s
+D s-ficobl.ads		20250523110204 dc5161d4 system.file_control_block%s
+D s-finmas.ads		20250523110204 28987ac5 system.finalization_masters%s
+D s-finroo.ads		20250523110204 4ff27390 system.finalization_root%s
+D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
+D s-imager.ads		20250523110204 45c7157d system.image_r%s
+D s-imageu.ads		20250523110204 b0b50650 system.image_u%s
+D s-imgint.ads		20250523110204 67e4edfb system.img_int%s
+D s-imglfl.ads		20250523110204 941be202 system.img_lflt%s
+D s-imgllu.ads		20250523110204 55ba53d8 system.img_llu%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-pooglo.ads		20250523110204 91708d21 system.pool_global%s
+D s-powlfl.ads		20250523110204 ac0852c8 system.powten_lflt%s
+D s-putima.ads		20250523110204 17291fe4 system.put_images%s
+D s-retsta.ads		20250523110204 0f6b06cb system.return_stack%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-soflin.ads		20250523110204 df77073e system.soft_links%s
+D s-stache.ads		20250523110204 0b81c1fe system.stack_checking%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-stopoo.ads		20250523110204 e9fa2dd8 system.storage_pools%s
+D s-stratt.ads		20250523110204 a1861007 system.stream_attributes%s
+D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-vaispe.ads		20250523110204 8280550e system.value_i_spec%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
+D s-vs_llu.ads		20250523110204 8f3536c5 system.vs_llu%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
+D test_taper.ads	20261224030848 475d674e test_taper%s
+D test_tone_frames.ads	20261224031525 ea951e92 test_tone_frames%s
+D test_tone_frames.adb	20261224031707 75f8626c test_tone_frames%b
+G a e
+G c b b b [b test_tone_frames 10 1 none]
+G c Z s b [name test_tone_frames 5 24 none]
+G c Z s b [register_tests test_tone_frames 6 25 none]
+G c Z s s [tone_frames_testDF test_tone_frames 4 9 none]
+G c Z s s [tone_frames_testIP test_tone_frames 4 9 none]
+G c Z b b [from_f64 test_tone_frames__long_ops 13 13 17_4]
+G c Z b b [to_f64 test_tone_frames__long_ops 16 13 17_4]
+G c Z b b [is_finite test_tone_frames__long_ops 19 13 17_4]
+G c Z b b [round test_tone_frames__long_ops 22 13 17_4]
+G c Z b b [sqrt test_tone_frames__long_ops 24 13 17_4]
+G c Z b b [cos test_tone_frames__long_ops 26 13 17_4]
+G c Z b b [ln test_tone_frames__long_ops 28 13 17_4]
+G c Z b b [exp test_tone_frames__long_ops 30 13 17_4]
+G c Z b b [sin_cos test_tone_frames__long_ops 32 14 17_4]
+G c Z b b [atan2 test_tone_frames__long_ops 35 13 17_4]
+G c Z b b [hypot test_tone_frames__long_ops 38 13 17_4]
+G c Z b b [sqrt test_tone_frames__long_ops__fun 53 13 7_4_17_4]
+G c Z b b [log test_tone_frames__long_ops__fun 76 13 7_4_17_4]
+G c Z b b [log test_tone_frames__long_ops__fun 80 13 7_4_17_4]
+G c Z b b [exp test_tone_frames__long_ops__fun 84 13 7_4_17_4]
+G c Z b b [Oexpon test_tone_frames__long_ops__fun 87 13 7_4_17_4]
+G c Z b b [sin test_tone_frames__long_ops__fun 95 13 7_4_17_4]
+G c Z b b [sin test_tone_frames__long_ops__fun 100 13 7_4_17_4]
+G c Z b b [cos test_tone_frames__long_ops__fun 105 13 7_4_17_4]
+G c Z b b [cos test_tone_frames__long_ops__fun 110 13 7_4_17_4]
+G c Z b b [tan test_tone_frames__long_ops__fun 115 13 7_4_17_4]
+G c Z b b [tan test_tone_frames__long_ops__fun 118 13 7_4_17_4]
+G c Z b b [cot test_tone_frames__long_ops__fun 123 13 7_4_17_4]
+G c Z b b [cot test_tone_frames__long_ops__fun 126 13 7_4_17_4]
+G c Z b b [arcsin test_tone_frames__long_ops__fun 132 13 7_4_17_4]
+G c Z b b [arcsin test_tone_frames__long_ops__fun 136 13 7_4_17_4]
+G c Z b b [arccos test_tone_frames__long_ops__fun 140 13 7_4_17_4]
+G c Z b b [arccos test_tone_frames__long_ops__fun 144 13 7_4_17_4]
+G c Z b b [arctan test_tone_frames__long_ops__fun 148 13 7_4_17_4]
+G c Z b b [arctan test_tone_frames__long_ops__fun 155 13 7_4_17_4]
+G c Z b b [arccot test_tone_frames__long_ops__fun 163 13 7_4_17_4]
+G c Z b b [arccot test_tone_frames__long_ops__fun 170 13 7_4_17_4]
+G c Z b b [sinh test_tone_frames__long_ops__fun 178 13 7_4_17_4]
+G c Z b b [cosh test_tone_frames__long_ops__fun 181 13 7_4_17_4]
+G c Z b b [tanh test_tone_frames__long_ops__fun 185 13 7_4_17_4]
+G c Z b b [coth test_tone_frames__long_ops__fun 189 13 7_4_17_4]
+G c Z b b [arcsinh test_tone_frames__long_ops__fun 193 13 7_4_17_4]
+G c Z b b [arccosh test_tone_frames__long_ops__fun 196 13 7_4_17_4]
+G c Z b b [arctanh test_tone_frames__long_ops__fun 201 13 7_4_17_4]
+G c Z b b [arccoth test_tone_frames__long_ops__fun 205 13 7_4_17_4]
+G c Z b b [sin test_tone_frames__long_ops__fun__aux 54 13 45_4_7_4_17_4]
+G c Z b b [cos test_tone_frames__long_ops__fun__aux 63 13 45_4_7_4_17_4]
+G c Z b b [tan test_tone_frames__long_ops__fun__aux 72 13 45_4_7_4_17_4]
+G c Z b b [exp test_tone_frames__long_ops__fun__aux 81 13 45_4_7_4_17_4]
+G c Z b b [sqrt test_tone_frames__long_ops__fun__aux 90 13 45_4_7_4_17_4]
+G c Z b b [log test_tone_frames__long_ops__fun__aux 99 13 45_4_7_4_17_4]
+G c Z b b [acos test_tone_frames__long_ops__fun__aux 108 13 45_4_7_4_17_4]
+G c Z b b [asin test_tone_frames__long_ops__fun__aux 117 13 45_4_7_4_17_4]
+G c Z b b [atan test_tone_frames__long_ops__fun__aux 126 13 45_4_7_4_17_4]
+G c Z b b [sinh test_tone_frames__long_ops__fun__aux 135 13 45_4_7_4_17_4]
+G c Z b b [cosh test_tone_frames__long_ops__fun__aux 144 13 45_4_7_4_17_4]
+G c Z b b [tanh test_tone_frames__long_ops__fun__aux 153 13 45_4_7_4_17_4]
+G c Z b b [pow test_tone_frames__long_ops__fun__aux 162 13 45_4_7_4_17_4]
+G c Z b b [exp_strict test_tone_frames__long_ops__fun 65 13 7_4_17_4]
+G c Z b b [local_atan test_tone_frames__long_ops__fun 69 13 7_4_17_4]
+G c Z b b [num test_tone_frames 26 13 none]
+G c Z b b [check test_tone_frames 34 14 none]
+G c Z b b [long_arrayIP test_tone_frames 521 9 none]
+G c Z b b [replay_tone test_tone_frames__long_suite 43 17 523_4]
+G c Z b b [replay_polar test_tone_frames__long_suite 44 17 523_4]
+G c Z b b [replay_frames test_tone_frames__long_suite 45 17 523_4]
+G c Z b b [naff_two_tones test_tone_frames__long_suite 46 17 523_4]
+G c Z b b [tone_properties test_tone_frames__long_suite 47 17 523_4]
+G c Z b b [tone_errors test_tone_frames__long_suite 49 17 523_4]
+G c Z b b [polar_errors test_tone_frames__long_suite 50 17 523_4]
+G c Z b b [frame_round_trip test_tone_frames__long_suite 51 17 523_4]
+G c Z b b [frame_errors test_tone_frames__long_suite 53 17 523_4]
+G c Z b b [uncertainties test_tone_frames__long_suite 54 17 523_4]
+G c Z b b [complexIP test_tone_frames__long_suite__ct 9 9 58_7_523_4]
+G c Z b b [new_complex test_tone_frames__long_suite__ct 16 13 58_7_523_4]
+G c Z b b [complex_varianceIP test_tone_frames__long_suite__ct 19 9 58_7_523_4]
+G c Z b b [complex_arrayIP test_tone_frames__long_suite 61 12 523_4]
+G c Z b b [tone_frequency test_tone_frames__long_suite__tn 23 14 63_7_523_4]
+G c Z b b [tone_frequency_u test_tone_frames__long_suite__tn 36 14 63_7_523_4]
+G c Z b b [naff test_tone_frames__long_suite__tn 49 14 63_7_523_4]
+G c Z b b [from_f64 test_tone_frames__long_suite__tn__ops 13 13 8_4_63_7_523_4]
+G c Z b b [to_f64 test_tone_frames__long_suite__tn__ops 16 13 8_4_63_7_523_4]
+G c Z b b [is_finite test_tone_frames__long_suite__tn__ops 19 13 8_4_63_7_523_4]
+G c Z b b [round test_tone_frames__long_suite__tn__ops 22 13 8_4_63_7_523_4]
+G c Z b b [sqrt test_tone_frames__long_suite__tn__ops 24 13 8_4_63_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__tn__ops 26 13 8_4_63_7_523_4]
+G c Z b b [ln test_tone_frames__long_suite__tn__ops 28 13 8_4_63_7_523_4]
+G c Z b b [exp test_tone_frames__long_suite__tn__ops 30 13 8_4_63_7_523_4]
+G c Z b b [sin_cos test_tone_frames__long_suite__tn__ops 32 14 8_4_63_7_523_4]
+G c Z b b [atan2 test_tone_frames__long_suite__tn__ops 35 13 8_4_63_7_523_4]
+G c Z b b [hypot test_tone_frames__long_suite__tn__ops 38 13 8_4_63_7_523_4]
+G c Z b b [sqrt test_tone_frames__long_suite__tn__ops__fun 53 13 7_4_8_4_63_7_523_4]
+G c Z b b [log test_tone_frames__long_suite__tn__ops__fun 76 13 7_4_8_4_63_7_523_4]
+G c Z b b [log test_tone_frames__long_suite__tn__ops__fun 80 13 7_4_8_4_63_7_523_4]
+G c Z b b [exp test_tone_frames__long_suite__tn__ops__fun 84 13 7_4_8_4_63_7_523_4]
+G c Z b b [Oexpon test_tone_frames__long_suite__tn__ops__fun 87 13 7_4_8_4_63_7_523_4]
+G c Z b b [sin test_tone_frames__long_suite__tn__ops__fun 95 13 7_4_8_4_63_7_523_4]
+G c Z b b [sin test_tone_frames__long_suite__tn__ops__fun 100 13 7_4_8_4_63_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__tn__ops__fun 105 13 7_4_8_4_63_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__tn__ops__fun 110 13 7_4_8_4_63_7_523_4]
+G c Z b b [tan test_tone_frames__long_suite__tn__ops__fun 115 13 7_4_8_4_63_7_523_4]
+G c Z b b [tan test_tone_frames__long_suite__tn__ops__fun 118 13 7_4_8_4_63_7_523_4]
+G c Z b b [cot test_tone_frames__long_suite__tn__ops__fun 123 13 7_4_8_4_63_7_523_4]
+G c Z b b [cot test_tone_frames__long_suite__tn__ops__fun 126 13 7_4_8_4_63_7_523_4]
+G c Z b b [arcsin test_tone_frames__long_suite__tn__ops__fun 132 13 7_4_8_4_63_7_523_4]
+G c Z b b [arcsin test_tone_frames__long_suite__tn__ops__fun 136 13 7_4_8_4_63_7_523_4]
+G c Z b b [arccos test_tone_frames__long_suite__tn__ops__fun 140 13 7_4_8_4_63_7_523_4]
+G c Z b b [arccos test_tone_frames__long_suite__tn__ops__fun 144 13 7_4_8_4_63_7_523_4]
+G c Z b b [arctan test_tone_frames__long_suite__tn__ops__fun 148 13 7_4_8_4_63_7_523_4]
+G c Z b b [arctan test_tone_frames__long_suite__tn__ops__fun 155 13 7_4_8_4_63_7_523_4]
+G c Z b b [arccot test_tone_frames__long_suite__tn__ops__fun 163 13 7_4_8_4_63_7_523_4]
+G c Z b b [arccot test_tone_frames__long_suite__tn__ops__fun 170 13 7_4_8_4_63_7_523_4]
+G c Z b b [sinh test_tone_frames__long_suite__tn__ops__fun 178 13 7_4_8_4_63_7_523_4]
+G c Z b b [cosh test_tone_frames__long_suite__tn__ops__fun 181 13 7_4_8_4_63_7_523_4]
+G c Z b b [tanh test_tone_frames__long_suite__tn__ops__fun 185 13 7_4_8_4_63_7_523_4]
+G c Z b b [coth test_tone_frames__long_suite__tn__ops__fun 189 13 7_4_8_4_63_7_523_4]
+G c Z b b [arcsinh test_tone_frames__long_suite__tn__ops__fun 193 13 7_4_8_4_63_7_523_4]
+G c Z b b [arccosh test_tone_frames__long_suite__tn__ops__fun 196 13 7_4_8_4_63_7_523_4]
+G c Z b b [arctanh test_tone_frames__long_suite__tn__ops__fun 201 13 7_4_8_4_63_7_523_4]
+G c Z b b [arccoth test_tone_frames__long_suite__tn__ops__fun 205 13 7_4_8_4_63_7_523_4]
+G c Z b b [sin test_tone_frames__long_suite__tn__ops__fun__aux 54 13 45_4_7_4_8_4_63_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__tn__ops__fun__aux 63 13 45_4_7_4_8_4_63_7_523_4]
+G c Z b b [tan test_tone_frames__long_suite__tn__ops__fun__aux 72 13 45_4_7_4_8_4_63_7_523_4]
+G c Z b b [exp test_tone_frames__long_suite__tn__ops__fun__aux 81 13 45_4_7_4_8_4_63_7_523_4]
+G c Z b b [sqrt test_tone_frames__long_suite__tn__ops__fun__aux 90 13 45_4_7_4_8_4_63_7_523_4]
+G c Z b b [log test_tone_frames__long_suite__tn__ops__fun__aux 99 13 45_4_7_4_8_4_63_7_523_4]
+G c Z b b [acos test_tone_frames__long_suite__tn__ops__fun__aux 108 13 45_4_7_4_8_4_63_7_523_4]
+G c Z b b [asin test_tone_frames__long_suite__tn__ops__fun__aux 117 13 45_4_7_4_8_4_63_7_523_4]
+G c Z b b [atan test_tone_frames__long_suite__tn__ops__fun__aux 126 13 45_4_7_4_8_4_63_7_523_4]
+G c Z b b [sinh test_tone_frames__long_suite__tn__ops__fun__aux 135 13 45_4_7_4_8_4_63_7_523_4]
+G c Z b b [cosh test_tone_frames__long_suite__tn__ops__fun__aux 144 13 45_4_7_4_8_4_63_7_523_4]
+G c Z b b [tanh test_tone_frames__long_suite__tn__ops__fun__aux 153 13 45_4_7_4_8_4_63_7_523_4]
+G c Z b b [pow test_tone_frames__long_suite__tn__ops__fun__aux 162 13 45_4_7_4_8_4_63_7_523_4]
+G c Z b b [exp_strict test_tone_frames__long_suite__tn__ops__fun 65 13 7_4_8_4_63_7_523_4]
+G c Z b b [local_atan test_tone_frames__long_suite__tn__ops__fun 69 13 7_4_8_4_63_7_523_4]
+G c Z b b [from_f64 test_tone_frames__long_suite__tn__long_ops 13 13 9_4_63_7_523_4]
+G c Z b b [to_f64 test_tone_frames__long_suite__tn__long_ops 16 13 9_4_63_7_523_4]
+G c Z b b [is_finite test_tone_frames__long_suite__tn__long_ops 19 13 9_4_63_7_523_4]
+G c Z b b [round test_tone_frames__long_suite__tn__long_ops 22 13 9_4_63_7_523_4]
+G c Z b b [sqrt test_tone_frames__long_suite__tn__long_ops 24 13 9_4_63_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__tn__long_ops 26 13 9_4_63_7_523_4]
+G c Z b b [ln test_tone_frames__long_suite__tn__long_ops 28 13 9_4_63_7_523_4]
+G c Z b b [exp test_tone_frames__long_suite__tn__long_ops 30 13 9_4_63_7_523_4]
+G c Z b b [sin_cos test_tone_frames__long_suite__tn__long_ops 32 14 9_4_63_7_523_4]
+G c Z b b [atan2 test_tone_frames__long_suite__tn__long_ops 35 13 9_4_63_7_523_4]
+G c Z b b [hypot test_tone_frames__long_suite__tn__long_ops 38 13 9_4_63_7_523_4]
+G c Z b b [sqrt test_tone_frames__long_suite__tn__long_ops__fun 53 13 7_4_9_4_63_7_523_4]
+G c Z b b [log test_tone_frames__long_suite__tn__long_ops__fun 76 13 7_4_9_4_63_7_523_4]
+G c Z b b [log test_tone_frames__long_suite__tn__long_ops__fun 80 13 7_4_9_4_63_7_523_4]
+G c Z b b [exp test_tone_frames__long_suite__tn__long_ops__fun 84 13 7_4_9_4_63_7_523_4]
+G c Z b b [Oexpon test_tone_frames__long_suite__tn__long_ops__fun 87 13 7_4_9_4_63_7_523_4]
+G c Z b b [sin test_tone_frames__long_suite__tn__long_ops__fun 95 13 7_4_9_4_63_7_523_4]
+G c Z b b [sin test_tone_frames__long_suite__tn__long_ops__fun 100 13 7_4_9_4_63_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__tn__long_ops__fun 105 13 7_4_9_4_63_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__tn__long_ops__fun 110 13 7_4_9_4_63_7_523_4]
+G c Z b b [tan test_tone_frames__long_suite__tn__long_ops__fun 115 13 7_4_9_4_63_7_523_4]
+G c Z b b [tan test_tone_frames__long_suite__tn__long_ops__fun 118 13 7_4_9_4_63_7_523_4]
+G c Z b b [cot test_tone_frames__long_suite__tn__long_ops__fun 123 13 7_4_9_4_63_7_523_4]
+G c Z b b [cot test_tone_frames__long_suite__tn__long_ops__fun 126 13 7_4_9_4_63_7_523_4]
+G c Z b b [arcsin test_tone_frames__long_suite__tn__long_ops__fun 132 13 7_4_9_4_63_7_523_4]
+G c Z b b [arcsin test_tone_frames__long_suite__tn__long_ops__fun 136 13 7_4_9_4_63_7_523_4]
+G c Z b b [arccos test_tone_frames__long_suite__tn__long_ops__fun 140 13 7_4_9_4_63_7_523_4]
+G c Z b b [arccos test_tone_frames__long_suite__tn__long_ops__fun 144 13 7_4_9_4_63_7_523_4]
+G c Z b b [arctan test_tone_frames__long_suite__tn__long_ops__fun 148 13 7_4_9_4_63_7_523_4]
+G c Z b b [arctan test_tone_frames__long_suite__tn__long_ops__fun 155 13 7_4_9_4_63_7_523_4]
+G c Z b b [arccot test_tone_frames__long_suite__tn__long_ops__fun 163 13 7_4_9_4_63_7_523_4]
+G c Z b b [arccot test_tone_frames__long_suite__tn__long_ops__fun 170 13 7_4_9_4_63_7_523_4]
+G c Z b b [sinh test_tone_frames__long_suite__tn__long_ops__fun 178 13 7_4_9_4_63_7_523_4]
+G c Z b b [cosh test_tone_frames__long_suite__tn__long_ops__fun 181 13 7_4_9_4_63_7_523_4]
+G c Z b b [tanh test_tone_frames__long_suite__tn__long_ops__fun 185 13 7_4_9_4_63_7_523_4]
+G c Z b b [coth test_tone_frames__long_suite__tn__long_ops__fun 189 13 7_4_9_4_63_7_523_4]
+G c Z b b [arcsinh test_tone_frames__long_suite__tn__long_ops__fun 193 13 7_4_9_4_63_7_523_4]
+G c Z b b [arccosh test_tone_frames__long_suite__tn__long_ops__fun 196 13 7_4_9_4_63_7_523_4]
+G c Z b b [arctanh test_tone_frames__long_suite__tn__long_ops__fun 201 13 7_4_9_4_63_7_523_4]
+G c Z b b [arccoth test_tone_frames__long_suite__tn__long_ops__fun 205 13 7_4_9_4_63_7_523_4]
+G c Z b b [sin test_tone_frames__long_suite__tn__long_ops__fun__aux 54 13 45_4_7_4_9_4_63_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__tn__long_ops__fun__aux 63 13 45_4_7_4_9_4_63_7_523_4]
+G c Z b b [tan test_tone_frames__long_suite__tn__long_ops__fun__aux 72 13 45_4_7_4_9_4_63_7_523_4]
+G c Z b b [exp test_tone_frames__long_suite__tn__long_ops__fun__aux 81 13 45_4_7_4_9_4_63_7_523_4]
+G c Z b b [sqrt test_tone_frames__long_suite__tn__long_ops__fun__aux 90 13 45_4_7_4_9_4_63_7_523_4]
+G c Z b b [log test_tone_frames__long_suite__tn__long_ops__fun__aux 99 13 45_4_7_4_9_4_63_7_523_4]
+G c Z b b [acos test_tone_frames__long_suite__tn__long_ops__fun__aux 108 13 45_4_7_4_9_4_63_7_523_4]
+G c Z b b [asin test_tone_frames__long_suite__tn__long_ops__fun__aux 117 13 45_4_7_4_9_4_63_7_523_4]
+G c Z b b [atan test_tone_frames__long_suite__tn__long_ops__fun__aux 126 13 45_4_7_4_9_4_63_7_523_4]
+G c Z b b [sinh test_tone_frames__long_suite__tn__long_ops__fun__aux 135 13 45_4_7_4_9_4_63_7_523_4]
+G c Z b b [cosh test_tone_frames__long_suite__tn__long_ops__fun__aux 144 13 45_4_7_4_9_4_63_7_523_4]
+G c Z b b [tanh test_tone_frames__long_suite__tn__long_ops__fun__aux 153 13 45_4_7_4_9_4_63_7_523_4]
+G c Z b b [pow test_tone_frames__long_suite__tn__long_ops__fun__aux 162 13 45_4_7_4_9_4_63_7_523_4]
+G c Z b b [exp_strict test_tone_frames__long_suite__tn__long_ops__fun 65 13 7_4_9_4_63_7_523_4]
+G c Z b b [local_atan test_tone_frames__long_suite__tn__long_ops__fun 69 13 7_4_9_4_63_7_523_4]
+G c Z b b [real_of test_tone_frames__long_suite__tn 13 13 63_7_523_4]
+G c Z b b [hann test_tone_frames__long_suite__tn 16 13 63_7_523_4]
+G c Z b b [finite test_tone_frames__long_suite__tn 19 13 63_7_523_4]
+G c Z b b [check test_tone_frames__long_suite__tn 22 14 63_7_523_4]
+G c Z b b [load test_tone_frames__long_suite__tn 36 14 63_7_523_4]
+G c Z b b [bin_power test_tone_frames__long_suite__tn 52 13 63_7_523_4]
+G c Z b b [pairIP test_tone_frames__long_suite__tn 74 9 63_7_523_4]
+G c Z b b [sumsIP test_tone_frames__long_suite__tn 79 9 63_7_523_4]
+G c Z b b [make_sums test_tone_frames__long_suite__tn 83 13 63_7_523_4]
+G c Z b b [slopes test_tone_frames__long_suite__tn 108 14 63_7_523_4]
+G c Z b b [wrap test_tone_frames__long_suite__tn 120 13 63_7_523_4]
+G c Z b b [refine test_tone_frames__long_suite__tn 124 14 63_7_523_4]
+G c Z b b [peak test_tone_frames__long_suite__tn 154 14 63_7_523_4]
+G c Z b b [sigma test_tone_frames__long_suite__tn 211 13 63_7_523_4]
+G c Z b b [check_std_dev test_tone_frames__long_suite__tn 216 14 63_7_523_4]
+G c Z b b [variance_sum test_tone_frames__long_suite__tn 232 13 63_7_523_4]
+G c Z b b [remove test_tone_frames__long_suite__tn 305 14 63_7_523_4]
+G c Z b b [variance_arrayIP test_tone_frames__long_suite 62 12 523_4]
+G c Z b b [stft test_tone_frames__long_suite__fm 26 14 65_7_523_4]
+G c Z b b [istft test_tone_frames__long_suite__fm 41 14 65_7_523_4]
+G c Z b b [stft_u test_tone_frames__long_suite__fm 56 14 65_7_523_4]
+G c Z b b [analytic_signal test_tone_frames__long_suite__fm 71 14 65_7_523_4]
+G c Z b b [analytic_signal_u test_tone_frames__long_suite__fm 82 14 65_7_523_4]
+G c Z b b [from_f64 test_tone_frames__long_suite__fm__ops 13 13 9_4_65_7_523_4]
+G c Z b b [to_f64 test_tone_frames__long_suite__fm__ops 16 13 9_4_65_7_523_4]
+G c Z b b [is_finite test_tone_frames__long_suite__fm__ops 19 13 9_4_65_7_523_4]
+G c Z b b [round test_tone_frames__long_suite__fm__ops 22 13 9_4_65_7_523_4]
+G c Z b b [sqrt test_tone_frames__long_suite__fm__ops 24 13 9_4_65_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__fm__ops 26 13 9_4_65_7_523_4]
+G c Z b b [ln test_tone_frames__long_suite__fm__ops 28 13 9_4_65_7_523_4]
+G c Z b b [exp test_tone_frames__long_suite__fm__ops 30 13 9_4_65_7_523_4]
+G c Z b b [sin_cos test_tone_frames__long_suite__fm__ops 32 14 9_4_65_7_523_4]
+G c Z b b [atan2 test_tone_frames__long_suite__fm__ops 35 13 9_4_65_7_523_4]
+G c Z b b [hypot test_tone_frames__long_suite__fm__ops 38 13 9_4_65_7_523_4]
+G c Z b b [sqrt test_tone_frames__long_suite__fm__ops__fun 53 13 7_4_9_4_65_7_523_4]
+G c Z b b [log test_tone_frames__long_suite__fm__ops__fun 76 13 7_4_9_4_65_7_523_4]
+G c Z b b [log test_tone_frames__long_suite__fm__ops__fun 80 13 7_4_9_4_65_7_523_4]
+G c Z b b [exp test_tone_frames__long_suite__fm__ops__fun 84 13 7_4_9_4_65_7_523_4]
+G c Z b b [Oexpon test_tone_frames__long_suite__fm__ops__fun 87 13 7_4_9_4_65_7_523_4]
+G c Z b b [sin test_tone_frames__long_suite__fm__ops__fun 95 13 7_4_9_4_65_7_523_4]
+G c Z b b [sin test_tone_frames__long_suite__fm__ops__fun 100 13 7_4_9_4_65_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__fm__ops__fun 105 13 7_4_9_4_65_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__fm__ops__fun 110 13 7_4_9_4_65_7_523_4]
+G c Z b b [tan test_tone_frames__long_suite__fm__ops__fun 115 13 7_4_9_4_65_7_523_4]
+G c Z b b [tan test_tone_frames__long_suite__fm__ops__fun 118 13 7_4_9_4_65_7_523_4]
+G c Z b b [cot test_tone_frames__long_suite__fm__ops__fun 123 13 7_4_9_4_65_7_523_4]
+G c Z b b [cot test_tone_frames__long_suite__fm__ops__fun 126 13 7_4_9_4_65_7_523_4]
+G c Z b b [arcsin test_tone_frames__long_suite__fm__ops__fun 132 13 7_4_9_4_65_7_523_4]
+G c Z b b [arcsin test_tone_frames__long_suite__fm__ops__fun 136 13 7_4_9_4_65_7_523_4]
+G c Z b b [arccos test_tone_frames__long_suite__fm__ops__fun 140 13 7_4_9_4_65_7_523_4]
+G c Z b b [arccos test_tone_frames__long_suite__fm__ops__fun 144 13 7_4_9_4_65_7_523_4]
+G c Z b b [arctan test_tone_frames__long_suite__fm__ops__fun 148 13 7_4_9_4_65_7_523_4]
+G c Z b b [arctan test_tone_frames__long_suite__fm__ops__fun 155 13 7_4_9_4_65_7_523_4]
+G c Z b b [arccot test_tone_frames__long_suite__fm__ops__fun 163 13 7_4_9_4_65_7_523_4]
+G c Z b b [arccot test_tone_frames__long_suite__fm__ops__fun 170 13 7_4_9_4_65_7_523_4]
+G c Z b b [sinh test_tone_frames__long_suite__fm__ops__fun 178 13 7_4_9_4_65_7_523_4]
+G c Z b b [cosh test_tone_frames__long_suite__fm__ops__fun 181 13 7_4_9_4_65_7_523_4]
+G c Z b b [tanh test_tone_frames__long_suite__fm__ops__fun 185 13 7_4_9_4_65_7_523_4]
+G c Z b b [coth test_tone_frames__long_suite__fm__ops__fun 189 13 7_4_9_4_65_7_523_4]
+G c Z b b [arcsinh test_tone_frames__long_suite__fm__ops__fun 193 13 7_4_9_4_65_7_523_4]
+G c Z b b [arccosh test_tone_frames__long_suite__fm__ops__fun 196 13 7_4_9_4_65_7_523_4]
+G c Z b b [arctanh test_tone_frames__long_suite__fm__ops__fun 201 13 7_4_9_4_65_7_523_4]
+G c Z b b [arccoth test_tone_frames__long_suite__fm__ops__fun 205 13 7_4_9_4_65_7_523_4]
+G c Z b b [sin test_tone_frames__long_suite__fm__ops__fun__aux 54 13 45_4_7_4_9_4_65_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__fm__ops__fun__aux 63 13 45_4_7_4_9_4_65_7_523_4]
+G c Z b b [tan test_tone_frames__long_suite__fm__ops__fun__aux 72 13 45_4_7_4_9_4_65_7_523_4]
+G c Z b b [exp test_tone_frames__long_suite__fm__ops__fun__aux 81 13 45_4_7_4_9_4_65_7_523_4]
+G c Z b b [sqrt test_tone_frames__long_suite__fm__ops__fun__aux 90 13 45_4_7_4_9_4_65_7_523_4]
+G c Z b b [log test_tone_frames__long_suite__fm__ops__fun__aux 99 13 45_4_7_4_9_4_65_7_523_4]
+G c Z b b [acos test_tone_frames__long_suite__fm__ops__fun__aux 108 13 45_4_7_4_9_4_65_7_523_4]
+G c Z b b [asin test_tone_frames__long_suite__fm__ops__fun__aux 117 13 45_4_7_4_9_4_65_7_523_4]
+G c Z b b [atan test_tone_frames__long_suite__fm__ops__fun__aux 126 13 45_4_7_4_9_4_65_7_523_4]
+G c Z b b [sinh test_tone_frames__long_suite__fm__ops__fun__aux 135 13 45_4_7_4_9_4_65_7_523_4]
+G c Z b b [cosh test_tone_frames__long_suite__fm__ops__fun__aux 144 13 45_4_7_4_9_4_65_7_523_4]
+G c Z b b [tanh test_tone_frames__long_suite__fm__ops__fun__aux 153 13 45_4_7_4_9_4_65_7_523_4]
+G c Z b b [pow test_tone_frames__long_suite__fm__ops__fun__aux 162 13 45_4_7_4_9_4_65_7_523_4]
+G c Z b b [exp_strict test_tone_frames__long_suite__fm__ops__fun 65 13 7_4_9_4_65_7_523_4]
+G c Z b b [local_atan test_tone_frames__long_suite__fm__ops__fun 69 13 7_4_9_4_65_7_523_4]
+G c Z b b [from_f64 test_tone_frames__long_suite__fm__long_ops 13 13 10_4_65_7_523_4]
+G c Z b b [to_f64 test_tone_frames__long_suite__fm__long_ops 16 13 10_4_65_7_523_4]
+G c Z b b [is_finite test_tone_frames__long_suite__fm__long_ops 19 13 10_4_65_7_523_4]
+G c Z b b [round test_tone_frames__long_suite__fm__long_ops 22 13 10_4_65_7_523_4]
+G c Z b b [sqrt test_tone_frames__long_suite__fm__long_ops 24 13 10_4_65_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__fm__long_ops 26 13 10_4_65_7_523_4]
+G c Z b b [ln test_tone_frames__long_suite__fm__long_ops 28 13 10_4_65_7_523_4]
+G c Z b b [exp test_tone_frames__long_suite__fm__long_ops 30 13 10_4_65_7_523_4]
+G c Z b b [sin_cos test_tone_frames__long_suite__fm__long_ops 32 14 10_4_65_7_523_4]
+G c Z b b [atan2 test_tone_frames__long_suite__fm__long_ops 35 13 10_4_65_7_523_4]
+G c Z b b [hypot test_tone_frames__long_suite__fm__long_ops 38 13 10_4_65_7_523_4]
+G c Z b b [sqrt test_tone_frames__long_suite__fm__long_ops__fun 53 13 7_4_10_4_65_7_523_4]
+G c Z b b [log test_tone_frames__long_suite__fm__long_ops__fun 76 13 7_4_10_4_65_7_523_4]
+G c Z b b [log test_tone_frames__long_suite__fm__long_ops__fun 80 13 7_4_10_4_65_7_523_4]
+G c Z b b [exp test_tone_frames__long_suite__fm__long_ops__fun 84 13 7_4_10_4_65_7_523_4]
+G c Z b b [Oexpon test_tone_frames__long_suite__fm__long_ops__fun 87 13 7_4_10_4_65_7_523_4]
+G c Z b b [sin test_tone_frames__long_suite__fm__long_ops__fun 95 13 7_4_10_4_65_7_523_4]
+G c Z b b [sin test_tone_frames__long_suite__fm__long_ops__fun 100 13 7_4_10_4_65_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__fm__long_ops__fun 105 13 7_4_10_4_65_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__fm__long_ops__fun 110 13 7_4_10_4_65_7_523_4]
+G c Z b b [tan test_tone_frames__long_suite__fm__long_ops__fun 115 13 7_4_10_4_65_7_523_4]
+G c Z b b [tan test_tone_frames__long_suite__fm__long_ops__fun 118 13 7_4_10_4_65_7_523_4]
+G c Z b b [cot test_tone_frames__long_suite__fm__long_ops__fun 123 13 7_4_10_4_65_7_523_4]
+G c Z b b [cot test_tone_frames__long_suite__fm__long_ops__fun 126 13 7_4_10_4_65_7_523_4]
+G c Z b b [arcsin test_tone_frames__long_suite__fm__long_ops__fun 132 13 7_4_10_4_65_7_523_4]
+G c Z b b [arcsin test_tone_frames__long_suite__fm__long_ops__fun 136 13 7_4_10_4_65_7_523_4]
+G c Z b b [arccos test_tone_frames__long_suite__fm__long_ops__fun 140 13 7_4_10_4_65_7_523_4]
+G c Z b b [arccos test_tone_frames__long_suite__fm__long_ops__fun 144 13 7_4_10_4_65_7_523_4]
+G c Z b b [arctan test_tone_frames__long_suite__fm__long_ops__fun 148 13 7_4_10_4_65_7_523_4]
+G c Z b b [arctan test_tone_frames__long_suite__fm__long_ops__fun 155 13 7_4_10_4_65_7_523_4]
+G c Z b b [arccot test_tone_frames__long_suite__fm__long_ops__fun 163 13 7_4_10_4_65_7_523_4]
+G c Z b b [arccot test_tone_frames__long_suite__fm__long_ops__fun 170 13 7_4_10_4_65_7_523_4]
+G c Z b b [sinh test_tone_frames__long_suite__fm__long_ops__fun 178 13 7_4_10_4_65_7_523_4]
+G c Z b b [cosh test_tone_frames__long_suite__fm__long_ops__fun 181 13 7_4_10_4_65_7_523_4]
+G c Z b b [tanh test_tone_frames__long_suite__fm__long_ops__fun 185 13 7_4_10_4_65_7_523_4]
+G c Z b b [coth test_tone_frames__long_suite__fm__long_ops__fun 189 13 7_4_10_4_65_7_523_4]
+G c Z b b [arcsinh test_tone_frames__long_suite__fm__long_ops__fun 193 13 7_4_10_4_65_7_523_4]
+G c Z b b [arccosh test_tone_frames__long_suite__fm__long_ops__fun 196 13 7_4_10_4_65_7_523_4]
+G c Z b b [arctanh test_tone_frames__long_suite__fm__long_ops__fun 201 13 7_4_10_4_65_7_523_4]
+G c Z b b [arccoth test_tone_frames__long_suite__fm__long_ops__fun 205 13 7_4_10_4_65_7_523_4]
+G c Z b b [sin test_tone_frames__long_suite__fm__long_ops__fun__aux 54 13 45_4_7_4_10_4_65_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__fm__long_ops__fun__aux 63 13 45_4_7_4_10_4_65_7_523_4]
+G c Z b b [tan test_tone_frames__long_suite__fm__long_ops__fun__aux 72 13 45_4_7_4_10_4_65_7_523_4]
+G c Z b b [exp test_tone_frames__long_suite__fm__long_ops__fun__aux 81 13 45_4_7_4_10_4_65_7_523_4]
+G c Z b b [sqrt test_tone_frames__long_suite__fm__long_ops__fun__aux 90 13 45_4_7_4_10_4_65_7_523_4]
+G c Z b b [log test_tone_frames__long_suite__fm__long_ops__fun__aux 99 13 45_4_7_4_10_4_65_7_523_4]
+G c Z b b [acos test_tone_frames__long_suite__fm__long_ops__fun__aux 108 13 45_4_7_4_10_4_65_7_523_4]
+G c Z b b [asin test_tone_frames__long_suite__fm__long_ops__fun__aux 117 13 45_4_7_4_10_4_65_7_523_4]
+G c Z b b [atan test_tone_frames__long_suite__fm__long_ops__fun__aux 126 13 45_4_7_4_10_4_65_7_523_4]
+G c Z b b [sinh test_tone_frames__long_suite__fm__long_ops__fun__aux 135 13 45_4_7_4_10_4_65_7_523_4]
+G c Z b b [cosh test_tone_frames__long_suite__fm__long_ops__fun__aux 144 13 45_4_7_4_10_4_65_7_523_4]
+G c Z b b [tanh test_tone_frames__long_suite__fm__long_ops__fun__aux 153 13 45_4_7_4_10_4_65_7_523_4]
+G c Z b b [pow test_tone_frames__long_suite__fm__long_ops__fun__aux 162 13 45_4_7_4_10_4_65_7_523_4]
+G c Z b b [exp_strict test_tone_frames__long_suite__fm__long_ops__fun 65 13 7_4_10_4_65_7_523_4]
+G c Z b b [local_atan test_tone_frames__long_suite__fm__long_ops__fun 69 13 7_4_10_4_65_7_523_4]
+G c Z b b [sqrt test_tone_frames__long_suite__fm__fun 53 13 11_4_65_7_523_4]
+G c Z b b [log test_tone_frames__long_suite__fm__fun 76 13 11_4_65_7_523_4]
+G c Z b b [log test_tone_frames__long_suite__fm__fun 80 13 11_4_65_7_523_4]
+G c Z b b [exp test_tone_frames__long_suite__fm__fun 84 13 11_4_65_7_523_4]
+G c Z b b [Oexpon test_tone_frames__long_suite__fm__fun 87 13 11_4_65_7_523_4]
+G c Z b b [sin test_tone_frames__long_suite__fm__fun 95 13 11_4_65_7_523_4]
+G c Z b b [sin test_tone_frames__long_suite__fm__fun 100 13 11_4_65_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__fm__fun 105 13 11_4_65_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__fm__fun 110 13 11_4_65_7_523_4]
+G c Z b b [tan test_tone_frames__long_suite__fm__fun 115 13 11_4_65_7_523_4]
+G c Z b b [tan test_tone_frames__long_suite__fm__fun 118 13 11_4_65_7_523_4]
+G c Z b b [cot test_tone_frames__long_suite__fm__fun 123 13 11_4_65_7_523_4]
+G c Z b b [cot test_tone_frames__long_suite__fm__fun 126 13 11_4_65_7_523_4]
+G c Z b b [arcsin test_tone_frames__long_suite__fm__fun 132 13 11_4_65_7_523_4]
+G c Z b b [arcsin test_tone_frames__long_suite__fm__fun 136 13 11_4_65_7_523_4]
+G c Z b b [arccos test_tone_frames__long_suite__fm__fun 140 13 11_4_65_7_523_4]
+G c Z b b [arccos test_tone_frames__long_suite__fm__fun 144 13 11_4_65_7_523_4]
+G c Z b b [arctan test_tone_frames__long_suite__fm__fun 148 13 11_4_65_7_523_4]
+G c Z b b [arctan test_tone_frames__long_suite__fm__fun 155 13 11_4_65_7_523_4]
+G c Z b b [arccot test_tone_frames__long_suite__fm__fun 163 13 11_4_65_7_523_4]
+G c Z b b [arccot test_tone_frames__long_suite__fm__fun 170 13 11_4_65_7_523_4]
+G c Z b b [sinh test_tone_frames__long_suite__fm__fun 178 13 11_4_65_7_523_4]
+G c Z b b [cosh test_tone_frames__long_suite__fm__fun 181 13 11_4_65_7_523_4]
+G c Z b b [tanh test_tone_frames__long_suite__fm__fun 185 13 11_4_65_7_523_4]
+G c Z b b [coth test_tone_frames__long_suite__fm__fun 189 13 11_4_65_7_523_4]
+G c Z b b [arcsinh test_tone_frames__long_suite__fm__fun 193 13 11_4_65_7_523_4]
+G c Z b b [arccosh test_tone_frames__long_suite__fm__fun 196 13 11_4_65_7_523_4]
+G c Z b b [arctanh test_tone_frames__long_suite__fm__fun 201 13 11_4_65_7_523_4]
+G c Z b b [arccoth test_tone_frames__long_suite__fm__fun 205 13 11_4_65_7_523_4]
+G c Z b b [sin test_tone_frames__long_suite__fm__fun__aux 54 13 45_4_11_4_65_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__fm__fun__aux 63 13 45_4_11_4_65_7_523_4]
+G c Z b b [tan test_tone_frames__long_suite__fm__fun__aux 72 13 45_4_11_4_65_7_523_4]
+G c Z b b [exp test_tone_frames__long_suite__fm__fun__aux 81 13 45_4_11_4_65_7_523_4]
+G c Z b b [sqrt test_tone_frames__long_suite__fm__fun__aux 90 13 45_4_11_4_65_7_523_4]
+G c Z b b [log test_tone_frames__long_suite__fm__fun__aux 99 13 45_4_11_4_65_7_523_4]
+G c Z b b [acos test_tone_frames__long_suite__fm__fun__aux 108 13 45_4_11_4_65_7_523_4]
+G c Z b b [asin test_tone_frames__long_suite__fm__fun__aux 117 13 45_4_11_4_65_7_523_4]
+G c Z b b [atan test_tone_frames__long_suite__fm__fun__aux 126 13 45_4_11_4_65_7_523_4]
+G c Z b b [sinh test_tone_frames__long_suite__fm__fun__aux 135 13 45_4_11_4_65_7_523_4]
+G c Z b b [cosh test_tone_frames__long_suite__fm__fun__aux 144 13 45_4_11_4_65_7_523_4]
+G c Z b b [tanh test_tone_frames__long_suite__fm__fun__aux 153 13 45_4_11_4_65_7_523_4]
+G c Z b b [pow test_tone_frames__long_suite__fm__fun__aux 162 13 45_4_11_4_65_7_523_4]
+G c Z b b [exp_strict test_tone_frames__long_suite__fm__fun 65 13 11_4_65_7_523_4]
+G c Z b b [local_atan test_tone_frames__long_suite__fm__fun 69 13 11_4_65_7_523_4]
+G c Z b b [long_float_pairIP test_tone_frames__long_suite__fm 15 9 65_7_523_4]
+G c Z b b [is_pow2 test_tone_frames__long_suite__fm 21 13 65_7_523_4]
+G c Z b b [buffer test_tone_frames__long_suite__fm 32 14 65_7_523_4]
+G c Z b b [size test_tone_frames__long_suite__fm 40 14 65_7_523_4]
+G c Z b b [samples test_tone_frames__long_suite__fm 47 14 65_7_523_4]
+G c Z b b [window_hop test_tone_frames__long_suite__fm 55 14 65_7_523_4]
+G c Z b b [work_size test_tone_frames__long_suite__fm 66 13 65_7_523_4]
+G c Z b b [layout test_tone_frames__long_suite__fm 80 14 65_7_523_4]
+G c Z b b [put test_tone_frames__long_suite__fm 106 14 65_7_523_4]
+G c Z b b [check_fail test_tone_frames__long_suite__fm 116 14 65_7_523_4]
+G c Z b b [phase test_tone_frames__long_suite__fm 124 13 65_7_523_4]
+G c Z b b [direct test_tone_frames__long_suite__fm 144 14 65_7_523_4]
+G c Z b b [butterfly test_tone_frames__long_suite__fm 176 14 65_7_523_4]
+G c Z b b [transform test_tone_frames__long_suite__fm 215 14 65_7_523_4]
+G c Z b b [weight test_tone_frames__long_suite__fm 296 13 65_7_523_4]
+G c Z b b [inverse_layout test_tone_frames__long_suite__fm 324 14 65_7_523_4]
+G c Z b b [inverse_frame test_tone_frames__long_suite__fm 383 14 65_7_523_4]
+G c Z b b [noise test_tone_frames__long_suite__fm 475 14 65_7_523_4]
+G c Z b b [sigma test_tone_frames__long_suite__fm 487 13 65_7_523_4]
+G c Z b b [fill_variance test_tone_frames__long_suite__fm 490 14 65_7_523_4]
+G c Z b b [analytic_layout test_tone_frames__long_suite__fm 595 14 65_7_523_4]
+G c Z b b [hilbert test_tone_frames__long_suite__fm 658 13 65_7_523_4]
+G c Z b b [analytic_variance test_tone_frames__long_suite__fm 680 14 65_7_523_4]
+G c Z b b [polar test_tone_frames__long_suite__un 30 14 68_7_523_4]
+G c Z b b [polar_valueIP test_tone_frames__long_suite__un 14 9 68_7_523_4]
+G c Z b b [from_f64 test_tone_frames__long_suite__un__ops 13 13 7_4_68_7_523_4]
+G c Z b b [to_f64 test_tone_frames__long_suite__un__ops 16 13 7_4_68_7_523_4]
+G c Z b b [is_finite test_tone_frames__long_suite__un__ops 19 13 7_4_68_7_523_4]
+G c Z b b [round test_tone_frames__long_suite__un__ops 22 13 7_4_68_7_523_4]
+G c Z b b [sqrt test_tone_frames__long_suite__un__ops 24 13 7_4_68_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__un__ops 26 13 7_4_68_7_523_4]
+G c Z b b [ln test_tone_frames__long_suite__un__ops 28 13 7_4_68_7_523_4]
+G c Z b b [exp test_tone_frames__long_suite__un__ops 30 13 7_4_68_7_523_4]
+G c Z b b [sin_cos test_tone_frames__long_suite__un__ops 32 14 7_4_68_7_523_4]
+G c Z b b [atan2 test_tone_frames__long_suite__un__ops 35 13 7_4_68_7_523_4]
+G c Z b b [hypot test_tone_frames__long_suite__un__ops 38 13 7_4_68_7_523_4]
+G c Z b b [sqrt test_tone_frames__long_suite__un__ops__fun 53 13 7_4_7_4_68_7_523_4]
+G c Z b b [log test_tone_frames__long_suite__un__ops__fun 76 13 7_4_7_4_68_7_523_4]
+G c Z b b [log test_tone_frames__long_suite__un__ops__fun 80 13 7_4_7_4_68_7_523_4]
+G c Z b b [exp test_tone_frames__long_suite__un__ops__fun 84 13 7_4_7_4_68_7_523_4]
+G c Z b b [Oexpon test_tone_frames__long_suite__un__ops__fun 87 13 7_4_7_4_68_7_523_4]
+G c Z b b [sin test_tone_frames__long_suite__un__ops__fun 95 13 7_4_7_4_68_7_523_4]
+G c Z b b [sin test_tone_frames__long_suite__un__ops__fun 100 13 7_4_7_4_68_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__un__ops__fun 105 13 7_4_7_4_68_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__un__ops__fun 110 13 7_4_7_4_68_7_523_4]
+G c Z b b [tan test_tone_frames__long_suite__un__ops__fun 115 13 7_4_7_4_68_7_523_4]
+G c Z b b [tan test_tone_frames__long_suite__un__ops__fun 118 13 7_4_7_4_68_7_523_4]
+G c Z b b [cot test_tone_frames__long_suite__un__ops__fun 123 13 7_4_7_4_68_7_523_4]
+G c Z b b [cot test_tone_frames__long_suite__un__ops__fun 126 13 7_4_7_4_68_7_523_4]
+G c Z b b [arcsin test_tone_frames__long_suite__un__ops__fun 132 13 7_4_7_4_68_7_523_4]
+G c Z b b [arcsin test_tone_frames__long_suite__un__ops__fun 136 13 7_4_7_4_68_7_523_4]
+G c Z b b [arccos test_tone_frames__long_suite__un__ops__fun 140 13 7_4_7_4_68_7_523_4]
+G c Z b b [arccos test_tone_frames__long_suite__un__ops__fun 144 13 7_4_7_4_68_7_523_4]
+G c Z b b [arctan test_tone_frames__long_suite__un__ops__fun 148 13 7_4_7_4_68_7_523_4]
+G c Z b b [arctan test_tone_frames__long_suite__un__ops__fun 155 13 7_4_7_4_68_7_523_4]
+G c Z b b [arccot test_tone_frames__long_suite__un__ops__fun 163 13 7_4_7_4_68_7_523_4]
+G c Z b b [arccot test_tone_frames__long_suite__un__ops__fun 170 13 7_4_7_4_68_7_523_4]
+G c Z b b [sinh test_tone_frames__long_suite__un__ops__fun 178 13 7_4_7_4_68_7_523_4]
+G c Z b b [cosh test_tone_frames__long_suite__un__ops__fun 181 13 7_4_7_4_68_7_523_4]
+G c Z b b [tanh test_tone_frames__long_suite__un__ops__fun 185 13 7_4_7_4_68_7_523_4]
+G c Z b b [coth test_tone_frames__long_suite__un__ops__fun 189 13 7_4_7_4_68_7_523_4]
+G c Z b b [arcsinh test_tone_frames__long_suite__un__ops__fun 193 13 7_4_7_4_68_7_523_4]
+G c Z b b [arccosh test_tone_frames__long_suite__un__ops__fun 196 13 7_4_7_4_68_7_523_4]
+G c Z b b [arctanh test_tone_frames__long_suite__un__ops__fun 201 13 7_4_7_4_68_7_523_4]
+G c Z b b [arccoth test_tone_frames__long_suite__un__ops__fun 205 13 7_4_7_4_68_7_523_4]
+G c Z b b [sin test_tone_frames__long_suite__un__ops__fun__aux 54 13 45_4_7_4_7_4_68_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__un__ops__fun__aux 63 13 45_4_7_4_7_4_68_7_523_4]
+G c Z b b [tan test_tone_frames__long_suite__un__ops__fun__aux 72 13 45_4_7_4_7_4_68_7_523_4]
+G c Z b b [exp test_tone_frames__long_suite__un__ops__fun__aux 81 13 45_4_7_4_7_4_68_7_523_4]
+G c Z b b [sqrt test_tone_frames__long_suite__un__ops__fun__aux 90 13 45_4_7_4_7_4_68_7_523_4]
+G c Z b b [log test_tone_frames__long_suite__un__ops__fun__aux 99 13 45_4_7_4_7_4_68_7_523_4]
+G c Z b b [acos test_tone_frames__long_suite__un__ops__fun__aux 108 13 45_4_7_4_7_4_68_7_523_4]
+G c Z b b [asin test_tone_frames__long_suite__un__ops__fun__aux 117 13 45_4_7_4_7_4_68_7_523_4]
+G c Z b b [atan test_tone_frames__long_suite__un__ops__fun__aux 126 13 45_4_7_4_7_4_68_7_523_4]
+G c Z b b [sinh test_tone_frames__long_suite__un__ops__fun__aux 135 13 45_4_7_4_7_4_68_7_523_4]
+G c Z b b [cosh test_tone_frames__long_suite__un__ops__fun__aux 144 13 45_4_7_4_7_4_68_7_523_4]
+G c Z b b [tanh test_tone_frames__long_suite__un__ops__fun__aux 153 13 45_4_7_4_7_4_68_7_523_4]
+G c Z b b [pow test_tone_frames__long_suite__un__ops__fun__aux 162 13 45_4_7_4_7_4_68_7_523_4]
+G c Z b b [exp_strict test_tone_frames__long_suite__un__ops__fun 65 13 7_4_7_4_68_7_523_4]
+G c Z b b [local_atan test_tone_frames__long_suite__un__ops__fun 69 13 7_4_7_4_68_7_523_4]
+G c Z b b [root test_tone_frames__long_suite__un 9 13 68_7_523_4]
+G c Z b b [from_f64 test_tone_frames__long_suite__ops 13 13 69_7_523_4]
+G c Z b b [to_f64 test_tone_frames__long_suite__ops 16 13 69_7_523_4]
+G c Z b b [is_finite test_tone_frames__long_suite__ops 19 13 69_7_523_4]
+G c Z b b [round test_tone_frames__long_suite__ops 22 13 69_7_523_4]
+G c Z b b [sqrt test_tone_frames__long_suite__ops 24 13 69_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__ops 26 13 69_7_523_4]
+G c Z b b [ln test_tone_frames__long_suite__ops 28 13 69_7_523_4]
+G c Z b b [exp test_tone_frames__long_suite__ops 30 13 69_7_523_4]
+G c Z b b [sin_cos test_tone_frames__long_suite__ops 32 14 69_7_523_4]
+G c Z b b [atan2 test_tone_frames__long_suite__ops 35 13 69_7_523_4]
+G c Z b b [hypot test_tone_frames__long_suite__ops 38 13 69_7_523_4]
+G c Z b b [sqrt test_tone_frames__long_suite__ops__fun 53 13 7_4_69_7_523_4]
+G c Z b b [log test_tone_frames__long_suite__ops__fun 76 13 7_4_69_7_523_4]
+G c Z b b [log test_tone_frames__long_suite__ops__fun 80 13 7_4_69_7_523_4]
+G c Z b b [exp test_tone_frames__long_suite__ops__fun 84 13 7_4_69_7_523_4]
+G c Z b b [Oexpon test_tone_frames__long_suite__ops__fun 87 13 7_4_69_7_523_4]
+G c Z b b [sin test_tone_frames__long_suite__ops__fun 95 13 7_4_69_7_523_4]
+G c Z b b [sin test_tone_frames__long_suite__ops__fun 100 13 7_4_69_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__ops__fun 105 13 7_4_69_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__ops__fun 110 13 7_4_69_7_523_4]
+G c Z b b [tan test_tone_frames__long_suite__ops__fun 115 13 7_4_69_7_523_4]
+G c Z b b [tan test_tone_frames__long_suite__ops__fun 118 13 7_4_69_7_523_4]
+G c Z b b [cot test_tone_frames__long_suite__ops__fun 123 13 7_4_69_7_523_4]
+G c Z b b [cot test_tone_frames__long_suite__ops__fun 126 13 7_4_69_7_523_4]
+G c Z b b [arcsin test_tone_frames__long_suite__ops__fun 132 13 7_4_69_7_523_4]
+G c Z b b [arcsin test_tone_frames__long_suite__ops__fun 136 13 7_4_69_7_523_4]
+G c Z b b [arccos test_tone_frames__long_suite__ops__fun 140 13 7_4_69_7_523_4]
+G c Z b b [arccos test_tone_frames__long_suite__ops__fun 144 13 7_4_69_7_523_4]
+G c Z b b [arctan test_tone_frames__long_suite__ops__fun 148 13 7_4_69_7_523_4]
+G c Z b b [arctan test_tone_frames__long_suite__ops__fun 155 13 7_4_69_7_523_4]
+G c Z b b [arccot test_tone_frames__long_suite__ops__fun 163 13 7_4_69_7_523_4]
+G c Z b b [arccot test_tone_frames__long_suite__ops__fun 170 13 7_4_69_7_523_4]
+G c Z b b [sinh test_tone_frames__long_suite__ops__fun 178 13 7_4_69_7_523_4]
+G c Z b b [cosh test_tone_frames__long_suite__ops__fun 181 13 7_4_69_7_523_4]
+G c Z b b [tanh test_tone_frames__long_suite__ops__fun 185 13 7_4_69_7_523_4]
+G c Z b b [coth test_tone_frames__long_suite__ops__fun 189 13 7_4_69_7_523_4]
+G c Z b b [arcsinh test_tone_frames__long_suite__ops__fun 193 13 7_4_69_7_523_4]
+G c Z b b [arccosh test_tone_frames__long_suite__ops__fun 196 13 7_4_69_7_523_4]
+G c Z b b [arctanh test_tone_frames__long_suite__ops__fun 201 13 7_4_69_7_523_4]
+G c Z b b [arccoth test_tone_frames__long_suite__ops__fun 205 13 7_4_69_7_523_4]
+G c Z b b [sin test_tone_frames__long_suite__ops__fun__aux 54 13 45_4_7_4_69_7_523_4]
+G c Z b b [cos test_tone_frames__long_suite__ops__fun__aux 63 13 45_4_7_4_69_7_523_4]
+G c Z b b [tan test_tone_frames__long_suite__ops__fun__aux 72 13 45_4_7_4_69_7_523_4]
+G c Z b b [exp test_tone_frames__long_suite__ops__fun__aux 81 13 45_4_7_4_69_7_523_4]
+G c Z b b [sqrt test_tone_frames__long_suite__ops__fun__aux 90 13 45_4_7_4_69_7_523_4]
+G c Z b b [log test_tone_frames__long_suite__ops__fun__aux 99 13 45_4_7_4_69_7_523_4]
+G c Z b b [acos test_tone_frames__long_suite__ops__fun__aux 108 13 45_4_7_4_69_7_523_4]
+G c Z b b [asin test_tone_frames__long_suite__ops__fun__aux 117 13 45_4_7_4_69_7_523_4]
+G c Z b b [atan test_tone_frames__long_suite__ops__fun__aux 126 13 45_4_7_4_69_7_523_4]
+G c Z b b [sinh test_tone_frames__long_suite__ops__fun__aux 135 13 45_4_7_4_69_7_523_4]
+G c Z b b [cosh test_tone_frames__long_suite__ops__fun__aux 144 13 45_4_7_4_69_7_523_4]
+G c Z b b [tanh test_tone_frames__long_suite__ops__fun__aux 153 13 45_4_7_4_69_7_523_4]
+G c Z b b [pow test_tone_frames__long_suite__ops__fun__aux 162 13 45_4_7_4_69_7_523_4]
+G c Z b b [exp_strict test_tone_frames__long_suite__ops__fun 65 13 7_4_69_7_523_4]
+G c Z b b [local_atan test_tone_frames__long_suite__ops__fun 69 13 7_4_69_7_523_4]
+G c Z b b [names test_tone_frames__long_suite 78 16 523_4]
+G c Z b b [signal test_tone_frames__long_suite 86 16 523_4]
+G c Z b b [list test_tone_frames__long_suite 99 16 523_4]
+G c Z b b [hann test_tone_frames__long_suite 186 16 523_4]
+G c Z b b [cot test_tone_frames__long_suite 454 16 523_4]
+G c Z b b [float_arrayIP test_tone_frames 520 9 none]
+G c Z b b [replay_tone test_tone_frames__float_suite 43 17 524_4]
+G c Z b b [replay_polar test_tone_frames__float_suite 44 17 524_4]
+G c Z b b [replay_frames test_tone_frames__float_suite 45 17 524_4]
+G c Z b b [naff_two_tones test_tone_frames__float_suite 46 17 524_4]
+G c Z b b [tone_properties test_tone_frames__float_suite 47 17 524_4]
+G c Z b b [tone_errors test_tone_frames__float_suite 49 17 524_4]
+G c Z b b [polar_errors test_tone_frames__float_suite 50 17 524_4]
+G c Z b b [frame_round_trip test_tone_frames__float_suite 51 17 524_4]
+G c Z b b [frame_errors test_tone_frames__float_suite 53 17 524_4]
+G c Z b b [uncertainties test_tone_frames__float_suite 54 17 524_4]
+G c Z b b [complexIP test_tone_frames__float_suite__ct 9 9 58_7_524_4]
+G c Z b b [new_complex test_tone_frames__float_suite__ct 16 13 58_7_524_4]
+G c Z b b [complex_varianceIP test_tone_frames__float_suite__ct 19 9 58_7_524_4]
+G c Z b b [complex_arrayIP test_tone_frames__float_suite 61 12 524_4]
+G c Z b b [tone_frequency test_tone_frames__float_suite__tn 23 14 63_7_524_4]
+G c Z b b [tone_frequency_u test_tone_frames__float_suite__tn 36 14 63_7_524_4]
+G c Z b b [naff test_tone_frames__float_suite__tn 49 14 63_7_524_4]
+G c Z b b [from_f64 test_tone_frames__float_suite__tn__ops 13 13 8_4_63_7_524_4]
+G c Z b b [to_f64 test_tone_frames__float_suite__tn__ops 16 13 8_4_63_7_524_4]
+G c Z b b [is_finite test_tone_frames__float_suite__tn__ops 19 13 8_4_63_7_524_4]
+G c Z b b [round test_tone_frames__float_suite__tn__ops 22 13 8_4_63_7_524_4]
+G c Z b b [sqrt test_tone_frames__float_suite__tn__ops 24 13 8_4_63_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__tn__ops 26 13 8_4_63_7_524_4]
+G c Z b b [ln test_tone_frames__float_suite__tn__ops 28 13 8_4_63_7_524_4]
+G c Z b b [exp test_tone_frames__float_suite__tn__ops 30 13 8_4_63_7_524_4]
+G c Z b b [sin_cos test_tone_frames__float_suite__tn__ops 32 14 8_4_63_7_524_4]
+G c Z b b [atan2 test_tone_frames__float_suite__tn__ops 35 13 8_4_63_7_524_4]
+G c Z b b [hypot test_tone_frames__float_suite__tn__ops 38 13 8_4_63_7_524_4]
+G c Z b b [sqrt test_tone_frames__float_suite__tn__ops__fun 53 13 7_4_8_4_63_7_524_4]
+G c Z b b [log test_tone_frames__float_suite__tn__ops__fun 76 13 7_4_8_4_63_7_524_4]
+G c Z b b [log test_tone_frames__float_suite__tn__ops__fun 80 13 7_4_8_4_63_7_524_4]
+G c Z b b [exp test_tone_frames__float_suite__tn__ops__fun 84 13 7_4_8_4_63_7_524_4]
+G c Z b b [Oexpon test_tone_frames__float_suite__tn__ops__fun 87 13 7_4_8_4_63_7_524_4]
+G c Z b b [sin test_tone_frames__float_suite__tn__ops__fun 95 13 7_4_8_4_63_7_524_4]
+G c Z b b [sin test_tone_frames__float_suite__tn__ops__fun 100 13 7_4_8_4_63_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__tn__ops__fun 105 13 7_4_8_4_63_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__tn__ops__fun 110 13 7_4_8_4_63_7_524_4]
+G c Z b b [tan test_tone_frames__float_suite__tn__ops__fun 115 13 7_4_8_4_63_7_524_4]
+G c Z b b [tan test_tone_frames__float_suite__tn__ops__fun 118 13 7_4_8_4_63_7_524_4]
+G c Z b b [cot test_tone_frames__float_suite__tn__ops__fun 123 13 7_4_8_4_63_7_524_4]
+G c Z b b [cot test_tone_frames__float_suite__tn__ops__fun 126 13 7_4_8_4_63_7_524_4]
+G c Z b b [arcsin test_tone_frames__float_suite__tn__ops__fun 132 13 7_4_8_4_63_7_524_4]
+G c Z b b [arcsin test_tone_frames__float_suite__tn__ops__fun 136 13 7_4_8_4_63_7_524_4]
+G c Z b b [arccos test_tone_frames__float_suite__tn__ops__fun 140 13 7_4_8_4_63_7_524_4]
+G c Z b b [arccos test_tone_frames__float_suite__tn__ops__fun 144 13 7_4_8_4_63_7_524_4]
+G c Z b b [arctan test_tone_frames__float_suite__tn__ops__fun 148 13 7_4_8_4_63_7_524_4]
+G c Z b b [arctan test_tone_frames__float_suite__tn__ops__fun 155 13 7_4_8_4_63_7_524_4]
+G c Z b b [arccot test_tone_frames__float_suite__tn__ops__fun 163 13 7_4_8_4_63_7_524_4]
+G c Z b b [arccot test_tone_frames__float_suite__tn__ops__fun 170 13 7_4_8_4_63_7_524_4]
+G c Z b b [sinh test_tone_frames__float_suite__tn__ops__fun 178 13 7_4_8_4_63_7_524_4]
+G c Z b b [cosh test_tone_frames__float_suite__tn__ops__fun 181 13 7_4_8_4_63_7_524_4]
+G c Z b b [tanh test_tone_frames__float_suite__tn__ops__fun 185 13 7_4_8_4_63_7_524_4]
+G c Z b b [coth test_tone_frames__float_suite__tn__ops__fun 189 13 7_4_8_4_63_7_524_4]
+G c Z b b [arcsinh test_tone_frames__float_suite__tn__ops__fun 193 13 7_4_8_4_63_7_524_4]
+G c Z b b [arccosh test_tone_frames__float_suite__tn__ops__fun 196 13 7_4_8_4_63_7_524_4]
+G c Z b b [arctanh test_tone_frames__float_suite__tn__ops__fun 201 13 7_4_8_4_63_7_524_4]
+G c Z b b [arccoth test_tone_frames__float_suite__tn__ops__fun 205 13 7_4_8_4_63_7_524_4]
+G c Z b b [sin test_tone_frames__float_suite__tn__ops__fun__aux 54 13 45_4_7_4_8_4_63_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__tn__ops__fun__aux 63 13 45_4_7_4_8_4_63_7_524_4]
+G c Z b b [tan test_tone_frames__float_suite__tn__ops__fun__aux 72 13 45_4_7_4_8_4_63_7_524_4]
+G c Z b b [exp test_tone_frames__float_suite__tn__ops__fun__aux 81 13 45_4_7_4_8_4_63_7_524_4]
+G c Z b b [sqrt test_tone_frames__float_suite__tn__ops__fun__aux 90 13 45_4_7_4_8_4_63_7_524_4]
+G c Z b b [log test_tone_frames__float_suite__tn__ops__fun__aux 99 13 45_4_7_4_8_4_63_7_524_4]
+G c Z b b [acos test_tone_frames__float_suite__tn__ops__fun__aux 108 13 45_4_7_4_8_4_63_7_524_4]
+G c Z b b [asin test_tone_frames__float_suite__tn__ops__fun__aux 117 13 45_4_7_4_8_4_63_7_524_4]
+G c Z b b [atan test_tone_frames__float_suite__tn__ops__fun__aux 126 13 45_4_7_4_8_4_63_7_524_4]
+G c Z b b [sinh test_tone_frames__float_suite__tn__ops__fun__aux 135 13 45_4_7_4_8_4_63_7_524_4]
+G c Z b b [cosh test_tone_frames__float_suite__tn__ops__fun__aux 144 13 45_4_7_4_8_4_63_7_524_4]
+G c Z b b [tanh test_tone_frames__float_suite__tn__ops__fun__aux 153 13 45_4_7_4_8_4_63_7_524_4]
+G c Z b b [pow test_tone_frames__float_suite__tn__ops__fun__aux 162 13 45_4_7_4_8_4_63_7_524_4]
+G c Z b b [exp_strict test_tone_frames__float_suite__tn__ops__fun 65 13 7_4_8_4_63_7_524_4]
+G c Z b b [local_atan test_tone_frames__float_suite__tn__ops__fun 69 13 7_4_8_4_63_7_524_4]
+G c Z b b [from_f64 test_tone_frames__float_suite__tn__long_ops 13 13 9_4_63_7_524_4]
+G c Z b b [to_f64 test_tone_frames__float_suite__tn__long_ops 16 13 9_4_63_7_524_4]
+G c Z b b [is_finite test_tone_frames__float_suite__tn__long_ops 19 13 9_4_63_7_524_4]
+G c Z b b [round test_tone_frames__float_suite__tn__long_ops 22 13 9_4_63_7_524_4]
+G c Z b b [sqrt test_tone_frames__float_suite__tn__long_ops 24 13 9_4_63_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__tn__long_ops 26 13 9_4_63_7_524_4]
+G c Z b b [ln test_tone_frames__float_suite__tn__long_ops 28 13 9_4_63_7_524_4]
+G c Z b b [exp test_tone_frames__float_suite__tn__long_ops 30 13 9_4_63_7_524_4]
+G c Z b b [sin_cos test_tone_frames__float_suite__tn__long_ops 32 14 9_4_63_7_524_4]
+G c Z b b [atan2 test_tone_frames__float_suite__tn__long_ops 35 13 9_4_63_7_524_4]
+G c Z b b [hypot test_tone_frames__float_suite__tn__long_ops 38 13 9_4_63_7_524_4]
+G c Z b b [sqrt test_tone_frames__float_suite__tn__long_ops__fun 53 13 7_4_9_4_63_7_524_4]
+G c Z b b [log test_tone_frames__float_suite__tn__long_ops__fun 76 13 7_4_9_4_63_7_524_4]
+G c Z b b [log test_tone_frames__float_suite__tn__long_ops__fun 80 13 7_4_9_4_63_7_524_4]
+G c Z b b [exp test_tone_frames__float_suite__tn__long_ops__fun 84 13 7_4_9_4_63_7_524_4]
+G c Z b b [Oexpon test_tone_frames__float_suite__tn__long_ops__fun 87 13 7_4_9_4_63_7_524_4]
+G c Z b b [sin test_tone_frames__float_suite__tn__long_ops__fun 95 13 7_4_9_4_63_7_524_4]
+G c Z b b [sin test_tone_frames__float_suite__tn__long_ops__fun 100 13 7_4_9_4_63_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__tn__long_ops__fun 105 13 7_4_9_4_63_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__tn__long_ops__fun 110 13 7_4_9_4_63_7_524_4]
+G c Z b b [tan test_tone_frames__float_suite__tn__long_ops__fun 115 13 7_4_9_4_63_7_524_4]
+G c Z b b [tan test_tone_frames__float_suite__tn__long_ops__fun 118 13 7_4_9_4_63_7_524_4]
+G c Z b b [cot test_tone_frames__float_suite__tn__long_ops__fun 123 13 7_4_9_4_63_7_524_4]
+G c Z b b [cot test_tone_frames__float_suite__tn__long_ops__fun 126 13 7_4_9_4_63_7_524_4]
+G c Z b b [arcsin test_tone_frames__float_suite__tn__long_ops__fun 132 13 7_4_9_4_63_7_524_4]
+G c Z b b [arcsin test_tone_frames__float_suite__tn__long_ops__fun 136 13 7_4_9_4_63_7_524_4]
+G c Z b b [arccos test_tone_frames__float_suite__tn__long_ops__fun 140 13 7_4_9_4_63_7_524_4]
+G c Z b b [arccos test_tone_frames__float_suite__tn__long_ops__fun 144 13 7_4_9_4_63_7_524_4]
+G c Z b b [arctan test_tone_frames__float_suite__tn__long_ops__fun 148 13 7_4_9_4_63_7_524_4]
+G c Z b b [arctan test_tone_frames__float_suite__tn__long_ops__fun 155 13 7_4_9_4_63_7_524_4]
+G c Z b b [arccot test_tone_frames__float_suite__tn__long_ops__fun 163 13 7_4_9_4_63_7_524_4]
+G c Z b b [arccot test_tone_frames__float_suite__tn__long_ops__fun 170 13 7_4_9_4_63_7_524_4]
+G c Z b b [sinh test_tone_frames__float_suite__tn__long_ops__fun 178 13 7_4_9_4_63_7_524_4]
+G c Z b b [cosh test_tone_frames__float_suite__tn__long_ops__fun 181 13 7_4_9_4_63_7_524_4]
+G c Z b b [tanh test_tone_frames__float_suite__tn__long_ops__fun 185 13 7_4_9_4_63_7_524_4]
+G c Z b b [coth test_tone_frames__float_suite__tn__long_ops__fun 189 13 7_4_9_4_63_7_524_4]
+G c Z b b [arcsinh test_tone_frames__float_suite__tn__long_ops__fun 193 13 7_4_9_4_63_7_524_4]
+G c Z b b [arccosh test_tone_frames__float_suite__tn__long_ops__fun 196 13 7_4_9_4_63_7_524_4]
+G c Z b b [arctanh test_tone_frames__float_suite__tn__long_ops__fun 201 13 7_4_9_4_63_7_524_4]
+G c Z b b [arccoth test_tone_frames__float_suite__tn__long_ops__fun 205 13 7_4_9_4_63_7_524_4]
+G c Z b b [sin test_tone_frames__float_suite__tn__long_ops__fun__aux 54 13 45_4_7_4_9_4_63_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__tn__long_ops__fun__aux 63 13 45_4_7_4_9_4_63_7_524_4]
+G c Z b b [tan test_tone_frames__float_suite__tn__long_ops__fun__aux 72 13 45_4_7_4_9_4_63_7_524_4]
+G c Z b b [exp test_tone_frames__float_suite__tn__long_ops__fun__aux 81 13 45_4_7_4_9_4_63_7_524_4]
+G c Z b b [sqrt test_tone_frames__float_suite__tn__long_ops__fun__aux 90 13 45_4_7_4_9_4_63_7_524_4]
+G c Z b b [log test_tone_frames__float_suite__tn__long_ops__fun__aux 99 13 45_4_7_4_9_4_63_7_524_4]
+G c Z b b [acos test_tone_frames__float_suite__tn__long_ops__fun__aux 108 13 45_4_7_4_9_4_63_7_524_4]
+G c Z b b [asin test_tone_frames__float_suite__tn__long_ops__fun__aux 117 13 45_4_7_4_9_4_63_7_524_4]
+G c Z b b [atan test_tone_frames__float_suite__tn__long_ops__fun__aux 126 13 45_4_7_4_9_4_63_7_524_4]
+G c Z b b [sinh test_tone_frames__float_suite__tn__long_ops__fun__aux 135 13 45_4_7_4_9_4_63_7_524_4]
+G c Z b b [cosh test_tone_frames__float_suite__tn__long_ops__fun__aux 144 13 45_4_7_4_9_4_63_7_524_4]
+G c Z b b [tanh test_tone_frames__float_suite__tn__long_ops__fun__aux 153 13 45_4_7_4_9_4_63_7_524_4]
+G c Z b b [pow test_tone_frames__float_suite__tn__long_ops__fun__aux 162 13 45_4_7_4_9_4_63_7_524_4]
+G c Z b b [exp_strict test_tone_frames__float_suite__tn__long_ops__fun 65 13 7_4_9_4_63_7_524_4]
+G c Z b b [local_atan test_tone_frames__float_suite__tn__long_ops__fun 69 13 7_4_9_4_63_7_524_4]
+G c Z b b [real_of test_tone_frames__float_suite__tn 13 13 63_7_524_4]
+G c Z b b [hann test_tone_frames__float_suite__tn 16 13 63_7_524_4]
+G c Z b b [finite test_tone_frames__float_suite__tn 19 13 63_7_524_4]
+G c Z b b [check test_tone_frames__float_suite__tn 22 14 63_7_524_4]
+G c Z b b [load test_tone_frames__float_suite__tn 36 14 63_7_524_4]
+G c Z b b [bin_power test_tone_frames__float_suite__tn 52 13 63_7_524_4]
+G c Z b b [pairIP test_tone_frames__float_suite__tn 74 9 63_7_524_4]
+G c Z b b [sumsIP test_tone_frames__float_suite__tn 79 9 63_7_524_4]
+G c Z b b [make_sums test_tone_frames__float_suite__tn 83 13 63_7_524_4]
+G c Z b b [slopes test_tone_frames__float_suite__tn 108 14 63_7_524_4]
+G c Z b b [wrap test_tone_frames__float_suite__tn 120 13 63_7_524_4]
+G c Z b b [refine test_tone_frames__float_suite__tn 124 14 63_7_524_4]
+G c Z b b [peak test_tone_frames__float_suite__tn 154 14 63_7_524_4]
+G c Z b b [sigma test_tone_frames__float_suite__tn 211 13 63_7_524_4]
+G c Z b b [check_std_dev test_tone_frames__float_suite__tn 216 14 63_7_524_4]
+G c Z b b [variance_sum test_tone_frames__float_suite__tn 232 13 63_7_524_4]
+G c Z b b [remove test_tone_frames__float_suite__tn 305 14 63_7_524_4]
+G c Z b b [variance_arrayIP test_tone_frames__float_suite 62 12 524_4]
+G c Z b b [stft test_tone_frames__float_suite__fm 26 14 65_7_524_4]
+G c Z b b [istft test_tone_frames__float_suite__fm 41 14 65_7_524_4]
+G c Z b b [stft_u test_tone_frames__float_suite__fm 56 14 65_7_524_4]
+G c Z b b [analytic_signal test_tone_frames__float_suite__fm 71 14 65_7_524_4]
+G c Z b b [analytic_signal_u test_tone_frames__float_suite__fm 82 14 65_7_524_4]
+G c Z b b [from_f64 test_tone_frames__float_suite__fm__ops 13 13 9_4_65_7_524_4]
+G c Z b b [to_f64 test_tone_frames__float_suite__fm__ops 16 13 9_4_65_7_524_4]
+G c Z b b [is_finite test_tone_frames__float_suite__fm__ops 19 13 9_4_65_7_524_4]
+G c Z b b [round test_tone_frames__float_suite__fm__ops 22 13 9_4_65_7_524_4]
+G c Z b b [sqrt test_tone_frames__float_suite__fm__ops 24 13 9_4_65_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__fm__ops 26 13 9_4_65_7_524_4]
+G c Z b b [ln test_tone_frames__float_suite__fm__ops 28 13 9_4_65_7_524_4]
+G c Z b b [exp test_tone_frames__float_suite__fm__ops 30 13 9_4_65_7_524_4]
+G c Z b b [sin_cos test_tone_frames__float_suite__fm__ops 32 14 9_4_65_7_524_4]
+G c Z b b [atan2 test_tone_frames__float_suite__fm__ops 35 13 9_4_65_7_524_4]
+G c Z b b [hypot test_tone_frames__float_suite__fm__ops 38 13 9_4_65_7_524_4]
+G c Z b b [sqrt test_tone_frames__float_suite__fm__ops__fun 53 13 7_4_9_4_65_7_524_4]
+G c Z b b [log test_tone_frames__float_suite__fm__ops__fun 76 13 7_4_9_4_65_7_524_4]
+G c Z b b [log test_tone_frames__float_suite__fm__ops__fun 80 13 7_4_9_4_65_7_524_4]
+G c Z b b [exp test_tone_frames__float_suite__fm__ops__fun 84 13 7_4_9_4_65_7_524_4]
+G c Z b b [Oexpon test_tone_frames__float_suite__fm__ops__fun 87 13 7_4_9_4_65_7_524_4]
+G c Z b b [sin test_tone_frames__float_suite__fm__ops__fun 95 13 7_4_9_4_65_7_524_4]
+G c Z b b [sin test_tone_frames__float_suite__fm__ops__fun 100 13 7_4_9_4_65_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__fm__ops__fun 105 13 7_4_9_4_65_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__fm__ops__fun 110 13 7_4_9_4_65_7_524_4]
+G c Z b b [tan test_tone_frames__float_suite__fm__ops__fun 115 13 7_4_9_4_65_7_524_4]
+G c Z b b [tan test_tone_frames__float_suite__fm__ops__fun 118 13 7_4_9_4_65_7_524_4]
+G c Z b b [cot test_tone_frames__float_suite__fm__ops__fun 123 13 7_4_9_4_65_7_524_4]
+G c Z b b [cot test_tone_frames__float_suite__fm__ops__fun 126 13 7_4_9_4_65_7_524_4]
+G c Z b b [arcsin test_tone_frames__float_suite__fm__ops__fun 132 13 7_4_9_4_65_7_524_4]
+G c Z b b [arcsin test_tone_frames__float_suite__fm__ops__fun 136 13 7_4_9_4_65_7_524_4]
+G c Z b b [arccos test_tone_frames__float_suite__fm__ops__fun 140 13 7_4_9_4_65_7_524_4]
+G c Z b b [arccos test_tone_frames__float_suite__fm__ops__fun 144 13 7_4_9_4_65_7_524_4]
+G c Z b b [arctan test_tone_frames__float_suite__fm__ops__fun 148 13 7_4_9_4_65_7_524_4]
+G c Z b b [arctan test_tone_frames__float_suite__fm__ops__fun 155 13 7_4_9_4_65_7_524_4]
+G c Z b b [arccot test_tone_frames__float_suite__fm__ops__fun 163 13 7_4_9_4_65_7_524_4]
+G c Z b b [arccot test_tone_frames__float_suite__fm__ops__fun 170 13 7_4_9_4_65_7_524_4]
+G c Z b b [sinh test_tone_frames__float_suite__fm__ops__fun 178 13 7_4_9_4_65_7_524_4]
+G c Z b b [cosh test_tone_frames__float_suite__fm__ops__fun 181 13 7_4_9_4_65_7_524_4]
+G c Z b b [tanh test_tone_frames__float_suite__fm__ops__fun 185 13 7_4_9_4_65_7_524_4]
+G c Z b b [coth test_tone_frames__float_suite__fm__ops__fun 189 13 7_4_9_4_65_7_524_4]
+G c Z b b [arcsinh test_tone_frames__float_suite__fm__ops__fun 193 13 7_4_9_4_65_7_524_4]
+G c Z b b [arccosh test_tone_frames__float_suite__fm__ops__fun 196 13 7_4_9_4_65_7_524_4]
+G c Z b b [arctanh test_tone_frames__float_suite__fm__ops__fun 201 13 7_4_9_4_65_7_524_4]
+G c Z b b [arccoth test_tone_frames__float_suite__fm__ops__fun 205 13 7_4_9_4_65_7_524_4]
+G c Z b b [sin test_tone_frames__float_suite__fm__ops__fun__aux 54 13 45_4_7_4_9_4_65_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__fm__ops__fun__aux 63 13 45_4_7_4_9_4_65_7_524_4]
+G c Z b b [tan test_tone_frames__float_suite__fm__ops__fun__aux 72 13 45_4_7_4_9_4_65_7_524_4]
+G c Z b b [exp test_tone_frames__float_suite__fm__ops__fun__aux 81 13 45_4_7_4_9_4_65_7_524_4]
+G c Z b b [sqrt test_tone_frames__float_suite__fm__ops__fun__aux 90 13 45_4_7_4_9_4_65_7_524_4]
+G c Z b b [log test_tone_frames__float_suite__fm__ops__fun__aux 99 13 45_4_7_4_9_4_65_7_524_4]
+G c Z b b [acos test_tone_frames__float_suite__fm__ops__fun__aux 108 13 45_4_7_4_9_4_65_7_524_4]
+G c Z b b [asin test_tone_frames__float_suite__fm__ops__fun__aux 117 13 45_4_7_4_9_4_65_7_524_4]
+G c Z b b [atan test_tone_frames__float_suite__fm__ops__fun__aux 126 13 45_4_7_4_9_4_65_7_524_4]
+G c Z b b [sinh test_tone_frames__float_suite__fm__ops__fun__aux 135 13 45_4_7_4_9_4_65_7_524_4]
+G c Z b b [cosh test_tone_frames__float_suite__fm__ops__fun__aux 144 13 45_4_7_4_9_4_65_7_524_4]
+G c Z b b [tanh test_tone_frames__float_suite__fm__ops__fun__aux 153 13 45_4_7_4_9_4_65_7_524_4]
+G c Z b b [pow test_tone_frames__float_suite__fm__ops__fun__aux 162 13 45_4_7_4_9_4_65_7_524_4]
+G c Z b b [exp_strict test_tone_frames__float_suite__fm__ops__fun 65 13 7_4_9_4_65_7_524_4]
+G c Z b b [local_atan test_tone_frames__float_suite__fm__ops__fun 69 13 7_4_9_4_65_7_524_4]
+G c Z b b [from_f64 test_tone_frames__float_suite__fm__long_ops 13 13 10_4_65_7_524_4]
+G c Z b b [to_f64 test_tone_frames__float_suite__fm__long_ops 16 13 10_4_65_7_524_4]
+G c Z b b [is_finite test_tone_frames__float_suite__fm__long_ops 19 13 10_4_65_7_524_4]
+G c Z b b [round test_tone_frames__float_suite__fm__long_ops 22 13 10_4_65_7_524_4]
+G c Z b b [sqrt test_tone_frames__float_suite__fm__long_ops 24 13 10_4_65_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__fm__long_ops 26 13 10_4_65_7_524_4]
+G c Z b b [ln test_tone_frames__float_suite__fm__long_ops 28 13 10_4_65_7_524_4]
+G c Z b b [exp test_tone_frames__float_suite__fm__long_ops 30 13 10_4_65_7_524_4]
+G c Z b b [sin_cos test_tone_frames__float_suite__fm__long_ops 32 14 10_4_65_7_524_4]
+G c Z b b [atan2 test_tone_frames__float_suite__fm__long_ops 35 13 10_4_65_7_524_4]
+G c Z b b [hypot test_tone_frames__float_suite__fm__long_ops 38 13 10_4_65_7_524_4]
+G c Z b b [sqrt test_tone_frames__float_suite__fm__long_ops__fun 53 13 7_4_10_4_65_7_524_4]
+G c Z b b [log test_tone_frames__float_suite__fm__long_ops__fun 76 13 7_4_10_4_65_7_524_4]
+G c Z b b [log test_tone_frames__float_suite__fm__long_ops__fun 80 13 7_4_10_4_65_7_524_4]
+G c Z b b [exp test_tone_frames__float_suite__fm__long_ops__fun 84 13 7_4_10_4_65_7_524_4]
+G c Z b b [Oexpon test_tone_frames__float_suite__fm__long_ops__fun 87 13 7_4_10_4_65_7_524_4]
+G c Z b b [sin test_tone_frames__float_suite__fm__long_ops__fun 95 13 7_4_10_4_65_7_524_4]
+G c Z b b [sin test_tone_frames__float_suite__fm__long_ops__fun 100 13 7_4_10_4_65_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__fm__long_ops__fun 105 13 7_4_10_4_65_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__fm__long_ops__fun 110 13 7_4_10_4_65_7_524_4]
+G c Z b b [tan test_tone_frames__float_suite__fm__long_ops__fun 115 13 7_4_10_4_65_7_524_4]
+G c Z b b [tan test_tone_frames__float_suite__fm__long_ops__fun 118 13 7_4_10_4_65_7_524_4]
+G c Z b b [cot test_tone_frames__float_suite__fm__long_ops__fun 123 13 7_4_10_4_65_7_524_4]
+G c Z b b [cot test_tone_frames__float_suite__fm__long_ops__fun 126 13 7_4_10_4_65_7_524_4]
+G c Z b b [arcsin test_tone_frames__float_suite__fm__long_ops__fun 132 13 7_4_10_4_65_7_524_4]
+G c Z b b [arcsin test_tone_frames__float_suite__fm__long_ops__fun 136 13 7_4_10_4_65_7_524_4]
+G c Z b b [arccos test_tone_frames__float_suite__fm__long_ops__fun 140 13 7_4_10_4_65_7_524_4]
+G c Z b b [arccos test_tone_frames__float_suite__fm__long_ops__fun 144 13 7_4_10_4_65_7_524_4]
+G c Z b b [arctan test_tone_frames__float_suite__fm__long_ops__fun 148 13 7_4_10_4_65_7_524_4]
+G c Z b b [arctan test_tone_frames__float_suite__fm__long_ops__fun 155 13 7_4_10_4_65_7_524_4]
+G c Z b b [arccot test_tone_frames__float_suite__fm__long_ops__fun 163 13 7_4_10_4_65_7_524_4]
+G c Z b b [arccot test_tone_frames__float_suite__fm__long_ops__fun 170 13 7_4_10_4_65_7_524_4]
+G c Z b b [sinh test_tone_frames__float_suite__fm__long_ops__fun 178 13 7_4_10_4_65_7_524_4]
+G c Z b b [cosh test_tone_frames__float_suite__fm__long_ops__fun 181 13 7_4_10_4_65_7_524_4]
+G c Z b b [tanh test_tone_frames__float_suite__fm__long_ops__fun 185 13 7_4_10_4_65_7_524_4]
+G c Z b b [coth test_tone_frames__float_suite__fm__long_ops__fun 189 13 7_4_10_4_65_7_524_4]
+G c Z b b [arcsinh test_tone_frames__float_suite__fm__long_ops__fun 193 13 7_4_10_4_65_7_524_4]
+G c Z b b [arccosh test_tone_frames__float_suite__fm__long_ops__fun 196 13 7_4_10_4_65_7_524_4]
+G c Z b b [arctanh test_tone_frames__float_suite__fm__long_ops__fun 201 13 7_4_10_4_65_7_524_4]
+G c Z b b [arccoth test_tone_frames__float_suite__fm__long_ops__fun 205 13 7_4_10_4_65_7_524_4]
+G c Z b b [sin test_tone_frames__float_suite__fm__long_ops__fun__aux 54 13 45_4_7_4_10_4_65_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__fm__long_ops__fun__aux 63 13 45_4_7_4_10_4_65_7_524_4]
+G c Z b b [tan test_tone_frames__float_suite__fm__long_ops__fun__aux 72 13 45_4_7_4_10_4_65_7_524_4]
+G c Z b b [exp test_tone_frames__float_suite__fm__long_ops__fun__aux 81 13 45_4_7_4_10_4_65_7_524_4]
+G c Z b b [sqrt test_tone_frames__float_suite__fm__long_ops__fun__aux 90 13 45_4_7_4_10_4_65_7_524_4]
+G c Z b b [log test_tone_frames__float_suite__fm__long_ops__fun__aux 99 13 45_4_7_4_10_4_65_7_524_4]
+G c Z b b [acos test_tone_frames__float_suite__fm__long_ops__fun__aux 108 13 45_4_7_4_10_4_65_7_524_4]
+G c Z b b [asin test_tone_frames__float_suite__fm__long_ops__fun__aux 117 13 45_4_7_4_10_4_65_7_524_4]
+G c Z b b [atan test_tone_frames__float_suite__fm__long_ops__fun__aux 126 13 45_4_7_4_10_4_65_7_524_4]
+G c Z b b [sinh test_tone_frames__float_suite__fm__long_ops__fun__aux 135 13 45_4_7_4_10_4_65_7_524_4]
+G c Z b b [cosh test_tone_frames__float_suite__fm__long_ops__fun__aux 144 13 45_4_7_4_10_4_65_7_524_4]
+G c Z b b [tanh test_tone_frames__float_suite__fm__long_ops__fun__aux 153 13 45_4_7_4_10_4_65_7_524_4]
+G c Z b b [pow test_tone_frames__float_suite__fm__long_ops__fun__aux 162 13 45_4_7_4_10_4_65_7_524_4]
+G c Z b b [exp_strict test_tone_frames__float_suite__fm__long_ops__fun 65 13 7_4_10_4_65_7_524_4]
+G c Z b b [local_atan test_tone_frames__float_suite__fm__long_ops__fun 69 13 7_4_10_4_65_7_524_4]
+G c Z b b [sqrt test_tone_frames__float_suite__fm__fun 53 13 11_4_65_7_524_4]
+G c Z b b [log test_tone_frames__float_suite__fm__fun 76 13 11_4_65_7_524_4]
+G c Z b b [log test_tone_frames__float_suite__fm__fun 80 13 11_4_65_7_524_4]
+G c Z b b [exp test_tone_frames__float_suite__fm__fun 84 13 11_4_65_7_524_4]
+G c Z b b [Oexpon test_tone_frames__float_suite__fm__fun 87 13 11_4_65_7_524_4]
+G c Z b b [sin test_tone_frames__float_suite__fm__fun 95 13 11_4_65_7_524_4]
+G c Z b b [sin test_tone_frames__float_suite__fm__fun 100 13 11_4_65_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__fm__fun 105 13 11_4_65_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__fm__fun 110 13 11_4_65_7_524_4]
+G c Z b b [tan test_tone_frames__float_suite__fm__fun 115 13 11_4_65_7_524_4]
+G c Z b b [tan test_tone_frames__float_suite__fm__fun 118 13 11_4_65_7_524_4]
+G c Z b b [cot test_tone_frames__float_suite__fm__fun 123 13 11_4_65_7_524_4]
+G c Z b b [cot test_tone_frames__float_suite__fm__fun 126 13 11_4_65_7_524_4]
+G c Z b b [arcsin test_tone_frames__float_suite__fm__fun 132 13 11_4_65_7_524_4]
+G c Z b b [arcsin test_tone_frames__float_suite__fm__fun 136 13 11_4_65_7_524_4]
+G c Z b b [arccos test_tone_frames__float_suite__fm__fun 140 13 11_4_65_7_524_4]
+G c Z b b [arccos test_tone_frames__float_suite__fm__fun 144 13 11_4_65_7_524_4]
+G c Z b b [arctan test_tone_frames__float_suite__fm__fun 148 13 11_4_65_7_524_4]
+G c Z b b [arctan test_tone_frames__float_suite__fm__fun 155 13 11_4_65_7_524_4]
+G c Z b b [arccot test_tone_frames__float_suite__fm__fun 163 13 11_4_65_7_524_4]
+G c Z b b [arccot test_tone_frames__float_suite__fm__fun 170 13 11_4_65_7_524_4]
+G c Z b b [sinh test_tone_frames__float_suite__fm__fun 178 13 11_4_65_7_524_4]
+G c Z b b [cosh test_tone_frames__float_suite__fm__fun 181 13 11_4_65_7_524_4]
+G c Z b b [tanh test_tone_frames__float_suite__fm__fun 185 13 11_4_65_7_524_4]
+G c Z b b [coth test_tone_frames__float_suite__fm__fun 189 13 11_4_65_7_524_4]
+G c Z b b [arcsinh test_tone_frames__float_suite__fm__fun 193 13 11_4_65_7_524_4]
+G c Z b b [arccosh test_tone_frames__float_suite__fm__fun 196 13 11_4_65_7_524_4]
+G c Z b b [arctanh test_tone_frames__float_suite__fm__fun 201 13 11_4_65_7_524_4]
+G c Z b b [arccoth test_tone_frames__float_suite__fm__fun 205 13 11_4_65_7_524_4]
+G c Z b b [sin test_tone_frames__float_suite__fm__fun__aux 54 13 45_4_11_4_65_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__fm__fun__aux 63 13 45_4_11_4_65_7_524_4]
+G c Z b b [tan test_tone_frames__float_suite__fm__fun__aux 72 13 45_4_11_4_65_7_524_4]
+G c Z b b [exp test_tone_frames__float_suite__fm__fun__aux 81 13 45_4_11_4_65_7_524_4]
+G c Z b b [sqrt test_tone_frames__float_suite__fm__fun__aux 90 13 45_4_11_4_65_7_524_4]
+G c Z b b [log test_tone_frames__float_suite__fm__fun__aux 99 13 45_4_11_4_65_7_524_4]
+G c Z b b [acos test_tone_frames__float_suite__fm__fun__aux 108 13 45_4_11_4_65_7_524_4]
+G c Z b b [asin test_tone_frames__float_suite__fm__fun__aux 117 13 45_4_11_4_65_7_524_4]
+G c Z b b [atan test_tone_frames__float_suite__fm__fun__aux 126 13 45_4_11_4_65_7_524_4]
+G c Z b b [sinh test_tone_frames__float_suite__fm__fun__aux 135 13 45_4_11_4_65_7_524_4]
+G c Z b b [cosh test_tone_frames__float_suite__fm__fun__aux 144 13 45_4_11_4_65_7_524_4]
+G c Z b b [tanh test_tone_frames__float_suite__fm__fun__aux 153 13 45_4_11_4_65_7_524_4]
+G c Z b b [pow test_tone_frames__float_suite__fm__fun__aux 162 13 45_4_11_4_65_7_524_4]
+G c Z b b [exp_strict test_tone_frames__float_suite__fm__fun 65 13 11_4_65_7_524_4]
+G c Z b b [local_atan test_tone_frames__float_suite__fm__fun 69 13 11_4_65_7_524_4]
+G c Z b b [long_float_pairIP test_tone_frames__float_suite__fm 15 9 65_7_524_4]
+G c Z b b [is_pow2 test_tone_frames__float_suite__fm 21 13 65_7_524_4]
+G c Z b b [buffer test_tone_frames__float_suite__fm 32 14 65_7_524_4]
+G c Z b b [size test_tone_frames__float_suite__fm 40 14 65_7_524_4]
+G c Z b b [samples test_tone_frames__float_suite__fm 47 14 65_7_524_4]
+G c Z b b [window_hop test_tone_frames__float_suite__fm 55 14 65_7_524_4]
+G c Z b b [work_size test_tone_frames__float_suite__fm 66 13 65_7_524_4]
+G c Z b b [layout test_tone_frames__float_suite__fm 80 14 65_7_524_4]
+G c Z b b [put test_tone_frames__float_suite__fm 106 14 65_7_524_4]
+G c Z b b [check_fail test_tone_frames__float_suite__fm 116 14 65_7_524_4]
+G c Z b b [phase test_tone_frames__float_suite__fm 124 13 65_7_524_4]
+G c Z b b [direct test_tone_frames__float_suite__fm 144 14 65_7_524_4]
+G c Z b b [butterfly test_tone_frames__float_suite__fm 176 14 65_7_524_4]
+G c Z b b [transform test_tone_frames__float_suite__fm 215 14 65_7_524_4]
+G c Z b b [weight test_tone_frames__float_suite__fm 296 13 65_7_524_4]
+G c Z b b [inverse_layout test_tone_frames__float_suite__fm 324 14 65_7_524_4]
+G c Z b b [inverse_frame test_tone_frames__float_suite__fm 383 14 65_7_524_4]
+G c Z b b [noise test_tone_frames__float_suite__fm 475 14 65_7_524_4]
+G c Z b b [sigma test_tone_frames__float_suite__fm 487 13 65_7_524_4]
+G c Z b b [fill_variance test_tone_frames__float_suite__fm 490 14 65_7_524_4]
+G c Z b b [analytic_layout test_tone_frames__float_suite__fm 595 14 65_7_524_4]
+G c Z b b [hilbert test_tone_frames__float_suite__fm 658 13 65_7_524_4]
+G c Z b b [analytic_variance test_tone_frames__float_suite__fm 680 14 65_7_524_4]
+G c Z b b [polar test_tone_frames__float_suite__un 30 14 68_7_524_4]
+G c Z b b [polar_valueIP test_tone_frames__float_suite__un 14 9 68_7_524_4]
+G c Z b b [from_f64 test_tone_frames__float_suite__un__ops 13 13 7_4_68_7_524_4]
+G c Z b b [to_f64 test_tone_frames__float_suite__un__ops 16 13 7_4_68_7_524_4]
+G c Z b b [is_finite test_tone_frames__float_suite__un__ops 19 13 7_4_68_7_524_4]
+G c Z b b [round test_tone_frames__float_suite__un__ops 22 13 7_4_68_7_524_4]
+G c Z b b [sqrt test_tone_frames__float_suite__un__ops 24 13 7_4_68_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__un__ops 26 13 7_4_68_7_524_4]
+G c Z b b [ln test_tone_frames__float_suite__un__ops 28 13 7_4_68_7_524_4]
+G c Z b b [exp test_tone_frames__float_suite__un__ops 30 13 7_4_68_7_524_4]
+G c Z b b [sin_cos test_tone_frames__float_suite__un__ops 32 14 7_4_68_7_524_4]
+G c Z b b [atan2 test_tone_frames__float_suite__un__ops 35 13 7_4_68_7_524_4]
+G c Z b b [hypot test_tone_frames__float_suite__un__ops 38 13 7_4_68_7_524_4]
+G c Z b b [sqrt test_tone_frames__float_suite__un__ops__fun 53 13 7_4_7_4_68_7_524_4]
+G c Z b b [log test_tone_frames__float_suite__un__ops__fun 76 13 7_4_7_4_68_7_524_4]
+G c Z b b [log test_tone_frames__float_suite__un__ops__fun 80 13 7_4_7_4_68_7_524_4]
+G c Z b b [exp test_tone_frames__float_suite__un__ops__fun 84 13 7_4_7_4_68_7_524_4]
+G c Z b b [Oexpon test_tone_frames__float_suite__un__ops__fun 87 13 7_4_7_4_68_7_524_4]
+G c Z b b [sin test_tone_frames__float_suite__un__ops__fun 95 13 7_4_7_4_68_7_524_4]
+G c Z b b [sin test_tone_frames__float_suite__un__ops__fun 100 13 7_4_7_4_68_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__un__ops__fun 105 13 7_4_7_4_68_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__un__ops__fun 110 13 7_4_7_4_68_7_524_4]
+G c Z b b [tan test_tone_frames__float_suite__un__ops__fun 115 13 7_4_7_4_68_7_524_4]
+G c Z b b [tan test_tone_frames__float_suite__un__ops__fun 118 13 7_4_7_4_68_7_524_4]
+G c Z b b [cot test_tone_frames__float_suite__un__ops__fun 123 13 7_4_7_4_68_7_524_4]
+G c Z b b [cot test_tone_frames__float_suite__un__ops__fun 126 13 7_4_7_4_68_7_524_4]
+G c Z b b [arcsin test_tone_frames__float_suite__un__ops__fun 132 13 7_4_7_4_68_7_524_4]
+G c Z b b [arcsin test_tone_frames__float_suite__un__ops__fun 136 13 7_4_7_4_68_7_524_4]
+G c Z b b [arccos test_tone_frames__float_suite__un__ops__fun 140 13 7_4_7_4_68_7_524_4]
+G c Z b b [arccos test_tone_frames__float_suite__un__ops__fun 144 13 7_4_7_4_68_7_524_4]
+G c Z b b [arctan test_tone_frames__float_suite__un__ops__fun 148 13 7_4_7_4_68_7_524_4]
+G c Z b b [arctan test_tone_frames__float_suite__un__ops__fun 155 13 7_4_7_4_68_7_524_4]
+G c Z b b [arccot test_tone_frames__float_suite__un__ops__fun 163 13 7_4_7_4_68_7_524_4]
+G c Z b b [arccot test_tone_frames__float_suite__un__ops__fun 170 13 7_4_7_4_68_7_524_4]
+G c Z b b [sinh test_tone_frames__float_suite__un__ops__fun 178 13 7_4_7_4_68_7_524_4]
+G c Z b b [cosh test_tone_frames__float_suite__un__ops__fun 181 13 7_4_7_4_68_7_524_4]
+G c Z b b [tanh test_tone_frames__float_suite__un__ops__fun 185 13 7_4_7_4_68_7_524_4]
+G c Z b b [coth test_tone_frames__float_suite__un__ops__fun 189 13 7_4_7_4_68_7_524_4]
+G c Z b b [arcsinh test_tone_frames__float_suite__un__ops__fun 193 13 7_4_7_4_68_7_524_4]
+G c Z b b [arccosh test_tone_frames__float_suite__un__ops__fun 196 13 7_4_7_4_68_7_524_4]
+G c Z b b [arctanh test_tone_frames__float_suite__un__ops__fun 201 13 7_4_7_4_68_7_524_4]
+G c Z b b [arccoth test_tone_frames__float_suite__un__ops__fun 205 13 7_4_7_4_68_7_524_4]
+G c Z b b [sin test_tone_frames__float_suite__un__ops__fun__aux 54 13 45_4_7_4_7_4_68_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__un__ops__fun__aux 63 13 45_4_7_4_7_4_68_7_524_4]
+G c Z b b [tan test_tone_frames__float_suite__un__ops__fun__aux 72 13 45_4_7_4_7_4_68_7_524_4]
+G c Z b b [exp test_tone_frames__float_suite__un__ops__fun__aux 81 13 45_4_7_4_7_4_68_7_524_4]
+G c Z b b [sqrt test_tone_frames__float_suite__un__ops__fun__aux 90 13 45_4_7_4_7_4_68_7_524_4]
+G c Z b b [log test_tone_frames__float_suite__un__ops__fun__aux 99 13 45_4_7_4_7_4_68_7_524_4]
+G c Z b b [acos test_tone_frames__float_suite__un__ops__fun__aux 108 13 45_4_7_4_7_4_68_7_524_4]
+G c Z b b [asin test_tone_frames__float_suite__un__ops__fun__aux 117 13 45_4_7_4_7_4_68_7_524_4]
+G c Z b b [atan test_tone_frames__float_suite__un__ops__fun__aux 126 13 45_4_7_4_7_4_68_7_524_4]
+G c Z b b [sinh test_tone_frames__float_suite__un__ops__fun__aux 135 13 45_4_7_4_7_4_68_7_524_4]
+G c Z b b [cosh test_tone_frames__float_suite__un__ops__fun__aux 144 13 45_4_7_4_7_4_68_7_524_4]
+G c Z b b [tanh test_tone_frames__float_suite__un__ops__fun__aux 153 13 45_4_7_4_7_4_68_7_524_4]
+G c Z b b [pow test_tone_frames__float_suite__un__ops__fun__aux 162 13 45_4_7_4_7_4_68_7_524_4]
+G c Z b b [exp_strict test_tone_frames__float_suite__un__ops__fun 65 13 7_4_7_4_68_7_524_4]
+G c Z b b [local_atan test_tone_frames__float_suite__un__ops__fun 69 13 7_4_7_4_68_7_524_4]
+G c Z b b [root test_tone_frames__float_suite__un 9 13 68_7_524_4]
+G c Z b b [from_f64 test_tone_frames__float_suite__ops 13 13 69_7_524_4]
+G c Z b b [to_f64 test_tone_frames__float_suite__ops 16 13 69_7_524_4]
+G c Z b b [is_finite test_tone_frames__float_suite__ops 19 13 69_7_524_4]
+G c Z b b [round test_tone_frames__float_suite__ops 22 13 69_7_524_4]
+G c Z b b [sqrt test_tone_frames__float_suite__ops 24 13 69_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__ops 26 13 69_7_524_4]
+G c Z b b [ln test_tone_frames__float_suite__ops 28 13 69_7_524_4]
+G c Z b b [exp test_tone_frames__float_suite__ops 30 13 69_7_524_4]
+G c Z b b [sin_cos test_tone_frames__float_suite__ops 32 14 69_7_524_4]
+G c Z b b [atan2 test_tone_frames__float_suite__ops 35 13 69_7_524_4]
+G c Z b b [hypot test_tone_frames__float_suite__ops 38 13 69_7_524_4]
+G c Z b b [sqrt test_tone_frames__float_suite__ops__fun 53 13 7_4_69_7_524_4]
+G c Z b b [log test_tone_frames__float_suite__ops__fun 76 13 7_4_69_7_524_4]
+G c Z b b [log test_tone_frames__float_suite__ops__fun 80 13 7_4_69_7_524_4]
+G c Z b b [exp test_tone_frames__float_suite__ops__fun 84 13 7_4_69_7_524_4]
+G c Z b b [Oexpon test_tone_frames__float_suite__ops__fun 87 13 7_4_69_7_524_4]
+G c Z b b [sin test_tone_frames__float_suite__ops__fun 95 13 7_4_69_7_524_4]
+G c Z b b [sin test_tone_frames__float_suite__ops__fun 100 13 7_4_69_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__ops__fun 105 13 7_4_69_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__ops__fun 110 13 7_4_69_7_524_4]
+G c Z b b [tan test_tone_frames__float_suite__ops__fun 115 13 7_4_69_7_524_4]
+G c Z b b [tan test_tone_frames__float_suite__ops__fun 118 13 7_4_69_7_524_4]
+G c Z b b [cot test_tone_frames__float_suite__ops__fun 123 13 7_4_69_7_524_4]
+G c Z b b [cot test_tone_frames__float_suite__ops__fun 126 13 7_4_69_7_524_4]
+G c Z b b [arcsin test_tone_frames__float_suite__ops__fun 132 13 7_4_69_7_524_4]
+G c Z b b [arcsin test_tone_frames__float_suite__ops__fun 136 13 7_4_69_7_524_4]
+G c Z b b [arccos test_tone_frames__float_suite__ops__fun 140 13 7_4_69_7_524_4]
+G c Z b b [arccos test_tone_frames__float_suite__ops__fun 144 13 7_4_69_7_524_4]
+G c Z b b [arctan test_tone_frames__float_suite__ops__fun 148 13 7_4_69_7_524_4]
+G c Z b b [arctan test_tone_frames__float_suite__ops__fun 155 13 7_4_69_7_524_4]
+G c Z b b [arccot test_tone_frames__float_suite__ops__fun 163 13 7_4_69_7_524_4]
+G c Z b b [arccot test_tone_frames__float_suite__ops__fun 170 13 7_4_69_7_524_4]
+G c Z b b [sinh test_tone_frames__float_suite__ops__fun 178 13 7_4_69_7_524_4]
+G c Z b b [cosh test_tone_frames__float_suite__ops__fun 181 13 7_4_69_7_524_4]
+G c Z b b [tanh test_tone_frames__float_suite__ops__fun 185 13 7_4_69_7_524_4]
+G c Z b b [coth test_tone_frames__float_suite__ops__fun 189 13 7_4_69_7_524_4]
+G c Z b b [arcsinh test_tone_frames__float_suite__ops__fun 193 13 7_4_69_7_524_4]
+G c Z b b [arccosh test_tone_frames__float_suite__ops__fun 196 13 7_4_69_7_524_4]
+G c Z b b [arctanh test_tone_frames__float_suite__ops__fun 201 13 7_4_69_7_524_4]
+G c Z b b [arccoth test_tone_frames__float_suite__ops__fun 205 13 7_4_69_7_524_4]
+G c Z b b [sin test_tone_frames__float_suite__ops__fun__aux 54 13 45_4_7_4_69_7_524_4]
+G c Z b b [cos test_tone_frames__float_suite__ops__fun__aux 63 13 45_4_7_4_69_7_524_4]
+G c Z b b [tan test_tone_frames__float_suite__ops__fun__aux 72 13 45_4_7_4_69_7_524_4]
+G c Z b b [exp test_tone_frames__float_suite__ops__fun__aux 81 13 45_4_7_4_69_7_524_4]
+G c Z b b [sqrt test_tone_frames__float_suite__ops__fun__aux 90 13 45_4_7_4_69_7_524_4]
+G c Z b b [log test_tone_frames__float_suite__ops__fun__aux 99 13 45_4_7_4_69_7_524_4]
+G c Z b b [acos test_tone_frames__float_suite__ops__fun__aux 108 13 45_4_7_4_69_7_524_4]
+G c Z b b [asin test_tone_frames__float_suite__ops__fun__aux 117 13 45_4_7_4_69_7_524_4]
+G c Z b b [atan test_tone_frames__float_suite__ops__fun__aux 126 13 45_4_7_4_69_7_524_4]
+G c Z b b [sinh test_tone_frames__float_suite__ops__fun__aux 135 13 45_4_7_4_69_7_524_4]
+G c Z b b [cosh test_tone_frames__float_suite__ops__fun__aux 144 13 45_4_7_4_69_7_524_4]
+G c Z b b [tanh test_tone_frames__float_suite__ops__fun__aux 153 13 45_4_7_4_69_7_524_4]
+G c Z b b [pow test_tone_frames__float_suite__ops__fun__aux 162 13 45_4_7_4_69_7_524_4]
+G c Z b b [exp_strict test_tone_frames__float_suite__ops__fun 65 13 7_4_69_7_524_4]
+G c Z b b [local_atan test_tone_frames__float_suite__ops__fun 69 13 7_4_69_7_524_4]
+G c Z b b [names test_tone_frames__float_suite 78 16 524_4]
+G c Z b b [signal test_tone_frames__float_suite 86 16 524_4]
+G c Z b b [list test_tone_frames__float_suite 99 16 524_4]
+G c Z b b [hann test_tone_frames__float_suite 186 16 524_4]
+G c Z b b [cot test_tone_frames__float_suite 454 16 524_4]
+G r i none [b test_tone_frames 10 1 none] [float_ops ricemath_spectral_est 6 31 none]
+G r i none [b test_tone_frames 10 1 none] [complex_types ricemath_spectral_est 5 31 none]
+G r i none [b test_tone_frames 10 1 none] [tone ricemath_spectral_est 13 31 none]
+G r i none [b test_tone_frames 10 1 none] [frames ricemath_spectral_est 15 31 none]
+G r i none [b test_tone_frames 10 1 none] [uncertainty ricemath_spectral_est 9 31 none]
+G r c none [name test_tone_frames 5 24 none] [format aunit 44 13 none]
+G r c none [register_tests test_tone_frames 6 25 none] [register_routine aunit__test_cases__registration 65 17 none]
+G r s test_case [tone_frames_testIP test_tone_frames 4 9 none] [test_caseIP aunit__test_cases 116 9 none]
+G r c none [num test_tone_frames 26 13 none] [parse_float fixture_reader 39 14 none]
+G r c none [check test_tone_frames 34 14 none] [assert aunit__assertions 48 14 none]
+G r c none [replay_tone test_tone_frames__long_suite 43 17 523_4] [fixture_path test_taper 13 13 none]
+G r c none [replay_tone test_tone_frames__long_suite 43 17 523_4] [read fixture_reader 28 13 none]
+G r s outcome [replay_tone test_tone_frames__long_suite 43 17 523_4] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [replay_tone test_tone_frames__long_suite 43 17 523_4] [split_on fixture_reader 31 13 none]
+G r c none [replay_tone test_tone_frames__long_suite 43 17 523_4] [parse_float fixture_reader 39 14 none]
+G r c none [replay_tone test_tone_frames__long_suite 43 17 523_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [replay_tone test_tone_frames__long_suite 43 17 523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [replay_tone test_tone_frames__long_suite 43 17 523_4] [assert aunit__assertions 48 14 none]
+G r c none [replay_polar test_tone_frames__long_suite 44 17 523_4] [fixture_path test_taper 13 13 none]
+G r c none [replay_polar test_tone_frames__long_suite 44 17 523_4] [read fixture_reader 28 13 none]
+G r c none [replay_polar test_tone_frames__long_suite 44 17 523_4] [split_on fixture_reader 31 13 none]
+G r c none [replay_polar test_tone_frames__long_suite 44 17 523_4] [parse_float fixture_reader 39 14 none]
+G r s outcome [replay_polar test_tone_frames__long_suite 44 17 523_4] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [replay_polar test_tone_frames__long_suite 44 17 523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [replay_polar test_tone_frames__long_suite 44 17 523_4] [assert aunit__assertions 48 14 none]
+G r c none [replay_frames test_tone_frames__long_suite 45 17 523_4] [fixture_path test_taper 13 13 none]
+G r c none [replay_frames test_tone_frames__long_suite 45 17 523_4] [read fixture_reader 28 13 none]
+G r s outcome [replay_frames test_tone_frames__long_suite 45 17 523_4] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [replay_frames test_tone_frames__long_suite 45 17 523_4] [split_on fixture_reader 31 13 none]
+G r c none [replay_frames test_tone_frames__long_suite 45 17 523_4] [parse_float fixture_reader 39 14 none]
+G r c none [replay_frames test_tone_frames__long_suite 45 17 523_4] [assert aunit__assertions 48 14 none]
+G r c none [replay_frames test_tone_frames__long_suite 45 17 523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [replay_frames test_tone_frames__long_suite 45 17 523_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [replay_frames test_tone_frames__long_suite 45 17 523_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r s outcome [naff_two_tones test_tone_frames__long_suite 46 17 523_4] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [naff_two_tones test_tone_frames__long_suite 46 17 523_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [naff_two_tones test_tone_frames__long_suite 46 17 523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [naff_two_tones test_tone_frames__long_suite 46 17 523_4] [assert aunit__assertions 48 14 none]
+G r s outcome [tone_properties test_tone_frames__long_suite 47 17 523_4] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [tone_properties test_tone_frames__long_suite 47 17 523_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [tone_properties test_tone_frames__long_suite 47 17 523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [tone_properties test_tone_frames__long_suite 47 17 523_4] [assert aunit__assertions 48 14 none]
+G r s outcome [tone_errors test_tone_frames__long_suite 49 17 523_4] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [tone_errors test_tone_frames__long_suite 49 17 523_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [tone_errors test_tone_frames__long_suite 49 17 523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [tone_errors test_tone_frames__long_suite 49 17 523_4] [image ricemath_spectral_est 20 13 none]
+G r c none [tone_errors test_tone_frames__long_suite 49 17 523_4] [assert aunit__assertions 48 14 none]
+G r c none [tone_errors test_tone_frames__long_suite 49 17 523_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r s outcome [polar_errors test_tone_frames__long_suite 50 17 523_4] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [polar_errors test_tone_frames__long_suite 50 17 523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [polar_errors test_tone_frames__long_suite 50 17 523_4] [image ricemath_spectral_est 20 13 none]
+G r c none [polar_errors test_tone_frames__long_suite 50 17 523_4] [assert aunit__assertions 48 14 none]
+G r s outcome [frame_round_trip test_tone_frames__long_suite 51 17 523_4] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [frame_round_trip test_tone_frames__long_suite 51 17 523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [frame_round_trip test_tone_frames__long_suite 51 17 523_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [frame_round_trip test_tone_frames__long_suite 51 17 523_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [frame_round_trip test_tone_frames__long_suite 51 17 523_4] [assert aunit__assertions 48 14 none]
+G r s outcome [frame_errors test_tone_frames__long_suite 53 17 523_4] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [frame_errors test_tone_frames__long_suite 53 17 523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [frame_errors test_tone_frames__long_suite 53 17 523_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [frame_errors test_tone_frames__long_suite 53 17 523_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [frame_errors test_tone_frames__long_suite 53 17 523_4] [image ricemath_spectral_est 20 13 none]
+G r c none [frame_errors test_tone_frames__long_suite 53 17 523_4] [assert aunit__assertions 48 14 none]
+G r s outcome [uncertainties test_tone_frames__long_suite 54 17 523_4] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [uncertainties test_tone_frames__long_suite 54 17 523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [uncertainties test_tone_frames__long_suite 54 17 523_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [uncertainties test_tone_frames__long_suite 54 17 523_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [uncertainties test_tone_frames__long_suite 54 17 523_4] [assert aunit__assertions 48 14 none]
+G r c none [tone_frequency test_tone_frames__long_suite__tn 23 14 63_7_523_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [tone_frequency test_tone_frames__long_suite__tn 23 14 63_7_523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [tone_frequency_u test_tone_frames__long_suite__tn 36 14 63_7_523_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [tone_frequency_u test_tone_frames__long_suite__tn 36 14 63_7_523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [tone_frequency_u test_tone_frames__long_suite__tn 36 14 63_7_523_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [naff test_tone_frames__long_suite__tn 49 14 63_7_523_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [naff test_tone_frames__long_suite__tn 49 14 63_7_523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [check test_tone_frames__long_suite__tn 22 14 63_7_523_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [check test_tone_frames__long_suite__tn 22 14 63_7_523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [peak test_tone_frames__long_suite__tn 154 14 63_7_523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [check_std_dev test_tone_frames__long_suite__tn 216 14 63_7_523_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [check_std_dev test_tone_frames__long_suite__tn 216 14 63_7_523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [stft test_tone_frames__long_suite__fm 26 14 65_7_523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [stft test_tone_frames__long_suite__fm 26 14 65_7_523_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [stft test_tone_frames__long_suite__fm 26 14 65_7_523_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [istft test_tone_frames__long_suite__fm 41 14 65_7_523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [istft test_tone_frames__long_suite__fm 41 14 65_7_523_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [istft test_tone_frames__long_suite__fm 41 14 65_7_523_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [stft_u test_tone_frames__long_suite__fm 56 14 65_7_523_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [stft_u test_tone_frames__long_suite__fm 56 14 65_7_523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [stft_u test_tone_frames__long_suite__fm 56 14 65_7_523_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [analytic_signal test_tone_frames__long_suite__fm 71 14 65_7_523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [analytic_signal test_tone_frames__long_suite__fm 71 14 65_7_523_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [analytic_signal test_tone_frames__long_suite__fm 71 14 65_7_523_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [analytic_signal_u test_tone_frames__long_suite__fm 82 14 65_7_523_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [analytic_signal_u test_tone_frames__long_suite__fm 82 14 65_7_523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [analytic_signal_u test_tone_frames__long_suite__fm 82 14 65_7_523_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [buffer test_tone_frames__long_suite__fm 32 14 65_7_523_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [size test_tone_frames__long_suite__fm 40 14 65_7_523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [samples test_tone_frames__long_suite__fm 47 14 65_7_523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [window_hop test_tone_frames__long_suite__fm 55 14 65_7_523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [work_size test_tone_frames__long_suite__fm 66 13 65_7_523_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [layout test_tone_frames__long_suite__fm 80 14 65_7_523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [layout test_tone_frames__long_suite__fm 80 14 65_7_523_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [layout test_tone_frames__long_suite__fm 80 14 65_7_523_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [check_fail test_tone_frames__long_suite__fm 116 14 65_7_523_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [inverse_layout test_tone_frames__long_suite__fm 324 14 65_7_523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [inverse_layout test_tone_frames__long_suite__fm 324 14 65_7_523_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [inverse_layout test_tone_frames__long_suite__fm 324 14 65_7_523_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [noise test_tone_frames__long_suite__fm 475 14 65_7_523_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [noise test_tone_frames__long_suite__fm 475 14 65_7_523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [analytic_layout test_tone_frames__long_suite__fm 595 14 65_7_523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [analytic_layout test_tone_frames__long_suite__fm 595 14 65_7_523_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [analytic_layout test_tone_frames__long_suite__fm 595 14 65_7_523_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [polar test_tone_frames__long_suite__un 30 14 68_7_523_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [names test_tone_frames__long_suite 78 16 523_4] [image ricemath_spectral_est 20 13 none]
+G r c none [list test_tone_frames__long_suite 99 16 523_4] [split_on fixture_reader 31 13 none]
+G r c none [list test_tone_frames__long_suite 99 16 523_4] [parse_float fixture_reader 39 14 none]
+G r c none [replay_tone test_tone_frames__float_suite 43 17 524_4] [fixture_path test_taper 13 13 none]
+G r c none [replay_tone test_tone_frames__float_suite 43 17 524_4] [read fixture_reader 28 13 none]
+G r s outcome [replay_tone test_tone_frames__float_suite 43 17 524_4] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [replay_tone test_tone_frames__float_suite 43 17 524_4] [split_on fixture_reader 31 13 none]
+G r c none [replay_tone test_tone_frames__float_suite 43 17 524_4] [parse_float fixture_reader 39 14 none]
+G r c none [replay_tone test_tone_frames__float_suite 43 17 524_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [replay_tone test_tone_frames__float_suite 43 17 524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [replay_tone test_tone_frames__float_suite 43 17 524_4] [assert aunit__assertions 48 14 none]
+G r c none [replay_polar test_tone_frames__float_suite 44 17 524_4] [fixture_path test_taper 13 13 none]
+G r c none [replay_polar test_tone_frames__float_suite 44 17 524_4] [read fixture_reader 28 13 none]
+G r c none [replay_polar test_tone_frames__float_suite 44 17 524_4] [split_on fixture_reader 31 13 none]
+G r c none [replay_polar test_tone_frames__float_suite 44 17 524_4] [parse_float fixture_reader 39 14 none]
+G r s outcome [replay_polar test_tone_frames__float_suite 44 17 524_4] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [replay_polar test_tone_frames__float_suite 44 17 524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [replay_polar test_tone_frames__float_suite 44 17 524_4] [assert aunit__assertions 48 14 none]
+G r c none [replay_frames test_tone_frames__float_suite 45 17 524_4] [fixture_path test_taper 13 13 none]
+G r c none [replay_frames test_tone_frames__float_suite 45 17 524_4] [read fixture_reader 28 13 none]
+G r s outcome [replay_frames test_tone_frames__float_suite 45 17 524_4] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [replay_frames test_tone_frames__float_suite 45 17 524_4] [split_on fixture_reader 31 13 none]
+G r c none [replay_frames test_tone_frames__float_suite 45 17 524_4] [parse_float fixture_reader 39 14 none]
+G r c none [replay_frames test_tone_frames__float_suite 45 17 524_4] [assert aunit__assertions 48 14 none]
+G r c none [replay_frames test_tone_frames__float_suite 45 17 524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [replay_frames test_tone_frames__float_suite 45 17 524_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [replay_frames test_tone_frames__float_suite 45 17 524_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r s outcome [naff_two_tones test_tone_frames__float_suite 46 17 524_4] [outcomeIP ricemath_spectral_est 47 9 none]
+G r s outcome [tone_properties test_tone_frames__float_suite 47 17 524_4] [outcomeIP ricemath_spectral_est 47 9 none]
+G r s outcome [tone_errors test_tone_frames__float_suite 49 17 524_4] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [tone_errors test_tone_frames__float_suite 49 17 524_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [tone_errors test_tone_frames__float_suite 49 17 524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [tone_errors test_tone_frames__float_suite 49 17 524_4] [image ricemath_spectral_est 20 13 none]
+G r c none [tone_errors test_tone_frames__float_suite 49 17 524_4] [assert aunit__assertions 48 14 none]
+G r c none [tone_errors test_tone_frames__float_suite 49 17 524_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r s outcome [polar_errors test_tone_frames__float_suite 50 17 524_4] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [polar_errors test_tone_frames__float_suite 50 17 524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [polar_errors test_tone_frames__float_suite 50 17 524_4] [image ricemath_spectral_est 20 13 none]
+G r c none [polar_errors test_tone_frames__float_suite 50 17 524_4] [assert aunit__assertions 48 14 none]
+G r s outcome [frame_round_trip test_tone_frames__float_suite 51 17 524_4] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [frame_round_trip test_tone_frames__float_suite 51 17 524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [frame_round_trip test_tone_frames__float_suite 51 17 524_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [frame_round_trip test_tone_frames__float_suite 51 17 524_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [frame_round_trip test_tone_frames__float_suite 51 17 524_4] [assert aunit__assertions 48 14 none]
+G r s outcome [frame_errors test_tone_frames__float_suite 53 17 524_4] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [frame_errors test_tone_frames__float_suite 53 17 524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [frame_errors test_tone_frames__float_suite 53 17 524_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [frame_errors test_tone_frames__float_suite 53 17 524_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [frame_errors test_tone_frames__float_suite 53 17 524_4] [image ricemath_spectral_est 20 13 none]
+G r c none [frame_errors test_tone_frames__float_suite 53 17 524_4] [assert aunit__assertions 48 14 none]
+G r s outcome [uncertainties test_tone_frames__float_suite 54 17 524_4] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [uncertainties test_tone_frames__float_suite 54 17 524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [uncertainties test_tone_frames__float_suite 54 17 524_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [uncertainties test_tone_frames__float_suite 54 17 524_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [uncertainties test_tone_frames__float_suite 54 17 524_4] [assert aunit__assertions 48 14 none]
+G r c none [tone_frequency test_tone_frames__float_suite__tn 23 14 63_7_524_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [tone_frequency test_tone_frames__float_suite__tn 23 14 63_7_524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [tone_frequency_u test_tone_frames__float_suite__tn 36 14 63_7_524_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [tone_frequency_u test_tone_frames__float_suite__tn 36 14 63_7_524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [tone_frequency_u test_tone_frames__float_suite__tn 36 14 63_7_524_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [naff test_tone_frames__float_suite__tn 49 14 63_7_524_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [naff test_tone_frames__float_suite__tn 49 14 63_7_524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [check test_tone_frames__float_suite__tn 22 14 63_7_524_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [check test_tone_frames__float_suite__tn 22 14 63_7_524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [peak test_tone_frames__float_suite__tn 154 14 63_7_524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [check_std_dev test_tone_frames__float_suite__tn 216 14 63_7_524_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [check_std_dev test_tone_frames__float_suite__tn 216 14 63_7_524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [stft test_tone_frames__float_suite__fm 26 14 65_7_524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [stft test_tone_frames__float_suite__fm 26 14 65_7_524_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [stft test_tone_frames__float_suite__fm 26 14 65_7_524_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [istft test_tone_frames__float_suite__fm 41 14 65_7_524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [istft test_tone_frames__float_suite__fm 41 14 65_7_524_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [istft test_tone_frames__float_suite__fm 41 14 65_7_524_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [stft_u test_tone_frames__float_suite__fm 56 14 65_7_524_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [stft_u test_tone_frames__float_suite__fm 56 14 65_7_524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [stft_u test_tone_frames__float_suite__fm 56 14 65_7_524_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [analytic_signal test_tone_frames__float_suite__fm 71 14 65_7_524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [analytic_signal test_tone_frames__float_suite__fm 71 14 65_7_524_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [analytic_signal test_tone_frames__float_suite__fm 71 14 65_7_524_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [analytic_signal_u test_tone_frames__float_suite__fm 82 14 65_7_524_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [analytic_signal_u test_tone_frames__float_suite__fm 82 14 65_7_524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [analytic_signal_u test_tone_frames__float_suite__fm 82 14 65_7_524_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [buffer test_tone_frames__float_suite__fm 32 14 65_7_524_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [size test_tone_frames__float_suite__fm 40 14 65_7_524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [samples test_tone_frames__float_suite__fm 47 14 65_7_524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [window_hop test_tone_frames__float_suite__fm 55 14 65_7_524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [work_size test_tone_frames__float_suite__fm 66 13 65_7_524_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [layout test_tone_frames__float_suite__fm 80 14 65_7_524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [layout test_tone_frames__float_suite__fm 80 14 65_7_524_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [layout test_tone_frames__float_suite__fm 80 14 65_7_524_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [check_fail test_tone_frames__float_suite__fm 116 14 65_7_524_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [inverse_layout test_tone_frames__float_suite__fm 324 14 65_7_524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [inverse_layout test_tone_frames__float_suite__fm 324 14 65_7_524_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [inverse_layout test_tone_frames__float_suite__fm 324 14 65_7_524_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [noise test_tone_frames__float_suite__fm 475 14 65_7_524_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [noise test_tone_frames__float_suite__fm 475 14 65_7_524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [analytic_layout test_tone_frames__float_suite__fm 595 14 65_7_524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [analytic_layout test_tone_frames__float_suite__fm 595 14 65_7_524_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [analytic_layout test_tone_frames__float_suite__fm 595 14 65_7_524_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [polar test_tone_frames__float_suite__un 30 14 68_7_524_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [names test_tone_frames__float_suite 78 16 524_4] [image ricemath_spectral_est 20 13 none]
+G r c none [list test_tone_frames__float_suite 99 16 524_4] [split_on fixture_reader 31 13 none]
+G r c none [list test_tone_frames__float_suite 99 16 524_4] [parse_float fixture_reader 39 14 none]
+X 4 a-contai.ads
+22I9*Count_Type<integer>
+X 6 a-coinve.ads
+60R9*Vector<8|43R9> 99|100r44[41|11] 118r53[41|11] 156r52[41|11] 207r50[41|11]
+112V13*Length{4|22I9} 99|101s50[41|11]
+157V13*Element{string} 99|104s40[41|11] 116s27[41|11] 119s45[41|11] 120s66[41|11]
+. 121s66[41|11] 125s56[41|11] 128s37[41|11] 128s61[41|11] 154s27[41|11] 157s45[41|11]
+. 158s66[41|11] 166s39[41|11] 166s70[41|11] 167s39[41|11] 168s39[41|11] 169s47[41|11]
+. 202s27[41|11] 203s34[41|11] 206s54[41|11] 208s42[41|11] 209s64[41|11] 211s48[41|11]
+. 217s37[41|11] 220s65[41|11] 221s60[41|11] 225s57[41|11] 230s60[41|11]
+X 11 a-iteint.ads
+24h9 Forward_Iterator
+32h9 Reversible_Iterator<24R9[6|84]>
+X 30 ada_containers-aunit_lists.ads
+53R9*Cursor
+X 31 aunit.ads
+34K9*AUnit 48e10 98|1r6 4r33 5r59 99|1r6 19r59 23r14 36r7 43r41 44r42 45r43
+. 46r44 48r21 49r41 50r42 52r21 53r42 54r43 109r41 148r42 195r43 251r44 284r45
+. 310r41 351r42 370r46 409r42 462r43 527r11
+36P9*Message_String(string) 98|5r65 99|19r65
+44V13*Format{36P9} 99|23s20
+X 32 aunit-assertions.ads
+44K15*Assertions 155e21 99|1w12 36r13
+48U14*Assert 99|36s24
+101U14*Init_Test
+104U14*Clear_Failures
+107V13*Has_Failures{boolean}
+110R9*Failure_Iter<30|53R9[145]>
+113V13*First_Failure{110R9}
+X 35 aunit-simple_test_cases.ads
+57U14*Set_Up
+60U14*Tear_Down
+X 36 aunit-test_cases.ads
+39K15*Test_Cases 121e21 98|1w12 4r39 99|43r47 44r48 45r49 46r50 48r27 49r47
+. 50r48 52r27 53r48 54r49 109r47 148r48 195r49 251r50 284r51 310r47 351r48
+. 370r52 409r48 462r49 527r17
+41H9*Test_Case<35|44R9> 119e14 98|4r50 99|43r58 44r59 45r60 46r61 48r38 49r58
+. 50r59 52r38 53r59 54r60 109r58 148r59 195r60 251r61 284r62 310r58 351r59
+. 370r63 409r59 462r60
+57U14*Set_Up_Case
+60U14*Tear_Down_Case
+63K12*Registration 74e20 99|527r28
+65U17*Register_Routine 99|529s7 530s7 531s7 532s7 533s7 534s7 535s7 536s7
+. 537s7 538s7 539s7 540s7 541s7 542s7 543s7 544s7 545s7 546s7
+91U14*Run<35|67p14>
+98U14*Run_Test<35|53p14>
+101V13*Routine_Name{31|36P9}<35|50p13>
+X 41 fixture_reader.ads
+6K9*Fixture_Reader 46e19 99|2w6 12r23
+11K12*Field_Vectors[6|47] 99|100r30 118r39 156r38 207r36
+15r7*Fields{6|60R9[11]} 99|116r20 119r38 121r59 125r49 154r20 157r38 158r59
+. 202r20 203r27 206r47 208r35 209r57 211r41 217r30
+21R9*Table 24e14 99|111r29 150r29 197r29
+23r7*Rows{6|60R9[18]} 99|115r25 153r25 201r25
+28V13*Read{21R9} 99|111s41 150s41 197s41
+31V13*Split_On{6|60R9[11]} 99|100s57 119s24 157s24 208s21
+39U14*Parse_Float 99|30s10
+X 46 ricemath_spectral_est.ads
+3K9*Ricemath_Spectral_Est 83e26 99|4r6 5r6 6r6 7r6 8r6 13r8 17r28 58r25 64r9
+. 66r9 68r25 69r26
+20V13*Image{string} 99|82s38 83s31
+22n24*Invalid_Input{22E9} 99|82r21
+22n39*Length{22E9} 99|83r21
+24e16*Kind{22E9} 99|81r29
+27r13*Input_Name{12R9} 99|82r55
+31r13*Length_Name{12R9} 99|83r48
+47R9*Outcome 55e14 99|78r27 113r17 160r26 199r17 255r18 288r18 317r18 355r17
+. 378r18 418r18 471r18
+47b18*Ok{boolean} 99|79r17 135r30 141r30 171r30 226r36 234r36 275r30 303r30
+. 334r25 344r21 366r21 397r27 400r27 482r21 503r21
+53r13*Failure{24R9} 99|81r21 82r47 83r40
+X 47 ricemath_spectral_est-complex_types.ads
+5k31*Complex_Types 27e40 99|4w28 58r47
+9R9 Complex 99|59r19[58] 61r60[58] 318r48[58]
+10*7 Re{99|40F12} 99|94m28[58] 166m23[58] 239r43[58] 272r46[58] 272r63[58]
+. 345m16[58]
+11*7 Im{99|40F12} 99|94m47[58] 166m54[58] 240r52[58] 272r83[58] 272r100[58]
+14r4 Zero{9R9[99|58]} 99|129r71[58] 313r59[58] 314r68[58] 341r62[58] 359r23[58]
+. 414r59[58] 415r59[58]
+19R9 Complex_Variance 99|60r19[58] 62r61[58] 353r29[58]
+20*7 Re{99|40F12} 99|167m23[58] 492r40[58] 494r47[58] 513r35[58]
+21*7 Im{99|40F12} 99|168m23[58] 494r72[58] 512r40[58]
+22*7 Covariance{99|40F12} 99|169m23[58] 514r32[58]
+25r4 Zero_Variance{19R9[99|58]} 99|359r32[58] 485r33[58]
+X 48 ricemath_spectral_est-float_ops.ads
+6k31*Float_Ops 40e36 99|5w28 17r50 69r48
+10*4 Epsilon{99|40F12} 99|71r53[69]
+13V13 From_F64{99|40F12} 99|74r59[69]
+16V13 To_F64{long_float} 99|71s41[69] 76r59[69]
+26V13*Cos{long_float} 99|190s46[17] 391s42[17] 394s40[17] 478s34[17]
+30V13 Exp{99|40F12} 99|75s34[69]
+32U14*Sin_Cos 99|93s22[17] 457s19[17]
+X 50 ricemath_spectral_est-frames.ads
+15k31*Frames 90e33 99|6w28 66r31
+26U14 Stft 99|224s28[65] 396s19[65] 421s13[65] 423s13[65] 425s13[65] 427s13[65]
+. 429s13[65] 480s13[65]
+41U14 Istft 99|398s19[65] 431s13[65] 433s13[65] 435s13[65] 437s13[65]
+56U14 Stft_U 99|444s13[65] 446s13[65] 448s13[65] 481s13[65] 490s13[65]
+71U14 Analytic_Signal 99|233s28[65] 440s13[65] 442s13[65] 501s13[65]
+82U14 Analytic_Signal_U 99|450s13[65] 502s13[65]
+X 52 ricemath_spectral_est-tone.ads
+13k31*Tone 56e31 99|7w28 64r31
+23U14 Tone_Frequency 99|134s22[63] 302s22[63] 323s13[63] 325s13[63] 327s13[63]
+. 333s13[63] 346s13[63]
+36U14 Tone_Frequency_U 99|336s16[63] 339s13[63] 341s13[63] 343s13[63]
+49U14 Naff 99|140s22[63] 274s22[63] 329s13[63] 331s13[63]
+X 54 ricemath_spectral_est-uncertainty.ads
+9k31*Uncertainty 36e38 99|8w28 68r47
+14R9 Polar_Value 99|159r29[68] 354r20[68]
+15*7 Amplitude{99|40F12} 99|172r32[68] 366r38[68]
+16*7 Amplitude_Std_Dev{99|40F12} 99|172r48[68]
+17*7 Phase{99|40F12} 99|172r72[68]
+18*7 Phase_Std_Dev{99|40F12} 99|172r84[68]
+30U14 Polar 99|165s22[68] 357s13[68] 359s13[68] 361s13[68] 363s13[68] 365s13[68]
+X 97 test_taper.ads
+3K9*Test_Taper 14e15 99|3w6 111r47 150r47 197r47
+13V13*Fixture_Path{string} 99|111s58 150s58 197s58
+X 98 test_tone_frames.ads
+3K9*Test_Tone_Frames 7l5 7e21 99|10b14 549l5 549t21
+4R9*Tone_Frames_Test<36|41R9> 32|101p14 104p14 107p13 113p13 35|57p14 60p14
+. 36|57p14 60p14 91P14 98P14 101P13 98|4e76 5P24 5r34 6P25 6r52 99|19r34
+. 526r52
+5V24*Name{31|36P9}<35|47p13> 5>30 99|19b24 24l8 24t12
+5r30 T{4R9} 99|19b30 21r28
+6U25*Register_Tests<36|54p14> 6=41 99|526b25 547l8 547t22
+6r41 T{4R9} 99|526b41 529m25 530m25 531m25 532m25 533m25 534m25 535m25 536m25
+. 537m25 538m25 539m25 540m25 541m25 542m25 543m25 544m25 545m25 546m25
+X 99 test_tone_frames.adb
+12K12 FR=12:23 30r7 100r27 100r54 111r26 111r38 118r36 119r21 150r26 150r38
+. 156r35 157r21 197r26 197r38 207r33 208r18
+15f4 Tau{long_float} 93r31 190r51
+17K12 Long_Ops[48|6] 93r13 190r37 391r33 394r31 457r10 478r25
+26V13 Num{long_float} 26b13 26>18 32l8 32t11 104s29 120s56 121s50 125s40
+. 128s27 128s51 166s32 166s63 167s32 168s32 169s40 211s32 220s58 225s50
+26a18 S{string} 30r23
+27f7 V{long_float} 30m26 31r14
+28b7 Has{boolean} 30m29
+34U14 Check 34b14 34>21 34>37 37l8 37t13 135s19 136s19 141s19 145s10 171s19
+. 174s22 182s10 217s19 226s25 234s25 238s22 247s10 275s19 276s19 277s19 303s19
+. 324s10 326s10 328s10 330s10 332s10 334s10 337s13 340s10 342s10 344s10 347s10
+. 358s10 360s10 362s10 364s10 366s10 397s16 400s16 402s19 422s10 424s10 426s10
+. 428s10 430s10 432s10 434s10 436s10 438s10 439s10 441s10 443s10 445s10 447s10
+. 449s10 451s10 482s10 484s13 485s13 492s13 494s16 503s10 511s16 512s16 513s16
+. 514s16
+34b21 Cond{boolean} 36r32
+34a37 Message{string} 36r38
+40F12 Real 41r54 58r62 64r37 67r12 68r60 69r59 72r34 74r42 75r22 76r23 130r27
+. 289r18 316r18
+41A12 Real_Array(40F12)<integer> 64r43 67r18 99r44 101r18 131r27 158r35 161r26
+. 186r42 187r14 209r33 221r38 230r38 269r27 315r18 383r24 384r24 385r24 411r26
+. 412r26 413r26 416r18 465r18 466r27 473r18
+42k12 Suite_For 40z12 41z12 55l8 55e17 57b17 518l8 518t17 523r30 524r31
+43U17*Replay_Tone 43=30 109b17 146l11 146t22 529r39[523] 530r40[524]
+43c30 T<36|41R9> 109b30 110r31
+44U17*Replay_Polar 44=31 148b17 183l11 183t23 531r39[523] 532r40[524]
+44c31 T<36|41R9> 148b31 149r31
+45U17*Replay_Frames 45=32 195b17 248l11 248t24 533r39[523] 534r40[524]
+45c32 T<36|41R9> 195b32 196r31
+46U17*Naff_Two_Tones 46=33 251b17 281l11 281t25 535r39[523]
+46c33 T<36|41R9> 251b33 252r31
+47U17*Tone_Properties 48=10 284b17 307l11 307t26 536r39[523]
+48c10 T<36|41R9> 284b34 285r31
+49U17*Tone_Errors 49=30 310b17 348l11 348t22 537r39[523] 538r40[524]
+49c30 T<36|41R9> 310b30 311r31
+50U17*Polar_Errors 50=31 351b17 367l11 367t23 539r39[523] 540r40[524]
+50c31 T<36|41R9> 351b31 352r31
+51U17*Frame_Round_Trip 52=10 370b17 407l11 407t27 541r39[523] 542r40[524]
+52c10 T<36|41R9> 370b35 371r31
+53U17*Frame_Errors 53=31 409b17 452l11 452t23 543r39[523] 544r40[524]
+53c31 T<36|41R9> 409b31 410r31
+54U17*Uncertainties 54=32 462b17 517l11 517t24 545r39[523] 546r40[524]
+54c32 T<36|41R9> 462b32 463r31
+58K15 CT[47|5] 59r16 60r16 61r57 62r58 64r55 67r30 68r66 129r68 313r56 314r65
+. 318r45 341r59 353r26 359r20 359r29 414r56 415r56 485r30
+61A12 Complex_Array(47|9R9[58])<integer> 64r59 67r34 87r58 89r19 126r36 129r27
+. 212r24 222r35 231r35 265r34 266r34 267r25 268r26 299r35 300r26 312r18 313r18
+. 314r27 339r34 341r34 387r25 388r25 414r18 415r18 467r25 469r18 474r25
+62A12 Variance_Array(47|19R9[58])<integer> 67r49 419r18 468r18 475r18
+63K15 TN[52|13] 134r19 140r19 274r19 302r19 323r10 325r10 327r10 329r10 331r10
+. 333r10 336r13 339r10 341r10 343r10 346r10
+65K15 FM[50|15] 224r25 233r25 396r16 398r16 421r10 423r10 425r10 427r10 429r10
+. 431r10 433r10 435r10 437r10 440r10 442r10 444r10 446r10 448r10 450r10 480r10
+. 481r10 490r10 501r10 502r10
+68K15 UN[54|9] 159r26 165r19 354r17 357r10 359r10 361r10 363r10 365r10
+69K15 Ops[48|6] 71r37 71r49 74r55 75r30 76r55
+71f7 Eps{long_float} 125r34 162r83 211r26
+72b7 Wide{boolean} 123r25 162r53 257r17 291r17 377r45
+74V16 R=74:59{40F12} 75s39 94s34 94s53 104s26 166s29 166s60 167s29 168s29
+. 169s37 190s22 272s32 272s69 319s14 319s24 320s14 321s14 321s23 321s34 339s60
+. 339s69 343s36 343s45 353s50 353s59 353s68 357s21 357s30 361s26 363s21 363s30
+. 363s41 363s51 363s60 365s21 365s30 365s41 365s50 365s59 366s50 391s30 394s28
+. 411s61 412s60 413s60 416s53 439s28 444s25 448s25 450s36 473s56 478s22 481s25
+. 490s25 500s21
+74f19 V{long_float}
+75*7 Inf{40F12} 320r23 345r22 361r21
+76V16 G=76:59{long_float} 137s27 138s51 175s30 175s44 176s45 177s51 239s30
+. 239s49 240s39 240s58 272s35 272s52 272s72 272s89 276s31 277s31 303s47 402s31
+. 402s46 402s77 488s37 492s25 494s28 494s53 512s28 513s23
+76*19 V{40F12}
+78V16 Names{boolean} 78>23 78>36 324s17 326s17 328s17 330s17 332s17 337s20
+. 340s17 342s17 347s17 358s17 360s17 362s17 364s17 422s17 424s17 426s17 428s17
+. 430s17 432s17 434s17 436s17 438s17 441s17 443s17 445s17 447s17 449s17 451s17
+78r23 O{46|47R9} 79r15 81r19 82r45 83r38
+78a36 Arg{string} 82r69 83r63
+86V16 Signal{61A12} 86b16 87>10 87>23 87>28 87>35 97l11 97t17 127s21 265s51
+. 266s51 299s52 312s35
+87i10 N{natural} 89r39
+87f23 Amp{long_float} 94r37 94r56
+87f28 Phase{long_float} 93r59
+87f35 F{long_float} 93r38
+89a10 Result{61A12} 92r19 94m13 96r17
+90f10 S{long_float} 93m67 94r62
+90f13 C{long_float} 93m70 94r43
+92i14 J{integer} 93r54 94r21
+99V16 List{41A12} 99b16 99>22 107l11 107t15 158s49 209s47 221s52 230s52
+99a22 Text{string} 100r67
+100r10 Items{6|60R9[41|11]} 101r44 104r34
+101*10 Out_V{41A12} 103r19 104m13 106r17
+103i14 I{integer} 104r20 104r49
+111r10 Tab{41|21R9} 115r21
+112i10 Rows{natural} 133m19 133r27 145r17
+113r10 Res{46|47R9} 134m52 135r26 140m47 141r26
+115r14 Row{41|14R9} 116r16 119r34 121r55 125r45
+118r19 Args{6|60R9[41|11]} 120r61 128r32 128r56
+120i19 N{natural} 128r24 129r47 138r46
+121f19 Want{long_float} 128r75 137r37 139r24
+122f19 Bound{long_float} 137r46
+126a19 X{61A12} 134r38 140r28
+129a19 Work{61A12} 134m41 134r41 140m41 140r41
+130*19 Got{40F12} 134m47 137r30 138r54 141r54
+131*19 Out_B{41A12} 140m34 140r34 141r42
+150r10 Tab{41|21R9} 153r21
+151i10 Rows{natural} 164m19 164r27 182r17
+153r14 Row{41|14R9} 154r16 157r34 158r55
+156r19 A{6|60R9[41|11]} 166r37 166r68 167r37 168r37 169r45
+158*19 Want{41A12} 175r47 176r48
+159r19 Item{54|14R9[68]} 170m22 172r27 172r43 172r67 172r79
+160r19 Res{46|47R9} 170m28 171r26
+161*19 Got{41A12} 172m19 173r28 175r33 177r54
+162f19 Rel{long_float} 176r28
+173i23 I{integer} 175r38 175r53 176r54 177r41 177r59
+186V16 Hann{41A12} 186b16 186>22 193l11 193t15 225s31 466s41
+186i22 N{natural} 187r31 190r86
+187*10 W{41A12} 189r19 190m13 192r17
+189i14 J{integer} 190r16 190r69
+197r10 Tab{41|21R9} 201r21
+198i10 Rows{natural} 216m19 216r27 247r17
+199r10 Res{46|47R9} 225m95 226r32 233m64 234r32
+201r14 Row{41|14R9} 202r16 203r23 206r43 208r31 209r53 211r37 217r26
+206a16 Name{string} 215r19 215r41 218r22 241r25
+207r16 A{6|60R9[41|11]} 220r63 221r58 225r55 230r58
+209*16 Want{41A12} 212r44 239r52 240r61
+210f16 Limit{long_float} 239r70 240r83
+212a16 Out_B{61A12} 225m72 225r72 226r70 233m48 233r48 237r28 239r33 240r42
+213i16 Count{natural} 225m88 226r48
+220i25 N{natural} 222r59 225r37 226r57
+221*25 X{41A12} 225r28
+222a25 Scratch{61A12} 225m79 225r79
+230*25 X{41A12} 231r59 233r45
+231a25 Scratch{61A12} 233m55 233r55
+237i23 I{integer} 239r40 239r62 240r49 240r71 241r43
+253a10 Sizes(natural) 260r19
+254a10 Freqs(long_float) 261r22
+255r10 Res{46|47R9} 274m47 275r26
+260i14 N{natural} 263r70 265r59 266r59 267r45 268r46 276r75 277r76
+261f17 A{long_float} 263r47 265r72 276r47
+263f19 B0{long_float} 264r51 264r65 264r79
+264f19 B{long_float} 266r72 277r47
+265a19 One{61A12} 272r38 272r75
+266a19 Two{61A12} 272r55 272r92
+267a19 X{61A12} 271r28 272m22 274r28
+268a19 Work{61A12} 274m41 274r41
+269*19 Out_B{41A12} 274m34 274r34 276r34 277r34
+271i23 J{integer} 272r25 272r43 272r60 272r80 272r97
+286a10 Sizes(natural) 294r19
+287f10 Seed{long_float} 296m16 296r24 296r44 298r50
+288r10 Res{46|47R9} 302m52 303r26
+289*10 Got{40F12} 302m47 303r50
+294i14 N{natural} 299r60 300r46 303r81
+295i17 K{integer}
+298f19 F{long_float} 299r73 303r57
+299a19 X{61A12} 302r38
+300a19 Work{61A12} 302m41 302r41
+312a10 X{61A12} 323r29 325r29 329r19 331r19 333r29 336r34 339r31 341r31 343r31
+. 345m10 346r29
+313a10 Work{61A12} 323m41 323r41 325m32 325r32 327m35 327r35 329m32 329r32
+. 331m32 331r32 333m42 333r42 336m42 336r42 339m80 339r80 341m69 341r69 343m56
+. 343r56 346m32 346r32
+314a10 Zero{61A12} 327r29
+315*10 Out_B{41A12} 329m25 329r25 331m25 331r25
+316*10 V{40F12} 323m47 325m47 327m41 333m48 336m48 339m86 341m75 343m62 346m38
+316*13 U{40F12} 336m51 339m89 341m78 343m65 344r33
+317r10 Res{46|47R9} 323m50 324r24 325m50 326r24 327m44 328r24 329m38 330r24
+. 331m38 332r24 333m51 334r21 336m54 337r27 339m92 340r24 341m81 342r24 343m68
+. 344r17 346m41 347r24
+318a10 Bad(47|9R9[58]) 335r19
+335r14 B{47|9R9[58]} 336r38
+353r10 One{47|19R9[58]} 357r40 361r36
+354r10 Item{54|14R9[68]} 357m45 359m47 361m41 363m70 365m69 366r33
+355r10 Res{46|47R9} 357m51 358r24 359m53 360r24 361m47 362r24 363m76 364r24
+. 365m75 366r17
+372R15 Case_Rec 374e20 375r45
+373i13 N{natural} 382r46 383r43 387r52 388r51 399r43 403r45
+373i16 Hop{natural} 382r56 396r35 399r67
+375a10 Cases(372R15) 380r19
+377f10 Tol{long_float} 402r60
+378r10 Res{46|47R9} 396m60 397r23 399m92 400r23
+380r14 C{372R15} 382r44 382r54 383r41 387r50 388r49 396r33 399r41 399r65
+. 403r43
+382i16 Len{natural} 384r41 385r41 400r49
+383*16 Win{41A12} 390r25 391m19 396r28 399r60
+384*16 X{41A12} 393r25 394m19 396r25 401r25 402r49 402r80
+385*16 Back{41A12} 399m72 399r72 402r34
+386i16 Count{natural} 396m53 397r39 399r32
+386i23 Covered{natural} 399m83 400r39
+387a16 Frames{61A12} 396m40 396r40 399r19
+388a16 Scr{61A12} 396m48 396r48 399m78 399r78
+390i20 J{integer} 391r24 391r65
+393i20 J{integer} 394r22 394r63 394r93
+401i20 J{integer} 402r40 402r52 402r83 403r55
+411*10 X{41A12} 421r19 423r19 425r19 427r19 429r19 440r30 442r30 444r21 446r21
+. 446r24 448r21 450r32
+412*10 Win{41A12} 421r22 423r22 425r31 427r22 429r22 431r36 433r37 435r36
+. 444r36 446r36 448r35
+413*10 Zero{41A12} 437r36
+414a10 Out_B{61A12} 421m40 421r40 423m30 423r30 425m39 425r39 427m30 427r30
+. 429m30 429r30 431r20 433r20 435r20 437r20 440m43 440r43 442m33 442r33 444m44
+. 444r44 446m44 446r44 448m43 448r43 450m46 450r46
+415a10 Scr{61A12} 421m47 421r47 423m37 423r37 425m46 425r46 427m46 427r46
+. 429m37 429r37 431m50 431r50 433m51 433r51 435m59 435r59 437m51 437r51 440m50
+. 440r50 442m49 442r49 444m56 444r56 446m56 446r56 448m64 448r64 450m58 450r58
+416*10 Back{41A12} 431m44 431r44 433m45 433r45 435m44 435r44 437m45 437r45
+. 439r17
+417i10 Count{natural} 421m52 423m42 425m51 427m51 429m52 444m61 446m61 448m69
+417i17 Covered{natural} 431m55 433m56 435m64 437m56
+418r10 Res{46|47R9} 421m59 422r24 423m49 424r24 425m58 426r24 427m58 428r24
+. 429m59 430r24 431m64 432r24 433m65 434r24 435m73 436r24 437m65 438r24 440m55
+. 441r24 442m54 443r24 444m68 445r24 446m68 447r24 448m76 449r24 450m63 451r24
+419a10 Var{62A12} 444m51 444r51 446m51 446r51 448m50 448r50 450m53 450r53
+454V16 Cot{long_float} 454b16 454>21 454>24 459l11 459t14 509s55
+454f21 M{long_float} 457r48
+454f24 N{long_float} 457r52
+455f10 S{long_float} 457m55 458r21
+455f13 C{long_float} 457m58 458r17
+464i10 N{natural} 465r35 469r42 473r35 474r45 475r39 504r24 506r48 506r59
+. 509r50 509r88
+465*10 X{41A12} 477r19 478m13 480r19 481r21 490r21 501r30 502r32
+466*10 Win{41A12} 480r22 481r35 487r19 490r35
+467a10 Out_B{61A12} 481m43 481r43 484r20 490m43 490r43
+467a17 Plain{61A12} 480m30 480r30 484r32
+468a10 Var{62A12} 481m50 481r50 485r20 490m50 490r50 492r28 494r31 494r56
+469a10 Scr{61A12} 480m37 480r37 481m55 481r55 490m55 490r55 501m41 501r41
+. 502m52 502r52
+470i10 Count{natural} 480m42 481m60 482r33 490m60
+471r10 Res{46|47R9} 480m49 481m67 482r17 490m67 501m46 502m57 503r17
+472f10 Total{long_float} 488m13 488r22 492r46 492r65 494r78 495r35
+473*10 Sig{41A12} 500m10 502r35
+474a10 AOut{61A12} 502m40 502r40 511r23
+474a16 APlain{61A12} 501m33 501r33 511r34
+475a10 AVar{62A12} 502m46 502r46 512r31 513r26 514r23
+477i14 J{integer} 478r16 478r57
+483i14 I{integer} 484r27 484r39 485r25
+487*14 W{40F12} 488r40
+491i14 I{integer} 492r37 494r40 494r65
+493i17 K{integer} 494r44 494r69
+504i14 J{integer} 506r44 511r29 511r42 512r37 512r99 513r32 513r45 514r29
+506i16 M{natural} 508r22 509r72
+507f16 Want{long_float} 512r46 512r74
+520A9 Float_Array(float)<integer> 524r49
+521A9 Long_Array(long_float)<integer> 523r53
+523K12 Long_Suite[42] 529r28 531r28 533r28 535r28 536r28 537r28 539r28 541r28
+. 543r28 545r28
+524K12 Float_Suite[42] 530r28 532r28 534r28 538r28 540r28 542r28 544r28 546r28
+

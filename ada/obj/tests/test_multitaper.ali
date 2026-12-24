@@ -1,0 +1,1132 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnatw_A
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_DISPATCH
+RV NO_DISPATCHING_CALLS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_LOCAL_ALLOCATORS
+RV NO_NESTED_FINALIZATION
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+RV NO_ELABORATION_CODE
+
+U test_multitaper%b	test_multitaper.adb	3d3b3634 OO PK
+W ada%s			ada.ads			ada.ali
+Z ada.exceptions%s	a-except.adb		a-except.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+W ada.numerics.long_elementary_functions%s  a-nlelfu.ads  a-nlelfu.ali
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+Z ada.tags%s		a-tags.adb		a-tags.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.assertions%s	aunit-assertions.adb	aunit-assertions.ali
+W fixture_reader%s	fixture_reader.adb	fixture_reader.ali
+W ricemath_spectral_est%s  ricemath_spectral_est.adb  ricemath_spectral_est.ali
+W ricemath_spectral_est.float_ops%s  ricemath_spectral_est-float_ops.adb  ricemath_spectral_est-float_ops.ali  ED
+W ricemath_spectral_est.multitaper%s  ricemath_spectral_est-multitaper.adb  ricemath_spectral_est-multitaper.ali  ED
+Z ricemath_spectral_est.taper%s  ricemath_spectral_est-taper.adb  ricemath_spectral_est-taper.ali  ED
+Z system%s		system.ads		system.ali
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.exn_flt%s	s-exnflt.ads		s-exnflt.ali
+Z system.exn_lflt%s	s-exnlfl.ads		s-exnlfl.ali
+Z system.fat_flt%s	s-fatflt.ads		s-fatflt.ali
+Z system.fat_lflt%s	s-fatlfl.ads		s-fatlfl.ali
+Z system.img_int%s	s-imgint.ads		s-imgint.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+Z system.soft_links%s	s-soflin.adb		s-soflin.ali
+W test_taper%s		test_taper.adb		test_taper.ali
+
+U test_multitaper%s	test_multitaper.ads	139a4d15 EE OO PF PK
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+Z ada.tags%s		a-tags.adb		a-tags.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.test_cases%s	aunit-test_cases.adb	aunit-test_cases.ali
+Z system%s		system.ads		system.ali
+Z system.soft_links%s	s-soflin.adb		s-soflin.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-calend.ads		20261209135821 478f26d5 ada.calendar%s
+D a-contai.ads		20250523110204 61e5e089 ada.containers%s
+D a-conhel.ads		20250523110204 46fe1ce3 ada.containers.helpers%s
+D a-coinve.ads		20250523110204 728ad523 ada.containers.indefinite_vectors%s
+D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
+D a-finali.ads		20250523110204 bf4f806b ada.finalization%s
+D a-inteio.ads		20250523110204 f64b89a4 ada.integer_text_io%s
+D a-ioexce.ads		20250523110204 40018c65 ada.io_exceptions%s
+D a-iteint.ads		20250523110204 49a8bee2 ada.iterator_interfaces%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-nlelfu.ads		20250523110204 7620113d ada.numerics.long_elementary_functions%s
+D a-stream.ads		20250523110204 119b8fb3 ada.streams%s
+D a-string.ads		20250523110204 90ac6797 ada.strings%s
+D a-sttebu.ads		20250523110204 f1ad67a2 ada.strings.text_buffers%s
+D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
+D a-textio.ads		20250523110204 34ef47de ada.text_io%s
+D a-tiinio.ads		20250523110204 76699c8f ada.text_io.integer_io%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ada_containers.ads	20240312145141 11329e00 ada_containers%s
+D ada_containers-aunit_lists.ads  20240312145141 d9ebc89a ada_containers.aunit_lists%s
+D aunit.ads		20240312145141 76cdf7c6 aunit%s
+D aunit-assertions.ads	20240312145141 b7f9ecd6 aunit.assertions%s
+D aunit-io.ads		20240312145141 fb5ed18b aunit.io%s
+D aunit-options.ads	20240312145141 6e5a02a6 aunit.options%s
+D aunit-simple_test_cases.ads  20240312145141 4111c32f aunit.simple_test_cases%s
+D aunit-test_cases.ads	20240312145141 3fb77584 aunit.test_cases%s
+D aunit-test_filters.ads  20240312145141 f10b2127 aunit.test_filters%s
+D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
+D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
+D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
+D fixture_reader.ads	20261224030848 14b9edc5 fixture_reader%s
+D gnat.ads		20250523110204 b5988c27 gnat%s
+D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
+D ricemath_spectral_est.ads  20261224031335 6a2012a3 ricemath_spectral_est%s
+D ricemath_spectral_est-float_ops.ads  20261224031335 ff001ecc ricemath_spectral_est.float_ops%s
+D ricemath_spectral_est-float_ops.adb  20261224031336 fb074854 ricemath_spectral_est.float_ops%b
+D ricemath_spectral_est-multitaper.ads  20261224031337 8eeacad4 ricemath_spectral_est.multitaper%s
+D ricemath_spectral_est-multitaper.adb  20261224031337 a3ddfac9 ricemath_spectral_est.multitaper%b
+D ricemath_spectral_est-taper.ads  20261224031338 b5676594 ricemath_spectral_est.taper%s
+D ricemath_spectral_est-taper.adb  20261224031339 0206c0c1 ricemath_spectral_est.taper%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
+D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-exnflt.ads		20250523110204 84371ff2 system.exn_flt%s
+D s-exnlfl.ads		20250523110204 3a76fe2b system.exn_lflt%s
+D s-exponr.ads		20250523110204 2127300b system.exponr%s
+D s-fatflt.ads		20250523110204 11beb392 system.fat_flt%s
+D s-fatgen.ads		20250523110204 d28c6cfe system.fat_gen%s
+D s-fatlfl.ads		20250523110204 378cba9f system.fat_lflt%s
+D s-ficobl.ads		20250523110204 dc5161d4 system.file_control_block%s
+D s-finmas.ads		20250523110204 28987ac5 system.finalization_masters%s
+D s-finroo.ads		20250523110204 4ff27390 system.finalization_root%s
+D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
+D s-imgint.ads		20250523110204 67e4edfb system.img_int%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-pooglo.ads		20250523110204 91708d21 system.pool_global%s
+D s-putima.ads		20250523110204 17291fe4 system.put_images%s
+D s-retsta.ads		20250523110204 0f6b06cb system.return_stack%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-soflin.ads		20250523110204 df77073e system.soft_links%s
+D s-stache.ads		20250523110204 0b81c1fe system.stack_checking%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-stopoo.ads		20250523110204 e9fa2dd8 system.storage_pools%s
+D s-stratt.ads		20250523110204 a1861007 system.stream_attributes%s
+D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-vaispe.ads		20250523110204 8280550e system.value_i_spec%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
+D test_multitaper.ads	20261224030848 2c2d3891 test_multitaper%s
+D test_multitaper.adb	20261224030848 f2c1addd test_multitaper%b
+D test_taper.ads	20261224030848 475d674e test_taper%s
+G a e
+G c b b b [b test_multitaper 8 1 none]
+G c Z s b [name test_multitaper 5 24 none]
+G c Z s b [register_tests test_multitaper 6 25 none]
+G c Z s s [multitaper_testDF test_multitaper 4 9 none]
+G c Z s s [multitaper_testIP test_multitaper 4 9 none]
+G c Z b b [multitaper test_multitaper__long_mt 25 14 15_4]
+G c Z b b [multitaper_adaptive test_multitaper__long_mt 35 14 15_4]
+G c Z b b [multitaper_f_test test_multitaper__long_mt 47 14 15_4]
+G c Z b b [multitaper_u test_multitaper__long_mt 63 14 15_4]
+G c Z b b [tapersIP test_multitaper__long_mt 14 9 15_4]
+G c Z b b [from_f64 test_multitaper__long_mt__lf 13 13 9_4_15_4]
+G c Z b b [to_f64 test_multitaper__long_mt__lf 16 13 9_4_15_4]
+G c Z b b [is_finite test_multitaper__long_mt__lf 19 13 9_4_15_4]
+G c Z b b [round test_multitaper__long_mt__lf 22 13 9_4_15_4]
+G c Z b b [sqrt test_multitaper__long_mt__lf 24 13 9_4_15_4]
+G c Z b b [cos test_multitaper__long_mt__lf 26 13 9_4_15_4]
+G c Z b b [ln test_multitaper__long_mt__lf 28 13 9_4_15_4]
+G c Z b b [exp test_multitaper__long_mt__lf 30 13 9_4_15_4]
+G c Z b b [sin_cos test_multitaper__long_mt__lf 32 14 9_4_15_4]
+G c Z b b [atan2 test_multitaper__long_mt__lf 35 13 9_4_15_4]
+G c Z b b [hypot test_multitaper__long_mt__lf 38 13 9_4_15_4]
+G c Z b b [sqrt test_multitaper__long_mt__lf__fun 53 13 7_4_9_4_15_4]
+G c Z b b [log test_multitaper__long_mt__lf__fun 76 13 7_4_9_4_15_4]
+G c Z b b [log test_multitaper__long_mt__lf__fun 80 13 7_4_9_4_15_4]
+G c Z b b [exp test_multitaper__long_mt__lf__fun 84 13 7_4_9_4_15_4]
+G c Z b b [Oexpon test_multitaper__long_mt__lf__fun 87 13 7_4_9_4_15_4]
+G c Z b b [sin test_multitaper__long_mt__lf__fun 95 13 7_4_9_4_15_4]
+G c Z b b [sin test_multitaper__long_mt__lf__fun 100 13 7_4_9_4_15_4]
+G c Z b b [cos test_multitaper__long_mt__lf__fun 105 13 7_4_9_4_15_4]
+G c Z b b [cos test_multitaper__long_mt__lf__fun 110 13 7_4_9_4_15_4]
+G c Z b b [tan test_multitaper__long_mt__lf__fun 115 13 7_4_9_4_15_4]
+G c Z b b [tan test_multitaper__long_mt__lf__fun 118 13 7_4_9_4_15_4]
+G c Z b b [cot test_multitaper__long_mt__lf__fun 123 13 7_4_9_4_15_4]
+G c Z b b [cot test_multitaper__long_mt__lf__fun 126 13 7_4_9_4_15_4]
+G c Z b b [arcsin test_multitaper__long_mt__lf__fun 132 13 7_4_9_4_15_4]
+G c Z b b [arcsin test_multitaper__long_mt__lf__fun 136 13 7_4_9_4_15_4]
+G c Z b b [arccos test_multitaper__long_mt__lf__fun 140 13 7_4_9_4_15_4]
+G c Z b b [arccos test_multitaper__long_mt__lf__fun 144 13 7_4_9_4_15_4]
+G c Z b b [arctan test_multitaper__long_mt__lf__fun 148 13 7_4_9_4_15_4]
+G c Z b b [arctan test_multitaper__long_mt__lf__fun 155 13 7_4_9_4_15_4]
+G c Z b b [arccot test_multitaper__long_mt__lf__fun 163 13 7_4_9_4_15_4]
+G c Z b b [arccot test_multitaper__long_mt__lf__fun 170 13 7_4_9_4_15_4]
+G c Z b b [sinh test_multitaper__long_mt__lf__fun 178 13 7_4_9_4_15_4]
+G c Z b b [cosh test_multitaper__long_mt__lf__fun 181 13 7_4_9_4_15_4]
+G c Z b b [tanh test_multitaper__long_mt__lf__fun 185 13 7_4_9_4_15_4]
+G c Z b b [coth test_multitaper__long_mt__lf__fun 189 13 7_4_9_4_15_4]
+G c Z b b [arcsinh test_multitaper__long_mt__lf__fun 193 13 7_4_9_4_15_4]
+G c Z b b [arccosh test_multitaper__long_mt__lf__fun 196 13 7_4_9_4_15_4]
+G c Z b b [arctanh test_multitaper__long_mt__lf__fun 201 13 7_4_9_4_15_4]
+G c Z b b [arccoth test_multitaper__long_mt__lf__fun 205 13 7_4_9_4_15_4]
+G c Z b b [sin test_multitaper__long_mt__lf__fun__aux 54 13 45_4_7_4_9_4_15_4]
+G c Z b b [cos test_multitaper__long_mt__lf__fun__aux 63 13 45_4_7_4_9_4_15_4]
+G c Z b b [tan test_multitaper__long_mt__lf__fun__aux 72 13 45_4_7_4_9_4_15_4]
+G c Z b b [exp test_multitaper__long_mt__lf__fun__aux 81 13 45_4_7_4_9_4_15_4]
+G c Z b b [sqrt test_multitaper__long_mt__lf__fun__aux 90 13 45_4_7_4_9_4_15_4]
+G c Z b b [log test_multitaper__long_mt__lf__fun__aux 99 13 45_4_7_4_9_4_15_4]
+G c Z b b [acos test_multitaper__long_mt__lf__fun__aux 108 13 45_4_7_4_9_4_15_4]
+G c Z b b [asin test_multitaper__long_mt__lf__fun__aux 117 13 45_4_7_4_9_4_15_4]
+G c Z b b [atan test_multitaper__long_mt__lf__fun__aux 126 13 45_4_7_4_9_4_15_4]
+G c Z b b [sinh test_multitaper__long_mt__lf__fun__aux 135 13 45_4_7_4_9_4_15_4]
+G c Z b b [cosh test_multitaper__long_mt__lf__fun__aux 144 13 45_4_7_4_9_4_15_4]
+G c Z b b [tanh test_multitaper__long_mt__lf__fun__aux 153 13 45_4_7_4_9_4_15_4]
+G c Z b b [pow test_multitaper__long_mt__lf__fun__aux 162 13 45_4_7_4_9_4_15_4]
+G c Z b b [exp_strict test_multitaper__long_mt__lf__fun 65 13 7_4_9_4_15_4]
+G c Z b b [local_atan test_multitaper__long_mt__lf__fun 69 13 7_4_9_4_15_4]
+G c Z b b [from_f64 test_multitaper__long_mt__ro 13 13 10_4_15_4]
+G c Z b b [to_f64 test_multitaper__long_mt__ro 16 13 10_4_15_4]
+G c Z b b [is_finite test_multitaper__long_mt__ro 19 13 10_4_15_4]
+G c Z b b [round test_multitaper__long_mt__ro 22 13 10_4_15_4]
+G c Z b b [sqrt test_multitaper__long_mt__ro 24 13 10_4_15_4]
+G c Z b b [cos test_multitaper__long_mt__ro 26 13 10_4_15_4]
+G c Z b b [ln test_multitaper__long_mt__ro 28 13 10_4_15_4]
+G c Z b b [exp test_multitaper__long_mt__ro 30 13 10_4_15_4]
+G c Z b b [sin_cos test_multitaper__long_mt__ro 32 14 10_4_15_4]
+G c Z b b [atan2 test_multitaper__long_mt__ro 35 13 10_4_15_4]
+G c Z b b [hypot test_multitaper__long_mt__ro 38 13 10_4_15_4]
+G c Z b b [sqrt test_multitaper__long_mt__ro__fun 53 13 7_4_10_4_15_4]
+G c Z b b [log test_multitaper__long_mt__ro__fun 76 13 7_4_10_4_15_4]
+G c Z b b [log test_multitaper__long_mt__ro__fun 80 13 7_4_10_4_15_4]
+G c Z b b [exp test_multitaper__long_mt__ro__fun 84 13 7_4_10_4_15_4]
+G c Z b b [Oexpon test_multitaper__long_mt__ro__fun 87 13 7_4_10_4_15_4]
+G c Z b b [sin test_multitaper__long_mt__ro__fun 95 13 7_4_10_4_15_4]
+G c Z b b [sin test_multitaper__long_mt__ro__fun 100 13 7_4_10_4_15_4]
+G c Z b b [cos test_multitaper__long_mt__ro__fun 105 13 7_4_10_4_15_4]
+G c Z b b [cos test_multitaper__long_mt__ro__fun 110 13 7_4_10_4_15_4]
+G c Z b b [tan test_multitaper__long_mt__ro__fun 115 13 7_4_10_4_15_4]
+G c Z b b [tan test_multitaper__long_mt__ro__fun 118 13 7_4_10_4_15_4]
+G c Z b b [cot test_multitaper__long_mt__ro__fun 123 13 7_4_10_4_15_4]
+G c Z b b [cot test_multitaper__long_mt__ro__fun 126 13 7_4_10_4_15_4]
+G c Z b b [arcsin test_multitaper__long_mt__ro__fun 132 13 7_4_10_4_15_4]
+G c Z b b [arcsin test_multitaper__long_mt__ro__fun 136 13 7_4_10_4_15_4]
+G c Z b b [arccos test_multitaper__long_mt__ro__fun 140 13 7_4_10_4_15_4]
+G c Z b b [arccos test_multitaper__long_mt__ro__fun 144 13 7_4_10_4_15_4]
+G c Z b b [arctan test_multitaper__long_mt__ro__fun 148 13 7_4_10_4_15_4]
+G c Z b b [arctan test_multitaper__long_mt__ro__fun 155 13 7_4_10_4_15_4]
+G c Z b b [arccot test_multitaper__long_mt__ro__fun 163 13 7_4_10_4_15_4]
+G c Z b b [arccot test_multitaper__long_mt__ro__fun 170 13 7_4_10_4_15_4]
+G c Z b b [sinh test_multitaper__long_mt__ro__fun 178 13 7_4_10_4_15_4]
+G c Z b b [cosh test_multitaper__long_mt__ro__fun 181 13 7_4_10_4_15_4]
+G c Z b b [tanh test_multitaper__long_mt__ro__fun 185 13 7_4_10_4_15_4]
+G c Z b b [coth test_multitaper__long_mt__ro__fun 189 13 7_4_10_4_15_4]
+G c Z b b [arcsinh test_multitaper__long_mt__ro__fun 193 13 7_4_10_4_15_4]
+G c Z b b [arccosh test_multitaper__long_mt__ro__fun 196 13 7_4_10_4_15_4]
+G c Z b b [arctanh test_multitaper__long_mt__ro__fun 201 13 7_4_10_4_15_4]
+G c Z b b [arccoth test_multitaper__long_mt__ro__fun 205 13 7_4_10_4_15_4]
+G c Z b b [sin test_multitaper__long_mt__ro__fun__aux 54 13 45_4_7_4_10_4_15_4]
+G c Z b b [cos test_multitaper__long_mt__ro__fun__aux 63 13 45_4_7_4_10_4_15_4]
+G c Z b b [tan test_multitaper__long_mt__ro__fun__aux 72 13 45_4_7_4_10_4_15_4]
+G c Z b b [exp test_multitaper__long_mt__ro__fun__aux 81 13 45_4_7_4_10_4_15_4]
+G c Z b b [sqrt test_multitaper__long_mt__ro__fun__aux 90 13 45_4_7_4_10_4_15_4]
+G c Z b b [log test_multitaper__long_mt__ro__fun__aux 99 13 45_4_7_4_10_4_15_4]
+G c Z b b [acos test_multitaper__long_mt__ro__fun__aux 108 13 45_4_7_4_10_4_15_4]
+G c Z b b [asin test_multitaper__long_mt__ro__fun__aux 117 13 45_4_7_4_10_4_15_4]
+G c Z b b [atan test_multitaper__long_mt__ro__fun__aux 126 13 45_4_7_4_10_4_15_4]
+G c Z b b [sinh test_multitaper__long_mt__ro__fun__aux 135 13 45_4_7_4_10_4_15_4]
+G c Z b b [cosh test_multitaper__long_mt__ro__fun__aux 144 13 45_4_7_4_10_4_15_4]
+G c Z b b [tanh test_multitaper__long_mt__ro__fun__aux 153 13 45_4_7_4_10_4_15_4]
+G c Z b b [pow test_multitaper__long_mt__ro__fun__aux 162 13 45_4_7_4_10_4_15_4]
+G c Z b b [exp_strict test_multitaper__long_mt__ro__fun 65 13 7_4_10_4_15_4]
+G c Z b b [local_atan test_multitaper__long_mt__ro__fun 69 13 7_4_10_4_15_4]
+G c Z b b [kaiser test_multitaper__long_mt__tp 16 14 11_4_15_4]
+G c Z b b [coherent_gain test_multitaper__long_mt__tp 21 14 11_4_15_4]
+G c Z b b [noise_bandwidth test_multitaper__long_mt__tp 27 14 11_4_15_4]
+G c Z b b [dpss test_multitaper__long_mt__tp 38 14 11_4_15_4]
+G c Z b b [from_f64 test_multitaper__long_mt__tp__lf 13 13 8_4_11_4_15_4]
+G c Z b b [to_f64 test_multitaper__long_mt__tp__lf 16 13 8_4_11_4_15_4]
+G c Z b b [is_finite test_multitaper__long_mt__tp__lf 19 13 8_4_11_4_15_4]
+G c Z b b [round test_multitaper__long_mt__tp__lf 22 13 8_4_11_4_15_4]
+G c Z b b [sqrt test_multitaper__long_mt__tp__lf 24 13 8_4_11_4_15_4]
+G c Z b b [cos test_multitaper__long_mt__tp__lf 26 13 8_4_11_4_15_4]
+G c Z b b [ln test_multitaper__long_mt__tp__lf 28 13 8_4_11_4_15_4]
+G c Z b b [exp test_multitaper__long_mt__tp__lf 30 13 8_4_11_4_15_4]
+G c Z b b [sin_cos test_multitaper__long_mt__tp__lf 32 14 8_4_11_4_15_4]
+G c Z b b [atan2 test_multitaper__long_mt__tp__lf 35 13 8_4_11_4_15_4]
+G c Z b b [hypot test_multitaper__long_mt__tp__lf 38 13 8_4_11_4_15_4]
+G c Z b b [sqrt test_multitaper__long_mt__tp__lf__fun 53 13 7_4_8_4_11_4_15_4]
+G c Z b b [log test_multitaper__long_mt__tp__lf__fun 76 13 7_4_8_4_11_4_15_4]
+G c Z b b [log test_multitaper__long_mt__tp__lf__fun 80 13 7_4_8_4_11_4_15_4]
+G c Z b b [exp test_multitaper__long_mt__tp__lf__fun 84 13 7_4_8_4_11_4_15_4]
+G c Z b b [Oexpon test_multitaper__long_mt__tp__lf__fun 87 13 7_4_8_4_11_4_15_4]
+G c Z b b [sin test_multitaper__long_mt__tp__lf__fun 95 13 7_4_8_4_11_4_15_4]
+G c Z b b [sin test_multitaper__long_mt__tp__lf__fun 100 13 7_4_8_4_11_4_15_4]
+G c Z b b [cos test_multitaper__long_mt__tp__lf__fun 105 13 7_4_8_4_11_4_15_4]
+G c Z b b [cos test_multitaper__long_mt__tp__lf__fun 110 13 7_4_8_4_11_4_15_4]
+G c Z b b [tan test_multitaper__long_mt__tp__lf__fun 115 13 7_4_8_4_11_4_15_4]
+G c Z b b [tan test_multitaper__long_mt__tp__lf__fun 118 13 7_4_8_4_11_4_15_4]
+G c Z b b [cot test_multitaper__long_mt__tp__lf__fun 123 13 7_4_8_4_11_4_15_4]
+G c Z b b [cot test_multitaper__long_mt__tp__lf__fun 126 13 7_4_8_4_11_4_15_4]
+G c Z b b [arcsin test_multitaper__long_mt__tp__lf__fun 132 13 7_4_8_4_11_4_15_4]
+G c Z b b [arcsin test_multitaper__long_mt__tp__lf__fun 136 13 7_4_8_4_11_4_15_4]
+G c Z b b [arccos test_multitaper__long_mt__tp__lf__fun 140 13 7_4_8_4_11_4_15_4]
+G c Z b b [arccos test_multitaper__long_mt__tp__lf__fun 144 13 7_4_8_4_11_4_15_4]
+G c Z b b [arctan test_multitaper__long_mt__tp__lf__fun 148 13 7_4_8_4_11_4_15_4]
+G c Z b b [arctan test_multitaper__long_mt__tp__lf__fun 155 13 7_4_8_4_11_4_15_4]
+G c Z b b [arccot test_multitaper__long_mt__tp__lf__fun 163 13 7_4_8_4_11_4_15_4]
+G c Z b b [arccot test_multitaper__long_mt__tp__lf__fun 170 13 7_4_8_4_11_4_15_4]
+G c Z b b [sinh test_multitaper__long_mt__tp__lf__fun 178 13 7_4_8_4_11_4_15_4]
+G c Z b b [cosh test_multitaper__long_mt__tp__lf__fun 181 13 7_4_8_4_11_4_15_4]
+G c Z b b [tanh test_multitaper__long_mt__tp__lf__fun 185 13 7_4_8_4_11_4_15_4]
+G c Z b b [coth test_multitaper__long_mt__tp__lf__fun 189 13 7_4_8_4_11_4_15_4]
+G c Z b b [arcsinh test_multitaper__long_mt__tp__lf__fun 193 13 7_4_8_4_11_4_15_4]
+G c Z b b [arccosh test_multitaper__long_mt__tp__lf__fun 196 13 7_4_8_4_11_4_15_4]
+G c Z b b [arctanh test_multitaper__long_mt__tp__lf__fun 201 13 7_4_8_4_11_4_15_4]
+G c Z b b [arccoth test_multitaper__long_mt__tp__lf__fun 205 13 7_4_8_4_11_4_15_4]
+G c Z b b [sin test_multitaper__long_mt__tp__lf__fun__aux 54 13 45_4_7_4_8_4_11_4_15_4]
+G c Z b b [cos test_multitaper__long_mt__tp__lf__fun__aux 63 13 45_4_7_4_8_4_11_4_15_4]
+G c Z b b [tan test_multitaper__long_mt__tp__lf__fun__aux 72 13 45_4_7_4_8_4_11_4_15_4]
+G c Z b b [exp test_multitaper__long_mt__tp__lf__fun__aux 81 13 45_4_7_4_8_4_11_4_15_4]
+G c Z b b [sqrt test_multitaper__long_mt__tp__lf__fun__aux 90 13 45_4_7_4_8_4_11_4_15_4]
+G c Z b b [log test_multitaper__long_mt__tp__lf__fun__aux 99 13 45_4_7_4_8_4_11_4_15_4]
+G c Z b b [acos test_multitaper__long_mt__tp__lf__fun__aux 108 13 45_4_7_4_8_4_11_4_15_4]
+G c Z b b [asin test_multitaper__long_mt__tp__lf__fun__aux 117 13 45_4_7_4_8_4_11_4_15_4]
+G c Z b b [atan test_multitaper__long_mt__tp__lf__fun__aux 126 13 45_4_7_4_8_4_11_4_15_4]
+G c Z b b [sinh test_multitaper__long_mt__tp__lf__fun__aux 135 13 45_4_7_4_8_4_11_4_15_4]
+G c Z b b [cosh test_multitaper__long_mt__tp__lf__fun__aux 144 13 45_4_7_4_8_4_11_4_15_4]
+G c Z b b [tanh test_multitaper__long_mt__tp__lf__fun__aux 153 13 45_4_7_4_8_4_11_4_15_4]
+G c Z b b [pow test_multitaper__long_mt__tp__lf__fun__aux 162 13 45_4_7_4_8_4_11_4_15_4]
+G c Z b b [exp_strict test_multitaper__long_mt__tp__lf__fun 65 13 7_4_8_4_11_4_15_4]
+G c Z b b [local_atan test_multitaper__long_mt__tp__lf__fun 69 13 7_4_8_4_11_4_15_4]
+G c Z b b [from_f64 test_multitaper__long_mt__tp__ro 13 13 9_4_11_4_15_4]
+G c Z b b [to_f64 test_multitaper__long_mt__tp__ro 16 13 9_4_11_4_15_4]
+G c Z b b [is_finite test_multitaper__long_mt__tp__ro 19 13 9_4_11_4_15_4]
+G c Z b b [round test_multitaper__long_mt__tp__ro 22 13 9_4_11_4_15_4]
+G c Z b b [sqrt test_multitaper__long_mt__tp__ro 24 13 9_4_11_4_15_4]
+G c Z b b [cos test_multitaper__long_mt__tp__ro 26 13 9_4_11_4_15_4]
+G c Z b b [ln test_multitaper__long_mt__tp__ro 28 13 9_4_11_4_15_4]
+G c Z b b [exp test_multitaper__long_mt__tp__ro 30 13 9_4_11_4_15_4]
+G c Z b b [sin_cos test_multitaper__long_mt__tp__ro 32 14 9_4_11_4_15_4]
+G c Z b b [atan2 test_multitaper__long_mt__tp__ro 35 13 9_4_11_4_15_4]
+G c Z b b [hypot test_multitaper__long_mt__tp__ro 38 13 9_4_11_4_15_4]
+G c Z b b [sqrt test_multitaper__long_mt__tp__ro__fun 53 13 7_4_9_4_11_4_15_4]
+G c Z b b [log test_multitaper__long_mt__tp__ro__fun 76 13 7_4_9_4_11_4_15_4]
+G c Z b b [log test_multitaper__long_mt__tp__ro__fun 80 13 7_4_9_4_11_4_15_4]
+G c Z b b [exp test_multitaper__long_mt__tp__ro__fun 84 13 7_4_9_4_11_4_15_4]
+G c Z b b [Oexpon test_multitaper__long_mt__tp__ro__fun 87 13 7_4_9_4_11_4_15_4]
+G c Z b b [sin test_multitaper__long_mt__tp__ro__fun 95 13 7_4_9_4_11_4_15_4]
+G c Z b b [sin test_multitaper__long_mt__tp__ro__fun 100 13 7_4_9_4_11_4_15_4]
+G c Z b b [cos test_multitaper__long_mt__tp__ro__fun 105 13 7_4_9_4_11_4_15_4]
+G c Z b b [cos test_multitaper__long_mt__tp__ro__fun 110 13 7_4_9_4_11_4_15_4]
+G c Z b b [tan test_multitaper__long_mt__tp__ro__fun 115 13 7_4_9_4_11_4_15_4]
+G c Z b b [tan test_multitaper__long_mt__tp__ro__fun 118 13 7_4_9_4_11_4_15_4]
+G c Z b b [cot test_multitaper__long_mt__tp__ro__fun 123 13 7_4_9_4_11_4_15_4]
+G c Z b b [cot test_multitaper__long_mt__tp__ro__fun 126 13 7_4_9_4_11_4_15_4]
+G c Z b b [arcsin test_multitaper__long_mt__tp__ro__fun 132 13 7_4_9_4_11_4_15_4]
+G c Z b b [arcsin test_multitaper__long_mt__tp__ro__fun 136 13 7_4_9_4_11_4_15_4]
+G c Z b b [arccos test_multitaper__long_mt__tp__ro__fun 140 13 7_4_9_4_11_4_15_4]
+G c Z b b [arccos test_multitaper__long_mt__tp__ro__fun 144 13 7_4_9_4_11_4_15_4]
+G c Z b b [arctan test_multitaper__long_mt__tp__ro__fun 148 13 7_4_9_4_11_4_15_4]
+G c Z b b [arctan test_multitaper__long_mt__tp__ro__fun 155 13 7_4_9_4_11_4_15_4]
+G c Z b b [arccot test_multitaper__long_mt__tp__ro__fun 163 13 7_4_9_4_11_4_15_4]
+G c Z b b [arccot test_multitaper__long_mt__tp__ro__fun 170 13 7_4_9_4_11_4_15_4]
+G c Z b b [sinh test_multitaper__long_mt__tp__ro__fun 178 13 7_4_9_4_11_4_15_4]
+G c Z b b [cosh test_multitaper__long_mt__tp__ro__fun 181 13 7_4_9_4_11_4_15_4]
+G c Z b b [tanh test_multitaper__long_mt__tp__ro__fun 185 13 7_4_9_4_11_4_15_4]
+G c Z b b [coth test_multitaper__long_mt__tp__ro__fun 189 13 7_4_9_4_11_4_15_4]
+G c Z b b [arcsinh test_multitaper__long_mt__tp__ro__fun 193 13 7_4_9_4_11_4_15_4]
+G c Z b b [arccosh test_multitaper__long_mt__tp__ro__fun 196 13 7_4_9_4_11_4_15_4]
+G c Z b b [arctanh test_multitaper__long_mt__tp__ro__fun 201 13 7_4_9_4_11_4_15_4]
+G c Z b b [arccoth test_multitaper__long_mt__tp__ro__fun 205 13 7_4_9_4_11_4_15_4]
+G c Z b b [sin test_multitaper__long_mt__tp__ro__fun__aux 54 13 45_4_7_4_9_4_11_4_15_4]
+G c Z b b [cos test_multitaper__long_mt__tp__ro__fun__aux 63 13 45_4_7_4_9_4_11_4_15_4]
+G c Z b b [tan test_multitaper__long_mt__tp__ro__fun__aux 72 13 45_4_7_4_9_4_11_4_15_4]
+G c Z b b [exp test_multitaper__long_mt__tp__ro__fun__aux 81 13 45_4_7_4_9_4_11_4_15_4]
+G c Z b b [sqrt test_multitaper__long_mt__tp__ro__fun__aux 90 13 45_4_7_4_9_4_11_4_15_4]
+G c Z b b [log test_multitaper__long_mt__tp__ro__fun__aux 99 13 45_4_7_4_9_4_11_4_15_4]
+G c Z b b [acos test_multitaper__long_mt__tp__ro__fun__aux 108 13 45_4_7_4_9_4_11_4_15_4]
+G c Z b b [asin test_multitaper__long_mt__tp__ro__fun__aux 117 13 45_4_7_4_9_4_11_4_15_4]
+G c Z b b [atan test_multitaper__long_mt__tp__ro__fun__aux 126 13 45_4_7_4_9_4_11_4_15_4]
+G c Z b b [sinh test_multitaper__long_mt__tp__ro__fun__aux 135 13 45_4_7_4_9_4_11_4_15_4]
+G c Z b b [cosh test_multitaper__long_mt__tp__ro__fun__aux 144 13 45_4_7_4_9_4_11_4_15_4]
+G c Z b b [tanh test_multitaper__long_mt__tp__ro__fun__aux 153 13 45_4_7_4_9_4_11_4_15_4]
+G c Z b b [pow test_multitaper__long_mt__tp__ro__fun__aux 162 13 45_4_7_4_9_4_11_4_15_4]
+G c Z b b [exp_strict test_multitaper__long_mt__tp__ro__fun 65 13 7_4_9_4_11_4_15_4]
+G c Z b b [local_atan test_multitaper__long_mt__tp__ro__fun 69 13 7_4_9_4_11_4_15_4]
+G c Z b b [real_of test_multitaper__long_mt__tp 18 13 11_4_15_4]
+G c Z b b [sine test_multitaper__long_mt__tp 21 13 11_4_15_4]
+G c Z b b [log_scaled_i0 test_multitaper__long_mt__tp 29 13 11_4_15_4]
+G c Z b b [window_sums test_multitaper__long_mt__tp 96 14 11_4_15_4]
+G c Z b b [tridiagonalIP test_multitaper__long_mt__tp 169 9 11_4_15_4]
+G c Z b b [diagonal test_multitaper__long_mt__tp 174 13 11_4_15_4]
+G c Z b b [off test_multitaper__long_mt__tp 182 13 11_4_15_4]
+G c Z b b [eigenvalue test_multitaper__long_mt__tp 188 13 11_4_15_4]
+G c Z b b [factor test_multitaper__long_mt__tp 221 14 11_4_15_4]
+G c Z b b [solve test_multitaper__long_mt__tp 243 14 11_4_15_4]
+G c Z b b [orthogonalize test_multitaper__long_mt__tp 267 14 11_4_15_4]
+G c Z b b [parity test_multitaper__long_mt__tp 296 14 11_4_15_4]
+G c Z b b [concentration test_multitaper__long_mt__tp 317 13 11_4_15_4]
+G c Z b b [check_dpss test_multitaper__long_mt__tp 340 14 11_4_15_4]
+G c Z b b [real_of test_multitaper__long_mt 26 13 15_4]
+G c Z b b [overflow_multi test_multitaper__long_mt 29 13 15_4]
+G c Z b b [layoutIP test_multitaper__long_mt 16 9 15_4]
+G c Z b b [to_real test_multitaper__long_mt 33 14 15_4]
+G c Z b b [check test_multitaper__long_mt 45 14 15_4]
+G c Z b b [buffer test_multitaper__long_mt 73 13 15_4]
+G c Z b b [exact test_multitaper__long_mt 79 14 15_4]
+G c Z b b [prepare test_multitaper__long_mt 99 14 15_4]
+G c Z b b [transforms test_multitaper__long_mt 145 14 15_4]
+G c Z b b [single test_multitaper__long_mt 173 13 15_4]
+G c Z b b [set_weights test_multitaper__long_mt 177 13 15_4]
+G c Z b b [weighted_mean test_multitaper__long_mt 202 13 15_4]
+G c Z b b [adapt test_multitaper__long_mt 219 13 15_4]
+G c Z b b [mean_square test_multitaper__long_mt 256 13 15_4]
+G c Z b b [run test_multitaper__long_mt 266 14 15_4]
+G c Z b b [taper_sum test_multitaper__long_mt 327 13 15_4]
+G c Z b b [f_value test_multitaper__long_mt 339 13 15_4]
+G c Z b b [sigma test_multitaper__long_mt 408 13 15_4]
+G c Z b b [variance_terms test_multitaper__long_mt 416 14 15_4]
+G c Z b b [check_u test_multitaper__long_mt 460 14 15_4]
+G c Z b b [power_bin test_multitaper__long_mt 480 14 15_4]
+G c Z b b [multitaper test_multitaper__float_mt 25 14 17_4]
+G c Z b b [multitaper_adaptive test_multitaper__float_mt 35 14 17_4]
+G c Z b b [multitaper_f_test test_multitaper__float_mt 47 14 17_4]
+G c Z b b [multitaper_u test_multitaper__float_mt 63 14 17_4]
+G c Z b b [tapersIP test_multitaper__float_mt 14 9 17_4]
+G c Z b b [from_f64 test_multitaper__float_mt__lf 13 13 9_4_17_4]
+G c Z b b [to_f64 test_multitaper__float_mt__lf 16 13 9_4_17_4]
+G c Z b b [is_finite test_multitaper__float_mt__lf 19 13 9_4_17_4]
+G c Z b b [round test_multitaper__float_mt__lf 22 13 9_4_17_4]
+G c Z b b [sqrt test_multitaper__float_mt__lf 24 13 9_4_17_4]
+G c Z b b [cos test_multitaper__float_mt__lf 26 13 9_4_17_4]
+G c Z b b [ln test_multitaper__float_mt__lf 28 13 9_4_17_4]
+G c Z b b [exp test_multitaper__float_mt__lf 30 13 9_4_17_4]
+G c Z b b [sin_cos test_multitaper__float_mt__lf 32 14 9_4_17_4]
+G c Z b b [atan2 test_multitaper__float_mt__lf 35 13 9_4_17_4]
+G c Z b b [hypot test_multitaper__float_mt__lf 38 13 9_4_17_4]
+G c Z b b [sqrt test_multitaper__float_mt__lf__fun 53 13 7_4_9_4_17_4]
+G c Z b b [log test_multitaper__float_mt__lf__fun 76 13 7_4_9_4_17_4]
+G c Z b b [log test_multitaper__float_mt__lf__fun 80 13 7_4_9_4_17_4]
+G c Z b b [exp test_multitaper__float_mt__lf__fun 84 13 7_4_9_4_17_4]
+G c Z b b [Oexpon test_multitaper__float_mt__lf__fun 87 13 7_4_9_4_17_4]
+G c Z b b [sin test_multitaper__float_mt__lf__fun 95 13 7_4_9_4_17_4]
+G c Z b b [sin test_multitaper__float_mt__lf__fun 100 13 7_4_9_4_17_4]
+G c Z b b [cos test_multitaper__float_mt__lf__fun 105 13 7_4_9_4_17_4]
+G c Z b b [cos test_multitaper__float_mt__lf__fun 110 13 7_4_9_4_17_4]
+G c Z b b [tan test_multitaper__float_mt__lf__fun 115 13 7_4_9_4_17_4]
+G c Z b b [tan test_multitaper__float_mt__lf__fun 118 13 7_4_9_4_17_4]
+G c Z b b [cot test_multitaper__float_mt__lf__fun 123 13 7_4_9_4_17_4]
+G c Z b b [cot test_multitaper__float_mt__lf__fun 126 13 7_4_9_4_17_4]
+G c Z b b [arcsin test_multitaper__float_mt__lf__fun 132 13 7_4_9_4_17_4]
+G c Z b b [arcsin test_multitaper__float_mt__lf__fun 136 13 7_4_9_4_17_4]
+G c Z b b [arccos test_multitaper__float_mt__lf__fun 140 13 7_4_9_4_17_4]
+G c Z b b [arccos test_multitaper__float_mt__lf__fun 144 13 7_4_9_4_17_4]
+G c Z b b [arctan test_multitaper__float_mt__lf__fun 148 13 7_4_9_4_17_4]
+G c Z b b [arctan test_multitaper__float_mt__lf__fun 155 13 7_4_9_4_17_4]
+G c Z b b [arccot test_multitaper__float_mt__lf__fun 163 13 7_4_9_4_17_4]
+G c Z b b [arccot test_multitaper__float_mt__lf__fun 170 13 7_4_9_4_17_4]
+G c Z b b [sinh test_multitaper__float_mt__lf__fun 178 13 7_4_9_4_17_4]
+G c Z b b [cosh test_multitaper__float_mt__lf__fun 181 13 7_4_9_4_17_4]
+G c Z b b [tanh test_multitaper__float_mt__lf__fun 185 13 7_4_9_4_17_4]
+G c Z b b [coth test_multitaper__float_mt__lf__fun 189 13 7_4_9_4_17_4]
+G c Z b b [arcsinh test_multitaper__float_mt__lf__fun 193 13 7_4_9_4_17_4]
+G c Z b b [arccosh test_multitaper__float_mt__lf__fun 196 13 7_4_9_4_17_4]
+G c Z b b [arctanh test_multitaper__float_mt__lf__fun 201 13 7_4_9_4_17_4]
+G c Z b b [arccoth test_multitaper__float_mt__lf__fun 205 13 7_4_9_4_17_4]
+G c Z b b [sin test_multitaper__float_mt__lf__fun__aux 54 13 45_4_7_4_9_4_17_4]
+G c Z b b [cos test_multitaper__float_mt__lf__fun__aux 63 13 45_4_7_4_9_4_17_4]
+G c Z b b [tan test_multitaper__float_mt__lf__fun__aux 72 13 45_4_7_4_9_4_17_4]
+G c Z b b [exp test_multitaper__float_mt__lf__fun__aux 81 13 45_4_7_4_9_4_17_4]
+G c Z b b [sqrt test_multitaper__float_mt__lf__fun__aux 90 13 45_4_7_4_9_4_17_4]
+G c Z b b [log test_multitaper__float_mt__lf__fun__aux 99 13 45_4_7_4_9_4_17_4]
+G c Z b b [acos test_multitaper__float_mt__lf__fun__aux 108 13 45_4_7_4_9_4_17_4]
+G c Z b b [asin test_multitaper__float_mt__lf__fun__aux 117 13 45_4_7_4_9_4_17_4]
+G c Z b b [atan test_multitaper__float_mt__lf__fun__aux 126 13 45_4_7_4_9_4_17_4]
+G c Z b b [sinh test_multitaper__float_mt__lf__fun__aux 135 13 45_4_7_4_9_4_17_4]
+G c Z b b [cosh test_multitaper__float_mt__lf__fun__aux 144 13 45_4_7_4_9_4_17_4]
+G c Z b b [tanh test_multitaper__float_mt__lf__fun__aux 153 13 45_4_7_4_9_4_17_4]
+G c Z b b [pow test_multitaper__float_mt__lf__fun__aux 162 13 45_4_7_4_9_4_17_4]
+G c Z b b [exp_strict test_multitaper__float_mt__lf__fun 65 13 7_4_9_4_17_4]
+G c Z b b [local_atan test_multitaper__float_mt__lf__fun 69 13 7_4_9_4_17_4]
+G c Z b b [from_f64 test_multitaper__float_mt__ro 13 13 10_4_17_4]
+G c Z b b [to_f64 test_multitaper__float_mt__ro 16 13 10_4_17_4]
+G c Z b b [is_finite test_multitaper__float_mt__ro 19 13 10_4_17_4]
+G c Z b b [round test_multitaper__float_mt__ro 22 13 10_4_17_4]
+G c Z b b [sqrt test_multitaper__float_mt__ro 24 13 10_4_17_4]
+G c Z b b [cos test_multitaper__float_mt__ro 26 13 10_4_17_4]
+G c Z b b [ln test_multitaper__float_mt__ro 28 13 10_4_17_4]
+G c Z b b [exp test_multitaper__float_mt__ro 30 13 10_4_17_4]
+G c Z b b [sin_cos test_multitaper__float_mt__ro 32 14 10_4_17_4]
+G c Z b b [atan2 test_multitaper__float_mt__ro 35 13 10_4_17_4]
+G c Z b b [hypot test_multitaper__float_mt__ro 38 13 10_4_17_4]
+G c Z b b [sqrt test_multitaper__float_mt__ro__fun 53 13 7_4_10_4_17_4]
+G c Z b b [log test_multitaper__float_mt__ro__fun 76 13 7_4_10_4_17_4]
+G c Z b b [log test_multitaper__float_mt__ro__fun 80 13 7_4_10_4_17_4]
+G c Z b b [exp test_multitaper__float_mt__ro__fun 84 13 7_4_10_4_17_4]
+G c Z b b [Oexpon test_multitaper__float_mt__ro__fun 87 13 7_4_10_4_17_4]
+G c Z b b [sin test_multitaper__float_mt__ro__fun 95 13 7_4_10_4_17_4]
+G c Z b b [sin test_multitaper__float_mt__ro__fun 100 13 7_4_10_4_17_4]
+G c Z b b [cos test_multitaper__float_mt__ro__fun 105 13 7_4_10_4_17_4]
+G c Z b b [cos test_multitaper__float_mt__ro__fun 110 13 7_4_10_4_17_4]
+G c Z b b [tan test_multitaper__float_mt__ro__fun 115 13 7_4_10_4_17_4]
+G c Z b b [tan test_multitaper__float_mt__ro__fun 118 13 7_4_10_4_17_4]
+G c Z b b [cot test_multitaper__float_mt__ro__fun 123 13 7_4_10_4_17_4]
+G c Z b b [cot test_multitaper__float_mt__ro__fun 126 13 7_4_10_4_17_4]
+G c Z b b [arcsin test_multitaper__float_mt__ro__fun 132 13 7_4_10_4_17_4]
+G c Z b b [arcsin test_multitaper__float_mt__ro__fun 136 13 7_4_10_4_17_4]
+G c Z b b [arccos test_multitaper__float_mt__ro__fun 140 13 7_4_10_4_17_4]
+G c Z b b [arccos test_multitaper__float_mt__ro__fun 144 13 7_4_10_4_17_4]
+G c Z b b [arctan test_multitaper__float_mt__ro__fun 148 13 7_4_10_4_17_4]
+G c Z b b [arctan test_multitaper__float_mt__ro__fun 155 13 7_4_10_4_17_4]
+G c Z b b [arccot test_multitaper__float_mt__ro__fun 163 13 7_4_10_4_17_4]
+G c Z b b [arccot test_multitaper__float_mt__ro__fun 170 13 7_4_10_4_17_4]
+G c Z b b [sinh test_multitaper__float_mt__ro__fun 178 13 7_4_10_4_17_4]
+G c Z b b [cosh test_multitaper__float_mt__ro__fun 181 13 7_4_10_4_17_4]
+G c Z b b [tanh test_multitaper__float_mt__ro__fun 185 13 7_4_10_4_17_4]
+G c Z b b [coth test_multitaper__float_mt__ro__fun 189 13 7_4_10_4_17_4]
+G c Z b b [arcsinh test_multitaper__float_mt__ro__fun 193 13 7_4_10_4_17_4]
+G c Z b b [arccosh test_multitaper__float_mt__ro__fun 196 13 7_4_10_4_17_4]
+G c Z b b [arctanh test_multitaper__float_mt__ro__fun 201 13 7_4_10_4_17_4]
+G c Z b b [arccoth test_multitaper__float_mt__ro__fun 205 13 7_4_10_4_17_4]
+G c Z b b [sin test_multitaper__float_mt__ro__fun__aux 54 13 45_4_7_4_10_4_17_4]
+G c Z b b [cos test_multitaper__float_mt__ro__fun__aux 63 13 45_4_7_4_10_4_17_4]
+G c Z b b [tan test_multitaper__float_mt__ro__fun__aux 72 13 45_4_7_4_10_4_17_4]
+G c Z b b [exp test_multitaper__float_mt__ro__fun__aux 81 13 45_4_7_4_10_4_17_4]
+G c Z b b [sqrt test_multitaper__float_mt__ro__fun__aux 90 13 45_4_7_4_10_4_17_4]
+G c Z b b [log test_multitaper__float_mt__ro__fun__aux 99 13 45_4_7_4_10_4_17_4]
+G c Z b b [acos test_multitaper__float_mt__ro__fun__aux 108 13 45_4_7_4_10_4_17_4]
+G c Z b b [asin test_multitaper__float_mt__ro__fun__aux 117 13 45_4_7_4_10_4_17_4]
+G c Z b b [atan test_multitaper__float_mt__ro__fun__aux 126 13 45_4_7_4_10_4_17_4]
+G c Z b b [sinh test_multitaper__float_mt__ro__fun__aux 135 13 45_4_7_4_10_4_17_4]
+G c Z b b [cosh test_multitaper__float_mt__ro__fun__aux 144 13 45_4_7_4_10_4_17_4]
+G c Z b b [tanh test_multitaper__float_mt__ro__fun__aux 153 13 45_4_7_4_10_4_17_4]
+G c Z b b [pow test_multitaper__float_mt__ro__fun__aux 162 13 45_4_7_4_10_4_17_4]
+G c Z b b [exp_strict test_multitaper__float_mt__ro__fun 65 13 7_4_10_4_17_4]
+G c Z b b [local_atan test_multitaper__float_mt__ro__fun 69 13 7_4_10_4_17_4]
+G c Z b b [kaiser test_multitaper__float_mt__tp 16 14 11_4_17_4]
+G c Z b b [coherent_gain test_multitaper__float_mt__tp 21 14 11_4_17_4]
+G c Z b b [noise_bandwidth test_multitaper__float_mt__tp 27 14 11_4_17_4]
+G c Z b b [dpss test_multitaper__float_mt__tp 38 14 11_4_17_4]
+G c Z b b [from_f64 test_multitaper__float_mt__tp__lf 13 13 8_4_11_4_17_4]
+G c Z b b [to_f64 test_multitaper__float_mt__tp__lf 16 13 8_4_11_4_17_4]
+G c Z b b [is_finite test_multitaper__float_mt__tp__lf 19 13 8_4_11_4_17_4]
+G c Z b b [round test_multitaper__float_mt__tp__lf 22 13 8_4_11_4_17_4]
+G c Z b b [sqrt test_multitaper__float_mt__tp__lf 24 13 8_4_11_4_17_4]
+G c Z b b [cos test_multitaper__float_mt__tp__lf 26 13 8_4_11_4_17_4]
+G c Z b b [ln test_multitaper__float_mt__tp__lf 28 13 8_4_11_4_17_4]
+G c Z b b [exp test_multitaper__float_mt__tp__lf 30 13 8_4_11_4_17_4]
+G c Z b b [sin_cos test_multitaper__float_mt__tp__lf 32 14 8_4_11_4_17_4]
+G c Z b b [atan2 test_multitaper__float_mt__tp__lf 35 13 8_4_11_4_17_4]
+G c Z b b [hypot test_multitaper__float_mt__tp__lf 38 13 8_4_11_4_17_4]
+G c Z b b [sqrt test_multitaper__float_mt__tp__lf__fun 53 13 7_4_8_4_11_4_17_4]
+G c Z b b [log test_multitaper__float_mt__tp__lf__fun 76 13 7_4_8_4_11_4_17_4]
+G c Z b b [log test_multitaper__float_mt__tp__lf__fun 80 13 7_4_8_4_11_4_17_4]
+G c Z b b [exp test_multitaper__float_mt__tp__lf__fun 84 13 7_4_8_4_11_4_17_4]
+G c Z b b [Oexpon test_multitaper__float_mt__tp__lf__fun 87 13 7_4_8_4_11_4_17_4]
+G c Z b b [sin test_multitaper__float_mt__tp__lf__fun 95 13 7_4_8_4_11_4_17_4]
+G c Z b b [sin test_multitaper__float_mt__tp__lf__fun 100 13 7_4_8_4_11_4_17_4]
+G c Z b b [cos test_multitaper__float_mt__tp__lf__fun 105 13 7_4_8_4_11_4_17_4]
+G c Z b b [cos test_multitaper__float_mt__tp__lf__fun 110 13 7_4_8_4_11_4_17_4]
+G c Z b b [tan test_multitaper__float_mt__tp__lf__fun 115 13 7_4_8_4_11_4_17_4]
+G c Z b b [tan test_multitaper__float_mt__tp__lf__fun 118 13 7_4_8_4_11_4_17_4]
+G c Z b b [cot test_multitaper__float_mt__tp__lf__fun 123 13 7_4_8_4_11_4_17_4]
+G c Z b b [cot test_multitaper__float_mt__tp__lf__fun 126 13 7_4_8_4_11_4_17_4]
+G c Z b b [arcsin test_multitaper__float_mt__tp__lf__fun 132 13 7_4_8_4_11_4_17_4]
+G c Z b b [arcsin test_multitaper__float_mt__tp__lf__fun 136 13 7_4_8_4_11_4_17_4]
+G c Z b b [arccos test_multitaper__float_mt__tp__lf__fun 140 13 7_4_8_4_11_4_17_4]
+G c Z b b [arccos test_multitaper__float_mt__tp__lf__fun 144 13 7_4_8_4_11_4_17_4]
+G c Z b b [arctan test_multitaper__float_mt__tp__lf__fun 148 13 7_4_8_4_11_4_17_4]
+G c Z b b [arctan test_multitaper__float_mt__tp__lf__fun 155 13 7_4_8_4_11_4_17_4]
+G c Z b b [arccot test_multitaper__float_mt__tp__lf__fun 163 13 7_4_8_4_11_4_17_4]
+G c Z b b [arccot test_multitaper__float_mt__tp__lf__fun 170 13 7_4_8_4_11_4_17_4]
+G c Z b b [sinh test_multitaper__float_mt__tp__lf__fun 178 13 7_4_8_4_11_4_17_4]
+G c Z b b [cosh test_multitaper__float_mt__tp__lf__fun 181 13 7_4_8_4_11_4_17_4]
+G c Z b b [tanh test_multitaper__float_mt__tp__lf__fun 185 13 7_4_8_4_11_4_17_4]
+G c Z b b [coth test_multitaper__float_mt__tp__lf__fun 189 13 7_4_8_4_11_4_17_4]
+G c Z b b [arcsinh test_multitaper__float_mt__tp__lf__fun 193 13 7_4_8_4_11_4_17_4]
+G c Z b b [arccosh test_multitaper__float_mt__tp__lf__fun 196 13 7_4_8_4_11_4_17_4]
+G c Z b b [arctanh test_multitaper__float_mt__tp__lf__fun 201 13 7_4_8_4_11_4_17_4]
+G c Z b b [arccoth test_multitaper__float_mt__tp__lf__fun 205 13 7_4_8_4_11_4_17_4]
+G c Z b b [sin test_multitaper__float_mt__tp__lf__fun__aux 54 13 45_4_7_4_8_4_11_4_17_4]
+G c Z b b [cos test_multitaper__float_mt__tp__lf__fun__aux 63 13 45_4_7_4_8_4_11_4_17_4]
+G c Z b b [tan test_multitaper__float_mt__tp__lf__fun__aux 72 13 45_4_7_4_8_4_11_4_17_4]
+G c Z b b [exp test_multitaper__float_mt__tp__lf__fun__aux 81 13 45_4_7_4_8_4_11_4_17_4]
+G c Z b b [sqrt test_multitaper__float_mt__tp__lf__fun__aux 90 13 45_4_7_4_8_4_11_4_17_4]
+G c Z b b [log test_multitaper__float_mt__tp__lf__fun__aux 99 13 45_4_7_4_8_4_11_4_17_4]
+G c Z b b [acos test_multitaper__float_mt__tp__lf__fun__aux 108 13 45_4_7_4_8_4_11_4_17_4]
+G c Z b b [asin test_multitaper__float_mt__tp__lf__fun__aux 117 13 45_4_7_4_8_4_11_4_17_4]
+G c Z b b [atan test_multitaper__float_mt__tp__lf__fun__aux 126 13 45_4_7_4_8_4_11_4_17_4]
+G c Z b b [sinh test_multitaper__float_mt__tp__lf__fun__aux 135 13 45_4_7_4_8_4_11_4_17_4]
+G c Z b b [cosh test_multitaper__float_mt__tp__lf__fun__aux 144 13 45_4_7_4_8_4_11_4_17_4]
+G c Z b b [tanh test_multitaper__float_mt__tp__lf__fun__aux 153 13 45_4_7_4_8_4_11_4_17_4]
+G c Z b b [pow test_multitaper__float_mt__tp__lf__fun__aux 162 13 45_4_7_4_8_4_11_4_17_4]
+G c Z b b [exp_strict test_multitaper__float_mt__tp__lf__fun 65 13 7_4_8_4_11_4_17_4]
+G c Z b b [local_atan test_multitaper__float_mt__tp__lf__fun 69 13 7_4_8_4_11_4_17_4]
+G c Z b b [from_f64 test_multitaper__float_mt__tp__ro 13 13 9_4_11_4_17_4]
+G c Z b b [to_f64 test_multitaper__float_mt__tp__ro 16 13 9_4_11_4_17_4]
+G c Z b b [is_finite test_multitaper__float_mt__tp__ro 19 13 9_4_11_4_17_4]
+G c Z b b [round test_multitaper__float_mt__tp__ro 22 13 9_4_11_4_17_4]
+G c Z b b [sqrt test_multitaper__float_mt__tp__ro 24 13 9_4_11_4_17_4]
+G c Z b b [cos test_multitaper__float_mt__tp__ro 26 13 9_4_11_4_17_4]
+G c Z b b [ln test_multitaper__float_mt__tp__ro 28 13 9_4_11_4_17_4]
+G c Z b b [exp test_multitaper__float_mt__tp__ro 30 13 9_4_11_4_17_4]
+G c Z b b [sin_cos test_multitaper__float_mt__tp__ro 32 14 9_4_11_4_17_4]
+G c Z b b [atan2 test_multitaper__float_mt__tp__ro 35 13 9_4_11_4_17_4]
+G c Z b b [hypot test_multitaper__float_mt__tp__ro 38 13 9_4_11_4_17_4]
+G c Z b b [sqrt test_multitaper__float_mt__tp__ro__fun 53 13 7_4_9_4_11_4_17_4]
+G c Z b b [log test_multitaper__float_mt__tp__ro__fun 76 13 7_4_9_4_11_4_17_4]
+G c Z b b [log test_multitaper__float_mt__tp__ro__fun 80 13 7_4_9_4_11_4_17_4]
+G c Z b b [exp test_multitaper__float_mt__tp__ro__fun 84 13 7_4_9_4_11_4_17_4]
+G c Z b b [Oexpon test_multitaper__float_mt__tp__ro__fun 87 13 7_4_9_4_11_4_17_4]
+G c Z b b [sin test_multitaper__float_mt__tp__ro__fun 95 13 7_4_9_4_11_4_17_4]
+G c Z b b [sin test_multitaper__float_mt__tp__ro__fun 100 13 7_4_9_4_11_4_17_4]
+G c Z b b [cos test_multitaper__float_mt__tp__ro__fun 105 13 7_4_9_4_11_4_17_4]
+G c Z b b [cos test_multitaper__float_mt__tp__ro__fun 110 13 7_4_9_4_11_4_17_4]
+G c Z b b [tan test_multitaper__float_mt__tp__ro__fun 115 13 7_4_9_4_11_4_17_4]
+G c Z b b [tan test_multitaper__float_mt__tp__ro__fun 118 13 7_4_9_4_11_4_17_4]
+G c Z b b [cot test_multitaper__float_mt__tp__ro__fun 123 13 7_4_9_4_11_4_17_4]
+G c Z b b [cot test_multitaper__float_mt__tp__ro__fun 126 13 7_4_9_4_11_4_17_4]
+G c Z b b [arcsin test_multitaper__float_mt__tp__ro__fun 132 13 7_4_9_4_11_4_17_4]
+G c Z b b [arcsin test_multitaper__float_mt__tp__ro__fun 136 13 7_4_9_4_11_4_17_4]
+G c Z b b [arccos test_multitaper__float_mt__tp__ro__fun 140 13 7_4_9_4_11_4_17_4]
+G c Z b b [arccos test_multitaper__float_mt__tp__ro__fun 144 13 7_4_9_4_11_4_17_4]
+G c Z b b [arctan test_multitaper__float_mt__tp__ro__fun 148 13 7_4_9_4_11_4_17_4]
+G c Z b b [arctan test_multitaper__float_mt__tp__ro__fun 155 13 7_4_9_4_11_4_17_4]
+G c Z b b [arccot test_multitaper__float_mt__tp__ro__fun 163 13 7_4_9_4_11_4_17_4]
+G c Z b b [arccot test_multitaper__float_mt__tp__ro__fun 170 13 7_4_9_4_11_4_17_4]
+G c Z b b [sinh test_multitaper__float_mt__tp__ro__fun 178 13 7_4_9_4_11_4_17_4]
+G c Z b b [cosh test_multitaper__float_mt__tp__ro__fun 181 13 7_4_9_4_11_4_17_4]
+G c Z b b [tanh test_multitaper__float_mt__tp__ro__fun 185 13 7_4_9_4_11_4_17_4]
+G c Z b b [coth test_multitaper__float_mt__tp__ro__fun 189 13 7_4_9_4_11_4_17_4]
+G c Z b b [arcsinh test_multitaper__float_mt__tp__ro__fun 193 13 7_4_9_4_11_4_17_4]
+G c Z b b [arccosh test_multitaper__float_mt__tp__ro__fun 196 13 7_4_9_4_11_4_17_4]
+G c Z b b [arctanh test_multitaper__float_mt__tp__ro__fun 201 13 7_4_9_4_11_4_17_4]
+G c Z b b [arccoth test_multitaper__float_mt__tp__ro__fun 205 13 7_4_9_4_11_4_17_4]
+G c Z b b [sin test_multitaper__float_mt__tp__ro__fun__aux 54 13 45_4_7_4_9_4_11_4_17_4]
+G c Z b b [cos test_multitaper__float_mt__tp__ro__fun__aux 63 13 45_4_7_4_9_4_11_4_17_4]
+G c Z b b [tan test_multitaper__float_mt__tp__ro__fun__aux 72 13 45_4_7_4_9_4_11_4_17_4]
+G c Z b b [exp test_multitaper__float_mt__tp__ro__fun__aux 81 13 45_4_7_4_9_4_11_4_17_4]
+G c Z b b [sqrt test_multitaper__float_mt__tp__ro__fun__aux 90 13 45_4_7_4_9_4_11_4_17_4]
+G c Z b b [log test_multitaper__float_mt__tp__ro__fun__aux 99 13 45_4_7_4_9_4_11_4_17_4]
+G c Z b b [acos test_multitaper__float_mt__tp__ro__fun__aux 108 13 45_4_7_4_9_4_11_4_17_4]
+G c Z b b [asin test_multitaper__float_mt__tp__ro__fun__aux 117 13 45_4_7_4_9_4_11_4_17_4]
+G c Z b b [atan test_multitaper__float_mt__tp__ro__fun__aux 126 13 45_4_7_4_9_4_11_4_17_4]
+G c Z b b [sinh test_multitaper__float_mt__tp__ro__fun__aux 135 13 45_4_7_4_9_4_11_4_17_4]
+G c Z b b [cosh test_multitaper__float_mt__tp__ro__fun__aux 144 13 45_4_7_4_9_4_11_4_17_4]
+G c Z b b [tanh test_multitaper__float_mt__tp__ro__fun__aux 153 13 45_4_7_4_9_4_11_4_17_4]
+G c Z b b [pow test_multitaper__float_mt__tp__ro__fun__aux 162 13 45_4_7_4_9_4_11_4_17_4]
+G c Z b b [exp_strict test_multitaper__float_mt__tp__ro__fun 65 13 7_4_9_4_11_4_17_4]
+G c Z b b [local_atan test_multitaper__float_mt__tp__ro__fun 69 13 7_4_9_4_11_4_17_4]
+G c Z b b [real_of test_multitaper__float_mt__tp 18 13 11_4_17_4]
+G c Z b b [sine test_multitaper__float_mt__tp 21 13 11_4_17_4]
+G c Z b b [log_scaled_i0 test_multitaper__float_mt__tp 29 13 11_4_17_4]
+G c Z b b [window_sums test_multitaper__float_mt__tp 96 14 11_4_17_4]
+G c Z b b [tridiagonalIP test_multitaper__float_mt__tp 169 9 11_4_17_4]
+G c Z b b [diagonal test_multitaper__float_mt__tp 174 13 11_4_17_4]
+G c Z b b [off test_multitaper__float_mt__tp 182 13 11_4_17_4]
+G c Z b b [eigenvalue test_multitaper__float_mt__tp 188 13 11_4_17_4]
+G c Z b b [factor test_multitaper__float_mt__tp 221 14 11_4_17_4]
+G c Z b b [solve test_multitaper__float_mt__tp 243 14 11_4_17_4]
+G c Z b b [orthogonalize test_multitaper__float_mt__tp 267 14 11_4_17_4]
+G c Z b b [parity test_multitaper__float_mt__tp 296 14 11_4_17_4]
+G c Z b b [concentration test_multitaper__float_mt__tp 317 13 11_4_17_4]
+G c Z b b [check_dpss test_multitaper__float_mt__tp 340 14 11_4_17_4]
+G c Z b b [real_of test_multitaper__float_mt 26 13 17_4]
+G c Z b b [overflow_multi test_multitaper__float_mt 29 13 17_4]
+G c Z b b [layoutIP test_multitaper__float_mt 16 9 17_4]
+G c Z b b [to_real test_multitaper__float_mt 33 14 17_4]
+G c Z b b [check test_multitaper__float_mt 45 14 17_4]
+G c Z b b [buffer test_multitaper__float_mt 73 13 17_4]
+G c Z b b [exact test_multitaper__float_mt 79 14 17_4]
+G c Z b b [prepare test_multitaper__float_mt 99 14 17_4]
+G c Z b b [transforms test_multitaper__float_mt 145 14 17_4]
+G c Z b b [single test_multitaper__float_mt 173 13 17_4]
+G c Z b b [set_weights test_multitaper__float_mt 177 13 17_4]
+G c Z b b [weighted_mean test_multitaper__float_mt 202 13 17_4]
+G c Z b b [adapt test_multitaper__float_mt 219 13 17_4]
+G c Z b b [mean_square test_multitaper__float_mt 256 13 17_4]
+G c Z b b [run test_multitaper__float_mt 266 14 17_4]
+G c Z b b [taper_sum test_multitaper__float_mt 327 13 17_4]
+G c Z b b [f_value test_multitaper__float_mt 339 13 17_4]
+G c Z b b [sigma test_multitaper__float_mt 408 13 17_4]
+G c Z b b [variance_terms test_multitaper__float_mt 416 14 17_4]
+G c Z b b [check_u test_multitaper__float_mt 460 14 17_4]
+G c Z b b [power_bin test_multitaper__float_mt 480 14 17_4]
+G c Z b b [num test_multitaper 26 13 none]
+G c Z b b [starts test_multitaper 34 13 none]
+G c Z b b [names test_multitaper 39 13 none]
+G c Z b b [scratch_len test_multitaper 47 13 none]
+G c Z b b [replay_longR test_multitaper__replay_longGP4594 119 14 none]
+G c Z b b [replay_long test_multitaper 119 14 none]
+G c Z b b [replay_floatR test_multitaper__replay_floatGP4667 120 14 none]
+G c Z b b [replay_float test_multitaper 120 14 none]
+G c Z b b [test_replay_f64 test_multitaper 122 14 none]
+G c Z b b [test_replay_f32 test_multitaper 128 14 none]
+G c Z b b [normal test_multitaper 137 13 none]
+G c Z b b [test_f_line test_multitaper 151 14 none]
+G c Z b b [test_errors test_multitaper 180 14 none]
+G c Z b b [test_uncertainty test_multitaper 228 14 none]
+G c Z b b [test_u_errors test_multitaper 275 14 none]
+G c Z b b [test_sizes test_multitaper 303 14 none]
+G r i none [b test_multitaper 8 1 none] [float_ops ricemath_spectral_est 6 31 none]
+G r i none [b test_multitaper 8 1 none] [taper ricemath_spectral_est 8 31 none]
+G r i none [b test_multitaper 8 1 none] [multitaper ricemath_spectral_est 9 31 none]
+G r c none [name test_multitaper 5 24 none] [format aunit 44 13 none]
+G r c none [register_tests test_multitaper 6 25 none] [register_routine aunit__test_cases__registration 65 17 none]
+G r s test_case [multitaper_testIP test_multitaper 4 9 none] [test_caseIP aunit__test_cases 116 9 none]
+G r c none [multitaper test_multitaper__long_mt 25 14 15_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [multitaper test_multitaper__long_mt 25 14 15_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [multitaper test_multitaper__long_mt 25 14 15_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [multitaper_adaptive test_multitaper__long_mt 35 14 15_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [multitaper_adaptive test_multitaper__long_mt 35 14 15_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [multitaper_adaptive test_multitaper__long_mt 35 14 15_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [multitaper_f_test test_multitaper__long_mt 47 14 15_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [multitaper_f_test test_multitaper__long_mt 47 14 15_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [multitaper_f_test test_multitaper__long_mt 47 14 15_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [multitaper_u test_multitaper__long_mt 63 14 15_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [multitaper_u test_multitaper__long_mt 63 14 15_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [multitaper_u test_multitaper__long_mt 63 14 15_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [kaiser test_multitaper__long_mt__tp 16 14 11_4_15_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [kaiser test_multitaper__long_mt__tp 16 14 11_4_15_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [coherent_gain test_multitaper__long_mt__tp 21 14 11_4_15_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [coherent_gain test_multitaper__long_mt__tp 21 14 11_4_15_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [noise_bandwidth test_multitaper__long_mt__tp 27 14 11_4_15_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [noise_bandwidth test_multitaper__long_mt__tp 27 14 11_4_15_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [noise_bandwidth test_multitaper__long_mt__tp 27 14 11_4_15_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [dpss test_multitaper__long_mt__tp 38 14 11_4_15_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [dpss test_multitaper__long_mt__tp 38 14 11_4_15_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [dpss test_multitaper__long_mt__tp 38 14 11_4_15_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [window_sums test_multitaper__long_mt__tp 96 14 11_4_15_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [window_sums test_multitaper__long_mt__tp 96 14 11_4_15_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [check_dpss test_multitaper__long_mt__tp 340 14 11_4_15_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [check_dpss test_multitaper__long_mt__tp 340 14 11_4_15_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [check_dpss test_multitaper__long_mt__tp 340 14 11_4_15_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [overflow_multi test_multitaper__long_mt 29 13 15_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [to_real test_multitaper__long_mt 33 14 15_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [check test_multitaper__long_mt 45 14 15_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [buffer test_multitaper__long_mt 73 13 15_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [prepare test_multitaper__long_mt 99 14 15_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [prepare test_multitaper__long_mt 99 14 15_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [prepare test_multitaper__long_mt 99 14 15_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [run test_multitaper__long_mt 266 14 15_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [run test_multitaper__long_mt 266 14 15_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [run test_multitaper__long_mt 266 14 15_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [check_u test_multitaper__long_mt 460 14 15_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [check_u test_multitaper__long_mt 460 14 15_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [power_bin test_multitaper__long_mt 480 14 15_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [multitaper test_multitaper__float_mt 25 14 17_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [multitaper test_multitaper__float_mt 25 14 17_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [multitaper test_multitaper__float_mt 25 14 17_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [multitaper_adaptive test_multitaper__float_mt 35 14 17_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [multitaper_adaptive test_multitaper__float_mt 35 14 17_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [multitaper_adaptive test_multitaper__float_mt 35 14 17_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [multitaper_f_test test_multitaper__float_mt 47 14 17_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [multitaper_f_test test_multitaper__float_mt 47 14 17_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [multitaper_f_test test_multitaper__float_mt 47 14 17_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [multitaper_u test_multitaper__float_mt 63 14 17_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [multitaper_u test_multitaper__float_mt 63 14 17_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [multitaper_u test_multitaper__float_mt 63 14 17_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [kaiser test_multitaper__float_mt__tp 16 14 11_4_17_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [kaiser test_multitaper__float_mt__tp 16 14 11_4_17_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [coherent_gain test_multitaper__float_mt__tp 21 14 11_4_17_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [coherent_gain test_multitaper__float_mt__tp 21 14 11_4_17_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [noise_bandwidth test_multitaper__float_mt__tp 27 14 11_4_17_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [noise_bandwidth test_multitaper__float_mt__tp 27 14 11_4_17_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [noise_bandwidth test_multitaper__float_mt__tp 27 14 11_4_17_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [dpss test_multitaper__float_mt__tp 38 14 11_4_17_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [dpss test_multitaper__float_mt__tp 38 14 11_4_17_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [dpss test_multitaper__float_mt__tp 38 14 11_4_17_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [window_sums test_multitaper__float_mt__tp 96 14 11_4_17_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [window_sums test_multitaper__float_mt__tp 96 14 11_4_17_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [check_dpss test_multitaper__float_mt__tp 340 14 11_4_17_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [check_dpss test_multitaper__float_mt__tp 340 14 11_4_17_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [check_dpss test_multitaper__float_mt__tp 340 14 11_4_17_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [overflow_multi test_multitaper__float_mt 29 13 17_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [to_real test_multitaper__float_mt 33 14 17_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [check test_multitaper__float_mt 45 14 17_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [buffer test_multitaper__float_mt 73 13 17_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [prepare test_multitaper__float_mt 99 14 17_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [prepare test_multitaper__float_mt 99 14 17_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [prepare test_multitaper__float_mt 99 14 17_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [run test_multitaper__float_mt 266 14 17_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [run test_multitaper__float_mt 266 14 17_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [run test_multitaper__float_mt 266 14 17_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [check_u test_multitaper__float_mt 460 14 17_4] [length_of ricemath_spectral_est 61 13 none]
+G r c none [check_u test_multitaper__float_mt 460 14 17_4] [invalid ricemath_spectral_est 58 13 none]
+G r c none [power_bin test_multitaper__float_mt 480 14 17_4] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [num test_multitaper 26 13 none] [parse_float fixture_reader 39 14 none]
+G r c none [names test_multitaper 39 13 none] [image ricemath_spectral_est 20 13 none]
+G r i none [replay_longR test_multitaper__replay_longGP4594 119 14 none] [float_ops ricemath_spectral_est 6 31 none]
+G r c none [replay_longR test_multitaper__replay_longGP4594 119 14 none] [fixture_path test_taper 13 13 none]
+G r c none [replay_longR test_multitaper__replay_longGP4594 119 14 none] [read fixture_reader 28 13 none]
+G r s outcome [replay_longR test_multitaper__replay_longGP4594 119 14 none] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [replay_longR test_multitaper__replay_longGP4594 119 14 none] [split_on fixture_reader 31 13 none]
+G r c none [replay_longR test_multitaper__replay_longGP4594 119 14 none] [parse_float fixture_reader 39 14 none]
+G r c none [replay_longR test_multitaper__replay_longGP4594 119 14 none] [assert aunit__assertions 48 14 none]
+G r c none [replay_longR test_multitaper__replay_longGP4594 119 14 none] [invalid ricemath_spectral_est 58 13 none]
+G r c none [replay_longR test_multitaper__replay_longGP4594 119 14 none] [length_of ricemath_spectral_est 61 13 none]
+G r c none [replay_longR test_multitaper__replay_longGP4594 119 14 none] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [replay_longR test_multitaper__replay_longGP4594 119 14 none] [within fixture_reader 43 13 none]
+G r i none [replay_floatR test_multitaper__replay_floatGP4667 120 14 none] [float_ops ricemath_spectral_est 6 31 none]
+G r c none [replay_floatR test_multitaper__replay_floatGP4667 120 14 none] [fixture_path test_taper 13 13 none]
+G r c none [replay_floatR test_multitaper__replay_floatGP4667 120 14 none] [read fixture_reader 28 13 none]
+G r s outcome [replay_floatR test_multitaper__replay_floatGP4667 120 14 none] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [replay_floatR test_multitaper__replay_floatGP4667 120 14 none] [split_on fixture_reader 31 13 none]
+G r c none [replay_floatR test_multitaper__replay_floatGP4667 120 14 none] [parse_float fixture_reader 39 14 none]
+G r c none [replay_floatR test_multitaper__replay_floatGP4667 120 14 none] [assert aunit__assertions 48 14 none]
+G r c none [replay_floatR test_multitaper__replay_floatGP4667 120 14 none] [invalid ricemath_spectral_est 58 13 none]
+G r c none [replay_floatR test_multitaper__replay_floatGP4667 120 14 none] [length_of ricemath_spectral_est 61 13 none]
+G r c none [replay_floatR test_multitaper__replay_floatGP4667 120 14 none] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [replay_floatR test_multitaper__replay_floatGP4667 120 14 none] [within fixture_reader 43 13 none]
+G r i none [test_replay_f64 test_multitaper 122 14 none] [float_ops ricemath_spectral_est 6 31 none]
+G r c none [test_replay_f64 test_multitaper 122 14 none] [fixture_path test_taper 13 13 none]
+G r c none [test_replay_f64 test_multitaper 122 14 none] [read fixture_reader 28 13 none]
+G r s outcome [test_replay_f64 test_multitaper 122 14 none] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [test_replay_f64 test_multitaper 122 14 none] [split_on fixture_reader 31 13 none]
+G r c none [test_replay_f64 test_multitaper 122 14 none] [parse_float fixture_reader 39 14 none]
+G r c none [test_replay_f64 test_multitaper 122 14 none] [assert aunit__assertions 48 14 none]
+G r c none [test_replay_f64 test_multitaper 122 14 none] [invalid ricemath_spectral_est 58 13 none]
+G r c none [test_replay_f64 test_multitaper 122 14 none] [length_of ricemath_spectral_est 61 13 none]
+G r c none [test_replay_f64 test_multitaper 122 14 none] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [test_replay_f64 test_multitaper 122 14 none] [within fixture_reader 43 13 none]
+G r i none [test_replay_f32 test_multitaper 128 14 none] [float_ops ricemath_spectral_est 6 31 none]
+G r c none [test_replay_f32 test_multitaper 128 14 none] [fixture_path test_taper 13 13 none]
+G r c none [test_replay_f32 test_multitaper 128 14 none] [read fixture_reader 28 13 none]
+G r s outcome [test_replay_f32 test_multitaper 128 14 none] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [test_replay_f32 test_multitaper 128 14 none] [split_on fixture_reader 31 13 none]
+G r c none [test_replay_f32 test_multitaper 128 14 none] [parse_float fixture_reader 39 14 none]
+G r c none [test_replay_f32 test_multitaper 128 14 none] [assert aunit__assertions 48 14 none]
+G r c none [test_replay_f32 test_multitaper 128 14 none] [invalid ricemath_spectral_est 58 13 none]
+G r c none [test_replay_f32 test_multitaper 128 14 none] [length_of ricemath_spectral_est 61 13 none]
+G r c none [test_replay_f32 test_multitaper 128 14 none] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [test_replay_f32 test_multitaper 128 14 none] [within fixture_reader 43 13 none]
+G r s outcome [test_f_line test_multitaper 151 14 none] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [test_f_line test_multitaper 151 14 none] [invalid ricemath_spectral_est 58 13 none]
+G r c none [test_f_line test_multitaper 151 14 none] [length_of ricemath_spectral_est 61 13 none]
+G r c none [test_f_line test_multitaper 151 14 none] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [test_f_line test_multitaper 151 14 none] [assert aunit__assertions 48 14 none]
+G r s outcome [test_errors test_multitaper 180 14 none] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [test_errors test_multitaper 180 14 none] [invalid ricemath_spectral_est 58 13 none]
+G r c none [test_errors test_multitaper 180 14 none] [length_of ricemath_spectral_est 61 13 none]
+G r c none [test_errors test_multitaper 180 14 none] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [test_errors test_multitaper 180 14 none] [image ricemath_spectral_est 20 13 none]
+G r c none [test_errors test_multitaper 180 14 none] [assert aunit__assertions 48 14 none]
+G r s outcome [test_uncertainty test_multitaper 228 14 none] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [test_uncertainty test_multitaper 228 14 none] [invalid ricemath_spectral_est 58 13 none]
+G r c none [test_uncertainty test_multitaper 228 14 none] [length_of ricemath_spectral_est 61 13 none]
+G r c none [test_uncertainty test_multitaper 228 14 none] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [test_uncertainty test_multitaper 228 14 none] [assert aunit__assertions 48 14 none]
+G r s outcome [test_u_errors test_multitaper 275 14 none] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [test_u_errors test_multitaper 275 14 none] [invalid ricemath_spectral_est 58 13 none]
+G r c none [test_u_errors test_multitaper 275 14 none] [length_of ricemath_spectral_est 61 13 none]
+G r c none [test_u_errors test_multitaper 275 14 none] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [test_u_errors test_multitaper 275 14 none] [image ricemath_spectral_est 20 13 none]
+G r c none [test_u_errors test_multitaper 275 14 none] [assert aunit__assertions 48 14 none]
+G r s outcome [test_sizes test_multitaper 303 14 none] [outcomeIP ricemath_spectral_est 47 9 none]
+G r c none [test_sizes test_multitaper 303 14 none] [invalid ricemath_spectral_est 58 13 none]
+G r c none [test_sizes test_multitaper 303 14 none] [length_of ricemath_spectral_est 61 13 none]
+G r c none [test_sizes test_multitaper 303 14 none] [overflow_in ricemath_spectral_est 64 13 none]
+G r c none [test_sizes test_multitaper 303 14 none] [assert aunit__assertions 48 14 none]
+X 1 ada.ads
+16K9*Ada 20e8 90|1r6 145r26 153r26
+X 4 a-contai.ads
+22I9*Count_Type<integer>
+X 6 a-coinve.ads
+60R9*Vector<8|43R9> 90|67r37[42|11] 69r46[42|11] 71r46[42|11] 85r52[42|11]
+76r4*Empty_Vector{60R9[42|11]} 90|74r38[42|11]
+112V13*Length{4|22I9} 90|78s58[42|11] 102s36[42|11]
+157V13*Element{string} 90|68s41[42|11] 70s30[42|11] 73s39[42|11] 80s63[42|11]
+. 81s59[42|11] 86s36[42|11] 87s66[42|11] 89s46[42|11] 91s52[42|11] 107s38[42|11]
+. 108s35[42|11]
+X 11 a-iteint.ads
+24h9 Forward_Iterator
+32h9 Reversible_Iterator<24R9[6|84]>
+X 12 a-numeri.ads
+16K13*Numerics 35e17 90|1r10 145r30 153r30
+X 19 a-ngelfu.ads
+53V13*Sqrt{long_float} 90|147s17[21|18]
+76V13*Log{long_float} 90|147s33[21|18]
+105V13*Cos{long_float} 90|147s47[21|18] 164s21[21|18]
+X 21 a-nlelfu.ads
+18K22*Long_Elementary_Functions[19|39] 90|1w19 145r39 153r39
+X 31 ada_containers-aunit_lists.ads
+53R9*Cursor
+X 32 aunit.ads
+34K9*AUnit 48e10 89|1r6 4r32 5r58 90|2r6 20r58 23r14 89r19 100r19 101r19
+. 104r22 122r42 128r42 151r38 169r7 171r7 172r7 174r10 180r38 195r10 197r10
+. 199r10 203r7 205r7 207r7 211r7 217r7 219r7 221r7 223r7 224r7 228r43 250r10
+. 260r13 261r13 263r16 265r19 267r19 275r40 286r7 289r7 292r7 295r7 298r7
+. 303r37 321r16 323r19 331r11
+36P9*Message_String(string) 89|5r64 90|20r64
+44V13*Format{36P9} 90|23s20
+X 33 aunit-assertions.ads
+44K15*Assertions 155e21 90|2w12 89r25 100r25 101r25 104r28 169r13 171r13
+. 172r13 174r16 195r16 197r16 199r16 203r13 205r13 207r13 211r13 217r13 219r13
+. 221r13 223r13 224r13 250r16 260r19 261r19 263r22 265r25 267r25 286r13 289r13
+. 292r13 295r13 298r13 321r22 323r25
+48U14*Assert 90|89s36 100s36 101s36 104s39 169s24 171s24 172s24 174s27 195s27
+. 197s27 199s27 203s24 205s24 207s24 211s24 217s24 219s24 221s24 223s24 224s24
+. 250s27 260s30 261s30 263s33 265s36 267s36 286s24 289s24 292s24 295s24 298s24
+. 321s33 323s36
+101U14*Init_Test
+104U14*Clear_Failures
+107V13*Has_Failures{boolean}
+110R9*Failure_Iter<31|53R9[145]>
+113V13*First_Failure{110R9}
+X 36 aunit-simple_test_cases.ads
+57U14*Set_Up
+60U14*Tear_Down
+X 37 aunit-test_cases.ads
+39K15*Test_Cases 121e21 89|1w12 4r38 90|122r48 128r48 151r44 180r44 228r49
+. 275r46 303r43 331r17
+41H9*Test_Case<36|44R9> 119e14 89|4r49 90|122r59 128r59 151r55 180r55 228r60
+. 275r57 303r54
+57U14*Set_Up_Case
+60U14*Tear_Down_Case
+63K12*Registration 74e20 90|331r28
+65U17*Register_Routine 90|333s7 334s7 335s7 336s7 337s7 338s7 339s7
+91U14*Run<36|67p14>
+98U14*Run_Test<36|53p14>
+101V13*Routine_Name{32|36P9}<36|50p13>
+X 42 fixture_reader.ads
+6K9*Fixture_Reader 46e19 90|3w6 10r23
+11K12*Field_Vectors[6|47] 90|67r23 69r32 71r32 74r24 85r38
+15r7*Fields{6|60R9[11]} 90|67m56
+21R9*Table 24e14 90|62r25
+23r7*Rows{6|60R9[18]} 90|65r22
+28V13*Read{21R9} 90|62s37
+31V13*Split_On{6|60R9[11]} 90|70s18 73s24 86s24
+39U14*Parse_Float 90|30s10
+43V13*Within{boolean} 90|105s28
+X 47 ricemath_spectral_est.ads
+3K9*Ricemath_Spectral_Est 83e26 90|4r6 5r6 11r8 16r6 18r6 56r27 60r25
+20V13*Image{string} 90|43s43 44s43
+22n24*Invalid_Input{22E9} 90|43r18
+22n39*Length{22E9} 90|44r18
+24e16*Kind{22E9} 90|42r26
+27r13*Input_Name{12R9} 90|43r60
+31r13*Length_Name{12R9} 90|44r60
+47R9*Outcome 55e14 90|39r24 63r13 160r16 188r15 236r15 282r14 306r14
+47b18*Ok{boolean} 90|40r14 100r48 169r36 171r36 250r39 260r42 321r45
+53r13*Failure{24R9} 90|42r18 43r52 44r52
+68A9*F64_Array(long_float)<integer> 90|16r52 84r26 119r53 157r16 158r16 159r16
+. 182r24 185r15 186r15 187r15 190r15 206r27 224r36 233r15 234r15 235r27 237r24
+. 238r24 239r25 277r23 280r14 281r20 312r21 313r21 314r21
+70E9*Weighting 70e39 90|244r19
+70n23*Equal{70E9} 90|245r20 285r35 288r31 291r30 294r30 297r30
+X 48 ricemath_spectral_est-float_ops.ads
+6k31*Float_Ops 40e36 90|4w28 60r47
+10*4 Epsilon{90|53F12} 90|61r50[60]
+13V13 From_F64{90|53F12} 90|80s43[60] 87s46[60] 91s34[60]
+16V13 To_F64{long_float} 90|61s39[60] 106s31[60]
+X 50 ricemath_spectral_est-multitaper.ads
+9k31*Multitaper 76e37 90|5w28 16r28 18r28 56r49
+14R9 Tapers 90|79r38[55] 155r33[15] 184r32[15] 192r40[15] 231r32[15] 279r31[15]
+15*7 Half_Bandwidth{90|53F12} 90|80m22[55]
+16i7 Count{natural} 90|81m22[55] 84r62[55]
+25U14 Multitaper 90|94s25[55] 194s18[15] 202s15[15] 204s15[15] 206s15[15]
+. 210s15[15] 218s15[15] 222s15[15] 246s21[15]
+35U14 Multitaper_Adaptive 90|96s25[55] 196s18[15] 248s21[15] 320s24[15]
+47U14 Multitaper_F_Test 90|98s25[55] 168s15[15] 170s15[15] 198s18[15] 216s15[15]
+. 220s15[15]
+63U14*Multitaper_U 90|254s27[15] 256s27[15] 258s27[15] 284s15[15] 287s15[15]
+. 290s15[15] 293s15[15] 296s15[15]
+X 89 test_multitaper.ads
+3K9*Test_Multitaper 7l5 7e20 90|8b14 342l5 342t20
+4R9*Multitaper_Test<37|41R9> 33|101p14 104p14 107p13 113p13 36|57p14 60p14
+. 37|57p14 60p14 91P14 98P14 101P13 89|4e75 5P24 5r34 6P25 6r52 90|20r34
+. 330r52
+5V24*Name{32|36P9}<36|47p13> 5>30 90|20b24 24l8 24t12
+5r30 T{4R9} 90|20b30 21r28
+6U25*Register_Tests<37|54p14> 6=41 90|330b25 340l8 340t22
+6r41 T{4R9} 90|330b41 333m25 334m25 335m25 336m25 337m25 338m25 339m25
+X 90 test_multitaper.adb
+10K12 FR=10:23 30r7 62r22 62r34 67r20 69r29 70r15 71r29 73r21 74r21 85r35
+. 86r21 105r25
+13A12 Float_Array{91|6A9}<integer> 18r47 120r49
+15K12 Long_MT[50|9] 119r64 155r25 168r7 170r7 184r24 192r32 194r10 196r10
+. 198r10 202r7 204r7 206r7 210r7 216r7 218r7 220r7 222r7 231r24 246r13 248r13
+. 254r19 256r19 258r19 279r23 284r7 287r7 290r7 293r7 296r7 320r16
+17K12 Float_MT[50|9] 120r62
+26V13 Num{long_float} 26b13 26>18 32l8 32t11 80s53 81s49 87s56 91s44 107s28
+. 108s28
+26a18 S{string} 30r23
+27f7 V{long_float} 30m26 31r14
+28b7 Has{boolean} 30m29
+34V13 Starts{boolean} 34>21 34>27 43s35 44s35
+34a21 Text{string} 35r8 36r17 36r23 36r37
+34a27 Arg{string} 35r23 36r50 36r68
+39V13 Names{boolean} 39>20 39>33 195s35 197s35 199s35 203s32 205s32 207s32
+. 211s32 217s32 219s32 221s32 223s32 286s32 289s32 292s32 295s32 299s10
+39r20 R{47|47R9} 40r12 42r16 43r50 44r50
+39a33 Arg{string} 43r73 44r74
+47V13 Scratch_Len{natural} 47>26 47>29 84s42 159s32 185s31 234s31 280s30
+. 314s37
+47i26 N{natural} 48r17 48r30
+47i29 Count{natural} 48r8
+53F12 Real 54r54 56r61 60r58 87r35
+54A12 Real_Array(53F12)<integer> 56r67 82r26 83r27
+56K17 MT[50|9] 79r35 94r22 96r22 98r22
+57u14 Replay 59b14 117l8 117t14 119r33 120r34
+60K15 RO[48|6] 61r36 61r47 80r40 87r43 91r31 106r28
+61f7 Eps{long_float} 110r28
+62r7 Tab{42|21R9} 65r18
+63r7 Res{47|47R9} 94m64 96m73 98m71 100r44
+65r11 Row{42|14R9} 67r52
+67r13 F{6|60R9[42|11]} 68r39 70r28 86r34 89r44 108r33
+68a13 Kind{string} 72r19 76r16 93r22 95r25 100r52 102r60 111r25
+69r13 Args{6|60R9[42|11]} 73r34 80r58 81r54 87r61
+71r13 Xs{6|60R9[42|11]} 78r55 91r49
+78i19 N{natural} 82r43 83r44 84r55
+79r19 Set{50|14R9[55]} 84r58 94r46 96r55 98r53
+82*19 X{54A12} 90r28 91m22 94r37 96r46 98r44
+83*19 Out_V{54A12} 94m51 94r51 96m60 96r60 98m58 98r58 102r46 103r28 106r39
+84a19 Work{47|68A9} 94m58 94r58 96m67 96r67 98m65 98r65
+85r19 Want{6|60R9[42|11]} 102r31 107r33
+87*19 Rate{53F12} 94r40 96r49 98r47
+90i23 I{integer} 91r25 91r61
+103i23 K{integer} 106r46 107r47 111r42
+119U14 Replay_Long[57] 59b14 125s7
+120U14 Replay_Float[57] 59b14 131s7
+122U14 Test_Replay_F64 122b14 122=31 126l8 126t23 333r28
+122c31 T<37|41R9> 123r28
+128U14 Test_Replay_F32 128b14 128=31 132l8 132t23 334r28
+128c31 T<37|41R9> 129r28
+134M9 Seed_Type 137r35 156r16 232r15 305r14
+137V13 Normal{long_float} 137b13 137=21 148l8 148t14 165s20 242s19 317s25
+137m21 Seed{134M9} 140m10 140r18 141r30
+138V16 Uniform{long_float} 138b16 142l11 142t18 143s34 144s34
+143f7 A{long_float} 147r38
+144f7 B{long_float} 147r72
+145K15 EF=145:39 147r14 147r30 147r44
+151U14 Test_F_Line 151b14 151=27 177l8 177t19 335r28
+151c27 T<37|41R9> 152r28
+153K15 EF=153:39 164r18
+154N7 N 157r32 158r32 159r45
+155r7 Set{50|14R9[15]} 168r42 170r42
+156m7 Seed{134M9} 165m28 165r28
+157a7 X{47|68A9} 162r16 163m10 166r25 168r34
+157a10 Y{47|68A9} 166m10 170r34
+158a7 F{47|68A9} 168m47 168r47 172r32 172r55 172r70 173r16 175r18 175r61
+158a10 G{47|68A9} 170m47 170r47 175r26
+159a7 Work{47|68A9} 168m50 168r50 170m50 170r50
+160r7 Res{47|47R9} 168m56 169r32 170m56 171r32
+162i11 J{integer} 163r13 164r64 166r13 166r28
+173i11 K{integer} 175r21 175r29 175r64
+180U14 Test_Errors 180b14 180=27 225l8 225t19 336r28
+180c27 T<37|41R9> 181r28
+182a7 X{47|68A9} 190r28 194r30 196r39 198r37 202r27 204r27 216r34 218r27
+. 220r34 222r27
+184r7 Ok{50|14R9[15]} 202r35 204r43 206r59 210r37 218r35 220r42 222r35
+185a7 Work{47|68A9} 194m46 194r46 196m55 196r55 198m53 198r53 202m42 202r42
+. 204m50 204r50 206m66 206r66 210m44 210r44 216m55 216r55 218m46 218r46 220m53
+. 220r53 222m42 222r42
+186a7 P{47|68A9} 194m43 194r43 196m52 196r52 198m50 198r50 202m39 202r39
+. 204m47 204r47 206m63 206r63 210m41 210r41 216m52 216r52 222m39 222r39 224r32
+187a7 Short{47|68A9} 218m39 218r39 220m46 220r46
+188r7 Res{47|47R9} 194m52 195r42 196m61 197r42 198m59 199r42 202m48 203r39
+. 204m56 205r39 206m72 207r39 210m50 211r39 216m61 217r39 218m52 219r39 220m59
+. 221r39 222m57 223r39
+189f7 Zero{long_float} 204r30 204r37 208m7 209r37
+190a7 Bad{47|68A9} 209m7 210r27
+192U17 Bad_Set 192b17 192>26 200l11 200t18 212s7 213s7 214s7 215s7
+192r26 Set{50|14R9[15]} 194r38 196r47 198r45
+228U14 Test_Uncertainty 228b14 228=32 272l8 272t24 337r28
+228c32 T<37|41R9> 229r28
+230N7 N 233r31 234r44 235r43 238r40
+231r7 Set{50|14R9[15]} 246r41 248r50 254r56 256r55 258r56
+232m7 Seed{134M9} 242m27 242r27
+233a7 X{47|68A9} 241r16 242m10 246r33 248r42 254r41 256r41 258r41
+234a7 Work{47|68A9} 246m53 246r53 248m62 248r62 254m79 254r79 256m78 256r78
+. 258m79 258r79
+235a7 Plain{47|68A9} 246m46 246r46 248m55 248r55 261r42
+235a14 P{47|68A9} 254m67 254r67 256m66 256r66 258m67 258r67 261r38
+235a17 U{47|68A9} 254m70 254r70 256m69 256r69 258m70 258r70 262r22 265r44
+. 267r44
+235a20 B{47|68A9} 254m73 254r73 256m72 256r72 258m73 258r73 265r65 267r65
+235a23 D{47|68A9} 254m76 254r76 256m75 256r75 258m76 258r76 263r41
+236r7 Res{47|47R9} 246m59 248m68 250r35 254m85 256m84 258m85 260r38
+237a7 Zeros{47|68A9} 254r44
+238a7 Each{47|68A9} 256r44
+239a7 Small{47|68A9} 258r44
+241i11 J{integer} 242r13
+244e11 Mode{47|70E9} 245r13 254r61 256r60 258r61
+251i14 S{integer} 252r18 264r19
+262i17 K{integer} 263r44 265r47 265r68 267r47 267r68
+275U14 Test_U_Errors 275b14 275=29 300l8 300t21 338r28
+275c29 T<37|41R9> 276r28
+277a7 X{47|68A9} 285r10 288r10 291r10 294r10 297r10
+279r7 Set{50|14R9[15]} 285r30 288r26 291r25 294r25 297r25
+280a7 Work{47|68A9} 285m54 285r54 288m50 288r50 291m58 291r58 294m58 294r58
+. 297m58 297r58
+281a7 P{47|68A9} 285m42 285r42 288m38 288r38 291m37 291r37 294m37 294r37
+. 297m37 297r37
+281a10 U{47|68A9} 285m45 285r45 288m41 288r41 291m40 291r40 294m40 294r40
+. 297m40 297r40
+281a13 B{47|68A9} 285m48 285r48 288m44 288r44 291m52 291r52 294m43 294r43
+. 297m43 297r43
+281a16 D{47|68A9} 285m51 285r51 288m47 288r47 291m55 291r55 294m55 294r55
+. 297m46 297r46
+282r7 Res{47|47R9} 285m60 286r39 288m56 289r39 291m64 292r39 294m64 295r39
+. 297m64 299r17
+303U14 Test_Sizes 303b14 303=26 328l8 328t18 339r28
+303c26 T<37|41R9> 304r28
+305m7 Seed{134M9} 317m33 317r33
+306r7 Res{47|47R9} 320m77 321r41
+308i11 N{integer} 310r54 311r56 312r37 313r37 314r50 321r67
+310i13 Count{natural} 314r53 320r60
+311f13 Half{long_float} 319r16 320r54
+312a13 X{47|68A9} 316r22 317m16 320r45
+313a13 P{47|68A9} 320m68 320r68 322r25
+314a13 Work{47|68A9} 320m71 320r71
+316i17 J{integer} 317r19
+322f20 V=322:25{long_float} 323r44 323r62
+X 91 test_taper.ads
+3K9*Test_Taper 90|6w6 13r27 62r43 91|14e15
+6A9*Float_Array(float)<integer> 90|13r38
+13V13*Fixture_Path{string} 90|62s54
+

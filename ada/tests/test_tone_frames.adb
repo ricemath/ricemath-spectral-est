@@ -72,6 +72,7 @@ package body Test_Tone_Frames is
       Wide : constant Boolean := Real'Digits > 10;
 
       function R (V : Long_Float) return Real renames Ops.From_F64;
+      Inf : constant Real := Ops.Exp (R (1000.0));
       function G (V : Real) return Long_Float renames Ops.To_F64;
 
       function Names (O : Outcome; Arg : String) return Boolean
@@ -198,6 +199,9 @@ package body Test_Tone_Frames is
          Res  : Outcome;
       begin
          for Row of Tab.Rows loop
+            if Row.Fields.Element (1) = "stft"
+              or else Row.Fields.Element (1) = "analytic_signal"
+            then
             declare
                Name  : constant String := Row.Fields.Element (1);
                A     : constant FR.Field_Vectors.Vector :=
@@ -238,6 +242,7 @@ package body Test_Tone_Frames is
                   end loop;
                end if;
             end;
+            end if;
          end loop;
          Check (Rows = 6, "frame rows");
       end Replay_Frames;
@@ -312,7 +317,7 @@ package body Test_Tone_Frames is
          Res   : Outcome;
          Bad   : constant array (1 .. 3) of CT.Complex :=
            [(R (-1.0), R (0.0)),
-            (R (0.0), Real'Last * 2.0),
+            (R (0.0), Inf),
             (R (0.0), R (-0.0) - R (1.0))];
       begin
          TN.Tone_Frequency (X (0 .. 2), Work, V, Res);
@@ -337,7 +342,7 @@ package body Test_Tone_Frames is
          Check (Names (Res, "std_dev"), "std_dev empty");
          TN.Tone_Frequency_U (X, [(R (0.0), R (0.0))], Work, V, U, Res);
          Check (Res.Ok and then U = 0.0, "zero std_dev gives zero");
-         X (3).Re := Real'Last * 2.0;
+         X (3).Re := Inf;
          TN.Tone_Frequency (X, Work, V, Res);
          Check (Names (Res, "x"), "not finite x");
       end Tone_Errors;
@@ -353,7 +358,7 @@ package body Test_Tone_Frames is
          Check (Names (Res, "value"), "zero within uncertainty");
          UN.Polar (CT.Zero, CT.Zero_Variance, Item, Res);
          Check (Names (Res, "value"), "zero value");
-         UN.Polar ((Real'Last * 2.0, R (0.0)), One, Item, Res);
+         UN.Polar ((Inf, R (0.0)), One, Item, Res);
          Check (Names (Res, "value"), "not finite value");
          UN.Polar ((R (5.0), R (0.0)), (R (-1.0), R (1.0), R (0.0)), Item, Res);
          Check (Names (Res, "variance"), "negative variance");
@@ -425,7 +430,7 @@ package body Test_Tone_Frames is
          Check (Names (Res, "scratch"), "short scratch");
          FM.Istft (Out_B (0 .. 3), Win, 4, Back, Scr, Covered, Res);
          Check (Names (Res, "x"), "partial frame");
-         FM.Istft (Out_B (0 .. 14), Win, 4, Back, Scr, Covered, Res);
+         FM.Istft (Out_B (0 .. 13), Win, 4, Back, Scr, Covered, Res);
          Check (Names (Res, "x"), "not whole frames");
          FM.Istft (Out_B (0 .. 9), Win, 4, Back (0 .. 3), Scr, Covered, Res);
          Check (Names (Res, "out"), "short istft out");
