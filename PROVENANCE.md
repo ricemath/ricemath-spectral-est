@@ -28,7 +28,12 @@ FFTW, NFFT3 and every other GPL or LGPL code: do not read, run or copy it.
 | Document | Terms | What is used |
 |---|---|---|
 | Kozlowski 2016, "Revisiting stochastic variability of AGNs with structure functions", arXiv:1604.05858 (`docs/sources/arxiv-1604.05858.pdf`, `read: direct`) | arXiv e-print, non-exclusive licence or more open: read and cite, do not republish | Eq. 7 and Eq. 9: the noise-corrected structure function `SF_true^2 = SF_obs^2 - 2 s_n^2`, `SF_obs = rms[y(t) - y(t+dt)]`. Used by `lightcurve::structure_function`. The file is not in the published package (`exclude` in `Cargo.toml`). |
+| Kelly, Bechtold & Siemiginowska 2009, "Are the variations in quasar optical flux driven by thermal fluctuations?", arXiv:0903.5315 (`docs/sources/arxiv-0903.5315.pdf`, `read: direct`) | arXiv e-print, non-exclusive licence or more open: read and cite, do not republish | Eq. 1 and 2: the CAR(1) process, its covariance and its power spectrum; Eq. 6 to 12: the likelihood recursion. Used by module `drw`. The file is not in the published package (`exclude` in `Cargo.toml`). |
+| Kozlowski 2016, Section 2.6 (same file as above, `read: direct`) | as above | `SF_inf = sqrt(2) sigma` and the exact simulation step. Used by `drw_simulate` and `DampedRandomWalk::from_sf_infinity`. |
 
 The functions `interpolated_cross_correlation` and `discrete_correlation` are derived from the definitions (`read: none`, `locator: missing`). The papers astro-ph/0307420 (Vaughan et al. 2003) and 1302.1508 (Alexander 2013) are not yet fetched: `excess_variance` and `correlation_interval` wait for them.
 | https://arxiv.org/pdf/astro-ph/0307420 | 2026-12-24 | 37f87de46c9eb4a8978b2f66afb1810cd0da34e82fd798eb5cd8f106dc68b5d3 | docs/sources/arxiv-astro-ph-0307420.pdf |
 | https://arxiv.org/pdf/1302.1508 | 2026-12-24 | e92b168148e7e1bf2cb240ecb4de1e7be2f82eaf448aca77d301ddb064014901 | docs/sources/arxiv-1302.1508.pdf |
+| https://arxiv.org/pdf/0903.5315 | 2026-12-24 | fa5acaea685aa5169095108af771deaaedcbdc720e10ce4fc8026477253dce51 | docs/sources/arxiv-0903.5315.pdf |
+
+The functions `bending_power_law`, `broken_power_law`, `drw_fit_mean` and the generator of `drw_simulate` are derived from their definitions (`read: none`, `locator: missing`). Zu, Kochanek, Kozlowski & Udalski 2013 (arXiv:1202.3783) is not fetched yet: no equation of it is used. The same covariance and power are in Kelly et al. 2009, and `SF^2 = 2 (C(0) - C(lag))` follows from the definition.

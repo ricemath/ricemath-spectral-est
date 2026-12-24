@@ -18,6 +18,7 @@
 
 mod complex;
 pub mod cross;
+pub mod drw;
 mod error;
 mod float;
 mod frames;
