@@ -1,4 +1,0 @@
-- The merge of bfd167a was already in the tree, with no conflict markers. CHANGELOG.md and the two expansion notes needed no change.
-- Bloat finding: I joined multi-line argument lists in ada/src/ricemath_spectral_est-lightcurve.adb/.ads and ada/tests/test_lightcurve.adb (about 48 lines fewer).
-- Ada tests: 74 of 74 pass. I added ada/.gitignore (obj/) so the build folder is not committed.
-- The rest of the cut (roughly 150 to 350 more lines, the measured count is not clear) would mean dropping documented behaviour in Go, JS or Excel. I did not do that.
