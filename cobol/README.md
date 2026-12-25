@@ -121,14 +121,6 @@ Call it as `rmc_cosine_window` (and `rmc_cosine_window_f32`).
 
 **It fails when:** `out` is empty or has more than `2^32 - 1` items (`Error::Length`).
 
-### kaiser
-
-Call it as `rmc_kaiser` (and `rmc_kaiser_f32`) with the record `RM-KAISERARGS` (`RM-KAISERARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_kaiser" USING RM-KAISERARGS RM-DETAIL RETURNING RM-STATUS
-```
-
 **In plain words:** Fills a buffer with a Kaiser window, a window whose shape you tune with one number. Use it when you want to trade a narrow main peak for low side lobes.
 
 **Inputs:**
@@ -138,14 +130,6 @@ CALL "rmc_kaiser" USING RM-KAISERARGS RM-DETAIL RETURNING RM-STATUS
 **Result:** The symmetric window values in `out`. A one-point window is 1. With `beta` 0, a window of 3 points is `[1.0, 1.0, 1.0]`.
 
 **It fails when:** `beta` is not finite or is negative (an input error naming `beta`), or `out` is empty or too long (a length error naming `out`). On an error `out` is unchanged.
-
-### dpss
-
-Call it as `rmc_dpss` (and `rmc_dpss_f32`) with the record `RM-DPSSARGS` (`RM-DPSSARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_dpss" USING RM-DPSSARGS RM-DETAIL RETURNING RM-STATUS
-```
 
 **In plain words:** Makes the special windows (tapers) that the [multitaper](#multitaper) functions use. Each one keeps as much of its energy as it can inside a chosen frequency band.
 
@@ -160,14 +144,6 @@ CALL "rmc_dpss" USING RM-DPSSARGS RM-DETAIL RETURNING RM-STATUS
 
 **It fails when:** `1 <= count <= n <= u32::MAX` is false, `out.len()` is not divisible by `count`, or `half_bandwidth` is not finite and in `(0, n/2)`. A length error names `ratios` or `work` if either is short. `Error::Overflow` when the iteration cannot give a finite norm. Input errors leave all buffers unchanged.
 
-### coherent_gain
-
-Call it as `rmc_coherent_gain` (and `rmc_coherent_gain_f32`) with the record `RM-COHERENTGAINARGS` (`RM-COHERENTGAINARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_coherent_gain" USING RM-COHERENTGAINARGS RM-DETAIL RETURNING RM-STATUS
-```
-
 **In plain words:** Gives the average value of a window. It tells you how much a window lowers the height of a steady wave.
 
 **Inputs:**
@@ -176,14 +152,6 @@ CALL "rmc_coherent_gain" USING RM-COHERENTGAINARGS RM-DETAIL RETURNING RM-STATUS
 **Result:** The mean of the samples, `sum(window)/n`. For `[0.0, 1.0, 1.0, 0.0]` the result is `0.5`.
 
 **It fails when:** `window` is empty, is longer than `u32::MAX`, or has a value that is not finite.
-
-### noise_bandwidth
-
-Call it as `rmc_noise_bandwidth` (and `rmc_noise_bandwidth_f32`) with the record `RM-NOISEBANDWIDTHARGS` (`RM-NOISEBANDWIDTHARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_noise_bandwidth" USING RM-NOISEBANDWIDTHARGS RM-DETAIL RETURNING RM-STATUS
-```
 
 **In plain words:** Tells you how wide a window is for noise, in bins. Use it to compare windows or to turn a power in one bin into a power density.
 
@@ -266,14 +234,6 @@ Call it as `rmc_stft` (and `rmc_stft_f32`).
 
 **It fails when:** An input error names `window` (empty, too large or not finite), `hop` (zero), or `x` (not finite, or fewer samples than one frame). A short buffer names `out` or `scratch`. `Error::Overflow` for an intermediate value or a result that does not fit; the output can be partial. Input errors leave `out` unchanged.
 
-### istft
-
-Call it as `rmc_istft` (and `rmc_istft_f32`) with the record `RM-ISTFTARGS` (`RM-ISTFTARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_istft" USING RM-ISTFTARGS RM-DETAIL RETURNING RM-STATUS
-```
-
 **In plain words:** Turns the frames of an [stft](#stft) back into a signal. Use it after you change the frames, for example to remove a band.
 
 **Inputs:**
@@ -286,14 +246,6 @@ CALL "rmc_istft" USING RM-ISTFTARGS RM-DETAIL RETURNING RM-STATUS
 **Result:** The length of the signal, `(frames - 1) * hop + n`. The imaginary parts of the DC and Nyquist bins are ignored. Unused output stays unchanged. The frames `[4, -2]` with a window of two ones and `hop` 2 give `[1.0, 3.0]`.
 
 **It fails when:** An input error names `x` (empty, incomplete or not finite), `hop` (zero or a gap), or `window` (not valid, or a sample with zero total weight). A short buffer names `out` or `scratch`. `Error::Overflow` for a value that does not fit; the output can be partial. Input errors leave `out` unchanged.
-
-### analytic_signal
-
-Call it as `rmc_analytic_signal` (and `rmc_analytic_signal_f32`) with the record `RM-ANALYTICSIGNALARGS` (`RM-ANALYTICSIGNALARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_analytic_signal" USING RM-ANALYTICSIGNALARGS RM-DETAIL RETURNING RM-STATUS
-```
 
 **In plain words:** Turns a real signal into a complex one. The real part is the signal, and the imaginary part is the signal shifted by a quarter cycle. Use it to get the envelope and the phase.
 
@@ -346,14 +298,6 @@ Call it as `rmc_multitaper` (and `rmc_multitaper_f32`).
 
 **It fails when:** An input error names `rate`, `x`, `tapers`, `power` or `scratch`. Input errors leave `power` unchanged. A result that is not finite gives `Error::Overflow`.
 
-### multitaper_adaptive
-
-Call it as `rmc_multitaper_adaptive` (and `rmc_multitaper_adaptive_f32`) with the record `RM-MULTITAPERADAPTIVEARGS` (`RM-MULTITAPERADAPTIVEARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_multitaper_adaptive" USING RM-MULTITAPERADAPTIVEARGS RM-DETAIL RETURNING RM-STATUS
-```
-
 **In plain words:** The same as [multitaper](#multitaper), but each taper gets a weight at each frequency. Use it when the spectrum has a large range, so that leakage in a poor taper does not spoil the quiet bins.
 
 **Inputs:** The same as [multitaper](#multitaper).
@@ -361,14 +305,6 @@ CALL "rmc_multitaper_adaptive" USING RM-MULTITAPERADAPTIVEARGS RM-DETAIL RETURNI
 **Result:** The power at `n/2 + 1` frequencies, in the units of [multitaper](#multitaper). The weights depend on each taper's concentration and the noise level `V = mean(x^2)/rate`. Every value is zero or more.
 
 **It fails when:** The errors of [multitaper](#multitaper) apply.
-
-### multitaper_f_test
-
-Call it as `rmc_multitaper_f_test` (and `rmc_multitaper_f_test_f32`) with the record `RM-MULTITAPERFTESTARGS` (`RM-MULTITAPERFTESTARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_multitaper_f_test" USING RM-MULTITAPERFTESTARGS RM-DETAIL RETURNING RM-STATUS
-```
 
 **In plain words:** Tests each frequency for a pure sine wave that is bigger than the noise. A high value means that a line is likely there.
 
@@ -410,14 +346,6 @@ Call it as `rmc_lomb_scargle` (and `rmc_lomb_scargle_f32`).
 
 **It fails when:** An error names the argument: `options` (terms not from 1 to 4), `t`, `y` or `std_dev` (wrong length, or fewer than `2 * terms + fit_mean + 1` samples), `std_dev` (a value that is not finite or not above 0), `t`, `y` or `frequencies` (a value that is not finite, or a negative frequency), `y` (no variance to explain) and `power` (too short). On an error `power` is unchanged. No input makes the function panic.
 
-### lomb_scargle_fast
-
-Call it as `rmc_lomb_scargle_fast` (and `rmc_lomb_scargle_fast_f32`) with the record `RM-LOMBSCARGLEFASTARGS` (`RM-LOMBSCARGLEFASTARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_lomb_scargle_fast" USING RM-LOMBSCARGLEFASTARGS RM-DETAIL RETURNING RM-STATUS
-```
-
 **In plain words:** The same result as [lomb_scargle](#lomb_scargle), computed quickly, when the frequencies are evenly spaced. Use it for a large number of frequencies.
 
 **Inputs:**
@@ -428,14 +356,6 @@ CALL "rmc_lomb_scargle_fast" USING RM-LOMBSCARGLEFASTARGS RM-DETAIL RETURNING RM
 **Result:** In `power`, the same numbers as [lomb_scargle](#lomb_scargle), to about `1e-10` for well-posed input.
 
 **It fails when:** The errors of [lomb_scargle](#lomb_scargle) apply. It also fails for `frequencies` that are not evenly spaced, and for a `scratch` that is too short. On an error `power` is unchanged.
-
-### fast_scratch_len
-
-Call it as `rmc_fast_scratch_len` (and `rmc_fast_scratch_len_f32`) with the record `RM-FASTSCRATCHLENARGS` (`RM-FASTSCRATCHLENARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_fast_scratch_len" USING RM-FASTSCRATCHLENARGS RM-DETAIL RETURNING RM-STATUS
-```
 
 **In plain words:** Tells you how big the `scratch` buffer for [lomb_scargle_fast](#lomb_scargle_fast) must be.
 
@@ -456,14 +376,6 @@ CALL "rmc_fast_scratch_len" USING RM-FASTSCRATCHLENARGS RM-DETAIL RETURNING RM-S
 **Result:** `power` has the same bits as [lomb_scargle](#lomb_scargle). `uncertainty.std_dev` is the first-order standard uncertainty of the power. `uncertainty.bias` is the mean power of pure noise, `rank / (samples - fit_mean)`, where `rank` is the number of wave columns that the fit keeps. It is not subtracted. In the doc example, with 20 samples, one term and a fitted mean, the bias is `2/19`.
 
 **It fails when:** The errors of [lomb_scargle](#lomb_scargle) apply. `uncertainty.std_dev` or `uncertainty.bias` that is too short also fails. After an `Overflow` error the outputs are not defined.
-
-### false_alarm_probability
-
-Call it as `rmc_false_alarm_probability` (and `rmc_false_alarm_probability_f32`) with the record `RM-FALSEALARMPROBABILITYARGS` (`RM-FALSEALARMPROBABILITYARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_false_alarm_probability" USING RM-FALSEALARMPROBABILITYARGS RM-DETAIL RETURNING RM-STATUS
-```
 
 **In plain words:** Tells you how likely it is that pure noise gives a Lomb-Scargle power as high as the one you see. A small number means that the peak is probably real.
 
@@ -500,14 +412,6 @@ Call it as `rmc_tone_frequency` (and `rmc_tone_frequency_f32`).
 
 **It fails when:** The errors of [tone_frequency](#tone_frequency) apply. `std_dev` that has a length other than 1 or `x.len()`, or a value that is negative or not finite, also fails and names `std_dev`. `Error::Overflow` when the uncertainty is not finite.
 
-### naff
-
-Call it as `rmc_naff` (and `rmc_naff_f32`) with the record `RM-NAFFARGS` (`RM-NAFFARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_naff" USING RM-NAFFARGS RM-DETAIL RETURNING RM-STATUS
-```
-
 **In plain words:** Finds the frequencies of the `count` strongest tones, strongest first. Use it when a record has several tones.
 
 **Inputs:**
@@ -531,14 +435,6 @@ Call it as `rmc_periodogram` (and `rmc_periodogram_f32`).
 
 **It fails when:** `x.len()` differs from `window.len()` (names `x`), and the errors of [welch](#welch).
 
-### cross_spectrum
-
-Call it as `rmc_cross_spectrum` (and `rmc_cross_spectrum_f32`) with the record `RM-CROSSARGS` (`RM-CROSSARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_cross_spectrum" USING RM-CROSSARGS RM-DETAIL RETURNING RM-STATUS
-```
-
 **In plain words:** The power that two signals share at each frequency, with their phase.
 
 **Inputs:** `x`, `y`, `rate`, `window`, `options`, `out` (`n/2 + 1` complex values), `scratch` (`cross_spectrum_scratch_len::<T>(n)` entries: `2n` for `f64`, `6n` for `f32`).
@@ -547,49 +443,17 @@ CALL "rmc_cross_spectrum" USING RM-CROSSARGS RM-DETAIL RETURNING RM-STATUS
 
 **It fails when:** The errors of [welch](#welch) for `x`, `rate`, `window`, `overlap`; `y` with another length or a non-finite sample names `y`; a short `out` or `scratch` names it.
 
-### coherence
-
-Call it as `rmc_coherence` (and `rmc_coherence_f32`) with the record `RM-COHERENCEARGS` (`RM-COHERENCEARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_coherence" USING RM-COHERENCEARGS RM-DETAIL RETURNING RM-STATUS
-```
-
 **In plain words:** How well `y` follows `x` through a fixed linear link at each frequency: 0 to 1.
 
 **It fails when:** Fewer than two segments fit (names `x`): one segment always gives 1. Also the errors of [cross_spectrum](#cross_spectrum).
-
-### transfer_h1
-
-Call it as `rmc_transfer_h1` (and `rmc_transfer_h1_f32`) with the record `RM-CROSSARGS` (`RM-CROSSARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_transfer_h1" USING RM-CROSSARGS RM-DETAIL RETURNING RM-STATUS
-```
 
 **In plain words:** The gain and phase of a system from its input `x` to its output `y`, best when noise is in the output.
 
 **It fails when:** The errors of [cross_spectrum](#cross_spectrum).
 
-### transfer_h2
-
-Call it as `rmc_transfer_h2` (and `rmc_transfer_h2_f32`) with the record `RM-CROSSARGS` (`RM-CROSSARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_transfer_h2" USING RM-CROSSARGS RM-DETAIL RETURNING RM-STATUS
-```
-
 **In plain words:** The same system estimate, best when noise is in the input.
 
 **It fails when:** The errors of [cross_spectrum](#cross_spectrum).
-
-### cross_spectrum_scratch_len
-
-Call it as `rmc_cross_scratch_len` (and `rmc_cross_scratch_len_f32`) with the record `RM-CROSSSCRATCHLENARGS` (`RM-CROSSSCRATCHLENARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_cross_scratch_len" USING RM-CROSSSCRATCHLENARGS RM-DETAIL RETURNING RM-STATUS
-```
 
 **In plain words:** How many `scratch` entries the functions above need for segments of length `n`: `Some(2n)` for `f64`, `Some(6n)` for `f32`, `None` if the size overflows.
 
@@ -610,14 +474,6 @@ Call it as `rmc_structure_function` (and `rmc_structure_function_f32`).
 
 **It fails when:** a length is wrong, a value is not finite, `std_dev` is negative, or the edges do not increase strictly. The outputs do not change.
 
-### interpolated_cross_correlation
-
-Call it as `rmc_interp_cross_corr` (and `rmc_interp_cross_corr_f32`) with the record `RM-INTERPOLATEDCORRELATIONARGS` (`RM-INTERPOLATEDCORRELATIONARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_interp_cross_corr" USING RM-INTERPOLATEDCORRELATIONARGS RM-DETAIL RETURNING RM-STATUS
-```
-
 **In plain words:** For each lag, finds how well series `b` matches series `a` shifted by that lag. A positive lag means that `b` follows `a`.
 
 **Inputs:** `t_a`, `a`, `t_b`, `b` (each series: at least 2 finite samples, times strictly increasing), `lags` (finite), `mode` (`Interpolate::First`, `Second` or `Both`), `min_pairs` (3 or more), and the outputs `correlation` and `pairs`, one value for each lag.
@@ -626,14 +482,6 @@ CALL "rmc_interp_cross_corr" USING RM-INTERPOLATEDCORRELATIONARGS RM-DETAIL RETU
 
 **It fails when:** a series is too short, not finite or not increasing, `min_pairs` is below 3, or an output length is wrong.
 
-### discrete_correlation
-
-Call it as `rmc_discrete_correlation` (and `rmc_discrete_correlation_f32`) with the record `RM-DISCRETECORRELATIONARGS` (`RM-DISCRETECORRELATIONARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_discrete_correlation" USING RM-DISCRETECORRELATIONARGS RM-DETAIL RETURNING RM-STATUS
-```
-
 **In plain words:** Correlates two uneven series without interpolation. Each pair of samples falls in a lag bin; the bin value is the mean of the normalized products.
 
 **Inputs:** the two series with their `std_dev` (one value or one for each sample), `lag_edges` (finite, strictly increasing, can be negative), the outputs `correlation`, `std_err` and `pairs` (`m` values each) and `work` (`2 m` values of `f64`).
@@ -641,14 +489,6 @@ CALL "rmc_discrete_correlation" USING RM-DISCRETECORRELATIONARGS RM-DETAIL RETUR
 **Result:** `correlation = mean(u)` and `std_err` of the bin. A bin with fewer than 2 pairs gets 0 in both, and `pairs` holds 0 or 1. A value can be outside -1 to 1. `std_err` treats the pairs as independent; the pairs of a bin share samples, so it is a lower limit.
 
 **It fails when:** a length is wrong, a value is not finite, or the variance minus the noise variance of a series is not above 0 (the error names the series).
-
-### excess_variance
-
-Call it as `rmc_excess_variance` (and `rmc_excess_variance_f32`) with the record `RM-EXCESSVARIANCEARGS` (`RM-EXCESSVARIANCEARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_excess_variance" USING RM-EXCESSVARIANCEARGS RM-DETAIL RETURNING RM-STATUS
-```
 
 **In plain words:** Measures how much a light curve varies beyond what its measurement errors explain: the excess variance, the normalised excess variance and the fractional variability `F_var` (Vaughan et al. 2003, Eq. 6, 8-11, B2).
 **Result:** fields `mean`, `variance` (divisor N-1), `noise_variance`, `excess_variance`, `normalized` (can be negative), `normalized_std_err`, `fractional_variability` and `fractional_variability_std_err` (both `None` when the excess is not above 0). For the error of a negative result, `F_var^2 = max(normalized, 0)` is used: this is a choice of the library. The errors do not include the random scatter of a red-noise process.
@@ -669,71 +509,15 @@ Call it as `rmc_drw_covariance` (and `rmc_drw_covariance_f32`).
 
 **In plain words:** The covariance `sigma^2 exp(-|lag| / tau)` of the walk at a lag. `drw_covariance_u` adds the first-order standard uncertainty from those of `std_dev` and `tau`.
 
-### drw_structure_function
-
-Call it as `rmc_drw_structure_function` (and `rmc_drw_structure_function_f32`) with the record `RM-DRWMODELARGS` (`RM-DRWMODELARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_drw_structure_function" USING RM-DRWMODELARGS RM-DETAIL RETURNING RM-STATUS
-```
-
 **In plain words:** The structure function `sqrt(2) sigma sqrt(1 - exp(-|lag| / tau))`. It uses `expm1`, so a short lag keeps its accuracy. `drw_structure_function_u` adds the uncertainty; at lag 0 both are 0.
-
-### drw_power
-
-Call it as `rmc_drw_power` (and `rmc_drw_power_f32`) with the record `RM-DRWMODELARGS` (`RM-DRWMODELARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_drw_power" USING RM-DRWMODELARGS RM-DETAIL RETURNING RM-STATUS
-```
 
 **In plain words:** The one-sided power density `4 sigma^2 tau / (1 + (2 pi tau f)^2)`, with the scaling of `Scaling::Density`. `drw_power_u` adds the uncertainty.
 
-### bending_power_law
-
-Call it as `rmc_bending_power_law` (and `rmc_bending_power_law_f32`) with the record `RM-POWERLAWARGS` (`RM-POWERLAWARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_bending_power_law" USING RM-POWERLAWARGS RM-DETAIL RETURNING RM-STATUS
-```
-
-### broken_power_law
-
-Call it as `rmc_broken_power_law` (and `rmc_broken_power_law_f32`) with the record `RM-POWERLAWARGS` (`RM-POWERLAWARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_broken_power_law" USING RM-POWERLAWARGS RM-DETAIL RETURNING RM-STATUS
-```
-
 **In plain words:** `bending_power_law(frequency, amplitude, bend_frequency, slope_low, slope_high)` is `amplitude x^(-slope_low) / (1 + x^(slope_high - slope_low))` with `x = frequency / bend_frequency`; at the bend it is `amplitude / 2`. `broken_power_law` is `amplitude x^(-slope_low)` for `x <= 1` and `amplitude x^(-slope_high)` above. A positive slope is a falling spectrum.
-
-### drw_log_likelihood
-
-Call it as `rmc_drw_log_likelihood` (and `rmc_drw_log_likelihood_f32`) with the record `RM-DRWLIKELIHOODARGS` (`RM-DRWLIKELIHOODARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_drw_log_likelihood" USING RM-DRWLIKELIHOODARGS RM-DETAIL RETURNING RM-STATUS
-```
 
 **In plain words:** The exact natural logarithm of the Gaussian likelihood of samples at uneven times with independent errors, in O(n) time and constant memory. `std_dev` has one value or one for each sample.
 
-### drw_fit_mean
-
-Call it as `rmc_drw_fit_mean` (and `rmc_drw_fit_mean_f32`) with the record `RM-DRWFITMEANARGS` (`RM-DRWFITMEANARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_drw_fit_mean" USING RM-DRWFITMEANARGS RM-DETAIL RETURNING RM-STATUS
-```
-
 **In plain words:** The best constant mean for a given walk (generalized least squares), its standard error and the log-likelihood there, in O(n) time.
-
-### drw_simulate
-
-Call it as `rmc_drw_simulate` (and `rmc_drw_simulate_f32`) with the record `RM-DRWSIMULATEARGS` (`RM-DRWSIMULATEARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_drw_simulate" USING RM-DRWSIMULATEARGS RM-DETAIL RETURNING RM-STATUS
-```
 
 **In plain words:** One light curve of the walk at the given times by the exact step, with a fixed generator (`SplitMix64` and Box-Muller), so each language gives the same numbers for one seed. The generator is not for security. `[0.0]` as `std_dev` gives a curve without measurement noise.
 
@@ -742,22 +526,6 @@ CALL "rmc_drw_simulate" USING RM-DRWSIMULATEARGS RM-DETAIL RETURNING RM-STATUS
 Call them as `rmc_welch_new`, `rmc_welch_push` and `rmc_welch_finish`, and the `_f32` forms.
 
 
-
-### correlation_interval
-
-**In plain words:** The lower and upper error of a correlation coefficient, found from the number of pairs behind it.
-
-**Call:** Call it as `rmc_correlation_interval` (and `rmc_correlation_interval_f32`) with the record `RM-CORRELATIONINTERVALARGS` (`RM-CORRELATIONINTERVALARGSF32` for the `_f32` form):
-
-```cobol
-CALL "rmc_correlation_interval" USING RM-CORRELATIONINTERVALARGS RM-DETAIL RETURNING RM-STATUS
-```
-
-**Inputs and units:** Fields of the record: `r`, `pairs`, `out`. `r`: correlation coefficient, finite, with |r| below 1; `pairs`: number of pairs, 4 or more. `LEN` counts items. For a buffer, `STAGING` is a work pointer that you set to the address of a second table of the same size.
-
-**Result:** The lower error and the upper error of `r`, with no unit.
-
-**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `RM-STATUS` is not 0, `RM-DETAIL-ARGUMENT` names the argument and `RM-DETAIL-REASON` says why.
 
 ## Release notes
 
