@@ -102,6 +102,38 @@ func lcBinOf[T Float](edges []T, lag float64) int {
 	return p - 1
 }
 
+// lcZero clears the work values and the pair counts.
+func lcZero(work []float64, pairs []uint64) {
+	for i := range work {
+		work[i] = 0
+	}
+	for i := range pairs {
+		pairs[i] = 0
+	}
+}
+
+// lcStructureFinish turns the sums of each bin into the squared structure
+// function with the noise taken out.
+func lcStructureFinish[T Float](squared []T, pairs []uint64, work []float64, estimator StructureEstimator) {
+	for k := range squared {
+		squared[k] = 0
+		if pairs[k] == 0 {
+			continue
+		}
+		count := float64(pairs[k])
+		sd2, sabs, sn := work[3*k], work[3*k+1], work[3*k+2]
+		noise := sn / count
+		var v float64
+		if estimator == RootMeanSquare {
+			v = sd2/count - noise
+		} else {
+			a := sabs / count
+			v = math.Pi/2*a*a - noise
+		}
+		squared[k] = fromF64[T](v)
+	}
+}
+
 // StructureFunction computes the first-order structure function of a series
 // with the noise taken out. squared and pairs hold one value for each bin of
 // lagEdges; work holds 3 values for each bin. The outputs do not change on an
@@ -138,12 +170,7 @@ func StructureFunction[T Float](t, y, stdDev, lagEdges []T, estimator StructureE
 		return &LengthError{Name: "work", Expected: 3 * m, Found: len(work)}
 	}
 	work = work[:3*m]
-	for i := range work {
-		work[i] = 0
-	}
-	for i := range pairs {
-		pairs[i] = 0
-	}
+	lcZero(work, pairs)
 	for i := range t {
 		si := lcSigma(stdDev, i)
 		for j := i + 1; j < len(t); j++ {
@@ -160,23 +187,7 @@ func StructureFunction[T Float](t, y, stdDev, lagEdges []T, estimator StructureE
 			work[3*k+2] += si*si + sj*sj
 		}
 	}
-	for k := range squared {
-		squared[k] = 0
-		if pairs[k] == 0 {
-			continue
-		}
-		count := float64(pairs[k])
-		sd2, sabs, sn := work[3*k], work[3*k+1], work[3*k+2]
-		noise := sn / count
-		var v float64
-		if estimator == RootMeanSquare {
-			v = sd2/count - noise
-		} else {
-			a := sabs / count
-			v = math.Pi/2*a*a - noise
-		}
-		squared[k] = fromF64[T](v)
-	}
+	lcStructureFinish(squared, pairs, work, estimator)
 	return nil
 }
 
@@ -326,6 +337,20 @@ func lcMoments[T Float](name string, y, s []T) (float64, float64, error) {
 	return 0, 0, lcInvalid(name, "the variance minus the noise variance must be above 0")
 }
 
+// lcCorrelationFinish writes the mean and the standard error of each bin.
+func lcCorrelationFinish[T Float](correlation, stdErr []T, pairs []uint64, work []float64) {
+	m := len(pairs)
+	for k := 0; k < m; k++ {
+		correlation[k], stdErr[k] = 0, 0
+		if pairs[k] < 2 {
+			continue
+		}
+		count := float64(pairs[k])
+		correlation[k] = fromF64[T](work[2*k])
+		stdErr[k] = fromF64[T](math.Sqrt(work[2*k+1] / (count * (count - 1))))
+	}
+}
+
 // DiscreteCorrelation computes the discrete correlation function of two
 // series with noise, for the lag bins of lagEdges (a lag is t_b - t_a).
 // correlation, stdErr and pairs hold one value for each bin; work holds 2
@@ -371,12 +396,7 @@ func DiscreteCorrelation[T Float](tA, a, stdDevA, tB, b, stdDevB, lagEdges []T,
 	}
 	scale := da * db
 	work = work[:2*m]
-	for i := range work {
-		work[i] = 0
-	}
-	for i := range pairs {
-		pairs[i] = 0
-	}
+	lcZero(work, pairs)
 	for i := range tA {
 		x := toF64(a[i]) - abar
 		for j := range tB {
@@ -394,15 +414,7 @@ func DiscreteCorrelation[T Float](tA, a, stdDevA, tB, b, stdDevB, lagEdges []T,
 			work[2*k+1] += delta * (u - work[2*k])
 		}
 	}
-	for k := 0; k < m; k++ {
-		correlation[k], stdErr[k] = 0, 0
-		if pairs[k] < 2 {
-			continue
-		}
-		count := float64(pairs[k])
-		correlation[k] = fromF64[T](work[2*k])
-		stdErr[k] = fromF64[T](math.Sqrt(work[2*k+1] / (count * (count - 1))))
-	}
+	lcCorrelationFinish(correlation, stdErr, pairs, work)
 	return nil
 }
 

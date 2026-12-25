@@ -52,7 +52,7 @@ func drwFloat(t *testing.T, s string) float64 {
 
 func drwList(t *testing.T, s string) []float64 {
 	t.Helper()
-	var out []float64
+	out := make([]float64, 0, strings.Count(s, ",")+1)
 	for _, v := range strings.Split(s, ",") {
 		out = append(out, drwFloat(t, v))
 	}
@@ -180,6 +180,7 @@ func TestDrwInvalidInputGivesAnError(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
 
 func TestLightCurveIdentitiesAndInvalidInput(t *testing.T) {
 	// A ramp y = t has squared differences lag^2 in each bin; the noise is 0.
