@@ -457,6 +457,70 @@ Call it as `rmc_periodogram` (and `rmc_periodogram_f32`).
 
 **In plain words:** How many `scratch` entries the functions above need for segments of length `n`: `Some(2n)` for `f64`, `Some(6n)` for `f32`, `None` if the size overflows.
 
+### structure_function
+
+Call it as `rmc_structure_function` (and `rmc_structure_function_f32`).
+
+**In plain words:** Measures how much a light curve changes between two times that are a given lag apart, with the noise taken out. The times can be uneven and in any order.
+
+**Inputs:**
+- `t`, `y`: times and samples, finite, at least 2.
+- `std_dev`: one value or one for each sample, 0 or more. Use `[0.0]` for the observed function.
+- `lag_edges`: finite, 0 or more, strictly increasing. `m + 1` edges give `m` bins.
+- `estimator`: `StructureEstimator::RootMeanSquare` or `MeanAbsolute`.
+- `squared`, `pairs`: `m` values each. `work`: `3 m` values of `f64`.
+
+**Result:** For each bin, `pairs` (the number of pairs) and `squared` (the square of the function, noise subtracted; it can be negative). A bin with no pair gets 0. The pairs of a bin are not independent, so no error is given.
+
+**It fails when:** a length is wrong, a value is not finite, `std_dev` is negative, or the edges do not increase strictly. The outputs do not change.
+
+**In plain words:** For each lag, finds how well series `b` matches series `a` shifted by that lag. A positive lag means that `b` follows `a`.
+
+**Inputs:** `t_a`, `a`, `t_b`, `b` (each series: at least 2 finite samples, times strictly increasing), `lags` (finite), `mode` (`Interpolate::First`, `Second` or `Both`), `min_pairs` (3 or more), and the outputs `correlation` and `pairs`, one value for each lag.
+
+**Result:** The Pearson coefficient of the pairs made by linear interpolation, with no extrapolation. A lag with too few pairs or a zero sum of squares gets 0 and 0 pairs. You find the peak and the centroid.
+
+**It fails when:** a series is too short, not finite or not increasing, `min_pairs` is below 3, or an output length is wrong.
+
+**In plain words:** Correlates two uneven series without interpolation. Each pair of samples falls in a lag bin; the bin value is the mean of the normalized products.
+
+**Inputs:** the two series with their `std_dev` (one value or one for each sample), `lag_edges` (finite, strictly increasing, can be negative), the outputs `correlation`, `std_err` and `pairs` (`m` values each) and `work` (`2 m` values of `f64`).
+
+**Result:** `correlation = mean(u)` and `std_err` of the bin. A bin with fewer than 2 pairs gets 0 in both, and `pairs` holds 0 or 1. A value can be outside -1 to 1. `std_err` treats the pairs as independent; the pairs of a bin share samples, so it is a lower limit.
+
+**It fails when:** a length is wrong, a value is not finite, or the variance minus the noise variance of a series is not above 0 (the error names the series).
+
+**In plain words:** Measures how much a light curve varies beyond what its measurement errors explain: the excess variance, the normalised excess variance and the fractional variability `F_var` (Vaughan et al. 2003, Eq. 6, 8-11, B2).
+**Result:** fields `mean`, `variance` (divisor N-1), `noise_variance`, `excess_variance`, `normalized` (can be negative), `normalized_std_err`, `fractional_variability` and `fractional_variability_std_err` (both `None` when the excess is not above 0). For the error of a negative result, `F_var^2 = max(normalized, 0)` is used: this is a choice of the library. The errors do not include the random scatter of a red-noise process.
+
+**It fails when:** there are fewer than 2 samples, a value is not finite, the mean is 0, or `std_dev` has a wrong length or a negative value.
+
+**Result:** `lower_error` and `upper_error` of `r` from `pairs` independent pairs by the Fisher z transform (Alexander 2013, Eq. 5 to 8, series cut after the printed terms). The bins of `discrete_correlation` in general share samples, so their pairs are not independent.
+
+```rust
+use ricemath_spectral_est::lightcurve::correlation_interval;
+let e = correlation_interval(0.5f64, 11).unwrap();
+assert!(e.lower_error > 0.0 && e.upper_error > 0.0);
+```
+
+### drw_covariance
+
+Call it as `rmc_drw_covariance` (and `rmc_drw_covariance_f32`).
+
+**In plain words:** The covariance `sigma^2 exp(-|lag| / tau)` of the walk at a lag. `drw_covariance_u` adds the first-order standard uncertainty from those of `std_dev` and `tau`.
+
+**In plain words:** The structure function `sqrt(2) sigma sqrt(1 - exp(-|lag| / tau))`. It uses `expm1`, so a short lag keeps its accuracy. `drw_structure_function_u` adds the uncertainty; at lag 0 both are 0.
+
+**In plain words:** The one-sided power density `4 sigma^2 tau / (1 + (2 pi tau f)^2)`, with the scaling of `Scaling::Density`. `drw_power_u` adds the uncertainty.
+
+**In plain words:** `bending_power_law(frequency, amplitude, bend_frequency, slope_low, slope_high)` is `amplitude x^(-slope_low) / (1 + x^(slope_high - slope_low))` with `x = frequency / bend_frequency`; at the bend it is `amplitude / 2`. `broken_power_law` is `amplitude x^(-slope_low)` for `x <= 1` and `amplitude x^(-slope_high)` above. A positive slope is a falling spectrum.
+
+**In plain words:** The exact natural logarithm of the Gaussian likelihood of samples at uneven times with independent errors, in O(n) time and constant memory. `std_dev` has one value or one for each sample.
+
+**In plain words:** The best constant mean for a given walk (generalized least squares), its standard error and the log-likelihood there, in O(n) time.
+
+**In plain words:** One light curve of the walk at the given times by the exact step, with a fixed generator (`SplitMix64` and Box-Muller), so each language gives the same numbers for one seed. The generator is not for security. `[0.0]` as `std_dev` gives a curve without measurement noise.
+
 ### welch_new, welch_push, welch_finish
 
 Call them as `rmc_welch_new`, `rmc_welch_push` and `rmc_welch_finish`, and the `_f32` forms.
