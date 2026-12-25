@@ -427,7 +427,7 @@ sub cases {
 }
 
 subtest 'export list and POD' => sub {
-    is( scalar @Math::RiceMath::SpectralEst::EXPORT_OK, 86, '43 functions and 43 twins' );
+    is( scalar @Math::RiceMath::SpectralEst::EXPORT_OK, 104, '52 functions and 52 twins' );
     my $file = File::Spec->catfile( $Bin, File::Spec->updir, 'lib', 'Math', 'RiceMath',
         'SpectralEst.pm' );
     open my $fh, '<', $file or croak("cannot open $file: $!");

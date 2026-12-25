@@ -87,6 +87,32 @@ See [Example](#example) for the printed output.
 | [`version`](#version) | `rm_spectralest_version` | none | v |
 | [`welch`](#welch) | `rm_spectralest_welch` | x, rate, window, overlap, detrend, scaling | power |
 | [`welch_u`](#welch_u) | `rm_spectralest_welch_u` | x, std_dev, rate, window, overlap, detrend, scaling | power |
+| [`cross_spectrum_scratch_len`](#cross_spectrum_scratch_len) | `rm_spectralest_cross_spectrum_scratch_len` | n | result |
+| [`periodogram`](#periodogram) | `rm_spectralest_periodogram` | x, rate, window, detrend, scaling | out |
+| [`cross_spectrum`](#cross_spectrum) | `rm_spectralest_cross_spectrum` | x, y, rate, window, overlap, detrend, scaling | out, result |
+| [`transfer_h1`](#transfer_h1) | `rm_spectralest_transfer_h1` | x, y, rate, window, overlap, detrend, scaling | out, result |
+| [`transfer_h2`](#transfer_h2) | `rm_spectralest_transfer_h2` | x, y, rate, window, overlap, detrend, scaling | out, result |
+| [`coherence`](#coherence) | `rm_spectralest_coherence` | x, y, rate, window, overlap, detrend, scaling | out, result |
+| [`excess_variance`](#excess_variance) | `rm_spectralest_excess_variance` | y, std_dev | out |
+| [`structure_function`](#structure_function) | `rm_spectralest_structure_function` | t, y, std_dev, lag_edges, estimator | squared, pairs |
+| [`interpolated_cross_correlation`](#interpolated_cross_correlation) | `rm_spectralest_interpolated_cross_correlation` | t_a, a, t_b, b, lags, mode, min_pairs | correlation, pairs |
+| [`discrete_correlation`](#discrete_correlation) | `rm_spectralest_discrete_correlation` | t_a, a, std_dev_a, t_b, b, std_dev_b, lag_edges | correlation, std_err, pairs |
+| [`correlation_interval`](#correlation_interval) | `rm_spectralest_correlation_interval` | r, pairs | out |
+| [`drw_covariance`](#drw_covariance) | `rm_spectralest_drw_covariance` | x, std_dev, tau | out |
+| [`drw_structure_function`](#drw_structure_function) | `rm_spectralest_drw_structure_function` | x, std_dev, tau | out |
+| [`drw_power`](#drw_power) | `rm_spectralest_drw_power` | x, std_dev, tau | out |
+| [`drw_covariance_u`](#drw_covariance_u) | `rm_spectralest_drw_covariance_u` | x, std_dev, tau, std_dev_u, tau_u | out |
+| [`drw_structure_function_u`](#drw_structure_function_u) | `rm_spectralest_drw_structure_function_u` | x, std_dev, tau, std_dev_u, tau_u | out |
+| [`drw_power_u`](#drw_power_u) | `rm_spectralest_drw_power_u` | x, std_dev, tau, std_dev_u, tau_u | out |
+| [`bending_power_law`](#bending_power_law) | `rm_spectralest_bending_power_law` | frequency, amplitude, knee_frequency, slope_low, slope_high | out |
+| [`broken_power_law`](#broken_power_law) | `rm_spectralest_broken_power_law` | frequency, amplitude, knee_frequency, slope_low, slope_high | out |
+| [`drw_from_driving_amplitude`](#drw_from_driving_amplitude) | `rm_spectralest_drw_from_driving_amplitude` | amplitude, tau | out |
+| [`drw_from_sf_infinity`](#drw_from_sf_infinity) | `rm_spectralest_drw_from_sf_infinity` | amplitude, tau | out |
+| [`drw_log_likelihood`](#drw_log_likelihood) | `rm_spectralest_drw_log_likelihood` | t, y, std_dev, mean, walk_std_dev, tau | out |
+| [`drw_fit_mean`](#drw_fit_mean) | `rm_spectralest_drw_fit_mean` | t, y, std_dev, walk_std_dev, tau | out |
+| [`drw_simulate`](#drw_simulate) | `rm_spectralest_drw_simulate` | t, std_dev, mean, walk_std_dev, tau, seed | out |
+
+The stream functions `welch_new`, `welch_push` and `welch_finish` are not in MATLAB. They need a state that lives between calls, and the gateway keeps no state. Call `welch` on the whole record instead.
 
 A `single` input calls the f32 export and gives `single`. Other inputs use double.
 Scalars broadcast. Other inputs have one size.
@@ -904,6 +930,790 @@ help ricemath.spectralest.welch_u
 ```
 
 **Method:** The function calls the C export `rm_spectralest_welch_u` and returns its result unchanged.
+
+### `cross_spectrum_scratch_len`
+
+**In plain words:** Calls the C function `rm_spectralest_cross_spectrum_scratch_len` and gives its result: result.
+
+**Call:** `[result, err] = ricemath.spectralest.cross_spectrum_scratch_len(n)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `n` | real number | none | real number | see Errors |
+
+**Result:** Outputs are column vectors. The names are result. The buffer sizes follow `docs/c-api.md`.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:spectralest:invalid_input` | An input is outside its limits. | Read `err.reason` and change the input. |
+| `ricemath:spectralest:length` | Two inputs have sizes that do not fit. | Give inputs of one size. |
+
+**Example:**
+
+```matlab
+help ricemath.spectralest.cross_spectrum_scratch_len
+```
+
+**Method:** The function calls the C export `rm_spectralest_cross_spectrum_scratch_len` and returns its result unchanged.
+
+### `periodogram`
+
+**In plain words:** Calls the C function `rm_spectralest_periodogram` and gives its result: out.
+
+**Call:** `[out, err] = ricemath.spectralest.periodogram(x, rate, window, detrend, scaling)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | real vector | none | real vector | see Errors |
+| `rate` | real number | none | real number | see Errors |
+| `window` | real vector | none | real vector | see Errors |
+| `detrend` | whole number | none | nonnegative integer | see Errors |
+| `scaling` | whole number | none | nonnegative integer | see Errors |
+
+**Result:** Outputs are column vectors. The names are out. The buffer sizes follow `docs/c-api.md`.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:spectralest:invalid_input` | An input is outside its limits. | Read `err.reason` and change the input. |
+| `ricemath:spectralest:length` | Two inputs have sizes that do not fit. | Give inputs of one size. |
+
+**Example:**
+
+```matlab
+help ricemath.spectralest.periodogram
+```
+
+**Method:** The function calls the C export `rm_spectralest_periodogram` and returns its result unchanged.
+
+### `cross_spectrum`
+
+**In plain words:** Calls the C function `rm_spectralest_cross_spectrum` and gives its result: out, result.
+
+**Call:** `[out, result, err] = ricemath.spectralest.cross_spectrum(x, y, rate, window, overlap, detrend, scaling)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | real vector | none | real vector | see Errors |
+| `y` | real vector | none | real vector | see Errors |
+| `rate` | real number | none | real number | see Errors |
+| `window` | real vector | none | real vector | see Errors |
+| `overlap` | whole number | none | nonnegative integer | see Errors |
+| `detrend` | whole number | none | nonnegative integer | see Errors |
+| `scaling` | whole number | none | nonnegative integer | see Errors |
+
+**Result:** Outputs are column vectors. The names are out, result. The buffer sizes follow `docs/c-api.md`.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:spectralest:invalid_input` | An input is outside its limits. | Read `err.reason` and change the input. |
+| `ricemath:spectralest:length` | Two inputs have sizes that do not fit. | Give inputs of one size. |
+
+**Example:**
+
+```matlab
+help ricemath.spectralest.cross_spectrum
+```
+
+**Method:** The function calls the C export `rm_spectralest_cross_spectrum` and returns its result unchanged.
+
+### `transfer_h1`
+
+**In plain words:** Calls the C function `rm_spectralest_transfer_h1` and gives its result: out, result.
+
+**Call:** `[out, result, err] = ricemath.spectralest.transfer_h1(x, y, rate, window, overlap, detrend, scaling)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | real vector | none | real vector | see Errors |
+| `y` | real vector | none | real vector | see Errors |
+| `rate` | real number | none | real number | see Errors |
+| `window` | real vector | none | real vector | see Errors |
+| `overlap` | whole number | none | nonnegative integer | see Errors |
+| `detrend` | whole number | none | nonnegative integer | see Errors |
+| `scaling` | whole number | none | nonnegative integer | see Errors |
+
+**Result:** Outputs are column vectors. The names are out, result. The buffer sizes follow `docs/c-api.md`.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:spectralest:invalid_input` | An input is outside its limits. | Read `err.reason` and change the input. |
+| `ricemath:spectralest:length` | Two inputs have sizes that do not fit. | Give inputs of one size. |
+
+**Example:**
+
+```matlab
+help ricemath.spectralest.transfer_h1
+```
+
+**Method:** The function calls the C export `rm_spectralest_transfer_h1` and returns its result unchanged.
+
+### `transfer_h2`
+
+**In plain words:** Calls the C function `rm_spectralest_transfer_h2` and gives its result: out, result.
+
+**Call:** `[out, result, err] = ricemath.spectralest.transfer_h2(x, y, rate, window, overlap, detrend, scaling)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | real vector | none | real vector | see Errors |
+| `y` | real vector | none | real vector | see Errors |
+| `rate` | real number | none | real number | see Errors |
+| `window` | real vector | none | real vector | see Errors |
+| `overlap` | whole number | none | nonnegative integer | see Errors |
+| `detrend` | whole number | none | nonnegative integer | see Errors |
+| `scaling` | whole number | none | nonnegative integer | see Errors |
+
+**Result:** Outputs are column vectors. The names are out, result. The buffer sizes follow `docs/c-api.md`.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:spectralest:invalid_input` | An input is outside its limits. | Read `err.reason` and change the input. |
+| `ricemath:spectralest:length` | Two inputs have sizes that do not fit. | Give inputs of one size. |
+
+**Example:**
+
+```matlab
+help ricemath.spectralest.transfer_h2
+```
+
+**Method:** The function calls the C export `rm_spectralest_transfer_h2` and returns its result unchanged.
+
+### `coherence`
+
+**In plain words:** Calls the C function `rm_spectralest_coherence` and gives its result: out, result.
+
+**Call:** `[out, result, err] = ricemath.spectralest.coherence(x, y, rate, window, overlap, detrend, scaling)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | real vector | none | real vector | see Errors |
+| `y` | real vector | none | real vector | see Errors |
+| `rate` | real number | none | real number | see Errors |
+| `window` | real vector | none | real vector | see Errors |
+| `overlap` | whole number | none | nonnegative integer | see Errors |
+| `detrend` | whole number | none | nonnegative integer | see Errors |
+| `scaling` | whole number | none | nonnegative integer | see Errors |
+
+**Result:** Outputs are column vectors. The names are out, result. The buffer sizes follow `docs/c-api.md`.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:spectralest:invalid_input` | An input is outside its limits. | Read `err.reason` and change the input. |
+| `ricemath:spectralest:length` | Two inputs have sizes that do not fit. | Give inputs of one size. |
+
+**Example:**
+
+```matlab
+help ricemath.spectralest.coherence
+```
+
+**Method:** The function calls the C export `rm_spectralest_coherence` and returns its result unchanged.
+
+### `excess_variance`
+
+**In plain words:** Calls the C function `rm_spectralest_excess_variance` and gives its result: out.
+
+**Call:** `[out, err] = ricemath.spectralest.excess_variance(y, std_dev)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `y` | real vector | none | real vector | see Errors |
+| `std_dev` | real vector | none | real vector | see Errors |
+
+**Result:** Outputs are column vectors. The names are out. The buffer sizes follow `docs/c-api.md`.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:spectralest:invalid_input` | An input is outside its limits. | Read `err.reason` and change the input. |
+| `ricemath:spectralest:length` | Two inputs have sizes that do not fit. | Give inputs of one size. |
+
+**Example:**
+
+```matlab
+help ricemath.spectralest.excess_variance
+```
+
+**Method:** The function calls the C export `rm_spectralest_excess_variance` and returns its result unchanged.
+
+### `structure_function`
+
+**In plain words:** Calls the C function `rm_spectralest_structure_function` and gives its result: squared, pairs.
+
+**Call:** `[squared, pairs, err] = ricemath.spectralest.structure_function(t, y, std_dev, lag_edges, estimator)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | real vector | none | real vector | see Errors |
+| `y` | real vector | none | real vector | see Errors |
+| `std_dev` | real vector | none | real vector | see Errors |
+| `lag_edges` | real vector | none | real vector | see Errors |
+| `estimator` | whole number | none | nonnegative integer | see Errors |
+
+**Result:** Outputs are column vectors. The names are squared, pairs. The buffer sizes follow `docs/c-api.md`.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:spectralest:invalid_input` | An input is outside its limits. | Read `err.reason` and change the input. |
+| `ricemath:spectralest:length` | Two inputs have sizes that do not fit. | Give inputs of one size. |
+
+**Example:**
+
+```matlab
+help ricemath.spectralest.structure_function
+```
+
+**Method:** The function calls the C export `rm_spectralest_structure_function` and returns its result unchanged.
+
+### `interpolated_cross_correlation`
+
+**In plain words:** Calls the C function `rm_spectralest_interpolated_cross_correlation` and gives its result: correlation, pairs.
+
+**Call:** `[correlation, pairs, err] = ricemath.spectralest.interpolated_cross_correlation(t_a, a, t_b, b, lags, mode, min_pairs)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t_a` | real vector | none | real vector | see Errors |
+| `a` | real vector | none | real vector | see Errors |
+| `t_b` | real vector | none | real vector | see Errors |
+| `b` | real vector | none | real vector | see Errors |
+| `lags` | real vector | none | real vector | see Errors |
+| `mode` | whole number | none | nonnegative integer | see Errors |
+| `min_pairs` | whole number | none | nonnegative integer | see Errors |
+
+**Result:** Outputs are column vectors. The names are correlation, pairs. The buffer sizes follow `docs/c-api.md`.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:spectralest:invalid_input` | An input is outside its limits. | Read `err.reason` and change the input. |
+| `ricemath:spectralest:length` | Two inputs have sizes that do not fit. | Give inputs of one size. |
+
+**Example:**
+
+```matlab
+help ricemath.spectralest.interpolated_cross_correlation
+```
+
+**Method:** The function calls the C export `rm_spectralest_interpolated_cross_correlation` and returns its result unchanged.
+
+### `discrete_correlation`
+
+**In plain words:** Calls the C function `rm_spectralest_discrete_correlation` and gives its result: correlation, std_err, pairs.
+
+**Call:** `[correlation, std_err, pairs, err] = ricemath.spectralest.discrete_correlation(t_a, a, std_dev_a, t_b, b, std_dev_b, lag_edges)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t_a` | real vector | none | real vector | see Errors |
+| `a` | real vector | none | real vector | see Errors |
+| `std_dev_a` | real vector | none | real vector | see Errors |
+| `t_b` | real vector | none | real vector | see Errors |
+| `b` | real vector | none | real vector | see Errors |
+| `std_dev_b` | real vector | none | real vector | see Errors |
+| `lag_edges` | real vector | none | real vector | see Errors |
+
+**Result:** Outputs are column vectors. The names are correlation, std_err, pairs. The buffer sizes follow `docs/c-api.md`.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:spectralest:invalid_input` | An input is outside its limits. | Read `err.reason` and change the input. |
+| `ricemath:spectralest:length` | Two inputs have sizes that do not fit. | Give inputs of one size. |
+
+**Example:**
+
+```matlab
+help ricemath.spectralest.discrete_correlation
+```
+
+**Method:** The function calls the C export `rm_spectralest_discrete_correlation` and returns its result unchanged.
+
+### `correlation_interval`
+
+**In plain words:** Calls the C function `rm_spectralest_correlation_interval` and gives its result: out.
+
+**Call:** `[out, err] = ricemath.spectralest.correlation_interval(r, pairs)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r` | real number | none | real number | see Errors |
+| `pairs` | whole number | none | nonnegative integer | see Errors |
+
+**Result:** Outputs are column vectors. The names are out. The buffer sizes follow `docs/c-api.md`.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:spectralest:invalid_input` | An input is outside its limits. | Read `err.reason` and change the input. |
+| `ricemath:spectralest:length` | Two inputs have sizes that do not fit. | Give inputs of one size. |
+
+**Example:**
+
+```matlab
+help ricemath.spectralest.correlation_interval
+```
+
+**Method:** The function calls the C export `rm_spectralest_correlation_interval` and returns its result unchanged.
+
+### `drw_covariance`
+
+**In plain words:** Calls the C function `rm_spectralest_drw_covariance` and gives its result: out.
+
+**Call:** `[out, err] = ricemath.spectralest.drw_covariance(x, std_dev, tau)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | real number | none | real number | see Errors |
+| `std_dev` | real number | none | real number | see Errors |
+| `tau` | real number | none | real number | see Errors |
+
+**Result:** Outputs are column vectors. The names are out. The buffer sizes follow `docs/c-api.md`.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:spectralest:invalid_input` | An input is outside its limits. | Read `err.reason` and change the input. |
+| `ricemath:spectralest:length` | Two inputs have sizes that do not fit. | Give inputs of one size. |
+
+**Example:**
+
+```matlab
+help ricemath.spectralest.drw_covariance
+```
+
+**Method:** The function calls the C export `rm_spectralest_drw_covariance` and returns its result unchanged.
+
+### `drw_structure_function`
+
+**In plain words:** Calls the C function `rm_spectralest_drw_structure_function` and gives its result: out.
+
+**Call:** `[out, err] = ricemath.spectralest.drw_structure_function(x, std_dev, tau)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | real number | none | real number | see Errors |
+| `std_dev` | real number | none | real number | see Errors |
+| `tau` | real number | none | real number | see Errors |
+
+**Result:** Outputs are column vectors. The names are out. The buffer sizes follow `docs/c-api.md`.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:spectralest:invalid_input` | An input is outside its limits. | Read `err.reason` and change the input. |
+| `ricemath:spectralest:length` | Two inputs have sizes that do not fit. | Give inputs of one size. |
+
+**Example:**
+
+```matlab
+help ricemath.spectralest.drw_structure_function
+```
+
+**Method:** The function calls the C export `rm_spectralest_drw_structure_function` and returns its result unchanged.
+
+### `drw_power`
+
+**In plain words:** Calls the C function `rm_spectralest_drw_power` and gives its result: out.
+
+**Call:** `[out, err] = ricemath.spectralest.drw_power(x, std_dev, tau)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | real number | none | real number | see Errors |
+| `std_dev` | real number | none | real number | see Errors |
+| `tau` | real number | none | real number | see Errors |
+
+**Result:** Outputs are column vectors. The names are out. The buffer sizes follow `docs/c-api.md`.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:spectralest:invalid_input` | An input is outside its limits. | Read `err.reason` and change the input. |
+| `ricemath:spectralest:length` | Two inputs have sizes that do not fit. | Give inputs of one size. |
+
+**Example:**
+
+```matlab
+help ricemath.spectralest.drw_power
+```
+
+**Method:** The function calls the C export `rm_spectralest_drw_power` and returns its result unchanged.
+
+### `drw_covariance_u`
+
+**In plain words:** Calls the C function `rm_spectralest_drw_covariance_u` and gives its result: out.
+
+**Call:** `[out, err] = ricemath.spectralest.drw_covariance_u(x, std_dev, tau, std_dev_u, tau_u)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | real number | none | real number | see Errors |
+| `std_dev` | real number | none | real number | see Errors |
+| `tau` | real number | none | real number | see Errors |
+| `std_dev_u` | real number | none | real number | see Errors |
+| `tau_u` | real number | none | real number | see Errors |
+
+**Result:** Outputs are column vectors. The names are out. The buffer sizes follow `docs/c-api.md`.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:spectralest:invalid_input` | An input is outside its limits. | Read `err.reason` and change the input. |
+| `ricemath:spectralest:length` | Two inputs have sizes that do not fit. | Give inputs of one size. |
+
+**Example:**
+
+```matlab
+help ricemath.spectralest.drw_covariance_u
+```
+
+**Method:** The function calls the C export `rm_spectralest_drw_covariance_u` and returns its result unchanged.
+
+### `drw_structure_function_u`
+
+**In plain words:** Calls the C function `rm_spectralest_drw_structure_function_u` and gives its result: out.
+
+**Call:** `[out, err] = ricemath.spectralest.drw_structure_function_u(x, std_dev, tau, std_dev_u, tau_u)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | real number | none | real number | see Errors |
+| `std_dev` | real number | none | real number | see Errors |
+| `tau` | real number | none | real number | see Errors |
+| `std_dev_u` | real number | none | real number | see Errors |
+| `tau_u` | real number | none | real number | see Errors |
+
+**Result:** Outputs are column vectors. The names are out. The buffer sizes follow `docs/c-api.md`.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:spectralest:invalid_input` | An input is outside its limits. | Read `err.reason` and change the input. |
+| `ricemath:spectralest:length` | Two inputs have sizes that do not fit. | Give inputs of one size. |
+
+**Example:**
+
+```matlab
+help ricemath.spectralest.drw_structure_function_u
+```
+
+**Method:** The function calls the C export `rm_spectralest_drw_structure_function_u` and returns its result unchanged.
+
+### `drw_power_u`
+
+**In plain words:** Calls the C function `rm_spectralest_drw_power_u` and gives its result: out.
+
+**Call:** `[out, err] = ricemath.spectralest.drw_power_u(x, std_dev, tau, std_dev_u, tau_u)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | real number | none | real number | see Errors |
+| `std_dev` | real number | none | real number | see Errors |
+| `tau` | real number | none | real number | see Errors |
+| `std_dev_u` | real number | none | real number | see Errors |
+| `tau_u` | real number | none | real number | see Errors |
+
+**Result:** Outputs are column vectors. The names are out. The buffer sizes follow `docs/c-api.md`.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:spectralest:invalid_input` | An input is outside its limits. | Read `err.reason` and change the input. |
+| `ricemath:spectralest:length` | Two inputs have sizes that do not fit. | Give inputs of one size. |
+
+**Example:**
+
+```matlab
+help ricemath.spectralest.drw_power_u
+```
+
+**Method:** The function calls the C export `rm_spectralest_drw_power_u` and returns its result unchanged.
+
+### `bending_power_law`
+
+**In plain words:** Calls the C function `rm_spectralest_bending_power_law` and gives its result: out.
+
+**Call:** `[out, err] = ricemath.spectralest.bending_power_law(frequency, amplitude, knee_frequency, slope_low, slope_high)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `frequency` | real number | none | real number | see Errors |
+| `amplitude` | real number | none | real number | see Errors |
+| `knee_frequency` | real number | none | real number | see Errors |
+| `slope_low` | real number | none | real number | see Errors |
+| `slope_high` | real number | none | real number | see Errors |
+
+**Result:** Outputs are column vectors. The names are out. The buffer sizes follow `docs/c-api.md`.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:spectralest:invalid_input` | An input is outside its limits. | Read `err.reason` and change the input. |
+| `ricemath:spectralest:length` | Two inputs have sizes that do not fit. | Give inputs of one size. |
+
+**Example:**
+
+```matlab
+help ricemath.spectralest.bending_power_law
+```
+
+**Method:** The function calls the C export `rm_spectralest_bending_power_law` and returns its result unchanged.
+
+### `broken_power_law`
+
+**In plain words:** Calls the C function `rm_spectralest_broken_power_law` and gives its result: out.
+
+**Call:** `[out, err] = ricemath.spectralest.broken_power_law(frequency, amplitude, knee_frequency, slope_low, slope_high)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `frequency` | real number | none | real number | see Errors |
+| `amplitude` | real number | none | real number | see Errors |
+| `knee_frequency` | real number | none | real number | see Errors |
+| `slope_low` | real number | none | real number | see Errors |
+| `slope_high` | real number | none | real number | see Errors |
+
+**Result:** Outputs are column vectors. The names are out. The buffer sizes follow `docs/c-api.md`.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:spectralest:invalid_input` | An input is outside its limits. | Read `err.reason` and change the input. |
+| `ricemath:spectralest:length` | Two inputs have sizes that do not fit. | Give inputs of one size. |
+
+**Example:**
+
+```matlab
+help ricemath.spectralest.broken_power_law
+```
+
+**Method:** The function calls the C export `rm_spectralest_broken_power_law` and returns its result unchanged.
+
+### `drw_from_driving_amplitude`
+
+**In plain words:** Calls the C function `rm_spectralest_drw_from_driving_amplitude` and gives its result: out.
+
+**Call:** `[out, err] = ricemath.spectralest.drw_from_driving_amplitude(amplitude, tau)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `amplitude` | real number | none | real number | see Errors |
+| `tau` | real number | none | real number | see Errors |
+
+**Result:** Outputs are column vectors. The names are out. The buffer sizes follow `docs/c-api.md`.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:spectralest:invalid_input` | An input is outside its limits. | Read `err.reason` and change the input. |
+| `ricemath:spectralest:length` | Two inputs have sizes that do not fit. | Give inputs of one size. |
+
+**Example:**
+
+```matlab
+help ricemath.spectralest.drw_from_driving_amplitude
+```
+
+**Method:** The function calls the C export `rm_spectralest_drw_from_driving_amplitude` and returns its result unchanged.
+
+### `drw_from_sf_infinity`
+
+**In plain words:** Calls the C function `rm_spectralest_drw_from_sf_infinity` and gives its result: out.
+
+**Call:** `[out, err] = ricemath.spectralest.drw_from_sf_infinity(amplitude, tau)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `amplitude` | real number | none | real number | see Errors |
+| `tau` | real number | none | real number | see Errors |
+
+**Result:** Outputs are column vectors. The names are out. The buffer sizes follow `docs/c-api.md`.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:spectralest:invalid_input` | An input is outside its limits. | Read `err.reason` and change the input. |
+| `ricemath:spectralest:length` | Two inputs have sizes that do not fit. | Give inputs of one size. |
+
+**Example:**
+
+```matlab
+help ricemath.spectralest.drw_from_sf_infinity
+```
+
+**Method:** The function calls the C export `rm_spectralest_drw_from_sf_infinity` and returns its result unchanged.
+
+### `drw_log_likelihood`
+
+**In plain words:** Calls the C function `rm_spectralest_drw_log_likelihood` and gives its result: out.
+
+**Call:** `[out, err] = ricemath.spectralest.drw_log_likelihood(t, y, std_dev, mean, walk_std_dev, tau)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | real vector | none | real vector | see Errors |
+| `y` | real vector | none | real vector | see Errors |
+| `std_dev` | real vector | none | real vector | see Errors |
+| `mean` | real number | none | real number | see Errors |
+| `walk_std_dev` | real number | none | real number | see Errors |
+| `tau` | real number | none | real number | see Errors |
+
+**Result:** Outputs are column vectors. The names are out. The buffer sizes follow `docs/c-api.md`.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:spectralest:invalid_input` | An input is outside its limits. | Read `err.reason` and change the input. |
+| `ricemath:spectralest:length` | Two inputs have sizes that do not fit. | Give inputs of one size. |
+
+**Example:**
+
+```matlab
+help ricemath.spectralest.drw_log_likelihood
+```
+
+**Method:** The function calls the C export `rm_spectralest_drw_log_likelihood` and returns its result unchanged.
+
+### `drw_fit_mean`
+
+**In plain words:** Calls the C function `rm_spectralest_drw_fit_mean` and gives its result: out.
+
+**Call:** `[out, err] = ricemath.spectralest.drw_fit_mean(t, y, std_dev, walk_std_dev, tau)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | real vector | none | real vector | see Errors |
+| `y` | real vector | none | real vector | see Errors |
+| `std_dev` | real vector | none | real vector | see Errors |
+| `walk_std_dev` | real number | none | real number | see Errors |
+| `tau` | real number | none | real number | see Errors |
+
+**Result:** Outputs are column vectors. The names are out. The buffer sizes follow `docs/c-api.md`.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:spectralest:invalid_input` | An input is outside its limits. | Read `err.reason` and change the input. |
+| `ricemath:spectralest:length` | Two inputs have sizes that do not fit. | Give inputs of one size. |
+
+**Example:**
+
+```matlab
+help ricemath.spectralest.drw_fit_mean
+```
+
+**Method:** The function calls the C export `rm_spectralest_drw_fit_mean` and returns its result unchanged.
+
+### `drw_simulate`
+
+**In plain words:** Calls the C function `rm_spectralest_drw_simulate` and gives its result: out.
+
+**Call:** `[out, err] = ricemath.spectralest.drw_simulate(t, std_dev, mean, walk_std_dev, tau, seed)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | real vector | none | real vector | see Errors |
+| `std_dev` | real vector | none | real vector | see Errors |
+| `mean` | real number | none | real number | see Errors |
+| `walk_std_dev` | real number | none | real number | see Errors |
+| `tau` | real number | none | real number | see Errors |
+| `seed` | whole number | none | nonnegative integer | see Errors |
+
+**Result:** Outputs are column vectors. The names are out. The buffer sizes follow `docs/c-api.md`.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:spectralest:invalid_input` | An input is outside its limits. | Read `err.reason` and change the input. |
+| `ricemath:spectralest:length` | Two inputs have sizes that do not fit. | Give inputs of one size. |
+
+**Example:**
+
+```matlab
+help ricemath.spectralest.drw_simulate
+```
+
+**Method:** The function calls the C export `rm_spectralest_drw_simulate` and returns its result unchanged.
 
 ## Errors
 

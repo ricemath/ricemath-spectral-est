@@ -22,8 +22,8 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi" / "include" / "ricemath_spectral_est.h"
 GENERATED = ROOT / "matlab" / "generated"
-SCALARS = ("double", "float", "size_t", "uint32_t")
-INTEGER = ("size_t", "uint32_t")
+SCALARS = ("double", "float", "size_t", "uint32_t", "uint64_t")
+INTEGER = ("size_t", "uint32_t", "uint64_t")
 STRUCT_RE = re.compile(r"typedef struct \{(.*?)\} (rm_\w+);", re.DOTALL)
 FUNC_RE = re.compile(r"int32_t rm_spectralest_(\w+)\((\w+) a, rm_detail \*detail\);")
 
@@ -121,12 +121,20 @@ def classify(
 
 STREAM = ("welch_new", "welch_push", "welch_finish")
 EXTRA_INPUTS = {"cosine_window": ["n"], "kaiser": ["n"], "dpss": ["n"]}
-ENUMS = ("window", "symmetry", "detrend", "scaling", "weighting", "fit_mean")
+ENUMS = ("window", "symmetry", "detrend", "scaling", "weighting", "fit_mean", "estimator", "mode")
 BINS_W = "(len_window / 2 + 1)"
 FRAMES = "(len_window > 0 && hop > 0 && len_x >= len_window ? 1 + (len_x - len_window) / hop : 1)"
 BINS_X = "(len_x / 2 + 1)"
 TAPER_SCRATCH = "(taper_count * (len_x + 4) + 5 * len_x)"
+BIN_COUNT = "(len_lag_edges > 0 ? len_lag_edges - 1 : 0)"
 Rule = tuple[str, str | None, bool]
+CROSS_COMPLEX = {
+    "out": (BINS_W, None, True),
+    "scratch": ("2 * len_window", None, False),
+    "result": ("1", None, True),
+}
+ONE_OUT = {"out": ("1", None, True)}
+TWO_OUT = {"out": ("2", None, True)}
 # Per function: buffer name -> (length rule in C, rows rule or None, returned).
 # The rules are those of the Rust function (docs/c-api.md, "Buffers and ownership").
 RULES: dict[str, dict[str, Rule]] = {
@@ -192,11 +200,51 @@ RULES: dict[str, dict[str, Rule]] = {
     "tone_frequency": {"work": ("len_x", None, False), "result": ("1", None, True)},
     "tone_frequency_u": {"work": ("len_x", None, False), "result": ("1", None, True)},
     "naff": {"out": ("count", None, True), "work": ("len_x", None, False)},
+    "periodogram": {"out": (BINS_W, None, True), "scratch": ("3 * len_window", None, False)},
+    "cross_spectrum": CROSS_COMPLEX,
+    "transfer_h1": CROSS_COMPLEX,
+    "transfer_h2": CROSS_COMPLEX,
+    "coherence": {
+        "out": (BINS_W, None, True),
+        "scratch": ("2 * len_window", None, False),
+        "result": ("1", None, True),
+    },
+    "excess_variance": {"out": ("8", None, True)},
+    "structure_function": {
+        "squared": (BIN_COUNT, None, True),
+        "pairs": (BIN_COUNT, None, True),
+        "work": (f"3 * {BIN_COUNT}", None, False),
+    },
+    "interpolated_cross_correlation": {
+        "correlation": ("len_lags", None, True),
+        "pairs": ("len_lags", None, True),
+    },
+    "discrete_correlation": {
+        "correlation": (BIN_COUNT, None, True),
+        "std_err": (BIN_COUNT, None, True),
+        "pairs": (BIN_COUNT, None, True),
+        "work": (f"2 * {BIN_COUNT}", None, False),
+    },
+    "correlation_interval": {"out": ("2", None, True)},
+    "drw_covariance": ONE_OUT,
+    "drw_structure_function": ONE_OUT,
+    "drw_power": ONE_OUT,
+    "drw_covariance_u": TWO_OUT,
+    "drw_structure_function_u": TWO_OUT,
+    "drw_power_u": TWO_OUT,
+    "bending_power_law": ONE_OUT,
+    "broken_power_law": ONE_OUT,
+    "drw_from_driving_amplitude": TWO_OUT,
+    "drw_from_sf_infinity": TWO_OUT,
+    "drw_log_likelihood": ONE_OUT,
+    "drw_fit_mean": {"out": ("3", None, True)},
+    "drw_simulate": {"out": ("len_t", None, True)},
 }
 # Element of a buffer: (C type, doubles per element, gateway kind).
 ELEMENTS = {
     "f64": ("double", 1, "RM_MEX_REAL"),
     "usize": ("size_t", 1, "RM_MEX_REAL"),
+    "u64": ("uint64_t", 1, "RM_MEX_REAL"),
     "complex_f64": ("rm_complex_f64", 2, "RM_MEX_COMPLEX"),
     "complexvariance_f64": ("rm_complexvariance_f64", 3, "RM_MEX_COLS3"),
     "toneresult_f64": ("rm_toneresult_f64", 2, "RM_MEX_STRUCT"),
@@ -332,7 +380,7 @@ def make_vcall(fn: dict[str, Any]) -> str:
         rows = rules[field][1] or "0"
         copy = (
             f"(double)b_{field}[i]"
-            if elem in ("f64", "usize")
+            if elem in ("f64", "usize", "u64")
             else f"((const double *)b_{field})[i]"
         )
         lines.extend(

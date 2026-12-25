@@ -230,6 +230,8 @@ The [Welch method](https://en.wikipedia.org/wiki/Welch%27s_method) cuts a record
 
 **More detail:** The state keeps the last `overlap` samples between calls, so that the next segment can start in the right place. `welch` itself uses this type: it pushes all of `x` at once and finishes. Use `finish` only once, since it takes the state by value.
 
+**In other languages:** In C the state is `welch_new`, `welch_push` and `welch_finish`. JavaScript has the class `WelchStream` with `push` and `finish`. Perl has `welch_push`. Excel and MATLAB do not offer the stream: it keeps a state between calls, and a cell function or a MATLAB gateway call has none. Call [welch](#welch) on the whole record there.
+
 **How it fits:** It gives the result of [welch](#welch) for data in pieces. The window comes from [cosine_window](#cosine_window) or [kaiser](#kaiser).
 
 ### welch_u

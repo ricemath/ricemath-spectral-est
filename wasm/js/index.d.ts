@@ -53,6 +53,12 @@ export interface WelchOptionsU extends Omit<WelchOptions, 'stdDev'> { stdDev: St
 export function welch(x: Reals, rate: number, window: Reals, options?: WelchOptions): Float64Array;
 export function welch(x: Reals, rate: number, window: Reals, options: WelchOptionsU): PowerUncertainty;
 
+export class WelchStream {
+  constructor(rate: number, window: Reals, options?: { overlap?: number; detrend?: 'none' | 'constant'; scaling?: 'density' | 'spectrum' });
+  push(block: Reals): void;
+  finish(): { segments: number; power: Float64Array };
+}
+
 export interface StftResult { frames: number; values: Float64Array }
 export interface StftResultU extends StftResult { variance: Float64Array }
 export function stft(x: Reals, window: Reals, hop: number, options?: { stdDev?: undefined }): StftResult;
