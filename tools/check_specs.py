@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 MODULES = (
     "complex",
     "cross",
+    "drw",
+    "lightcurve",
     "frames",
     "multitaper",
     "taper",
