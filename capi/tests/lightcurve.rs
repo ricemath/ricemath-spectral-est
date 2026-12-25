@@ -41,7 +41,9 @@ fn buffer<T>(out: &mut [T], staging: &mut [T]) -> Buffer<T> {
 }
 
 fn list(t: &str) -> Vec<f64> {
-    t.split(',').map(|v| v.parse().unwrap_or_default()).collect()
+    t.split(',')
+        .map(|v| v.parse().unwrap_or_default())
+        .collect()
 }
 
 fn num(t: &str) -> f64 {
@@ -49,7 +51,10 @@ fn num(t: &str) -> f64 {
 }
 
 fn close(got: f64, want: f64, scale: f64, tol: f64) {
-    assert!((got - want).abs() <= tol * scale.max(1.0), "{got} != {want}");
+    assert!(
+        (got - want).abs() <= tol * scale.max(1.0),
+        "{got} != {want}"
+    );
 }
 
 fn rows(name: &str) -> Vec<(Vec<&'static str>, &'static str, f64)> {
@@ -106,7 +111,10 @@ fn drw_likelihood_and_best_mean_equal_the_oracle() {
             out: buffer(&mut out, &mut stage),
         };
         // SAFETY: the buffers are disjoint and live for the call.
-        assert_eq!(unsafe { rm_spectralest_drw_log_likelihood(request, &raw mut d) }, 0);
+        assert_eq!(
+            unsafe { rm_spectralest_drw_log_likelihood(request, &raw mut d) },
+            0
+        );
         close(out[0], num(want), scale, 1e-11);
     }
     for (a, want, scale) in rows("fit_mean") {
@@ -122,7 +130,10 @@ fn drw_likelihood_and_best_mean_equal_the_oracle() {
             out: buffer(&mut out, &mut stage),
         };
         // SAFETY: the buffers are disjoint and live for the call.
-        assert_eq!(unsafe { rm_spectralest_drw_fit_mean(request, &raw mut d) }, 0);
+        assert_eq!(
+            unsafe { rm_spectralest_drw_fit_mean(request, &raw mut d) },
+            0
+        );
         for (got, w) in out.iter().zip(list(want)) {
             close(*got, w, scale, 1e-10);
         }
@@ -146,7 +157,10 @@ fn drw_simulation_equals_the_oracle_and_the_rust_function() {
             out: buffer(&mut out, &mut stage),
         };
         // SAFETY: the buffers are disjoint and live for the call.
-        assert_eq!(unsafe { rm_spectralest_drw_simulate(request, &raw mut d) }, 0);
+        assert_eq!(
+            unsafe { rm_spectralest_drw_simulate(request, &raw mut d) },
+            0
+        );
         let mut direct = vec![0.0; t.len()];
         let walk = DampedRandomWalk { std_dev: sd, tau };
         assert!(drw_simulate(&t, &s, mean, walk, seed, &mut direct).is_ok());
@@ -168,7 +182,10 @@ fn drw_exports_reject_invalid_input_and_keep_the_output() {
         out: buffer(&mut out, &mut stage),
     };
     // SAFETY: the buffers are disjoint and live for the call.
-    assert_eq!(unsafe { rm_spectralest_drw_covariance(request, &raw mut d) }, 1);
+    assert_eq!(
+        unsafe { rm_spectralest_drw_covariance(request, &raw mut d) },
+        1
+    );
     assert_eq!(d.kind, 1);
     assert_eq!(out, [7.0]);
     let (mut out32, mut stage32) = ([7.0f32], [0.0f32]);
@@ -179,7 +196,10 @@ fn drw_exports_reject_invalid_input_and_keep_the_output() {
         out: buffer(&mut out32, &mut stage32),
     };
     // SAFETY: the buffers are disjoint and live for the call.
-    assert_eq!(unsafe { rm_spectralest_drw_covariance_f32(request, &raw mut d) }, 0);
+    assert_eq!(
+        unsafe { rm_spectralest_drw_covariance_f32(request, &raw mut d) },
+        0
+    );
     assert!((out32[0] - 4.0 * (-1.0f32).exp()).abs() < 1e-5);
     let (mut bad, mut bad_stage) = ([0.0; 2], [0.0; 2]);
     let request = PowerLawArgs {
@@ -191,7 +211,10 @@ fn drw_exports_reject_invalid_input_and_keep_the_output() {
         out: buffer(&mut bad, &mut bad_stage),
     };
     // SAFETY: the buffers are disjoint and live for the call.
-    assert_eq!(unsafe { rm_spectralest_bending_power_law(request, &raw mut d) }, 1);
+    assert_eq!(
+        unsafe { rm_spectralest_bending_power_law(request, &raw mut d) },
+        1
+    );
     let request = PowerLawArgs {
         slope_low: 0.0,
         slope_high: 2.0,
@@ -199,7 +222,10 @@ fn drw_exports_reject_invalid_input_and_keep_the_output() {
         ..request
     };
     // SAFETY: the buffers are disjoint and live for the call.
-    assert_eq!(unsafe { rm_spectralest_bending_power_law(request, &raw mut d) }, 2);
+    assert_eq!(
+        unsafe { rm_spectralest_bending_power_law(request, &raw mut d) },
+        2
+    );
     let (mut w, mut w_stage) = ([0.0; 2], [0.0; 2]);
     let request = DrwWalkArgs {
         amplitude: 0.0,
@@ -207,12 +233,17 @@ fn drw_exports_reject_invalid_input_and_keep_the_output() {
         out: buffer(&mut w, &mut w_stage),
     };
     // SAFETY: the buffers are disjoint and live for the call.
-    assert_eq!(unsafe { rm_spectralest_drw_from_driving_amplitude(request, &raw mut d) }, 1);
+    assert_eq!(
+        unsafe { rm_spectralest_drw_from_driving_amplitude(request, &raw mut d) },
+        1
+    );
 }
 
 #[test]
 fn light_curve_exports_equal_the_rust_functions() {
-    let t: Vec<f64> = (0..12).map(|i| f64::from(i) + 0.1 * f64::from(i % 3)).collect();
+    let t: Vec<f64> = (0..12)
+        .map(|i| f64::from(i) + 0.1 * f64::from(i % 3))
+        .collect();
     let y: Vec<f64> = t.iter().map(|v| (v * 0.7).sin() + 0.1 * v).collect();
     let s = vec![0.1; 12];
     let edges = [0.0, 2.0, 4.0, 8.0];
@@ -225,9 +256,15 @@ fn light_curve_exports_equal_the_rust_functions() {
         out: buffer(&mut out, &mut stage),
     };
     // SAFETY: the buffers are disjoint and live for the call.
-    assert_eq!(unsafe { rm_spectralest_excess_variance(request, &raw mut d) }, 0);
+    assert_eq!(
+        unsafe { rm_spectralest_excess_variance(request, &raw mut d) },
+        0
+    );
     let v = excess_variance(&y, &s).unwrap();
-    assert_eq!(out[..4], [v.mean, v.variance, v.noise_variance, v.excess_variance]);
+    assert_eq!(
+        out[..4],
+        [v.mean, v.variance, v.noise_variance, v.excess_variance]
+    );
 
     let (mut sq, mut sq_s) = ([0.0; 3], [0.0; 3]);
     let (mut pairs, mut pairs_s) = ([0u64; 3], [0u64; 3]);
@@ -243,10 +280,22 @@ fn light_curve_exports_equal_the_rust_functions() {
         work: buffer(&mut work, &mut work_s),
     };
     // SAFETY: the buffers are disjoint and live for the call.
-    assert_eq!(unsafe { rm_spectralest_structure_function(request, &raw mut d) }, 0);
+    assert_eq!(
+        unsafe { rm_spectralest_structure_function(request, &raw mut d) },
+        0
+    );
     let (mut sq2, mut pairs2, mut work2) = ([0.0; 3], [0u64; 3], [0.0; 9]);
-    structure_function(&t, &y, &s, &edges, StructureEstimator::RootMeanSquare, &mut sq2, &mut pairs2, &mut work2)
-        .unwrap();
+    structure_function(
+        &t,
+        &y,
+        &s,
+        &edges,
+        StructureEstimator::RootMeanSquare,
+        &mut sq2,
+        &mut pairs2,
+        &mut work2,
+    )
+    .unwrap();
     assert_eq!((sq, pairs), (sq2, pairs2));
     let request = StructureFunctionArgs {
         estimator: 9,
@@ -259,7 +308,10 @@ fn light_curve_exports_equal_the_rust_functions() {
         lag_edges: view(&edges),
     };
     // SAFETY: the buffers are disjoint and live for the call.
-    assert_eq!(unsafe { rm_spectralest_structure_function(request, &raw mut d) }, 1);
+    assert_eq!(
+        unsafe { rm_spectralest_structure_function(request, &raw mut d) },
+        1
+    );
 
     let lags = [-1.0, 0.0, 1.0];
     let (mut c, mut c_s) = ([0.0; 3], [0.0; 3]);
@@ -276,9 +328,23 @@ fn light_curve_exports_equal_the_rust_functions() {
         pairs: buffer(&mut p, &mut p_s),
     };
     // SAFETY: the buffers are disjoint and live for the call.
-    assert_eq!(unsafe { rm_spectralest_interpolated_cross_correlation(request, &raw mut d) }, 0);
+    assert_eq!(
+        unsafe { rm_spectralest_interpolated_cross_correlation(request, &raw mut d) },
+        0
+    );
     let (mut c2, mut p2) = ([0.0; 3], [0usize; 3]);
-    interpolated_cross_correlation(&t, &y, &t, &y, &lags, Interpolate::Both, 3, &mut c2, &mut p2).unwrap();
+    interpolated_cross_correlation(
+        &t,
+        &y,
+        &t,
+        &y,
+        &lags,
+        Interpolate::Both,
+        3,
+        &mut c2,
+        &mut p2,
+    )
+    .unwrap();
     assert_eq!((c, p), (c2, p2));
 
     let (mut dc, mut dc_s, mut se, mut se_s) = ([0.0; 3], [0.0; 3], [0.0; 3], [0.0; 3]);
@@ -298,9 +364,15 @@ fn light_curve_exports_equal_the_rust_functions() {
         work: buffer(&mut dw, &mut dw_s),
     };
     // SAFETY: the buffers are disjoint and live for the call.
-    assert_eq!(unsafe { rm_spectralest_discrete_correlation(request, &raw mut d) }, 0);
+    assert_eq!(
+        unsafe { rm_spectralest_discrete_correlation(request, &raw mut d) },
+        0
+    );
     let (mut dc2, mut se2, mut dp2, mut dw2) = ([0.0; 3], [0.0; 3], [0u64; 3], [0.0; 6]);
-    discrete_correlation(&t, &y, &s, &t, &y, &s, &edges, &mut dc2, &mut se2, &mut dp2, &mut dw2).unwrap();
+    discrete_correlation(
+        &t, &y, &s, &t, &y, &s, &edges, &mut dc2, &mut se2, &mut dp2, &mut dw2,
+    )
+    .unwrap();
     assert_eq!((dc, se, dp), (dc2, se2, dp2));
 
     let (mut ci, mut ci_s) = ([0.0; 2], [0.0; 2]);
@@ -310,7 +382,10 @@ fn light_curve_exports_equal_the_rust_functions() {
         out: buffer(&mut ci, &mut ci_s),
     };
     // SAFETY: the buffers are disjoint and live for the call.
-    assert_eq!(unsafe { rm_spectralest_correlation_interval(request, &raw mut d) }, 0);
+    assert_eq!(
+        unsafe { rm_spectralest_correlation_interval(request, &raw mut d) },
+        0
+    );
     let want = correlation_interval(0.5, 20).unwrap();
     assert_eq!(ci, [want.lower_error, want.upper_error]);
     let request = CorrelationIntervalArgs {
@@ -319,5 +394,8 @@ fn light_curve_exports_equal_the_rust_functions() {
         out: buffer(&mut ci, &mut ci_s),
     };
     // SAFETY: the buffers are disjoint and live for the call.
-    assert_eq!(unsafe { rm_spectralest_correlation_interval(request, &raw mut d) }, 1);
+    assert_eq!(
+        unsafe { rm_spectralest_correlation_interval(request, &raw mut d) },
+        1
+    );
 }

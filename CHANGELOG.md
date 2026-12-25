@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the light-curve statistics (`excess_variance`, `structure_function`, `interpolated_cross_correlation`, `discrete_correlation`, `correlation_interval`) and the damped random walk functions to the C library (`double` and `float`). The other languages follow.
+
 - The wheel and release test workflows call `platform-wheels.yml` and `platform-tests.yml` of this repository, not workflows of another repository.
 
 - Add `spec/`, one spec file for each public function (source, check and range), `tools/check_specs.py` to check them, and the example `validation_report`, which writes the largest error of every fixture function to `docs/validation-report.json`. The gate checks the specs and compares the report with `cmp`.
