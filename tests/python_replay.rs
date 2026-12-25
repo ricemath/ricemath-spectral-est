@@ -8,6 +8,8 @@ use ricemath_spectral_est::{
     welch_u,
 };
 use std::process::Command;
+mod tool_present;
+use tool_present::tool_present;
 
 fn bits(values: &[f64]) -> String {
     let items: Vec<String> = values
@@ -217,6 +219,9 @@ fn python_replays_fixtures_and_uncertainties() {
         .status()
         .expect("cargo is needed to build the C library");
     assert!(build.success(), "the C library build failed");
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let status = Command::new("python3")
         .args([
             "-B",
