@@ -111,6 +111,9 @@ mkdir -p target/fortran-mod
 sed -n '/^```fortran$/,/^```$/p' fortran/README.md | sed '1d;$d' > target/fortran-example.f90
 gfortran -Wall -Wextra -Werror -fcheck=all -frecursive -J target/fortran-mod -I target/fortran-mod fortran/src/ricemath_spectral_est.F90 target/fortran-example.f90 target/release/libricemath_spectral_est_capi.a -ldl -lpthread -lm -o target/fortran-example
 diff -u <(sed -n '/^```text$/,/^```$/p' fortran/README.md | sed '1d;$d') <(target/fortran-example)
+sed -n '/^```fortran2$/,/^```$/p' fortran/README.md | sed '1d;$d' > target/fortran-example2.f90
+gfortran -Wall -Wextra -Werror -fcheck=all -frecursive -J target/fortran-mod -I target/fortran-mod fortran/src/ricemath_spectral_est.F90 target/fortran-example2.f90 target/release/libricemath_spectral_est_capi.a -ldl -lpthread -lm -o target/fortran-example2
+diff -u <(sed -n '/^```text2$/,/^```$/p' fortran/README.md | sed '1d;$d') <(target/fortran-example2)
 
 step "COBOL package: required tools, generated files, C replay, errors, and documentation example"
 export COB_CC=/usr/bin/gcc

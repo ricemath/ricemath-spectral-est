@@ -556,7 +556,7 @@ Invalid options, insufficient archive space, or short result buffers return an e
 
 **Call:** `status = periodogram(x, rate, window, detrend, scaling, out, scratch, detail)`
 
-```fortran
+```f90
     real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
     real(RM_REAL_KIND), intent(in) :: rate
     real(RM_REAL_KIND), contiguous, target, intent(in) :: window(:)
@@ -580,7 +580,7 @@ integer(c_int32_t) :: status
 
 **Call:** `status = cross_spectrum(x, y, rate, window, overlap, detrend, scaling, out, scratch, result, detail)`
 
-```fortran
+```f90
     real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
     real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
     real(RM_REAL_KIND), intent(in) :: rate
@@ -607,7 +607,7 @@ integer(c_int32_t) :: status
 
 **Call:** `status = coherence(x, y, rate, window, overlap, detrend, scaling, out, scratch, result, detail)`
 
-```fortran
+```f90
     real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
     real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
     real(RM_REAL_KIND), intent(in) :: rate
@@ -634,7 +634,7 @@ integer(c_int32_t) :: status
 
 **Call:** `status = transfer_h1(x, y, rate, window, overlap, detrend, scaling, out, scratch, result, detail)`
 
-```fortran
+```f90
     real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
     real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
     real(RM_REAL_KIND), intent(in) :: rate
@@ -661,7 +661,7 @@ integer(c_int32_t) :: status
 
 **Call:** `status = transfer_h2(x, y, rate, window, overlap, detrend, scaling, out, scratch, result, detail)`
 
-```fortran
+```f90
     real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
     real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
     real(RM_REAL_KIND), intent(in) :: rate
@@ -688,7 +688,7 @@ integer(c_int32_t) :: status
 
 **Call:** `status = cross_spectrum_scratch_len(n, result, detail)`
 
-```fortran
+```f90
     integer(c_size_t), intent(in) :: n
     integer(c_size_t), contiguous, target, intent(inout) :: result(:)
     type(rm_detail), intent(out) :: detail
@@ -707,7 +707,7 @@ integer(c_int32_t) :: status
 
 **Call:** `status = structure_function(t, y, std_dev, lag_edges, estimator, squared, pairs, work, detail)`
 
-```fortran
+```f90
     real(RM_REAL_KIND), contiguous, target, intent(in) :: t(:)
     real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
     real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev(:)
@@ -732,7 +732,7 @@ integer(c_int32_t) :: status
 
 **Call:** `status = interpolated_cross_correlation(t_a, a, t_b, b, lags, mode, min_pairs, correlation, pairs, detail)`
 
-```fortran
+```f90
     real(RM_REAL_KIND), contiguous, target, intent(in) :: t_a(:)
     real(RM_REAL_KIND), contiguous, target, intent(in) :: a(:)
     real(RM_REAL_KIND), contiguous, target, intent(in) :: t_b(:)
@@ -758,7 +758,7 @@ integer(c_int32_t) :: status
 
 **Call:** `status = discrete_correlation(t_a, a, std_dev_a, t_b, b, std_dev_b, lag_edges, correlation, std_err, pairs, work, detail)`
 
-```fortran
+```f90
     real(RM_REAL_KIND), contiguous, target, intent(in) :: t_a(:)
     real(RM_REAL_KIND), contiguous, target, intent(in) :: a(:)
     real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev_a(:)
@@ -786,7 +786,7 @@ integer(c_int32_t) :: status
 
 **Call:** `status = excess_variance(y, std_dev, out, detail)`
 
-```fortran
+```f90
     real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
     real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev(:)
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
@@ -806,7 +806,7 @@ integer(c_int32_t) :: status
 
 **Call:** `status = correlation_interval(r, pairs, out, detail)`
 
-```fortran
+```f90
     real(RM_REAL_KIND), intent(in) :: r
     integer(c_size_t), intent(in) :: pairs
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
@@ -826,7 +826,7 @@ integer(c_int32_t) :: status
 
 **Call:** `status = drw_covariance(x, std_dev, tau, out, detail)`
 
-```fortran
+```f90
     real(RM_REAL_KIND), intent(in) :: x
     real(RM_REAL_KIND), intent(in) :: std_dev
     real(RM_REAL_KIND), intent(in) :: tau
@@ -847,7 +847,7 @@ integer(c_int32_t) :: status
 
 **Call:** `status = drw_structure_function(x, std_dev, tau, out, detail)`
 
-```fortran
+```f90
     real(RM_REAL_KIND), intent(in) :: x
     real(RM_REAL_KIND), intent(in) :: std_dev
     real(RM_REAL_KIND), intent(in) :: tau
@@ -868,7 +868,7 @@ integer(c_int32_t) :: status
 
 **Call:** `status = drw_power(x, std_dev, tau, out, detail)`
 
-```fortran
+```f90
     real(RM_REAL_KIND), intent(in) :: x
     real(RM_REAL_KIND), intent(in) :: std_dev
     real(RM_REAL_KIND), intent(in) :: tau
@@ -889,7 +889,7 @@ integer(c_int32_t) :: status
 
 **Call:** `status = bending_power_law(frequency, amplitude, knee_frequency, slope_low, slope_high, out, detail)`
 
-```fortran
+```f90
     real(RM_REAL_KIND), intent(in) :: frequency
     real(RM_REAL_KIND), intent(in) :: amplitude
     real(RM_REAL_KIND), intent(in) :: knee_frequency
@@ -912,7 +912,7 @@ integer(c_int32_t) :: status
 
 **Call:** `status = broken_power_law(frequency, amplitude, knee_frequency, slope_low, slope_high, out, detail)`
 
-```fortran
+```f90
     real(RM_REAL_KIND), intent(in) :: frequency
     real(RM_REAL_KIND), intent(in) :: amplitude
     real(RM_REAL_KIND), intent(in) :: knee_frequency
@@ -935,7 +935,7 @@ integer(c_int32_t) :: status
 
 **Call:** `status = drw_log_likelihood(t, y, std_dev, mean, walk_std_dev, tau, out, detail)`
 
-```fortran
+```f90
     real(RM_REAL_KIND), contiguous, target, intent(in) :: t(:)
     real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
     real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev(:)
@@ -959,7 +959,7 @@ integer(c_int32_t) :: status
 
 **Call:** `status = drw_fit_mean(t, y, std_dev, walk_std_dev, tau, out, detail)`
 
-```fortran
+```f90
     real(RM_REAL_KIND), contiguous, target, intent(in) :: t(:)
     real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
     real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev(:)
@@ -982,7 +982,7 @@ integer(c_int32_t) :: status
 
 **Call:** `status = drw_simulate(t, std_dev, mean, walk_std_dev, tau, seed, out, detail)`
 
-```fortran
+```f90
     real(RM_REAL_KIND), contiguous, target, intent(in) :: t(:)
     real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev(:)
     real(RM_REAL_KIND), intent(in) :: mean
@@ -1004,7 +1004,7 @@ integer(c_int32_t) :: status
 
 Save this as `app/main.f90` in your fpm application. Run it with `fpm run`.
 
-```fortran
+```fortran2
 program example
   use, intrinsic :: iso_c_binding
   use ricemath_spectral_est
@@ -1025,7 +1025,7 @@ end program example
 
 Output:
 
-```text
+```text2
 2.0 0.0 0.0
 1.0
 ```
