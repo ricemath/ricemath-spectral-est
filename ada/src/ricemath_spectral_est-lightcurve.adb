@@ -588,12 +588,9 @@ is
       elsif not All_Finite (Y) then
          Result := Invalid ("y", "each value must be finite");
          return;
-      elsif Std_Dev'Length /= 1 and then Std_Dev'Length /= Y'Length then
-         Result := Length_Of ("std_dev", Y'Length, Std_Dev'Length);
-         return;
-      elsif not Std_Dev_Ok (Std_Dev, Y'Length) then
-         Result :=
-           Invalid ("std_dev", "each value must be finite and 0 or more");
+      end if;
+      Result := Std_Dev_Outcome ("std_dev", Std_Dev, Y'Length);
+      if not Result.Ok then
          return;
       end if;
       for I in 0 .. Y'Length - 1 loop
