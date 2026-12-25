@@ -21,6 +21,10 @@ step "exact numbers in the new functions (self-test, then check)"
 python3 -I tools/check_exact_numbers.py --self-test
 python3 -I tools/check_exact_numbers.py
 
+step "language pages name every function (self-test, then check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "generated C header"
 python3 -I tools/gen_capi.py --check
 

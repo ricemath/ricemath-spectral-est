@@ -802,7 +802,7 @@ integer(c_int32_t) :: status
 
 ### correlation_interval
 
-**In plain words:** None
+**In plain words:** The lower and upper error of a correlation coefficient, found from the number of pairs behind it.
 
 **Call:** `status = correlation_interval(r, pairs, out, detail)`
 

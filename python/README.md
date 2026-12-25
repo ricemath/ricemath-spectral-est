@@ -244,7 +244,7 @@ The package uses double precision. The Rust functions for `f32` have no Python n
 
 ### correlation_interval
 
-**In plain words:** None
+**In plain words:** The lower and upper error of a correlation coefficient, found from the number of pairs behind it.
 
 **Call:** `correlation_interval(r: float, pairs: int) -> CorrelationInterval`
 

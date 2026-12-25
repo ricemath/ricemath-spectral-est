@@ -370,7 +370,7 @@ Inputs and units are those of welch. The result has push(block) and finish() fun
 
 ### correlation_interval
 
-**In plain words:** None
+**In plain words:** The lower and upper error of a correlation coefficient, found from the number of pairs behind it.
 
 **Call:** `correlation_interval(r, pairs, precision = "double")`
 

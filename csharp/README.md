@@ -275,7 +275,7 @@ InvalidInput: value: is zero within its uncertainty
 
 ### correlation_interval
 
-**In plain words:** None
+**In plain words:** The lower and upper error of a correlation coefficient, found from the number of pairs behind it.
 
 **Call:** `CorrelationInterval<double> CorrelationInterval(double r, int pairs)`. The `float` form has the same name with `float` types.
 

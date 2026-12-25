@@ -799,7 +799,7 @@ Java: `Polar polar(Complex value, ComplexVariance variance)`. The float form is 
 
 ### correlation_interval
 
-**In plain words:** None
+**In plain words:** The lower and upper error of a correlation coefficient, found from the number of pairs behind it.
 
 **Call:** `CorrelationInterval correlationInterval(double r, int pairs)`. The float form is an overload (or ends in `F`).
 
