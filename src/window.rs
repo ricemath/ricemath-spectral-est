@@ -73,8 +73,8 @@ impl CosineWindow {
 ///
 /// # References
 /// - Harris 1978 (constants; not read)
-/// Method: docs/methods/window.md#cosine_window
-/// Gap: Harris 1978 was not read; the coefficients have no source that was read
+/// - Method: docs/methods/window.md#cosine_window
+/// - Gap: Harris 1978 was not read; the coefficients have no source that was read
 pub fn cosine_window<T: Float>(
     window: CosineWindow,
     symmetry: Symmetry,

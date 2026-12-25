@@ -45,7 +45,7 @@ struct Setup<'a, T> {
 ///
 /// # References
 /// - The definition is written in the method section.
-/// Method: docs/methods/cross.md#cross_spectrum_scratch_len
+/// - Method: docs/methods/cross.md#cross_spectrum_scratch_len
 #[must_use]
 pub fn cross_spectrum_scratch_len<T: Float>(n: usize) -> Option<usize> {
     table_len::<T>(n)
@@ -176,7 +176,7 @@ fn pair<T: Float>(re: f64, im: f64) -> Result<Complex<T>, Error> {
 ///
 /// # References
 /// - The definition is written in the method section.
-/// Method: docs/methods/cross.md#periodogram
+/// - Method: docs/methods/cross.md#periodogram
 pub fn periodogram<T: Float>(
     x: &[T],
     rate: T,
@@ -226,7 +226,7 @@ pub fn periodogram<T: Float>(
 ///
 /// # References
 /// - Welch 1967 (see-also; not read)
-/// Method: docs/methods/cross.md#cross_spectrum
+/// - Method: docs/methods/cross.md#cross_spectrum
 pub fn cross_spectrum<T: Float>(
     x: &[T],
     y: &[T],
@@ -273,7 +273,7 @@ pub fn cross_spectrum<T: Float>(
 ///
 /// # References
 /// - The definition is written in the method section.
-/// Method: docs/methods/cross.md#coherence
+/// - Method: docs/methods/cross.md#coherence
 pub fn coherence<T: Float>(
     x: &[T],
     y: &[T],
@@ -330,7 +330,7 @@ pub fn coherence<T: Float>(
 ///
 /// # References
 /// - The definition is written in the method section.
-/// Method: docs/methods/cross.md#transfer_h1
+/// - Method: docs/methods/cross.md#transfer_h1
 pub fn transfer_h1<T: Float>(
     x: &[T],
     y: &[T],
@@ -381,7 +381,7 @@ pub fn transfer_h1<T: Float>(
 ///
 /// # References
 /// - The definition is written in the method section.
-/// Method: docs/methods/cross.md#transfer_h2
+/// - Method: docs/methods/cross.md#transfer_h2
 pub fn transfer_h2<T: Float>(
     x: &[T],
     y: &[T],

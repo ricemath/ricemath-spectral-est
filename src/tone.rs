@@ -217,8 +217,8 @@ fn peak<T: Float>(work: &[Complex<T>]) -> Result<f64, Error> {
 ///
 /// # References
 /// - Laskar 1990 (algorithm; not read)
-/// Method: docs/methods/tone.md#tone_frequency
-/// Gap: Laskar 1990 was not read
+/// - Method: docs/methods/tone.md#tone_frequency
+/// - Gap: Laskar 1990 was not read
 pub fn tone_frequency<T: Float>(x: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error> {
     check(x, work)?;
     let work = work.get_mut(..x.len()).unwrap_or_default();
@@ -267,7 +267,7 @@ fn sigma<T: Float>(std_dev: &[Complex<T>], j: usize) -> (f64, f64) {
 ///
 /// # References
 /// Same method as `tone_frequency`; see its references.
-/// Gap: same as tone_frequency, which has a gap
+/// - Gap: same as tone_frequency, which has a gap
 pub fn tone_frequency_u<T: Float>(
     x: &[Complex<T>],
     std_dev: &[Complex<T>],
@@ -351,8 +351,8 @@ pub fn tone_frequency_u<T: Float>(
 ///
 /// # References
 /// - Laskar 1990 (algorithm; not read)
-/// Method: docs/methods/tone.md#naff
-/// Gap: Laskar 1990 was not read
+/// - Method: docs/methods/tone.md#naff
+/// - Gap: Laskar 1990 was not read
 pub fn naff<T: Float>(
     x: &[Complex<T>],
     count: usize,

@@ -69,8 +69,8 @@ fn log_scaled_i0(x: f64) -> f64 {
 ///
 /// # References
 /// - Harris 1978 (formula; not read)
-/// Method: docs/methods/taper.md#kaiser
-/// Gap: Harris 1978 was not read; no source for the Bessel function series was read
+/// - Method: docs/methods/taper.md#kaiser
+/// - Gap: Harris 1978 was not read; no source for the Bessel function series was read
 pub fn kaiser<T: Float>(beta: T, out: &mut [T]) -> Result<(), Error> {
     let beta = beta.to_f64();
     if !beta.is_finite() || beta < 0.0 {
@@ -138,7 +138,7 @@ fn window_sums<T: Float>(window: &[T]) -> Result<(f64, f64, f64), Error> {
 ///
 /// # References
 /// - The definition is written in the method section.
-/// Method: docs/methods/taper.md#coherent_gain
+/// - Method: docs/methods/taper.md#coherent_gain
 pub fn coherent_gain<T: Float>(window: &[T]) -> Result<T, Error> {
     let (scale, sum, _) = window_sums(window)?;
     Ok(T::from_f64(scale * (sum / real(window.len()))))
@@ -165,7 +165,7 @@ pub fn coherent_gain<T: Float>(window: &[T]) -> Result<T, Error> {
 ///
 /// # References
 /// - The definition is written in the method section.
-/// Method: docs/methods/taper.md#noise_bandwidth
+/// - Method: docs/methods/taper.md#noise_bandwidth
 pub fn noise_bandwidth<T: Float>(window: &[T]) -> Result<T, Error> {
     let (_, sum, squares) = window_sums(window)?;
     if sum == 0.0 {
@@ -329,8 +329,8 @@ fn concentration(vector: &[f64], bandwidth: f64) -> f64 {
 /// # References
 /// - Percival and Walden 1993 (algorithm; not read)
 /// - Thomson 1982 (see-also; not read)
-/// Method: docs/methods/taper.md#dpss
-/// Gap: Percival and Walden 1993 and Thomson 1982 were not read
+/// - Method: docs/methods/taper.md#dpss
+/// - Gap: Percival and Walden 1993 and Thomson 1982 were not read
 pub fn dpss<T: Float>(
     half_bandwidth: T,
     count: usize,

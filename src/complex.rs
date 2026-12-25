@@ -25,7 +25,7 @@ impl<T: Float> Complex<T> {
     ///
     /// # References
     /// - The definition is written in the method section.
-    /// Method: docs/methods/complex.md#complexnew
+    /// - Method: docs/methods/complex.md#complexnew
     #[must_use]
     pub const fn new(re: T, im: T) -> Self {
         Self { re, im }
