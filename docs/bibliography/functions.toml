@@ -106,7 +106,7 @@ refs = [
 ]
 
 ["drw_fit_mean"]
-kind = "derived"
+kind = "algorithm"
 method = "docs/methods/drw.md#drw_fit_mean"
 refs = [
   { work = "kelly2009", locator = "Eq. 6 to 12", read = "direct", role = "see-also" },
@@ -281,7 +281,7 @@ kind = "same-as"
 of = "lomb_scargle"
 
 ["false_alarm_probability"]
-kind = "derived"
+kind = "algorithm"
 method = "docs/methods/uneven.md#false_alarm_probability"
 note = "The beta tail is written in the section; no source was read and no full derivation is written."
 
