@@ -15,6 +15,10 @@
 mod common;
 
 use common::Row;
+use ricemath_spectral_est::drw::{
+    DampedRandomWalk, drw_covariance, drw_fit_mean, drw_log_likelihood, drw_power, drw_simulate,
+    drw_structure_function,
+};
 use ricemath_spectral_est::cross::{
     coherence, cross_spectrum, cross_spectrum_scratch_len, transfer_h1, transfer_h2,
 };
@@ -393,6 +397,77 @@ fn cross_row<T: Float>(function: &str, row: &CrossRow) -> Rows {
     ))
 }
 
+/// One row of `tests/fixtures/drw.tsv`: the arguments, the value and the scale.
+type DrwRow = (Vec<&'static str>, &'static str, f64);
+
+/// The rows of `tests/fixtures/drw.tsv` for one fixture function.
+fn drw_rows(fixture: &str) -> Result<Vec<DrwRow>, String> {
+    let text = include_str!("../tests/fixtures/drw.tsv");
+    let mut found = Vec::new();
+    for line in text.lines().skip(2) {
+        let c: Vec<&str> = line.split('\t').collect();
+        if c.first() == Some(&fixture) {
+            let args = c.get(1).ok_or("drw row has no arguments")?;
+            let value = c.get(3).ok_or("drw row has no value")?;
+            let scale = c.get(4).ok_or("drw row has no scale")?;
+            found.push((args.split(';').collect(), *value, num(scale)?));
+        }
+    }
+    Ok(found)
+}
+
+/// One row of a drw function, with the scale of `tests/drw.rs`: the likelihood and the mean
+/// use a scale of at least 1.
+fn drw_row<T: Float>(function: &str, row: &DrwRow) -> Rows {
+    let (a, value, scale) = row;
+    let walk_at = |i: usize| -> Result<DampedRandomWalk<T>, String> {
+        Ok(DampedRandomWalk {
+            std_dev: float(arg(a, i)?)?,
+            tau: float(arg(a, i + 1)?)?,
+        })
+    };
+    let series = |i: usize| -> Result<Vec<T>, String> { Ok(floats::<T>(arg(a, i)?)) };
+    let big = scale.max(1.0);
+    let single = |got: Result<T, ricemath_spectral_est::Error>, scale: f64| -> Rows {
+        let Ok(g) = got else { return Ok(None) };
+        Ok(pairs(&[g], &[num(value)?], Some(scale)))
+    };
+    match function {
+        "drw_covariance" => single(drw_covariance(float(arg(a, 0)?)?, walk_at(1)?), *scale),
+        "drw_structure_function" => {
+            single(drw_structure_function(float(arg(a, 0)?)?, walk_at(1)?), *scale)
+        }
+        "drw_power" => single(drw_power(float(arg(a, 0)?)?, walk_at(1)?), *scale),
+        "drw_log_likelihood" => {
+            let got = drw_log_likelihood(
+                &series(0)?,
+                &series(1)?,
+                &series(2)?,
+                float(arg(a, 3)?)?,
+                walk_at(4)?,
+            );
+            single(got, big)
+        }
+        "drw_fit_mean" => {
+            let Ok(fit) = drw_fit_mean(&series(0)?, &series(1)?, &series(2)?, walk_at(3)?) else {
+                return Ok(None);
+            };
+            let got = [fit.mean, fit.std_err, fit.log_likelihood];
+            Ok(pairs(&got, &common::list(value), Some(big)))
+        }
+        _ => {
+            let t = series(0)?;
+            let mut out = vec![T::ZERO; t.len()];
+            let seed: u64 = num(arg(a, 5)?)?;
+            let mean = float(arg(a, 2)?)?;
+            if drw_simulate(&t, &series(1)?, mean, walk_at(3)?, seed, &mut out).is_err() {
+                return Ok(None);
+            }
+            Ok(pairs(&out, &common::list(value), Some(*scale)))
+        }
+    }
+}
+
 fn fixture_row<T: Float>(name: &str, r: &Row) -> Rows {
     match name {
         "cosine_window" => cosine_row::<T>(r),
@@ -441,7 +516,20 @@ fn record<T: Float>(name: &str, kind: &'static str, rows: Vec<Rows>) -> Result<R
     Ok(record)
 }
 
+fn drw_types(name: &str, out: &mut Vec<Record>) -> Result<(), String> {
+    let fixture = name.strip_prefix("drw_").ok_or("not a drw name")?;
+    let rows = drw_rows(fixture)?;
+    let first = rows.iter().map(|r| drw_row::<f64>(name, r)).collect();
+    let second = rows.iter().map(|r| drw_row::<f32>(name, r)).collect();
+    out.push(record::<f64>(name, "f64", first)?);
+    out.push(record::<f32>(name, "f32", second)?);
+    Ok(())
+}
+
 fn both_types(name: &str, out: &mut Vec<Record>) -> Result<(), String> {
+    if name.starts_with("drw_") {
+        return drw_types(name, out);
+    }
     let is_cross = ["cross", "coherence", "h1", "h2"].contains(&name);
     let (f64_rows, f32_rows) = if is_cross {
         let rows = cross_rows(name);
@@ -495,6 +583,12 @@ fn main() -> Result<(), String> {
         "coherence",
         "h1",
         "h2",
+        "drw_covariance",
+        "drw_fit_mean",
+        "drw_log_likelihood",
+        "drw_power",
+        "drw_simulate",
+        "drw_structure_function",
     ];
     let mut records = Vec::new();
     for name in names {
