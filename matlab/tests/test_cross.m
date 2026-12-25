@@ -161,3 +161,21 @@ end
 %! check_id(@() ricemath.spectralest.correlation_interval(1.5, 10), 'ricemath:spectralest:invalid_input');
 %! check_id(@() ricemath.spectralest.drw_covariance(1, -1, 2), 'ricemath:spectralest:invalid_input');
 %! check_id(@() ricemath.spectralest.coherence(zeros(1, 16), zeros(1, 16), -1, ones(1, 8), 0, 1, 0), 'ricemath:spectralest:invalid_input');
+
+%!test
+%! % Given the C header, when the function list is read, then each C function is bound or is in the exception list.
+%! % The stream functions keep a state between calls, and the gateway keeps none.
+%! exceptions = {'welch_new', 'welch_push', 'welch_finish'};
+%! here = fileparts(which('test_cross'));
+%! header = fileread(fullfile(here, '..', '..', 'capi', 'include', 'ricemath_spectral_est.h'));
+%! found = regexp(header, 'rm_spectralest_(\w+)\(rm_\w+ a, rm_detail', 'tokens');
+%! names = ricemath_spectralest_call('functions');
+%! count = 0;
+%! for k = 1:numel(found)
+%!   name = found{k}{1};
+%!   if numel(name) > 4 && strcmp(name(end-3:end), '_f32'), continue; end
+%!   if any(strcmp(name, exceptions)), continue; end
+%!   assert(any(strcmp(name, names)), ['not in matlab/: ' name]);
+%!   count = count + 1;
+%! end
+%! assert(count > 40);
