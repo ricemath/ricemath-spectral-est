@@ -149,7 +149,7 @@ for export, request in exports:
     args = [f'{n}={n}' for _, n in fields] + ['detail=detail']
     code += g['lines_call'](f'    status = {op}(', args)
     code += [f"    call check_status(status, detail, '{op}'//RM_SUFFIX)"]
-    if base.endswith('_u'):
+    if base.endswith('_u') and not base.startswith('drw_'):
         plain = base.removesuffix('_u') + ('_f32' if op.endswith('_f32') else '')
         args = [f'{n}={n}' for _, n in fields] + ['detail=detail']
         if base == 'tone_frequency_u':

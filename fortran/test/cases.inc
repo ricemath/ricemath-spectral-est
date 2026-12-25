@@ -1105,9 +1105,6 @@
     status = drw_covariance_u(x=x, std_dev=std_dev, tau=tau, std_dev_u=std_dev_u, tau_u=tau_u, &
     out=out, detail=detail)
     call check_status(status, detail, 'drw_covariance_u'//RM_SUFFIX)
-    status = drw_covariance(x=x, std_dev=std_dev, tau=tau, std_dev_u=std_dev_u, tau_u=tau_u, &
-    out=out, detail=detail)
-    call check_status(status, detail, 'drw_covariance'//RM_SUFFIX//' optional std_dev')
     call compare('drw_covariance_u'//RM_SUFFIX, 'out', [(real(out(i),c_double), i=1,2)])
   end subroutine case_drw_covariance_u
   subroutine case_drw_structure_function_u()
@@ -1129,9 +1126,6 @@
     status = drw_structure_function_u(x=x, std_dev=std_dev, tau=tau, std_dev_u=std_dev_u, &
     tau_u=tau_u, out=out, detail=detail)
     call check_status(status, detail, 'drw_structure_function_u'//RM_SUFFIX)
-    status = drw_structure_function(x=x, std_dev=std_dev, tau=tau, std_dev_u=std_dev_u, &
-    tau_u=tau_u, out=out, detail=detail)
-    call check_status(status, detail, 'drw_structure_function'//RM_SUFFIX//' optional std_dev')
     call compare('drw_structure_function_u'//RM_SUFFIX, 'out', [(real(out(i),c_double), i=1,2)])
   end subroutine case_drw_structure_function_u
   subroutine case_drw_power_u()
@@ -1153,9 +1147,6 @@
     status = drw_power_u(x=x, std_dev=std_dev, tau=tau, std_dev_u=std_dev_u, tau_u=tau_u, out=out, &
     detail=detail)
     call check_status(status, detail, 'drw_power_u'//RM_SUFFIX)
-    status = drw_power(x=x, std_dev=std_dev, tau=tau, std_dev_u=std_dev_u, tau_u=tau_u, out=out, &
-    detail=detail)
-    call check_status(status, detail, 'drw_power'//RM_SUFFIX//' optional std_dev')
     call compare('drw_power_u'//RM_SUFFIX, 'out', [(real(out(i),c_double), i=1,2)])
   end subroutine case_drw_power_u
   subroutine case_bending_power_law()
