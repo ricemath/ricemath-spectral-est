@@ -108,7 +108,7 @@ func lcCheckEdges[T Float](edges []T, allowNegative bool) error {
 // lcIncreasing checks that the values increase strictly (a NaN does not).
 func lcIncreasing[T Float](name, reason string, v []T) error {
 	for i := 0; i+1 < len(v); i++ {
-		if !(v[i] < v[i+1]) {
+		if toF64(v[i]) >= toF64(v[i+1]) || math.IsNaN(toF64(v[i])) || math.IsNaN(toF64(v[i+1])) {
 			return lcInvalid(name, reason)
 		}
 	}
