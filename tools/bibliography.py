@@ -203,7 +203,7 @@ def spec_faults(root: Path, works: dict, funcs: dict) -> list[str]:
     out, best = [], register_reads(funcs)
     for path in sorted((root / "spec").glob("*.yaml")) if (root / "spec").is_dir() else []:
         work, inside = None, False
-        for line in [*path.read_text(encoding="utf-8").splitlines(), "end:"]:
+        for line in (*path.read_text(encoding="utf-8").splitlines(), "end:"):
             if re.match(r"^[a-z_]+:", line):
                 inside = line.startswith("citations:")
             if not inside:
