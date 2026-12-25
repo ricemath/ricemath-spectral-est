@@ -75,48 +75,48 @@ internal static class Program
                 case "covariance":
                 case "structure_function":
                 case "power":
-                {
-                    var x = Num(a[0]);
-                    var got = c[0] == "covariance" ? SpectralEst.DrwCovariance(x, Num(a[1]), Num(a[2]))
-                        : c[0] == "power" ? SpectralEst.DrwPower(x, Num(a[1]), Num(a[2]))
-                        : SpectralEst.DrwStructureFunction(x, Num(a[1]), Num(a[2]));
-                    Close(got, want[0], 1e-14 * Math.Max(1.0, Math.Abs(want[0])), c[0]);
-                    var gotF = c[0] == "covariance" ? SpectralEst.DrwCovariance((float)x, (float)Num(a[1]), (float)Num(a[2]))
-                        : c[0] == "power" ? SpectralEst.DrwPower((float)x, (float)Num(a[1]), (float)Num(a[2]))
-                        : SpectralEst.DrwStructureFunction((float)x, (float)Num(a[1]), (float)Num(a[2]));
-                    Close(gotF, want[0], 1e-5 * Math.Max(1.0, Math.Abs(want[0])), c[0] + " f32");
-                    break;
-                }
-
-                case "log_likelihood":
-                {
-                    var got = SpectralEst.DrwLogLikelihood(List(a[0]), List(a[1]), List(a[2]), Num(a[3]), Num(a[4]), Num(a[5]));
-                    Close(got, want[0], 1e-11 * Math.Max(1.0, Math.Abs(want[0])), "log likelihood");
-                    var gotF = SpectralEst.DrwLogLikelihood(F(List(a[0])), F(List(a[1])), F(List(a[2])), (float)Num(a[3]), (float)Num(a[4]), (float)Num(a[5]));
-                    Close(gotF, want[0], 1e-3 * Math.Max(1.0, Math.Abs(want[0])), "log likelihood f32");
-                    break;
-                }
-
-                case "fit_mean":
-                {
-                    var got = SpectralEst.DrwFitMean(List(a[0]), List(a[1]), List(a[2]), Num(a[3]), Num(a[4]));
-                    Close(got.Mean, want[0], 1e-10 * Math.Max(1.0, Math.Abs(want[0])), "fit mean");
-                    Close(got.StdErr, want[1], 1e-10 * Math.Max(1.0, Math.Abs(want[1])), "fit std err");
-                    Close(got.LogLikelihood, want[2], 1e-10 * Math.Max(1.0, Math.Abs(want[2])), "fit log likelihood");
-                    break;
-                }
-
-                case "simulate":
-                {
-                    var got = SpectralEst.DrwSimulate(List(a[0]), List(a[1]), Num(a[2]), Num(a[3]), Num(a[4]), ulong.Parse(a[5], CultureInfo.InvariantCulture));
-                    Check(got.Length == want.Length, "simulate length");
-                    for (var k = 0; k < want.Length; k++)
                     {
-                        Close(got[k], want[k], 1e-12 * Math.Max(1.0, Math.Abs(want[k])), "simulate");
+                        var x = Num(a[0]);
+                        var got = c[0] == "covariance" ? SpectralEst.DrwCovariance(x, Num(a[1]), Num(a[2]))
+                            : c[0] == "power" ? SpectralEst.DrwPower(x, Num(a[1]), Num(a[2]))
+                            : SpectralEst.DrwStructureFunction(x, Num(a[1]), Num(a[2]));
+                        Close(got, want[0], 1e-14 * Math.Max(1.0, Math.Abs(want[0])), c[0]);
+                        var gotF = c[0] == "covariance" ? SpectralEst.DrwCovariance((float)x, (float)Num(a[1]), (float)Num(a[2]))
+                            : c[0] == "power" ? SpectralEst.DrwPower((float)x, (float)Num(a[1]), (float)Num(a[2]))
+                            : SpectralEst.DrwStructureFunction((float)x, (float)Num(a[1]), (float)Num(a[2]));
+                        Close(gotF, want[0], 1e-5 * Math.Max(1.0, Math.Abs(want[0])), c[0] + " f32");
+                        break;
                     }
 
-                    break;
-                }
+                case "log_likelihood":
+                    {
+                        var got = SpectralEst.DrwLogLikelihood(List(a[0]), List(a[1]), List(a[2]), Num(a[3]), Num(a[4]), Num(a[5]));
+                        Close(got, want[0], 1e-11 * Math.Max(1.0, Math.Abs(want[0])), "log likelihood");
+                        var gotF = SpectralEst.DrwLogLikelihood(F(List(a[0])), F(List(a[1])), F(List(a[2])), (float)Num(a[3]), (float)Num(a[4]), (float)Num(a[5]));
+                        Close(gotF, want[0], 1e-3 * Math.Max(1.0, Math.Abs(want[0])), "log likelihood f32");
+                        break;
+                    }
+
+                case "fit_mean":
+                    {
+                        var got = SpectralEst.DrwFitMean(List(a[0]), List(a[1]), List(a[2]), Num(a[3]), Num(a[4]));
+                        Close(got.Mean, want[0], 1e-10 * Math.Max(1.0, Math.Abs(want[0])), "fit mean");
+                        Close(got.StdErr, want[1], 1e-10 * Math.Max(1.0, Math.Abs(want[1])), "fit std err");
+                        Close(got.LogLikelihood, want[2], 1e-10 * Math.Max(1.0, Math.Abs(want[2])), "fit log likelihood");
+                        break;
+                    }
+
+                case "simulate":
+                    {
+                        var got = SpectralEst.DrwSimulate(List(a[0]), List(a[1]), Num(a[2]), Num(a[3]), Num(a[4]), ulong.Parse(a[5], CultureInfo.InvariantCulture));
+                        Check(got.Length == want.Length, "simulate length");
+                        for (var k = 0; k < want.Length; k++)
+                        {
+                            Close(got[k], want[k], 1e-12 * Math.Max(1.0, Math.Abs(want[k])), "simulate");
+                        }
+
+                        break;
+                    }
 
                 default:
                     seen--;
