@@ -23,15 +23,15 @@ my %c_name = map { $_ => 1 } grep { !/_f32$/x } do {
 };
 close $fh or croak 'cannot close header';
 
-my %have = map { $_ => 1 } @Math::RiceMath::SpectralEst::EXPORT_OK;
+my %have  = map { $_ => 1 } @Math::RiceMath::SpectralEst::EXPORT_OK;
 my $count = 0;
 for my $name ( sort keys %c_name ) {
     next if exists $EXCEPTION{$name};
     $count++;
-    ok( $have{$name}, "the module has $name" );
+    ok( $have{$name},         "the module has $name" );
     ok( $have{"${name}_f32"}, "the module has ${name}_f32" );
 }
-ok( $count > 50, 'the header gave many functions' );
+ok( $count > 50,              'the header gave many functions' );
 ok( !$have{no_such_function}, 'the check names a missing function' );
 
 done_testing;

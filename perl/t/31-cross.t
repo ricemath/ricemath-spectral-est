@@ -29,7 +29,7 @@ my @rows = map { [ split /\t/x ] } grep { !/^(?:[#]|function)/x } <$fh>;
 close $fh or croak 'cannot close cross.tsv';
 
 sub setup {
-    my ($row) = @_;
+    my ($row)  = @_;
     my @a      = split /;/x, $row->[1];
     my $n      = $a[1] + 0;
     my $window = zeros($n);
@@ -50,7 +50,7 @@ for my $row (@rows) {
     my $limit = 1e-10 * $scale;
     $seen{$name}++;
     if ( $name eq 'coherence' ) {
-        my $out = zeros($bins);
+        my $out      = zeros($bins);
         my $segments = coherence( $x, $y, $rate, $window, $options, $out, zeros( 2 * $n ) );
         ok( $segments >= 2, 'coherence segments' );
         my $want = list($value);
@@ -92,20 +92,22 @@ is( [ sort keys %seen ], [qw(coherence cross h1 h2)], 'every fixture function ra
     my $window  = zeros(8);
     my $options = { overlap => 4, detrend => 1, scaling => 0 };
     cosine_window( 1, 1, $window );
-    my @x = map { sin( 0.7 * $_ ) + 0.1 * $_ } 0 .. 23;
+    my @x    = map { sin( 0.7 * $_ ) + 0.1 * $_ } 0 .. 23;
     my $want = zeros(5);
     welch( \@x, 1, $window, $options, $want, zeros(40) );
     my @blocks = ( [ @x[ 0 .. 4 ] ], [ @x[ 5 .. 16 ] ], [ @x[ 17 .. 23 ] ] );
     my ( @all, $power, $segments );
     $power = zeros(5);
     welch_new( 1, $options, $window, [], [], [0], $power, zeros(64) );
+
     for my $block (@blocks) {
         my $used = scalar @all;
         push @all, @{$block};
         welch_push( 1, $options, $window, $block, [@all], [$used], $power, zeros(64) );
     }
-    $segments = welch_finish( 1, $options, $window, [], [@all], [ scalar @all ], $power, zeros(64) );
-    ok( $segments > 0, 'stream segments' );
+    $segments
+        = welch_finish( 1, $options, $window, [], [@all], [ scalar @all ], $power, zeros(64) );
+    ok( $segments > 0,                                                        'stream segments' );
     ok( abs( $power->[$_] - $want->[$_] ) <= 1e-12 * ( 1 + abs $want->[$_] ), "stream bin $_" )
         for 0 .. 4;
 }
@@ -115,8 +117,10 @@ is( [ sort keys %seen ], [qw(coherence cross h1 h2)], 'every fixture function ra
     my $window = zeros(8);
     cosine_window( 1, 1, $window );
     my $options = { overlap => 0, detrend => 1, scaling => 0 };
-    ok( dies { coherence( [ (0) x 16 ], [ (0) x 16 ], -1, $window, $options, zeros(5), zeros(16) ) },
-        'coherence with a negative rate dies' );
+    ok( dies { coherence( [ (0) x 16 ], [ (0) x 16 ], -1, $window, $options, zeros(5), zeros(16) ) }
+        ,
+        'coherence with a negative rate dies'
+    );
     ok( dies { periodogram( [ (0) x 8 ], 1, $window, 1, 0, zeros(2), zeros(24) ) },
         'periodogram with a short output dies' );
     ok( dies { welch_finish( 1, $options, $window, [], [], [0], zeros(5), zeros(64) ) },

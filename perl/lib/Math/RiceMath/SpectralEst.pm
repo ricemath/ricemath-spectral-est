@@ -42,12 +42,12 @@ my @TABLE = (
     [ cosine_window => 'window:U symmetry:U out:bF' ],
 
     # Cross spectrum, coherence, transfer functions and the Welch stream.
-    [ periodogram => 'x:vF rate:F window:vF detrend:U scaling:U out:bF scratch:bF' ],
+    [ periodogram    => 'x:vF rate:F window:vF detrend:U scaling:U out:bF scratch:bF' ],
     [ cross_spectrum => 'x:vF y:vF rate:F window:vF options:W out:bC scratch:bF result:rS' ],
     [ coherence      => 'x:vF y:vF rate:F window:vF options:W out:bF scratch:bF result:rS' ],
     [ cross_spectrum_scratch_len => 'n:S result:rS' ],
-    [ transfer_h1    => 'x:vF y:vF rate:F window:vF options:W out:bC scratch:bF result:rS' ],
-    [ transfer_h2    => 'x:vF y:vF rate:F window:vF options:W out:bC scratch:bF result:rS' ],
+    [ transfer_h1 => 'x:vF y:vF rate:F window:vF options:W out:bC scratch:bF result:rS' ],
+    [ transfer_h2 => 'x:vF y:vF rate:F window:vF options:W out:bC scratch:bF result:rS' ],
     [   welch_new =>
             'rate:F options:W window:vF x:vF archive:bF used:bS result:rS power:bF scratch:bF'
     ],
