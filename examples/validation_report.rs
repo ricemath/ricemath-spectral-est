@@ -15,12 +15,12 @@
 mod common;
 
 use common::Row;
+use ricemath_spectral_est::cross::{
+    coherence, cross_spectrum, cross_spectrum_scratch_len, transfer_h1, transfer_h2,
+};
 use ricemath_spectral_est::drw::{
     DampedRandomWalk, drw_covariance, drw_fit_mean, drw_log_likelihood, drw_power, drw_simulate,
     drw_structure_function,
-};
-use ricemath_spectral_est::cross::{
-    coherence, cross_spectrum, cross_spectrum_scratch_len, transfer_h1, transfer_h2,
 };
 use ricemath_spectral_est::{
     Complex, ComplexVariance, CosineWindow, Detrend, Float, LombScargle, Scaling, Symmetry, Tapers,
@@ -434,9 +434,10 @@ fn drw_row<T: Float>(function: &str, row: &DrwRow) -> Rows {
     };
     match function {
         "drw_covariance" => single(drw_covariance(float(arg(a, 0)?)?, walk_at(1)?), *scale),
-        "drw_structure_function" => {
-            single(drw_structure_function(float(arg(a, 0)?)?, walk_at(1)?), *scale)
-        }
+        "drw_structure_function" => single(
+            drw_structure_function(float(arg(a, 0)?)?, walk_at(1)?),
+            *scale,
+        ),
         "drw_power" => single(drw_power(float(arg(a, 0)?)?, walk_at(1)?), *scale),
         "drw_log_likelihood" => {
             let got = drw_log_likelihood(
