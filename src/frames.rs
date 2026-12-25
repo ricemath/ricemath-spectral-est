@@ -103,7 +103,7 @@ fn load_frame<T: Float>(x: &[T], window: &[T], data: &mut [Complex<T>]) -> Resul
 ///
 /// # References
 /// - The definition is written in the method section.
-/// - Method: docs/methods/frames.md#stft
+/// - Method: `docs/methods/frames.md#stft`
 pub fn stft<T: Float>(
     x: &[T],
     window: &[T],
@@ -223,7 +223,7 @@ fn inverse_frame<T: Float>(frame: &[Complex<T>], data: &mut [Complex<T>]) -> Res
 /// ```
 ///
 /// # References
-/// - Method: docs/methods/frames.md#istft
+/// - Method: `docs/methods/frames.md#istft`
 /// - Gap: no source was read; the weighted overlap-add is written in the section only
 pub fn istft<T: Float>(
     x: &[Complex<T>],
@@ -291,7 +291,7 @@ fn analytic_layout<T: Float>(
 /// ```
 ///
 /// # References
-/// - Method: docs/methods/frames.md#analytic_signal
+/// - Method: `docs/methods/frames.md#analytic_signal`
 /// - Gap: no source was read; the construction is written in the section only
 pub fn analytic_signal<T: Float>(
     x: &[T],
@@ -528,7 +528,7 @@ fn analytic_variance<T: Float>(
 ///
 /// # References
 /// Same method as `analytic_signal`; see its references.
-/// - Gap: same as analytic_signal, which has a gap
+/// - Gap: same as `analytic_signal`, which has a gap
 pub fn analytic_signal_u<T: Float>(
     x: &[T],
     std_dev: &[T],

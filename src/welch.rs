@@ -212,7 +212,7 @@ impl<'a, T: Float> Welch<'a, T> {
     ///
     /// # References
     /// - Welch 1967 (algorithm; not read)
-    /// - Method: docs/methods/welch.md#welchnew
+    /// - Method: `docs/methods/welch.md#welchnew`
     /// - Gap: Welch 1967 was not read
     pub fn new(
         rate: T,
@@ -276,7 +276,7 @@ impl<'a, T: Float> Welch<'a, T> {
     ///
     /// # References
     /// - Welch 1967 (algorithm; not read)
-    /// - Method: docs/methods/welch.md#welchpush
+    /// - Method: `docs/methods/welch.md#welchpush`
     /// - Gap: Welch 1967 was not read
     pub fn push(&mut self, x: &[T]) -> Result<(), Error> {
         samples(x)?;
@@ -335,7 +335,7 @@ impl<'a, T: Float> Welch<'a, T> {
     ///
     /// # References
     /// - Welch 1967 (algorithm; not read)
-    /// - Method: docs/methods/welch.md#welchfinish
+    /// - Method: `docs/methods/welch.md#welchfinish`
     /// - Gap: Welch 1967 was not read
     pub fn finish(self) -> Result<usize, Error> {
         if self.segments == 0 {
@@ -385,7 +385,7 @@ impl<'a, T: Float> Welch<'a, T> {
 /// # References
 /// - Welch 1967 (algorithm; not read)
 /// - Harris 1978 (see-also; not read)
-/// - Method: docs/methods/welch.md#welch
+/// - Method: `docs/methods/welch.md#welch`
 /// - Gap: Welch 1967 and Harris 1978 were not read
 pub fn welch<T: Float>(
     x: &[T],
@@ -579,7 +579,7 @@ fn validate_noise<T: Float>(
 ///
 /// # References
 /// Same method as `welch`; see its references.
-/// - Gap: same as welch, which has a gap
+/// - Gap: same as `welch`, which has a gap
 pub fn welch_u<T: Float>(
     x: &[T],
     std_dev: &[T],

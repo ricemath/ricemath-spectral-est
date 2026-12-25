@@ -85,7 +85,7 @@ impl<T: Float> DampedRandomWalk<T> {
     ///
     /// # References
     /// - Kelly et al. 2009, Eq. 1 and 2 (formula; read directly)
-    /// - Method: docs/methods/drw.md#dampedrandomwalkfrom_driving_amplitude
+    /// - Method: `docs/methods/drw.md#dampedrandomwalkfrom_driving_amplitude`
     pub fn from_driving_amplitude(sigma_hat: T, tau: T) -> Result<Self, Error> {
         let s = positive("sigma_hat", sigma_hat.to_f64())?;
         let tau64 = positive("tau", tau.to_f64())?;
@@ -111,7 +111,7 @@ impl<T: Float> DampedRandomWalk<T> {
     ///
     /// # References
     /// - Kozlowski 2016, Section 2.6 (formula; read directly)
-    /// - Method: docs/methods/drw.md#dampedrandomwalkfrom_sf_infinity
+    /// - Method: `docs/methods/drw.md#dampedrandomwalkfrom_sf_infinity`
     pub fn from_sf_infinity(sf_infinity: T, tau: T) -> Result<Self, Error> {
         let s = positive("sf_infinity", sf_infinity.to_f64())?;
         positive("tau", tau.to_f64())?;
@@ -161,7 +161,7 @@ fn freq_of<T: Float>(frequency: T) -> Result<f64, Error> {
 ///
 /// # References
 /// - Kelly et al. 2009, Eq. 1 (formula; read directly)
-/// - Method: docs/methods/drw.md#drw_covariance
+/// - Method: `docs/methods/drw.md#drw_covariance`
 pub fn drw_covariance<T: Float>(lag: T, walk: DampedRandomWalk<T>) -> Result<T, Error> {
     let l = lag_of(lag)?;
     let (s, tau) = walk.parts()?;
@@ -232,7 +232,7 @@ fn uncertainties<T: Float>(std_dev_u: T, tau_u: T) -> Result<(f64, f64), Error> 
 /// # References
 /// - Kelly et al. 2009, Eq. 1 (formula; read directly)
 /// - Kozlowski 2016, Section 2.6 (see-also; read directly)
-/// - Method: docs/methods/drw.md#drw_structure_function
+/// - Method: `docs/methods/drw.md#drw_structure_function`
 pub fn drw_structure_function<T: Float>(lag: T, walk: DampedRandomWalk<T>) -> Result<T, Error> {
     let l = lag_of(lag)?;
     let (s, tau) = walk.parts()?;
@@ -303,7 +303,7 @@ pub fn drw_structure_function_u<T: Float>(
 ///
 /// # References
 /// - Kelly et al. 2009, Eq. 2 (formula; read directly)
-/// - Method: docs/methods/drw.md#drw_power
+/// - Method: `docs/methods/drw.md#drw_power`
 pub fn drw_power<T: Float>(frequency: T, walk: DampedRandomWalk<T>) -> Result<T, Error> {
     let f = freq_of(frequency)?;
     let (s, tau) = walk.parts()?;
@@ -383,7 +383,7 @@ fn power_law_args(
 ///
 /// # References
 /// - The definition is written in the method section.
-/// - Method: docs/methods/drw.md#bending_power_law
+/// - Method: `docs/methods/drw.md#bending_power_law`
 pub fn bending_power_law<T: Float>(
     frequency: T,
     amplitude: T,
@@ -427,7 +427,7 @@ pub fn bending_power_law<T: Float>(
 ///
 /// # References
 /// - The definition is written in the method section.
-/// - Method: docs/methods/drw.md#broken_power_law
+/// - Method: `docs/methods/drw.md#broken_power_law`
 pub fn broken_power_law<T: Float>(
     frequency: T,
     amplitude: T,
@@ -585,7 +585,7 @@ fn mean_arg<T: Float>(mean: T) -> Result<f64, Error> {
 ///
 /// # References
 /// - Kelly et al. 2009, Eq. 6 to 12 (algorithm; read directly)
-/// - Method: docs/methods/drw.md#drw_log_likelihood
+/// - Method: `docs/methods/drw.md#drw_log_likelihood`
 pub fn drw_log_likelihood<T: Float>(
     t: &[T],
     y: &[T],
@@ -620,7 +620,7 @@ pub fn drw_log_likelihood<T: Float>(
 ///
 /// # References
 /// - Kelly et al. 2009, Eq. 6 to 12 (see-also; read directly)
-/// - Method: docs/methods/drw.md#drw_fit_mean
+/// - Method: `docs/methods/drw.md#drw_fit_mean`
 /// - Gap: no full derivation of the generalized least-squares mean is written, and no source was read
 pub fn drw_fit_mean<T: Float>(
     t: &[T],
@@ -714,8 +714,8 @@ impl Generator {
 ///
 /// # References
 /// - Kozlowski 2016, Section 2.6 (see-also; read directly)
-/// - Method: docs/methods/drw.md#drw_simulate
-/// - Gap: the SplitMix64 generator and the Box-Muller step have no source that was read
+/// - Method: `docs/methods/drw.md#drw_simulate`
+/// - Gap: the `SplitMix64` generator and the Box-Muller step have no source that was read
 pub fn drw_simulate<T: Float>(
     t: &[T],
     std_dev: &[T],

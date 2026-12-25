@@ -424,7 +424,7 @@ fn direct_sums<T: Float>(
 /// - Lomb 1976 (formula; not read)
 /// - Scargle 1982 (see-also; not read)
 /// - Zechmeister and Kuerster 2009 (algorithm; not read)
-/// - Method: docs/methods/uneven.md#lomb_scargle
+/// - Method: `docs/methods/uneven.md#lomb_scargle`
 /// - Gap: Lomb 1976, Scargle 1982 and Zechmeister and Kuerster 2009 were not read
 pub fn lomb_scargle<T: Float>(
     t: &[T],
@@ -468,7 +468,7 @@ pub fn lomb_scargle<T: Float>(
 ///
 /// # References
 /// - The definition is written in the method section.
-/// - Method: docs/methods/uneven.md#fast_scratch_len
+/// - Method: `docs/methods/uneven.md#fast_scratch_len`
 pub fn fast_scratch_len(count: usize, options: LombScargle) -> Result<usize, Error> {
     check_options(options)?;
     if count < 2 {
@@ -543,7 +543,7 @@ fn even_grid<T: Float>(frequencies: &[T]) -> Result<(f64, f64), Error> {
 ///
 /// # References
 /// - Zechmeister and Kuerster 2009 (algorithm; not read)
-/// - Method: docs/methods/uneven.md#lomb_scargle_fast
+/// - Method: `docs/methods/uneven.md#lomb_scargle_fast`
 /// - Gap: Zechmeister and Kuerster 2009 was not read; the spreading method has no source that was read
 pub fn lomb_scargle_fast<T: Float>(
     t: &[T],
@@ -687,7 +687,7 @@ fn derivative_std<T: Float>(
 ///
 /// # References
 /// Same method as `lomb_scargle`; see its references.
-/// - Gap: same as lomb_scargle, which has a gap
+/// - Gap: same as `lomb_scargle`, which has a gap
 pub fn lomb_scargle_u<T: Float>(
     t: &[T],
     y: &[T],
@@ -795,7 +795,7 @@ fn beta_fraction(x: f64, a: f64, b: f64) -> f64 {
 /// ```
 ///
 /// # References
-/// - Method: docs/methods/uneven.md#false_alarm_probability
+/// - Method: `docs/methods/uneven.md#false_alarm_probability`
 /// - Gap: no source was read and no full derivation is written
 pub fn false_alarm_probability<T: Float>(
     power: T,

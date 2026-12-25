@@ -277,7 +277,7 @@ fn run<T: Float>(
 /// # References
 /// - Thomson 1982 (formula; not read)
 /// - Percival and Walden 1993 (algorithm; not read)
-/// - Method: docs/methods/multitaper.md#multitaper
+/// - Method: `docs/methods/multitaper.md#multitaper`
 /// - Gap: Thomson 1982 and Percival and Walden 1993 were not read
 pub fn multitaper<T: Float>(
     x: &[T],
@@ -316,7 +316,7 @@ pub fn multitaper<T: Float>(
 ///
 /// # References
 /// - Thomson 1982 (formula; not read)
-/// - Method: docs/methods/multitaper.md#multitaper_adaptive
+/// - Method: `docs/methods/multitaper.md#multitaper_adaptive`
 /// - Gap: Thomson 1982 was not read
 pub fn multitaper_adaptive<T: Float>(
     x: &[T],
@@ -356,7 +356,7 @@ pub fn multitaper_adaptive<T: Float>(
 ///
 /// # References
 /// - Thomson 1982 (formula; not read)
-/// - Method: docs/methods/multitaper.md#multitaper_f_test
+/// - Method: `docs/methods/multitaper.md#multitaper_f_test`
 /// - Gap: Thomson 1982 was not read
 pub fn multitaper_f_test<T: Float>(
     x: &[T],
@@ -454,7 +454,7 @@ fn sigma<T: Float>(std_dev: &[T], i: usize) -> f64 {
 ///
 /// # References
 /// Same method as `multitaper`; see its references.
-/// - Gap: same as multitaper, which has a gap
+/// - Gap: same as `multitaper`, which has a gap
 pub fn multitaper_u<T: Float>(
     x: &[T],
     std_dev: &[T],

@@ -245,7 +245,7 @@ def doc_lines(works: dict, funcs: dict, gaps: dict, name: str) -> list[str]:
     if entry.get("kind") in {"definition", "derived"} and not entry.get("refs"):
         lines.append(f"- The {entry['kind']} is written in the method section.")
     if entry.get("method"):
-        lines.append(f"- Method: {entry['method']}")
+        lines.append(f"- Method: `{entry['method']}`")
     if name in gaps:
         lines.append(f"- Gap: {gaps[name]}")
     return lines
