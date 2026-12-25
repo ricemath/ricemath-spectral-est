@@ -1115,6 +1115,18 @@ procedure Periodogram (X : Real_Array; Rate : Real; Window : Real_Array; Scaling
 
 **It fails when:** the length of `x` differs from the window, `rate` is not above 0, a value is not finite, or an option is wrong. `Result` is not `Ok`; it names the argument. The outputs do not change.
 
+**Example:** The program `ada/examples/function_examples.adb` calls `Periodogram` in its own part, with four equal samples (value 1), a rate of 2 and a rectangular window. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Periodogram -->
+
+```text
+power(0) = 2.000000
+power(1) = 0.000000
+power(2) = 0.000000
+```
+
+The gate runs the program and compares each line of its output with this block.
+
 ### `Cross_Spectrum`
 
 **In plain words:** The power that two signals share at each frequency, with their phase.
@@ -1130,6 +1142,10 @@ procedure Cross_Spectrum (X : Real_Array; Y : Real_Array; Rate : Real; Window : 
 **Result:** The complex cross power `mean(conj(X) * Y)`, `floor(length(window) / 2) + 1` bins. A `y` that lags `x` has a negative phase.
 
 **It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+**Example:** See the example of `Periodogram`. It has the same style of call.
+
+<!-- shared example: Cross_Spectrum -->
 
 ### `Coherence`
 
@@ -1147,6 +1163,10 @@ procedure Coherence (X : Real_Array; Y : Real_Array; Rate : Real; Window : Real_
 
 **It fails when:** fewer than two segments fit (one segment always gives 1), or for a reason of `cross_spectrum`. `Result` is not `Ok`; it names the argument. The outputs do not change.
 
+**Example:** See the example of `Periodogram`. It has the same style of call.
+
+<!-- shared example: Coherence -->
+
 ### `Transfer_H1`
 
 **In plain words:** The gain and phase of a system from its input `x` to its output `y`, best when noise is in the output.
@@ -1162,6 +1182,10 @@ procedure Transfer_H1 (X : Real_Array; Y : Real_Array; Rate : Real; Window : Rea
 **Result:** The complex transfer function `Pxy / Pxx`, in unit of `y` per unit of `x`. A bin with `Pxx = 0` gives 0.
 
 **It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+**Example:** See the example of `Periodogram`. It has the same style of call.
+
+<!-- shared example: Transfer_H1 -->
 
 ### `Transfer_H2`
 
@@ -1179,6 +1203,10 @@ procedure Transfer_H2 (X : Real_Array; Y : Real_Array; Rate : Real; Window : Rea
 
 **It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
 
+**Example:** See the example of `Periodogram`. It has the same style of call.
+
+<!-- shared example: Transfer_H2 -->
+
 ### `Scratch_Len` (Rust name `cross_spectrum_scratch_len`)
 
 **In plain words:** How many `scratch` entries the functions above need for segments of length `n`: `Some(2n)` for `f64`, `Some(6n)` for `f32`, `None` if the size overflows.
@@ -1194,6 +1222,10 @@ function Scratch_Len (N : Natural) return Natural;
 **Result:** The number of work values that the cross spectrum functions need for a segment of length `n`: `2 n` for double precision.
 
 **It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+**Example:** See the example of `Periodogram`. It has the same style of call.
+
+<!-- shared example: Scratch_Len -->
 
 ### `Structure_Function`
 
@@ -1211,6 +1243,10 @@ procedure Structure_Function (T, Y, Std_Dev, Lag_Edges : Real_Array; Estimator :
 
 **It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
 
+**Example:** See the example of `Drw_Covariance`. It has the same style of call.
+
+<!-- shared example: Structure_Function -->
+
 ### `Interpolated_Cross_Correlation`
 
 **In plain words:** For each lag, finds how well series `b` matches series `a` shifted by that lag. A positive lag means that `b` follows `a`.
@@ -1226,6 +1262,10 @@ procedure Interpolated_Cross_Correlation (T_A, A, T_B, B, Lags : Real_Array; Mod
 **Result:** The correlation at each lag (no unit, -1 to 1) and the number of pairs. A positive lag means that `b` follows `a`.
 
 **It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+**Example:** See the example of `Drw_Covariance`. It has the same style of call.
+
+<!-- shared example: Interpolated_Cross_Correlation -->
 
 ### `Discrete_Correlation`
 
@@ -1243,6 +1283,10 @@ procedure Discrete_Correlation (T_A, A, Std_Dev_A, T_B, B, Std_Dev_B, Lag_Edges 
 
 **It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
 
+**Example:** See the example of `Drw_Covariance`. It has the same style of call.
+
+<!-- shared example: Discrete_Correlation -->
+
 ### `Excess_Variance`
 
 **In plain words:** Measures how much a light curve varies beyond what its measurement errors explain: the excess variance, the normalised excess variance and the fractional variability `F_var` (Vaughan et al. 2003, Eq. 6, 8-11, B2).
@@ -1258,6 +1302,10 @@ procedure Excess_Variance (Y, Std_Dev : Real_Array; Item : out Excess_Variance_V
 **Result:** The mean, the variance, the noise variance, the excess variance (unit of `y` squared), the normalized excess variance with its error, and the fractional variability with its error. The fractional variability is missing when the excess variance is not above 0.
 
 **It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+**Example:** See the example of `Drw_Covariance`. It has the same style of call.
+
+<!-- shared example: Excess_Variance -->
 
 ### `Correlation_Interval`
 
@@ -1275,6 +1323,10 @@ procedure Correlation_Interval (R : Real; Pairs : Natural; Item : out Correlatio
 
 **It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
 
+**Example:** See the example of `Drw_Covariance`. It has the same style of call.
+
+<!-- shared example: Correlation_Interval -->
+
 ### `Drw_Covariance`
 
 **In plain words:** The covariance `sigma^2 exp(-|lag| / tau)` of the walk at a lag. `drw_covariance_u` adds the first-order standard uncertainty from those of `std_dev` and `tau`.
@@ -1290,6 +1342,16 @@ procedure Drw_Covariance (Lag : Real; W : Walk; Value : out Real; Result : out O
 **Result:** The covariance `std_dev^2 exp(-lag / tau)`, in the unit of `y` squared.
 
 **It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+**Example:** The program `ada/examples/function_examples.adb` calls `Drw_Covariance` in its own part, with a standard deviation of 1 and a time scale of 4, at lag 0. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Drw_Covariance -->
+
+```text
+covariance = 1.000000
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 ### `Drw_Structure_Function`
 
@@ -1307,6 +1369,10 @@ procedure Drw_Structure_Function (Lag : Real; W : Walk; Value : out Real; Result
 
 **It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
 
+**Example:** See the example of `Drw_Covariance`. It has the same style of call.
+
+<!-- shared example: Drw_Structure_Function -->
+
 ### `Drw_Power`
 
 **In plain words:** The one-sided power density `4 sigma^2 tau / (1 + (2 pi tau f)^2)`, with the scaling of `Scaling::Density`. `drw_power_u` adds the uncertainty.
@@ -1322,6 +1388,10 @@ procedure Drw_Power (Frequency : Real; W : Walk; Value : out Real; Result : out 
 **Result:** The power spectrum of the walk at `frequency`, in the unit of `y` squared times the time unit.
 
 **It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+**Example:** See the example of `Drw_Covariance`. It has the same style of call.
+
+<!-- shared example: Drw_Power -->
 
 ### `Bending_Power_Law`
 
@@ -1339,6 +1409,10 @@ procedure Bending_Power_Law (Frequency, Amplitude, Bend_Frequency, Slope_Low, Sl
 
 **It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
 
+**Example:** See the example of `Drw_Covariance`. It has the same style of call.
+
+<!-- shared example: Bending_Power_Law -->
+
 ### `Broken_Power_Law`
 
 **In plain words:** `bending_power_law(frequency, amplitude, bend_frequency, slope_low, slope_high)` is `amplitude x^(-slope_low) / (1 + x^(slope_high - slope_low))` with `x = frequency / bend_frequency`; at the bend it is `amplitude / 2`. `broken_power_law` is `amplitude x^(-slope_low)` for `x <= 1` and `amplitude x^(-slope_high)` above. A positive slope is a falling spectrum.
@@ -1354,6 +1428,10 @@ procedure Broken_Power_Law (Frequency, Amplitude, Break_Frequency, Slope_Low, Sl
 **Result:** The broken power law at `frequency`.
 
 **It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+**Example:** See the example of `Drw_Covariance`. It has the same style of call.
+
+<!-- shared example: Broken_Power_Law -->
 
 ### `Drw_Log_Likelihood`
 
@@ -1371,6 +1449,10 @@ procedure Drw_Log_Likelihood (T, Y, Std_Dev : Real_Array; Mean : Real; W : Walk;
 
 **It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
 
+**Example:** See the example of `Drw_Covariance`. It has the same style of call.
+
+<!-- shared example: Drw_Log_Likelihood -->
+
 ### `Drw_Fit_Mean`
 
 **In plain words:** The best constant mean for a given walk (generalized least squares), its standard error and the log-likelihood there, in O(n) time.
@@ -1387,6 +1469,10 @@ procedure Drw_Fit_Mean (T, Y, Std_Dev : Real_Array; W : Walk; Item : out Drw_Mea
 
 **It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
 
+**Example:** See the example of `Drw_Covariance`. It has the same style of call.
+
+<!-- shared example: Drw_Fit_Mean -->
+
 ### `Drw_Simulate`
 
 **In plain words:** One light curve of the walk at the given times by the exact step, with a fixed generator (`SplitMix64` and Box-Muller), so each language gives the same numbers for one seed. The generator is not for security. `[0.0]` as `std_dev` gives a curve without measurement noise.
@@ -1402,6 +1488,10 @@ procedure Drw_Simulate (T, Std_Dev : Real_Array; Mean : Real; W : Walk; Seed : I
 **Result:** One simulated light curve at the times `t`; the same seed gives the same values.
 
 **It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+**Example:** See the example of `Drw_Covariance`. It has the same style of call.
+
+<!-- shared example: Drw_Simulate -->
 
 ### Example of the new subprograms
 
