@@ -705,9 +705,7 @@ is
       end if;
       if Result.Ok then
          Item :=
-           (Std_Dev =>
-              Real
-                (Long_Float (Sigma_Hat) * Fun.Sqrt (Long_Float (Tau) / 2.0)),
+           (Std_Dev => Real (Long_Float (Sigma_Hat) * Fun.Sqrt (Long_Float (Tau) / 2.0)),
             Tau     => Tau);
       end if;
    end Drw_From_Driving_Amplitude;
@@ -865,13 +863,8 @@ is
    begin
       Value := 0.0;
       Uncertainty := 0.0;
-      Frequency_Of (Frequency, Fr, Result);
-      if Result.Ok then
-         Parts (W, S, Tau, Result);
-      end if;
-      if Result.Ok then
-         Uncertainties (Std_Dev_U, Tau_U, Us, Ut, Result);
-      end if;
+      Setup
+        (Frequency, Std_Dev_U, Tau_U, False, True, W, Fr, S, Tau, Us, Ut, Result);
       if Result.Ok then
          A := 2.0 * Pi * Tau * Fr;
          D := 1.0 + A * A;
@@ -895,8 +888,7 @@ is
       if Result.Ok then
          Result := Positive_Outcome ("bend_frequency", Long_Float (Bend));
       end if;
-      if Result.Ok
-        and then not (Fin (Long_Float (Lo)) and then Fin (Long_Float (Hi)))
+      if Result.Ok and then not (Fin (Long_Float (Lo)) and Fin (Long_Float (Hi)))
       then
          Result := Invalid ("slope", "must be finite");
       end if;
@@ -917,13 +909,7 @@ is
    begin
       Value := 0.0;
       Power_Law_Args
-        (Frequency,
-         Amplitude,
-         Bend_Frequency,
-         Slope_Low,
-         Slope_High,
-         X,
-         Result);
+        (Frequency, Amplitude, Bend_Frequency, Slope_Low, Slope_High, X, Result);
       if Result.Ok and then Hi <= Lo then
          Result := Invalid ("slope_high", "must be above slope_low");
       end if;
@@ -947,18 +933,9 @@ is
    begin
       Value := 0.0;
       Power_Law_Args
-        (Frequency,
-         Amplitude,
-         Break_Frequency,
-         Slope_Low,
-         Slope_High,
-         X,
-         Result);
+        (Frequency, Amplitude, Break_Frequency, Slope_Low, Slope_High, X, Result);
       if Result.Ok then
-         Slope :=
-           (if X <= 1.0
-            then Long_Float (Slope_Low)
-            else Long_Float (Slope_High));
+         Slope := Long_Float (if X <= 1.0 then Slope_Low else Slope_High);
          Value := Real (Long_Float (Amplitude) * Fun."**" (X, -Slope));
       end if;
    end Broken_Power_Law;
@@ -980,9 +957,7 @@ is
       end if;
       for I in S'Range loop
          if not Fin (Long_Float (S (I))) or else S (I) < 0.0 then
-            return
-              Invalid
-                ("std_dev", "each value must be finite and not negative");
+            return Invalid ("std_dev", "each value must be finite and not negative");
          end if;
       end loop;
       return (Ok => True);
