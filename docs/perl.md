@@ -109,6 +109,7 @@ A complex number is a hash reference with `re` and `im`. An output array referen
 | [`coherence`](#coherence) | Gives the magnitude-squared coherence of two signals. |
 | [`transfer_h1`](#transfer_h1) | Gives the H1 transfer function of two signals. |
 | [`transfer_h2`](#transfer_h2) | Gives the H2 transfer function of two signals. |
+| [`cross_spectrum_scratch_len`](#cross_spectrum_scratch_len) | Gives the work space size that the cross spectrum functions need. |
 | [`welch_new`](#welch_new) | Starts a Welch average that takes its samples in blocks. |
 | [`welch_push`](#welch_push) | Adds a block of samples to a Welch stream. |
 | [`welch_finish`](#welch_finish) | Ends a Welch stream and gives the mean power. |
@@ -868,6 +869,22 @@ The results equal the results of the Rust core bit for bit. The test `perl/t/10-
 **Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
 
 **Example:** `perl/t/31-cross.t` calls it with the rows of `tests/fixtures/cross.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `cross_spectrum_scratch_len`
+
+**In plain words:** Gives the work space size that the cross spectrum functions need.
+
+**Call:** `cross_spectrum_scratch_len($n)`. The single-precision twin is `cross_spectrum_scratch_len_f32`.
+
+**Inputs:** `$n` is the window length, a whole number.
+
+**Result:** Returns the number of scratch entries.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::InvalidInput` when `$n` is out of range.
+
+**Example:** `my $size = cross_spectrum_scratch_len(8);`
 
 **Method:** The C library does the work; this function checks the arguments and calls it.
 

@@ -11,6 +11,7 @@ t/03-part3.t
 t/10-replay.t
 t/30-lightcurve.t
 t/31-cross.t
+t/32-coverage.t
 t/lib/Replay.pm
 examples/example.pl
 t/20-docs.t

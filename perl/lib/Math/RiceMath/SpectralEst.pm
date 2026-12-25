@@ -45,6 +45,7 @@ my @TABLE = (
     [ periodogram => 'x:vF rate:F window:vF detrend:U scaling:U out:bF scratch:bF' ],
     [ cross_spectrum => 'x:vF y:vF rate:F window:vF options:W out:bC scratch:bF result:rS' ],
     [ coherence      => 'x:vF y:vF rate:F window:vF options:W out:bF scratch:bF result:rS' ],
+    [ cross_spectrum_scratch_len => 'n:S result:rS' ],
     [ transfer_h1    => 'x:vF y:vF rate:F window:vF options:W out:bC scratch:bF result:rS' ],
     [ transfer_h2    => 'x:vF y:vF rate:F window:vF options:W out:bC scratch:bF result:rS' ],
     [   welch_new =>
@@ -404,6 +405,15 @@ A bad input throws an error object and leaves the outputs unchanged.
 =head2 transfer_h2_f32
 
 Single precision C<transfer_h2>.
+
+=head2 cross_spectrum_scratch_len
+
+C<cross_spectrum_scratch_len($n)> returns the number of numbers that the cross spectrum functions need as scratch for a window of C<$n> samples.
+A bad input throws an error object.
+
+=head2 cross_spectrum_scratch_len_f32
+
+Single precision C<cross_spectrum_scratch_len>.
 
 =head2 welch_new
 
