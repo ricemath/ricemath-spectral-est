@@ -25,3 +25,9 @@ Identity tests agree within 1e-12 for `f64`. No reference fixtures were measured
 ## correlation_interval
 
 `correlation_interval<T: Float>(r: T, pairs: usize) -> Result<CorrelationInterval<T>, Error>`. Struct `CorrelationInterval<T> { lower_error, upper_error }`. Eq. 5 to 8 of Alexander 2013 were read in the fetched document and equal the planner readings. Errors: `|r| >= 1` or not finite, `pairs < 4`.
+
+## Languages
+
+C: all five functions (`rm_spectralest_excess_variance`, `_structure_function`, `_interpolated_cross_correlation`, `_discrete_correlation`, `_correlation_interval`, and the `_f32` forms). No other language has them yet: C#, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL are open. The Rust functions have no callback, so no C function pointer is needed.
+
+Languages with these functions now: C, C#, Java, Python (the ctypes module; the repository has no pyo3 module), Perl and R. Open: MATLAB and Octave (the generator `tools/matlab/gen_mex.py` has no length rule for the new functions; it also skips the cross spectrum functions), Fortran, COBOL. There is no `excel-xll/` folder, so no XLL work.

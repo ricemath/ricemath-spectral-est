@@ -35,6 +35,8 @@ internal static class Program
         Run("fixture replay: multitaper", ReplayMultitaper);
         Run("fixture replay: lomb-scargle", ReplayLomb);
         Run("fixture replay: tone", ReplayTone);
+        Run("fixture replay: damped random walk", ReplayDrw);
+        Run("light curves: identities, float forms, invalid input", LightCurves);
         Run("errors are exceptions with kind and fields", Errors);
         Run("uncertainty forms agree with plain forms", UncertaintyForms);
         Run("stream, istft round trip, float forms", Extras);
@@ -56,6 +58,139 @@ internal static class Program
             failures++;
             Console.WriteLine($"FAIL {name}: {e.GetType().Name}: {e.Message}");
         }
+    }
+
+    // Given the drw.tsv reference rows, when each walk function runs, then it agrees within the tolerance of tests/drw.rs.
+    private static void ReplayDrw()
+    {
+        var rows = File.ReadAllLines(Path.Combine(Root, "tests/fixtures/drw.tsv")).Skip(2).Select(l => l.Split('\t')).ToList();
+        var seen = 0;
+        foreach (var c in rows)
+        {
+            var a = c[1].Split(';');
+            var want = List(c[3]);
+            seen++;
+            switch (c[0])
+            {
+                case "covariance":
+                case "structure_function":
+                case "power":
+                    {
+                        var x = Num(a[0]);
+                        var got = c[0] == "covariance" ? SpectralEst.DrwCovariance(x, Num(a[1]), Num(a[2]))
+                            : c[0] == "power" ? SpectralEst.DrwPower(x, Num(a[1]), Num(a[2]))
+                            : SpectralEst.DrwStructureFunction(x, Num(a[1]), Num(a[2]));
+                        Close(got, want[0], 1e-14 * Math.Max(1.0, Math.Abs(want[0])), c[0]);
+                        var gotF = c[0] == "covariance" ? SpectralEst.DrwCovariance((float)x, (float)Num(a[1]), (float)Num(a[2]))
+                            : c[0] == "power" ? SpectralEst.DrwPower((float)x, (float)Num(a[1]), (float)Num(a[2]))
+                            : SpectralEst.DrwStructureFunction((float)x, (float)Num(a[1]), (float)Num(a[2]));
+                        Close(gotF, want[0], 1e-5 * Math.Max(1.0, Math.Abs(want[0])), c[0] + " f32");
+                        break;
+                    }
+
+                case "log_likelihood":
+                    {
+                        var got = SpectralEst.DrwLogLikelihood(List(a[0]), List(a[1]), List(a[2]), Num(a[3]), Num(a[4]), Num(a[5]));
+                        Close(got, want[0], 1e-11 * Math.Max(1.0, Math.Abs(want[0])), "log likelihood");
+                        var gotF = SpectralEst.DrwLogLikelihood(F(List(a[0])), F(List(a[1])), F(List(a[2])), (float)Num(a[3]), (float)Num(a[4]), (float)Num(a[5]));
+                        Close(gotF, want[0], 1e-3 * Math.Max(1.0, Math.Abs(want[0])), "log likelihood f32");
+                        break;
+                    }
+
+                case "fit_mean":
+                    {
+                        var got = SpectralEst.DrwFitMean(List(a[0]), List(a[1]), List(a[2]), Num(a[3]), Num(a[4]));
+                        Close(got.Mean, want[0], 1e-10 * Math.Max(1.0, Math.Abs(want[0])), "fit mean");
+                        Close(got.StdErr, want[1], 1e-10 * Math.Max(1.0, Math.Abs(want[1])), "fit std err");
+                        Close(got.LogLikelihood, want[2], 1e-10 * Math.Max(1.0, Math.Abs(want[2])), "fit log likelihood");
+                        break;
+                    }
+
+                case "simulate":
+                    {
+                        var got = SpectralEst.DrwSimulate(List(a[0]), List(a[1]), Num(a[2]), Num(a[3]), Num(a[4]), ulong.Parse(a[5], CultureInfo.InvariantCulture));
+                        Check(got.Length == want.Length, "simulate length");
+                        for (var k = 0; k < want.Length; k++)
+                        {
+                            Close(got[k], want[k], 1e-12 * Math.Max(1.0, Math.Abs(want[k])), "simulate");
+                        }
+
+                        break;
+                    }
+
+                default:
+                    seen--;
+                    break;
+            }
+        }
+
+        Check(seen >= 40, $"too few drw rows replayed: {seen}");
+    }
+
+    // Given identities of light curves, when each function runs in double and float, then it gives the known value.
+    private static void LightCurves()
+    {
+        var t = Enumerable.Range(0, 16).Select(i => i + (0.01 * Math.Sin(i))).ToArray();
+        var y = Enumerable.Range(0, 16).Select(i => 2.0 + Math.Sin(0.7 * i)).ToArray();
+        var sd = Enumerable.Repeat(0.1, 16).ToArray();
+        var ev = SpectralEst.ExcessVariance(y, sd);
+        Close(ev.Mean, y.Average(), 1e-12, "excess variance mean");
+        Close(ev.NoiseVariance, 0.01, 1e-12, "noise variance");
+        Close(ev.Excess, ev.Variance - ev.NoiseVariance, 1e-12, "excess variance");
+        var evf = SpectralEst.ExcessVariance(F(y), F(sd));
+        Close(evf.Variance, ev.Variance, 1e-4, "excess variance f32");
+        var edges = new[] { 0.0, 2.0, 4.0, 6.0 };
+        var sf = SpectralEst.StructureFunction(t, y, sd, edges, StructureEstimator.RootMeanSquare);
+        Check(sf.Squared.Length == 3 && sf.Pairs.Length == 3 && sf.Pairs.All(p => p > 0), "structure function shape");
+        var sfF = SpectralEst.StructureFunction(F(t), F(y), F(sd), F(edges), StructureEstimator.RootMeanSquare);
+        Check(sfF.Pairs.SequenceEqual(sf.Pairs), "structure function pair counts in float");
+        var ic = SpectralEst.InterpolatedCrossCorrelation(t, y, t, y, new[] { 0.0, 0.5 }, Interpolate.Both, 3);
+        Close(ic.Correlation[0], 1.0, 1e-12, "self correlation at lag 0");
+        var icF = SpectralEst.InterpolatedCrossCorrelation(F(t), F(y), F(t), F(y), new[] { 0f, 0.5f }, Interpolate.Both, 3);
+        Close(icF.Correlation[0], 1.0, 1e-5, "self correlation at lag 0 in float");
+        var dc = SpectralEst.DiscreteCorrelation(t, y, sd, t, y, sd, new[] { -0.5, 0.5, 2.5 });
+        Check(dc.Correlation.Length == 2 && dc.Correlation[0] > 0.9, "discrete self correlation");
+        var dcF = SpectralEst.DiscreteCorrelation(F(t), F(y), F(sd), F(t), F(y), F(sd), F(new[] { -0.5, 0.5, 2.5 }));
+        Close(dcF.Correlation[0], dc.Correlation[0], 1e-4, "discrete correlation in float");
+        var ci = SpectralEst.CorrelationInterval(0.5, 10);
+        Check(ci.LowerError > 0 && ci.UpperError > 0, "correlation interval");
+        Close(SpectralEst.CorrelationInterval(0.5f, 10).LowerError, ci.LowerError, 1e-5, "correlation interval f32");
+        var cu = SpectralEst.DrwCovarianceU(1, 1.5, 2, 0.1, 0.1);
+        Close(cu.Value, SpectralEst.DrwCovariance(1, 1.5, 2), 1e-15, "covariance with uncertainty");
+        Check(cu.Uncertainty > 0, "covariance uncertainty");
+        Check(SpectralEst.DrwStructureFunctionU(1f, 1.5f, 2f, 0.1f, 0.1f).Uncertainty > 0, "structure function uncertainty f32");
+        Check(SpectralEst.DrwPowerU(1, 1.5, 2, 0.1, 0.1).Uncertainty > 0, "power uncertainty");
+        Check(SpectralEst.BendingPowerLaw(1, 3, 1, 1, 2) > 0, "bending power law");
+        Check(SpectralEst.BrokenPowerLaw(1f, 3f, 1f, 1f, 2f) > 0, "broken power law f32");
+        var w = SpectralEst.DrwFromDrivingAmplitude(3, 2);
+        Close(w.Tau, 2, 0, "walk tau");
+        Close(w.StdDev, 3.0 * Math.Sqrt(2.0 / 2.0), 1e-12, "walk std dev = sigma hat * sqrt(tau / 2)");
+        Check(SpectralEst.DrwFromSfInfinity(3f, 2f).StdDev > 0, "walk from structure function f32");
+        var a = SpectralEst.DrwSimulate(t, sd, 0.5, 1, 2, 7);
+        var b = SpectralEst.DrwSimulate(t, sd, 0.5, 1, 2, 7);
+        Check(a.SequenceEqual(b), "the same seed gives the same values");
+        Check(SpectralEst.DrwSimulate(F(t), F(sd), 0.5f, 1f, 2f, 7).Length == 16, "simulate f32 length");
+        // Given an invalid input, when each method runs, then it throws a SpectralEstException.
+        Throws(() => SpectralEst.ExcessVariance(new[] { 1.0 }, new[] { 0.1 }), "one sample");
+        Throws(() => SpectralEst.CorrelationInterval(1.5, 10), "r above 1");
+        Throws(() => SpectralEst.StructureFunction(t, y, sd, new[] { 1.0 }, StructureEstimator.MeanAbsolute), "one lag edge");
+        Throws(() => SpectralEst.DrwCovariance(1.0, -1.0, 2.0), "negative std dev");
+        Throws(() => SpectralEst.DrwLogLikelihood(t, y, sd.Take(3).ToArray(), 0, 1, 2), "length mismatch");
+    }
+
+    private static void Throws(Action call, string what)
+    {
+        try
+        {
+            call();
+        }
+        catch (SpectralEstException e)
+        {
+            Check(e.Reason.Length > 0, $"{what}: empty reason");
+            return;
+        }
+
+        throw new InvalidOperationException($"{what}: no exception");
     }
 
     private static void Check(bool ok, string message)
@@ -110,7 +245,7 @@ internal static class Program
         var header = File.ReadAllText(Path.Combine(Root, "capi/include/ricemath_spectral_est.h"));
         var readme = File.ReadAllText(Path.Combine(Root, "csharp/README.md"));
         var names = Regex.Matches(header, @"int32_t rm_spectralest_(\w+)\(").Select(m => m.Groups[1].Value).ToList();
-        Check(names.Count == 68, $"expected 68 functions in the header, found {names.Count}");
+        Check(names.Count == 104, $"expected 104 functions in the header, found {names.Count}");
         var methods = typeof(SpectralEst).GetMethods(BindingFlags.Public | BindingFlags.Static).Select(m => m.Name).ToList();
         foreach (var n in names)
         {

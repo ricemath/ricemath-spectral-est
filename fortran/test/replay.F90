@@ -75,6 +75,42 @@ program replay
   call case_coherence_f32()
   call case_cross_spectrum_scratch_len()
   call case_cross_spectrum_scratch_len_f32()
+  call case_excess_variance()
+  call case_excess_variance_f32()
+  call case_structure_function()
+  call case_structure_function_f32()
+  call case_interpolated_cross_correlation()
+  call case_interpolated_cross_correlation_f32()
+  call case_discrete_correlation()
+  call case_discrete_correlation_f32()
+  call case_correlation_interval()
+  call case_correlation_interval_f32()
+  call case_drw_covariance()
+  call case_drw_covariance_f32()
+  call case_drw_structure_function()
+  call case_drw_structure_function_f32()
+  call case_drw_power()
+  call case_drw_power_f32()
+  call case_drw_covariance_u()
+  call case_drw_covariance_u_f32()
+  call case_drw_structure_function_u()
+  call case_drw_structure_function_u_f32()
+  call case_drw_power_u()
+  call case_drw_power_u_f32()
+  call case_bending_power_law()
+  call case_bending_power_law_f32()
+  call case_broken_power_law()
+  call case_broken_power_law_f32()
+  call case_drw_from_driving_amplitude()
+  call case_drw_from_driving_amplitude_f32()
+  call case_drw_from_sf_infinity()
+  call case_drw_from_sf_infinity_f32()
+  call case_drw_log_likelihood()
+  call case_drw_log_likelihood_f32()
+  call case_drw_fit_mean()
+  call case_drw_fit_mean_f32()
+  call case_drw_simulate()
+  call case_drw_simulate_f32()
   block
     integer :: eof
     character :: extra
@@ -82,7 +118,7 @@ program replay
     if (eof >= 0) stop 9
   end block
   close(oracle)
-  print '(A)', 'Fortran replay PASS: all 60 C exports, both precisions'
+  print '(A)', 'Fortran replay PASS: all C exports, both precisions'
 contains
 #define RM_REAL_KIND c_double
 #define RM_BUFFER_REAL rm_buffer_f64
@@ -125,6 +161,24 @@ contains
 #define case_transfer_h2 case_transfer_h2_f32
 #define case_coherence case_coherence_f32
 #define case_cross_spectrum_scratch_len case_cross_spectrum_scratch_len_f32
+#define case_excess_variance case_excess_variance_f32
+#define case_structure_function case_structure_function_f32
+#define case_interpolated_cross_correlation case_interpolated_cross_correlation_f32
+#define case_discrete_correlation case_discrete_correlation_f32
+#define case_correlation_interval case_correlation_interval_f32
+#define case_drw_covariance case_drw_covariance_f32
+#define case_drw_structure_function case_drw_structure_function_f32
+#define case_drw_power case_drw_power_f32
+#define case_drw_covariance_u case_drw_covariance_u_f32
+#define case_drw_structure_function_u case_drw_structure_function_u_f32
+#define case_drw_power_u case_drw_power_u_f32
+#define case_bending_power_law case_bending_power_law_f32
+#define case_broken_power_law case_broken_power_law_f32
+#define case_drw_from_driving_amplitude case_drw_from_driving_amplitude_f32
+#define case_drw_from_sf_infinity case_drw_from_sf_infinity_f32
+#define case_drw_log_likelihood case_drw_log_likelihood_f32
+#define case_drw_fit_mean case_drw_fit_mean_f32
+#define case_drw_simulate case_drw_simulate_f32
 #include "cases.inc"
 #include "../src/reset.inc"
   subroutine check_status(status, detail, name)

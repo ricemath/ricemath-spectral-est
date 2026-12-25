@@ -334,13 +334,38 @@ static SEXP pack_toneresult_f64(const void *data, size_t n) {
     return v;
 }
 
+static uint64_t *read_u64(SEXP args, const char *name, size_t *n) {
+    SEXP v = field(args, name);
+    if (XLENGTH(v) % 1 != 0) Rf_error("%s: invalid element width", name);
+    *n = whole((double)(XLENGTH(v) / 1));
+    uint64_t *p = (uint64_t *)R_alloc(*n ? *n : 1, sizeof(uint64_t));
+    for (size_t i = 0; i < *n; ++i) {
+        p[i] = (uint64_t)whole(REAL(v)[i]);
+    }
+    return p;
+}
+static rm_buffer_u64 buffer_u64(SEXP args, const char *name) {
+    rm_buffer_u64 b;
+    b.data = read_u64(args, name, &b.len);
+    b.staging = (uint64_t *)R_alloc(b.len ? b.len : 1, sizeof(uint64_t));
+    return b;
+}
+static SEXP pack_u64(const void *data, size_t n) {
+    const uint64_t *p = (const uint64_t *)data;
+    SEXP v = Rf_allocVector(REALSXP, (R_xlen_t)n*1);
+    for (size_t i = 0; i < n; ++i) {
+        REAL(v)[i] = (double)p[i];
+    }
+    return v;
+}
+
 static size_t *read_usize(SEXP args, const char *name, size_t *n) {
     SEXP v = field(args, name);
     if (XLENGTH(v) % 1 != 0) Rf_error("%s: invalid element width", name);
     *n = whole((double)(XLENGTH(v) / 1));
     size_t *p = (size_t *)R_alloc(*n ? *n : 1, sizeof(size_t));
     for (size_t i = 0; i < *n; ++i) {
-        p[i] = whole(REAL(v)[i]);
+        p[i] = (size_t)whole(REAL(v)[i]);
     }
     return p;
 }
@@ -1460,6 +1485,510 @@ static SEXP dispatch(SEXP operation, SEXP args) {
             {"result", a.result.data, a.result.len, pack_usize}
         };
         int32_t status = rm_spectralest_cross_spectrum_scratch_len_f32(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "excess_variance") == 0) {
+        rm_excessvarianceargs a = {0};
+        a.y.data = read_f64(args, "y", &a.y.len);
+        a.std_dev.data = read_f64(args, "std_dev", &a.std_dev.len);
+        a.out = buffer_f64(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f64}
+        };
+        int32_t status = rm_spectralest_excess_variance(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "structure_function") == 0) {
+        rm_structurefunctionargs a = {0};
+        a.t.data = read_f64(args, "t", &a.t.len);
+        a.y.data = read_f64(args, "y", &a.y.len);
+        a.std_dev.data = read_f64(args, "std_dev", &a.std_dev.len);
+        a.lag_edges.data = read_f64(args, "lag_edges", &a.lag_edges.len);
+        a.estimator = (uint32_t)whole(scalar(args, "estimator"));
+        a.squared = buffer_f64(args, "squared");
+        a.pairs = buffer_u64(args, "pairs");
+        a.work = buffer_f64(args, "work");
+        output out[] = {
+            {"squared", a.squared.data, a.squared.len, pack_f64},
+            {"pairs", a.pairs.data, a.pairs.len, pack_u64},
+            {"work", a.work.data, a.work.len, pack_f64}
+        };
+        int32_t status = rm_spectralest_structure_function(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "interpolated_cross_correlation") == 0) {
+        rm_interpolatedcorrelationargs a = {0};
+        a.t_a.data = read_f64(args, "t_a", &a.t_a.len);
+        a.a.data = read_f64(args, "a", &a.a.len);
+        a.t_b.data = read_f64(args, "t_b", &a.t_b.len);
+        a.b.data = read_f64(args, "b", &a.b.len);
+        a.lags.data = read_f64(args, "lags", &a.lags.len);
+        a.mode = (uint32_t)whole(scalar(args, "mode"));
+        a.min_pairs = (size_t)whole(scalar(args, "min_pairs"));
+        a.correlation = buffer_f64(args, "correlation");
+        a.pairs = buffer_usize(args, "pairs");
+        output out[] = {
+            {"correlation", a.correlation.data, a.correlation.len, pack_f64},
+            {"pairs", a.pairs.data, a.pairs.len, pack_usize}
+        };
+        int32_t status = rm_spectralest_interpolated_cross_correlation(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "discrete_correlation") == 0) {
+        rm_discretecorrelationargs a = {0};
+        a.t_a.data = read_f64(args, "t_a", &a.t_a.len);
+        a.a.data = read_f64(args, "a", &a.a.len);
+        a.std_dev_a.data = read_f64(args, "std_dev_a", &a.std_dev_a.len);
+        a.t_b.data = read_f64(args, "t_b", &a.t_b.len);
+        a.b.data = read_f64(args, "b", &a.b.len);
+        a.std_dev_b.data = read_f64(args, "std_dev_b", &a.std_dev_b.len);
+        a.lag_edges.data = read_f64(args, "lag_edges", &a.lag_edges.len);
+        a.correlation = buffer_f64(args, "correlation");
+        a.std_err = buffer_f64(args, "std_err");
+        a.pairs = buffer_u64(args, "pairs");
+        a.work = buffer_f64(args, "work");
+        output out[] = {
+            {"correlation", a.correlation.data, a.correlation.len, pack_f64},
+            {"std_err", a.std_err.data, a.std_err.len, pack_f64},
+            {"pairs", a.pairs.data, a.pairs.len, pack_u64},
+            {"work", a.work.data, a.work.len, pack_f64}
+        };
+        int32_t status = rm_spectralest_discrete_correlation(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "correlation_interval") == 0) {
+        rm_correlationintervalargs a = {0};
+        a.r = (double)scalar(args, "r");
+        a.pairs = (size_t)whole(scalar(args, "pairs"));
+        a.out = buffer_f64(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f64}
+        };
+        int32_t status = rm_spectralest_correlation_interval(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "drw_covariance") == 0) {
+        rm_drwmodelargs a = {0};
+        a.x = (double)scalar(args, "x");
+        a.std_dev = (double)scalar(args, "std_dev");
+        a.tau = (double)scalar(args, "tau");
+        a.out = buffer_f64(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f64}
+        };
+        int32_t status = rm_spectralest_drw_covariance(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "drw_structure_function") == 0) {
+        rm_drwmodelargs a = {0};
+        a.x = (double)scalar(args, "x");
+        a.std_dev = (double)scalar(args, "std_dev");
+        a.tau = (double)scalar(args, "tau");
+        a.out = buffer_f64(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f64}
+        };
+        int32_t status = rm_spectralest_drw_structure_function(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "drw_power") == 0) {
+        rm_drwmodelargs a = {0};
+        a.x = (double)scalar(args, "x");
+        a.std_dev = (double)scalar(args, "std_dev");
+        a.tau = (double)scalar(args, "tau");
+        a.out = buffer_f64(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f64}
+        };
+        int32_t status = rm_spectralest_drw_power(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "drw_covariance_u") == 0) {
+        rm_drwmodeluargs a = {0};
+        a.x = (double)scalar(args, "x");
+        a.std_dev = (double)scalar(args, "std_dev");
+        a.tau = (double)scalar(args, "tau");
+        a.std_dev_u = (double)scalar(args, "std_dev_u");
+        a.tau_u = (double)scalar(args, "tau_u");
+        a.out = buffer_f64(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f64}
+        };
+        int32_t status = rm_spectralest_drw_covariance_u(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "drw_structure_function_u") == 0) {
+        rm_drwmodeluargs a = {0};
+        a.x = (double)scalar(args, "x");
+        a.std_dev = (double)scalar(args, "std_dev");
+        a.tau = (double)scalar(args, "tau");
+        a.std_dev_u = (double)scalar(args, "std_dev_u");
+        a.tau_u = (double)scalar(args, "tau_u");
+        a.out = buffer_f64(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f64}
+        };
+        int32_t status = rm_spectralest_drw_structure_function_u(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "drw_power_u") == 0) {
+        rm_drwmodeluargs a = {0};
+        a.x = (double)scalar(args, "x");
+        a.std_dev = (double)scalar(args, "std_dev");
+        a.tau = (double)scalar(args, "tau");
+        a.std_dev_u = (double)scalar(args, "std_dev_u");
+        a.tau_u = (double)scalar(args, "tau_u");
+        a.out = buffer_f64(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f64}
+        };
+        int32_t status = rm_spectralest_drw_power_u(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "bending_power_law") == 0) {
+        rm_powerlawargs a = {0};
+        a.frequency = (double)scalar(args, "frequency");
+        a.amplitude = (double)scalar(args, "amplitude");
+        a.knee_frequency = (double)scalar(args, "knee_frequency");
+        a.slope_low = (double)scalar(args, "slope_low");
+        a.slope_high = (double)scalar(args, "slope_high");
+        a.out = buffer_f64(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f64}
+        };
+        int32_t status = rm_spectralest_bending_power_law(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "broken_power_law") == 0) {
+        rm_powerlawargs a = {0};
+        a.frequency = (double)scalar(args, "frequency");
+        a.amplitude = (double)scalar(args, "amplitude");
+        a.knee_frequency = (double)scalar(args, "knee_frequency");
+        a.slope_low = (double)scalar(args, "slope_low");
+        a.slope_high = (double)scalar(args, "slope_high");
+        a.out = buffer_f64(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f64}
+        };
+        int32_t status = rm_spectralest_broken_power_law(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "drw_from_driving_amplitude") == 0) {
+        rm_drwwalkargs a = {0};
+        a.amplitude = (double)scalar(args, "amplitude");
+        a.tau = (double)scalar(args, "tau");
+        a.out = buffer_f64(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f64}
+        };
+        int32_t status = rm_spectralest_drw_from_driving_amplitude(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "drw_from_sf_infinity") == 0) {
+        rm_drwwalkargs a = {0};
+        a.amplitude = (double)scalar(args, "amplitude");
+        a.tau = (double)scalar(args, "tau");
+        a.out = buffer_f64(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f64}
+        };
+        int32_t status = rm_spectralest_drw_from_sf_infinity(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "drw_log_likelihood") == 0) {
+        rm_drwlikelihoodargs a = {0};
+        a.t.data = read_f64(args, "t", &a.t.len);
+        a.y.data = read_f64(args, "y", &a.y.len);
+        a.std_dev.data = read_f64(args, "std_dev", &a.std_dev.len);
+        a.mean = (double)scalar(args, "mean");
+        a.walk_std_dev = (double)scalar(args, "walk_std_dev");
+        a.tau = (double)scalar(args, "tau");
+        a.out = buffer_f64(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f64}
+        };
+        int32_t status = rm_spectralest_drw_log_likelihood(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "drw_fit_mean") == 0) {
+        rm_drwfitmeanargs a = {0};
+        a.t.data = read_f64(args, "t", &a.t.len);
+        a.y.data = read_f64(args, "y", &a.y.len);
+        a.std_dev.data = read_f64(args, "std_dev", &a.std_dev.len);
+        a.walk_std_dev = (double)scalar(args, "walk_std_dev");
+        a.tau = (double)scalar(args, "tau");
+        a.out = buffer_f64(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f64}
+        };
+        int32_t status = rm_spectralest_drw_fit_mean(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "drw_simulate") == 0) {
+        rm_drwsimulateargs a = {0};
+        a.t.data = read_f64(args, "t", &a.t.len);
+        a.std_dev.data = read_f64(args, "std_dev", &a.std_dev.len);
+        a.mean = (double)scalar(args, "mean");
+        a.walk_std_dev = (double)scalar(args, "walk_std_dev");
+        a.tau = (double)scalar(args, "tau");
+        a.seed = (uint64_t)whole(scalar(args, "seed"));
+        a.out = buffer_f64(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f64}
+        };
+        int32_t status = rm_spectralest_drw_simulate(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "excess_variance_f32") == 0) {
+        rm_excessvarianceargsf32 a = {0};
+        a.y.data = read_f32(args, "y", &a.y.len);
+        a.std_dev.data = read_f32(args, "std_dev", &a.std_dev.len);
+        a.out = buffer_f32(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f32}
+        };
+        int32_t status = rm_spectralest_excess_variance_f32(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "structure_function_f32") == 0) {
+        rm_structurefunctionargsf32 a = {0};
+        a.t.data = read_f32(args, "t", &a.t.len);
+        a.y.data = read_f32(args, "y", &a.y.len);
+        a.std_dev.data = read_f32(args, "std_dev", &a.std_dev.len);
+        a.lag_edges.data = read_f32(args, "lag_edges", &a.lag_edges.len);
+        a.estimator = (uint32_t)whole(scalar(args, "estimator"));
+        a.squared = buffer_f32(args, "squared");
+        a.pairs = buffer_u64(args, "pairs");
+        a.work = buffer_f64(args, "work");
+        output out[] = {
+            {"squared", a.squared.data, a.squared.len, pack_f32},
+            {"pairs", a.pairs.data, a.pairs.len, pack_u64},
+            {"work", a.work.data, a.work.len, pack_f64}
+        };
+        int32_t status = rm_spectralest_structure_function_f32(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "interpolated_cross_correlation_f32") == 0) {
+        rm_interpolatedcorrelationargsf32 a = {0};
+        a.t_a.data = read_f32(args, "t_a", &a.t_a.len);
+        a.a.data = read_f32(args, "a", &a.a.len);
+        a.t_b.data = read_f32(args, "t_b", &a.t_b.len);
+        a.b.data = read_f32(args, "b", &a.b.len);
+        a.lags.data = read_f32(args, "lags", &a.lags.len);
+        a.mode = (uint32_t)whole(scalar(args, "mode"));
+        a.min_pairs = (size_t)whole(scalar(args, "min_pairs"));
+        a.correlation = buffer_f32(args, "correlation");
+        a.pairs = buffer_usize(args, "pairs");
+        output out[] = {
+            {"correlation", a.correlation.data, a.correlation.len, pack_f32},
+            {"pairs", a.pairs.data, a.pairs.len, pack_usize}
+        };
+        int32_t status = rm_spectralest_interpolated_cross_correlation_f32(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "discrete_correlation_f32") == 0) {
+        rm_discretecorrelationargsf32 a = {0};
+        a.t_a.data = read_f32(args, "t_a", &a.t_a.len);
+        a.a.data = read_f32(args, "a", &a.a.len);
+        a.std_dev_a.data = read_f32(args, "std_dev_a", &a.std_dev_a.len);
+        a.t_b.data = read_f32(args, "t_b", &a.t_b.len);
+        a.b.data = read_f32(args, "b", &a.b.len);
+        a.std_dev_b.data = read_f32(args, "std_dev_b", &a.std_dev_b.len);
+        a.lag_edges.data = read_f32(args, "lag_edges", &a.lag_edges.len);
+        a.correlation = buffer_f32(args, "correlation");
+        a.std_err = buffer_f32(args, "std_err");
+        a.pairs = buffer_u64(args, "pairs");
+        a.work = buffer_f64(args, "work");
+        output out[] = {
+            {"correlation", a.correlation.data, a.correlation.len, pack_f32},
+            {"std_err", a.std_err.data, a.std_err.len, pack_f32},
+            {"pairs", a.pairs.data, a.pairs.len, pack_u64},
+            {"work", a.work.data, a.work.len, pack_f64}
+        };
+        int32_t status = rm_spectralest_discrete_correlation_f32(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "correlation_interval_f32") == 0) {
+        rm_correlationintervalargsf32 a = {0};
+        a.r = (float)scalar(args, "r");
+        a.pairs = (size_t)whole(scalar(args, "pairs"));
+        a.out = buffer_f32(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f32}
+        };
+        int32_t status = rm_spectralest_correlation_interval_f32(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "drw_covariance_f32") == 0) {
+        rm_drwmodelargsf32 a = {0};
+        a.x = (float)scalar(args, "x");
+        a.std_dev = (float)scalar(args, "std_dev");
+        a.tau = (float)scalar(args, "tau");
+        a.out = buffer_f32(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f32}
+        };
+        int32_t status = rm_spectralest_drw_covariance_f32(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "drw_structure_function_f32") == 0) {
+        rm_drwmodelargsf32 a = {0};
+        a.x = (float)scalar(args, "x");
+        a.std_dev = (float)scalar(args, "std_dev");
+        a.tau = (float)scalar(args, "tau");
+        a.out = buffer_f32(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f32}
+        };
+        int32_t status = rm_spectralest_drw_structure_function_f32(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "drw_power_f32") == 0) {
+        rm_drwmodelargsf32 a = {0};
+        a.x = (float)scalar(args, "x");
+        a.std_dev = (float)scalar(args, "std_dev");
+        a.tau = (float)scalar(args, "tau");
+        a.out = buffer_f32(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f32}
+        };
+        int32_t status = rm_spectralest_drw_power_f32(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "drw_covariance_u_f32") == 0) {
+        rm_drwmodeluargsf32 a = {0};
+        a.x = (float)scalar(args, "x");
+        a.std_dev = (float)scalar(args, "std_dev");
+        a.tau = (float)scalar(args, "tau");
+        a.std_dev_u = (float)scalar(args, "std_dev_u");
+        a.tau_u = (float)scalar(args, "tau_u");
+        a.out = buffer_f32(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f32}
+        };
+        int32_t status = rm_spectralest_drw_covariance_u_f32(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "drw_structure_function_u_f32") == 0) {
+        rm_drwmodeluargsf32 a = {0};
+        a.x = (float)scalar(args, "x");
+        a.std_dev = (float)scalar(args, "std_dev");
+        a.tau = (float)scalar(args, "tau");
+        a.std_dev_u = (float)scalar(args, "std_dev_u");
+        a.tau_u = (float)scalar(args, "tau_u");
+        a.out = buffer_f32(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f32}
+        };
+        int32_t status = rm_spectralest_drw_structure_function_u_f32(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "drw_power_u_f32") == 0) {
+        rm_drwmodeluargsf32 a = {0};
+        a.x = (float)scalar(args, "x");
+        a.std_dev = (float)scalar(args, "std_dev");
+        a.tau = (float)scalar(args, "tau");
+        a.std_dev_u = (float)scalar(args, "std_dev_u");
+        a.tau_u = (float)scalar(args, "tau_u");
+        a.out = buffer_f32(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f32}
+        };
+        int32_t status = rm_spectralest_drw_power_u_f32(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "bending_power_law_f32") == 0) {
+        rm_powerlawargsf32 a = {0};
+        a.frequency = (float)scalar(args, "frequency");
+        a.amplitude = (float)scalar(args, "amplitude");
+        a.knee_frequency = (float)scalar(args, "knee_frequency");
+        a.slope_low = (float)scalar(args, "slope_low");
+        a.slope_high = (float)scalar(args, "slope_high");
+        a.out = buffer_f32(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f32}
+        };
+        int32_t status = rm_spectralest_bending_power_law_f32(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "broken_power_law_f32") == 0) {
+        rm_powerlawargsf32 a = {0};
+        a.frequency = (float)scalar(args, "frequency");
+        a.amplitude = (float)scalar(args, "amplitude");
+        a.knee_frequency = (float)scalar(args, "knee_frequency");
+        a.slope_low = (float)scalar(args, "slope_low");
+        a.slope_high = (float)scalar(args, "slope_high");
+        a.out = buffer_f32(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f32}
+        };
+        int32_t status = rm_spectralest_broken_power_law_f32(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "drw_from_driving_amplitude_f32") == 0) {
+        rm_drwwalkargsf32 a = {0};
+        a.amplitude = (float)scalar(args, "amplitude");
+        a.tau = (float)scalar(args, "tau");
+        a.out = buffer_f32(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f32}
+        };
+        int32_t status = rm_spectralest_drw_from_driving_amplitude_f32(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "drw_from_sf_infinity_f32") == 0) {
+        rm_drwwalkargsf32 a = {0};
+        a.amplitude = (float)scalar(args, "amplitude");
+        a.tau = (float)scalar(args, "tau");
+        a.out = buffer_f32(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f32}
+        };
+        int32_t status = rm_spectralest_drw_from_sf_infinity_f32(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "drw_log_likelihood_f32") == 0) {
+        rm_drwlikelihoodargsf32 a = {0};
+        a.t.data = read_f32(args, "t", &a.t.len);
+        a.y.data = read_f32(args, "y", &a.y.len);
+        a.std_dev.data = read_f32(args, "std_dev", &a.std_dev.len);
+        a.mean = (float)scalar(args, "mean");
+        a.walk_std_dev = (float)scalar(args, "walk_std_dev");
+        a.tau = (float)scalar(args, "tau");
+        a.out = buffer_f32(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f32}
+        };
+        int32_t status = rm_spectralest_drw_log_likelihood_f32(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "drw_fit_mean_f32") == 0) {
+        rm_drwfitmeanargsf32 a = {0};
+        a.t.data = read_f32(args, "t", &a.t.len);
+        a.y.data = read_f32(args, "y", &a.y.len);
+        a.std_dev.data = read_f32(args, "std_dev", &a.std_dev.len);
+        a.walk_std_dev = (float)scalar(args, "walk_std_dev");
+        a.tau = (float)scalar(args, "tau");
+        a.out = buffer_f32(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f32}
+        };
+        int32_t status = rm_spectralest_drw_fit_mean_f32(a, &detail);
+        return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
+    }
+    if (strcmp(op, "drw_simulate_f32") == 0) {
+        rm_drwsimulateargsf32 a = {0};
+        a.t.data = read_f32(args, "t", &a.t.len);
+        a.std_dev.data = read_f32(args, "std_dev", &a.std_dev.len);
+        a.mean = (float)scalar(args, "mean");
+        a.walk_std_dev = (float)scalar(args, "walk_std_dev");
+        a.tau = (float)scalar(args, "tau");
+        a.seed = (uint64_t)whole(scalar(args, "seed"));
+        a.out = buffer_f32(args, "out");
+        output out[] = {
+            {"out", a.out.data, a.out.len, pack_f32}
+        };
+        int32_t status = rm_spectralest_drw_simulate_f32(a, &detail);
         return result(status, &detail, out, sizeof(out)/sizeof(out[0]));
     }
     Rf_error("unknown C operation: %s", op);

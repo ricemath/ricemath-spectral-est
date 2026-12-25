@@ -23,6 +23,8 @@ typedef struct { const float *data; size_t len; } rm_view_f32;
 typedef struct { float *data; size_t len; float *staging; } rm_buffer_f32;
 typedef struct { const size_t *data; size_t len; } rm_view_usize;
 typedef struct { size_t *data; size_t len; size_t *staging; } rm_buffer_usize;
+typedef struct { const uint64_t *data; size_t len; } rm_view_u64;
+typedef struct { uint64_t *data; size_t len; uint64_t *staging; } rm_buffer_u64;
 typedef struct { const rm_complex_f64 *data; size_t len; } rm_view_complex_f64;
 typedef struct { rm_complex_f64 *data; size_t len; rm_complex_f64 *staging; } rm_buffer_complex_f64;
 typedef struct { const rm_complex_f32 *data; size_t len; } rm_view_complex_f32;
@@ -515,6 +517,200 @@ typedef struct {
     size_t n;
     rm_buffer_usize result;
 } rm_crossscratchlenargsf32;
+typedef struct {
+    rm_view_f64 y;
+    rm_view_f64 std_dev;
+    rm_buffer_f64 out;
+} rm_excessvarianceargs;
+typedef struct {
+    rm_view_f64 t;
+    rm_view_f64 y;
+    rm_view_f64 std_dev;
+    rm_view_f64 lag_edges;
+    uint32_t estimator;
+    rm_buffer_f64 squared;
+    rm_buffer_u64 pairs;
+    rm_buffer_f64 work;
+} rm_structurefunctionargs;
+typedef struct {
+    rm_view_f64 t_a;
+    rm_view_f64 a;
+    rm_view_f64 t_b;
+    rm_view_f64 b;
+    rm_view_f64 lags;
+    uint32_t mode;
+    size_t min_pairs;
+    rm_buffer_f64 correlation;
+    rm_buffer_usize pairs;
+} rm_interpolatedcorrelationargs;
+typedef struct {
+    rm_view_f64 t_a;
+    rm_view_f64 a;
+    rm_view_f64 std_dev_a;
+    rm_view_f64 t_b;
+    rm_view_f64 b;
+    rm_view_f64 std_dev_b;
+    rm_view_f64 lag_edges;
+    rm_buffer_f64 correlation;
+    rm_buffer_f64 std_err;
+    rm_buffer_u64 pairs;
+    rm_buffer_f64 work;
+} rm_discretecorrelationargs;
+typedef struct {
+    double r;
+    size_t pairs;
+    rm_buffer_f64 out;
+} rm_correlationintervalargs;
+typedef struct {
+    double x;
+    double std_dev;
+    double tau;
+    rm_buffer_f64 out;
+} rm_drwmodelargs;
+typedef struct {
+    double x;
+    double std_dev;
+    double tau;
+    double std_dev_u;
+    double tau_u;
+    rm_buffer_f64 out;
+} rm_drwmodeluargs;
+typedef struct {
+    double frequency;
+    double amplitude;
+    double knee_frequency;
+    double slope_low;
+    double slope_high;
+    rm_buffer_f64 out;
+} rm_powerlawargs;
+typedef struct {
+    double amplitude;
+    double tau;
+    rm_buffer_f64 out;
+} rm_drwwalkargs;
+typedef struct {
+    rm_view_f64 t;
+    rm_view_f64 y;
+    rm_view_f64 std_dev;
+    double mean;
+    double walk_std_dev;
+    double tau;
+    rm_buffer_f64 out;
+} rm_drwlikelihoodargs;
+typedef struct {
+    rm_view_f64 t;
+    rm_view_f64 y;
+    rm_view_f64 std_dev;
+    double walk_std_dev;
+    double tau;
+    rm_buffer_f64 out;
+} rm_drwfitmeanargs;
+typedef struct {
+    rm_view_f64 t;
+    rm_view_f64 std_dev;
+    double mean;
+    double walk_std_dev;
+    double tau;
+    uint64_t seed;
+    rm_buffer_f64 out;
+} rm_drwsimulateargs;
+typedef struct {
+    rm_view_f32 y;
+    rm_view_f32 std_dev;
+    rm_buffer_f32 out;
+} rm_excessvarianceargsf32;
+typedef struct {
+    rm_view_f32 t;
+    rm_view_f32 y;
+    rm_view_f32 std_dev;
+    rm_view_f32 lag_edges;
+    uint32_t estimator;
+    rm_buffer_f32 squared;
+    rm_buffer_u64 pairs;
+    rm_buffer_f64 work;
+} rm_structurefunctionargsf32;
+typedef struct {
+    rm_view_f32 t_a;
+    rm_view_f32 a;
+    rm_view_f32 t_b;
+    rm_view_f32 b;
+    rm_view_f32 lags;
+    uint32_t mode;
+    size_t min_pairs;
+    rm_buffer_f32 correlation;
+    rm_buffer_usize pairs;
+} rm_interpolatedcorrelationargsf32;
+typedef struct {
+    rm_view_f32 t_a;
+    rm_view_f32 a;
+    rm_view_f32 std_dev_a;
+    rm_view_f32 t_b;
+    rm_view_f32 b;
+    rm_view_f32 std_dev_b;
+    rm_view_f32 lag_edges;
+    rm_buffer_f32 correlation;
+    rm_buffer_f32 std_err;
+    rm_buffer_u64 pairs;
+    rm_buffer_f64 work;
+} rm_discretecorrelationargsf32;
+typedef struct {
+    float r;
+    size_t pairs;
+    rm_buffer_f32 out;
+} rm_correlationintervalargsf32;
+typedef struct {
+    float x;
+    float std_dev;
+    float tau;
+    rm_buffer_f32 out;
+} rm_drwmodelargsf32;
+typedef struct {
+    float x;
+    float std_dev;
+    float tau;
+    float std_dev_u;
+    float tau_u;
+    rm_buffer_f32 out;
+} rm_drwmodeluargsf32;
+typedef struct {
+    float frequency;
+    float amplitude;
+    float knee_frequency;
+    float slope_low;
+    float slope_high;
+    rm_buffer_f32 out;
+} rm_powerlawargsf32;
+typedef struct {
+    float amplitude;
+    float tau;
+    rm_buffer_f32 out;
+} rm_drwwalkargsf32;
+typedef struct {
+    rm_view_f32 t;
+    rm_view_f32 y;
+    rm_view_f32 std_dev;
+    float mean;
+    float walk_std_dev;
+    float tau;
+    rm_buffer_f32 out;
+} rm_drwlikelihoodargsf32;
+typedef struct {
+    rm_view_f32 t;
+    rm_view_f32 y;
+    rm_view_f32 std_dev;
+    float walk_std_dev;
+    float tau;
+    rm_buffer_f32 out;
+} rm_drwfitmeanargsf32;
+typedef struct {
+    rm_view_f32 t;
+    rm_view_f32 std_dev;
+    float mean;
+    float walk_std_dev;
+    float tau;
+    uint64_t seed;
+    rm_buffer_f32 out;
+} rm_drwsimulateargsf32;
 int32_t rm_spectralest_cosine_window(rm_cosinewindowargs a, rm_detail *detail);
 int32_t rm_spectralest_polar(rm_polarargs a, rm_detail *detail);
 int32_t rm_spectralest_kaiser(rm_kaiserargs a, rm_detail *detail);
@@ -583,6 +779,42 @@ int32_t rm_spectralest_transfer_h1_f32(rm_crossargsf32 a, rm_detail *detail);
 int32_t rm_spectralest_transfer_h2_f32(rm_crossargsf32 a, rm_detail *detail);
 int32_t rm_spectralest_coherence_f32(rm_coherenceargsf32 a, rm_detail *detail);
 int32_t rm_spectralest_cross_spectrum_scratch_len_f32(rm_crossscratchlenargsf32 a, rm_detail *detail);
+int32_t rm_spectralest_excess_variance(rm_excessvarianceargs a, rm_detail *detail);
+int32_t rm_spectralest_structure_function(rm_structurefunctionargs a, rm_detail *detail);
+int32_t rm_spectralest_interpolated_cross_correlation(rm_interpolatedcorrelationargs a, rm_detail *detail);
+int32_t rm_spectralest_discrete_correlation(rm_discretecorrelationargs a, rm_detail *detail);
+int32_t rm_spectralest_correlation_interval(rm_correlationintervalargs a, rm_detail *detail);
+int32_t rm_spectralest_drw_covariance(rm_drwmodelargs a, rm_detail *detail);
+int32_t rm_spectralest_drw_structure_function(rm_drwmodelargs a, rm_detail *detail);
+int32_t rm_spectralest_drw_power(rm_drwmodelargs a, rm_detail *detail);
+int32_t rm_spectralest_drw_covariance_u(rm_drwmodeluargs a, rm_detail *detail);
+int32_t rm_spectralest_drw_structure_function_u(rm_drwmodeluargs a, rm_detail *detail);
+int32_t rm_spectralest_drw_power_u(rm_drwmodeluargs a, rm_detail *detail);
+int32_t rm_spectralest_bending_power_law(rm_powerlawargs a, rm_detail *detail);
+int32_t rm_spectralest_broken_power_law(rm_powerlawargs a, rm_detail *detail);
+int32_t rm_spectralest_drw_from_driving_amplitude(rm_drwwalkargs a, rm_detail *detail);
+int32_t rm_spectralest_drw_from_sf_infinity(rm_drwwalkargs a, rm_detail *detail);
+int32_t rm_spectralest_drw_log_likelihood(rm_drwlikelihoodargs a, rm_detail *detail);
+int32_t rm_spectralest_drw_fit_mean(rm_drwfitmeanargs a, rm_detail *detail);
+int32_t rm_spectralest_drw_simulate(rm_drwsimulateargs a, rm_detail *detail);
+int32_t rm_spectralest_excess_variance_f32(rm_excessvarianceargsf32 a, rm_detail *detail);
+int32_t rm_spectralest_structure_function_f32(rm_structurefunctionargsf32 a, rm_detail *detail);
+int32_t rm_spectralest_interpolated_cross_correlation_f32(rm_interpolatedcorrelationargsf32 a, rm_detail *detail);
+int32_t rm_spectralest_discrete_correlation_f32(rm_discretecorrelationargsf32 a, rm_detail *detail);
+int32_t rm_spectralest_correlation_interval_f32(rm_correlationintervalargsf32 a, rm_detail *detail);
+int32_t rm_spectralest_drw_covariance_f32(rm_drwmodelargsf32 a, rm_detail *detail);
+int32_t rm_spectralest_drw_structure_function_f32(rm_drwmodelargsf32 a, rm_detail *detail);
+int32_t rm_spectralest_drw_power_f32(rm_drwmodelargsf32 a, rm_detail *detail);
+int32_t rm_spectralest_drw_covariance_u_f32(rm_drwmodeluargsf32 a, rm_detail *detail);
+int32_t rm_spectralest_drw_structure_function_u_f32(rm_drwmodeluargsf32 a, rm_detail *detail);
+int32_t rm_spectralest_drw_power_u_f32(rm_drwmodeluargsf32 a, rm_detail *detail);
+int32_t rm_spectralest_bending_power_law_f32(rm_powerlawargsf32 a, rm_detail *detail);
+int32_t rm_spectralest_broken_power_law_f32(rm_powerlawargsf32 a, rm_detail *detail);
+int32_t rm_spectralest_drw_from_driving_amplitude_f32(rm_drwwalkargsf32 a, rm_detail *detail);
+int32_t rm_spectralest_drw_from_sf_infinity_f32(rm_drwwalkargsf32 a, rm_detail *detail);
+int32_t rm_spectralest_drw_log_likelihood_f32(rm_drwlikelihoodargsf32 a, rm_detail *detail);
+int32_t rm_spectralest_drw_fit_mean_f32(rm_drwfitmeanargsf32 a, rm_detail *detail);
+int32_t rm_spectralest_drw_simulate_f32(rm_drwsimulateargsf32 a, rm_detail *detail);
 #ifdef __cplusplus
 }
 #endif

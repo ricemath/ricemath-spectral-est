@@ -13,7 +13,7 @@ HEADER = (ROOT / 'capi/include/ricemath_spectral_est.h').read_text()
 
 SCALARS = {'double': (8, 'COMP-2'), 'float': (4, 'COMP-1'),
            'size_t': (8, 'BINARY-DOUBLE UNSIGNED'), 'uint32_t': (4, 'BINARY-LONG UNSIGNED'),
-           'int32_t': (4, 'BINARY-LONG')}
+           'int32_t': (4, 'BINARY-LONG'), 'uint64_t': (8, 'BINARY-DOUBLE UNSIGNED')}
 
 
 def up(name):
@@ -108,6 +108,8 @@ def element(typ):
     e = typ.split('_', 2)[2]
     if e in ('f64', 'f32', 'usize'):
         return e, 1
+    if e == 'u64':
+        return 'usize', 1
     base, _, prec = e.rpartition('_')
     return prec, {'complex': 2, 'complexvariance': 3, 'polar': 4, 'toneresult': 2}[base]
 
@@ -116,11 +118,33 @@ def is_array(typ):
     return typ.startswith(('rm_view_', 'rm_buffer_'))
 
 
+def _v(*names):
+    return {k: 16 for k in names}
+
+
+# Lengths of the light-curve and damped-random-walk cases, as in r/tests/oracle.c.
+NEW_SIZES = {
+    'excess_variance': {**_v('y', 'std_dev'), 'out': 8},
+    'structure_function': {**_v('t', 'y', 'std_dev'), 'lag_edges': 4, 'squared': 3, 'pairs': 3, 'work': 9},
+    'interpolated_cross_correlation': {**_v('t_a', 'a', 't_b', 'b'), 'lags': 3, 'correlation': 3, 'pairs': 3},
+    'discrete_correlation': {**_v('t_a', 'a', 'std_dev_a', 't_b', 'b', 'std_dev_b'), 'lag_edges': 4,
+                             'correlation': 3, 'std_err': 3, 'pairs': 3, 'work': 6},
+    'correlation_interval': {'out': 2},
+    'drw_covariance': {'out': 1}, 'drw_structure_function': {'out': 1}, 'drw_power': {'out': 1},
+    'drw_covariance_u': {'out': 2}, 'drw_structure_function_u': {'out': 2}, 'drw_power_u': {'out': 2},
+    'bending_power_law': {'out': 1}, 'broken_power_law': {'out': 1},
+    'drw_from_driving_amplitude': {'out': 2}, 'drw_from_sf_infinity': {'out': 2},
+    'drw_log_likelihood': {**_v('t', 'y', 'std_dev'), 'out': 1},
+    'drw_fit_mean': {**_v('t', 'y', 'std_dev'), 'out': 3},
+    'drw_simulate': {**_v('t', 'std_dev'), 'out': 16},
+}
+
+
 def sizes(op, name):
     base = op.removesuffix('_f32')
     n = {'x': 16, 'y': 16, 't': 16, 'std_dev': 1, 'frequencies': 3, 'window': 8, 'scratch': 8192,
          'work': 8192, 'power': 9, 'uncertainty_std_dev': 9, 'bias': 9, 'degrees_of_freedom': 9,
-         'result': 1, 'used': 1, 'archive': 16, 'ratios': 2, 'f': 9, 'variance': 16, 'out': 16}[name]
+         'result': 1, 'used': 1, 'archive': 16, 'ratios': 2, 'f': 9, 'variance': 16, 'out': 16}.get(name, 16)
     if name in ('power', 'uncertainty_std_dev', 'bias', 'degrees_of_freedom'):
         n = 3 if base.startswith('lomb') else 5 if base.startswith('welch') else 9
     if name == 'out':
@@ -135,7 +159,7 @@ def sizes(op, name):
         n = 5
     if name == 'out' and base == 'istft':
         n = 8
-    return n
+    return NEW_SIZES.get(base, {}).get(name, n)
 
 
 def view_len(op, name):
@@ -147,12 +171,19 @@ def view_len(op, name):
 
 SCALAR_VALUES = {'window': 1, 'symmetry': 1, 'beta': 2, 'half_bandwidth': 2.5, 'rate': 2,
                  'overlap': 4, 'detrend': 1, 'scaling': 0, 'hop': 2, 'taper_count': 3,
-                 'weighting': 1, 'terms': 1, 'n': 8, 'fit_mean': 1, 'power': 0.5, 'samples': 16}
+                 'weighting': 1, 'terms': 1, 'n': 8, 'fit_mean': 1, 'power': 0.5, 'samples': 16,
+                 'estimator': 0, 'mode': 2, 'min_pairs': 3, 'r': 0.5, 'pairs': 10, 'x': 1.0,
+                 'std_dev': 1.5, 'tau': 2.0, 'std_dev_u': 0.1, 'tau_u': 0.1, 'frequency': 1.0,
+                 'amplitude': 3.0, 'knee_frequency': 1.0, 'slope_low': 1.0, 'slope_high': 2.0,
+                 'mean': 0.5, 'walk_std_dev': 1.0, 'seed': 7}
 
 
 def short(op):
     """COBOL program names hold at most 31 characters: shorten the longest C name."""
-    return op.replace('cross_spectrum_scratch_len', 'cross_scratch_len')
+    return (op.replace('cross_spectrum_scratch_len', 'cross_scratch_len')
+            .replace('interpolated_cross_correlation', 'interp_cross_corr')
+            .replace('drw_structure_function_u', 'drw_struct_function_u')
+            .replace('drw_from_driving_amplitude', 'drw_from_driving_amp'))
 
 
 def scalar_value(op, name):
@@ -200,7 +231,10 @@ def fill_lines(op, name, typ, arr, n):
                     f'        COMPUTE {arr}-E(2 * I - 1) = FUNCTION COS({angle})',
                     f'        COMPUTE {arr}-E(2 * I) = FUNCTION SIN({angle})', '    END-PERFORM']
         return out
-    expr = {'window': '1', 'std_dev': '0.1', 'frequencies': '0.1 + 0.1 * (I - 1)',
+    expr = {'window': '1', 'std_dev': '0.1', 'std_dev_a': '0.1', 'std_dev_b': '0.1',
+            'frequencies': '0.1 + 0.1 * (I - 1)', 'lags': '0.5 * (I - 1)',
+            'lag_edges': '2.0 * (I - 1)',
+            't_a': '(I - 1) + 0.01 * FUNCTION SIN(I - 1)', 't_b': '(I - 1) + 0.01 * FUNCTION SIN(I - 1)',
             't': '(I - 1) + 0.01 * FUNCTION SIN(I - 1)'}.get(
                 name, 'FUNCTION SIN(0.7 * (I - 1)) + 0.1 * (I - 1)')
     return [f'    PERFORM VARYING I FROM 1 BY 1 UNTIL I > {n}',

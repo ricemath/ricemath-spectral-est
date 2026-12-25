@@ -28,3 +28,9 @@ The tests compare with `tests/fixtures/drw.tsv` (from `tools/oracle/gen_drw.py`,
 - `docs/uncertainty-scope.md` does not exist in the repository, so it is not changed.
 - Zu, Kochanek, Kozlowski & Udalski 2013 (arXiv:1202.3783, key `zu2013_drw_covariance_psd`) is not in `docs/sources/` (the fetch was not done). No equation is taken from it. Its covariance and power equal those of Kelly et al. 2009 (Eq. 1 and 2, `read: direct`), and the structure function follows from `SF^2 = 2 (C(0) - C(lag))`. Fetch it to add its citation.
 - The Kelly et al. likelihood recursion (Eq. 6 to 12) is written in the form of the task with `P = sigma^2 (1 - r^2) + r^2 P s^2 / F`. The tests prove it equals the dense form; the paper's printed equations were not retyped one by one.
+
+## Languages
+
+C: all functions of the list above (`rm_spectralest_drw_*`, `rm_spectralest_bending_power_law`, `rm_spectralest_broken_power_law`, and the `_f32` forms). A walk is two scalars `walk_std_dev` and `tau` in each request. No other language has them yet: C#, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL are open.
+
+Languages with these functions now: C, C#, Java, Python (the ctypes module; the repository has no pyo3 module), Perl and R. Open: MATLAB and Octave (no length rule in `tools/matlab/gen_mex.py` yet), Fortran, COBOL. There is no `excel-xll/` folder.

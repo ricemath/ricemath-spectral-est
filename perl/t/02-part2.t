@@ -41,7 +41,8 @@ sub check_error {
 
 subtest 'export list' => sub {
     is( scalar @Math::RiceMath::SpectralEst::EXPORT_OK,
-        50, 'parts 2 and 3: 25 functions and 25 twins' );
+        86,
+        'parts 2 and 3: 25 functions and 25 twins, and 18 light-curve functions with 18 twins' );
     for my $name (@Math::RiceMath::SpectralEst::EXPORT_OK) {
         ok( $pkg->can($name), "$name is defined" );
     }

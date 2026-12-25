@@ -316,3 +316,155 @@ coherence <- function(x, y, rate, window, overlap = 0, detrend = "constant", sca
                       precision = "double") {
   .cross_call("coherence", .cross_args(x, y, rate, window, overlap, detrend, scaling, precision), FALSE, precision)
 }
+.seed <- function(x) {
+  if (!is.numeric(x) || length(x) != 1L || !is.finite(x) || x < 0 || x > 2^53 || x != floor(x))
+    .fail("seed", "must be a nonnegative whole number at most 2^53")
+  as.double(x)
+}
+.scalar <- function(x, name) {
+  if (!is.numeric(x) || is.complex(x) || length(x) != 1L) .fail(name, "must be one real number")
+  as.double(x)
+}
+.bins <- function(lag_edges) max(length(lag_edges) - 1, 0)
+#' Find the excess variance of a light curve, in the unit of y squared. Rejected inputs raise spectralest_error.
+#' @examples
+#' excess_variance(c(1, 2, 3, 2), rep(0.1, 4))
+excess_variance <- function(y, std_dev, precision = "double") {
+  r <- .call("excess_variance", list(y = .real(y, "y"), std_dev = .real(std_dev, "std_dev"), out = .zeros(8)), precision)$out
+  names(r) <- c("mean", "variance", "noise_variance", "excess_variance", "normalized", "normalized_std_err",
+                "fractional_variability", "fractional_variability_std_err")
+  r
+}
+#' Find the squared structure function of the lag bins. Rejected inputs raise spectralest_error.
+#' @examples
+#' structure_function(0:7, sin(0:7), rep(0.1, 8), c(0, 2, 4, 8))
+structure_function <- function(t, y, std_dev, lag_edges, estimator = "root_mean_square", precision = "double") {
+  m <- .bins(lag_edges)
+  r <- .call("structure_function", list(t = .real(t, "t"), y = .real(y, "y"), std_dev = .real(std_dev, "std_dev"),
+      lag_edges = .real(lag_edges, "lag_edges"), estimator = .pick(estimator, c("root_mean_square", "mean_absolute"), "estimator"),
+      squared = .zeros(m), pairs = .zeros(m), work = .zeros(3 * m)), precision)
+  list(squared = r$squared, pairs = r$pairs)
+}
+#' Find the correlation of two light curves at each lag, with linear interpolation. Rejected inputs raise spectralest_error.
+#' @examples
+#' interpolated_cross_correlation(0:7, sin(0:7), 0:7, sin(0:7), c(0, 1), min_pairs = 3)
+interpolated_cross_correlation <- function(t_a, a, t_b, b, lags, mode = "both", min_pairs = 3, precision = "double") {
+  r <- .call("interpolated_cross_correlation", list(t_a = .real(t_a, "t_a"), a = .real(a, "a"), t_b = .real(t_b, "t_b"),
+      b = .real(b, "b"), lags = .real(lags, "lags"), mode = .pick(mode, c("first", "second", "both"), "mode"),
+      min_pairs = .whole(min_pairs, "min_pairs"), correlation = .zeros(length(lags)), pairs = .zeros(length(lags))), precision)
+  list(correlation = r$correlation, pairs = r$pairs)
+}
+#' Find the discrete correlation function of two light curves in lag bins. Rejected inputs raise spectralest_error.
+#' @examples
+#' discrete_correlation(0:7, sin(0:7), rep(0.1, 8), 0:7, sin(0:7), rep(0.1, 8), c(-0.5, 0.5, 2.5))
+discrete_correlation <- function(t_a, a, std_dev_a, t_b, b, std_dev_b, lag_edges, precision = "double") {
+  m <- .bins(lag_edges)
+  r <- .call("discrete_correlation", list(t_a = .real(t_a, "t_a"), a = .real(a, "a"), std_dev_a = .real(std_dev_a, "std_dev_a"),
+      t_b = .real(t_b, "t_b"), b = .real(b, "b"), std_dev_b = .real(std_dev_b, "std_dev_b"),
+      lag_edges = .real(lag_edges, "lag_edges"), correlation = .zeros(m), std_err = .zeros(m), pairs = .zeros(m),
+      work = .zeros(2 * m)), precision)
+  list(correlation = r$correlation, std_err = r$std_err, pairs = r$pairs)
+}
+#' Find the lower and upper error of a correlation coefficient. Rejected inputs raise spectralest_error.
+#' @examples
+#' correlation_interval(0.5, 10)
+correlation_interval <- function(r, pairs, precision = "double") {
+  out <- .call("correlation_interval", list(r = .scalar(r, "r"), pairs = .whole(pairs, "pairs"), out = .zeros(2)), precision)$out
+  names(out) <- c("lower_error", "upper_error")
+  out
+}
+.drw_model <- function(op, x, std_dev, tau, precision) {
+  .call(op, list(x = .scalar(x, "x"), std_dev = .scalar(std_dev, "std_dev"), tau = .scalar(tau, "tau"), out = .zeros(1)), precision)$out
+}
+.drw_model_u <- function(op, x, std_dev, tau, std_dev_u, tau_u, precision) {
+  out <- .call(op, list(x = .scalar(x, "x"), std_dev = .scalar(std_dev, "std_dev"), tau = .scalar(tau, "tau"),
+      std_dev_u = .scalar(std_dev_u, "std_dev_u"), tau_u = .scalar(tau_u, "tau_u"), out = .zeros(2)), precision)$out
+  names(out) <- c("value", "std_dev")
+  out
+}
+#' Give the damped random walk covariance at a lag. Rejected inputs raise spectralest_error.
+#' @examples
+#' drw_covariance(1, 1.5, 2)
+drw_covariance <- function(x, std_dev, tau, precision = "double") .drw_model("drw_covariance", x, std_dev, tau, precision)
+#' Give the damped random walk structure function (not squared) at a lag.
+#' @examples
+#' drw_structure_function(1, 1.5, 2)
+drw_structure_function <- function(x, std_dev, tau, precision = "double") .drw_model("drw_structure_function", x, std_dev, tau, precision)
+#' Give the damped random walk power density at a frequency.
+#' @examples
+#' drw_power(1, 1.5, 2)
+drw_power <- function(x, std_dev, tau, precision = "double") .drw_model("drw_power", x, std_dev, tau, precision)
+#' Give the damped random walk covariance with its standard uncertainty.
+#' @examples
+#' drw_covariance_u(1, 1.5, 2, 0.1, 0.1)
+drw_covariance_u <- function(x, std_dev, tau, std_dev_u, tau_u, precision = "double") {
+  .drw_model_u("drw_covariance_u", x, std_dev, tau, std_dev_u, tau_u, precision)
+}
+#' Give the damped random walk structure function with its standard uncertainty.
+#' @examples
+#' drw_structure_function_u(1, 1.5, 2, 0.1, 0.1)
+drw_structure_function_u <- function(x, std_dev, tau, std_dev_u, tau_u, precision = "double") {
+  .drw_model_u("drw_structure_function_u", x, std_dev, tau, std_dev_u, tau_u, precision)
+}
+#' Give the damped random walk power density with its standard uncertainty.
+#' @examples
+#' drw_power_u(1, 1.5, 2, 0.1, 0.1)
+drw_power_u <- function(x, std_dev, tau, std_dev_u, tau_u, precision = "double") {
+  .drw_model_u("drw_power_u", x, std_dev, tau, std_dev_u, tau_u, precision)
+}
+.power_law <- function(op, frequency, amplitude, knee_frequency, slope_low, slope_high, precision) {
+  .call(op, list(frequency = .scalar(frequency, "frequency"), amplitude = .scalar(amplitude, "amplitude"),
+      knee_frequency = .scalar(knee_frequency, "knee_frequency"), slope_low = .scalar(slope_low, "slope_low"),
+      slope_high = .scalar(slope_high, "slope_high"), out = .zeros(1)), precision)$out
+}
+#' Give a bending power law with an amplitude, a knee frequency and two slopes.
+#' @examples
+#' bending_power_law(1, 3, 1, 1, 2)
+bending_power_law <- function(frequency, amplitude, knee_frequency, slope_low, slope_high, precision = "double") {
+  .power_law("bending_power_law", frequency, amplitude, knee_frequency, slope_low, slope_high, precision)
+}
+#' Give a broken power law with an amplitude, a break frequency and two slopes.
+#' @examples
+#' broken_power_law(1, 3, 1, 1, 2)
+broken_power_law <- function(frequency, amplitude, knee_frequency, slope_low, slope_high, precision = "double") {
+  .power_law("broken_power_law", frequency, amplitude, knee_frequency, slope_low, slope_high, precision)
+}
+.walk <- function(op, amplitude, tau, precision) {
+  out <- .call(op, list(amplitude = .scalar(amplitude, "amplitude"), tau = .scalar(tau, "tau"), out = .zeros(2)), precision)$out
+  names(out) <- c("std_dev", "tau")
+  out
+}
+#' Make a damped random walk from the driving amplitude and the damping time.
+#' @examples
+#' drw_from_driving_amplitude(3, 2)
+drw_from_driving_amplitude <- function(amplitude, tau, precision = "double") .walk("drw_from_driving_amplitude", amplitude, tau, precision)
+#' Make a damped random walk from the structure function at infinite lag and the damping time.
+#' @examples
+#' drw_from_sf_infinity(3, 2)
+drw_from_sf_infinity <- function(amplitude, tau, precision = "double") .walk("drw_from_sf_infinity", amplitude, tau, precision)
+#' Give the log-likelihood of a light curve for a damped random walk with a known mean.
+#' @examples
+#' drw_log_likelihood(0:7, sin(0:7), rep(0.1, 8), 0.5, 1, 2)
+drw_log_likelihood <- function(t, y, std_dev, mean, walk_std_dev, tau, precision = "double") {
+  .call("drw_log_likelihood", list(t = .real(t, "t"), y = .real(y, "y"), std_dev = .real(std_dev, "std_dev"),
+      mean = .scalar(mean, "mean"), walk_std_dev = .scalar(walk_std_dev, "walk_std_dev"), tau = .scalar(tau, "tau"),
+      out = .zeros(1)), precision)$out
+}
+#' Find the best mean of a light curve for a damped random walk, its standard error and the log-likelihood.
+#' @examples
+#' drw_fit_mean(0:7, sin(0:7), rep(0.1, 8), 1, 2)
+drw_fit_mean <- function(t, y, std_dev, walk_std_dev, tau, precision = "double") {
+  out <- .call("drw_fit_mean", list(t = .real(t, "t"), y = .real(y, "y"), std_dev = .real(std_dev, "std_dev"),
+      walk_std_dev = .scalar(walk_std_dev, "walk_std_dev"), tau = .scalar(tau, "tau"), out = .zeros(3)), precision)$out
+  names(out) <- c("mean", "std_err", "log_likelihood")
+  out
+}
+#' Simulate a damped random walk at the times t. The same seed gives the same values.
+#' @examples
+#' drw_simulate(0:7, rep(0.1, 8), 0.5, 1, 2, 7)
+drw_simulate <- function(t, std_dev, mean, walk_std_dev, tau, seed, precision = "double") {
+  t <- .real(t, "t")
+  .call("drw_simulate", list(t = t, std_dev = .real(std_dev, "std_dev"), mean = .scalar(mean, "mean"),
+      walk_std_dev = .scalar(walk_std_dev, "walk_std_dev"), tau = .scalar(tau, "tau"), seed = .seed(seed),
+      out = .zeros(length(t))), precision)$out
+}

@@ -274,3 +274,147 @@ int32_t rmc_coherence_f32(const rm_coherenceargsf32 *a, rm_detail *detail)
 int32_t rmc_cross_scratch_len_f32(const rm_crossscratchlenargsf32 *a, rm_detail *detail);
 int32_t rmc_cross_scratch_len_f32(const rm_crossscratchlenargsf32 *a, rm_detail *detail)
 { return rm_spectralest_cross_spectrum_scratch_len_f32(*a, detail); }
+
+int32_t rmc_excess_variance(const rm_excessvarianceargs *a, rm_detail *detail);
+int32_t rmc_excess_variance(const rm_excessvarianceargs *a, rm_detail *detail)
+{ return rm_spectralest_excess_variance(*a, detail); }
+
+int32_t rmc_structure_function(const rm_structurefunctionargs *a, rm_detail *detail);
+int32_t rmc_structure_function(const rm_structurefunctionargs *a, rm_detail *detail)
+{ return rm_spectralest_structure_function(*a, detail); }
+
+int32_t rmc_interp_cross_corr(const rm_interpolatedcorrelationargs *a, rm_detail *detail);
+int32_t rmc_interp_cross_corr(const rm_interpolatedcorrelationargs *a, rm_detail *detail)
+{ return rm_spectralest_interpolated_cross_correlation(*a, detail); }
+
+int32_t rmc_discrete_correlation(const rm_discretecorrelationargs *a, rm_detail *detail);
+int32_t rmc_discrete_correlation(const rm_discretecorrelationargs *a, rm_detail *detail)
+{ return rm_spectralest_discrete_correlation(*a, detail); }
+
+int32_t rmc_correlation_interval(const rm_correlationintervalargs *a, rm_detail *detail);
+int32_t rmc_correlation_interval(const rm_correlationintervalargs *a, rm_detail *detail)
+{ return rm_spectralest_correlation_interval(*a, detail); }
+
+int32_t rmc_drw_covariance(const rm_drwmodelargs *a, rm_detail *detail);
+int32_t rmc_drw_covariance(const rm_drwmodelargs *a, rm_detail *detail)
+{ return rm_spectralest_drw_covariance(*a, detail); }
+
+int32_t rmc_drw_structure_function(const rm_drwmodelargs *a, rm_detail *detail);
+int32_t rmc_drw_structure_function(const rm_drwmodelargs *a, rm_detail *detail)
+{ return rm_spectralest_drw_structure_function(*a, detail); }
+
+int32_t rmc_drw_power(const rm_drwmodelargs *a, rm_detail *detail);
+int32_t rmc_drw_power(const rm_drwmodelargs *a, rm_detail *detail)
+{ return rm_spectralest_drw_power(*a, detail); }
+
+int32_t rmc_drw_covariance_u(const rm_drwmodeluargs *a, rm_detail *detail);
+int32_t rmc_drw_covariance_u(const rm_drwmodeluargs *a, rm_detail *detail)
+{ return rm_spectralest_drw_covariance_u(*a, detail); }
+
+int32_t rmc_drw_struct_function_u(const rm_drwmodeluargs *a, rm_detail *detail);
+int32_t rmc_drw_struct_function_u(const rm_drwmodeluargs *a, rm_detail *detail)
+{ return rm_spectralest_drw_structure_function_u(*a, detail); }
+
+int32_t rmc_drw_power_u(const rm_drwmodeluargs *a, rm_detail *detail);
+int32_t rmc_drw_power_u(const rm_drwmodeluargs *a, rm_detail *detail)
+{ return rm_spectralest_drw_power_u(*a, detail); }
+
+int32_t rmc_bending_power_law(const rm_powerlawargs *a, rm_detail *detail);
+int32_t rmc_bending_power_law(const rm_powerlawargs *a, rm_detail *detail)
+{ return rm_spectralest_bending_power_law(*a, detail); }
+
+int32_t rmc_broken_power_law(const rm_powerlawargs *a, rm_detail *detail);
+int32_t rmc_broken_power_law(const rm_powerlawargs *a, rm_detail *detail)
+{ return rm_spectralest_broken_power_law(*a, detail); }
+
+int32_t rmc_drw_from_driving_amp(const rm_drwwalkargs *a, rm_detail *detail);
+int32_t rmc_drw_from_driving_amp(const rm_drwwalkargs *a, rm_detail *detail)
+{ return rm_spectralest_drw_from_driving_amplitude(*a, detail); }
+
+int32_t rmc_drw_from_sf_infinity(const rm_drwwalkargs *a, rm_detail *detail);
+int32_t rmc_drw_from_sf_infinity(const rm_drwwalkargs *a, rm_detail *detail)
+{ return rm_spectralest_drw_from_sf_infinity(*a, detail); }
+
+int32_t rmc_drw_log_likelihood(const rm_drwlikelihoodargs *a, rm_detail *detail);
+int32_t rmc_drw_log_likelihood(const rm_drwlikelihoodargs *a, rm_detail *detail)
+{ return rm_spectralest_drw_log_likelihood(*a, detail); }
+
+int32_t rmc_drw_fit_mean(const rm_drwfitmeanargs *a, rm_detail *detail);
+int32_t rmc_drw_fit_mean(const rm_drwfitmeanargs *a, rm_detail *detail)
+{ return rm_spectralest_drw_fit_mean(*a, detail); }
+
+int32_t rmc_drw_simulate(const rm_drwsimulateargs *a, rm_detail *detail);
+int32_t rmc_drw_simulate(const rm_drwsimulateargs *a, rm_detail *detail)
+{ return rm_spectralest_drw_simulate(*a, detail); }
+
+int32_t rmc_excess_variance_f32(const rm_excessvarianceargsf32 *a, rm_detail *detail);
+int32_t rmc_excess_variance_f32(const rm_excessvarianceargsf32 *a, rm_detail *detail)
+{ return rm_spectralest_excess_variance_f32(*a, detail); }
+
+int32_t rmc_structure_function_f32(const rm_structurefunctionargsf32 *a, rm_detail *detail);
+int32_t rmc_structure_function_f32(const rm_structurefunctionargsf32 *a, rm_detail *detail)
+{ return rm_spectralest_structure_function_f32(*a, detail); }
+
+int32_t rmc_interp_cross_corr_f32(const rm_interpolatedcorrelationargsf32 *a, rm_detail *detail);
+int32_t rmc_interp_cross_corr_f32(const rm_interpolatedcorrelationargsf32 *a, rm_detail *detail)
+{ return rm_spectralest_interpolated_cross_correlation_f32(*a, detail); }
+
+int32_t rmc_discrete_correlation_f32(const rm_discretecorrelationargsf32 *a, rm_detail *detail);
+int32_t rmc_discrete_correlation_f32(const rm_discretecorrelationargsf32 *a, rm_detail *detail)
+{ return rm_spectralest_discrete_correlation_f32(*a, detail); }
+
+int32_t rmc_correlation_interval_f32(const rm_correlationintervalargsf32 *a, rm_detail *detail);
+int32_t rmc_correlation_interval_f32(const rm_correlationintervalargsf32 *a, rm_detail *detail)
+{ return rm_spectralest_correlation_interval_f32(*a, detail); }
+
+int32_t rmc_drw_covariance_f32(const rm_drwmodelargsf32 *a, rm_detail *detail);
+int32_t rmc_drw_covariance_f32(const rm_drwmodelargsf32 *a, rm_detail *detail)
+{ return rm_spectralest_drw_covariance_f32(*a, detail); }
+
+int32_t rmc_drw_structure_function_f32(const rm_drwmodelargsf32 *a, rm_detail *detail);
+int32_t rmc_drw_structure_function_f32(const rm_drwmodelargsf32 *a, rm_detail *detail)
+{ return rm_spectralest_drw_structure_function_f32(*a, detail); }
+
+int32_t rmc_drw_power_f32(const rm_drwmodelargsf32 *a, rm_detail *detail);
+int32_t rmc_drw_power_f32(const rm_drwmodelargsf32 *a, rm_detail *detail)
+{ return rm_spectralest_drw_power_f32(*a, detail); }
+
+int32_t rmc_drw_covariance_u_f32(const rm_drwmodeluargsf32 *a, rm_detail *detail);
+int32_t rmc_drw_covariance_u_f32(const rm_drwmodeluargsf32 *a, rm_detail *detail)
+{ return rm_spectralest_drw_covariance_u_f32(*a, detail); }
+
+int32_t rmc_drw_struct_function_u_f32(const rm_drwmodeluargsf32 *a, rm_detail *detail);
+int32_t rmc_drw_struct_function_u_f32(const rm_drwmodeluargsf32 *a, rm_detail *detail)
+{ return rm_spectralest_drw_structure_function_u_f32(*a, detail); }
+
+int32_t rmc_drw_power_u_f32(const rm_drwmodeluargsf32 *a, rm_detail *detail);
+int32_t rmc_drw_power_u_f32(const rm_drwmodeluargsf32 *a, rm_detail *detail)
+{ return rm_spectralest_drw_power_u_f32(*a, detail); }
+
+int32_t rmc_bending_power_law_f32(const rm_powerlawargsf32 *a, rm_detail *detail);
+int32_t rmc_bending_power_law_f32(const rm_powerlawargsf32 *a, rm_detail *detail)
+{ return rm_spectralest_bending_power_law_f32(*a, detail); }
+
+int32_t rmc_broken_power_law_f32(const rm_powerlawargsf32 *a, rm_detail *detail);
+int32_t rmc_broken_power_law_f32(const rm_powerlawargsf32 *a, rm_detail *detail)
+{ return rm_spectralest_broken_power_law_f32(*a, detail); }
+
+int32_t rmc_drw_from_driving_amp_f32(const rm_drwwalkargsf32 *a, rm_detail *detail);
+int32_t rmc_drw_from_driving_amp_f32(const rm_drwwalkargsf32 *a, rm_detail *detail)
+{ return rm_spectralest_drw_from_driving_amplitude_f32(*a, detail); }
+
+int32_t rmc_drw_from_sf_infinity_f32(const rm_drwwalkargsf32 *a, rm_detail *detail);
+int32_t rmc_drw_from_sf_infinity_f32(const rm_drwwalkargsf32 *a, rm_detail *detail)
+{ return rm_spectralest_drw_from_sf_infinity_f32(*a, detail); }
+
+int32_t rmc_drw_log_likelihood_f32(const rm_drwlikelihoodargsf32 *a, rm_detail *detail);
+int32_t rmc_drw_log_likelihood_f32(const rm_drwlikelihoodargsf32 *a, rm_detail *detail)
+{ return rm_spectralest_drw_log_likelihood_f32(*a, detail); }
+
+int32_t rmc_drw_fit_mean_f32(const rm_drwfitmeanargsf32 *a, rm_detail *detail);
+int32_t rmc_drw_fit_mean_f32(const rm_drwfitmeanargsf32 *a, rm_detail *detail)
+{ return rm_spectralest_drw_fit_mean_f32(*a, detail); }
+
+int32_t rmc_drw_simulate_f32(const rm_drwsimulateargsf32 *a, rm_detail *detail);
+int32_t rmc_drw_simulate_f32(const rm_drwsimulateargsf32 *a, rm_detail *detail)
+{ return rm_spectralest_drw_simulate_f32(*a, detail); }

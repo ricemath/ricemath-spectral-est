@@ -207,4 +207,96 @@ public final class Types {
      * @param variance the variance of each sample
      */
     public record AnalyticUncertaintyF(ComplexF[] values, ComplexVarianceF[] variance) { }
+
+    /** The way that the structure function sums the pairs of a lag bin. */
+    public enum StructureEstimator {
+        /** The root mean square of the differences. */
+        ROOT_MEAN_SQUARE,
+        /** The mean of the absolute differences. */
+        MEAN_ABSOLUTE
+    }
+
+    /** Which light curve is interpolated in the interpolated cross correlation. */
+    public enum Interpolate {
+        /** Interpolate the first curve. */
+        FIRST,
+        /** Interpolate the second curve. */
+        SECOND,
+        /** Interpolate both curves and take the mean of the two results. */
+        BOTH
+    }
+
+    /**
+     * The excess variance of a light curve. A value that is not defined is NaN.
+     *
+     * @param mean the mean of the samples
+     * @param variance the sample variance
+     * @param noiseVariance the mean of the squared errors
+     * @param excessVariance the variance minus the noise variance
+     * @param normalized the excess variance divided by the squared mean
+     * @param normalizedStdErr the standard error of the normalized value
+     * @param fractionalVariability the square root of the normalized value, NaN when it is not above 0
+     * @param fractionalVariabilityStdErr the standard error of the fractional variability, NaN when not defined
+     */
+    public record ExcessVariance(double mean, double variance, double noiseVariance, double excessVariance,
+            double normalized, double normalizedStdErr, double fractionalVariability,
+            double fractionalVariabilityStdErr) { }
+
+    /**
+     * The squared structure function of each lag bin.
+     *
+     * @param squared the squared structure function of each bin, in the unit of y squared
+     * @param pairs the number of pairs in each bin
+     */
+    public record StructureFunction(double[] squared, long[] pairs) { }
+
+    /**
+     * The correlation at each lag.
+     *
+     * @param correlation the correlation at each lag, from -1 to 1
+     * @param pairs the number of pairs behind each value
+     */
+    public record InterpolatedCorrelation(double[] correlation, long[] pairs) { }
+
+    /**
+     * The discrete correlation function.
+     *
+     * @param correlation the correlation of each bin
+     * @param stdErr the standard error of each value
+     * @param pairs the number of pairs in each bin
+     */
+    public record DiscreteCorrelation(double[] correlation, double[] stdErr, long[] pairs) { }
+
+    /**
+     * The errors of a correlation coefficient.
+     *
+     * @param lowerError the lower error
+     * @param upperError the upper error
+     */
+    public record CorrelationInterval(double lowerError, double upperError) { }
+
+    /**
+     * A value with its standard uncertainty.
+     *
+     * @param value the value
+     * @param uncertainty the standard uncertainty of the value
+     */
+    public record ValueU(double value, double uncertainty) { }
+
+    /**
+     * A damped random walk.
+     *
+     * @param stdDev the long-term standard deviation
+     * @param tau the damping time
+     */
+    public record Walk(double stdDev, double tau) { }
+
+    /**
+     * The best constant mean of a light curve for a walk.
+     *
+     * @param mean the mean
+     * @param stdErr the standard error of the mean
+     * @param logLikelihood the log-likelihood at the mean
+     */
+    public record DrwMean(double mean, double stdErr, double logLikelihood) { }
 }

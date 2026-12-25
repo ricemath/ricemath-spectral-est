@@ -10,13 +10,13 @@ ROOT = Path(__file__).resolve().parents[2]
 HEADER = (ROOT / "capi/include/ricemath_spectral_est.h").read_text()
 
 ELEM = {
-    "f64": "double", "f32": "float", "usize": "nuint",
+    "f64": "double", "f32": "float", "usize": "nuint", "u64": "ulong",
     "complex_f64": "Complex", "complex_f32": "ComplexF",
     "complexvariance_f64": "ComplexVariance", "complexvariance_f32": "ComplexVarianceF",
     "polar_f64": "Polar", "polar_f32": "PolarF",
     "toneresult_f64": "ToneResult", "toneresult_f32": "ToneResultF",
 }
-SCALAR = {"double": "double", "float": "float", "size_t": "nuint", "uint32_t": "uint"}
+SCALAR = {"double": "double", "float": "float", "size_t": "nuint", "uint32_t": "uint", "uint64_t": "ulong"}
 
 
 def pascal(name):
@@ -59,7 +59,7 @@ out += ["}", ""]
 names = re.findall(r"int32_t rm_spectralest_(\w+)\(", HEADER)
 print(f"wrote Native.g.cs with {len(names)} functions", file=sys.stderr)
 
-tmpl = (ROOT / "csharp/tools/api.cs.tmpl").read_text()
+tmpl = (ROOT / "csharp/tools/api.cs.tmpl").read_text() + (ROOT / "csharp/tools/lightcurve.cs.tmpl").read_text()
 stream = '''
 /// <summary>A streaming Welch estimate (@T@). Push blocks of samples, then finish.</summary>
 public sealed class WelchStream@S@
