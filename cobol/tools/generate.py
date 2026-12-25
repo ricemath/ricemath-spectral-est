@@ -180,7 +180,10 @@ SCALAR_VALUES = {'window': 1, 'symmetry': 1, 'beta': 2, 'half_bandwidth': 2.5, '
 
 def short(op):
     """COBOL program names hold at most 31 characters: shorten the longest C name."""
-    return op.replace('cross_spectrum_scratch_len', 'cross_scratch_len')
+    return (op.replace('cross_spectrum_scratch_len', 'cross_scratch_len')
+            .replace('interpolated_cross_correlation', 'interp_cross_corr')
+            .replace('drw_structure_function_u', 'drw_struct_function_u')
+            .replace('drw_from_driving_amplitude', 'drw_from_driving_amp'))
 
 
 def scalar_value(op, name):
