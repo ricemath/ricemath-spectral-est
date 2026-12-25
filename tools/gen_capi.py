@@ -16,7 +16,7 @@ def c_type(rust: str) -> str:
 
 
 def export_source() -> str:
-    """Expand the explicit precision invocations of each export file for header inspection."""
+    """Expand the precision invocations of each export file for header inspection."""
     return "\n".join(
         expand_precisions("capi/src/lib.rs", "precision")
         + expand_precisions("capi/src/lightcurve.rs", "precision_lc")

@@ -146,9 +146,9 @@ fn drw_best_mean_equals_the_oracle() {
 
 #[test]
 fn drw_simulation_equals_the_oracle_and_the_rust_function() {
-    let mut seen = 0;
+    let mut found = 0;
     for (a, want, _) in rows("simulate") {
-        seen += 1;
+        found += 1;
         let (t, s) = (list(at(&a, 0)), list(at(&a, 1)));
         let (mean, sd, tau): (f64, f64, f64) = (num(at(&a, 2)), num(at(&a, 3)), num(at(&a, 4)));
         let seed: u64 = num(at(&a, 5));
@@ -171,7 +171,7 @@ fn drw_simulation_equals_the_oracle_and_the_rust_function() {
             close(*got, w, 1.0, 1e-12);
         }
     }
-    assert!(seen > 0);
+    assert!(found > 0);
 }
 
 #[test]
