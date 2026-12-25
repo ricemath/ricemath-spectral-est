@@ -92,20 +92,14 @@ def self_test() -> None:
         "### foo_bar\n\n**In plain words:** Does it.\n\n### baz\n\n**In plain words:** Other.\n"
     )
     assert set(ref) == {"foobar", "baz"}
-    assert (
-        check_page(
-            "### `FooBar`\n\n**In plain words:** Does it.\n\n"
-            "### baz\n\n**In plain words:** Other.\n",
-            ref,
-        )
-        == []
+    assert not check_page(
+        "### `FooBar`\n\n**In plain words:** Does it.\n\n"
+        "### baz\n\n**In plain words:** Other.\n",
+        ref,
     )
-    assert (
-        check_page(
-            "### foo_bar\n\n**In plain words:** Does it.\n\nNot in this language: `baz`.\n",
-            ref,
-        )
-        == []
+    assert not check_page(
+        "### foo_bar\n\n**In plain words:** Does it.\n\nNot in this language: `baz`.\n",
+        ref,
     )
     assert len(check_page("### foo_bar\n\n**In plain words:** Does it.\n", ref)) == 1
     assert (
