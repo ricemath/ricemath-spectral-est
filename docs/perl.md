@@ -104,6 +104,24 @@ A complex number is a hash reference with `re` and `im`. An output array referen
 | [`welch`](#welch) | Estimates the one-sided power by Welch averaging. |
 | [`welch_u`](#welch_u) | Gives `welch` with its uncertainty. |
 | [`cosine_window`](#cosine_window) | Makes a cosine-sum window. |
+| [`excess_variance`](#excess_variance) | Gives the variance of a light curve beyond the measurement noise. |
+| [`structure_function`](#structure_function) | Gives the noise-corrected structure function in lag bins. |
+| [`interpolated_cross_correlation`](#interpolated_cross_correlation) | Gives the cross-correlation of two light curves at given lags. |
+| [`discrete_correlation`](#discrete_correlation) | Gives the discrete correlation function of two light curves, with its error. |
+| [`correlation_interval`](#correlation_interval) | Gives a confidence interval of a correlation coefficient. |
+| [`drw_covariance`](#drw_covariance) | Gives the damped random walk covariance. |
+| [`drw_structure_function`](#drw_structure_function) | Gives the damped random walk structure function. |
+| [`drw_power`](#drw_power) | Gives the damped random walk power spectrum. |
+| [`drw_covariance_u`](#drw_covariance_u) | Gives the damped random walk covariance with its uncertainty. |
+| [`drw_structure_function_u`](#drw_structure_function_u) | Gives the damped random walk structure function with its uncertainty. |
+| [`drw_power_u`](#drw_power_u) | Gives the damped random walk power with its uncertainty. |
+| [`bending_power_law`](#bending_power_law) | Gives a bending power law spectrum. |
+| [`broken_power_law`](#broken_power_law) | Gives a broken power law spectrum. |
+| [`drw_from_driving_amplitude`](#drw_from_driving_amplitude) | Gives the damped random walk standard deviation and variance from the driving amplitude. |
+| [`drw_from_sf_infinity`](#drw_from_sf_infinity) | Gives the damped random walk parameters from the structure function at infinity. |
+| [`drw_log_likelihood`](#drw_log_likelihood) | Gives the damped random walk log likelihood of a light curve. |
+| [`drw_fit_mean`](#drw_fit_mean) | Gives the best mean of a damped random walk light curve and its uncertainty. |
+| [`drw_simulate`](#drw_simulate) | Makes a damped random walk light curve for a given seed. |
 
 ### `kaiser`
 
@@ -764,6 +782,296 @@ Perl numbers go to the C library as `double`. The `_f32` twins use `float`.
 ## Accuracy
 
 The results equal the results of the Rust core bit for bit. The test `perl/t/10-replay.t` checks every fixture row.
+
+### `excess_variance`
+
+**In plain words:** Gives the variance of a light curve beyond the measurement noise.
+
+**Call:** `excess_variance(\@y, \@std_dev, \@out)`. The single-precision twin is `excess_variance_f32`.
+
+**Inputs:** The arguments follow the C library; each `\@` name is an array reference and each `$` name is a number. The output arrays are filled in place. The Rust note `docs/expansion/` lists the units: times and lags share one unit, and rates are the inverse of that unit.
+
+**Result:** Returns 1. The output arrays hold the result.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** Call it as shown above. The test `perl/t/30-lightcurve.t` calls it on the reference rows of `tests/fixtures/drw.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `structure_function`
+
+**In plain words:** Gives the noise-corrected structure function in lag bins.
+
+**Call:** `structure_function(\@t, \@y, \@std_dev, \@lag_edges, $estimator, \@squared, \@pairs, \@work)`. The single-precision twin is `structure_function_f32`.
+
+**Inputs:** The arguments follow the C library; each `\@` name is an array reference and each `$` name is a number. The output arrays are filled in place. The Rust note `docs/expansion/` lists the units: times and lags share one unit, and rates are the inverse of that unit.
+
+**Result:** Returns 1. The output arrays hold the result.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** Call it as shown above. The test `perl/t/30-lightcurve.t` calls it on the reference rows of `tests/fixtures/drw.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `interpolated_cross_correlation`
+
+**In plain words:** Gives the cross-correlation of two light curves at given lags.
+
+**Call:** `interpolated_cross_correlation(\@t_a, \@a, \@t_b, \@b, \@lags, $mode, $min_pairs, \@correlation, \@pairs)`. The single-precision twin is `interpolated_cross_correlation_f32`.
+
+**Inputs:** The arguments follow the C library; each `\@` name is an array reference and each `$` name is a number. The output arrays are filled in place. The Rust note `docs/expansion/` lists the units: times and lags share one unit, and rates are the inverse of that unit.
+
+**Result:** Returns 1. The output arrays hold the result.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** Call it as shown above. The test `perl/t/30-lightcurve.t` calls it on the reference rows of `tests/fixtures/drw.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `discrete_correlation`
+
+**In plain words:** Gives the discrete correlation function of two light curves, with its error.
+
+**Call:** `discrete_correlation(\@t_a, \@a, \@std_dev_a, \@t_b, \@b, \@std_dev_b, \@lag_edges, \@correlation, \@std_err, \@pairs, \@work)`. The single-precision twin is `discrete_correlation_f32`.
+
+**Inputs:** The arguments follow the C library; each `\@` name is an array reference and each `$` name is a number. The output arrays are filled in place. The Rust note `docs/expansion/` lists the units: times and lags share one unit, and rates are the inverse of that unit.
+
+**Result:** Returns 1. The output arrays hold the result.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** Call it as shown above. The test `perl/t/30-lightcurve.t` calls it on the reference rows of `tests/fixtures/drw.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `correlation_interval`
+
+**In plain words:** Gives a confidence interval of a correlation coefficient.
+
+**Call:** `correlation_interval($r, $pairs, \@out)`. The single-precision twin is `correlation_interval_f32`.
+
+**Inputs:** The arguments follow the C library; each `\@` name is an array reference and each `$` name is a number. The output arrays are filled in place. The Rust note `docs/expansion/` lists the units: times and lags share one unit, and rates are the inverse of that unit.
+
+**Result:** Returns 1. The output arrays hold the result.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** Call it as shown above. The test `perl/t/30-lightcurve.t` calls it on the reference rows of `tests/fixtures/drw.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `drw_covariance`
+
+**In plain words:** Gives the damped random walk covariance.
+
+**Call:** `drw_covariance($x, $std_dev, $tau, \@out)`. The single-precision twin is `drw_covariance_f32`.
+
+**Inputs:** The arguments follow the C library; each `\@` name is an array reference and each `$` name is a number. The output arrays are filled in place. The Rust note `docs/expansion/` lists the units: times and lags share one unit, and rates are the inverse of that unit.
+
+**Result:** Returns 1. The output arrays hold the result.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** Call it as shown above. The test `perl/t/30-lightcurve.t` calls it on the reference rows of `tests/fixtures/drw.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `drw_structure_function`
+
+**In plain words:** Gives the damped random walk structure function.
+
+**Call:** `drw_structure_function($x, $std_dev, $tau, \@out)`. The single-precision twin is `drw_structure_function_f32`.
+
+**Inputs:** The arguments follow the C library; each `\@` name is an array reference and each `$` name is a number. The output arrays are filled in place. The Rust note `docs/expansion/` lists the units: times and lags share one unit, and rates are the inverse of that unit.
+
+**Result:** Returns 1. The output arrays hold the result.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** Call it as shown above. The test `perl/t/30-lightcurve.t` calls it on the reference rows of `tests/fixtures/drw.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `drw_power`
+
+**In plain words:** Gives the damped random walk power spectrum.
+
+**Call:** `drw_power($x, $std_dev, $tau, \@out)`. The single-precision twin is `drw_power_f32`.
+
+**Inputs:** The arguments follow the C library; each `\@` name is an array reference and each `$` name is a number. The output arrays are filled in place. The Rust note `docs/expansion/` lists the units: times and lags share one unit, and rates are the inverse of that unit.
+
+**Result:** Returns 1. The output arrays hold the result.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** Call it as shown above. The test `perl/t/30-lightcurve.t` calls it on the reference rows of `tests/fixtures/drw.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `drw_covariance_u`
+
+**In plain words:** Gives the damped random walk covariance with its uncertainty.
+
+**Call:** `drw_covariance_u($x, $std_dev, $tau, $std_dev_u, $tau_u, \@out)`. The single-precision twin is `drw_covariance_u_f32`.
+
+**Inputs:** The arguments follow the C library; each `\@` name is an array reference and each `$` name is a number. The output arrays are filled in place. The Rust note `docs/expansion/` lists the units: times and lags share one unit, and rates are the inverse of that unit.
+
+**Result:** Returns 1. The output arrays hold the result.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** Call it as shown above. The test `perl/t/30-lightcurve.t` calls it on the reference rows of `tests/fixtures/drw.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `drw_structure_function_u`
+
+**In plain words:** Gives the damped random walk structure function with its uncertainty.
+
+**Call:** `drw_structure_function_u($x, $std_dev, $tau, $std_dev_u, $tau_u, \@out)`. The single-precision twin is `drw_structure_function_u_f32`.
+
+**Inputs:** The arguments follow the C library; each `\@` name is an array reference and each `$` name is a number. The output arrays are filled in place. The Rust note `docs/expansion/` lists the units: times and lags share one unit, and rates are the inverse of that unit.
+
+**Result:** Returns 1. The output arrays hold the result.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** Call it as shown above. The test `perl/t/30-lightcurve.t` calls it on the reference rows of `tests/fixtures/drw.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `drw_power_u`
+
+**In plain words:** Gives the damped random walk power with its uncertainty.
+
+**Call:** `drw_power_u($x, $std_dev, $tau, $std_dev_u, $tau_u, \@out)`. The single-precision twin is `drw_power_u_f32`.
+
+**Inputs:** The arguments follow the C library; each `\@` name is an array reference and each `$` name is a number. The output arrays are filled in place. The Rust note `docs/expansion/` lists the units: times and lags share one unit, and rates are the inverse of that unit.
+
+**Result:** Returns 1. The output arrays hold the result.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** Call it as shown above. The test `perl/t/30-lightcurve.t` calls it on the reference rows of `tests/fixtures/drw.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `bending_power_law`
+
+**In plain words:** Gives a bending power law spectrum.
+
+**Call:** `bending_power_law($frequency, $amplitude, $knee_frequency, $slope_low, $slope_high, \@out)`. The single-precision twin is `bending_power_law_f32`.
+
+**Inputs:** The arguments follow the C library; each `\@` name is an array reference and each `$` name is a number. The output arrays are filled in place. The Rust note `docs/expansion/` lists the units: times and lags share one unit, and rates are the inverse of that unit.
+
+**Result:** Returns 1. The output arrays hold the result.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** Call it as shown above. The test `perl/t/30-lightcurve.t` calls it on the reference rows of `tests/fixtures/drw.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `broken_power_law`
+
+**In plain words:** Gives a broken power law spectrum.
+
+**Call:** `broken_power_law($frequency, $amplitude, $knee_frequency, $slope_low, $slope_high, \@out)`. The single-precision twin is `broken_power_law_f32`.
+
+**Inputs:** The arguments follow the C library; each `\@` name is an array reference and each `$` name is a number. The output arrays are filled in place. The Rust note `docs/expansion/` lists the units: times and lags share one unit, and rates are the inverse of that unit.
+
+**Result:** Returns 1. The output arrays hold the result.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** Call it as shown above. The test `perl/t/30-lightcurve.t` calls it on the reference rows of `tests/fixtures/drw.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `drw_from_driving_amplitude`
+
+**In plain words:** Gives the damped random walk standard deviation and variance from the driving amplitude.
+
+**Call:** `drw_from_driving_amplitude($amplitude, $tau, \@out)`. The single-precision twin is `drw_from_driving_amplitude_f32`.
+
+**Inputs:** The arguments follow the C library; each `\@` name is an array reference and each `$` name is a number. The output arrays are filled in place. The Rust note `docs/expansion/` lists the units: times and lags share one unit, and rates are the inverse of that unit.
+
+**Result:** Returns 1. The output arrays hold the result.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** Call it as shown above. The test `perl/t/30-lightcurve.t` calls it on the reference rows of `tests/fixtures/drw.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `drw_from_sf_infinity`
+
+**In plain words:** Gives the damped random walk parameters from the structure function at infinity.
+
+**Call:** `drw_from_sf_infinity($amplitude, $tau, \@out)`. The single-precision twin is `drw_from_sf_infinity_f32`.
+
+**Inputs:** The arguments follow the C library; each `\@` name is an array reference and each `$` name is a number. The output arrays are filled in place. The Rust note `docs/expansion/` lists the units: times and lags share one unit, and rates are the inverse of that unit.
+
+**Result:** Returns 1. The output arrays hold the result.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** Call it as shown above. The test `perl/t/30-lightcurve.t` calls it on the reference rows of `tests/fixtures/drw.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `drw_log_likelihood`
+
+**In plain words:** Gives the damped random walk log likelihood of a light curve.
+
+**Call:** `drw_log_likelihood(\@t, \@y, \@std_dev, $mean, $walk_std_dev, $tau, \@out)`. The single-precision twin is `drw_log_likelihood_f32`.
+
+**Inputs:** The arguments follow the C library; each `\@` name is an array reference and each `$` name is a number. The output arrays are filled in place. The Rust note `docs/expansion/` lists the units: times and lags share one unit, and rates are the inverse of that unit.
+
+**Result:** Returns 1. The output arrays hold the result.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** Call it as shown above. The test `perl/t/30-lightcurve.t` calls it on the reference rows of `tests/fixtures/drw.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `drw_fit_mean`
+
+**In plain words:** Gives the best mean of a damped random walk light curve and its uncertainty.
+
+**Call:** `drw_fit_mean(\@t, \@y, \@std_dev, $walk_std_dev, $tau, \@out)`. The single-precision twin is `drw_fit_mean_f32`.
+
+**Inputs:** The arguments follow the C library; each `\@` name is an array reference and each `$` name is a number. The output arrays are filled in place. The Rust note `docs/expansion/` lists the units: times and lags share one unit, and rates are the inverse of that unit.
+
+**Result:** Returns 1. The output arrays hold the result.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** Call it as shown above. The test `perl/t/30-lightcurve.t` calls it on the reference rows of `tests/fixtures/drw.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `drw_simulate`
+
+**In plain words:** Makes a damped random walk light curve for a given seed.
+
+**Call:** `drw_simulate(\@t, \@std_dev, $mean, $walk_std_dev, $tau, $seed, \@out)`. The single-precision twin is `drw_simulate_f32`.
+
+**Inputs:** The arguments follow the C library; each `\@` name is an array reference and each `$` name is a number. The output arrays are filled in place. The Rust note `docs/expansion/` lists the units: times and lags share one unit, and rates are the inverse of that unit.
+
+**Result:** Returns 1. The output arrays hold the result.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** Call it as shown above. The test `perl/t/30-lightcurve.t` calls it on the reference rows of `tests/fixtures/drw.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+The twins of the light-curve functions are `excess_variance_f32`, `structure_function_f32`, `interpolated_cross_correlation_f32`, `discrete_correlation_f32`, `correlation_interval_f32`, `drw_covariance_f32`, `drw_structure_function_f32`, `drw_power_f32`, `drw_covariance_u_f32`, `drw_structure_function_u_f32`, `drw_power_u_f32`, `bending_power_law_f32`, `broken_power_law_f32`, `drw_from_driving_amplitude_f32`, `drw_from_sf_infinity_f32`, `drw_log_likelihood_f32`, `drw_fit_mean_f32`, `drw_simulate_f32`.
 
 ## Release notes
 
