@@ -158,11 +158,15 @@ function call(exportName, schema, values) {
         view().setUint32(base + 4, data.length / (WIDTH[kind[1] ?? 'f'] ?? 1), true);
       } else {
         const type = kind[1] ?? 'f';
-        const count = whole(name, value ?? 0);
+        // A buffer that gets an array starts with these numbers (the archive of a Welch stream).
+        const initial = typeof value === 'number' || value === undefined ? null : reals(name, value);
+        const count = initial === null ? whole(name, value ?? 0) : initial.length / (WIDTH[type] ?? 1);
         const parts = count * (WIDTH[type] ?? 1);
         const bytes = parts * (type === 'z' ? 4 : 8);
         const p = grab(bytes);
         const s = grab(bytes);
+        if (initial !== null && type === 'z') new Uint32Array(w.memory.buffer, p, parts).set(initial);
+        else if (initial !== null) new Float64Array(w.memory.buffer, p, parts).set(initial);
         view().setUint32(base, p, true);
         view().setUint32(base + 4, count, true);
         view().setUint32(base + 8, s, true);
@@ -351,6 +355,70 @@ export function welch(x, rate, window, options = {}) {
   return {
     power: r.power, stdDev: r.uncertainty_std_dev, bias: r.bias, degreesOfFreedom: r.degrees_of_freedom,
   };
+}
+
+/**
+ * A Welch average that takes its samples in blocks. `push` adds a block and `finish` gives the mean
+ * power. The stream keeps the samples; each call replays them through the library (see docs/c-api.md).
+ */
+export class WelchStream {
+  /**
+   * @param {number} rate
+   * @param {number[] | Float64Array} window
+   * @param {{ overlap?: number, detrend?: string, scaling?: string }} [options]
+   */
+  constructor(rate, window, options = {}) {
+    this.rate = rate;
+    this.window = reals('window', window);
+    this.overlap = options.overlap ?? 0;
+    this.detrend = choose('detrend', options.detrend, DETREND, 1);
+    this.scaling = choose('scaling', options.scaling, SCALING, 0);
+    /** @type {Float64Array} */
+    this.samples = new Float64Array(0);
+    this.run('rm_spectralest_welch_new', new Float64Array(0), this.samples);
+  }
+
+  /**
+   * @param {string} exportName
+   * @param {Float64Array} block
+   * @param {Float64Array} archive
+   * @returns {Record<string, Float64Array | Uint32Array>}
+   */
+  run(exportName, block, archive) {
+    return call(
+      exportName,
+      [['rate', 'f'], ['overlap', 'z'], ['detrend', 'u'], ['scaling', 'u'], ['window', 'Vf'], ['x', 'Vf'],
+        ['archive', 'Bf'], ['used', 'Bz'], ['result', 'Bz'], ['power', 'Bf'], ['scratch', 'Bf']],
+      {
+        rate: this.rate, overlap: this.overlap, detrend: this.detrend, scaling: this.scaling,
+        window: this.window, x: block, archive, used: Uint32Array.of(this.samples.length), result: 1,
+        power: Math.floor(this.window.length / 2) + 1, scratch: 8 * this.window.length,
+      },
+    );
+  }
+
+  /**
+   * Adds a block of samples, in time order.
+   * @param {number[] | Float64Array} block
+   * @returns {void}
+   */
+  push(block) {
+    const xs = reals('x', block);
+    const all = new Float64Array(this.samples.length + xs.length);
+    all.set(this.samples);
+    all.set(xs, this.samples.length);
+    this.run('rm_spectralest_welch_push', xs, all);
+    this.samples = all;
+  }
+
+  /**
+   * Ends the series and gives the mean power of each bin.
+   * @returns {{ segments: number, power: Float64Array }}
+   */
+  finish() {
+    const r = this.run('rm_spectralest_welch_finish', new Float64Array(0), this.samples);
+    return { segments: r.result[0] ?? 0, power: /** @type {Float64Array} */ (r.power) };
+  }
 }
 
 /**
