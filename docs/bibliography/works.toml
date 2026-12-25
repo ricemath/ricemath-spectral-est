@@ -74,7 +74,7 @@ authors = ["Kelly, B. C.", "Bechtold, J.", "Siemiginowska, A."]
 title = "Are the variations in quasar optical flux driven by thermal fluctuations?"
 year = 2009
 url = "https://arxiv.org/abs/0903.5315"
-checked = "title page of docs/sources/arxiv-0903.5315.pdf"
+checked = "title page of https://arxiv.org/abs/0903.5315"
 
 [kozlowski2016]
 kind = "paper"
@@ -82,7 +82,7 @@ authors = ["Kozlowski, S."]
 title = "Revisiting stochastic variability of AGNs with structure functions"
 year = 2016
 url = "https://arxiv.org/abs/1604.05858"
-checked = "title page of docs/sources/arxiv-1604.05858.pdf"
+checked = "title page of https://arxiv.org/abs/1604.05858"
 
 [vaughan2003]
 kind = "paper"
@@ -90,7 +90,7 @@ authors = ["Vaughan, S.", "Edelson, R.", "Warwick, R. S.", "Uttley, P."]
 title = "On characterising the variability properties of X-ray light curves from active galaxies"
 year = 2003
 url = "https://arxiv.org/abs/astro-ph/0307420"
-checked = "title page of docs/sources/arxiv-astro-ph-0307420.pdf"
+checked = "title page of https://arxiv.org/abs/astro-ph/0307420"
 
 [alexander2013]
 kind = "paper"
@@ -98,7 +98,7 @@ authors = ["Alexander, T."]
 title = "Improved AGN light curve analysis with the z-transformed discrete correlation function"
 year = 2013
 url = "https://arxiv.org/abs/1302.1508"
-checked = "title page of docs/sources/arxiv-1302.1508.pdf"
+checked = "title page of https://arxiv.org/abs/1302.1508"
 
 [edelson1988]
 kind = "paper"

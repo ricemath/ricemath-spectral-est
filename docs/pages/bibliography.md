@@ -4,7 +4,7 @@ Each work of the register, the functions that use it, and whether its text was r
 
 ## alexander2013
 
-Alexander, T. (2013). *Improved AGN light curve analysis with the z-transformed discrete correlation function*. URL: https://arxiv.org/abs/1302.1508 Publication data checked: title page of docs/sources/arxiv-1302.1508.pdf.
+Alexander, T. (2013). *Improved AGN light curve analysis with the z-transformed discrete correlation function*. URL: https://arxiv.org/abs/1302.1508 Publication data checked: title page of https://arxiv.org/abs/1302.1508.
 
 - `correlation_interval`: Alexander 2013, Eq. 5 to 8 (formula; read directly)
 
@@ -34,7 +34,7 @@ Harris, F. J. (1978). *On the use of windows for harmonic analysis with the disc
 
 ## kelly2009
 
-Kelly, B. C., Bechtold, J., Siemiginowska, A. (2009). *Are the variations in quasar optical flux driven by thermal fluctuations?*. URL: https://arxiv.org/abs/0903.5315 Publication data checked: title page of docs/sources/arxiv-0903.5315.pdf.
+Kelly, B. C., Bechtold, J., Siemiginowska, A. (2009). *Are the variations in quasar optical flux driven by thermal fluctuations?*. URL: https://arxiv.org/abs/0903.5315 Publication data checked: title page of https://arxiv.org/abs/0903.5315.
 
 - `DampedRandomWalk::from_driving_amplitude`: Kelly et al. 2009, Eq. 1 and 2 (formula; read directly)
 - `drw_covariance`: Kelly et al. 2009, Eq. 1 (formula; read directly)
@@ -46,7 +46,7 @@ Kelly, B. C., Bechtold, J., Siemiginowska, A. (2009). *Are the variations in qua
 
 ## kozlowski2016
 
-Kozlowski, S. (2016). *Revisiting stochastic variability of AGNs with structure functions*. URL: https://arxiv.org/abs/1604.05858 Publication data checked: title page of docs/sources/arxiv-1604.05858.pdf.
+Kozlowski, S. (2016). *Revisiting stochastic variability of AGNs with structure functions*. URL: https://arxiv.org/abs/1604.05858 Publication data checked: title page of https://arxiv.org/abs/1604.05858.
 
 - `DampedRandomWalk::from_sf_infinity`: Kozlowski 2016, Section 2.6 (formula; read directly)
 - `drw_simulate`: Kozlowski 2016, Section 2.6 (see-also; read directly)
@@ -96,7 +96,7 @@ Thomson, D. J. (1982). *Spectrum estimation and harmonic analysis*. Proceedings 
 
 ## vaughan2003
 
-Vaughan, S., Edelson, R., Warwick, R. S., Uttley, P. (2003). *On characterising the variability properties of X-ray light curves from active galaxies*. URL: https://arxiv.org/abs/astro-ph/0307420 Publication data checked: title page of docs/sources/arxiv-astro-ph-0307420.pdf.
+Vaughan, S., Edelson, R., Warwick, R. S., Uttley, P. (2003). *On characterising the variability properties of X-ray light curves from active galaxies*. URL: https://arxiv.org/abs/astro-ph/0307420 Publication data checked: title page of https://arxiv.org/abs/astro-ph/0307420.
 
 - `excess_variance`: Vaughan et al. 2003, Eq. 6, 8, 9, 10, 11 and B2 (formula; read directly)
 
