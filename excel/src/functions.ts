@@ -551,3 +551,282 @@ export function welchU(
     ),
   );
 }
+
+const ESTIMATOR_NAMES = ['rms', 'mean-abs'] as const;
+const INTERPOLATE_NAMES = ['first', 'second', 'both'] as const;
+
+/**
+ * The first-order structure function of a light curve, with the noise taken out.
+ * @customfunction STRUCTURE_FUNCTION
+ * @param t Sample times as a range (days).
+ * @param y Sample values as a range (signal unit).
+ * @param stdDev Standard uncertainty of the samples, one cell or one for each sample (signal unit).
+ * @param lagEdges Lag bin edges as a range (days), 0 or more, strictly increasing.
+ * @param estimator 0 root mean square, 1 mean absolute.
+ * @returns One row for each bin: squared structure function (signal unit squared), number of pairs.
+ */
+export function structureFunction(t: number[][], y: number[][], stdDev: number[][], lagEdges: number[][], estimator: number): number[][] {
+  return call(() => {
+    const r = engine().f64.structureFunction(flat(t), flat(y), flat(stdDev), flat(lagEdges), pick('estimator', ESTIMATOR_NAMES, estimator));
+    return Array.from(r.squared, (s, i) => [s, r.pairs[i] ?? NaN]);
+  });
+}
+
+/**
+ * The correlation of two light curves for each lag, after linear interpolation.
+ * @customfunction INTERPOLATED_CROSS_CORRELATION
+ * @param tA Times of the first series as a range (days), strictly increasing.
+ * @param a Values of the first series (signal unit).
+ * @param tB Times of the second series as a range (days), strictly increasing.
+ * @param b Values of the second series (signal unit).
+ * @param lags Lags as a range (days).
+ * @param mode 0 interpolate the first series, 1 the second, 2 both.
+ * @param minPairs Fewest pairs for a lag, a whole number of 3 or more.
+ * @returns One row for each lag: correlation coefficient (no unit), number of pairs.
+ */
+export function interpolatedCrossCorrelation(tA: number[][], a: number[][], tB: number[][], b: number[][], lags: number[][], mode: number, minPairs: number): number[][] {
+  return call(() => {
+    const r = engine().f64.interpolatedCrossCorrelation(flat(tA), flat(a), flat(tB), flat(b), flat(lags), {
+      mode: pick('mode', INTERPOLATE_NAMES, mode),
+      minPairs: whole('minPairs', minPairs),
+    });
+    return Array.from(r.correlation, (c, i) => [c, r.pairs[i] ?? NaN]);
+  });
+}
+
+/**
+ * The discrete correlation function of two light curves with noise.
+ * @customfunction DISCRETE_CORRELATION
+ * @param tA Times of the first series as a range (days).
+ * @param a Values of the first series (signal unit).
+ * @param stdDevA Standard uncertainty of the first series, one cell or one for each sample (signal unit).
+ * @param tB Times of the second series as a range (days).
+ * @param b Values of the second series (signal unit).
+ * @param stdDevB Standard uncertainty of the second series, one cell or one for each sample (signal unit).
+ * @param lagEdges Lag bin edges as a range (days), strictly increasing; a lag is time B minus time A.
+ * @returns One row for each bin: correlation (no unit), standard error (no unit), number of pairs.
+ */
+export function discreteCorrelation(tA: number[][], a: number[][], stdDevA: number[][], tB: number[][], b: number[][], stdDevB: number[][], lagEdges: number[][]): number[][] {
+  return call(() => {
+    const r = engine().f64.discreteCorrelation(flat(tA), flat(a), flat(stdDevA), flat(tB), flat(b), flat(stdDevB), flat(lagEdges));
+    return Array.from(r.correlation, (c, i) => [c, r.stdErr[i] ?? NaN, r.pairs[i] ?? NaN]);
+  });
+}
+
+/**
+ * The excess variance and the fractional variability of a light curve with noise.
+ * @customfunction EXCESS_VARIANCE
+ * @param y Sample values as a range (signal unit).
+ * @param stdDev Standard uncertainty of the samples, one cell or one for each sample (signal unit).
+ * @returns One row: mean, variance, noise variance, excess variance, normalized excess variance, its standard error, fractional variability, its standard error. The last two are #NUM! when the excess variance is not above 0.
+ */
+export function excessVariance(y: number[][], stdDev: number[][]): number[][] {
+  return call(() => {
+    const r = engine().f64.excessVariance(flat(y), flat(stdDev));
+    return [[r.mean, r.variance, r.noiseVariance, r.excessVariance, r.normalized, r.normalizedStdErr, r.fractionalVariability ?? NaN, r.fractionalVariabilityStdErr ?? NaN]];
+  });
+}
+
+/**
+ * The Fisher z errors of a correlation coefficient.
+ * @customfunction CORRELATION_INTERVAL
+ * @param coefficient Correlation coefficient, between -1 and 1, not equal to either (no unit).
+ * @param pairs Number of pairs, a whole number of 4 or more.
+ * @returns One row: lower error, upper error (no unit).
+ */
+export function correlationInterval(coefficient: number, pairs: number): number[][] {
+  return call(() => {
+    const r = engine().f64.correlationInterval(coefficient, whole('pairs', pairs));
+    return [[r.lowerError, r.upperError]];
+  });
+}
+
+/**
+ * The damped random walk of a driving amplitude.
+ * @customfunction DRW_FROM_DRIVING_AMPLITUDE
+ * @param sigmaHat Driving amplitude, more than 0 (signal unit per square root of day).
+ * @param tau Damping time of the walk, more than 0 (days).
+ * @returns One row: long-term standard deviation (signal unit), damping time (days).
+ */
+export function drwFromDrivingAmplitude(sigmaHat: number, tau: number): number[][] {
+  return call(() => {
+    const w = engine().f64.drwFromDrivingAmplitude(sigmaHat, tau);
+    return [[w.stdDev, w.tau]];
+  });
+}
+
+/**
+ * The damped random walk of a structure function at infinite lag.
+ * @customfunction DRW_FROM_SF_INFINITY
+ * @param sfInfinity Structure function at infinite lag, more than 0 (signal unit).
+ * @param tau Damping time of the walk, more than 0 (days).
+ * @returns One row: long-term standard deviation (signal unit), damping time (days).
+ */
+export function drwFromSfInfinity(sfInfinity: number, tau: number): number[][] {
+  return call(() => {
+    const w = engine().f64.drwFromSfInfinity(sfInfinity, tau);
+    return [[w.stdDev, w.tau]];
+  });
+}
+
+/**
+ * The covariance of a damped random walk.
+ * @customfunction DRW_COVARIANCE
+ * @param lag Time lag (days).
+ * @param walkStdDev Long-term standard deviation of the walk, more than 0 (signal unit).
+ * @param tau Damping time of the walk, more than 0 (days).
+ * @returns The covariance (signal unit squared).
+ */
+export function drwCovariance(lag: number, walkStdDev: number, tau: number): number {
+  return call(() => engine().f64.drwCovariance(lag, { stdDev: walkStdDev, tau }));
+}
+
+/**
+ * The covariance of a damped random walk with its uncertainty.
+ * @customfunction DRW_COVARIANCE_U
+ * @param lag Time lag (days).
+ * @param walkStdDev Long-term standard deviation of the walk, more than 0 (signal unit).
+ * @param tau Damping time of the walk, more than 0 (days).
+ * @param stdDevU Standard uncertainty of the walk standard deviation, 0 or more (signal unit).
+ * @param tauU Standard uncertainty of the damping time, 0 or more (days).
+ * @returns One row: covariance, standard uncertainty (signal unit squared).
+ */
+export function drwCovarianceU(lag: number, walkStdDev: number, tau: number, stdDevU: number, tauU: number): number[][] {
+  return call(() => {
+    const [v, u] = engine().f64.drwCovarianceU(lag, { stdDev: walkStdDev, tau }, stdDevU, tauU);
+    return [[v, u]];
+  });
+}
+
+/**
+ * The structure function of a damped random walk.
+ * @customfunction DRW_STRUCTURE_FUNCTION
+ * @param lag Time lag (days).
+ * @param walkStdDev Long-term standard deviation of the walk, more than 0 (signal unit).
+ * @param tau Damping time of the walk, more than 0 (days).
+ * @returns The structure function (signal unit).
+ */
+export function drwStructureFunction(lag: number, walkStdDev: number, tau: number): number {
+  return call(() => engine().f64.drwStructureFunction(lag, { stdDev: walkStdDev, tau }));
+}
+
+/**
+ * The structure function of a damped random walk with its uncertainty.
+ * @customfunction DRW_STRUCTURE_FUNCTION_U
+ * @param lag Time lag (days).
+ * @param walkStdDev Long-term standard deviation of the walk, more than 0 (signal unit).
+ * @param tau Damping time of the walk, more than 0 (days).
+ * @param stdDevU Standard uncertainty of the walk standard deviation, 0 or more (signal unit).
+ * @param tauU Standard uncertainty of the damping time, 0 or more (days).
+ * @returns One row: structure function, standard uncertainty (signal unit).
+ */
+export function drwStructureFunctionU(lag: number, walkStdDev: number, tau: number, stdDevU: number, tauU: number): number[][] {
+  return call(() => {
+    const [v, u] = engine().f64.drwStructureFunctionU(lag, { stdDev: walkStdDev, tau }, stdDevU, tauU);
+    return [[v, u]];
+  });
+}
+
+/**
+ * The one-sided power density of a damped random walk.
+ * @customfunction DRW_POWER
+ * @param frequency Frequency, 0 or more (cycles per day).
+ * @param walkStdDev Long-term standard deviation of the walk, more than 0 (signal unit).
+ * @param tau Damping time of the walk, more than 0 (days).
+ * @returns The power density (signal unit squared days).
+ */
+export function drwPower(frequency: number, walkStdDev: number, tau: number): number {
+  return call(() => engine().f64.drwPower(frequency, { stdDev: walkStdDev, tau }));
+}
+
+/**
+ * The power density of a damped random walk with its uncertainty.
+ * @customfunction DRW_POWER_U
+ * @param frequency Frequency, 0 or more (cycles per day).
+ * @param walkStdDev Long-term standard deviation of the walk, more than 0 (signal unit).
+ * @param tau Damping time of the walk, more than 0 (days).
+ * @param stdDevU Standard uncertainty of the walk standard deviation, 0 or more (signal unit).
+ * @param tauU Standard uncertainty of the damping time, 0 or more (days).
+ * @returns One row: power density, standard uncertainty (signal unit squared days).
+ */
+export function drwPowerU(frequency: number, walkStdDev: number, tau: number, stdDevU: number, tauU: number): number[][] {
+  return call(() => {
+    const [v, u] = engine().f64.drwPowerU(frequency, { stdDev: walkStdDev, tau }, stdDevU, tauU);
+    return [[v, u]];
+  });
+}
+
+/**
+ * A bending power law.
+ * @customfunction BENDING_POWER_LAW
+ * @param frequency Frequency, more than 0 (cycles per day).
+ * @param amplitude Amplitude, more than 0 (power unit).
+ * @param bendFrequency Bend frequency, more than 0 (cycles per day).
+ * @param slopeLow Slope below the bend (no unit).
+ * @param slopeHigh Slope above the bend, more than the slope below (no unit).
+ * @returns The power (power unit).
+ */
+export function bendingPowerLaw(frequency: number, amplitude: number, bendFrequency: number, slopeLow: number, slopeHigh: number): number {
+  return call(() => engine().f64.bendingPowerLaw(frequency, amplitude, bendFrequency, slopeLow, slopeHigh));
+}
+
+/**
+ * A broken power law.
+ * @customfunction BROKEN_POWER_LAW
+ * @param frequency Frequency, more than 0 (cycles per day).
+ * @param amplitude Amplitude, more than 0 (power unit).
+ * @param breakFrequency Break frequency, more than 0 (cycles per day).
+ * @param slopeLow Slope up to the break (no unit).
+ * @param slopeHigh Slope above the break (no unit).
+ * @returns The power (power unit).
+ */
+export function brokenPowerLaw(frequency: number, amplitude: number, breakFrequency: number, slopeLow: number, slopeHigh: number): number {
+  return call(() => engine().f64.brokenPowerLaw(frequency, amplitude, breakFrequency, slopeLow, slopeHigh));
+}
+
+/**
+ * The exact log likelihood of an uneven light curve under a damped random walk.
+ * @customfunction DRW_LOG_LIKELIHOOD
+ * @param t Sample times as a range (days).
+ * @param y Sample values as a range (signal unit).
+ * @param stdDev Standard uncertainty of the samples, one cell or one for each sample (signal unit).
+ * @param mean Mean of the walk (signal unit).
+ * @param walkStdDev Long-term standard deviation of the walk, more than 0 (signal unit).
+ * @param tau Damping time of the walk, more than 0 (days).
+ * @returns The log likelihood (no unit).
+ */
+export function drwLogLikelihood(t: number[][], y: number[][], stdDev: number[][], mean: number, walkStdDev: number, tau: number): number {
+  return call(() => engine().f64.drwLogLikelihood(flat(t), flat(y), flat(stdDev), mean, { stdDev: walkStdDev, tau }));
+}
+
+/**
+ * The best mean of a light curve under a damped random walk.
+ * @customfunction DRW_FIT_MEAN
+ * @param t Sample times as a range (days).
+ * @param y Sample values as a range (signal unit).
+ * @param stdDev Standard uncertainty of the samples, one cell or one for each sample (signal unit).
+ * @param walkStdDev Long-term standard deviation of the walk, more than 0 (signal unit).
+ * @param tau Damping time of the walk, more than 0 (days).
+ * @returns One row: mean (signal unit), standard error (signal unit), log likelihood (no unit).
+ */
+export function drwFitMean(t: number[][], y: number[][], stdDev: number[][], walkStdDev: number, tau: number): number[][] {
+  return call(() => {
+    const r = engine().f64.drwFitMean(flat(t), flat(y), flat(stdDev), { stdDev: walkStdDev, tau });
+    return [[r.mean, r.stdErr, r.logLikelihood]];
+  });
+}
+
+/**
+ * A simulation of a damped random walk at given times.
+ * @customfunction DRW_SIMULATE
+ * @param t Sample times as a range (days).
+ * @param stdDev Standard uncertainty of the samples, one cell or one for each sample (signal unit).
+ * @param mean Mean of the walk (signal unit).
+ * @param walkStdDev Long-term standard deviation of the walk, more than 0 (signal unit).
+ * @param tau Damping time of the walk, more than 0 (days).
+ * @param seed Seed, a whole number of 0 or more up to 2^53.
+ * @returns The simulated values as a column (signal unit).
+ */
+export function drwSimulate(t: number[][], stdDev: number[][], mean: number, walkStdDev: number, tau: number, seed: number): number[][] {
+  return call(() => column(engine().f64.drwSimulate(flat(t), flat(stdDev), mean, { stdDev: walkStdDev, tau }, whole('seed', seed))));
+}
