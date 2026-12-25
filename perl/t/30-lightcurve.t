@@ -2,59 +2,76 @@ package main;
 
 use strict;
 use warnings;
+use Carp qw(croak);
 use FindBin qw($Bin);
 
 use Test2::V0;
 use Math::RiceMath::SpectralEst qw(
     excess_variance structure_function interpolated_cross_correlation discrete_correlation
-    correlation_interval drw_covariance drw_structure_function drw_power drw_covariance_u
+    correlation_interval drw_covariance drw_structure_function drw_power
     drw_from_driving_amplitude drw_from_sf_infinity drw_log_likelihood drw_fit_mean drw_simulate
     bending_power_law broken_power_law
     drw_log_likelihood_f32 excess_variance_f32 drw_covariance_f32
 );
 
 # Given the drw.tsv reference rows, when each walk function runs, then it agrees within the Rust tolerance.
-sub list { my ($text) = @_; return [ map { $_ + 0 } grep { length } split /,/, $text ] }
+sub list { my ($text) = @_; return [ map { $_ + 0 } grep { length } split /,/x, $text ] }
 
 sub near {
     my ( $got, $want, $limit, $name ) = @_;
-    my $scale = abs($want) > 1 ? abs($want) : 1;
+    my $scale = abs $want > 1 ? abs $want : 1;
     ok( abs( $got - $want ) <= $limit * $scale, $name ) or diag "got $got, want $want";
     return;
 }
 
-open my $fh, '<', "$Bin/../../tests/fixtures/drw.tsv" or die "cannot open drw.tsv: $!";
-my @rows = map { [ split /\t/ ] } grep { !/^(?:\#|function)/ } <$fh>;
-close $fh;
+open my $fh, '<', "$Bin/../../tests/fixtures/drw.tsv" or croak "cannot open drw.tsv: $!";
+my @rows = map { [ split /\t/x ] } grep { !/^(?:[#]|function)/x } <$fh>;
+close $fh or croak 'cannot close drw.tsv';
+
+my %model = (
+    covariance         => \&drw_covariance,
+    structure_function => \&drw_structure_function,
+    power              => \&drw_power,
+);
+
+my %replay = (
+    log_likelihood => sub {
+        my ( $a, $want ) = @_;
+        my $out = [0];
+        drw_log_likelihood( list( $a->[0] ), list( $a->[1] ), list( $a->[2] ), @{$a}[ 3 .. 5 ], $out );
+        near( $out->[0], $want->[0], 1e-11, 'log likelihood' );
+        my $single = [0];
+        drw_log_likelihood_f32( list( $a->[0] ), list( $a->[1] ), list( $a->[2] ), @{$a}[ 3 .. 5 ],
+            $single );
+        near( $single->[0], $want->[0], 1e-3, 'log likelihood f32' );
+    },
+    fit_mean => sub {
+        my ( $a, $want ) = @_;
+        my $three = [ 0, 0, 0 ];
+        drw_fit_mean( list( $a->[0] ), list( $a->[1] ), list( $a->[2] ), $a->[3], $a->[4], $three );
+        near( $three->[$_], $want->[$_], 1e-10, "fit mean $_" ) for 0 .. 2;
+    },
+    simulate => sub {
+        my ( $a, $want ) = @_;
+        my $t   = list( $a->[0] );
+        my $sim = [ (0) x scalar @{$t} ];
+        drw_simulate( $t, list( $a->[1] ), @{$a}[ 2 .. 5 ], $sim );
+        near( $sim->[$_], $want->[$_], 1e-12, "simulate $_" ) for 0 .. $#{$want};
+    },
+);
 
 my $seen = 0;
 for my $row (@rows) {
     my ( $fn, $args, undef, $value ) = @{$row};
-    my @a    = split /;/, $args;
-    my @want = @{ list($value) };
-    my $out  = [0];
-    if ( $fn =~ /^(?:covariance|structure_function|power)$/ ) {
-        my $call = $fn eq 'covariance' ? \&drw_covariance : $fn eq 'power' ? \&drw_power : \&drw_structure_function;
-        $call->( $a[0], $a[1], $a[2], $out );
-        near( $out->[0], $want[0], 1e-14, "drw $fn" );
+    my @a    = split /;/x, $args;
+    my $want = list($value);
+    if ( $model{$fn} ) {
+        my $out = [0];
+        $model{$fn}->( @a[ 0 .. 2 ], $out );
+        near( $out->[0], $want->[0], 1e-14, "drw $fn" );
     }
-    elsif ( $fn eq 'log_likelihood' ) {
-        drw_log_likelihood( list( $a[0] ), list( $a[1] ), list( $a[2] ), $a[3], $a[4], $a[5], $out );
-        near( $out->[0], $want[0], 1e-11, 'log likelihood' );
-        my $single = [0];
-        drw_log_likelihood_f32( list( $a[0] ), list( $a[1] ), list( $a[2] ), $a[3], $a[4], $a[5], $single );
-        near( $single->[0], $want[0], 1e-3, 'log likelihood f32' );
-    }
-    elsif ( $fn eq 'fit_mean' ) {
-        my $three = [ 0, 0, 0 ];
-        drw_fit_mean( list( $a[0] ), list( $a[1] ), list( $a[2] ), $a[3], $a[4], $three );
-        near( $three->[$_], $want[$_], 1e-10, "fit mean $_" ) for 0 .. 2;
-    }
-    elsif ( $fn eq 'simulate' ) {
-        my @t   = @{ list( $a[0] ) };
-        my $sim = [ (0) x @t ];
-        drw_simulate( \@t, list( $a[1] ), $a[2], $a[3], $a[4], $a[5], $sim );
-        near( $sim->[$_], $want[$_], 1e-12, "simulate $_" ) for 0 .. $#want;
+    elsif ( $replay{$fn} ) {
+        $replay{$fn}->( \@a, $want );
     }
     else { next }
     $seen++;
@@ -62,8 +79,8 @@ for my $row (@rows) {
 ok( $seen >= 40, "replayed $seen drw rows" );
 
 # Given identities of light curves, when each function runs, then it gives the known value.
-my @t  = map { $_ + 0.01 * sin($_) } 0 .. 15;
-my @y  = map { 2 + sin( 0.7 * $_ ) } 0 .. 15;
+my @t  = map { $_ + 0.01 * sin $_ } 0 .. 15;
+my @y  = map { 2 + sin 0.7 * $_ } 0 .. 15;
 my @sd = (0.1) x 16;
 my $ev = [ (0) x 8 ];
 excess_variance( \@y, \@sd, $ev );
@@ -75,7 +92,7 @@ near( $evf->[1], $ev->[1], 1e-4, 'excess variance in float' );
 
 my ( $sq, $pairs, $work ) = ( [ 0, 0, 0 ], [ 0, 0, 0 ], [ (0) x 9 ] );
 structure_function( \@t, \@y, \@sd, [ 0, 2, 4, 6 ], 0, $sq, $pairs, $work );
-ok( ( !grep { $_ <= 0 } @{$pairs} ), 'every structure function bin has pairs' );
+ok( !( grep { $_ <= 0 } @{$pairs} ), 'every structure function bin has pairs' );
 
 my ( $cc, $cp ) = ( [ 0, 0 ], [ 0, 0 ] );
 interpolated_cross_correlation( \@t, \@y, \@t, \@y, [ 0, 0.5 ], 2, 3, $cc, $cp );
@@ -107,10 +124,10 @@ drw_simulate( \@t, \@sd, 0.5, 1, 2, 7, $s2 );
 is( $s1, $s2, 'the same seed gives the same values' );
 
 # Given an invalid input, when each function runs, then it throws an error object.
-ok( !eval { excess_variance( [1], [0.1], [ (0) x 8 ] ); 1 }, 'one sample is an error' );
-ok( $@ && ref $@,                                                  'the error is an object' );
-ok( !eval { correlation_interval( 1.5, 10, [ 0, 0 ] ); 1 },        'r above 1 is an error' );
-ok( !eval { drw_covariance_f32( 1, -1, 2, [0] ); 1 },              'a negative std dev is an error' );
+my $error = dies { excess_variance( [1], [0.1], [ (0) x 8 ] ) };
+ok( ref $error, 'one sample is an error object' );
+ok( dies { correlation_interval( 1.5, 10, [ 0, 0 ] ) }, 'r above 1 is an error' );
+ok( dies { drw_covariance_f32( 1, -1, 2, [0] ) },        'a negative std dev is an error' );
 
 done_testing;
 
