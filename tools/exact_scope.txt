@@ -1,2 +1,4 @@
 src/lightcurve.rs
 src/drw.rs
+go/lightcurve.go
+go/drw.go
