@@ -139,6 +139,25 @@ Every subprogram has an `out` parameter `Result` of type `Outcome`. The name in 
 | [`Finish`](#finish) | `Welch` | `Welch::finish` | Ends a streamed Welch estimate. |
 | [`Welch`](#welch) | `Welch` | `welch` | Estimates the one-sided power by Welch averaging. |
 | [`Welch_U`](#welch_u) | `Welch` | `welch_u` | Gives `Welch` with its uncertainty. |
+| [`Periodogram`](#periodogram) | `Cross` | `periodogram` | The power spectrum of one short record, with no averaging. |
+| [`Cross_Spectrum`](#cross_spectrum) | `Cross` | `cross_spectrum` | The power that two signals share at each frequency, with their phase. |
+| [`Coherence`](#coherence) | `Cross` | `coherence` | How well `y` follows `x` through a fixed linear link at each frequency: 0 to 1. |
+| [`Transfer_H1`](#transfer_h1) | `Cross` | `transfer_h1` | The gain and phase of a system from its input `x` to its output `y`, best when noise is in the output. |
+| [`Transfer_H2`](#transfer_h2) | `Cross` | `transfer_h2` | The same system estimate, best when noise is in the input. |
+| [`Scratch_Len`](#scratch_len) | `Cross` | `cross_spectrum_scratch_len` | How many `scratch` entries the functions above need for segments of length `n`: `Some(2n)` for `f64`, `Some(6n)` for `f32`, `None` if the size overflows. |
+| [`Structure_Function`](#structure_function) | `Lightcurve` | `structure_function` | Measures how much a light curve changes between two times that are a given lag apart, with the noise taken out. |
+| [`Interpolated_Cross_Correlation`](#interpolated_cross_correlation) | `Lightcurve` | `interpolated_cross_correlation` | For each lag, finds how well series `b` matches series `a` shifted by that lag. |
+| [`Discrete_Correlation`](#discrete_correlation) | `Lightcurve` | `discrete_correlation` | Correlates two uneven series without interpolation. |
+| [`Excess_Variance`](#excess_variance) | `Lightcurve` | `excess_variance` | Measures how much a light curve varies beyond what its measurement errors explain: the excess variance, the normalised excess variance and the fractional variability `F_var` (Vaughan et al. |
+| [`Correlation_Interval`](#correlation_interval) | `Lightcurve` | `correlation_interval` | The lower and upper error of a correlation coefficient, found from the number of pairs behind it. |
+| [`Drw_Covariance`](#drw_covariance) | `Lightcurve` | `drw_covariance` | The covariance `sigma^2 exp(-|lag| / tau)` of the walk at a lag. |
+| [`Drw_Structure_Function`](#drw_structure_function) | `Lightcurve` | `drw_structure_function` | The structure function `sqrt(2) sigma sqrt(1 - exp(-|lag| / tau))`. |
+| [`Drw_Power`](#drw_power) | `Lightcurve` | `drw_power` | The one-sided power density `4 sigma^2 tau / (1 + (2 pi tau f)^2)`, with the scaling of `Scaling::Density`. |
+| [`Bending_Power_Law`](#bending_power_law) | `Lightcurve` | `bending_power_law` | `bending_power_law(frequency, amplitude, bend_frequency, slope_low, slope_high)` is `amplitude x^(-slope_low) / (1 + x^(slope_high - slope_low))` with `x = frequency / bend_frequency`; at the bend it is `amplitude / 2`. |
+| [`Broken_Power_Law`](#broken_power_law) | `Lightcurve` | `broken_power_law` | `bending_power_law(frequency, amplitude, bend_frequency, slope_low, slope_high)` is `amplitude x^(-slope_low) / (1 + x^(slope_high - slope_low))` with `x = frequency / bend_frequency`; at the bend it is `amplitude / 2`. |
+| [`Drw_Log_Likelihood`](#drw_log_likelihood) | `Lightcurve` | `drw_log_likelihood` | The exact natural logarithm of the Gaussian likelihood of samples at uneven times with independent errors, in O(n) time and constant memory. |
+| [`Drw_Fit_Mean`](#drw_fit_mean) | `Lightcurve` | `drw_fit_mean` | The best constant mean for a given walk (generalized least squares), its standard error and the log-likelihood there, in O(n) time. |
+| [`Drw_Simulate`](#drw_simulate) | `Lightcurve` | `drw_simulate` | One light curve of the walk at the given times by the exact step, with a fixed generator (`SplitMix64` and Box-Muller), so each language gives the same numbers for one seed. |
 
 These types are also public: `Outcome`, `Error`, `Weighting`, `Scaling`, `Detrend`, `Cosine_Window`, `Symmetry`, `Welch_Options`, `Lomb_Scargle_Options`, `Tapers`, `Complex` and `Complex_Variance`.
 ### `Cosine_Window`
@@ -1079,6 +1098,351 @@ dof(1) = 4.500000
 The gate runs the program and compares each line of its output with this block.
 
 **Method:** The first-order standard deviation. Dof = tr (A) ** 2 / tr (A ** 2).
+
+### `Periodogram`
+
+**In plain words:** The power spectrum of one short record, with no averaging.
+
+**Call:** In `Ricemath_Spectral_Est.Cross`:
+
+```ada
+procedure Periodogram (X : Real_Array; Rate : Real; Window : Real_Array; Scaling : Ricemath_Spectral_Est.Scaling; Detrend : Ricemath_Spectral_Est.Detrend; Power : in out Real_Array; Scratch : in out Real_Array; Result : out Outcome);
+```
+
+**Inputs and units:** `x`: real samples, any unit U; `rate`: samples per second, finite and above 0; `window`: window weights; one segment has this length; `scaling`: `density` (U squared per hertz) or `spectrum` (U squared); `detrend`: `none` or `constant`. `Result` is an `Outcome`.
+
+**Result:** The power values, `floor(length(window) / 2) + 1` of them, from 0 to the Nyquist frequency.
+
+**It fails when:** the length of `x` differs from the window, `rate` is not above 0, a value is not finite, or an option is wrong. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+### `Cross_Spectrum`
+
+**In plain words:** The power that two signals share at each frequency, with their phase.
+
+**Call:** In `Ricemath_Spectral_Est.Cross`:
+
+```ada
+procedure Cross_Spectrum (X : Real_Array; Y : Real_Array; Rate : Real; Window : Real_Array; Options : Welch_Options; Output : in out Complex_Array; Scratch : in out Real_Array; Count : out Natural; Result : out Outcome);
+```
+
+**Inputs and units:** `x`: real samples, any unit U; `y`: real samples (in a two-signal function: the same length as `x`); `rate`: samples per second, finite and above 0; `window`: window weights; one segment has this length. `Result` is an `Outcome`.
+
+**Result:** The complex cross power `mean(conj(X) * Y)`, `floor(length(window) / 2) + 1` bins. A `y` that lags `x` has a negative phase.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+### `Coherence`
+
+**In plain words:** How well `y` follows `x` through a fixed linear link at each frequency: 0 to 1.
+
+**Call:** In `Ricemath_Spectral_Est.Cross`:
+
+```ada
+procedure Coherence (X : Real_Array; Y : Real_Array; Rate : Real; Window : Real_Array; Options : Welch_Options; Output : in out Real_Array; Scratch : in out Real_Array; Count : out Natural; Result : out Outcome);
+```
+
+**Inputs and units:** `x`: real samples, any unit U; `y`: real samples (in a two-signal function: the same length as `x`); `rate`: samples per second, finite and above 0; `window`: window weights; one segment has this length. `Result` is an `Outcome`.
+
+**Result:** Real values from 0 to 1, with no unit, one for each bin. A bin with zero power gives 0.
+
+**It fails when:** fewer than two segments fit (one segment always gives 1), or for a reason of `cross_spectrum`. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+### `Transfer_H1`
+
+**In plain words:** The gain and phase of a system from its input `x` to its output `y`, best when noise is in the output.
+
+**Call:** In `Ricemath_Spectral_Est.Cross`:
+
+```ada
+procedure Transfer_H1 (X : Real_Array; Y : Real_Array; Rate : Real; Window : Real_Array; Options : Welch_Options; Output : in out Complex_Array; Scratch : in out Real_Array; Count : out Natural; Result : out Outcome);
+```
+
+**Inputs and units:** `x`: real samples, any unit U; `y`: real samples (in a two-signal function: the same length as `x`); `rate`: samples per second, finite and above 0; `window`: window weights; one segment has this length. `Result` is an `Outcome`.
+
+**Result:** The complex transfer function `Pxy / Pxx`, in unit of `y` per unit of `x`. A bin with `Pxx = 0` gives 0.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+### `Transfer_H2`
+
+**In plain words:** The same system estimate, best when noise is in the input.
+
+**Call:** In `Ricemath_Spectral_Est.Cross`:
+
+```ada
+procedure Transfer_H2 (X : Real_Array; Y : Real_Array; Rate : Real; Window : Real_Array; Options : Welch_Options; Output : in out Complex_Array; Scratch : in out Real_Array; Count : out Natural; Result : out Outcome);
+```
+
+**Inputs and units:** `x`: real samples, any unit U; `y`: real samples (in a two-signal function: the same length as `x`); `rate`: samples per second, finite and above 0; `window`: window weights; one segment has this length. `Result` is an `Outcome`.
+
+**Result:** The complex transfer function `Pyy / Pyx`, in unit of `y` per unit of `x`. A bin with `Pxy = 0` gives 0.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+### `Scratch_Len` (Rust name `cross_spectrum_scratch_len`)
+
+**In plain words:** How many `scratch` entries the functions above need for segments of length `n`: `Some(2n)` for `f64`, `Some(6n)` for `f32`, `None` if the size overflows.
+
+**Call:** In `Ricemath_Spectral_Est.Cross`:
+
+```ada
+function Scratch_Len (N : Natural) return Natural;
+```
+
+**Inputs and units:** `n`: segment length, a whole number. `Result` is an `Outcome`.
+
+**Result:** The number of work values that the cross spectrum functions need for a segment of length `n`: `2 n` for double precision.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+### `Structure_Function`
+
+**In plain words:** Measures how much a light curve changes between two times that are a given lag apart, with the noise taken out. The times can be uneven and in any order.
+
+**Call:** In `Ricemath_Spectral_Est.Lightcurve`:
+
+```ada
+procedure Structure_Function (T, Y, Std_Dev, Lag_Edges : Real_Array; Estimator : Structure_Estimator; Squared : in out Real_Array; Pairs : in out Count_Array; Work : in out F64_Array; Result : out Outcome);
+```
+
+**Inputs and units:** `t`: times, finite, in one time unit; `y`: real samples (in a two-signal function: the same length as `x`); `estimator`: `root_mean_square` or `mean_absolute`; `pairs`: number of pairs, 4 or more. `Result` is an `Outcome`.
+
+**Result:** The squared structure function of each lag bin, in the unit of `y` squared (noise taken out; it can be negative), and the number of pairs of each bin. A bin with no pair gives 0.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+### `Interpolated_Cross_Correlation`
+
+**In plain words:** For each lag, finds how well series `b` matches series `a` shifted by that lag. A positive lag means that `b` follows `a`.
+
+**Call:** In `Ricemath_Spectral_Est.Lightcurve`:
+
+```ada
+procedure Interpolated_Cross_Correlation (T_A, A, T_B, B, Lags : Real_Array; Mode : Interpolate; Min_Pairs : Natural; Correlation : in out Real_Array; Pairs : in out Count_Array; Result : out Outcome);
+```
+
+**Inputs and units:** `a`: samples of series a; `b`: samples of series b; `lags`: lags in the time unit; `mode`: `first`, `second` or `both`; `pairs`: number of pairs, 4 or more. `Result` is an `Outcome`.
+
+**Result:** The correlation at each lag (no unit, -1 to 1) and the number of pairs. A positive lag means that `b` follows `a`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+### `Discrete_Correlation`
+
+**In plain words:** Correlates two uneven series without interpolation. Each pair of samples falls in a lag bin; the bin value is the mean of the normalized products.
+
+**Call:** In `Ricemath_Spectral_Est.Lightcurve`:
+
+```ada
+procedure Discrete_Correlation (T_A, A, Std_Dev_A, T_B, B, Std_Dev_B, Lag_Edges : Real_Array; Correlation, Std_Err : in out Real_Array; Pairs : in out Count_Array; Work : in out F64_Array; Result : out Outcome);
+```
+
+**Inputs and units:** `a`: samples of series a; `b`: samples of series b; `pairs`: number of pairs, 4 or more. `Result` is an `Outcome`.
+
+**Result:** The correlation of each lag bin (no unit), its standard error and the number of pairs.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+### `Excess_Variance`
+
+**In plain words:** Measures how much a light curve varies beyond what its measurement errors explain: the excess variance, the normalised excess variance and the fractional variability `F_var` (Vaughan et al. 2003, Eq. 6, 8-11, B2).
+
+**Call:** In `Ricemath_Spectral_Est.Lightcurve`:
+
+```ada
+procedure Excess_Variance (Y, Std_Dev : Real_Array; Item : out Excess_Variance_Value; Result : out Outcome);
+```
+
+**Inputs and units:** `y`: real samples (in a two-signal function: the same length as `x`). `Result` is an `Outcome`.
+
+**Result:** The mean, the variance, the noise variance, the excess variance (unit of `y` squared), the normalized excess variance with its error, and the fractional variability with its error. The fractional variability is missing when the excess variance is not above 0.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+### `Correlation_Interval`
+
+**In plain words:** The lower and upper error of a correlation coefficient, found from the number of pairs behind it.
+
+**Call:** In `Ricemath_Spectral_Est.Lightcurve`:
+
+```ada
+procedure Correlation_Interval (R : Real; Pairs : Natural; Item : out Correlation_Interval_Value; Result : out Outcome);
+```
+
+**Inputs and units:** `r`: correlation coefficient, finite, with |r| below 1; `pairs`: number of pairs, 4 or more. `Result` is an `Outcome`.
+
+**Result:** The lower error and the upper error of `r`, with no unit.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+### `Drw_Covariance`
+
+**In plain words:** The covariance `sigma^2 exp(-|lag| / tau)` of the walk at a lag. `drw_covariance_u` adds the first-order standard uncertainty from those of `std_dev` and `tau`.
+
+**Call:** In `Ricemath_Spectral_Est.Lightcurve`:
+
+```ada
+procedure Drw_Covariance (Lag : Real; W : Walk; Value : out Real; Result : out Outcome);
+```
+
+**Inputs and units:** `lag`: lag, 0 or more, in the time unit of `tau`. `Result` is an `Outcome`.
+
+**Result:** The covariance `std_dev^2 exp(-lag / tau)`, in the unit of `y` squared.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+### `Drw_Structure_Function`
+
+**In plain words:** The structure function `sqrt(2) sigma sqrt(1 - exp(-|lag| / tau))`. It uses `expm1`, so a short lag keeps its accuracy. `drw_structure_function_u` adds the uncertainty; at lag 0 both are 0.
+
+**Call:** In `Ricemath_Spectral_Est.Lightcurve`:
+
+```ada
+procedure Drw_Structure_Function (Lag : Real; W : Walk; Value : out Real; Result : out Outcome);
+```
+
+**Inputs and units:** `lag`: lag, 0 or more, in the time unit of `tau`. `Result` is an `Outcome`.
+
+**Result:** The structure function of the walk at `lag`, in the unit of `y`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+### `Drw_Power`
+
+**In plain words:** The one-sided power density `4 sigma^2 tau / (1 + (2 pi tau f)^2)`, with the scaling of `Scaling::Density`. `drw_power_u` adds the uncertainty.
+
+**Call:** In `Ricemath_Spectral_Est.Lightcurve`:
+
+```ada
+procedure Drw_Power (Frequency : Real; W : Walk; Value : out Real; Result : out Outcome);
+```
+
+**Inputs and units:** `frequency`: frequency, 0 or more, in the inverse of the time unit. `Result` is an `Outcome`.
+
+**Result:** The power spectrum of the walk at `frequency`, in the unit of `y` squared times the time unit.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+### `Bending_Power_Law`
+
+**In plain words:** `bending_power_law(frequency, amplitude, bend_frequency, slope_low, slope_high)` is `amplitude x^(-slope_low) / (1 + x^(slope_high - slope_low))` with `x = frequency / bend_frequency`; at the bend it is `amplitude / 2`. `broken_power_law` is `amplitude x^(-slope_low)` for `x <= 1` and `amplitude x^(-slope_high)` above. A positive slope is a falling spectrum.
+
+**Call:** In `Ricemath_Spectral_Est.Lightcurve`:
+
+```ada
+procedure Bending_Power_Law (Frequency, Amplitude, Bend_Frequency, Slope_Low, Slope_High : Real; Value : out Real; Result : out Outcome);
+```
+
+**Inputs and units:** `frequency`: frequency, 0 or more, in the inverse of the time unit; `amplitude`: amplitude of the power law. `Result` is an `Outcome`.
+
+**Result:** The bending power law at `frequency`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+### `Broken_Power_Law`
+
+**In plain words:** `bending_power_law(frequency, amplitude, bend_frequency, slope_low, slope_high)` is `amplitude x^(-slope_low) / (1 + x^(slope_high - slope_low))` with `x = frequency / bend_frequency`; at the bend it is `amplitude / 2`. `broken_power_law` is `amplitude x^(-slope_low)` for `x <= 1` and `amplitude x^(-slope_high)` above. A positive slope is a falling spectrum.
+
+**Call:** In `Ricemath_Spectral_Est.Lightcurve`:
+
+```ada
+procedure Broken_Power_Law (Frequency, Amplitude, Break_Frequency, Slope_Low, Slope_High : Real; Value : out Real; Result : out Outcome);
+```
+
+**Inputs and units:** `frequency`: frequency, 0 or more, in the inverse of the time unit; `amplitude`: amplitude of the power law. `Result` is an `Outcome`.
+
+**Result:** The broken power law at `frequency`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+### `Drw_Log_Likelihood`
+
+**In plain words:** The exact natural logarithm of the Gaussian likelihood of samples at uneven times with independent errors, in O(n) time and constant memory. `std_dev` has one value or one for each sample.
+
+**Call:** In `Ricemath_Spectral_Est.Lightcurve`:
+
+```ada
+procedure Drw_Log_Likelihood (T, Y, Std_Dev : Real_Array; Mean : Real; W : Walk; Value : out Real; Result : out Outcome);
+```
+
+**Inputs and units:** `t`: times, finite, in one time unit; `y`: real samples (in a two-signal function: the same length as `x`); `mean`: mean of the light curve, in the unit of `y`. `Result` is an `Outcome`.
+
+**Result:** The log-likelihood of the light curve, with no unit.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+### `Drw_Fit_Mean`
+
+**In plain words:** The best constant mean for a given walk (generalized least squares), its standard error and the log-likelihood there, in O(n) time.
+
+**Call:** In `Ricemath_Spectral_Est.Lightcurve`:
+
+```ada
+procedure Drw_Fit_Mean (T, Y, Std_Dev : Real_Array; W : Walk; Item : out Drw_Mean_Value; Result : out Outcome);
+```
+
+**Inputs and units:** `t`: times, finite, in one time unit; `y`: real samples (in a two-signal function: the same length as `x`). `Result` is an `Outcome`.
+
+**Result:** The best constant mean, its standard error and the log-likelihood.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+### `Drw_Simulate`
+
+**In plain words:** One light curve of the walk at the given times by the exact step, with a fixed generator (`SplitMix64` and Box-Muller), so each language gives the same numbers for one seed. The generator is not for security. `[0.0]` as `std_dev` gives a curve without measurement noise.
+
+**Call:** In `Ricemath_Spectral_Est.Lightcurve`:
+
+```ada
+procedure Drw_Simulate (T, Std_Dev : Real_Array; Mean : Real; W : Walk; Seed : Interfaces.Unsigned_64; Out_Buf : in out Real_Array; Result : out Outcome);
+```
+
+**Inputs and units:** `t`: times, finite, in one time unit; `mean`: mean of the light curve, in the unit of `y`; `seed`: whole number, 0 to 2^53; the same seed gives the same values. `Result` is an `Outcome`.
+
+**Result:** One simulated light curve at the times `t`; the same seed gives the same values.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `Result` is not `Ok`; it names the argument. The outputs do not change.
+
+### Example of the new subprograms
+
+This program calls `Drw_Covariance` and `Drw_Power`. It is built with `gnatmake -gnat2022 -I ada/src`.
+
+```ada
+with Ada.Long_Float_Text_IO;
+with Ada.Text_IO;
+with Ricemath_Spectral_Est;
+with Ricemath_Spectral_Est.Lightcurve;
+
+procedure Drw_Example is
+   use Ricemath_Spectral_Est;
+
+   package Curve is new Ricemath_Spectral_Est.Lightcurve (Long_Float, F64_Array);
+
+   Walk   : constant Curve.Walk := (Std_Dev => 2.0, Tau => 8.0);
+   Value  : Long_Float;
+   Result : Outcome;
+begin
+   Curve.Drw_Covariance (0.0, Walk, Value, Result);
+   if not Result.Ok then
+      Ada.Text_IO.Put_Line ("error: " & Message (Result.Failure));
+      return;
+   end if;
+   Ada.Text_IO.Put ("covariance = ");
+   Ada.Long_Float_Text_IO.Put (Value, Fore => 1, Aft => 6, Exp => 0);
+   Ada.Text_IO.New_Line;
+   Curve.Drw_Power (0.0, Walk, Value, Result);
+   Ada.Text_IO.Put ("power = ");
+   Ada.Long_Float_Text_IO.Put (Value, Fore => 1, Aft => 6, Exp => 0);
+   Ada.Text_IO.New_Line;
+end Drw_Example;
+```
+
+Output:
+
+```text
+covariance = 4.000000
+power = 128.000000
+```
 
 ## Light curves and the damped random walk
 
