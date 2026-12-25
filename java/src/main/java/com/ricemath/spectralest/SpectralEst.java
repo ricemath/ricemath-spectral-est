@@ -1413,8 +1413,8 @@ public final class SpectralEst {
      * @return the lower and upper error
      */
     public static CorrelationInterval correlationInterval(double r, int pairs) {
-        double[] r = call("correlation_interval", false).real("r", r).size("pairs", pairs).buffer("out", 'f', 2).run().get("out");
-        return new CorrelationInterval(r[0], r[1]);
+        double[] e = call("correlation_interval", false).real("r", r).size("pairs", pairs).buffer("out", 'f', 2).run().get("out");
+        return new CorrelationInterval(e[0], e[1]);
     }
 
     /**
@@ -1425,8 +1425,8 @@ public final class SpectralEst {
      * @return the lower and upper error
      */
     public static CorrelationInterval correlationIntervalF(float r, int pairs) {
-        double[] r = call("correlation_interval", true).real("r", r).size("pairs", pairs).buffer("out", 'f', 2).run().get("out");
-        return new CorrelationInterval(r[0], r[1]);
+        double[] e = call("correlation_interval", true).real("r", r).size("pairs", pairs).buffer("out", 'f', 2).run().get("out");
+        return new CorrelationInterval(e[0], e[1]);
     }
 
     /**
@@ -1438,7 +1438,7 @@ public final class SpectralEst {
      * @return the value
      */
     public static double drwCovariance(double x, double stdDev, double tau) {
-        return (double) call("drw_covariance", false).real("x", x).real("std_dev", stdDev).real("tau", tau)
+        return call("drw_covariance", false).real("x", x).real("std_dev", stdDev).real("tau", tau)
                 .buffer("out", 'f', 1).run().get("out")[0];
     }
 
@@ -1496,7 +1496,7 @@ public final class SpectralEst {
      * @return the value
      */
     public static double drwStructureFunction(double x, double stdDev, double tau) {
-        return (double) call("drw_structure_function", false).real("x", x).real("std_dev", stdDev).real("tau", tau)
+        return call("drw_structure_function", false).real("x", x).real("std_dev", stdDev).real("tau", tau)
                 .buffer("out", 'f', 1).run().get("out")[0];
     }
 
@@ -1554,7 +1554,7 @@ public final class SpectralEst {
      * @return the value
      */
     public static double drwPower(double x, double stdDev, double tau) {
-        return (double) call("drw_power", false).real("x", x).real("std_dev", stdDev).real("tau", tau)
+        return call("drw_power", false).real("x", x).real("std_dev", stdDev).real("tau", tau)
                 .buffer("out", 'f', 1).run().get("out")[0];
     }
 
@@ -1614,7 +1614,7 @@ public final class SpectralEst {
      * @return the value
      */
     public static double bendingPowerLaw(double frequency, double amplitude, double kneeFrequency, double slopeLow, double slopeHigh) {
-        return (double) call("bending_power_law", false).real("frequency", frequency).real("amplitude", amplitude)
+        return call("bending_power_law", false).real("frequency", frequency).real("amplitude", amplitude)
                 .real("knee_frequency", kneeFrequency).real("slope_low", slopeLow).real("slope_high", slopeHigh)
                 .buffer("out", 'f', 1).run().get("out")[0];
     }
@@ -1646,7 +1646,7 @@ public final class SpectralEst {
      * @return the value
      */
     public static double brokenPowerLaw(double frequency, double amplitude, double kneeFrequency, double slopeLow, double slopeHigh) {
-        return (double) call("broken_power_law", false).real("frequency", frequency).real("amplitude", amplitude)
+        return call("broken_power_law", false).real("frequency", frequency).real("amplitude", amplitude)
                 .real("knee_frequency", kneeFrequency).real("slope_low", slopeLow).real("slope_high", slopeHigh)
                 .buffer("out", 'f', 1).run().get("out")[0];
     }
@@ -1727,7 +1727,7 @@ public final class SpectralEst {
      * @return the log-likelihood, with no unit
      */
     public static double drwLogLikelihood(double[] t, double[] y, double[] stdDev, double mean, double walkStdDev, double tau) {
-        return (double) call("drw_log_likelihood", false).view("t", 'f', t).view("y", 'f', y)
+        return call("drw_log_likelihood", false).view("t", 'f', t).view("y", 'f', y)
                 .view("std_dev", 'f', stdDev).real("mean", mean).real("walk_std_dev", walkStdDev).real("tau", tau)
                 .buffer("out", 'f', 1).run().get("out")[0];
     }
