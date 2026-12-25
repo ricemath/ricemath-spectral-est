@@ -5,7 +5,39 @@ Spectrum estimation with stated statistics. The jar holds the C library for each
 
 Java 22 or later is needed. Start the program with `--enable-native-access=ALL-UNNAMED`.
 
+## Install from the source
+
+The package is not on Maven Central yet. These steps work today:
+
+1. Build the C library:
+
+   ```text
+   cargo build --release -p ricemath-spectral-est-capi
+   ```
+
+2. Compile the Java sources:
+
+   ```text
+   javac --release 22 -d java/target/classes $(find java/src/main/java -name '*.java')
+   ```
+
+3. Make the jar:
+
+   ```text
+   jar --create --file java/target/ricemath-spectral-est.jar -C java/target/classes .
+   ```
+
+4. Start your program with the jar on the class path and the system property that names the C library:
+
+   ```text
+   java --enable-native-access=ALL-UNNAMED -Dricemath.spectral-est.lib=target/release/libricemath_spectral_est_capi.so -cp java/target/ricemath-spectral-est.jar:. YourProgram
+   ```
+
+   On macOS the file ends in `.dylib`. On Windows the file is `ricemath_spectral_est_capi.dll` and the class path separator is `;`.
+
 ## Maven
+
+When the package is on Maven Central, this command installs it:
 
 ```xml
 <dependency>
