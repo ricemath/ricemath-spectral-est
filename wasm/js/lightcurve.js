@@ -345,25 +345,26 @@ export function drwFromSfInfinity(sfInfinity, tau) {
 }
 /** @param {Walk} walk */
 const parts = (walk) => [positive('walk.std_dev', walk.stdDev), positive('walk.tau', walk.tau)];
-/** @param {number} lag */
-function lagOf(lag) {
-  if (!Number.isFinite(lag)) throw invalid('lag', 'must be finite');
-  return Math.abs(lag);
+/**
+ * Checks a lag (the absolute value comes back) or a frequency, the walk and the uncertainties.
+ * @param {number} x @param {Walk} walk @param {boolean} isLag @param {number} [stdDevU] @param {number} [tauU]
+ */
+function setup(x, walk, isLag, stdDevU, tauU) {
+  if (isLag && !Number.isFinite(x)) throw invalid('lag', 'must be finite');
+  const xv = isLag ? Math.abs(x) : nonNegative('frequency', x);
+  const [s, tau] = parts(walk);
+  if (stdDevU === undefined || tauU === undefined) return [xv, s, tau, 0, 0];
+  return [xv, s, tau, nonNegative('std_dev_u', stdDevU), nonNegative('tau_u', tauU)];
 }
-/** @param {number} stdDevU @param {number} tauU */
-const uncertainties = (stdDevU, tauU) => [nonNegative('std_dev_u', stdDevU), nonNegative('tau_u', tauU)];
 
 /** Covariance sigma^2 exp(-|lag| / tau). @param {number} lag @param {Walk} walk */
 export function drwCovariance(lag, walk) {
-  const l = lagOf(lag);
-  const [s, tau] = parts(walk);
+  const [l, s, tau] = setup(lag, walk, true);
   return s * s * Math.exp(-l / tau);
 }
 /** @param {number} lag @param {Walk} walk @param {number} stdDevU @param {number} tauU */
 export function drwCovarianceU(lag, walk, stdDevU, tauU) {
-  const l = lagOf(lag);
-  const [s, tau] = parts(walk);
-  const [us, ut] = uncertainties(stdDevU, tauU);
+  const [l, s, tau, us, ut] = setup(lag, walk, true, stdDevU, tauU);
   const e = Math.exp(-l / tau);
   const ds = 2 * s * e;
   const dt = (s * s * e * l) / (tau * tau);
@@ -371,8 +372,7 @@ export function drwCovarianceU(lag, walk, stdDevU, tauU) {
 }
 /** @param {number} lag @param {Walk} walk */
 export function drwStructureFunction(lag, walk) {
-  const l = lagOf(lag);
-  const [s, tau] = parts(walk);
+  const [l, s, tau] = setup(lag, walk, true);
   return Math.SQRT2 * s * Math.sqrt(-Math.expm1(-l / tau));
 }
 /** @param {number} lag @param {Walk} walk @param {number} stdDevU @param {number} tauU */
