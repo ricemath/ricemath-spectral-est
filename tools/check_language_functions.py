@@ -8,7 +8,6 @@ Standard library only. Run: python3 -I tools/check_language_functions.py [--self
 
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -69,7 +68,6 @@ def token_forms(text: str) -> set[str]:
     """Return each normalized identifier of a text, with and without the removable endings."""
     forms: set[str] = set()
     for tok in set(re.findall(r"[A-Za-z][A-Za-z0-9_]*", text)):
-        words = re.findall(r"[A-Z]+(?![a-z])|[A-Z]?[a-z0-9]+", tok.replace("_", " ")) or [tok]
         n = norm(tok)
         if n.startswith("rmspectralest") and len(n) > 13:
             n = n[13:]  # the prefix of the header is removed
@@ -77,7 +75,6 @@ def token_forms(text: str) -> set[str]:
         for e in ENDINGS:
             if n.endswith(e) and len(n) > len(e):
                 forms.add(n[: -len(e)])
-        del words
     return forms
 
 
@@ -110,46 +107,72 @@ def read_exceptions(root: Path) -> list[tuple[int, str, str, str]]:
     return rows
 
 
+def bad_reasons(rows: list[tuple[int, str, str, str]]) -> list[str]:
+    """Return one error for each row whose reason is not a reason."""
+    return [
+        f"{TABLE}:{i}: {lang} {fn}: the reason is not a reason"
+        for i, lang, fn, reason in rows
+        if reason.lower().strip(". ") in NO_REASON or "not written yet" in reason.lower()
+    ]
+
+
+def excused_map(rows: list[tuple[int, str, str, str]], lang: str, called: list[str]) -> dict[str, tuple[int, str]]:
+    """Return function -> (line, table name) for the exceptions of one language."""
+    out: dict[str, tuple[int, str]] = {}
+    for i, rl, fn, _ in rows:
+        if rl != lang:
+            continue
+        if fn == "*_f32":
+            out.update({n: (i, fn) for n in called if n.endswith("_f32")})
+        else:
+            out[fn] = (i, fn)
+    return out
+
+
+def row_errors(rows: list[tuple[int, str, str, str]], lang: str, called: list[str], forms: set[str]) -> list[str]:
+    """Return the errors of the table rows that do not fit the source of one language."""
+    errors = []
+    for i, rl, fn, _ in rows:
+        if rl != lang:
+            continue
+        if fn == "*_f32":
+            if all(present(n, forms) for n in called if n.endswith("_f32")):
+                errors.append(f"{TABLE}:{i}: {lang} {fn}: the exception is not needed")
+        elif fn not in called:
+            errors.append(f"{TABLE}:{i}: {lang} {fn}: not a function of the header")
+    return errors
+
+
+def lang_errors(rows: list[tuple[int, str, str, str]], lang: str, names: list[str], report: bool) -> list[str]:
+    """Return the errors of one language; print its line when `report`."""
+    forms = token_forms(source_text(ROOT_OF[0], lang))
+    called = [n for n in names if n not in NOT_CALLED and n not in NOT_CALLED_F32]
+    excused = excused_map(rows, lang, called)
+    errors = row_errors(rows, lang, called, forms)
+    have = 0
+    for n in called:
+        if present(n, forms):
+            have += 1
+            if n in excused and excused[n][1] != "*_f32":
+                errors.append(f"{TABLE}:{excused[n][0]}: {lang} {n}: the exception is not needed")
+        elif n not in excused:
+            errors.append(f"{lang}: function {n} is absent")
+    if report:
+        print(f"{lang}: {have} of {len(called)} functions present, {len(called) - have} in {TABLE}")
+    return errors
+
+
+ROOT_OF = [ROOT]  # the tree that `check` reads
+
+
 def check(root: Path, report: bool = True) -> list[str]:
     """Return the list of errors; print one line for each language when `report`."""
+    ROOT_OF[0] = root
     names = header_names(root)
     rows = read_exceptions(root)
-    errors: list[str] = []
-    for i, lang, fn, reason in rows:
-        if reason.lower().strip(". ") in NO_REASON or "not written yet" in reason.lower():
-            errors.append(f"{TABLE}:{i}: {lang} {fn}: the reason is not a reason")
+    errors = bad_reasons(rows)
     for lang in LANGS:
-        forms = token_forms(source_text(root, lang))
-        called = [n for n in names if n not in NOT_CALLED and n not in NOT_CALLED_F32]
-        excused: dict[str, tuple[int, str]] = {}
-        for i, rl, fn, _ in rows:
-            if rl != lang:
-                continue
-            if fn == "*_f32":
-                for n in called:
-                    if n.endswith("_f32"):
-                        excused[n] = (i, fn)
-            else:
-                excused[fn] = (i, fn)
-        have = 0
-        used: set[str] = set()
-        for n in called:
-            if present(n, forms):
-                have += 1
-                if n in excused and excused[n][1] != "*_f32":
-                    errors.append(f"{TABLE}:{excused[n][0]}: {lang} {n}: the exception is not needed")
-            elif n in excused:
-                used.add(excused[n][1])
-            else:
-                errors.append(f"{lang}: function {n} is absent")
-        for i, rl, fn, _ in rows:
-            if rl == lang and fn == "*_f32":
-                if all(present(n, forms) for n in called if n.endswith("_f32")):
-                    errors.append(f"{TABLE}:{i}: {lang} {fn}: the exception is not needed")
-            elif rl == lang and fn not in called:
-                errors.append(f"{TABLE}:{i}: {lang} {fn}: not a function of the header")
-        if report:
-            print(f"{lang}: {have} of {len(called)} functions present, {len(called) - have} in {TABLE}")
+        errors += lang_errors(rows, lang, names, report)
     return sorted(set(errors))
 
 
@@ -182,7 +205,7 @@ def self_test() -> int:
             print("self-test: the reason 'not written yet' was not refused")
             return 1
         # an unnecessary exception fails
-        (t / TABLE).write_text(f"| language | function | reason |\n|---|---|---|\n| python | welch | other name |\n")
+        (t / TABLE).write_text("| language | function | reason |\n|---|---|---|\n| python | welch | other name |\n")
         if not any("not needed" in e for e in check(t, report=False)):
             print("self-test: an exception that is not needed was not refused")
             return 1
