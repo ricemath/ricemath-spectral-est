@@ -10,19 +10,36 @@ The assembly `RiceMath.SpectralEst` targets `net10.0`. It calls the C library
 
 ## Install
 
+Until then, build it from the source. The package is not on NuGet yet. These steps work today:
+
+1. Build the C library:
+
+   ```text
+   cargo build --release -p ricemath-spectral-est-capi
+   ```
+
+2. Build the assembly:
+
+   ```text
+   dotnet build csharp/src/RiceMath.SpectralEst.csproj
+   ```
+
+3. In your project, add a reference to the assembly project:
+
+   ```text
+   dotnet add reference csharp/src/RiceMath.SpectralEst.csproj
+   ```
+
+4. Set the environment variable `RICEMATH_SPECTRAL_EST_LIB` to the path of the C library file in `target/release/`.
+
+When the package is on NuGet, this command installs it:
+
 ```text
 dotnet add package RiceMath.SpectralEst
 ```
 
-The package holds the C library for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64,
-win-x64 and win-arm64. All six are built. You need no other library.
-
-To build from the source, build the C library, then build the assembly:
-
-```text
-cargo build --release -p ricemath-spectral-est-capi
-dotnet build csharp/src/RiceMath.SpectralEst.csproj
-```
+The package will hold the C library for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64,
+win-x64 and win-arm64. Then you need no other library.
 
 The assembly looks for the C library in this order:
 
