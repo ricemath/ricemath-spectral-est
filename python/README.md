@@ -100,5 +100,294 @@ Lists are Python lists. Complex values are Python `complex`. The functions are t
 | `false_alarm_probability(power, samples, terms, fit_mean)` | False alarm probability of a power. |
 | `tone_frequency(x, std_dev)` | Frequency of the strongest tone in cycles per sample. |
 | `naff(x, count)` | Frequencies of `count` tones, strongest first. |
+| `periodogram(...)` | The power spectrum of one short record, with no averaging. |
+| `cross_spectrum(...)` | The power that two signals share at each frequency, with their phase. |
+| `coherence(...)` | How well `y` follows `x` through a fixed linear link at each frequency: 0 to 1. |
+| `transfer_h1(...)` | The gain and phase of a system from its input `x` to its output `y`, best when noise is in the output. |
+| `transfer_h2(...)` | The same system estimate, best when noise is in the input. |
+| `cross_spectrum_scratch_len(...)` | How many `scratch` entries the functions above need for segments of length `n`: `Some(2n)` for `f64`, `Some(6n)` for `f32`, `None` if the size overflows. |
+| `structure_function(...)` | Measures how much a light curve changes between two times that are a given lag apart, with the noise taken out. The times can be uneven and in any order. |
+| `interpolated_cross_correlation(...)` | For each lag, finds how well series `b` matches series `a` shifted by that lag. A positive lag means that `b` follows `a`. |
+| `discrete_correlation(...)` | Correlates two uneven series without interpolation. Each pair of samples falls in a lag bin; the bin value is the mean of the normalized products. |
+| `excess_variance(...)` | Measures how much a light curve varies beyond what its measurement errors explain: the excess variance, the normalised excess variance and the fractional variability `F_var` (Vaughan et al. 2003, Eq. 6, 8-11, B2). |
+| `correlation_interval(...)` | None |
+| `drw_covariance(...)` | The covariance `sigma^2 exp(-|lag| / tau)` of the walk at a lag. `drw_covariance_u` adds the first-order standard uncertainty from those of `std_dev` and `tau`. |
+| `drw_structure_function(...)` | The structure function `sqrt(2) sigma sqrt(1 - exp(-|lag| / tau))`. It uses `expm1`, so a short lag keeps its accuracy. `drw_structure_function_u` adds the uncertainty; at lag 0 both are 0. |
+| `drw_power(...)` | The one-sided power density `4 sigma^2 tau / (1 + (2 pi tau f)^2)`, with the scaling of `Scaling::Density`. `drw_power_u` adds the uncertainty. |
+| `bending_power_law(...)` | `bending_power_law(frequency, amplitude, bend_frequency, slope_low, slope_high)` is `amplitude x^(-slope_low) / (1 + x^(slope_high - slope_low))` with `x = frequency / bend_frequency`; at the bend it is `amplitude / 2`. `broken_power_law` is `amplitude x^(-slope_low)` for `x <= 1` and `amplitude x^(-slope_high)` above. A positive slope is a falling spectrum. |
+| `broken_power_law(...)` | `bending_power_law(frequency, amplitude, bend_frequency, slope_low, slope_high)` is `amplitude x^(-slope_low) / (1 + x^(slope_high - slope_low))` with `x = frequency / bend_frequency`; at the bend it is `amplitude / 2`. `broken_power_law` is `amplitude x^(-slope_low)` for `x <= 1` and `amplitude x^(-slope_high)` above. A positive slope is a falling spectrum. |
+| `drw_log_likelihood(...)` | The exact natural logarithm of the Gaussian likelihood of samples at uneven times with independent errors, in O(n) time and constant memory. `std_dev` has one value or one for each sample. |
+| `drw_fit_mean(...)` | The best constant mean for a given walk (generalized least squares), its standard error and the log-likelihood there, in O(n) time. |
+| `drw_simulate(...)` | One light curve of the walk at the given times by the exact step, with a fixed generator (`SplitMix64` and Box-Muller), so each language gives the same numbers for one seed. The generator is not for security. `[0.0]` as `std_dev` gives a curve without measurement noise. |
 
 The package uses double precision. The Rust functions for `f32` have no Python name.
+
+### periodogram
+
+**In plain words:** The power spectrum of one short record, with no averaging.
+
+**Call:** `periodogram(x: Reals, rate: float, window: Reals, scaling: str='density', detrend: str='constant') -> list[float]`
+
+**Inputs and units:** `x` has the length of `window` and any unit U. `rate` is in samples per second. `scaling` is `density` (U squared per hertz) or `spectrum` (U squared). `detrend` is `none` or `constant`.
+
+**Result:** The power spectrum of one segment, `len(window) // 2 + 1` bins from 0 to the Nyquist rate.
+
+**It fails when:** an argument is not valid. The call raises `SpectralEstError` (see Errors).
+
+### cross_spectrum
+
+**In plain words:** The power that two signals share at each frequency, with their phase.
+
+**Call:** `cross_spectrum(x: Reals, y: Reals, rate: float, window: Reals, overlap: int=0, detrend: str='constant', scaling: str='density') -> list[complex]`
+
+**Inputs and units:** `x` and `y` have the same length. Units: unit of `x` times unit of `y`, per hertz (`density`) or without the hertz (`spectrum`). A `y` that lags `x` by `d` samples has the phase `-2 pi k d / n` at bin `k`.
+
+**Result:** The cross power spectrum `mean(conj(X) * Y)`, `len(window) // 2 + 1` complex bins.
+
+**It fails when:** an argument is not valid. The call raises `SpectralEstError` (see Errors).
+
+### coherence
+
+**In plain words:** How well `y` follows `x` through a fixed linear link at each frequency: 0 to 1.
+
+**Call:** `coherence(x: Reals, y: Reals, rate: float, window: Reals, overlap: int=0, detrend: str='constant', scaling: str='density') -> list[float]`
+
+**Inputs and units:** At least two segments are needed; one segment raises `SpectralEstError`. A bin with zero power gives 0.
+
+**Result:** The magnitude-squared coherence (0 to 1, no unit), `len(window) // 2 + 1` bins.
+
+**It fails when:** an argument is not valid. The call raises `SpectralEstError` (see Errors).
+
+### transfer_h1
+
+**In plain words:** The gain and phase of a system from its input `x` to its output `y`, best when noise is in the output.
+
+**Call:** `transfer_h1(x: Reals, y: Reals, rate: float, window: Reals, overlap: int=0, detrend: str='constant', scaling: str='density') -> list[complex]`
+
+**Inputs and units:** A bin with `Pxx = 0` gives 0.
+
+**Result:** The transfer function `H1 = Pxy / Pxx` from input `x` to output `y`, in unit of `y` per unit of `x`.
+
+**It fails when:** an argument is not valid. The call raises `SpectralEstError` (see Errors).
+
+### transfer_h2
+
+**In plain words:** The same system estimate, best when noise is in the input.
+
+**Call:** `transfer_h2(x: Reals, y: Reals, rate: float, window: Reals, overlap: int=0, detrend: str='constant', scaling: str='density') -> list[complex]`
+
+**Inputs and units:** A bin with `Pxy = 0` gives 0.
+
+**Result:** The transfer function `H2 = Pyy / Pyx`, in unit of `y` per unit of `x`.
+
+**It fails when:** an argument is not valid. The call raises `SpectralEstError` (see Errors).
+
+### cross_spectrum_scratch_len
+
+**In plain words:** How many `scratch` entries the functions above need for segments of length `n`: `Some(2n)` for `f64`, `Some(6n)` for `f32`, `None` if the size overflows.
+
+**Call:** `cross_spectrum_scratch_len(n: int) -> int`
+
+**Inputs and units:** See the call.
+
+**Result:** The number of work numbers that the cross spectrum functions need for segments of length `n`.
+
+**It fails when:** an argument is not valid. The call raises `SpectralEstError` (see Errors).
+
+### structure_function
+
+**In plain words:** Measures how much a light curve changes between two times that are a given lag apart, with the noise taken out. The times can be uneven and in any order.
+
+**Call:** `structure_function(t: Reals, y: Reals, std_dev: Reals, lag_edges: Reals, estimator: str='rms') -> StructureFunction`
+
+**Inputs and units:** `t` is in any time unit, `lag_edges` in the same unit (at least 2, strictly increasing, 0 or more). `estimator` is `"rms"` or `"mean_absolute"`. The noise is taken off.
+
+**Result:** The squared structure function of the bins between `lag_edges`, in the unit of `y` squared.
+
+**It fails when:** an argument is not valid. The call raises `SpectralEstError` (see Errors).
+
+### interpolated_cross_correlation
+
+**In plain words:** For each lag, finds how well series `b` matches series `a` shifted by that lag. A positive lag means that `b` follows `a`.
+
+**Call:** `interpolated_cross_correlation(t_a: Reals, a: Reals, t_b: Reals, b: Reals, lags: Reals, mode: str='both', min_pairs: int=3) -> InterpolatedCorrelation`
+
+**Inputs and units:** Each time list must increase strictly. `mode` is `"first"`, `"second"` or `"both"`. `min_pairs` is 3 or more.
+
+**Result:** The correlation of `a` and `b` at each lag (no unit, from -1 to 1) with linear interpolation.
+
+**It fails when:** an argument is not valid. The call raises `SpectralEstError` (see Errors).
+
+### discrete_correlation
+
+**In plain words:** Correlates two uneven series without interpolation. Each pair of samples falls in a lag bin; the bin value is the mean of the normalized products.
+
+**Call:** `discrete_correlation(t_a: Reals, a: Reals, std_dev_a: Reals, t_b: Reals, b: Reals, std_dev_b: Reals, lag_edges: Reals) -> DiscreteCorrelation`
+
+**Inputs and units:** The correlation has no unit. `lag_edges` has at least 2 strictly increasing values in the time unit.
+
+**Result:** The discrete correlation function of two light curves for the bins between `lag_edges`.
+
+**It fails when:** an argument is not valid. The call raises `SpectralEstError` (see Errors).
+
+### excess_variance
+
+**In plain words:** Measures how much a light curve varies beyond what its measurement errors explain: the excess variance, the normalised excess variance and the fractional variability `F_var` (Vaughan et al. 2003, Eq. 6, 8-11, B2).
+
+**Call:** `excess_variance(y: Reals, std_dev: Reals) -> ExcessVariance`
+
+**Inputs and units:** `y` and `std_dev` have the same length, at least 2. The mean of `y` must not be 0. The fractional variability is `None` when the excess variance is not above 0.
+
+**Result:** The excess variance of the samples `y` with the errors `std_dev`, in the unit of `y` squared.
+
+**It fails when:** an argument is not valid. The call raises `SpectralEstError` (see Errors).
+
+### correlation_interval
+
+**In plain words:** None
+
+**Call:** `correlation_interval(r: float, pairs: int) -> CorrelationInterval`
+
+**Inputs and units:** `r` is finite with `|r| < 1`; `pairs` is 4 or more.
+
+**Result:** The lower and upper error of the correlation coefficient `r` found from `pairs` pairs.
+
+**It fails when:** an argument is not valid. The call raises `SpectralEstError` (see Errors).
+
+### drw_covariance
+
+**In plain words:** The covariance `sigma^2 exp(-|lag| / tau)` of the walk at a lag. `drw_covariance_u` adds the first-order standard uncertainty from those of `std_dev` and `tau`.
+
+**Call:** `drw_covariance(lag: float, std_dev: float, tau: float, std_dev_u: float | None=None, tau_u: float | None=None) -> float | tuple[float, float]`
+
+**Inputs and units:** `lag` is 0 or more, in the time unit of `tau`. With `std_dev_u` and `tau_u` (the standard uncertainties of `std_dev` and `tau`) the result is a pair: the value and its uncertainty.
+
+**Result:** The covariance `std_dev^2 exp(-lag / tau)` of a damped random walk, in the unit of `y` squared.
+
+**It fails when:** an argument is not valid. The call raises `SpectralEstError` (see Errors).
+
+### drw_structure_function
+
+**In plain words:** The structure function `sqrt(2) sigma sqrt(1 - exp(-|lag| / tau))`. It uses `expm1`, so a short lag keeps its accuracy. `drw_structure_function_u` adds the uncertainty; at lag 0 both are 0.
+
+**Call:** `drw_structure_function(lag: float, std_dev: float, tau: float, std_dev_u: float | None=None, tau_u: float | None=None) -> float | tuple[float, float]`
+
+**Inputs and units:** With `std_dev_u` and `tau_u` the result is a pair: the value and its uncertainty.
+
+**Result:** The structure function of a damped random walk at `lag`, in the unit of `y`.
+
+**It fails when:** an argument is not valid. The call raises `SpectralEstError` (see Errors).
+
+### drw_power
+
+**In plain words:** The one-sided power density `4 sigma^2 tau / (1 + (2 pi tau f)^2)`, with the scaling of `Scaling::Density`. `drw_power_u` adds the uncertainty.
+
+**Call:** `drw_power(frequency: float, std_dev: float, tau: float, std_dev_u: float | None=None, tau_u: float | None=None) -> float | tuple[float, float]`
+
+**Inputs and units:** With `std_dev_u` and `tau_u` the result is a pair: the value and its uncertainty.
+
+**Result:** The power spectrum of a damped random walk at `frequency`, in the unit of `y` squared times the time unit.
+
+**It fails when:** an argument is not valid. The call raises `SpectralEstError` (see Errors).
+
+### bending_power_law
+
+**In plain words:** `bending_power_law(frequency, amplitude, bend_frequency, slope_low, slope_high)` is `amplitude x^(-slope_low) / (1 + x^(slope_high - slope_low))` with `x = frequency / bend_frequency`; at the bend it is `amplitude / 2`. `broken_power_law` is `amplitude x^(-slope_low)` for `x <= 1` and `amplitude x^(-slope_high)` above. A positive slope is a falling spectrum.
+
+**Call:** `bending_power_law(frequency: float, amplitude: float, knee_frequency: float, slope_low: float, slope_high: float) -> float`
+
+**Inputs and units:** See the call.
+
+**Result:** The bending power law at `frequency`; `knee_frequency` is the bend. Frequencies are in one unit.
+
+**It fails when:** an argument is not valid. The call raises `SpectralEstError` (see Errors).
+
+### broken_power_law
+
+**In plain words:** `bending_power_law(frequency, amplitude, bend_frequency, slope_low, slope_high)` is `amplitude x^(-slope_low) / (1 + x^(slope_high - slope_low))` with `x = frequency / bend_frequency`; at the bend it is `amplitude / 2`. `broken_power_law` is `amplitude x^(-slope_low)` for `x <= 1` and `amplitude x^(-slope_high)` above. A positive slope is a falling spectrum.
+
+**Call:** `broken_power_law(frequency: float, amplitude: float, knee_frequency: float, slope_low: float, slope_high: float) -> float`
+
+**Inputs and units:** See the call.
+
+**Result:** The broken power law at `frequency`; `knee_frequency` is the break. Frequencies are in one unit.
+
+**It fails when:** an argument is not valid. The call raises `SpectralEstError` (see Errors).
+
+### drw_log_likelihood
+
+**In plain words:** The exact natural logarithm of the Gaussian likelihood of samples at uneven times with independent errors, in O(n) time and constant memory. `std_dev` has one value or one for each sample.
+
+**Call:** `drw_log_likelihood(t: Reals, y: Reals, std_dev: Reals, mean: float, walk_std_dev: float, tau: float) -> float`
+
+**Inputs and units:** `std_dev` is the error of each sample. `t` is strictly increasing. The result has no unit.
+
+**Result:** The log-likelihood of the samples `y` at the times `t` for a walk with the given `mean`.
+
+**It fails when:** an argument is not valid. The call raises `SpectralEstError` (see Errors).
+
+### drw_fit_mean
+
+**In plain words:** The best constant mean for a given walk (generalized least squares), its standard error and the log-likelihood there, in O(n) time.
+
+**Call:** `drw_fit_mean(t: Reals, y: Reals, std_dev: Reals, walk_std_dev: float, tau: float) -> DrwMean`
+
+**Inputs and units:** See the call.
+
+**Result:** The best constant mean of the light curve for a walk, its standard error and the log-likelihood.
+
+**It fails when:** an argument is not valid. The call raises `SpectralEstError` (see Errors).
+
+### drw_simulate
+
+**In plain words:** One light curve of the walk at the given times by the exact step, with a fixed generator (`SplitMix64` and Box-Muller), so each language gives the same numbers for one seed. The generator is not for security. `[0.0]` as `std_dev` gives a curve without measurement noise.
+
+**Call:** `drw_simulate(t: Reals, std_dev: Reals, mean: float, walk_std_dev: float, tau: float, seed: int) -> list[float]`
+
+**Inputs and units:** `std_dev` is the error that is added to each sample.
+
+**Result:** One simulated light curve at the times `t`; the same `seed` gives the same values.
+
+**It fails when:** an argument is not valid. The call raises `SpectralEstError` (see Errors).
+
+### Examples of the new functions
+
+Two signals. The power of `x` is shared with `y = 2 x`, so the coherence is 1 and the transfer function is 2.
+
+```python
+import pyrmathspectralest as sp
+
+x = [1.0, 2.0, -1.0, 0.5, 0.25, -2.0, 1.5, 1.0]
+y = [2.0 * v for v in x]
+window = [1.0] * 4
+print(sp.periodogram([1.0] * 4, 2.0, window, detrend="none"))
+print(sp.cross_spectrum([1.0] * 4, [2.0] * 4, 2.0, window, detrend="none"))
+print(sp.coherence(x, y, 1.0, window, overlap=2))
+print([round(v.real, 6) for v in sp.transfer_h1(x, y, 1.0, window, overlap=2)])
+print(sp.cross_spectrum_scratch_len(8))
+```
+
+```text
+[2.0, 0.0, 0.0]
+[(4+0j), 0j, 0j]
+[0.0, 1.0, 1.0]
+[0.0, 2.0, 2.0]
+16
+```
+
+Light curves and the damped random walk.
+
+```python
+t = [0.0, 1.0, 2.0, 3.0]
+print(sp.structure_function(t, t, [0.0], [0.5, 1.5], "rms").pairs)
+print(sp.excess_variance([1.0, 3.0], [0.1, 0.1]).excess_variance)
+print(sp.drw_covariance(0.0, 1.0, 4.0), sp.drw_power(0.0, 1.0, 4.0))
+print(len(sp.drw_simulate([0.0, 1.0, 2.0], [0.1] * 3, 0.0, 1.0, 2.0, 7)))
+```
+
+```text
+[3]
+1.99
+1.0 16.0
+3
+```
