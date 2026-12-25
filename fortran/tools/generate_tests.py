@@ -74,7 +74,7 @@ for export, request in exports:
                 n = 0
             n = NEW_SIZES.get(base, {}).get(name, n)
             kind = 'real(c_double)' if g['fixed_double'](request, name) else g['ftype'](et)
-            if et == 'rm_u64':
+            if et == 'uint64_t':
                 kind = 'integer(c_int64_t)'
             code += [f'    {kind}, target :: {name}({n})']
             if not buf:

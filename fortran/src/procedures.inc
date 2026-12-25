@@ -7,12 +7,12 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_cosinewindowargs) :: a
+    type(rm_cosinewindowargs) :: args
     real(RM_REAL_KIND), target :: stage_out(size(out))
-    a%window = window
-    a%symmetry = symmetry
-    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    status = rm_spectralest_cosine_window(a, detail)
+    args%window = window
+    args%symmetry = symmetry
+    args%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_cosine_window(args, detail)
   end function cosine_window
   ! Call rm_spectralest_polar. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -23,12 +23,12 @@
     type(rm_polar_f64), contiguous, target, intent(inout) :: result(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_polarargs) :: a
+    type(rm_polarargs) :: args
     type(rm_polar_f64), target :: stage_result(size(result))
-    a%value = value
-    a%variance = variance
-    a%result = rm_buffer_polar_f64(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
-    status = rm_spectralest_polar(a, detail)
+    args%value = value
+    args%variance = variance
+    args%result = rm_buffer_polar_f64(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_polar(args, detail)
   end function polar
   ! Call rm_spectralest_kaiser. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -38,11 +38,11 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_kaiserargs) :: a
+    type(rm_kaiserargs) :: args
     real(RM_REAL_KIND), target :: stage_out(size(out))
-    a%beta = beta
-    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    status = rm_spectralest_kaiser(a, detail)
+    args%beta = beta
+    args%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_kaiser(args, detail)
   end function kaiser
   ! Call rm_spectralest_coherent_gain. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -52,11 +52,11 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: result(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_coherentgainargs) :: a
+    type(rm_coherentgainargs) :: args
     real(RM_REAL_KIND), target :: stage_result(size(result))
-    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
-    a%result = RM_BUFFER_REAL(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
-    status = rm_spectralest_coherent_gain(a, detail)
+    args%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    args%result = RM_BUFFER_REAL(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_coherent_gain(args, detail)
   end function coherent_gain
   ! Call rm_spectralest_noise_bandwidth. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -66,11 +66,11 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: result(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_noisebandwidthargs) :: a
+    type(rm_noisebandwidthargs) :: args
     real(RM_REAL_KIND), target :: stage_result(size(result))
-    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
-    a%result = RM_BUFFER_REAL(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
-    status = rm_spectralest_noise_bandwidth(a, detail)
+    args%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    args%result = RM_BUFFER_REAL(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_noise_bandwidth(args, detail)
   end function noise_bandwidth
   ! Call rm_spectralest_dpss. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -83,16 +83,16 @@
     real(c_double), contiguous, target, intent(inout) :: work(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_dpssargs) :: a
+    type(rm_dpssargs) :: args
     real(RM_REAL_KIND), target :: stage_out(size(out))
     real(RM_REAL_KIND), target :: stage_ratios(size(ratios))
     real(c_double), target :: stage_work(size(work))
-    a%half_bandwidth = half_bandwidth
-    a%count = count
-    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    a%ratios = RM_BUFFER_REAL(c_loc(ratios), size(ratios, kind=c_size_t), c_loc(stage_ratios))
-    a%work = RM_DOUBLE_BUFFER(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
-    status = rm_spectralest_dpss(a, detail)
+    args%half_bandwidth = half_bandwidth
+    args%count = count
+    args%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    args%ratios = RM_BUFFER_REAL(c_loc(ratios), size(ratios, kind=c_size_t), c_loc(stage_ratios))
+    args%work = RM_DOUBLE_BUFFER(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
+    status = rm_spectralest_dpss(args, detail)
   end function dpss
   ! Call rm_spectralest_welch. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -109,18 +109,18 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_welchargs) :: a
+    type(rm_welchargs) :: args
     real(RM_REAL_KIND), target :: stage_power(size(power))
     real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
-    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
-    a%rate = rate
-    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
-    a%overlap = overlap
-    a%detrend = detrend
-    a%scaling = scaling
-    a%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
-    a%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
-    status = rm_spectralest_welch(a, detail)
+    args%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    args%rate = rate
+    args%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    args%overlap = overlap
+    args%detrend = detrend
+    args%scaling = scaling
+    args%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
+    args%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_welch(args, detail)
   end function welch_values
   ! Call rm_spectralest_welch_u. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -141,25 +141,25 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_welchuargs) :: a
+    type(rm_welchuargs) :: args
     real(RM_REAL_KIND), target :: stage_power(size(power))
     real(RM_REAL_KIND), target :: stage_uncertainty_std_dev(size(uncertainty_std_dev))
     real(RM_REAL_KIND), target :: stage_bias(size(bias))
     real(RM_REAL_KIND), target :: stage_degrees_of_freedom(size(degrees_of_freedom))
     real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
-    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
-    a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
-    a%rate = rate
-    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
-    a%overlap = overlap
-    a%detrend = detrend
-    a%scaling = scaling
-    a%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
-    a%uncertainty_std_dev = RM_BUFFER_REAL(c_loc(uncertainty_std_dev), size(uncertainty_std_dev, kind=c_size_t), c_loc(stage_uncertainty_std_dev))
-    a%bias = RM_BUFFER_REAL(c_loc(bias), size(bias, kind=c_size_t), c_loc(stage_bias))
-    a%degrees_of_freedom = RM_BUFFER_REAL(c_loc(degrees_of_freedom), size(degrees_of_freedom, kind=c_size_t), c_loc(stage_degrees_of_freedom))
-    a%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
-    status = rm_spectralest_welch_u(a, detail)
+    args%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    args%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    args%rate = rate
+    args%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    args%overlap = overlap
+    args%detrend = detrend
+    args%scaling = scaling
+    args%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
+    args%uncertainty_std_dev = RM_BUFFER_REAL(c_loc(uncertainty_std_dev), size(uncertainty_std_dev, kind=c_size_t), c_loc(stage_uncertainty_std_dev))
+    args%bias = RM_BUFFER_REAL(c_loc(bias), size(bias, kind=c_size_t), c_loc(stage_bias))
+    args%degrees_of_freedom = RM_BUFFER_REAL(c_loc(degrees_of_freedom), size(degrees_of_freedom, kind=c_size_t), c_loc(stage_degrees_of_freedom))
+    args%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_welch_u(args, detail)
   end function welch_u
   ! Call rm_spectralest_stft. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -173,17 +173,17 @@
     integer(c_size_t), contiguous, target, intent(inout) :: result(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_stftargs) :: a
+    type(rm_stftargs) :: args
     type(rm_complex_f64), target :: stage_out(size(out))
     type(rm_complex_f64), target :: stage_scratch(size(scratch))
     integer(c_size_t), target :: stage_result(size(result))
-    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
-    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
-    a%hop = hop
-    a%out = rm_buffer_complex_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    a%scratch = rm_buffer_complex_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
-    a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
-    status = rm_spectralest_stft(a, detail)
+    args%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    args%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    args%hop = hop
+    args%out = rm_buffer_complex_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    args%scratch = rm_buffer_complex_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    args%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_stft(args, detail)
   end function stft_values
   ! Call rm_spectralest_istft. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -197,17 +197,17 @@
     integer(c_size_t), contiguous, target, intent(inout) :: result(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_istftargs) :: a
+    type(rm_istftargs) :: args
     real(RM_REAL_KIND), target :: stage_out(size(out))
     type(rm_complex_f64), target :: stage_scratch(size(scratch))
     integer(c_size_t), target :: stage_result(size(result))
-    a%x = rm_view_complex_f64(c_loc(x), size(x, kind=c_size_t))
-    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
-    a%hop = hop
-    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    a%scratch = rm_buffer_complex_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
-    a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
-    status = rm_spectralest_istft(a, detail)
+    args%x = rm_view_complex_f64(c_loc(x), size(x, kind=c_size_t))
+    args%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    args%hop = hop
+    args%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    args%scratch = rm_buffer_complex_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    args%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_istft(args, detail)
   end function istft
   ! Call rm_spectralest_analytic_signal. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -218,13 +218,13 @@
     type(rm_complex_f64), contiguous, target, intent(inout) :: scratch(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_analyticsignalargs) :: a
+    type(rm_analyticsignalargs) :: args
     type(rm_complex_f64), target :: stage_out(size(out))
     type(rm_complex_f64), target :: stage_scratch(size(scratch))
-    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
-    a%out = rm_buffer_complex_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    a%scratch = rm_buffer_complex_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
-    status = rm_spectralest_analytic_signal(a, detail)
+    args%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    args%out = rm_buffer_complex_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    args%scratch = rm_buffer_complex_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_analytic_signal(args, detail)
   end function analytic_signal_values
   ! Call rm_spectralest_stft_u. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -240,20 +240,20 @@
     integer(c_size_t), contiguous, target, intent(inout) :: result(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_stftuargs) :: a
+    type(rm_stftuargs) :: args
     type(rm_complex_f64), target :: stage_out(size(out))
     type(rm_complexvariance_f64), target :: stage_variance(size(variance))
     type(rm_complex_f64), target :: stage_scratch(size(scratch))
     integer(c_size_t), target :: stage_result(size(result))
-    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
-    a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
-    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
-    a%hop = hop
-    a%out = rm_buffer_complex_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    a%variance = rm_buffer_complexvariance_f64(c_loc(variance), size(variance, kind=c_size_t), c_loc(stage_variance))
-    a%scratch = rm_buffer_complex_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
-    a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
-    status = rm_spectralest_stft_u(a, detail)
+    args%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    args%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    args%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    args%hop = hop
+    args%out = rm_buffer_complex_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    args%variance = rm_buffer_complexvariance_f64(c_loc(variance), size(variance, kind=c_size_t), c_loc(stage_variance))
+    args%scratch = rm_buffer_complex_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    args%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_stft_u(args, detail)
   end function stft_u
   ! Call rm_spectralest_analytic_signal_u. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -266,16 +266,16 @@
     type(rm_complex_f64), contiguous, target, intent(inout) :: scratch(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_analyticsignaluargs) :: a
+    type(rm_analyticsignaluargs) :: args
     type(rm_complex_f64), target :: stage_out(size(out))
     type(rm_complexvariance_f64), target :: stage_variance(size(variance))
     type(rm_complex_f64), target :: stage_scratch(size(scratch))
-    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
-    a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
-    a%out = rm_buffer_complex_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    a%variance = rm_buffer_complexvariance_f64(c_loc(variance), size(variance, kind=c_size_t), c_loc(stage_variance))
-    a%scratch = rm_buffer_complex_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
-    status = rm_spectralest_analytic_signal_u(a, detail)
+    args%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    args%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    args%out = rm_buffer_complex_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    args%variance = rm_buffer_complexvariance_f64(c_loc(variance), size(variance, kind=c_size_t), c_loc(stage_variance))
+    args%scratch = rm_buffer_complex_f64(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_analytic_signal_u(args, detail)
   end function analytic_signal_u
   ! Call rm_spectralest_multitaper. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -290,16 +290,16 @@
     real(c_double), contiguous, target, intent(inout) :: scratch(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_multitaperargs) :: a
+    type(rm_multitaperargs) :: args
     real(RM_REAL_KIND), target :: stage_power(size(power))
     real(c_double), target :: stage_scratch(size(scratch))
-    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
-    a%rate = rate
-    a%half_bandwidth = half_bandwidth
-    a%taper_count = taper_count
-    a%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
-    a%scratch = RM_DOUBLE_BUFFER(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
-    status = rm_spectralest_multitaper(a, detail)
+    args%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    args%rate = rate
+    args%half_bandwidth = half_bandwidth
+    args%taper_count = taper_count
+    args%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
+    args%scratch = RM_DOUBLE_BUFFER(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_multitaper(args, detail)
   end function multitaper_values
   ! Call rm_spectralest_multitaper_adaptive. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -314,16 +314,16 @@
     real(c_double), contiguous, target, intent(inout) :: scratch(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_multitaperadaptiveargs) :: a
+    type(rm_multitaperadaptiveargs) :: args
     real(RM_REAL_KIND), target :: stage_power(size(power))
     real(c_double), target :: stage_scratch(size(scratch))
-    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
-    a%rate = rate
-    a%half_bandwidth = half_bandwidth
-    a%taper_count = taper_count
-    a%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
-    a%scratch = RM_DOUBLE_BUFFER(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
-    status = rm_spectralest_multitaper_adaptive(a, detail)
+    args%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    args%rate = rate
+    args%half_bandwidth = half_bandwidth
+    args%taper_count = taper_count
+    args%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
+    args%scratch = RM_DOUBLE_BUFFER(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_multitaper_adaptive(args, detail)
   end function multitaper_adaptive
   ! Call rm_spectralest_multitaper_f_test. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -338,16 +338,16 @@
     real(c_double), contiguous, target, intent(inout) :: scratch(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_multitaperftestargs) :: a
+    type(rm_multitaperftestargs) :: args
     real(RM_REAL_KIND), target :: stage_f(size(f))
     real(c_double), target :: stage_scratch(size(scratch))
-    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
-    a%rate = rate
-    a%half_bandwidth = half_bandwidth
-    a%taper_count = taper_count
-    a%f = RM_BUFFER_REAL(c_loc(f), size(f, kind=c_size_t), c_loc(stage_f))
-    a%scratch = RM_DOUBLE_BUFFER(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
-    status = rm_spectralest_multitaper_f_test(a, detail)
+    args%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    args%rate = rate
+    args%half_bandwidth = half_bandwidth
+    args%taper_count = taper_count
+    args%f = RM_BUFFER_REAL(c_loc(f), size(f, kind=c_size_t), c_loc(stage_f))
+    args%scratch = RM_DOUBLE_BUFFER(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_multitaper_f_test(args, detail)
   end function multitaper_f_test
   ! Call rm_spectralest_multitaper_u. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -367,24 +367,24 @@
     real(c_double), contiguous, target, intent(inout) :: scratch(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_multitaperuargs) :: a
+    type(rm_multitaperuargs) :: args
     real(RM_REAL_KIND), target :: stage_power(size(power))
     real(RM_REAL_KIND), target :: stage_uncertainty_std_dev(size(uncertainty_std_dev))
     real(RM_REAL_KIND), target :: stage_bias(size(bias))
     real(RM_REAL_KIND), target :: stage_degrees_of_freedom(size(degrees_of_freedom))
     real(c_double), target :: stage_scratch(size(scratch))
-    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
-    a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
-    a%rate = rate
-    a%half_bandwidth = half_bandwidth
-    a%taper_count = taper_count
-    a%weighting = weighting
-    a%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
-    a%uncertainty_std_dev = RM_BUFFER_REAL(c_loc(uncertainty_std_dev), size(uncertainty_std_dev, kind=c_size_t), c_loc(stage_uncertainty_std_dev))
-    a%bias = RM_BUFFER_REAL(c_loc(bias), size(bias, kind=c_size_t), c_loc(stage_bias))
-    a%degrees_of_freedom = RM_BUFFER_REAL(c_loc(degrees_of_freedom), size(degrees_of_freedom, kind=c_size_t), c_loc(stage_degrees_of_freedom))
-    a%scratch = RM_DOUBLE_BUFFER(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
-    status = rm_spectralest_multitaper_u(a, detail)
+    args%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    args%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    args%rate = rate
+    args%half_bandwidth = half_bandwidth
+    args%taper_count = taper_count
+    args%weighting = weighting
+    args%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
+    args%uncertainty_std_dev = RM_BUFFER_REAL(c_loc(uncertainty_std_dev), size(uncertainty_std_dev, kind=c_size_t), c_loc(stage_uncertainty_std_dev))
+    args%bias = RM_BUFFER_REAL(c_loc(bias), size(bias, kind=c_size_t), c_loc(stage_bias))
+    args%degrees_of_freedom = RM_BUFFER_REAL(c_loc(degrees_of_freedom), size(degrees_of_freedom, kind=c_size_t), c_loc(stage_degrees_of_freedom))
+    args%scratch = RM_DOUBLE_BUFFER(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_multitaper_u(args, detail)
   end function multitaper_u
   ! Call rm_spectralest_lomb_scargle. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -400,16 +400,16 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: power(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_lombscargleargs) :: a
+    type(rm_lombscargleargs) :: args
     real(RM_REAL_KIND), target :: stage_power(size(power))
-    a%t = rm_view_f64(c_loc(t), size(t, kind=c_size_t))
-    a%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
-    a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
-    a%frequencies = rm_view_f64(c_loc(frequencies), size(frequencies, kind=c_size_t))
-    a%terms = terms
-    a%fit_mean = fit_mean
-    a%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
-    status = rm_spectralest_lomb_scargle(a, detail)
+    args%t = rm_view_f64(c_loc(t), size(t, kind=c_size_t))
+    args%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
+    args%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    args%frequencies = rm_view_f64(c_loc(frequencies), size(frequencies, kind=c_size_t))
+    args%terms = terms
+    args%fit_mean = fit_mean
+    args%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
+    status = rm_spectralest_lomb_scargle(args, detail)
   end function lomb_scargle_values
   ! Call rm_spectralest_fast_scratch_len. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -421,13 +421,13 @@
     integer(c_size_t), contiguous, target, intent(inout) :: result(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_fastscratchlenargs) :: a
+    type(rm_fastscratchlenargs) :: args
     integer(c_size_t), target :: stage_result(size(result))
-    a%count = count
-    a%terms = terms
-    a%fit_mean = fit_mean
-    a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
-    status = rm_spectralest_fast_scratch_len(a, detail)
+    args%count = count
+    args%terms = terms
+    args%fit_mean = fit_mean
+    args%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_fast_scratch_len(args, detail)
   end function fast_scratch_len
   ! Call rm_spectralest_lomb_scargle_fast. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -444,24 +444,24 @@
     real(c_double), contiguous, target, intent(inout) :: scratch(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_lombscarglefastargs) :: a
+    type(rm_lombscarglefastargs) :: args
     real(RM_REAL_KIND), target :: unit_weight(1)
     real(RM_REAL_KIND), target :: stage_power(size(power))
     real(c_double), target :: stage_scratch(size(scratch))
-    a%t = rm_view_f64(c_loc(t), size(t, kind=c_size_t))
-    a%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
+    args%t = rm_view_f64(c_loc(t), size(t, kind=c_size_t))
+    args%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
     unit_weight = 1
-    a%std_dev%data = c_loc(unit_weight)
-    a%std_dev%len = 1
+    args%std_dev%data = c_loc(unit_weight)
+    args%std_dev%len = 1
     if (present(std_dev)) then
-    a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    args%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
     end if
-    a%frequencies = rm_view_f64(c_loc(frequencies), size(frequencies, kind=c_size_t))
-    a%terms = terms
-    a%fit_mean = fit_mean
-    a%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
-    a%scratch = RM_DOUBLE_BUFFER(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
-    status = rm_spectralest_lomb_scargle_fast(a, detail)
+    args%frequencies = rm_view_f64(c_loc(frequencies), size(frequencies, kind=c_size_t))
+    args%terms = terms
+    args%fit_mean = fit_mean
+    args%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
+    args%scratch = RM_DOUBLE_BUFFER(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_lomb_scargle_fast(args, detail)
   end function lomb_scargle_fast
   ! Call rm_spectralest_lomb_scargle_u. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -479,20 +479,20 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: bias(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_lombscargleuargs) :: a
+    type(rm_lombscargleuargs) :: args
     real(RM_REAL_KIND), target :: stage_power(size(power))
     real(RM_REAL_KIND), target :: stage_uncertainty_std_dev(size(uncertainty_std_dev))
     real(RM_REAL_KIND), target :: stage_bias(size(bias))
-    a%t = rm_view_f64(c_loc(t), size(t, kind=c_size_t))
-    a%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
-    a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
-    a%frequencies = rm_view_f64(c_loc(frequencies), size(frequencies, kind=c_size_t))
-    a%terms = terms
-    a%fit_mean = fit_mean
-    a%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
-    a%uncertainty_std_dev = RM_BUFFER_REAL(c_loc(uncertainty_std_dev), size(uncertainty_std_dev, kind=c_size_t), c_loc(stage_uncertainty_std_dev))
-    a%bias = RM_BUFFER_REAL(c_loc(bias), size(bias, kind=c_size_t), c_loc(stage_bias))
-    status = rm_spectralest_lomb_scargle_u(a, detail)
+    args%t = rm_view_f64(c_loc(t), size(t, kind=c_size_t))
+    args%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
+    args%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    args%frequencies = rm_view_f64(c_loc(frequencies), size(frequencies, kind=c_size_t))
+    args%terms = terms
+    args%fit_mean = fit_mean
+    args%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
+    args%uncertainty_std_dev = RM_BUFFER_REAL(c_loc(uncertainty_std_dev), size(uncertainty_std_dev, kind=c_size_t), c_loc(stage_uncertainty_std_dev))
+    args%bias = RM_BUFFER_REAL(c_loc(bias), size(bias, kind=c_size_t), c_loc(stage_bias))
+    status = rm_spectralest_lomb_scargle_u(args, detail)
   end function lomb_scargle_u
   ! Call rm_spectralest_false_alarm_probability. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -505,14 +505,14 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: result(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_falsealarmprobabilityargs) :: a
+    type(rm_falsealarmprobabilityargs) :: args
     real(RM_REAL_KIND), target :: stage_result(size(result))
-    a%power = power
-    a%samples = samples
-    a%terms = terms
-    a%fit_mean = fit_mean
-    a%result = RM_BUFFER_REAL(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
-    status = rm_spectralest_false_alarm_probability(a, detail)
+    args%power = power
+    args%samples = samples
+    args%terms = terms
+    args%fit_mean = fit_mean
+    args%result = RM_BUFFER_REAL(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_false_alarm_probability(args, detail)
   end function false_alarm_probability
   ! Call rm_spectralest_tone_frequency. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -523,13 +523,13 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: result(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_tonefrequencyargs) :: a
+    type(rm_tonefrequencyargs) :: args
     type(rm_complex_f64), target :: stage_work(size(work))
     real(RM_REAL_KIND), target :: stage_result(size(result))
-    a%x = rm_view_complex_f64(c_loc(x), size(x, kind=c_size_t))
-    a%work = rm_buffer_complex_f64(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
-    a%result = RM_BUFFER_REAL(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
-    status = rm_spectralest_tone_frequency(a, detail)
+    args%x = rm_view_complex_f64(c_loc(x), size(x, kind=c_size_t))
+    args%work = rm_buffer_complex_f64(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
+    args%result = RM_BUFFER_REAL(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_tone_frequency(args, detail)
   end function tone_frequency_values
   ! Call rm_spectralest_tone_frequency_u. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -541,14 +541,14 @@
     type(rm_toneresult_f64), contiguous, target, intent(inout) :: result(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_tonefrequencyuargs) :: a
+    type(rm_tonefrequencyuargs) :: args
     type(rm_complex_f64), target :: stage_work(size(work))
     type(rm_toneresult_f64), target :: stage_result(size(result))
-    a%x = rm_view_complex_f64(c_loc(x), size(x, kind=c_size_t))
-    a%std_dev = rm_view_complex_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
-    a%work = rm_buffer_complex_f64(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
-    a%result = rm_buffer_toneresult_f64(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
-    status = rm_spectralest_tone_frequency_u(a, detail)
+    args%x = rm_view_complex_f64(c_loc(x), size(x, kind=c_size_t))
+    args%std_dev = rm_view_complex_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    args%work = rm_buffer_complex_f64(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
+    args%result = rm_buffer_toneresult_f64(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_tone_frequency_u(args, detail)
   end function tone_frequency_u
   ! Call rm_spectralest_naff. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -560,14 +560,14 @@
     type(rm_complex_f64), contiguous, target, intent(inout) :: work(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_naffargs) :: a
+    type(rm_naffargs) :: args
     real(RM_REAL_KIND), target :: stage_out(size(out))
     type(rm_complex_f64), target :: stage_work(size(work))
-    a%x = rm_view_complex_f64(c_loc(x), size(x, kind=c_size_t))
-    a%count = count
-    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    a%work = rm_buffer_complex_f64(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
-    status = rm_spectralest_naff(a, detail)
+    args%x = rm_view_complex_f64(c_loc(x), size(x, kind=c_size_t))
+    args%count = count
+    args%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    args%work = rm_buffer_complex_f64(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
+    status = rm_spectralest_naff(args, detail)
   end function naff
   ! Call rm_spectralest_welch_new. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -587,24 +587,24 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_welchstreamargs) :: a
+    type(rm_welchstreamargs) :: args
     real(RM_REAL_KIND), target :: stage_archive(size(archive))
     integer(c_size_t), target :: stage_used(size(used))
     integer(c_size_t), target :: stage_result(size(result))
     real(RM_REAL_KIND), target :: stage_power(size(power))
     real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
-    a%rate = rate
-    a%overlap = overlap
-    a%detrend = detrend
-    a%scaling = scaling
-    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
-    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
-    a%archive = RM_BUFFER_REAL(c_loc(archive), size(archive, kind=c_size_t), c_loc(stage_archive))
-    a%used = rm_buffer_usize(c_loc(used), size(used, kind=c_size_t), c_loc(stage_used))
-    a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
-    a%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
-    a%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
-    status = rm_spectralest_welch_new(a, detail)
+    args%rate = rate
+    args%overlap = overlap
+    args%detrend = detrend
+    args%scaling = scaling
+    args%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    args%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    args%archive = RM_BUFFER_REAL(c_loc(archive), size(archive, kind=c_size_t), c_loc(stage_archive))
+    args%used = rm_buffer_usize(c_loc(used), size(used, kind=c_size_t), c_loc(stage_used))
+    args%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    args%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
+    args%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_welch_new(args, detail)
   end function welch_new
   ! Call rm_spectralest_welch_push. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -624,24 +624,24 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_welchstreamargs) :: a
+    type(rm_welchstreamargs) :: args
     real(RM_REAL_KIND), target :: stage_archive(size(archive))
     integer(c_size_t), target :: stage_used(size(used))
     integer(c_size_t), target :: stage_result(size(result))
     real(RM_REAL_KIND), target :: stage_power(size(power))
     real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
-    a%rate = rate
-    a%overlap = overlap
-    a%detrend = detrend
-    a%scaling = scaling
-    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
-    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
-    a%archive = RM_BUFFER_REAL(c_loc(archive), size(archive, kind=c_size_t), c_loc(stage_archive))
-    a%used = rm_buffer_usize(c_loc(used), size(used, kind=c_size_t), c_loc(stage_used))
-    a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
-    a%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
-    a%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
-    status = rm_spectralest_welch_push(a, detail)
+    args%rate = rate
+    args%overlap = overlap
+    args%detrend = detrend
+    args%scaling = scaling
+    args%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    args%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    args%archive = RM_BUFFER_REAL(c_loc(archive), size(archive, kind=c_size_t), c_loc(stage_archive))
+    args%used = rm_buffer_usize(c_loc(used), size(used, kind=c_size_t), c_loc(stage_used))
+    args%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    args%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
+    args%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_welch_push(args, detail)
   end function welch_push
   ! Call rm_spectralest_welch_finish. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -661,24 +661,24 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_welchstreamargs) :: a
+    type(rm_welchstreamargs) :: args
     real(RM_REAL_KIND), target :: stage_archive(size(archive))
     integer(c_size_t), target :: stage_used(size(used))
     integer(c_size_t), target :: stage_result(size(result))
     real(RM_REAL_KIND), target :: stage_power(size(power))
     real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
-    a%rate = rate
-    a%overlap = overlap
-    a%detrend = detrend
-    a%scaling = scaling
-    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
-    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
-    a%archive = RM_BUFFER_REAL(c_loc(archive), size(archive, kind=c_size_t), c_loc(stage_archive))
-    a%used = rm_buffer_usize(c_loc(used), size(used, kind=c_size_t), c_loc(stage_used))
-    a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
-    a%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
-    a%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
-    status = rm_spectralest_welch_finish(a, detail)
+    args%rate = rate
+    args%overlap = overlap
+    args%detrend = detrend
+    args%scaling = scaling
+    args%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    args%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    args%archive = RM_BUFFER_REAL(c_loc(archive), size(archive, kind=c_size_t), c_loc(stage_archive))
+    args%used = rm_buffer_usize(c_loc(used), size(used, kind=c_size_t), c_loc(stage_used))
+    args%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    args%power = RM_BUFFER_REAL(c_loc(power), size(power, kind=c_size_t), c_loc(stage_power))
+    args%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_welch_finish(args, detail)
   end function welch_finish
   ! Call rm_spectralest_periodogram. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -693,17 +693,17 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_periodogramargs) :: a
+    type(rm_periodogramargs) :: args
     real(RM_REAL_KIND), target :: stage_out(size(out))
     real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
-    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
-    a%rate = rate
-    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
-    a%detrend = detrend
-    a%scaling = scaling
-    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    a%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
-    status = rm_spectralest_periodogram(a, detail)
+    args%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    args%rate = rate
+    args%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    args%detrend = detrend
+    args%scaling = scaling
+    args%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    args%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    status = rm_spectralest_periodogram(args, detail)
   end function periodogram
   ! Call rm_spectralest_cross_spectrum. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -722,21 +722,21 @@
     integer(c_size_t), contiguous, target, intent(inout) :: result(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_crossargs) :: a
+    type(rm_crossargs) :: args
     type(rm_complex_f64), target :: stage_out(size(out))
     real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
     integer(c_size_t), target :: stage_result(size(result))
-    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
-    a%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
-    a%rate = rate
-    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
-    a%overlap = overlap
-    a%detrend = detrend
-    a%scaling = scaling
-    a%out = rm_buffer_complex_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    a%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
-    a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
-    status = rm_spectralest_cross_spectrum(a, detail)
+    args%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    args%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
+    args%rate = rate
+    args%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    args%overlap = overlap
+    args%detrend = detrend
+    args%scaling = scaling
+    args%out = rm_buffer_complex_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    args%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    args%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_cross_spectrum(args, detail)
   end function cross_spectrum
   ! Call rm_spectralest_transfer_h1. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -755,21 +755,21 @@
     integer(c_size_t), contiguous, target, intent(inout) :: result(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_crossargs) :: a
+    type(rm_crossargs) :: args
     type(rm_complex_f64), target :: stage_out(size(out))
     real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
     integer(c_size_t), target :: stage_result(size(result))
-    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
-    a%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
-    a%rate = rate
-    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
-    a%overlap = overlap
-    a%detrend = detrend
-    a%scaling = scaling
-    a%out = rm_buffer_complex_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    a%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
-    a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
-    status = rm_spectralest_transfer_h1(a, detail)
+    args%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    args%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
+    args%rate = rate
+    args%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    args%overlap = overlap
+    args%detrend = detrend
+    args%scaling = scaling
+    args%out = rm_buffer_complex_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    args%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    args%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_transfer_h1(args, detail)
   end function transfer_h1
   ! Call rm_spectralest_transfer_h2. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -788,21 +788,21 @@
     integer(c_size_t), contiguous, target, intent(inout) :: result(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_crossargs) :: a
+    type(rm_crossargs) :: args
     type(rm_complex_f64), target :: stage_out(size(out))
     real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
     integer(c_size_t), target :: stage_result(size(result))
-    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
-    a%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
-    a%rate = rate
-    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
-    a%overlap = overlap
-    a%detrend = detrend
-    a%scaling = scaling
-    a%out = rm_buffer_complex_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    a%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
-    a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
-    status = rm_spectralest_transfer_h2(a, detail)
+    args%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    args%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
+    args%rate = rate
+    args%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    args%overlap = overlap
+    args%detrend = detrend
+    args%scaling = scaling
+    args%out = rm_buffer_complex_f64(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    args%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    args%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_transfer_h2(args, detail)
   end function transfer_h2
   ! Call rm_spectralest_coherence. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -821,21 +821,21 @@
     integer(c_size_t), contiguous, target, intent(inout) :: result(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_coherenceargs) :: a
+    type(rm_coherenceargs) :: args
     real(RM_REAL_KIND), target :: stage_out(size(out))
     real(RM_REAL_KIND), target :: stage_scratch(size(scratch))
     integer(c_size_t), target :: stage_result(size(result))
-    a%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
-    a%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
-    a%rate = rate
-    a%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
-    a%overlap = overlap
-    a%detrend = detrend
-    a%scaling = scaling
-    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    a%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
-    a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
-    status = rm_spectralest_coherence(a, detail)
+    args%x = rm_view_f64(c_loc(x), size(x, kind=c_size_t))
+    args%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
+    args%rate = rate
+    args%window = rm_view_f64(c_loc(window), size(window, kind=c_size_t))
+    args%overlap = overlap
+    args%detrend = detrend
+    args%scaling = scaling
+    args%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    args%scratch = RM_BUFFER_REAL(c_loc(scratch), size(scratch, kind=c_size_t), c_loc(stage_scratch))
+    args%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_coherence(args, detail)
   end function coherence
   ! Call rm_spectralest_cross_spectrum_scratch_len. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -845,11 +845,11 @@
     integer(c_size_t), contiguous, target, intent(inout) :: result(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_crossscratchlenargs) :: a
+    type(rm_crossscratchlenargs) :: args
     integer(c_size_t), target :: stage_result(size(result))
-    a%n = n
-    a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
-    status = rm_spectralest_cross_spectrum_scratch_len(a, detail)
+    args%n = n
+    args%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
+    status = rm_spectralest_cross_spectrum_scratch_len(args, detail)
   end function cross_spectrum_scratch_len
   ! Call rm_spectralest_excess_variance. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -860,12 +860,12 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_excessvarianceargs) :: a
+    type(rm_excessvarianceargs) :: args
     real(RM_REAL_KIND), target :: stage_out(size(out))
-    a%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
-    a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
-    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    status = rm_spectralest_excess_variance(a, detail)
+    args%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
+    args%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    args%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_excess_variance(args, detail)
   end function excess_variance
   ! Call rm_spectralest_structure_function. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -878,23 +878,23 @@
     real(RM_REAL_KIND), contiguous, target, intent(in) :: lag_edges(:)
     integer(c_int32_t), intent(in) :: estimator
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: squared(:)
-    type(rm_u64), contiguous, target, intent(inout) :: pairs(:)
+    integer(c_int64_t), contiguous, target, intent(inout) :: pairs(:)
     real(c_double), contiguous, target, intent(inout) :: work(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_structurefunctionargs) :: a
+    type(rm_structurefunctionargs) :: args
     real(RM_REAL_KIND), target :: stage_squared(size(squared))
-    type(rm_u64), target :: stage_pairs(size(pairs))
+    integer(c_int64_t), target :: stage_pairs(size(pairs))
     real(c_double), target :: stage_work(size(work))
-    a%t = rm_view_f64(c_loc(t), size(t, kind=c_size_t))
-    a%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
-    a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
-    a%lag_edges = rm_view_f64(c_loc(lag_edges), size(lag_edges, kind=c_size_t))
-    a%estimator = estimator
-    a%squared = RM_BUFFER_REAL(c_loc(squared), size(squared, kind=c_size_t), c_loc(stage_squared))
-    a%pairs = rm_buffer_u64(c_loc(pairs), size(pairs, kind=c_size_t), c_loc(stage_pairs))
-    a%work = RM_DOUBLE_BUFFER(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
-    status = rm_spectralest_structure_function(a, detail)
+    args%t = rm_view_f64(c_loc(t), size(t, kind=c_size_t))
+    args%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
+    args%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    args%lag_edges = rm_view_f64(c_loc(lag_edges), size(lag_edges, kind=c_size_t))
+    args%estimator = estimator
+    args%squared = RM_BUFFER_REAL(c_loc(squared), size(squared, kind=c_size_t), c_loc(stage_squared))
+    args%pairs = rm_buffer_u64(c_loc(pairs), size(pairs, kind=c_size_t), c_loc(stage_pairs))
+    args%work = RM_DOUBLE_BUFFER(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
+    status = rm_spectralest_structure_function(args, detail)
   end function structure_function
   ! Call rm_spectralest_interpolated_cross_correlation. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -912,19 +912,19 @@
     integer(c_size_t), contiguous, target, intent(inout) :: pairs(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_interpolatedcorrelationargs) :: a
+    type(rm_interpolatedcorrelationargs) :: args
     real(RM_REAL_KIND), target :: stage_correlation(size(correlation))
     integer(c_size_t), target :: stage_pairs(size(pairs))
-    a%t_a = rm_view_f64(c_loc(t_a), size(t_a, kind=c_size_t))
-    a%a = rm_view_f64(c_loc(a), size(a, kind=c_size_t))
-    a%t_b = rm_view_f64(c_loc(t_b), size(t_b, kind=c_size_t))
-    a%b = rm_view_f64(c_loc(b), size(b, kind=c_size_t))
-    a%lags = rm_view_f64(c_loc(lags), size(lags, kind=c_size_t))
-    a%mode = mode
-    a%min_pairs = min_pairs
-    a%correlation = RM_BUFFER_REAL(c_loc(correlation), size(correlation, kind=c_size_t), c_loc(stage_correlation))
-    a%pairs = rm_buffer_usize(c_loc(pairs), size(pairs, kind=c_size_t), c_loc(stage_pairs))
-    status = rm_spectralest_interpolated_cross_correlation(a, detail)
+    args%t_a = rm_view_f64(c_loc(t_a), size(t_a, kind=c_size_t))
+    args%a = rm_view_f64(c_loc(a), size(a, kind=c_size_t))
+    args%t_b = rm_view_f64(c_loc(t_b), size(t_b, kind=c_size_t))
+    args%b = rm_view_f64(c_loc(b), size(b, kind=c_size_t))
+    args%lags = rm_view_f64(c_loc(lags), size(lags, kind=c_size_t))
+    args%mode = mode
+    args%min_pairs = min_pairs
+    args%correlation = RM_BUFFER_REAL(c_loc(correlation), size(correlation, kind=c_size_t), c_loc(stage_correlation))
+    args%pairs = rm_buffer_usize(c_loc(pairs), size(pairs, kind=c_size_t), c_loc(stage_pairs))
+    status = rm_spectralest_interpolated_cross_correlation(args, detail)
   end function interpolated_cross_correlation
   ! Call rm_spectralest_discrete_correlation. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -940,27 +940,27 @@
     real(RM_REAL_KIND), contiguous, target, intent(in) :: lag_edges(:)
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: correlation(:)
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: std_err(:)
-    type(rm_u64), contiguous, target, intent(inout) :: pairs(:)
+    integer(c_int64_t), contiguous, target, intent(inout) :: pairs(:)
     real(c_double), contiguous, target, intent(inout) :: work(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_discretecorrelationargs) :: a
+    type(rm_discretecorrelationargs) :: args
     real(RM_REAL_KIND), target :: stage_correlation(size(correlation))
     real(RM_REAL_KIND), target :: stage_std_err(size(std_err))
-    type(rm_u64), target :: stage_pairs(size(pairs))
+    integer(c_int64_t), target :: stage_pairs(size(pairs))
     real(c_double), target :: stage_work(size(work))
-    a%t_a = rm_view_f64(c_loc(t_a), size(t_a, kind=c_size_t))
-    a%a = rm_view_f64(c_loc(a), size(a, kind=c_size_t))
-    a%std_dev_a = rm_view_f64(c_loc(std_dev_a), size(std_dev_a, kind=c_size_t))
-    a%t_b = rm_view_f64(c_loc(t_b), size(t_b, kind=c_size_t))
-    a%b = rm_view_f64(c_loc(b), size(b, kind=c_size_t))
-    a%std_dev_b = rm_view_f64(c_loc(std_dev_b), size(std_dev_b, kind=c_size_t))
-    a%lag_edges = rm_view_f64(c_loc(lag_edges), size(lag_edges, kind=c_size_t))
-    a%correlation = RM_BUFFER_REAL(c_loc(correlation), size(correlation, kind=c_size_t), c_loc(stage_correlation))
-    a%std_err = RM_BUFFER_REAL(c_loc(std_err), size(std_err, kind=c_size_t), c_loc(stage_std_err))
-    a%pairs = rm_buffer_u64(c_loc(pairs), size(pairs, kind=c_size_t), c_loc(stage_pairs))
-    a%work = RM_DOUBLE_BUFFER(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
-    status = rm_spectralest_discrete_correlation(a, detail)
+    args%t_a = rm_view_f64(c_loc(t_a), size(t_a, kind=c_size_t))
+    args%a = rm_view_f64(c_loc(a), size(a, kind=c_size_t))
+    args%std_dev_a = rm_view_f64(c_loc(std_dev_a), size(std_dev_a, kind=c_size_t))
+    args%t_b = rm_view_f64(c_loc(t_b), size(t_b, kind=c_size_t))
+    args%b = rm_view_f64(c_loc(b), size(b, kind=c_size_t))
+    args%std_dev_b = rm_view_f64(c_loc(std_dev_b), size(std_dev_b, kind=c_size_t))
+    args%lag_edges = rm_view_f64(c_loc(lag_edges), size(lag_edges, kind=c_size_t))
+    args%correlation = RM_BUFFER_REAL(c_loc(correlation), size(correlation, kind=c_size_t), c_loc(stage_correlation))
+    args%std_err = RM_BUFFER_REAL(c_loc(std_err), size(std_err, kind=c_size_t), c_loc(stage_std_err))
+    args%pairs = rm_buffer_u64(c_loc(pairs), size(pairs, kind=c_size_t), c_loc(stage_pairs))
+    args%work = RM_DOUBLE_BUFFER(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
+    status = rm_spectralest_discrete_correlation(args, detail)
   end function discrete_correlation
   ! Call rm_spectralest_correlation_interval. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -971,12 +971,12 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_correlationintervalargs) :: a
+    type(rm_correlationintervalargs) :: args
     real(RM_REAL_KIND), target :: stage_out(size(out))
-    a%r = r
-    a%pairs = pairs
-    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    status = rm_spectralest_correlation_interval(a, detail)
+    args%r = r
+    args%pairs = pairs
+    args%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_correlation_interval(args, detail)
   end function correlation_interval
   ! Call rm_spectralest_drw_covariance. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -988,13 +988,13 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_drwmodelargs) :: a
+    type(rm_drwmodelargs) :: args
     real(RM_REAL_KIND), target :: stage_out(size(out))
-    a%x = x
-    a%std_dev = std_dev
-    a%tau = tau
-    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    status = rm_spectralest_drw_covariance(a, detail)
+    args%x = x
+    args%std_dev = std_dev
+    args%tau = tau
+    args%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_drw_covariance(args, detail)
   end function drw_covariance
   ! Call rm_spectralest_drw_structure_function. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -1006,13 +1006,13 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_drwmodelargs) :: a
+    type(rm_drwmodelargs) :: args
     real(RM_REAL_KIND), target :: stage_out(size(out))
-    a%x = x
-    a%std_dev = std_dev
-    a%tau = tau
-    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    status = rm_spectralest_drw_structure_function(a, detail)
+    args%x = x
+    args%std_dev = std_dev
+    args%tau = tau
+    args%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_drw_structure_function(args, detail)
   end function drw_structure_function
   ! Call rm_spectralest_drw_power. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -1024,13 +1024,13 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_drwmodelargs) :: a
+    type(rm_drwmodelargs) :: args
     real(RM_REAL_KIND), target :: stage_out(size(out))
-    a%x = x
-    a%std_dev = std_dev
-    a%tau = tau
-    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    status = rm_spectralest_drw_power(a, detail)
+    args%x = x
+    args%std_dev = std_dev
+    args%tau = tau
+    args%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_drw_power(args, detail)
   end function drw_power
   ! Call rm_spectralest_drw_covariance_u. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -1044,15 +1044,15 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_drwmodeluargs) :: a
+    type(rm_drwmodeluargs) :: args
     real(RM_REAL_KIND), target :: stage_out(size(out))
-    a%x = x
-    a%std_dev = std_dev
-    a%tau = tau
-    a%std_dev_u = std_dev_u
-    a%tau_u = tau_u
-    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    status = rm_spectralest_drw_covariance_u(a, detail)
+    args%x = x
+    args%std_dev = std_dev
+    args%tau = tau
+    args%std_dev_u = std_dev_u
+    args%tau_u = tau_u
+    args%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_drw_covariance_u(args, detail)
   end function drw_covariance_u
   ! Call rm_spectralest_drw_structure_function_u. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -1066,15 +1066,15 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_drwmodeluargs) :: a
+    type(rm_drwmodeluargs) :: args
     real(RM_REAL_KIND), target :: stage_out(size(out))
-    a%x = x
-    a%std_dev = std_dev
-    a%tau = tau
-    a%std_dev_u = std_dev_u
-    a%tau_u = tau_u
-    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    status = rm_spectralest_drw_structure_function_u(a, detail)
+    args%x = x
+    args%std_dev = std_dev
+    args%tau = tau
+    args%std_dev_u = std_dev_u
+    args%tau_u = tau_u
+    args%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_drw_structure_function_u(args, detail)
   end function drw_structure_function_u
   ! Call rm_spectralest_drw_power_u. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -1088,15 +1088,15 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_drwmodeluargs) :: a
+    type(rm_drwmodeluargs) :: args
     real(RM_REAL_KIND), target :: stage_out(size(out))
-    a%x = x
-    a%std_dev = std_dev
-    a%tau = tau
-    a%std_dev_u = std_dev_u
-    a%tau_u = tau_u
-    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    status = rm_spectralest_drw_power_u(a, detail)
+    args%x = x
+    args%std_dev = std_dev
+    args%tau = tau
+    args%std_dev_u = std_dev_u
+    args%tau_u = tau_u
+    args%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_drw_power_u(args, detail)
   end function drw_power_u
   ! Call rm_spectralest_bending_power_law. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -1111,15 +1111,15 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_powerlawargs) :: a
+    type(rm_powerlawargs) :: args
     real(RM_REAL_KIND), target :: stage_out(size(out))
-    a%frequency = frequency
-    a%amplitude = amplitude
-    a%knee_frequency = knee_frequency
-    a%slope_low = slope_low
-    a%slope_high = slope_high
-    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    status = rm_spectralest_bending_power_law(a, detail)
+    args%frequency = frequency
+    args%amplitude = amplitude
+    args%knee_frequency = knee_frequency
+    args%slope_low = slope_low
+    args%slope_high = slope_high
+    args%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_bending_power_law(args, detail)
   end function bending_power_law
   ! Call rm_spectralest_broken_power_law. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -1134,15 +1134,15 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_powerlawargs) :: a
+    type(rm_powerlawargs) :: args
     real(RM_REAL_KIND), target :: stage_out(size(out))
-    a%frequency = frequency
-    a%amplitude = amplitude
-    a%knee_frequency = knee_frequency
-    a%slope_low = slope_low
-    a%slope_high = slope_high
-    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    status = rm_spectralest_broken_power_law(a, detail)
+    args%frequency = frequency
+    args%amplitude = amplitude
+    args%knee_frequency = knee_frequency
+    args%slope_low = slope_low
+    args%slope_high = slope_high
+    args%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_broken_power_law(args, detail)
   end function broken_power_law
   ! Call rm_spectralest_drw_from_driving_amplitude. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -1153,12 +1153,12 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_drwwalkargs) :: a
+    type(rm_drwwalkargs) :: args
     real(RM_REAL_KIND), target :: stage_out(size(out))
-    a%amplitude = amplitude
-    a%tau = tau
-    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    status = rm_spectralest_drw_from_driving_amplitude(a, detail)
+    args%amplitude = amplitude
+    args%tau = tau
+    args%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_drw_from_driving_amplitude(args, detail)
   end function drw_from_driving_amplitude
   ! Call rm_spectralest_drw_from_sf_infinity. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -1169,12 +1169,12 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_drwwalkargs) :: a
+    type(rm_drwwalkargs) :: args
     real(RM_REAL_KIND), target :: stage_out(size(out))
-    a%amplitude = amplitude
-    a%tau = tau
-    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    status = rm_spectralest_drw_from_sf_infinity(a, detail)
+    args%amplitude = amplitude
+    args%tau = tau
+    args%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_drw_from_sf_infinity(args, detail)
   end function drw_from_sf_infinity
   ! Call rm_spectralest_drw_log_likelihood. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -1189,16 +1189,16 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_drwlikelihoodargs) :: a
+    type(rm_drwlikelihoodargs) :: args
     real(RM_REAL_KIND), target :: stage_out(size(out))
-    a%t = rm_view_f64(c_loc(t), size(t, kind=c_size_t))
-    a%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
-    a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
-    a%mean = mean
-    a%walk_std_dev = walk_std_dev
-    a%tau = tau
-    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    status = rm_spectralest_drw_log_likelihood(a, detail)
+    args%t = rm_view_f64(c_loc(t), size(t, kind=c_size_t))
+    args%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
+    args%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    args%mean = mean
+    args%walk_std_dev = walk_std_dev
+    args%tau = tau
+    args%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_drw_log_likelihood(args, detail)
   end function drw_log_likelihood
   ! Call rm_spectralest_drw_fit_mean. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -1212,15 +1212,15 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_drwfitmeanargs) :: a
+    type(rm_drwfitmeanargs) :: args
     real(RM_REAL_KIND), target :: stage_out(size(out))
-    a%t = rm_view_f64(c_loc(t), size(t, kind=c_size_t))
-    a%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
-    a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
-    a%walk_std_dev = walk_std_dev
-    a%tau = tau
-    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    status = rm_spectralest_drw_fit_mean(a, detail)
+    args%t = rm_view_f64(c_loc(t), size(t, kind=c_size_t))
+    args%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
+    args%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    args%walk_std_dev = walk_std_dev
+    args%tau = tau
+    args%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_drw_fit_mean(args, detail)
   end function drw_fit_mean
   ! Call rm_spectralest_drw_simulate. Return its status and argument detail; never stop.
   ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
@@ -1235,16 +1235,16 @@
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status
-    type(rm_drwsimulateargs) :: a
+    type(rm_drwsimulateargs) :: args
     real(RM_REAL_KIND), target :: stage_out(size(out))
-    a%t = rm_view_f64(c_loc(t), size(t, kind=c_size_t))
-    a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
-    a%mean = mean
-    a%walk_std_dev = walk_std_dev
-    a%tau = tau
-    a%seed = seed
-    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
-    status = rm_spectralest_drw_simulate(a, detail)
+    args%t = rm_view_f64(c_loc(t), size(t, kind=c_size_t))
+    args%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    args%mean = mean
+    args%walk_std_dev = walk_std_dev
+    args%tau = tau
+    args%seed = seed
+    args%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_drw_simulate(args, detail)
   end function drw_simulate
   ! welch: optional std_dev selects uncertainty propagation.
   ! Supply each uncertainty output too. Missing outputs return RM_LENGTH.

@@ -35,7 +35,7 @@ def ftype(typ):
 def element(typ):
     """Get a view or buffer element type."""
     suffix = typ.replace('rm_buffer_', '').replace('rm_view_', '')
-    return {'f64': 'double', 'f32': 'float', 'usize': 'size_t'}.get(suffix, 'rm_' + suffix)
+    return {'f64': 'double', 'f32': 'float', 'usize': 'size_t', 'u64': 'uint64_t'}.get(suffix, 'rm_' + suffix)
 
 
 def lines_call(prefix, args, ending=')'):
@@ -115,7 +115,7 @@ for export, request in EXPORTS:
         else:
             code += [f'    {ftype(typ)}, intent(in) :: {field}']
     code += ['    type(rm_detail), intent(out) :: detail', '    integer(c_int32_t) :: status',
-             f'    type({request}) :: a']
+             f'    type({request}) :: args']
     if base == 'lomb_scargle_fast':
         code += [f'    {ftype("float" if op.endswith("f32") else "double")}, target :: unit_weight(1)']
     for typ, field in fields:
@@ -125,19 +125,19 @@ for export, request in EXPORTS:
     for typ, field in fields:
         if typ.startswith(('rm_view_', 'rm_buffer_')):
             if base == 'lomb_scargle_fast' and field == 'std_dev':
-                code += ['    unit_weight = 1', '    a%std_dev%data = c_loc(unit_weight)', '    a%std_dev%len = 1', '    if (present(std_dev)) then']
+                code += ['    unit_weight = 1', '    args%std_dev%data = c_loc(unit_weight)', '    args%std_dev%len = 1', '    if (present(std_dev)) then']
             record = typ
             if fixed_double(request, field):
                 record = 'RM_DOUBLE_BUFFER'
             values = [f'c_loc({field})', f'size({field}, kind=c_size_t)']
             if typ.startswith('rm_buffer_'):
                 values += [f'c_loc(stage_{field})']
-            code += [f'    a%{field} = {record}(' + ', '.join(values) + ')']
+            code += [f'    args%{field} = {record}(' + ', '.join(values) + ')']
             if base == 'lomb_scargle_fast' and field == 'std_dev':
                 code += ['    end if']
         else:
-            code += [f'    a%{field} = {field}']
-    code += [f'    status = {export}(a, detail)', f'  end function {name}']
+            code += [f'    args%{field} = {field}']
+    code += [f'    status = {export}(args, detail)', f'  end function {name}']
 
 # Optional std_dev selects the uncertainty call. The explicit _u call stays available.
 for export, request in EXPORTS:
