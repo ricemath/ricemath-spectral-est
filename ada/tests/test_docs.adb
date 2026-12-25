@@ -1,8 +1,10 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Directories;
 with Ada.Strings.Fixed;
+with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with AUnit.Assertions;
+with Function_Examples;
 with Quick_Start;
 
 package body Test_Docs is
@@ -97,6 +99,80 @@ package body Test_Docs is
          Block_After (Page, "<!-- output of ada/examples/quick_start.adb -->"),
          Read_Lines (Out_Name));
    end Test_Example;
+
+   --  Each function has an example with real output: the quick start, or a
+   --  part of ada/examples/function_examples.adb. The program is run and each
+   --  part of its output is compared with the block of the page.
+   procedure Test_Function_Examples
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      Page     : constant Line_Vectors.Vector :=
+        Read_Lines (Root & "docs/ada.md");
+      Out_Name : constant String := Root & "target/ada/function_examples.out";
+      File     : Ada.Text_IO.File_Type;
+      Quick    : constant Line_Vectors.Vector :=
+        ["Cosine_Window", "Kaiser", "Coherent_Gain", "Noise_Bandwidth"];
+      Parts    : Natural := 0;
+   begin
+      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Out_Name);
+      Ada.Text_IO.Set_Output (File);
+      Function_Examples;
+      Ada.Text_IO.Set_Output (Ada.Text_IO.Standard_Output);
+      Ada.Text_IO.Close (File);
+
+      declare
+         Got  : constant Line_Vectors.Vector := Read_Lines (Out_Name);
+         Name : Ada.Strings.Unbounded.Unbounded_String;
+         Part : Line_Vectors.Vector;
+
+         procedure Flush is
+         begin
+            if Ada.Strings.Unbounded.Length (Name) > 0 then
+               Same
+                 ("docs/ada.md example of "
+                  & Ada.Strings.Unbounded.To_String (Name),
+                  Block_After
+                    (Page,
+                     "<!-- output of ada/examples/function_examples.adb: "
+                     & Ada.Strings.Unbounded.To_String (Name) & " -->"),
+                  Part);
+               Parts := Parts + 1;
+            end if;
+            Part.Clear;
+         end Flush;
+      begin
+         for L of Got loop
+            if Starts (L, "== ") then
+               Flush;
+               Name :=
+                 Ada.Strings.Unbounded.To_Unbounded_String
+                   (L (L'First + 3 .. L'Last));
+            else
+               Part.Append (L);
+            end if;
+         end loop;
+         Flush;
+      end;
+
+      --  Each section of the page has one of the two kinds of example.
+      for L of Page loop
+         if Starts (L, "### `") then
+            declare
+               Id : constant String := L (L'First + 5 .. L'Last - 1);
+            begin
+               AUnit.Assertions.Assert
+                 (Quick.Contains (Id)
+                  or else Has_Line
+                            (Page,
+                             "<!-- output of ada/examples/function_examples.adb: "
+                             & Id & " -->"),
+                  "docs/ada.md has no example output for " & Id);
+            end;
+         end if;
+      end loop;
+      AUnit.Assertions.Assert (Parts = 24, "the program has 24 parts");
+   end Test_Function_Examples;
 
    --  Each subprogram of a public package has a section of its own.
    procedure Test_Functions (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -206,6 +282,8 @@ package body Test_Docs is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Test_Example'Access, "example equals the page");
+      Register_Routine
+        (T, Test_Function_Examples'Access, "each function has an example");
       Register_Routine (T, Test_Functions'Access, "each function has a section");
       Register_Routine (T, Test_Page'Access, "page parts");
       Register_Routine (T, Test_Manifest'Access, "alire manifest fields");
