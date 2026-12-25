@@ -60,3 +60,5 @@
 - Add module `lightcurve` (Rust only): `structure_function`, `interpolated_cross_correlation` and `discrete_correlation` for light curves with uneven times. `excess_variance` is added; `correlation_interval` follows when its source is fetched.
 - Add module `drw` (Rust only): damped random walk covariance, structure function, power, bending and broken power laws, exact likelihood, best mean and simulation.
 - Add `tools/check_exact_numbers.py` and `tools/exact_scope.txt`: the gate stops on a rounded decimal literal in the new functions of `lightcurve` and `drw`.
+
+- Bibliography register: `docs/bibliography/`, `docs/methods/`, `tools/bibliography.py`; the gate checks it. Doc comments of the public functions of 12 modules get a `# References` part. No result changes.

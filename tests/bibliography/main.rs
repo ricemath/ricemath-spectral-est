@@ -28,12 +28,17 @@ fn run(dir: &Path, mode: &str) -> (bool, String) {
         .arg(dir)
         .output()
         .unwrap();
-    (out.status.success(), String::from_utf8_lossy(&out.stdout).into_owned())
+    (
+        out.status.success(),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+    )
 }
 
 /// A good sample tree in its own folder; `--write` has been run, so `--check` passes.
 fn sample(name: &str) -> PathBuf {
-    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("bibliography").join(name);
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+        .join("bibliography")
+        .join(name);
     let _ = fs::remove_dir_all(&dir);
     put(&dir, "src/complex.rs", SRC);
     put(&dir, "docs/bibliography/works.toml", WORKS);
@@ -62,23 +67,42 @@ fn fails(name: &str, file: &str, from: &str, to: &str, needle: &str) {
 #[test]
 fn a_new_public_function_with_no_entry_fails_and_is_named() {
     // Given a public function with no entry, when the check runs, then it fails and names it.
-    fails("no_entry", "src/complex.rs", "pub fn alpha() {}", "pub fn alpha() {}\npub fn beta() {}", "beta: no entry");
+    fails(
+        "no_entry",
+        "src/complex.rs",
+        "pub fn alpha() {}",
+        "pub fn alpha() {}\npub fn beta() {}",
+        "beta: no entry",
+    );
 }
 
 #[test]
 fn an_incomplete_function_must_be_in_the_gap_list() {
     // Given a ref with read none, when the check runs, then the function must be in the gap list.
-    fails("not_in_gap", "docs/bibliography/functions.toml", "read = \"direct\"", "read = \"none\"", "alpha: not complete");
+    fails(
+        "not_in_gap",
+        "docs/bibliography/functions.toml",
+        "read = \"direct\"",
+        "read = \"none\"",
+        "alpha: not complete",
+    );
 }
 
 #[test]
 fn a_gap_name_that_is_not_in_first_gaps_fails() {
     // Given a gap line with a name that is not in first-gaps.txt, when the check runs, then it fails.
     let dir = sample("not_first");
-    fs::write(dir.join("docs/bibliography/functions.toml"), FUNCS.replace("read = \"direct\"", "read = \"none\"")).unwrap();
+    fs::write(
+        dir.join("docs/bibliography/functions.toml"),
+        FUNCS.replace("read = \"direct\"", "read = \"none\""),
+    )
+    .unwrap();
     fs::write(dir.join("docs/missing-citations.txt"), "alpha\tnot read\n").unwrap();
     let (ok, text) = run(&dir, "--check");
-    assert!(!ok && text.contains("alpha: not in docs/bibliography/first-gaps.txt"), "{text}");
+    assert!(
+        !ok && text.contains("alpha: not in docs/bibliography/first-gaps.txt"),
+        "{text}"
+    );
     fs::write(dir.join("docs/bibliography/first-gaps.txt"), "alpha\n").unwrap();
     assert!(run(&dir, "--write").0);
     assert!(run(&dir, "--check").0, "a listed gap passes");
@@ -91,33 +115,72 @@ fn a_complete_function_in_the_gap_list_fails() {
     fs::write(dir.join("docs/missing-citations.txt"), "alpha\tnot read\n").unwrap();
     fs::write(dir.join("docs/bibliography/first-gaps.txt"), "alpha\n").unwrap();
     let (ok, text) = run(&dir, "--check");
-    assert!(!ok && text.contains("alpha: the function is complete"), "{text}");
+    assert!(
+        !ok && text.contains("alpha: the function is complete"),
+        "{text}"
+    );
 }
 
 #[test]
 fn an_entry_for_a_name_that_is_not_in_src_fails() {
-    fails("no_fn", "docs/bibliography/functions.toml", "[\"alpha\"]", "[\"gamma\"]", "gamma: the function is not in src/");
+    fails(
+        "no_fn",
+        "docs/bibliography/functions.toml",
+        "[\"alpha\"]",
+        "[\"gamma\"]",
+        "gamma: the function is not in src/",
+    );
 }
 
 #[test]
 fn a_ref_that_names_no_work_fails() {
-    fails("no_work", "docs/bibliography/functions.toml", "work = \"smith1999\"", "work = \"jones2000\"", "ref names the work 'jones2000'");
+    fails(
+        "no_work",
+        "docs/bibliography/functions.toml",
+        "work = \"smith1999\"",
+        "work = \"jones2000\"",
+        "ref names the work 'jones2000'",
+    );
 }
 
 #[test]
 fn a_missing_via_or_heading_fails() {
-    fails("via", "docs/bibliography/functions.toml", "read = \"direct\"", "read = \"via\"", "read via needs `via`");
-    fails("heading", "docs/methods/complex.md", "## alpha", "## other", "alpha: write the section");
+    fails(
+        "via",
+        "docs/bibliography/functions.toml",
+        "read = \"direct\"",
+        "read = \"via\"",
+        "read via needs `via`",
+    );
+    fails(
+        "heading",
+        "docs/methods/complex.md",
+        "## alpha",
+        "## other",
+        "alpha: write the section",
+    );
 }
 
 #[test]
 fn a_direct_ref_with_no_locator_fails() {
-    fails("locator", "docs/bibliography/functions.toml", "locator = \"Eq. 1\"", "locator = \"missing\"", "a direct ref needs a locator");
+    fails(
+        "locator",
+        "docs/bibliography/functions.toml",
+        "locator = \"Eq. 1\"",
+        "locator = \"missing\"",
+        "a direct ref needs a locator",
+    );
 }
 
 #[test]
 fn a_written_file_that_differs_from_write_fails() {
-    fails("differs", "docs/bibliography/works.bib", "Smith", "Smyth", "works.bib: differs from the generated text");
+    fails(
+        "differs",
+        "docs/bibliography/works.bib",
+        "Smith",
+        "Smyth",
+        "works.bib: differs from the generated text",
+    );
 }
 
 #[test]
