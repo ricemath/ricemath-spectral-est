@@ -1,0 +1,26 @@
+drw_fit_mean	no full derivation of the generalized least-squares mean is written, and no source was read
+drw_simulate	the SplitMix64 generator and the Box-Muller step have no source that was read
+istft	no source was read; the weighted overlap-add is written in the section only
+analytic_signal	no source was read; the construction is written in the section only
+analytic_signal_u	same as analytic_signal, which has a gap
+interpolated_cross_correlation	Gaskell and Peterson 1987 was not read; the procedure is defined in the section only
+discrete_correlation	Edelson and Krolik 1988 was not read; the procedure is defined in the section only
+multitaper	Thomson 1982 and Percival and Walden 1993 were not read
+multitaper_adaptive	Thomson 1982 was not read
+multitaper_f_test	Thomson 1982 was not read
+multitaper_u	same as multitaper, which has a gap
+kaiser	Harris 1978 was not read; no source for the Bessel function series was read
+dpss	Percival and Walden 1993 and Thomson 1982 were not read
+tone_frequency	Laskar 1990 was not read
+tone_frequency_u	same as tone_frequency, which has a gap
+naff	Laskar 1990 was not read
+lomb_scargle	Lomb 1976, Scargle 1982 and Zechmeister and Kuerster 2009 were not read
+lomb_scargle_fast	Zechmeister and Kuerster 2009 was not read; the spreading method has no source that was read
+lomb_scargle_u	same as lomb_scargle, which has a gap
+false_alarm_probability	no source was read and no full derivation is written
+Welch::new	Welch 1967 was not read
+Welch::push	Welch 1967 was not read
+Welch::finish	Welch 1967 was not read
+welch	Welch 1967 and Harris 1978 were not read
+welch_u	same as welch, which has a gap
+cosine_window	Harris 1978 was not read; the coefficients have no source that was read
