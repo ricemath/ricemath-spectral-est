@@ -30,6 +30,9 @@ step "each language has each function of the C header (self-test, then check)"
 python3 -I tools/check_language_functions.py --self-test
 python3 -I tools/check_language_functions.py
 
+step "bibliography: every public function shows its sources and its method"
+python3 -I tools/bibliography.py --check
+
 step "generated C header"
 python3 -I tools/gen_capi.py --check
 

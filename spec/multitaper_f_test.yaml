@@ -21,6 +21,7 @@ range_note: |
   line and no residual gives Error::Overflow. f has n/2 + 1 entries. scratch follows multitaper.
 citations:
   - source: Thomson 1982
+    work: thomson1982
     locator: "missing"
     read: none
   - source: Wikipedia article "F-test", linked in the doc comment

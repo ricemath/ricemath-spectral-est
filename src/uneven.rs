@@ -419,6 +419,13 @@ fn direct_sums<T: Float>(
 /// assert!(p[0] > 0.99 && p[1] < p[0]);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// - Lomb 1976 (formula; not read)
+/// - Scargle 1982 (see-also; not read)
+/// - Zechmeister and Kuerster 2009 (algorithm; not read)
+/// - Method: `docs/methods/uneven.md#lomb_scargle`
+/// - Gap: Lomb 1976, Scargle 1982 and Zechmeister and Kuerster 2009 were not read
 pub fn lomb_scargle<T: Float>(
     t: &[T],
     y: &[T],
@@ -458,6 +465,10 @@ pub fn lomb_scargle<T: Float>(
 /// assert_eq!(n, 2 * 512 + 6 * 10);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// - The definition is written in the method section.
+/// - Method: `docs/methods/uneven.md#fast_scratch_len`
 pub fn fast_scratch_len(count: usize, options: LombScargle) -> Result<usize, Error> {
     check_options(options)?;
     if count < 2 {
@@ -529,6 +540,11 @@ fn even_grid<T: Float>(frequencies: &[T]) -> Result<(f64, f64), Error> {
 /// assert!(p[1] > 0.99);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// - Zechmeister and Kuerster 2009 (algorithm; not read)
+/// - Method: `docs/methods/uneven.md#lomb_scargle_fast`
+/// - Gap: Zechmeister and Kuerster 2009 was not read; the spreading method has no source that was read
 pub fn lomb_scargle_fast<T: Float>(
     t: &[T],
     y: &[T],
@@ -668,6 +684,10 @@ fn derivative_std<T: Float>(
 /// assert!(u[0] > 0.0 && (b[0] - 2.0 / 19.0).abs() < 1e-12);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// Same method as `lomb_scargle`; see its references.
+/// - Gap: same as `lomb_scargle`, which has a gap
 pub fn lomb_scargle_u<T: Float>(
     t: &[T],
     y: &[T],
@@ -773,6 +793,10 @@ fn beta_fraction(x: f64, a: f64, b: f64) -> f64 {
 /// assert!((p - 0.5_f64.powi(4)).abs() < 1e-12);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// - Method: `docs/methods/uneven.md#false_alarm_probability`
+/// - Gap: no source was read and no full derivation is written
 pub fn false_alarm_probability<T: Float>(
     power: T,
     samples: usize,

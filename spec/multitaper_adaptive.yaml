@@ -21,6 +21,7 @@ range_note: |
   Units, buffers and errors follow multitaper. scratch takes count*(n + 4) + 5*n f64 values.
 citations:
   - source: Thomson 1982
+    work: thomson1982
     locator: "missing"
     read: none
 validation:

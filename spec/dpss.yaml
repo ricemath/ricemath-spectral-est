@@ -24,9 +24,11 @@ range_note: |
   Error::Overflow when iteration cannot give a finite norm (buffers can be partial).
 citations:
   - source: Percival and Walden 1993
+    work: percival1993
     locator: "missing"
     read: none
   - source: Thomson 1982
+    work: thomson1982
     locator: "missing"
     read: none
 validation:

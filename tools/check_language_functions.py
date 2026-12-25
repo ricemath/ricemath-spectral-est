@@ -13,18 +13,77 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LANGS = ["go", "python", "wasm", "r", "perl", "java", "csharp", "ada", "fortran", "matlab", "excel", "cobol"]
+LANGS = [
+    "go",
+    "python",
+    "wasm",
+    "r",
+    "perl",
+    "java",
+    "csharp",
+    "ada",
+    "fortran",
+    "matlab",
+    "excel",
+    "cobol",
+]
 PREFIX = "rm_spectralest_"
 # One table of rules. Names are compared without case and without `_`.
-ENDINGS = ("f32", "propagate", "with", "batch", "detail")  # endings that are removed from a source name
+ENDINGS = (
+    "f32",
+    "propagate",
+    "with",
+    "batch",
+    "detail",
+)  # endings that are removed from a source name
 UNCERTAIN = ("withuncertainty", "uncertainty", "u")  # forms of the uncertainty ending `_u`
-NOT_CALLED = {"fast_scratch_len", "cross_spectrum_scratch_len"}  # work length: a user does not call it
+NOT_CALLED = {
+    "fast_scratch_len",
+    "cross_spectrum_scratch_len",
+}  # work length: a user does not call it
 NOT_CALLED_F32 = {n + "_f32" for n in NOT_CALLED}
 SOURCE_SUFFIXES = {
-    ".go", ".py", ".rs", ".js", ".mjs", ".ts", ".d.ts", ".r", ".R", ".c", ".h", ".pm", ".pl", ".t", ".xs",
-    ".java", ".cs", ".ads", ".adb", ".f90", ".F90", ".f", ".inc", ".m", ".cob", ".cbl", ".cpy", ".json",
+    ".go",
+    ".py",
+    ".rs",
+    ".js",
+    ".mjs",
+    ".ts",
+    ".d.ts",
+    ".r",
+    ".R",
+    ".c",
+    ".h",
+    ".pm",
+    ".pl",
+    ".t",
+    ".xs",
+    ".java",
+    ".cs",
+    ".ads",
+    ".adb",
+    ".f90",
+    ".F90",
+    ".f",
+    ".inc",
+    ".m",
+    ".cob",
+    ".cbl",
+    ".cpy",
+    ".json",
 }
-SKIP_PARTS = {"tests", "test", "t", "examples", "target", "node_modules", "man", "docs", "tools", "tests-package"}
+SKIP_PARTS = {
+    "tests",
+    "test",
+    "t",
+    "examples",
+    "target",
+    "node_modules",
+    "man",
+    "docs",
+    "tools",
+    "tests-package",
+}
 TABLE = "docs/language-coverage.md"
 NO_REASON = ("not written yet", "todo", "tbd", "missing", "")
 
@@ -41,13 +100,16 @@ def header_names(root: Path) -> list[str]:
         names += re.findall(rf"\b{PREFIX}([a-z0-9_]+)\s*\(", h.read_text(encoding="utf-8"))
     names = list(dict.fromkeys(names))
     if not names:
-        raise SystemExit("error: no function name found in capi/include/*.h")
+        message = "error: no function name found in capi/include/*.h"
+        raise SystemExit(message)
     return names
 
 
 def is_test_file(name: str) -> bool:
     """Say whether a file name is a test file: a test names a function without defining it."""
-    return name.endswith(("_test.go", "_test.py", "Test.java", "Tests.cs")) or name.startswith("test_")
+    return name.endswith(("_test.go", "_test.py", "Test.java", "Tests.cs")) or name.startswith(
+        "test_"
+    )
 
 
 def source_text(root: Path, lang: str) -> str:
@@ -56,7 +118,12 @@ def source_text(root: Path, lang: str) -> str:
     parts = []
     for p in sorted(base.rglob("*")):
         rel = p.relative_to(base).parts
-        if not p.is_file() or set(rel[:-1]) & SKIP_PARTS or p.suffix not in SOURCE_SUFFIXES or is_test_file(p.name):
+        if (
+            not p.is_file()
+            or set(rel[:-1]) & SKIP_PARTS
+            or p.suffix not in SOURCE_SUFFIXES
+            or is_test_file(p.name)
+        ):
             continue
         parts.append(p.read_text(encoding="utf-8", errors="replace"))
     if lang == "cobol":
@@ -116,7 +183,9 @@ def bad_reasons(rows: list[tuple[int, str, str, str]]) -> list[str]:
     ]
 
 
-def excused_map(rows: list[tuple[int, str, str, str]], lang: str, called: list[str]) -> dict[str, tuple[int, str]]:
+def excused_map(
+    rows: list[tuple[int, str, str, str]], lang: str, called: list[str]
+) -> dict[str, tuple[int, str]]:
     """Return function -> (line, table name) for the exceptions of one language."""
     out: dict[str, tuple[int, str]] = {}
     for i, rl, fn, _ in rows:
@@ -129,7 +198,9 @@ def excused_map(rows: list[tuple[int, str, str, str]], lang: str, called: list[s
     return out
 
 
-def row_errors(rows: list[tuple[int, str, str, str]], lang: str, called: list[str], forms: set[str]) -> list[str]:
+def row_errors(
+    rows: list[tuple[int, str, str, str]], lang: str, called: list[str], forms: set[str]
+) -> list[str]:
     """Return the errors of the table rows that do not fit the source of one language."""
     errors = []
     for i, rl, fn, _ in rows:
@@ -143,7 +214,9 @@ def row_errors(rows: list[tuple[int, str, str, str]], lang: str, called: list[st
     return errors
 
 
-def lang_errors(rows: list[tuple[int, str, str, str]], lang: str, names: list[str], report: bool) -> list[str]:
+def lang_errors(
+    rows: list[tuple[int, str, str, str]], lang: str, names: list[str], *, report: bool
+) -> list[str]:
     """Return the errors of one language; print its line when `report`."""
     forms = token_forms(source_text(ROOT_OF[0], lang))
     called = [n for n in names if n not in NOT_CALLED and n not in NOT_CALLED_F32]
@@ -165,7 +238,7 @@ def lang_errors(rows: list[tuple[int, str, str, str]], lang: str, names: list[st
 ROOT_OF = [ROOT]  # the tree that `check` reads
 
 
-def check(root: Path, report: bool = True) -> list[str]:
+def check(root: Path, *, report: bool = True) -> list[str]:
     """Return the list of errors; print one line for each language when `report`."""
     ROOT_OF[0] = root
     names = header_names(root)
@@ -186,7 +259,9 @@ def self_test() -> int:
         if (ROOT / TABLE).is_file():
             shutil.copy(ROOT / TABLE, t / TABLE)
         for lang in LANGS:
-            shutil.copytree(ROOT / lang, t / lang, ignore=shutil.ignore_patterns("target", "node_modules"))
+            shutil.copytree(
+                ROOT / lang, t / lang, ignore=shutil.ignore_patterns("target", "node_modules")
+            )
         if check(t, report=False):
             print("self-test: the copy of the tree must be clean")
             return 1
@@ -200,12 +275,17 @@ def self_test() -> int:
             print(f"self-test: the check did not name {lang} {victim}")
             return 1
         # a reason "not written yet" fails
-        (t / TABLE).write_text(f"| language | function | reason |\n|---|---|---|\n| {lang} | {victim} | not written yet |\n")
+        (t / TABLE).write_text(
+            "| language | function | reason |\n|---|---|---|\n"
+            f"| {lang} | {victim} | not written yet |\n"
+        )
         if not any("not a reason" in e for e in check(t, report=False)):
             print("self-test: the reason 'not written yet' was not refused")
             return 1
         # an unnecessary exception fails
-        (t / TABLE).write_text("| language | function | reason |\n|---|---|---|\n| python | welch | other name |\n")
+        (t / TABLE).write_text(
+            "| language | function | reason |\n|---|---|---|\n| python | welch | other name |\n"
+        )
         if not any("not needed" in e for e in check(t, report=False)):
             print("self-test: an exception that is not needed was not refused")
             return 1
@@ -214,6 +294,7 @@ def self_test() -> int:
 
 
 def main() -> int:
+    """Run the check or the self-test."""
     if "--self-test" in sys.argv:
         return self_test()
     errors = check(ROOT)

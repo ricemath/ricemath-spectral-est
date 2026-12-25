@@ -114,6 +114,8 @@ A [window function](https://en.wikipedia.org/wiki/Window_function) is a list of 
 
 **How it fits:** Give the window to [welch](#welch), [stft](#stft) or [welch_u](#welch_u) as the `window` argument. Measure it with [coherent_gain](#coherent_gain) and [noise_bandwidth](#noise_bandwidth). For a window with a tunable side-lobe level, use [kaiser](#kaiser).
 
+**Sources:** Harris 1978 (constants; not read). Method: docs/methods/window.md#cosine_window.
+
 ### kaiser
 
 **In plain words:** Fills a buffer with a Kaiser window, a window whose shape you tune with one number. Use it when you want to trade a narrow main peak for low side lobes.
@@ -131,6 +133,8 @@ A [window function](https://en.wikipedia.org/wiki/Window_function) is a list of 
 **More detail:** A larger `beta` makes the window tighter in the middle and lower at the edges. The spectrum then leaks less, but the main peak gets wider. The code works with the logarithm of the scaled Bessel value, so a large `beta` does not overflow. The window is symmetric, so it suits filter design more than a spectrum estimate that needs a periodic window.
 
 **How it fits:** Like [cosine_window](#cosine_window), it gives the `window` argument of [welch](#welch) and [stft](#stft). Check its figures with [noise_bandwidth](#noise_bandwidth) and [coherent_gain](#coherent_gain).
+
+**Sources:** Harris 1978 (formula; not read). Method: docs/methods/taper.md#kaiser.
 
 ### dpss
 
@@ -153,6 +157,8 @@ A [window function](https://en.wikipedia.org/wiki/Window_function) is a list of 
 
 **How it fits:** [multitaper](#multitaper) and its relatives call this function inside, so you rarely call it yourself. Call it to see the tapers or to check their `ratios`.
 
+**Sources:** Percival and Walden 1993 (algorithm; not read); Thomson 1982 (see-also; not read). Method: docs/methods/taper.md#dpss.
+
 ### coherent_gain
 
 **In plain words:** Gives the average value of a window. It tells you how much a window lowers the height of a steady wave.
@@ -169,6 +175,8 @@ A [window function](https://en.wikipedia.org/wiki/Window_function) is a list of 
 **More detail:** The [coherent gain](https://en.wikipedia.org/wiki/Window_function) of a window is its mean. A steady sine wave through a window shows up with its amplitude multiplied by this number. A rectangular window has a gain of 1. A tapered window has a gain below 1, because it lowers the samples near the edges.
 
 **How it fits:** It pairs with [noise_bandwidth](#noise_bandwidth): the gain scales the height of a tone, and the bandwidth scales the noise. Make a window with [cosine_window](#cosine_window) or [kaiser](#kaiser) first.
+
+**Sources:** written in the method section. Method: docs/methods/taper.md#coherent_gain.
 
 ### noise_bandwidth
 
@@ -193,6 +201,8 @@ The [Welch method](https://en.wikipedia.org/wiki/Welch%27s_method) cuts a record
 
 ![How Welch averages overlapping segments: a signal is cut into three overlapping segments, each gives a periodogram, and the mean is the result.](../images/welch-segments.svg)
 
+**Sources:** written in the method section. Method: docs/methods/taper.md#noise_bandwidth.
+
 ### welch
 
 **In plain words:** Estimates how the power of a record spreads over frequency, and reduces the noise by averaging. Use it for a long, evenly timed record.
@@ -215,6 +225,8 @@ The [Welch method](https://en.wikipedia.org/wiki/Welch%27s_method) cuts a record
 
 **How it fits:** Make the window with [cosine_window](#cosine_window) or [kaiser](#kaiser). If the data arrive in blocks, use [Welch](#welch-type). To get the error of each bin, use [welch_u](#welch_u). For a short record with less leakage, try [multitaper](#multitaper).
 
+**Sources:** Welch 1967 (algorithm; not read); Harris 1978 (see-also; not read). Method: docs/methods/welch.md#welch.
+
 ### Welch (type)
 
 **In plain words:** A state that adds up a Welch average from blocks of samples. Use it when the whole record does not fit in memory, or when data arrive over time.
@@ -235,6 +247,8 @@ The [Welch method](https://en.wikipedia.org/wiki/Welch%27s_method) cuts a record
 **In other languages:** In C the state is `welch_new`, `welch_push` and `welch_finish`. JavaScript has the class `WelchStream` with `push` and `finish`. Perl has `welch_push`. Excel and MATLAB do not offer the stream: it keeps a state between calls, and a cell function or a MATLAB gateway call has none. Call [welch](#welch) on the whole record there.
 
 **How it fits:** It gives the result of [welch](#welch) for data in pieces. The window comes from [cosine_window](#cosine_window) or [kaiser](#kaiser).
+
+**Sources:** `Welch::new`: Welch 1967 (algorithm; not read) | `Welch::push`: Welch 1967 (algorithm; not read) | `Welch::finish`: Welch 1967 (algorithm; not read). Method: docs/methods/welch.md#welchnew.
 
 ### welch_u
 
@@ -262,6 +276,8 @@ All five functions use the segments, window, detrending and scaling of [welch](#
 
 **Languages:** Rust, Go (`CrossSpectrum`, `Coherence`, `TransferH1`, `TransferH2`, `Periodogram`) and Ada (`Cross_Spectrum`, `Coherence`, `Transfer_H1`, `Transfer_H2`, `Periodogram`) have these functions. WebAssembly, JavaScript (`periodogram`, `crossSpectrum`, `coherence`, `transferH1`, `transferH2`, `crossSpectrumScratchLen`) and the Excel add-in (`SPECTRALEST.PERIODOGRAM`, `CROSS_SPECTRUM`, `COHERENCE`, `TRANSFER_H1`, `TRANSFER_H2`, `CROSS_SPECTRUM_SCRATCH_LEN`) have them too. In JavaScript the complex results are interleaved re and im numbers in `values`, and `segments` is the number of segments. The other bindings are not checked here.
 
+**Sources:** same as `welch`. Method: .
+
 ### periodogram
 
 **In plain words:** The power spectrum of one short record, with no averaging.
@@ -279,6 +295,8 @@ let mut power = [0.0; 3];
 periodogram(&[1.0; 4], 2.0, &[1.0; 4], Scaling::Density, Detrend::None, &mut power, &mut [0.0; 12])?;
 assert_eq!(power, [2.0, 0.0, 0.0]);
 ```
+
+**Sources:** written in the method section. Method: docs/methods/cross.md#periodogram.
 
 ### cross_spectrum
 
@@ -301,6 +319,8 @@ assert_eq!((n, out[0].re), (1, 4.0));
 
 **Method:** Welch averaging of the product of two transforms (read: none, locator: missing), derived from the definition.
 
+**Sources:** Welch 1967 (see-also; not read). Method: docs/methods/cross.md#cross_spectrum.
+
 ### coherence
 
 **In plain words:** How well `y` follows `x` through a fixed linear link at each frequency: 0 to 1.
@@ -319,6 +339,8 @@ let mut out = [0.0; 3];
 coherence(&x, &y, 1.0, &[1.0; 4], options, &mut out, &mut [0.0; 8])?;
 assert!((out[1] - 1.0).abs() < 1e-12);
 ```
+
+**Sources:** written in the method section. Method: docs/methods/cross.md#coherence.
 
 ### transfer_h1
 
@@ -339,6 +361,8 @@ transfer_h1(&x, &y, 1.0, &[1.0; 4], options, &mut out, &mut [0.0; 8])?;
 assert!((out[1].re - 2.0).abs() < 1e-12);
 ```
 
+**Sources:** written in the method section. Method: docs/methods/cross.md#transfer_h1.
+
 ### transfer_h2
 
 **In plain words:** The same system estimate, best when noise is in the input.
@@ -358,6 +382,8 @@ transfer_h2(&x, &y, 1.0, &[1.0; 4], options, &mut out, &mut [0.0; 8])?;
 assert!((out[1].re - 2.0).abs() < 1e-12);
 ```
 
+**Sources:** written in the method section. Method: docs/methods/cross.md#transfer_h2.
+
 ### cross_spectrum_scratch_len
 
 **In plain words:** How many `scratch` entries the functions above need for segments of length `n`: `Some(2n)` for `f64`, `Some(6n)` for `f32`, `None` if the size overflows.
@@ -365,6 +391,8 @@ assert!((out[1].re - 2.0).abs() < 1e-12);
 ## Frames and the analytic signal
 
 These functions use whole [Fourier transforms](https://en.wikipedia.org/wiki/Discrete_Fourier_transform) of frames or of the whole record. Powers of two use an [FFT](https://en.wikipedia.org/wiki/Fast_Fourier_transform). Other lengths use a direct Fourier sum.
+
+**Sources:** written in the method section. Method: docs/methods/cross.md#cross_spectrum_scratch_len.
 
 ### stft
 
@@ -387,6 +415,8 @@ These functions use whole [Fourier transforms](https://en.wikipedia.org/wiki/Dis
 
 **How it fits:** Make the window with [cosine_window](#cosine_window) or [kaiser](#kaiser). Turn the frames back to samples with [istft](#istft). For the errors of each bin, use [stft_u](#stft_u). To get a size and phase from a bin, use [polar](#polar).
 
+**Sources:** written in the method section. Method: docs/methods/frames.md#stft.
+
 ### istft
 
 **In plain words:** Turns the frames of an [stft](#stft) back into a signal. Use it after you change the frames, for example to remove a band.
@@ -408,6 +438,8 @@ These functions use whole [Fourier transforms](https://en.wikipedia.org/wiki/Dis
 
 **How it fits:** It reverses [stft](#stft) when both use the same `window` and `hop`. The window comes from [cosine_window](#cosine_window) or [kaiser](#kaiser).
 
+**Sources:** written in the method section. Method: docs/methods/frames.md#istft.
+
 ### analytic_signal
 
 **In plain words:** Turns a real signal into a complex one. The real part is the signal, and the imaginary part is the signal shifted by a quarter cycle. Use it to get the envelope and the phase.
@@ -427,6 +459,8 @@ These functions use whole [Fourier transforms](https://en.wikipedia.org/wiki/Dis
 
 **How it fits:** Use [polar](#polar) to turn a value into an amplitude and a phase. The errors come from [analytic_signal_u](#analytic_signal_u). For tone frequency of a complex record, see [tone_frequency](#tone_frequency).
 
+**Sources:** written in the method section. Method: docs/methods/frames.md#analytic_signal.
+
 ### stft_u
 
 **In plain words:** Does what [stft](#stft) does, and also gives the variance of each bin when the samples have independent errors.
@@ -445,6 +479,8 @@ These functions use whole [Fourier transforms](https://en.wikipedia.org/wiki/Dis
 **More detail:** A Fourier transform is linear in the samples. So the variance of each output is exact, not an approximation. The real and imaginary parts of one bin have different variances and a covariance, because the transform mixes them. The DC bin and an even-length Nyquist bin have no imaginary part, so their imaginary variance and covariance are 0.
 
 **How it fits:** Feed the value and the variance of a bin to [polar](#polar) to get an amplitude and phase with their uncertainty. For a time series instead of frames, see [analytic_signal_u](#analytic_signal_u).
+
+**Sources:** same as `stft`. Method: .
 
 ### analytic_signal_u
 
@@ -472,6 +508,8 @@ The [multitaper method](https://en.wikipedia.org/wiki/Multitaper) of Thomson use
 
 Every function here takes `tapers`, a `Tapers` value with two fields: `half_bandwidth` (the time-bandwidth product `n*W`, in `(0, n/2)`) and `count` (the number of tapers, from 1 to `n`). The `scratch` buffer holds `f64` values, `count*(n + 4) + 5*n` of them.
 
+**Sources:** same as `analytic_signal`. Method: .
+
 ### multitaper
 
 **In plain words:** Estimates the power spectrum of one short record with low leakage. Use it when you have too few samples for Welch averaging.
@@ -493,6 +531,8 @@ Every function here takes `tapers`, a `Tapers` value with two fields: `half_band
 
 **How it fits:** [multitaper_adaptive](#multitaper_adaptive) weights the tapers by their quality. [multitaper_f_test](#multitaper_f_test) tests for a pure tone. [multitaper_u](#multitaper_u) adds errors. For a long record, [welch](#welch) is the usual choice.
 
+**Sources:** Thomson 1982 (formula; not read); Percival and Walden 1993 (algorithm; not read). Method: docs/methods/multitaper.md#multitaper.
+
 ### multitaper_adaptive
 
 **In plain words:** The same as [multitaper](#multitaper), but each taper gets a weight at each frequency. Use it when the spectrum has a large range, so that leakage in a poor taper does not spoil the quiet bins.
@@ -508,6 +548,8 @@ Every function here takes `tapers`, a `Tapers` value with two fields: `half_band
 **More detail:** Here `r_k` is the concentration of taper `k`. A taper with a low concentration leaks a lot, so the weight puts less trust in it at frequencies where the true power is small. The weights are found in a loop at each frequency. The result is never negative.
 
 **How it fits:** It has the same inputs as [multitaper](#multitaper). With [multitaper_u](#multitaper_u), pass `Weighting::Adaptive` to get these weights with an uncertainty.
+
+**Sources:** Thomson 1982 (formula; not read). Method: docs/methods/multitaper.md#multitaper_adaptive.
 
 ### multitaper_f_test
 
@@ -526,6 +568,8 @@ Every function here takes `tapers`, a `Tapers` value with two fields: `half_band
 **More detail:** The test fits one complex amplitude `mu` of a sine wave at the frequency of the bin. It then compares the power of that fit with the power that is left over. A big ratio means the line is not noise. Read the value against an F distribution with 2 and `2K - 2` degrees of freedom to get a probability.
 
 **How it fits:** It uses the same tapers as [multitaper](#multitaper). When it finds a line, you can measure the frequency more finely with [tone_frequency](#tone_frequency), if the record is complex.
+
+**Sources:** Thomson 1982 (formula; not read). Method: docs/methods/multitaper.md#multitaper_f_test.
 
 ### multitaper_u
 
@@ -553,6 +597,8 @@ Sometimes samples are not evenly spaced in time, for example a star that you see
 
 The `options` argument is `LombScargle { terms, fit_mean }`. `terms` is the number of [harmonics](https://en.wikipedia.org/wiki/Harmonic), from 1 to 4. One term is the classical method. `fit_mean` is true to fit a constant (the weighted mean) in both models.
 
+**Sources:** same as `multitaper`. Method: .
+
 ### lomb_scargle
 
 **In plain words:** Gives the Lomb-Scargle power at each frequency that you ask for, for samples at uneven times. Use it to look for a period in irregular data.
@@ -575,6 +621,8 @@ The `options` argument is `LombScargle { terms, fit_mean }`. `terms` is the numb
 
 **How it fits:** For many evenly spaced frequencies, [lomb_scargle_fast](#lomb_scargle_fast) is much faster. Judge a peak with [false_alarm_probability](#false_alarm_probability). For errors, use [lomb_scargle_u](#lomb_scargle_u).
 
+**Sources:** Lomb 1976 (formula; not read); Scargle 1982 (see-also; not read); Zechmeister and Kuerster 2009 (algorithm; not read). Method: docs/methods/uneven.md#lomb_scargle.
+
 ### lomb_scargle_fast
 
 **In plain words:** The same result as [lomb_scargle](#lomb_scargle), computed quickly, when the frequencies are evenly spaced. Use it for a large number of frequencies.
@@ -594,6 +642,8 @@ The `options` argument is `LombScargle { terms, fit_mean }`. `terms` is the numb
 
 **How it fits:** Get the buffer size from [fast_scratch_len](#fast_scratch_len). The direct method [lomb_scargle](#lomb_scargle) accepts any list of frequencies and is the reference for the result.
 
+**Sources:** Zechmeister and Kuerster 2009 (algorithm; not read). Method: docs/methods/uneven.md#lomb_scargle_fast.
+
 ### fast_scratch_len
 
 **In plain words:** Tells you how big the `scratch` buffer for [lomb_scargle_fast](#lomb_scargle_fast) must be.
@@ -612,6 +662,8 @@ The `options` argument is `LombScargle { terms, fit_mean }`. `terms` is the numb
 
 **How it fits:** Call it before [lomb_scargle_fast](#lomb_scargle_fast), and give a buffer of that length.
 
+**Sources:** written in the method section. Method: docs/methods/uneven.md#fast_scratch_len.
+
 ### lomb_scargle_u
 
 **In plain words:** Gives the Lomb-Scargle power with its uncertainty and its noise bias. Use it when the samples have a known error.
@@ -629,6 +681,8 @@ The `options` argument is `LombScargle { terms, fit_mean }`. `terms` is the numb
 **More detail:** The derivative is exact for the least-squares minimum, but the power is not linear in `y`, so the uncertainty is a first-order result. A power near 0 has no symmetric uncertainty. The power is never below 0, so the interval `power +- std_dev` is not valid there.
 
 **How it fits:** It is the error-carrying form of [lomb_scargle](#lomb_scargle). A peak that is only a few times the bias is not strong: test it with [false_alarm_probability](#false_alarm_probability).
+
+**Sources:** same as `lomb_scargle`. Method: .
 
 ### false_alarm_probability
 
@@ -655,6 +709,8 @@ A tone is a steady sine wave. A transform gives its frequency only to the neares
 
 ![A tone that falls between two frequency bins: the largest bin gives a first guess and Newton steps move to the top of the curve.](../images/tone-between-bins.svg)
 
+**Sources:** written in the method section. Method: docs/methods/uneven.md#false_alarm_probability.
+
 ### tone_frequency
 
 **In plain words:** Finds the frequency of the strongest tone in a complex record, to better than one bin. Use it when you need a frequency, not a whole spectrum.
@@ -673,6 +729,8 @@ A tone is a steady sine wave. A transform gives its frequency only to the neares
 
 **How it fits:** For the uncertainty of the frequency, use [tone_frequency_u](#tone_frequency_u). For more than one tone, use [naff](#naff).
 
+**Sources:** Laskar 1990 (algorithm; not read). Method: docs/methods/tone.md#tone_frequency.
+
 ### tone_frequency_u
 
 **In plain words:** Finds the frequency of the strongest tone, and gives its standard uncertainty. Use it when the samples have a known error.
@@ -690,6 +748,8 @@ A tone is a steady sine wave. A transform gives its frequency only to the neares
 **More detail:** The estimate is not linear in the samples, so the result is a first-order value. It is exact only for small errors. The tests compare it with a [Monte Carlo](https://en.wikipedia.org/wiki/Monte_Carlo_method) run. It cannot be below the [Cramér–Rao bound](https://en.wikipedia.org/wiki/Cram%C3%A9r%E2%80%93Rao_bound) `sqrt(6) s / (2 pi A sqrt(n (n^2 - 1)))` for one tone of amplitude `A` in white noise of standard deviation `s` in each part.
 
 **How it fits:** It is the error-carrying form of [tone_frequency](#tone_frequency).
+
+**Sources:** same as `tone_frequency`. Method: .
 
 ### naff
 
@@ -711,6 +771,8 @@ A tone is a steady sine wave. A transform gives its frequency only to the neares
 **How it fits:** It repeats the step of [tone_frequency](#tone_frequency). For one tone, call [tone_frequency](#tone_frequency) directly.
 
 ## Amplitude and phase
+
+**Sources:** Laskar 1990 (algorithm; not read). Method: docs/methods/tone.md#naff.
 
 ### polar
 
@@ -735,6 +797,8 @@ A tone is a steady sine wave. A transform gives its frequency only to the neares
 These functions are in the module `ricemath_spectral_est::lightcurve`. They are not re-exported at the crate root.
 
 **Languages:** Rust, Go (`StructureFunction`, `InterpolatedCrossCorrelation`, `DiscreteCorrelation`, `ExcessVarianceOf`, `CorrelationIntervalOf`) JavaScript (`structureFunction`, `interpolatedCrossCorrelation`, `discreteCorrelation`, `excessVariance`, `correlationInterval`), Ada (`Structure_Function`, `Interpolated_Cross_Correlation`, `Discrete_Correlation`, `Excess_Variance`, `Correlation_Interval` in `Ricemath_Spectral_Est.Lightcurve`) and the Excel add-in (`STRUCTURE_FUNCTION`, `INTERPOLATED_CROSS_CORRELATION`, `DISCRETE_CORRELATION`, `EXCESS_VARIANCE`, `CORRELATION_INTERVAL`) have these functions. Each has an example that a test checks: `TestLightCurveIdentitiesAndInvalidInput` in `go/drw_test.go` and the test `light-curve identities and invalid input` in `wasm/tests/lightcurve.mjs`, `light curve statistics` and `light curve errors` in `ada/tests/test_lightcurve.adb`, and `the statistics give the rows of the wrapper` in `excel/tests/lightcurve.test.ts`. WebAssembly has no separate export for them. The JavaScript functions are written in JavaScript and need no `init` call, because the C library has no export for them.
+
+**Sources:** written in the method section. Method: docs/methods/uncertainty.md#polar.
 
 ### structure_function
 
@@ -762,6 +826,8 @@ structure_function(&t, &t, &[0.0], &[0.5, 1.5], StructureEstimator::RootMeanSqua
 assert_eq!(pairs[0], 3);
 ```
 
+**Sources:** Kozlowski 2016, Eq. 7 and Eq. 9 (formula; read directly). Method: docs/methods/lightcurve.md#structure_function.
+
 ### interpolated_cross_correlation
 
 **In plain words:** For each lag, finds how well series `b` matches series `a` shifted by that lag. A positive lag means that `b` follows `a`.
@@ -781,6 +847,8 @@ let (mut r, mut n) = ([0.0f64], [0usize]);
 interpolated_cross_correlation(&t, &a, &t, &a, &[0.0], Interpolate::Both, 3, &mut r, &mut n).unwrap();
 assert!((r[0] - 1.0).abs() < 1e-12);
 ```
+
+**Sources:** Gaskell and Peterson 1987 (see-also; not read). Method: docs/methods/lightcurve.md#interpolated_cross_correlation.
 
 ### discrete_correlation
 
@@ -802,6 +870,8 @@ discrete_correlation(&t, &a, &[0.0], &t, &a, &[0.0], &[-0.5, 0.5], &mut r, &mut 
 assert_eq!(n[0], 4);
 ```
 
+**Sources:** Edelson and Krolik 1988 (see-also; not read). Method: docs/methods/lightcurve.md#discrete_correlation.
+
 ### excess_variance
 
 **In plain words:** Measures how much a light curve varies beyond what its measurement errors explain: the excess variance, the normalised excess variance and the fractional variability `F_var` (Vaughan et al. 2003, Eq. 6, 8-11, B2).
@@ -818,6 +888,8 @@ assert!((r.mean - 2.5).abs() < 1e-12);
 ```
 
 <!-- user-page -->
+
+**Sources:** Vaughan et al. 2003, Eq. 6, 8, 9, 10, 11 and B2 (formula; read directly). Method: docs/methods/lightcurve.md#excess_variance.
 
 ### correlation_interval
 
@@ -838,6 +910,8 @@ These functions are in the module `ricemath_spectral_est::drw`. They are not re-
 
 **Languages:** Rust, Go (`DrwCovariance`, `DrwStructureFunction`, `DrwPower`, the `U` forms, `BendingPowerLaw`, `BrokenPowerLaw`, `DrwLogLikelihood`, `DrwFitMean`, `DrwSimulate`, `DrwFromDrivingAmplitude`, `DrwFromSfInfinity`) JavaScript (the same names in camel case, for example `drwCovariance`), Ada (the same names with underscores, for example `Drw_Covariance`, in `Ricemath_Spectral_Est.Lightcurve`) and the Excel add-in (`DRW_COVARIANCE`, `DRW_FIT_MEAN`, `DRW_SIMULATE` and the other `DRW_*`, `BENDING_POWER_LAW` and `BROKEN_POWER_LAW`) have these functions. In Ada and Excel the walk is passed as two numbers or a record `(Std_Dev, Tau)`. In JavaScript a `U` form gives `{ value, stdDev }` and the seed of `drwSimulate` is a `bigint` or a number. Tests replay `tests/fixtures/drw.tsv`: `TestDrwLogLikelihoodAndFitMeanMatchTheReference`, `TestDrwCovarianceStructureFunctionAndPowerMatchTheReference` and `TestDrwSimulateMatchesTheReference` in `go/drw_test.go`, `wasm/tests/lightcurve.mjs`, and the tests `drw likelihood fixtures` and `drw model and simulation fixtures` in `ada/tests/test_lightcurve.adb` and `excel/tests/lightcurve.test.ts`.
 
+**Sources:** Alexander 2013, Eq. 5 to 8 (formula; read directly). Method: docs/methods/lightcurve.md#correlation_interval.
+
 ### drw_covariance
 
 **In plain words:** The covariance `sigma^2 exp(-|lag| / tau)` of the walk at a lag. `drw_covariance_u` adds the first-order standard uncertainty from those of `std_dev` and `tau`.
@@ -849,6 +923,8 @@ use ricemath_spectral_est::drw::{DampedRandomWalk, drw_covariance};
 let walk = DampedRandomWalk { std_dev: 2.0f64, tau: 10.0 };
 assert_eq!(drw_covariance(0.0, walk).unwrap(), 4.0);
 ```
+
+**Sources:** Kelly et al. 2009, Eq. 1 (formula; read directly). Method: docs/methods/drw.md#drw_covariance.
 
 ### drw_structure_function
 
@@ -862,6 +938,8 @@ let walk = DampedRandomWalk { std_dev: 1.0f64, tau: 5.0 };
 assert_eq!(drw_structure_function(0.0, walk).unwrap(), 0.0);
 ```
 
+**Sources:** Kelly et al. 2009, Eq. 1 (formula; read directly); Kozlowski 2016, Section 2.6 (see-also; read directly). Method: docs/methods/drw.md#drw_structure_function.
+
 ### drw_power
 
 **In plain words:** The one-sided power density `4 sigma^2 tau / (1 + (2 pi tau f)^2)`, with the scaling of `Scaling::Density`. `drw_power_u` adds the uncertainty.
@@ -874,6 +952,8 @@ let walk = DampedRandomWalk { std_dev: 1.0f64, tau: 2.0 };
 assert_eq!(drw_power(0.0, walk).unwrap(), 8.0);
 ```
 
+**Sources:** Kelly et al. 2009, Eq. 2 (formula; read directly). Method: docs/methods/drw.md#drw_power.
+
 ### bending_power_law and broken_power_law
 
 **In plain words:** `bending_power_law(frequency, amplitude, bend_frequency, slope_low, slope_high)` is `amplitude x^(-slope_low) / (1 + x^(slope_high - slope_low))` with `x = frequency / bend_frequency`; at the bend it is `amplitude / 2`. `broken_power_law` is `amplitude x^(-slope_low)` for `x <= 1` and `amplitude x^(-slope_high)` above. A positive slope is a falling spectrum.
@@ -885,6 +965,8 @@ use ricemath_spectral_est::drw::{bending_power_law, broken_power_law};
 assert_eq!(bending_power_law(1.0f64, 3.0, 1.0, 0.0, 2.0).unwrap(), 1.5);
 assert_eq!(broken_power_law(2.0f64, 3.0, 1.0, 0.0, 1.0).unwrap(), 1.5);
 ```
+
+**Sources:** written in the method section. Method: docs/methods/drw.md#bending_power_law.
 
 ### drw_log_likelihood
 
@@ -899,6 +981,8 @@ let ll = drw_log_likelihood(&[0.0, 1.0], &[0.1, -0.2], &[0.1], 0.0, walk).unwrap
 assert!(ll.is_finite());
 ```
 
+**Sources:** Kelly et al. 2009, Eq. 6 to 12 (algorithm; read directly). Method: docs/methods/drw.md#drw_log_likelihood.
+
 ### drw_fit_mean
 
 **In plain words:** The best constant mean for a given walk (generalized least squares), its standard error and the log-likelihood there, in O(n) time.
@@ -911,6 +995,8 @@ let walk = DampedRandomWalk { std_dev: 1.0f64, tau: 4.0 };
 let fit = drw_fit_mean(&[0.0, 1.0, 2.0], &[3.0, 3.0, 3.0], &[0.1], walk).unwrap();
 assert!((fit.mean - 3.0).abs() < 1e-12);
 ```
+
+**Sources:** Kelly et al. 2009, Eq. 6 to 12 (see-also; read directly). Method: docs/methods/drw.md#drw_fit_mean.
 
 ### drw_simulate
 
@@ -928,3 +1014,5 @@ drw_simulate(&[0.0, 1.0, 2.5], &[0.0], 10.0, walk, 7, &mut out).unwrap();
 ## Exact numbers
 
 An exact number of a formula is a fraction of two integers, such as 1/3 or 4/405. The code of the new functions writes it as one division, for example `1.0 / 3.0`. It never writes the number as rounded decimal text. So the result has the fewest roundings. A number that a paper measured or fitted is not exact. The code marks it with the source. The gate runs `tools/check_exact_numbers.py` to keep this rule.
+
+**Sources:** Kozlowski 2016, Section 2.6 (see-also; read directly). Method: docs/methods/drw.md#drw_simulate.

@@ -59,9 +59,11 @@ range_note: |
   outputs unchanged; Error::Overflow can leave partial output.
 citations:
   - source: Welch 1967
+    work: welch1967
     locator: "missing"
     read: none
   - source: Harris 1978
+    work: harris1978
     locator: "missing"
     read: none
   - source: Wikipedia article "Welch's method", linked in the doc comment

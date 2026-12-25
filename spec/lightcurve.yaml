@@ -59,12 +59,15 @@ range_note: |
   the argument. The outputs do not change on an error.
 citations:
   - source: Kozlowski 2016 (structure function)
+    work: kozlowski2016
     locator: "missing"
     read: none
   - source: Edelson and Krolik 1988 (discrete correlation function)
+    work: edelson1988
     locator: "missing"
     read: none
   - source: Gaskell and Peterson 1987 (interpolated cross-correlation)
+    work: gaskell1987
     locator: "missing"
     read: none
 validation:

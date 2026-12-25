@@ -15,6 +15,12 @@ This library tells you which frequencies are in a signal, and how much power eac
 
 The library is `no_std`, does not allocate, and gives the same bits on every platform through libm. It works with `f32` and `f64`. See [docs/pages/functions.md](docs/pages/functions.md) for a plain-words guide with drawings, and a section for each function.
 
+## Sources
+
+<!-- bibliography:start -->
+Sources: 27 of 53 public functions have a complete source and method; 26 are in the gap list. See [docs/pages/bibliography.md](docs/pages/bibliography.md).
+<!-- bibliography:end -->
+
 ## Status
 
 Started. The crate has the version 0.1.0. `PLAN.md` lists the functions that follow.

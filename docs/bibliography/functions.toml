@@ -1,0 +1,326 @@
+# One table for each public function. Form: docs/bibliography/README.md.
+
+["Complex::new"]
+kind = "definition"
+method = "docs/methods/complex.md#complexnew"
+note = "The number re + i im; a struct constructor."
+
+["cross_spectrum_scratch_len"]
+kind = "definition"
+method = "docs/methods/cross.md#cross_spectrum_scratch_len"
+note = "A buffer size; the value is the size of the sine and cosine table of welch."
+
+["periodogram"]
+kind = "definition"
+method = "docs/methods/cross.md#periodogram"
+note = "The one-segment case of welch, written in the section of welch."
+
+["cross_spectrum"]
+kind = "definition"
+method = "docs/methods/cross.md#cross_spectrum"
+refs = [
+  { work = "welch1967", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Welch 1967 was not read. The equation is the definition used here."
+
+["coherence"]
+kind = "definition"
+method = "docs/methods/cross.md#coherence"
+note = "The magnitude-squared coherence as defined in the section."
+
+["transfer_h1"]
+kind = "definition"
+method = "docs/methods/cross.md#transfer_h1"
+note = "H1 = Pxy / Pxx as defined in the section."
+
+["transfer_h2"]
+kind = "definition"
+method = "docs/methods/cross.md#transfer_h2"
+note = "H2 = Pyy / Pyx as defined in the section."
+
+["DampedRandomWalk::from_driving_amplitude"]
+kind = "derived"
+method = "docs/methods/drw.md#dampedrandomwalkfrom_driving_amplitude"
+refs = [
+  { work = "kelly2009", locator = "Eq. 1 and 2", read = "direct", role = "formula" },
+]
+note = "Derived in the section from the integral of Eq. 2."
+
+["DampedRandomWalk::from_sf_infinity"]
+kind = "published"
+method = "docs/methods/drw.md#dampedrandomwalkfrom_sf_infinity"
+refs = [
+  { work = "kozlowski2016", locator = "Section 2.6", read = "direct", role = "formula" },
+]
+
+["drw_covariance"]
+kind = "published"
+method = "docs/methods/drw.md#drw_covariance"
+refs = [
+  { work = "kelly2009", locator = "Eq. 1", read = "direct", role = "formula" },
+]
+
+["drw_covariance_u"]
+kind = "same-as"
+of = "drw_covariance"
+
+["drw_structure_function"]
+kind = "derived"
+method = "docs/methods/drw.md#drw_structure_function"
+refs = [
+  { work = "kelly2009", locator = "Eq. 1", read = "direct", role = "formula" },
+  { work = "kozlowski2016", locator = "Section 2.6", read = "direct", role = "see-also" },
+]
+note = "SF^2 = 2 (C(0) - C(lag)) is derived in the section from the definition of the structure function and Eq. 1."
+
+["drw_structure_function_u"]
+kind = "same-as"
+of = "drw_structure_function"
+
+["drw_power"]
+kind = "published"
+method = "docs/methods/drw.md#drw_power"
+refs = [
+  { work = "kelly2009", locator = "Eq. 2", read = "direct", role = "formula" },
+]
+
+["drw_power_u"]
+kind = "same-as"
+of = "drw_power"
+
+["bending_power_law"]
+kind = "definition"
+method = "docs/methods/drw.md#bending_power_law"
+note = "The model form is the one defined by this library. Zu et al. 2013 was not read and is not used."
+
+["broken_power_law"]
+kind = "definition"
+method = "docs/methods/drw.md#broken_power_law"
+note = "The model form is the one defined by this library."
+
+["drw_log_likelihood"]
+kind = "published"
+method = "docs/methods/drw.md#drw_log_likelihood"
+refs = [
+  { work = "kelly2009", locator = "Eq. 6 to 12", read = "direct", role = "algorithm" },
+]
+
+["drw_fit_mean"]
+kind = "algorithm"
+method = "docs/methods/drw.md#drw_fit_mean"
+refs = [
+  { work = "kelly2009", locator = "Eq. 6 to 12", read = "direct", role = "see-also" },
+]
+note = "The generalized least-squares mean is described in the section, but a full derivation is not written yet."
+
+["drw_simulate"]
+kind = "algorithm"
+method = "docs/methods/drw.md#drw_simulate"
+refs = [
+  { work = "kozlowski2016", locator = "Section 2.6", read = "direct", role = "see-also" },
+]
+note = "The step is Section 2.6 of Kozlowski 2016. The generator (SplitMix64) and the Box-Muller step have no source that was read."
+
+["stft"]
+kind = "definition"
+method = "docs/methods/frames.md#stft"
+note = "The raw one-sided DFT of each windowed frame, as defined in the section."
+
+["istft"]
+kind = "algorithm"
+method = "docs/methods/frames.md#istft"
+note = "Weighted overlap-add as written in the section; no source was read."
+
+["analytic_signal"]
+kind = "algorithm"
+method = "docs/methods/frames.md#analytic_signal"
+note = "The periodic analytic signal as written in the section; no source was read."
+
+["stft_u"]
+kind = "same-as"
+of = "stft"
+
+["analytic_signal_u"]
+kind = "same-as"
+of = "analytic_signal"
+
+["structure_function"]
+kind = "published"
+method = "docs/methods/lightcurve.md#structure_function"
+refs = [
+  { work = "kozlowski2016", locator = "Eq. 7 and Eq. 9", read = "direct", role = "formula" },
+]
+note = "The mean-absolute estimator is derived in the section. The spec lists this citation with read none; the code and PROVENANCE.md say direct."
+
+["interpolated_cross_correlation"]
+kind = "algorithm"
+method = "docs/methods/lightcurve.md#interpolated_cross_correlation"
+refs = [
+  { work = "gaskell1987", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Derived from the definition; Gaskell and Peterson 1987 was not read."
+
+["discrete_correlation"]
+kind = "algorithm"
+method = "docs/methods/lightcurve.md#discrete_correlation"
+refs = [
+  { work = "edelson1988", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Derived from the definition; Edelson and Krolik 1988 was not read."
+
+["excess_variance"]
+kind = "published"
+method = "docs/methods/lightcurve.md#excess_variance"
+refs = [
+  { work = "vaughan2003", locator = "Eq. 6, 8, 9, 10, 11 and B2", read = "direct", role = "formula" },
+]
+note = "The code uses |mean| and F_var^2 = max(normalized, 0); both are choices of this library."
+
+["correlation_interval"]
+kind = "published"
+method = "docs/methods/lightcurve.md#correlation_interval"
+refs = [
+  { work = "alexander2013", locator = "Eq. 5 to 8", read = "direct", role = "formula" },
+]
+
+["multitaper"]
+kind = "published"
+method = "docs/methods/multitaper.md#multitaper"
+refs = [
+  { work = "thomson1982", locator = "missing", read = "none", role = "formula" },
+  { work = "percival1993", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["multitaper_adaptive"]
+kind = "published"
+method = "docs/methods/multitaper.md#multitaper_adaptive"
+refs = [
+  { work = "thomson1982", locator = "missing", read = "none", role = "formula" },
+]
+
+["multitaper_f_test"]
+kind = "published"
+method = "docs/methods/multitaper.md#multitaper_f_test"
+refs = [
+  { work = "thomson1982", locator = "missing", read = "none", role = "formula" },
+]
+
+["multitaper_u"]
+kind = "same-as"
+of = "multitaper"
+
+["kaiser"]
+kind = "published"
+method = "docs/methods/taper.md#kaiser"
+refs = [
+  { work = "harris1978", locator = "missing", read = "none", role = "formula" },
+]
+
+["coherent_gain"]
+kind = "definition"
+method = "docs/methods/taper.md#coherent_gain"
+
+["noise_bandwidth"]
+kind = "definition"
+method = "docs/methods/taper.md#noise_bandwidth"
+
+["dpss"]
+kind = "published"
+method = "docs/methods/taper.md#dpss"
+refs = [
+  { work = "percival1993", locator = "missing", read = "none", role = "algorithm" },
+  { work = "thomson1982", locator = "missing", read = "none", role = "see-also" },
+]
+
+["tone_frequency"]
+kind = "algorithm"
+method = "docs/methods/tone.md#tone_frequency"
+refs = [
+  { work = "laskar1990", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["tone_frequency_u"]
+kind = "same-as"
+of = "tone_frequency"
+
+["naff"]
+kind = "algorithm"
+method = "docs/methods/tone.md#naff"
+refs = [
+  { work = "laskar1990", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["polar"]
+kind = "derived"
+method = "docs/methods/uncertainty.md#polar"
+note = "First-order propagation, derived in the section."
+
+["lomb_scargle"]
+kind = "published"
+method = "docs/methods/uneven.md#lomb_scargle"
+refs = [
+  { work = "lomb1976", locator = "missing", read = "none", role = "formula" },
+  { work = "scargle1982", locator = "missing", read = "none", role = "see-also" },
+  { work = "zechmeister2009", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["fast_scratch_len"]
+kind = "definition"
+method = "docs/methods/uneven.md#fast_scratch_len"
+note = "A buffer size, defined in the section."
+
+["lomb_scargle_fast"]
+kind = "algorithm"
+method = "docs/methods/uneven.md#lomb_scargle_fast"
+refs = [
+  { work = "zechmeister2009", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["lomb_scargle_u"]
+kind = "same-as"
+of = "lomb_scargle"
+
+["false_alarm_probability"]
+kind = "algorithm"
+method = "docs/methods/uneven.md#false_alarm_probability"
+note = "The beta tail is written in the section; no source was read and no full derivation is written."
+
+["Welch::new"]
+kind = "algorithm"
+method = "docs/methods/welch.md#welchnew"
+refs = [
+  { work = "welch1967", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["Welch::push"]
+kind = "algorithm"
+method = "docs/methods/welch.md#welchpush"
+refs = [
+  { work = "welch1967", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["Welch::finish"]
+kind = "algorithm"
+method = "docs/methods/welch.md#welchfinish"
+refs = [
+  { work = "welch1967", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["welch"]
+kind = "published"
+method = "docs/methods/welch.md#welch"
+refs = [
+  { work = "welch1967", locator = "missing", read = "none", role = "algorithm" },
+  { work = "harris1978", locator = "missing", read = "none", role = "see-also" },
+]
+
+["welch_u"]
+kind = "same-as"
+of = "welch"
+
+["cosine_window"]
+kind = "constants"
+method = "docs/methods/window.md#cosine_window"
+refs = [
+  { work = "harris1978", locator = "missing", read = "none", role = "constants" },
+]
