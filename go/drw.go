@@ -110,11 +110,7 @@ func DrwCovarianceU[T Float](lag T, walk DampedRandomWalk[T], stdDevU, tauU T) (
 
 // DrwStructureFunction gives sqrt(2) sigma sqrt(1 - exp(-|lag| / tau)).
 func DrwStructureFunction[T Float](lag T, walk DampedRandomWalk[T]) (T, error) {
-	l, err := drwLag(lag)
-	if err != nil {
-		return 0, err
-	}
-	s, tau, err := drwParts(walk)
+	l, s, tau, _, _, err := drwSetup(lag, true, walk, 0, 0, false)
 	if err != nil {
 		return 0, err
 	}
@@ -123,15 +119,7 @@ func DrwStructureFunction[T Float](lag T, walk DampedRandomWalk[T]) (T, error) {
 
 // DrwStructureFunctionU gives the structure function and its uncertainty.
 func DrwStructureFunctionU[T Float](lag T, walk DampedRandomWalk[T], stdDevU, tauU T) (T, T, error) {
-	l, err := drwLag(lag)
-	if err != nil {
-		return 0, 0, err
-	}
-	s, tau, err := drwParts(walk)
-	if err != nil {
-		return 0, 0, err
-	}
-	us, ut, err := drwUncertainties(stdDevU, tauU)
+	l, s, tau, us, ut, err := drwSetup(lag, true, walk, stdDevU, tauU, true)
 	if err != nil {
 		return 0, 0, err
 	}
@@ -146,17 +134,9 @@ func DrwStructureFunctionU[T Float](lag T, walk DampedRandomWalk[T], stdDevU, ta
 	return fromF64[T](r2 * s * root), fromF64[T](math.Hypot(ds*us, dt*ut)), nil
 }
 
-func drwFrequency[T Float](f T) (float64, error) {
-	return drwNonNegative("frequency", toF64(f))
-}
-
 // DrwPower gives the one-sided power density 4 sigma^2 tau / (1 + (2 pi tau f)^2).
 func DrwPower[T Float](frequency T, walk DampedRandomWalk[T]) (T, error) {
-	f, err := drwFrequency(frequency)
-	if err != nil {
-		return 0, err
-	}
-	s, tau, err := drwParts(walk)
+	f, s, tau, _, _, err := drwSetup(frequency, false, walk, 0, 0, false)
 	if err != nil {
 		return 0, err
 	}
@@ -166,15 +146,7 @@ func DrwPower[T Float](frequency T, walk DampedRandomWalk[T]) (T, error) {
 
 // DrwPowerU gives the power density and its first-order uncertainty.
 func DrwPowerU[T Float](frequency T, walk DampedRandomWalk[T], stdDevU, tauU T) (T, T, error) {
-	f, err := drwFrequency(frequency)
-	if err != nil {
-		return 0, 0, err
-	}
-	s, tau, err := drwParts(walk)
-	if err != nil {
-		return 0, 0, err
-	}
-	us, ut, err := drwUncertainties(stdDevU, tauU)
+	f, s, tau, us, ut, err := drwSetup(frequency, false, walk, stdDevU, tauU, true)
 	if err != nil {
 		return 0, 0, err
 	}
@@ -186,14 +158,13 @@ func DrwPowerU[T Float](frequency T, walk DampedRandomWalk[T], stdDevU, tauU T) 
 }
 
 func drwPowerLawArgs(frequency, amplitude, bend, lo, hi float64) (float64, error) {
-	if _, err := drwPositive("frequency", frequency); err != nil {
-		return 0, err
-	}
-	if _, err := drwPositive("amplitude", amplitude); err != nil {
-		return 0, err
-	}
-	if _, err := drwPositive("bend_frequency", bend); err != nil {
-		return 0, err
+	for _, c := range []struct {
+		name string
+		v    float64
+	}{{"frequency", frequency}, {"amplitude", amplitude}, {"bend_frequency", bend}} {
+		if _, err := drwPositive(c.name, c.v); err != nil {
+			return 0, err
+		}
 	}
 	for _, v := range []float64{lo, hi} {
 		if math.IsNaN(v) || math.IsInf(v, 0) {
@@ -246,14 +217,9 @@ func newDrwSamples[T Float](t, y, s []T, needY bool) (drwSamples[T], error) {
 	if len(s) != 1 && len(s) != n {
 		return d, &LengthError{Name: "std_dev", Expected: n, Found: len(s)}
 	}
-	bad := lcAllFinite("t", t) != nil
-	for i := 0; i+1 < n; i++ {
-		if t[i] >= t[i+1] || math.IsNaN(float64(t[i])) || math.IsNaN(float64(t[i+1])) {
-			bad = true
-		}
-	}
-	if bad {
-		return d, lcInvalid("t", "must be finite and strictly increasing")
+	const increasing = "must be finite and strictly increasing"
+	if lcAllFinite("t", t) != nil || lcIncreasing("t", increasing, t) != nil {
+		return d, lcInvalid("t", increasing)
 	}
 	if lcAllFinite("y", y) != nil {
 		return d, lcInvalid("y", "must be finite")
@@ -311,6 +277,15 @@ func drwMeanArg[T Float](mean T) (float64, error) {
 	return m, nil
 }
 
+// drwMeanWalk checks the mean, then the walk.
+func drwMeanWalk[T Float](mean T, walk DampedRandomWalk[T]) (m, sigma, tau float64, err error) {
+	if m, err = drwMeanArg(mean); err != nil {
+		return
+	}
+	sigma, tau, err = drwParts(walk)
+	return
+}
+
 // DrwLogLikelihood gives the exact log likelihood of an uneven light curve
 // (Kelly et al. 2009, Eq. 6 to 12).
 func DrwLogLikelihood[T Float](t, y, stdDev []T, mean T, walk DampedRandomWalk[T]) (T, error) {
@@ -318,11 +293,7 @@ func DrwLogLikelihood[T Float](t, y, stdDev []T, mean T, walk DampedRandomWalk[T
 	if err != nil {
 		return 0, err
 	}
-	m, err := drwMeanArg(mean)
-	if err != nil {
-		return 0, err
-	}
-	sigma, tau, err := drwParts(walk)
+	m, sigma, tau, err := drwMeanWalk(mean, walk)
 	if err != nil {
 		return 0, err
 	}
@@ -403,11 +374,7 @@ func DrwSimulate[T Float](t, stdDev []T, mean T, walk DampedRandomWalk[T], seed 
 	if len(out) != len(t) {
 		return &LengthError{Name: "out", Expected: len(t), Found: len(out)}
 	}
-	m, err := drwMeanArg(mean)
-	if err != nil {
-		return err
-	}
-	sigma, tau, err := drwParts(walk)
+	m, sigma, tau, err := drwMeanWalk(mean, walk)
 	if err != nil {
 		return err
 	}
