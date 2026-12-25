@@ -565,9 +565,21 @@ const INTERPOLATE_NAMES = ['first', 'second', 'both'] as const;
  * @param estimator 0 root mean square, 1 mean absolute.
  * @returns One row for each bin: squared structure function (signal unit squared), number of pairs.
  */
-export function structureFunction(t: number[][], y: number[][], stdDev: number[][], lagEdges: number[][], estimator: number): number[][] {
+export function structureFunction(
+  t: number[][],
+  y: number[][],
+  stdDev: number[][],
+  lagEdges: number[][],
+  estimator: number,
+): number[][] {
   return call(() => {
-    const r = engine().f64.structureFunction(flat(t), flat(y), flat(stdDev), flat(lagEdges), pick('estimator', ESTIMATOR_NAMES, estimator));
+    const r = engine().f64.structureFunction(
+      flat(t),
+      flat(y),
+      flat(stdDev),
+      flat(lagEdges),
+      pick('estimator', ESTIMATOR_NAMES, estimator),
+    );
     return Array.from(r.squared, (s, i) => [s, r.pairs[i] ?? NaN]);
   });
 }
@@ -584,12 +596,27 @@ export function structureFunction(t: number[][], y: number[][], stdDev: number[]
  * @param minPairs Fewest pairs for a lag, a whole number of 3 or more.
  * @returns One row for each lag: correlation coefficient (no unit), number of pairs.
  */
-export function interpolatedCrossCorrelation(tA: number[][], a: number[][], tB: number[][], b: number[][], lags: number[][], mode: number, minPairs: number): number[][] {
+export function interpolatedCrossCorrelation(
+  tA: number[][],
+  a: number[][],
+  tB: number[][],
+  b: number[][],
+  lags: number[][],
+  mode: number,
+  minPairs: number,
+): number[][] {
   return call(() => {
-    const r = engine().f64.interpolatedCrossCorrelation(flat(tA), flat(a), flat(tB), flat(b), flat(lags), {
-      mode: pick('mode', INTERPOLATE_NAMES, mode),
-      minPairs: whole('minPairs', minPairs),
-    });
+    const r = engine().f64.interpolatedCrossCorrelation(
+      flat(tA),
+      flat(a),
+      flat(tB),
+      flat(b),
+      flat(lags),
+      {
+        mode: pick('mode', INTERPOLATE_NAMES, mode),
+        minPairs: whole('minPairs', minPairs),
+      },
+    );
     return Array.from(r.correlation, (c, i) => [c, r.pairs[i] ?? NaN]);
   });
 }
@@ -606,9 +633,25 @@ export function interpolatedCrossCorrelation(tA: number[][], a: number[][], tB: 
  * @param lagEdges Lag bin edges as a range (days), strictly increasing; a lag is time B minus time A.
  * @returns One row for each bin: correlation (no unit), standard error (no unit), number of pairs.
  */
-export function discreteCorrelation(tA: number[][], a: number[][], stdDevA: number[][], tB: number[][], b: number[][], stdDevB: number[][], lagEdges: number[][]): number[][] {
+export function discreteCorrelation(
+  tA: number[][],
+  a: number[][],
+  stdDevA: number[][],
+  tB: number[][],
+  b: number[][],
+  stdDevB: number[][],
+  lagEdges: number[][],
+): number[][] {
   return call(() => {
-    const r = engine().f64.discreteCorrelation(flat(tA), flat(a), flat(stdDevA), flat(tB), flat(b), flat(stdDevB), flat(lagEdges));
+    const r = engine().f64.discreteCorrelation(
+      flat(tA),
+      flat(a),
+      flat(stdDevA),
+      flat(tB),
+      flat(b),
+      flat(stdDevB),
+      flat(lagEdges),
+    );
     return Array.from(r.correlation, (c, i) => [c, r.stdErr[i] ?? NaN, r.pairs[i] ?? NaN]);
   });
 }
@@ -623,7 +666,18 @@ export function discreteCorrelation(tA: number[][], a: number[][], stdDevA: numb
 export function excessVariance(y: number[][], stdDev: number[][]): number[][] {
   return call(() => {
     const r = engine().f64.excessVariance(flat(y), flat(stdDev));
-    return [[r.mean, r.variance, r.noiseVariance, r.excessVariance, r.normalized, r.normalizedStdErr, r.fractionalVariability ?? NaN, r.fractionalVariabilityStdErr ?? NaN]];
+    return [
+      [
+        r.mean,
+        r.variance,
+        r.noiseVariance,
+        r.excessVariance,
+        r.normalized,
+        r.normalizedStdErr,
+        r.fractionalVariability ?? NaN,
+        r.fractionalVariabilityStdErr ?? NaN,
+      ],
+    ];
   });
 }
 
@@ -691,10 +745,16 @@ export function drwCovariance(lag: number, walkStdDev: number, tau: number): num
  * @param tauU Standard uncertainty of the damping time, 0 or more (days).
  * @returns One row: covariance, standard uncertainty (signal unit squared).
  */
-export function drwCovarianceU(lag: number, walkStdDev: number, tau: number, stdDevU: number, tauU: number): number[][] {
+export function drwCovarianceU(
+  lag: number,
+  walkStdDev: number,
+  tau: number,
+  stdDevU: number,
+  tauU: number,
+): number[][] {
   return call(() => {
-    const [v, u] = engine().f64.drwCovarianceU(lag, { stdDev: walkStdDev, tau }, stdDevU, tauU);
-    return [[v, u]];
+    const r = engine().f64.drwCovarianceU(lag, { stdDev: walkStdDev, tau }, stdDevU, tauU);
+    return [[r.value, r.stdDev]];
   });
 }
 
@@ -720,10 +780,16 @@ export function drwStructureFunction(lag: number, walkStdDev: number, tau: numbe
  * @param tauU Standard uncertainty of the damping time, 0 or more (days).
  * @returns One row: structure function, standard uncertainty (signal unit).
  */
-export function drwStructureFunctionU(lag: number, walkStdDev: number, tau: number, stdDevU: number, tauU: number): number[][] {
+export function drwStructureFunctionU(
+  lag: number,
+  walkStdDev: number,
+  tau: number,
+  stdDevU: number,
+  tauU: number,
+): number[][] {
   return call(() => {
-    const [v, u] = engine().f64.drwStructureFunctionU(lag, { stdDev: walkStdDev, tau }, stdDevU, tauU);
-    return [[v, u]];
+    const r = engine().f64.drwStructureFunctionU(lag, { stdDev: walkStdDev, tau }, stdDevU, tauU);
+    return [[r.value, r.stdDev]];
   });
 }
 
@@ -749,10 +815,16 @@ export function drwPower(frequency: number, walkStdDev: number, tau: number): nu
  * @param tauU Standard uncertainty of the damping time, 0 or more (days).
  * @returns One row: power density, standard uncertainty (signal unit squared days).
  */
-export function drwPowerU(frequency: number, walkStdDev: number, tau: number, stdDevU: number, tauU: number): number[][] {
+export function drwPowerU(
+  frequency: number,
+  walkStdDev: number,
+  tau: number,
+  stdDevU: number,
+  tauU: number,
+): number[][] {
   return call(() => {
-    const [v, u] = engine().f64.drwPowerU(frequency, { stdDev: walkStdDev, tau }, stdDevU, tauU);
-    return [[v, u]];
+    const r = engine().f64.drwPowerU(frequency, { stdDev: walkStdDev, tau }, stdDevU, tauU);
+    return [[r.value, r.stdDev]];
   });
 }
 
@@ -766,8 +838,16 @@ export function drwPowerU(frequency: number, walkStdDev: number, tau: number, st
  * @param slopeHigh Slope above the bend, more than the slope below (no unit).
  * @returns The power (power unit).
  */
-export function bendingPowerLaw(frequency: number, amplitude: number, bendFrequency: number, slopeLow: number, slopeHigh: number): number {
-  return call(() => engine().f64.bendingPowerLaw(frequency, amplitude, bendFrequency, slopeLow, slopeHigh));
+export function bendingPowerLaw(
+  frequency: number,
+  amplitude: number,
+  bendFrequency: number,
+  slopeLow: number,
+  slopeHigh: number,
+): number {
+  return call(() =>
+    engine().f64.bendingPowerLaw(frequency, amplitude, bendFrequency, slopeLow, slopeHigh),
+  );
 }
 
 /**
@@ -780,8 +860,16 @@ export function bendingPowerLaw(frequency: number, amplitude: number, bendFreque
  * @param slopeHigh Slope above the break (no unit).
  * @returns The power (power unit).
  */
-export function brokenPowerLaw(frequency: number, amplitude: number, breakFrequency: number, slopeLow: number, slopeHigh: number): number {
-  return call(() => engine().f64.brokenPowerLaw(frequency, amplitude, breakFrequency, slopeLow, slopeHigh));
+export function brokenPowerLaw(
+  frequency: number,
+  amplitude: number,
+  breakFrequency: number,
+  slopeLow: number,
+  slopeHigh: number,
+): number {
+  return call(() =>
+    engine().f64.brokenPowerLaw(frequency, amplitude, breakFrequency, slopeLow, slopeHigh),
+  );
 }
 
 /**
@@ -795,8 +883,20 @@ export function brokenPowerLaw(frequency: number, amplitude: number, breakFreque
  * @param tau Damping time of the walk, more than 0 (days).
  * @returns The log likelihood (no unit).
  */
-export function drwLogLikelihood(t: number[][], y: number[][], stdDev: number[][], mean: number, walkStdDev: number, tau: number): number {
-  return call(() => engine().f64.drwLogLikelihood(flat(t), flat(y), flat(stdDev), mean, { stdDev: walkStdDev, tau }));
+export function drwLogLikelihood(
+  t: number[][],
+  y: number[][],
+  stdDev: number[][],
+  mean: number,
+  walkStdDev: number,
+  tau: number,
+): number {
+  return call(() =>
+    engine().f64.drwLogLikelihood(flat(t), flat(y), flat(stdDev), mean, {
+      stdDev: walkStdDev,
+      tau,
+    }),
+  );
 }
 
 /**
@@ -809,7 +909,13 @@ export function drwLogLikelihood(t: number[][], y: number[][], stdDev: number[][
  * @param tau Damping time of the walk, more than 0 (days).
  * @returns One row: mean (signal unit), standard error (signal unit), log likelihood (no unit).
  */
-export function drwFitMean(t: number[][], y: number[][], stdDev: number[][], walkStdDev: number, tau: number): number[][] {
+export function drwFitMean(
+  t: number[][],
+  y: number[][],
+  stdDev: number[][],
+  walkStdDev: number,
+  tau: number,
+): number[][] {
   return call(() => {
     const r = engine().f64.drwFitMean(flat(t), flat(y), flat(stdDev), { stdDev: walkStdDev, tau });
     return [[r.mean, r.stdErr, r.logLikelihood]];
@@ -827,6 +933,23 @@ export function drwFitMean(t: number[][], y: number[][], stdDev: number[][], wal
  * @param seed Seed, a whole number of 0 or more up to 2^53.
  * @returns The simulated values as a column (signal unit).
  */
-export function drwSimulate(t: number[][], stdDev: number[][], mean: number, walkStdDev: number, tau: number, seed: number): number[][] {
-  return call(() => column(engine().f64.drwSimulate(flat(t), flat(stdDev), mean, { stdDev: walkStdDev, tau }, whole('seed', seed))));
+export function drwSimulate(
+  t: number[][],
+  stdDev: number[][],
+  mean: number,
+  walkStdDev: number,
+  tau: number,
+  seed: number,
+): number[][] {
+  return call(() =>
+    column(
+      engine().f64.drwSimulate(
+        flat(t),
+        flat(stdDev),
+        mean,
+        { stdDev: walkStdDev, tau },
+        whole('seed', seed),
+      ),
+    ),
+  );
 }
