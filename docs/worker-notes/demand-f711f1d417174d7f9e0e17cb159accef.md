@@ -1,3 +1,6 @@
-# Worker notes: demand-f711f1d417174d7f9e0e17cb159accef
-
-- 2026-12-25T03:52:41Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: CHANGELOG.md, ada/src/ricemath_spectral_est-lightcurve.adb, capi/include/ricemath_spectral_est.h, capi/src/lib.rs, capi/src/lightcurve.rs, capi/tests/lightcurve.rs, cobol/README.md, cobol/c/rm_cobol.c, cobol/copy/RMARGS.cpy, cobol/copy/RMTYPES.cpy, cobol/test/replay.cob, cobol/tools/generate.py.
+Run notes (bloat finding: 3402 lines over the 3000 budget).
+- No merge conflict markers were left in the tree; nothing to resolve.
+- Cut duplicated checks with shared helpers, results unchanged: Ada (Keep, Length_Is, Std_Dev_Outcome, Setup; inline checks), Go (lcFirst, lcAtLeast, lcIncreasing, drwSetup, drwMeanWalk), JS (setup).
+- Checked: go test of the native package, tools/check_exact_numbers.py, Ada gprbuild and test_main (74 tests), wasm/tests/lightcurve.mjs.
+- Code lines (non-test, non-doc, non-json) went from about 3320 to 3151; the budget check measured 3402 before, so about 230 lines are still over.
+- Left for the next run: Ada Pass/Drw_Fit_Mean/Likelihood, JS pass/excess variance, Excel wrappers.

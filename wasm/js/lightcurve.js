@@ -62,10 +62,7 @@ function binOf(edges, lag) {
  * @returns {{ squared: Float64Array, pairs: Float64Array }}
  */
 export function structureFunction(t, y, stdDev, lagEdges, estimator = 'rms') {
-  sameLength('y', t.length, y.length);
-  if (t.length < 2) throw invalid('t', 'at least 2 samples are needed');
-  allFinite('t', t);
-  allFinite('y', y);
+  checkSeries('t', t, 'y', y);
   checkStdDev('std_dev', stdDev, t.length);
   checkEdges(lagEdges, false);
   const m = lagEdges.length - 1;
@@ -377,10 +374,8 @@ export function drwStructureFunction(lag, walk) {
 }
 /** @param {number} lag @param {Walk} walk @param {number} stdDevU @param {number} tauU */
 export function drwStructureFunctionU(lag, walk, stdDevU, tauU) {
-  const l = lagOf(lag);
-  const [s, tau] = parts(walk);
-  const [us, ut] = uncertainties(stdDevU, tauU);
-  const u = -Math.expm1(-l / tau);
+  const [l, s, tau, us, ut] = setup(lag, walk, true, stdDevU, tauU);
+  const u =-Math.expm1(-l / tau);
   if (u === 0) return { value: 0, stdDev: 0 };
   const root = Math.sqrt(u);
   const r2 = Math.SQRT2;
@@ -390,17 +385,14 @@ export function drwStructureFunctionU(lag, walk, stdDevU, tauU) {
 }
 /** One-sided power density. @param {number} frequency @param {Walk} walk */
 export function drwPower(frequency, walk) {
-  const f = nonNegative('frequency', frequency);
-  const [s, tau] = parts(walk);
+  const [f, s, tau] = setup(frequency, walk, false);
   const a = 2 * Math.PI * tau * f;
   return (4 * s * s * tau) / (1 + a * a);
 }
 /** @param {number} frequency @param {Walk} walk @param {number} stdDevU @param {number} tauU */
 export function drwPowerU(frequency, walk, stdDevU, tauU) {
-  const f = nonNegative('frequency', frequency);
-  const [s, tau] = parts(walk);
-  const [us, ut] = uncertainties(stdDevU, tauU);
-  const a = 2 * Math.PI * tau * f;
+  const [f, s, tau, us, ut] = setup(frequency, walk, false, stdDevU, tauU);
+  const a =2 * Math.PI * tau * f;
   const d = 1 + a * a;
   const ds = (8 * s * tau) / d;
   const dt = (4 * s * s * (1 - a * a)) / (d * d);
