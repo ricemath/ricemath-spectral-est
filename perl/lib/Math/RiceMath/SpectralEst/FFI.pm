@@ -115,7 +115,7 @@ sub _unpack_elements {
     return \@items;
 }
 
-# A token is "name:kind". Kinds: F float, S size_t, U uint32, Z complex, V complex variance,
+# A token is "name:kind". Kinds: F float, S size_t, U uint32, N uint64, Z complex, V complex variance,
 # K tapers (half_bandwidth, count), X and Y uncertainty buffers, L Lomb-Scargle options
 # (terms, fit_mean), W Welch options (overlap, detrend, scaling), vE view, bE buffer, rE result
 # buffer. An element letter E is F float, D double, C complex, V complex variance, S size_t,
@@ -167,7 +167,7 @@ sub _fill {
     my ( $slot, $value, $prec, $state ) = @_;
     my ( $name, $kind ) = @{$slot};
     my $rec = $state->{rec};
-    if ( $kind =~ /^[FSU]$/x ) { $rec->{$name} = $value; return }
+    if ( $kind =~ /^[FSUN]$/x ) { $rec->{$name} = $value; return }
     if ( $kind eq 'Z' || $kind eq 'V' ) {
         my @keys = $kind eq 'Z' ? qw(re im) : qw(re im covariance);
         $rec->{"${name}_$_"} = $value->{$_} for @keys;

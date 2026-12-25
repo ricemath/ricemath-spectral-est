@@ -40,6 +40,30 @@ my @TABLE = (
     [ welch                   => 'x:vF rate:F window:vF options:W power:bF scratch:bF' ],
     [ welch_u => 'x:vF std_dev:vF rate:F window:vF options:W power:bF uncertainty:X scratch:bF' ],
     [ cosine_window => 'window:U symmetry:U out:bF' ],
+
+    # Light curves and the damped random walk. A size_t buffer also holds a uint64_t count.
+    [ excess_variance     => 'y:vF std_dev:vF out:bF' ],
+    [ structure_function  => 't:vF y:vF std_dev:vF lag_edges:vF estimator:U squared:bF pairs:bS work:bD' ],
+    [   interpolated_cross_correlation =>
+            't_a:vF a:vF t_b:vF b:vF lags:vF mode:U min_pairs:S correlation:bF pairs:bS'
+    ],
+    [   discrete_correlation =>
+            't_a:vF a:vF std_dev_a:vF t_b:vF b:vF std_dev_b:vF lag_edges:vF correlation:bF std_err:bF pairs:bS work:bD'
+    ],
+    [ correlation_interval       => 'r:F pairs:S out:bF' ],
+    [ drw_covariance             => 'x:F std_dev:F tau:F out:bF' ],
+    [ drw_structure_function     => 'x:F std_dev:F tau:F out:bF' ],
+    [ drw_power                  => 'x:F std_dev:F tau:F out:bF' ],
+    [ drw_covariance_u           => 'x:F std_dev:F tau:F std_dev_u:F tau_u:F out:bF' ],
+    [ drw_structure_function_u   => 'x:F std_dev:F tau:F std_dev_u:F tau_u:F out:bF' ],
+    [ drw_power_u                => 'x:F std_dev:F tau:F std_dev_u:F tau_u:F out:bF' ],
+    [ bending_power_law          => 'frequency:F amplitude:F knee_frequency:F slope_low:F slope_high:F out:bF' ],
+    [ broken_power_law           => 'frequency:F amplitude:F knee_frequency:F slope_low:F slope_high:F out:bF' ],
+    [ drw_from_driving_amplitude => 'amplitude:F tau:F out:bF' ],
+    [ drw_from_sf_infinity       => 'amplitude:F tau:F out:bF' ],
+    [ drw_log_likelihood         => 't:vF y:vF std_dev:vF mean:F walk_std_dev:F tau:F out:bF' ],
+    [ drw_fit_mean               => 't:vF y:vF std_dev:vF walk_std_dev:F tau:F out:bF' ],
+    [ drw_simulate               => 't:vF std_dev:vF mean:F walk_std_dev:F tau:F seed:N out:bF' ],
 );
 
 sub _install {
