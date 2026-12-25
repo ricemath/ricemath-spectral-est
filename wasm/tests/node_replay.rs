@@ -8,6 +8,9 @@ use ricemath_spectral_est::{
     welch_u,
 };
 use std::process::Command;
+#[path = "../../tests/tool_present/mod.rs"]
+mod tool_present;
+use tool_present::tool_present;
 
 fn bits(values: &[f64]) -> String {
     let items: Vec<String> = values
@@ -204,6 +207,9 @@ fn node_replays_fixtures_and_uncertainties() {
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("expected.json");
     std::fs::write(&file, json).unwrap();
+    if !tool_present("node", "--version") {
+        return;
+    }
     let status = Command::new("node")
         .arg("wasm/tests/replay.mjs")
         .arg(&file)
