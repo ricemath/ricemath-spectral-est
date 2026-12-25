@@ -8,3 +8,4 @@ Plan: fix staticcheck QF1001 in go/lightcurve.go:111; scope now allows docs/ada.
 - 2026-12-25T04:11:11Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: docs/worker-notes/demand-dda2957f77dd4baba312d6d9a3b42105.md, go/lightcurve.go.
 - 2026-12-25T04:12:11Z launcher: no commit for 60 s; 513 s elapsed. Files changed so far: docs/worker-notes/demand-dda2957f77dd4baba312d6d9a3b42105.md, go/lightcurve.go.
 - 2026-12-25T04:13:12Z launcher: no commit for 60 s; 574 s elapsed. Files changed so far: docs/worker-notes/demand-dda2957f77dd4baba312d6d9a3b42105.md, go/lightcurve.go.
+- 2026-12-25T04:14:12Z launcher: no commit for 60 s; 635 s elapsed. Files changed so far: docs/worker-notes/demand-dda2957f77dd4baba312d6d9a3b42105.md, go/lightcurve.go.
