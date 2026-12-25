@@ -293,7 +293,7 @@ func InterpolatedCrossCorrelation[T Float](tA, a, tB, b, lags []T, mode Interpol
 			r1, n1, ok1 := one(true)
 			r2, n2, ok2 := one(false)
 			if ok1 && ok2 {
-				r, n, ok = r1/2+r2/2, min(n1, n2), true
+				r, n, ok = (r1+r2)/2, min(n1, n2), true
 			}
 		}
 		if !ok {
