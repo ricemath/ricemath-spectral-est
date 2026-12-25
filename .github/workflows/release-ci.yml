@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   tests:
-    uses: ricemath/ricemath-beams/.github/workflows/platform-tests.yml@cf8d8115f098bbce09c3b430c688cb653932723a
+    uses: ./.github/workflows/platform-tests.yml
     with:
       crate-name: ricemath-spectral-est
       c-library-package: ricemath-spectral-est-capi

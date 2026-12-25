@@ -4,15 +4,12 @@
 fn build_and_test_jobs_call_pinned_shared_workflows_without_publish() {
     // Given the package manifests, when the workflow calls are read, then they use these packages.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let pin = "cf8d8115f098bbce09c3b430c688cb653932723a";
     for (file, shared) in [
         ("release-ci.yml", "platform-tests"),
         ("wheels.yml", "platform-wheels"),
     ] {
         let text = std::fs::read_to_string(root.join(".github/workflows").join(file)).unwrap();
-        assert!(text.contains(&format!(
-            "uses: ricemath/ricemath-beams/.github/workflows/{shared}.yml@{pin}"
-        )));
+        assert!(text.contains(&format!("uses: ./.github/workflows/{shared}.yml\n")));
         let tags = if file == "wheels.yml" {
             "tags: ['py-v*']"
         } else {
@@ -49,6 +46,63 @@ fn build_and_test_jobs_call_pinned_shared_workflows_without_publish() {
     ] {
         assert!(wheels.contains(input), "missing input: {input}");
     }
+}
+
+#[test]
+fn every_uses_line_is_local_or_pinned_and_names_no_ricemath_repository() {
+    // Given each workflow file, when its `uses:` lines are read, then none names a ricemath repository
+    // and each action that is not a local file has a 40-character commit id.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let dir = root.join(".github/workflows");
+    let mut seen = 0;
+    for entry in std::fs::read_dir(&dir).unwrap() {
+        let path = entry.unwrap().path();
+        if !matches!(
+            path.extension().and_then(|e| e.to_str()),
+            Some("yml" | "yaml")
+        ) {
+            continue;
+        }
+        let text = std::fs::read_to_string(&path).unwrap();
+        for line in text.lines() {
+            let trimmed = line.trim_start().trim_start_matches("- ");
+            let Some(spec) = trimmed.strip_prefix("uses:") else {
+                continue;
+            };
+            seen += 1;
+            let spec = spec.split('#').next().unwrap().trim();
+            assert!(!spec.contains("ricemath"), "{path:?}: {line}");
+            if spec.starts_with("./") {
+                assert!(!spec.contains('@'), "{path:?}: {line}");
+                continue;
+            }
+            let (_, id) = spec.split_once('@').unwrap_or(("", ""));
+            assert!(
+                id.len() == 40 && id.chars().all(|c| c.is_ascii_hexdigit()),
+                "{path:?}: {line}"
+            );
+        }
+    }
+    assert!(seen > 0);
+}
+
+#[test]
+fn uses_line_check_rejects_unpinned_and_ricemath_specs() {
+    // Given sample specs, when the same rule is applied, then a short id or a ricemath name fails.
+    let ok = |spec: &str| {
+        !spec.contains("ricemath")
+            && spec
+                .split_once('@')
+                .is_some_and(|(_, id)| id.len() == 40 && id.chars().all(|c| c.is_ascii_hexdigit()))
+    };
+    assert!(ok(
+        "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+    ));
+    assert!(!ok("actions/checkout@v4"));
+    assert!(!ok("actions/checkout"));
+    assert!(!ok(
+        "ricemath/x/.github/workflows/a.yml@3d3c42e5aac5ba805825da76410c181273ba90b1"
+    ));
 }
 
 #[test]

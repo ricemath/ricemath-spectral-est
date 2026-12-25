@@ -1,0 +1,1 @@
+Copied pinned platform workflows from .skybuild-sources into .github/workflows, switched callers to local uses, added uses-scan test, changelog. docs/sources/ci absent, nothing to remove. Running gate.
