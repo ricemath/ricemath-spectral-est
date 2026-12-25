@@ -435,7 +435,22 @@ step "Ada: gnatformat --check"
 (cd ada && gnatformat --check -P ricemath_spectral_est.gpr)
 
 step "Ada: gnatcheck"
-(cd ada && gnatcheck -q -P ricemath_spectral_est.gpr -rules -from=gnatcheck.rules)
+GNATCHECK_OUT="$RICEMATH_ADA_BUILD/lib/gnatcheck.out"
+rm -f "$GNATCHECK_OUT"
+if ! GNATCHECK_LOG=$(cd ada && gnatcheck -q -P ricemath_spectral_est.gpr -rules -from=gnatcheck.rules 2>&1); then
+  FINDINGS=""
+  if [ -f "$GNATCHECK_OUT" ]; then
+    FINDINGS=$(grep -E '\.ad[sb]:[0-9]+:[0-9]+:' "$GNATCHECK_OUT" || true)
+  fi
+  if [ -n "$FINDINGS" ]; then
+    printf '%s\n' "$FINDINGS"
+  else
+    printf '%s\n' "$GNATCHECK_LOG"
+    echo "no finding with file, line and column in: $GNATCHECK_OUT"
+  fi
+  echo "FAILED: gnatcheck found a rule violation (see the findings above)"
+  exit 1
+fi
 
 step "Ada: gnatprove level 2 (silver) on the SPARK units"
 (cd ada && gnatprove -P ricemath_spectral_est.gpr --level=2 -j2 --warnings=error)
