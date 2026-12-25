@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `tools/check_language_functions.py` and `docs/language-coverage.md`: the gate fails when a language folder lacks a function of the C header and the table of exceptions does not give a reason. The check has a self-test.
+
 - The Ada gnatcheck step of `tools/gate.sh` prints each finding (file, line, column and rule text) from `gnatcheck.out` when it fails, and deletes an old `gnatcheck.out` first.
 - Add the missing functions to JavaScript (`WelchStream` push and finish), Perl (`coherence`, `periodogram`, `transfer_h1`, `transfer_h2`, `welch_push`) and MATLAB (19 cross-spectrum, light-curve and damped random walk functions, with the forms with an uncertainty). Add a coverage test to the Excel add-in and to Perl and MATLAB that reads the C header. Excel and MATLAB name the Welch stream on their pages as not offered, with the reason.
 
