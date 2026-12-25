@@ -320,8 +320,19 @@ is
       Pairs                : in out Count_Array;
       Result               : out Outcome) is
    begin
-      Result :=
-        Cross_Check (T_A, A, T_B, B, Lags, Min_Pairs, Correlation, Pairs);
+      Result := Series_Outcome ("t_a", T_A, "a", A);
+      Keep (Result, Series_Outcome ("t_b", T_B, "b", B));
+      Keep (Result, Increasing_Outcome ("t_a", T_A));
+      Keep (Result, Increasing_Outcome ("t_b", T_B));
+      if not All_Finite (Lags) then
+         Keep (Result, Invalid ("lags", "each value must be finite"));
+      end if;
+      if Min_Pairs < 3 then
+         Keep (Result, Invalid ("min_pairs", "must be 3 or more"));
+      end if;
+      Keep
+        (Result, Length_Is ("correlation", Lags'Length, Correlation'Length));
+      Keep (Result, Length_Is ("pairs", Lags'Length, Pairs'Length));
       if not Result.Ok then
          return;
       end if;
