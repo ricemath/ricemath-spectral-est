@@ -268,7 +268,18 @@ noise bandwidth = 1.699438
 
 **Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `count` or `half_bandwidth`; `length` for `out`, `ratios` or `work`; `overflow`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
 
-**Example:** Make the package, fill the buffers with your data and call `Taper.Dpss (Half_Bandwidth, Count, Out_Buf, Ratios, Work, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `dpss` with real data and checks every output value.
+**Example:** The program `ada/examples/function_examples.adb` calls `Dpss` in its own part, with the data that the code shows. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Dpss -->
+
+```text
+ratio(0) = 0.999984
+ratio(1) = 0.998862
+taper(0)(0) = 0.049867
+taper(0)(3) = 0.552241
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 **Method:** The tapers are the eigenvectors of the Slepian matrix with the largest eigenvalues.
 
@@ -292,7 +303,23 @@ noise bandwidth = 1.699438
 
 **Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `rate`, `x` or `tapers`; `length` for `power` or `scratch`; `overflow`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
 
-**Example:** Make the package, fill the buffers with your data and call `Multitaper.Multitaper (X, Rate, Set, Power, Scratch, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `multitaper` with real data and checks every output value.
+**Example:** The program `ada/examples/function_examples.adb` calls `Multitaper` in its own part, with the data that the code shows. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Multitaper -->
+
+```text
+power(0) = 0.204325
+power(1) = 0.203692
+power(2) = 0.113420
+power(3) = 1.273581
+power(4) = 1.313628
+power(5) = 1.270823
+power(6) = 0.198498
+power(7) = 0.023738
+power(8) = 0.001051
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 **Method:** The mean of the tapered periodograms.
 
@@ -316,7 +343,23 @@ noise bandwidth = 1.699438
 
 **Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. The errors of `Multitaper`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
 
-**Example:** Make the package, fill the buffers with your data and call `Multitaper.Multitaper_Adaptive (X, Rate, Set, Power, Scratch, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `multitaper_adaptive` with real data and checks every output value.
+**Example:** The program `ada/examples/function_examples.adb` calls `Multitaper_Adaptive` in its own part, with the data that the code shows. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Multitaper_Adaptive -->
+
+```text
+power(0) = 0.206817
+power(1) = 0.203725
+power(2) = 0.089640
+power(3) = 1.273516
+power(4) = 1.313040
+power(5) = 1.270624
+power(6) = 0.189268
+power(7) = 0.010372
+power(8) = 0.000068
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 **Method:** The weights of Thomson (1982), found by iteration.
 
@@ -340,7 +383,23 @@ noise bandwidth = 1.699438
 
 **Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. The errors of `Multitaper`; `tapers` when `Count` is below 2. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
 
-**Example:** Make the package, fill the buffers with your data and call `Multitaper.Multitaper_F_Test (X, Rate, Set, F, Scratch, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `multitaper_f_test` with real data and checks every output value.
+**Example:** The program `ada/examples/function_examples.adb` calls `Multitaper_F_Test` in its own part, with the data that the code shows. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Multitaper_F_Test -->
+
+```text
+f(0) = 1023.222162
+f(1) = 0.011609
+f(2) = 0.551498
+f(3) = 0.005504
+f(4) = 42.007435
+f(5) = 0.105051
+f(6) = 0.362742
+f(7) = 0.303574
+f(8) = 1.300408
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 **Method:** Thomson F statistic of a line: (count - 1) |mu|**2 sum (s) / sum of the residual energies.
 
@@ -366,7 +425,18 @@ noise bandwidth = 1.699438
 
 **Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. The errors of `Multitaper`; `invalid input` for `std_dev`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
 
-**Example:** Make the package, fill the buffers with your data and call `Multitaper.Multitaper_U (X, Std_Dev, Rate, Set, Mode, Power, Power_Std, Bias, Dof, Scratch, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `multitaper_u` with real data and checks every output value.
+**Example:** The program `ada/examples/function_examples.adb` calls `Multitaper_U` in its own part, with the data that the code shows. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Multitaper_U -->
+
+```text
+power(4) = 1.313628
+power std(4) = 0.093561
+bias(4) = 0.010000
+dof(4) = 6.000000
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 **Method:** The first derivative of the power gives the uncertainty. `Power` has the bits of the plain function.
 
@@ -387,7 +457,15 @@ noise bandwidth = 1.699438
 
 **Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `x`; `length` for `work`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
 
-**Example:** Make the package, fill the buffers with your data and call `Tone.Tone_Frequency (X, Work, Value, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `tone_frequency` with real data and checks every output value.
+**Example:** The program `ada/examples/function_examples.adb` calls `Tone_Frequency` in its own part, with the data that the code shows. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Tone_Frequency -->
+
+```text
+frequency = 0.100002
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 **Method:** A Hann window, the largest bin of the transform, then Newton steps on the squared size of the windowed transform.
 
@@ -409,7 +487,16 @@ noise bandwidth = 1.699438
 
 **Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. The errors of `Tone_Frequency`; `invalid input` for `std_dev`; `overflow`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
 
-**Example:** Make the package, fill the buffers with your data and call `Tone.Tone_Frequency_U (X, Std_Dev, Work, Value, Uncertainty, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `tone_frequency_u` with real data and checks every output value.
+**Example:** The program `ada/examples/function_examples.adb` calls `Tone_Frequency_U` in its own part, with the data that the code shows. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Tone_Frequency_U -->
+
+```text
+frequency = 0.100002
+uncertainty = 0.000047
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 **Method:** The first derivative of the frequency.
 
@@ -432,7 +519,16 @@ noise bandwidth = 1.699438
 
 **Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. The errors of `Tone_Frequency`; `invalid input` for `count`; `length` for `out`. After an error `Out_Buf` can hold the tones found so far. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
 
-**Example:** Make the package, fill the buffers with your data and call `Tone.Naff (X, Count, Out_Buf, Work, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `naff` with real data and checks every output value.
+**Example:** The program `ada/examples/function_examples.adb` calls `Naff` in its own part, with the data that the code shows. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Naff -->
+
+```text
+tone(0) = 0.100002
+tone(1) = 0.300000
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 **Method:** Each step finds the peak and removes the tone by its windowed projection.
 
@@ -453,7 +549,18 @@ noise bandwidth = 1.699438
 
 **Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `value` (not finite, or zero within its uncertainty) or `variance`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
 
-**Example:** Make the package, fill the buffers with your data and call `Uncertainty.Polar (Value, Variance, Item, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `polar` with real data and checks every output value.
+**Example:** The program `ada/examples/function_examples.adb` calls `Polar` in its own part, with the data that the code shows. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Polar -->
+
+```text
+amplitude = 5.000000
+amplitude std dev = 0.200000
+phase = 0.927295
+phase std dev = 0.040000
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 **Method:** The first derivative of the amplitude and the phase.
 
@@ -477,7 +584,17 @@ noise bandwidth = 1.699438
 
 **Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `window`, `hop` or `x`; `length` for `out` or `scratch`; `overflow`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
 
-**Example:** Make the package, fill the buffers with your data and call `Frames.Stft (X, Window, Hop, Out_Buf, Scratch, Count, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `stft` with real data and checks every output value.
+**Example:** The program `ada/examples/function_examples.adb` calls `Stft` in its own part, with the data that the code shows. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Stft -->
+
+```text
+frames = 3
+frame(1)(1).re = -4.760000
+frame(1)(1).im = 0.000000
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 **Method:** Frame f is sum x (f * hop + j) w (j) exp (-2 pi i k j / n).
 
@@ -501,7 +618,23 @@ noise bandwidth = 1.699438
 
 **Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `x`, `hop` or `window`; `length` for `out` or `scratch`; `overflow`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
 
-**Example:** Make the package, fill the buffers with your data and call `Frames.Istft (X, Window, Hop, Out_Buf, Scratch, Covered, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `istft` with real data and checks every output value.
+**Example:** The program `ada/examples/function_examples.adb` calls `Istft` in its own part, with the data that the code shows. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Istft -->
+
+```text
+covered = 8
+x(0) = 1.000000
+x(1) = 2.000000
+x(2) = 3.000000
+x(3) = 4.000000
+x(4) = 5.000000
+x(5) = 4.000000
+x(6) = 3.000000
+x(7) = 2.000000
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 **Method:** The least-squares overlap-add: sum (w * ifft (frame)) / sum (w * w).
 
@@ -523,7 +656,22 @@ noise bandwidth = 1.699438
 
 **Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `x`; `length` for `out` or `scratch`; `overflow`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
 
-**Example:** Make the package, fill the buffers with your data and call `Frames.Analytic_Signal (X, Out_Buf, Scratch, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `analytic_signal` with real data and checks every output value.
+**Example:** The program `ada/examples/function_examples.adb` calls `Analytic_Signal` in its own part, with the data that the code shows. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Analytic_Signal -->
+
+```text
+z(0).re = 1.000000
+z(0).im = 0.000000
+z(1).re = 0.000000
+z(1).im = 1.000000
+z(2).re = -1.000000
+z(2).im = 0.000000
+z(3).re = 0.000000
+z(3).im = -1.000000
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 **Method:** The spectrum is doubled for 0 < k < n / 2 and zeroed above, then inverted.
 
@@ -546,7 +694,18 @@ noise bandwidth = 1.699438
 
 **Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. The errors of `Stft`; `invalid input` for `std_dev`; `length` for `variance`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
 
-**Example:** Make the package, fill the buffers with your data and call `Frames.Stft_U (X, Std_Dev, Window, Hop, Out_Buf, Variance, Scratch, Count, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `stft_u` with real data and checks every output value.
+**Example:** The program `ada/examples/function_examples.adb` calls `Stft_U` in its own part, with the data that the code shows. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Stft_U -->
+
+```text
+frames = 3
+variance(1)(1).re = 0.010064
+variance(1)(1).im = 0.011858
+variance(1)(1).covariance = 0.000000
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 **Method:** The variance follows from the squared window sum.
 
@@ -570,7 +729,17 @@ noise bandwidth = 1.699438
 
 **Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. The errors of `Analytic_Signal`; `invalid input` for `std_dev`; `length` for `variance`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
 
-**Example:** Make the package, fill the buffers with your data and call `Frames.Analytic_Signal_U (X, Std_Dev, Out_Buf, Variance, Scratch, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `analytic_signal_u` with real data and checks every output value.
+**Example:** The program `ada/examples/function_examples.adb` calls `Analytic_Signal_U` in its own part, with the data that the code shows. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Analytic_Signal_U -->
+
+```text
+variance(0).re = 0.010000
+variance(0).im = 0.007500
+variance(0).covariance = 0.000000
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 **Method:** The imaginary part has the variance of the circular convolution of s * s with the squared Hilbert kernel.
 
@@ -595,7 +764,19 @@ noise bandwidth = 1.699438
 
 **Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `options`, `y`, `t`, `std_dev` or `frequencies`; `length` for `power`; `overflow`. `Power` is not changed on an error. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
 
-**Example:** Make the package, fill the buffers with your data and call `Uneven.Lomb_Scargle (T, Y, Std_Dev, Frequencies, Options, Power, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `lomb_scargle` with real data and checks every output value.
+**Example:** The program `ada/examples/function_examples.adb` calls `Lomb_Scargle` in its own part, with the data that the code shows. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Lomb_Scargle -->
+
+```text
+power(0) = 0.165750
+power(1) = 0.998019
+power(2) = 0.060201
+power(3) = 0.051330
+power(4) = 0.064935
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 **Method:** Weighted least squares: power = 1 - chi2 (waves) / chi2 (no waves).
 
@@ -616,7 +797,15 @@ noise bandwidth = 1.699438
 
 **Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `options` or `frequencies`; `overflow`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
 
-**Example:** Make the package, fill the buffers with your data and call `Uneven.Fast_Scratch_Len (Count, Options, Len, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `fast_scratch_len` with real data and checks every output value.
+**Example:** The program `ada/examples/function_examples.adb` calls `Fast_Scratch_Len` in its own part, with the data that the code shows. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Fast_Scratch_Len -->
+
+```text
+scratch length = 542
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 **Method:** 2 * grid + 6 * terms * count.
 
@@ -642,7 +831,19 @@ noise bandwidth = 1.699438
 
 **Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. The errors of `Lomb_Scargle`; `invalid input` for `frequencies` when they do not rise by an equal step; `length` for `scratch`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
 
-**Example:** Make the package, fill the buffers with your data and call `Uneven.Lomb_Scargle_Fast (T, Y, Std_Dev, Frequencies, Options, Power, Scratch, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `lomb_scargle_fast` with real data and checks every output value.
+**Example:** The program `ada/examples/function_examples.adb` calls `Lomb_Scargle_Fast` in its own part, with the data that the code shows. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Lomb_Scargle_Fast -->
+
+```text
+power(0) = 0.165750
+power(1) = 0.998019
+power(2) = 0.060201
+power(3) = 0.051330
+power(4) = 0.064935
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 **Method:** The samples are spread on a grid and transformed by an FFT.
 
@@ -667,7 +868,17 @@ noise bandwidth = 1.699438
 
 **Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. The errors of `Lomb_Scargle`; `length` for `u_std_dev` or `bias`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
 
-**Example:** Make the package, fill the buffers with your data and call `Uneven.Lomb_Scargle_U (T, Y, Std_Dev, Frequencies, Options, Power, U_Std_Dev, Bias, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `lomb_scargle_u` with real data and checks every output value.
+**Example:** The program `ada/examples/function_examples.adb` calls `Lomb_Scargle_U` in its own part, with the data that the code shows. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Lomb_Scargle_U -->
+
+```text
+power(1) = 0.998019
+std dev(1) = 0.003941
+bias(1) = 0.181818
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 **Method:** The first derivative of the power. Bias = rank / (samples - fit_mean).
 
@@ -689,7 +900,15 @@ noise bandwidth = 1.699438
 
 **Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `options`, `power` or `samples`; `overflow`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
 
-**Example:** Make the package, fill the buffers with your data and call `Uneven.False_Alarm_Probability (Power, Samples, Options, Value, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `false_alarm_probability` with real data and checks every output value.
+**Example:** The program `ada/examples/function_examples.adb` calls `False_Alarm_Probability` in its own part, with the data that the code shows. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: False_Alarm_Probability -->
+
+```text
+probability = 0.004437
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 **Method:** The upper tail of a Beta distribution, as an incomplete beta function.
 
@@ -713,7 +932,15 @@ noise bandwidth = 1.699438
 
 **Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `rate`, `window` or `overlap`; `length` for `power` or `scratch`; `overflow`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
 
-**Example:** Make the package, fill the buffers with your data and call `Welch.Start (State, Rate, Window, Options, Power, Scratch, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `Welch::new` with real data and checks every output value.
+**Example:** The program `ada/examples/function_examples.adb` calls `Start` in its own part, with the data that the code shows. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Start -->
+
+```text
+power(0) = 0.000000
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 **Method:** The density denominator is rate * sum (w * w). The spectrum denominator is sum (w) ** 2.
 
@@ -734,7 +961,15 @@ noise bandwidth = 1.699438
 
 **Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `x`; `overflow`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
 
-**Example:** Make the package, fill the buffers with your data and call `Welch.Push (State, X, Window, Power, Scratch, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `Welch::push` with real data and checks every output value.
+**Example:** The program `ada/examples/function_examples.adb` calls `Push` in its own part, with the data that the code shows. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Push -->
+
+```text
+two pushes done
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 **Method:** A segment is added each time the frame is full.
 
@@ -754,7 +989,20 @@ noise bandwidth = 1.699438
 
 **Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `x` when no segment is complete; `overflow`. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
 
-**Example:** Make the package, fill the buffers with your data and call `Welch.Finish (State, Power, Count, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `Welch::finish` with real data and checks every output value.
+**Example:** The program `ada/examples/function_examples.adb` calls `Finish` in its own part, with the data that the code shows. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Finish -->
+
+```text
+segments = 3
+power(0) = 0.000000
+power(1) = 14.752032
+power(2) = 3.750000
+power(3) = 1.081301
+power(4) = 2.541667
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 **Method:** power (k) = sum / segments * side (k) / denominator.
 
@@ -779,7 +1027,19 @@ noise bandwidth = 1.699438
 
 **Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. `invalid input` for `rate`, `window`, `overlap` or `x`; `length` for `power` or `scratch`; `overflow`. On an error `Power` can hold part sums. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
 
-**Example:** Make the package, fill the buffers with your data and call `Welch.Welch (X, Rate, Window, Options, Power, Scratch, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `welch` with real data and checks every output value.
+**Example:** The program `ada/examples/function_examples.adb` calls `Welch` in its own part, with the data that the code shows. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Welch -->
+
+```text
+power(0) = 0.000000
+power(1) = 14.752032
+power(2) = 3.750000
+power(3) = 1.081301
+power(4) = 2.541667
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 **Method:** The mean of the windowed periodograms of the segments.
 
@@ -805,7 +1065,18 @@ noise bandwidth = 1.699438
 
 **Errors:** A subprogram never raises an exception. `Result.Ok` is False and `Result.Failure` holds the error. The errors of `Welch`; `invalid input` for `std_dev`; `length` for the uncertainty buffers. Fix: change the argument that the error names (`Message (Result.Failure)` gives its text).
 
-**Example:** Make the package, fill the buffers with your data and call `Welch.Welch_U (X, Std_Dev, Rate, Window, Options, Power, U_Std_Dev, U_Bias, U_Dof, Scratch, Result)`. The test `ada/tests/test_fixtures.adb` replays the fixture rows of `welch_u` with real data and checks every output value.
+**Example:** The program `ada/examples/function_examples.adb` calls `Welch_U` in its own part, with the data that the code shows. The printed output is:
+
+<!-- output of ada/examples/function_examples.adb: Welch_U -->
+
+```text
+power(1) = 14.752032
+std dev(1) = 0.543089
+bias(1) = 0.020000
+dof(1) = 4.500000
+```
+
+The gate runs the program and compares each line of its output with this block.
 
 **Method:** The first-order standard deviation. Dof = tr (A) ** 2 / tr (A ** 2).
 
