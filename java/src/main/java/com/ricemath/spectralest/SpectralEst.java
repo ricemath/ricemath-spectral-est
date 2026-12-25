@@ -23,6 +23,16 @@ import com.ricemath.spectralest.Types.ToneResult;
 import com.ricemath.spectralest.Types.ToneResultF;
 import com.ricemath.spectralest.Types.Weighting;
 import com.ricemath.spectralest.Types.Window;
+import com.ricemath.spectralest.Types.CorrelationInterval;
+import com.ricemath.spectralest.Types.DiscreteCorrelation;
+import com.ricemath.spectralest.Types.DrwMean;
+import com.ricemath.spectralest.Types.ExcessVariance;
+import com.ricemath.spectralest.Types.InterpolatedCorrelation;
+import com.ricemath.spectralest.Types.Interpolate;
+import com.ricemath.spectralest.Types.StructureEstimator;
+import com.ricemath.spectralest.Types.StructureFunction;
+import com.ricemath.spectralest.Types.ValueU;
+import com.ricemath.spectralest.Types.Walk;
 import java.util.Map;
 
 /**
@@ -1240,6 +1250,579 @@ public final class SpectralEst {
         return narrow(call("naff", true).view("x", 'c', flat(x)).size("count", count).buffer("out", 'f', count)
                 .buffer("work", 'c', x.length).run().get("out"));
     }
+
+    // ---- light curves and the damped random walk ----
+
+    private static long[] longs(double[] a) {
+        long[] r = new long[a.length];
+        for (int i = 0; i < a.length; i++) {
+            r[i] = (long) a[i];
+        }
+        return r;
+    }
+
+    /**
+     * Finds the excess variance of a light curve, in the unit of y squared.
+     *
+     * @param y the samples, at least 2, with a mean that is not 0
+     * @param stdDev the error of each sample, one for each sample
+     * @return the mean, variance, noise variance, excess variance and the normalized forms
+     */
+    public static ExcessVariance excessVariance(double[] y, double[] stdDev) {
+        double[] r = call("excess_variance", false).view("y", 'f', y).view("std_dev", 'f', stdDev)
+                .buffer("out", 'f', 8).run().get("out");
+        return new ExcessVariance(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7]);
+    }
+
+    /**
+     * Finds the excess variance of a light curve, in the unit of y squared, in float.
+     *
+     * @param y the samples, at least 2, with a mean that is not 0
+     * @param stdDev the error of each sample, one for each sample
+     * @return the mean, variance, noise variance, excess variance and the normalized forms
+     */
+    public static ExcessVariance excessVarianceF(float[] y, float[] stdDev) {
+        double[] r = call("excess_variance", true).view("y", 'f', widen(y)).view("std_dev", 'f', widen(stdDev))
+                .buffer("out", 'f', 8).run().get("out");
+        return new ExcessVariance(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7]);
+    }
+
+    /**
+     * Finds the squared structure function of the lag bins, with the noise taken off.
+     *
+     * @param t the times, in any time unit
+     * @param y the samples
+     * @param stdDev the error of each sample
+     * @param lagEdges the edges of the lag bins, at least 2, strictly increasing, 0 or more, in the time unit
+     * @param estimator the way to sum the pairs
+     * @return the squared structure function of each bin and the pair counts
+     */
+    public static StructureFunction structureFunction(double[] t, double[] y, double[] stdDev, double[] lagEdges, StructureEstimator estimator) {
+        int bins = Math.max(lagEdges.length - 1, 0);
+        Map<String, double[]> r = call("structure_function", false).view("t", 'f', t).view("y", 'f', y)
+                .view("std_dev", 'f', stdDev).view("lag_edges", 'f', lagEdges).code("estimator", estimator.ordinal())
+                .buffer("squared", 'f', bins).buffer("pairs", 'z', bins).buffer("work", 'F', 3L * bins).run();
+        return new StructureFunction(r.get("squared"), longs(r.get("pairs")));
+    }
+
+    /**
+     * Finds the squared structure function of the lag bins, with the noise taken off, in float.
+     *
+     * @param t the times, in any time unit
+     * @param y the samples
+     * @param stdDev the error of each sample
+     * @param lagEdges the edges of the lag bins, at least 2, strictly increasing, 0 or more, in the time unit
+     * @param estimator the way to sum the pairs
+     * @return the squared structure function of each bin and the pair counts
+     */
+    public static StructureFunction structureFunctionF(float[] t, float[] y, float[] stdDev, float[] lagEdges, StructureEstimator estimator) {
+        int bins = Math.max(lagEdges.length - 1, 0);
+        Map<String, double[]> r = call("structure_function", true).view("t", 'f', widen(t)).view("y", 'f', widen(y))
+                .view("std_dev", 'f', widen(stdDev)).view("lag_edges", 'f', widen(lagEdges)).code("estimator", estimator.ordinal())
+                .buffer("squared", 'f', bins).buffer("pairs", 'z', bins).buffer("work", 'F', 3L * bins).run();
+        return new StructureFunction(r.get("squared"), longs(r.get("pairs")));
+    }
+
+    /**
+     * Finds the correlation of two light curves at each lag with linear interpolation.
+     *
+     * @param tA the times of the first curve, strictly increasing
+     * @param a the first curve
+     * @param tB the times of the second curve, strictly increasing
+     * @param b the second curve
+     * @param lags the lags, in the time unit
+     * @param mode which curve to interpolate
+     * @param minPairs the least number of pairs for a lag, 3 or more
+     * @return the correlation at each lag and the pair counts
+     */
+    public static InterpolatedCorrelation interpolatedCrossCorrelation(double[] tA, double[] a, double[] tB, double[] b, double[] lags, Interpolate mode, int minPairs) {
+        Map<String, double[]> r = call("interpolated_cross_correlation", false).view("t_a", 'f', tA).view("a", 'f', a)
+                .view("t_b", 'f', tB).view("b", 'f', b).view("lags", 'f', lags).code("mode", mode.ordinal())
+                .size("min_pairs", minPairs).buffer("correlation", 'f', lags.length).buffer("pairs", 'z', lags.length).run();
+        return new InterpolatedCorrelation(r.get("correlation"), longs(r.get("pairs")));
+    }
+
+    /**
+     * Finds the correlation of two light curves at each lag with linear interpolation, in float.
+     *
+     * @param tA the times of the first curve, strictly increasing
+     * @param a the first curve
+     * @param tB the times of the second curve, strictly increasing
+     * @param b the second curve
+     * @param lags the lags, in the time unit
+     * @param mode which curve to interpolate
+     * @param minPairs the least number of pairs for a lag, 3 or more
+     * @return the correlation at each lag and the pair counts
+     */
+    public static InterpolatedCorrelation interpolatedCrossCorrelationF(float[] tA, float[] a, float[] tB, float[] b, float[] lags, Interpolate mode, int minPairs) {
+        Map<String, double[]> r = call("interpolated_cross_correlation", true).view("t_a", 'f', widen(tA)).view("a", 'f', widen(a))
+                .view("t_b", 'f', widen(tB)).view("b", 'f', widen(b)).view("lags", 'f', widen(lags)).code("mode", mode.ordinal())
+                .size("min_pairs", minPairs).buffer("correlation", 'f', lags.length).buffer("pairs", 'z', lags.length).run();
+        return new InterpolatedCorrelation(r.get("correlation"), longs(r.get("pairs")));
+    }
+
+    /**
+     * Finds the discrete correlation function of two light curves.
+     *
+     * @param tA the times of the first curve
+     * @param a the first curve
+     * @param stdDevA the error of each sample of the first curve
+     * @param tB the times of the second curve
+     * @param b the second curve
+     * @param stdDevB the error of each sample of the second curve
+     * @param lagEdges the edges of the lag bins, at least 2, strictly increasing, in the time unit
+     * @return the correlation of each bin, its standard error and the pair counts
+     */
+    public static DiscreteCorrelation discreteCorrelation(double[] tA, double[] a, double[] stdDevA, double[] tB, double[] b, double[] stdDevB, double[] lagEdges) {
+        int bins = Math.max(lagEdges.length - 1, 0);
+        Map<String, double[]> r = call("discrete_correlation", false).view("t_a", 'f', tA).view("a", 'f', a)
+                .view("std_dev_a", 'f', stdDevA).view("t_b", 'f', tB).view("b", 'f', b)
+                .view("std_dev_b", 'f', stdDevB).view("lag_edges", 'f', lagEdges)
+                .buffer("correlation", 'f', bins).buffer("std_err", 'f', bins).buffer("pairs", 'z', bins)
+                .buffer("work", 'F', 2L * bins).run();
+        return new DiscreteCorrelation(r.get("correlation"), r.get("std_err"), longs(r.get("pairs")));
+    }
+
+    /**
+     * Finds the discrete correlation function of two light curves, in float.
+     *
+     * @param tA the times of the first curve
+     * @param a the first curve
+     * @param stdDevA the error of each sample of the first curve
+     * @param tB the times of the second curve
+     * @param b the second curve
+     * @param stdDevB the error of each sample of the second curve
+     * @param lagEdges the edges of the lag bins, at least 2, strictly increasing, in the time unit
+     * @return the correlation of each bin, its standard error and the pair counts
+     */
+    public static DiscreteCorrelation discreteCorrelationF(float[] tA, float[] a, float[] stdDevA, float[] tB, float[] b, float[] stdDevB, float[] lagEdges) {
+        int bins = Math.max(lagEdges.length - 1, 0);
+        Map<String, double[]> r = call("discrete_correlation", true).view("t_a", 'f', widen(tA)).view("a", 'f', widen(a))
+                .view("std_dev_a", 'f', widen(stdDevA)).view("t_b", 'f', widen(tB)).view("b", 'f', widen(b))
+                .view("std_dev_b", 'f', widen(stdDevB)).view("lag_edges", 'f', widen(lagEdges))
+                .buffer("correlation", 'f', bins).buffer("std_err", 'f', bins).buffer("pairs", 'z', bins)
+                .buffer("work", 'F', 2L * bins).run();
+        return new DiscreteCorrelation(r.get("correlation"), r.get("std_err"), longs(r.get("pairs")));
+    }
+
+    /**
+     * Finds the lower and upper error of a correlation coefficient.
+     *
+     * @param r the coefficient, finite, with an absolute value below 1
+     * @param pairs the number of pairs, 4 or more
+     * @return the lower and upper error
+     */
+    public static CorrelationInterval correlationInterval(double r, int pairs) {
+        double[] r = call("correlation_interval", false).real("r", r).size("pairs", pairs).buffer("out", 'f', 2).run().get("out");
+        return new CorrelationInterval(r[0], r[1]);
+    }
+
+    /**
+     * Finds the lower and upper error of a correlation coefficient, in float.
+     *
+     * @param r the coefficient, finite, with an absolute value below 1
+     * @param pairs the number of pairs, 4 or more
+     * @return the lower and upper error
+     */
+    public static CorrelationInterval correlationIntervalF(float r, int pairs) {
+        double[] r = call("correlation_interval", true).real("r", r).size("pairs", pairs).buffer("out", 'f', 2).run().get("out");
+        return new CorrelationInterval(r[0], r[1]);
+    }
+
+    /**
+     * Finds the damped random walk covariance.
+     *
+     * @param x the lag, or the frequency for the power, in one time unit
+     * @param stdDev the long-term standard deviation of the walk
+     * @param tau the damping time
+     * @return the value
+     */
+    public static double drwCovariance(double x, double stdDev, double tau) {
+        return (double) call("drw_covariance", false).real("x", x).real("std_dev", stdDev).real("tau", tau)
+                .buffer("out", 'f', 1).run().get("out")[0];
+    }
+
+    /**
+     * Finds the damped random walk covariance, in float.
+     *
+     * @param x the lag, or the frequency for the power, in one time unit
+     * @param stdDev the long-term standard deviation of the walk
+     * @param tau the damping time
+     * @return the value
+     */
+    public static double drwCovarianceF(float x, float stdDev, float tau) {
+        return (float) call("drw_covariance", true).real("x", x).real("std_dev", stdDev).real("tau", tau)
+                .buffer("out", 'f', 1).run().get("out")[0];
+    }
+
+    /**
+     * Finds the damped random walk covariance with its standard uncertainty.
+     *
+     * @param x the lag, or the frequency for the power, in one time unit
+     * @param stdDev the long-term standard deviation of the walk
+     * @param tau the damping time
+     * @param stdDevU the standard uncertainty of stdDev
+     * @param tauU the standard uncertainty of tau
+     * @return the value and its uncertainty
+     */
+    public static ValueU drwCovarianceU(double x, double stdDev, double tau, double stdDevU, double tauU) {
+        double[] r = call("drw_covariance_u", false).real("x", x).real("std_dev", stdDev).real("tau", tau)
+                .real("std_dev_u", stdDevU).real("tau_u", tauU).buffer("out", 'f', 2).run().get("out");
+        return new ValueU(r[0], r[1]);
+    }
+
+    /**
+     * Finds the damped random walk covariance with its standard uncertainty, in float.
+     *
+     * @param x the lag, or the frequency for the power, in one time unit
+     * @param stdDev the long-term standard deviation of the walk
+     * @param tau the damping time
+     * @param stdDevU the standard uncertainty of stdDev
+     * @param tauU the standard uncertainty of tau
+     * @return the value and its uncertainty
+     */
+    public static ValueU drwCovarianceUF(float x, float stdDev, float tau, float stdDevU, float tauU) {
+        double[] r = call("drw_covariance_u", true).real("x", x).real("std_dev", stdDev).real("tau", tau)
+                .real("std_dev_u", stdDevU).real("tau_u", tauU).buffer("out", 'f', 2).run().get("out");
+        return new ValueU(r[0], r[1]);
+    }
+
+    /**
+     * Finds the damped random walk structure function.
+     *
+     * @param x the lag, or the frequency for the power, in one time unit
+     * @param stdDev the long-term standard deviation of the walk
+     * @param tau the damping time
+     * @return the value
+     */
+    public static double drwStructureFunction(double x, double stdDev, double tau) {
+        return (double) call("drw_structure_function", false).real("x", x).real("std_dev", stdDev).real("tau", tau)
+                .buffer("out", 'f', 1).run().get("out")[0];
+    }
+
+    /**
+     * Finds the damped random walk structure function, in float.
+     *
+     * @param x the lag, or the frequency for the power, in one time unit
+     * @param stdDev the long-term standard deviation of the walk
+     * @param tau the damping time
+     * @return the value
+     */
+    public static double drwStructureFunctionF(float x, float stdDev, float tau) {
+        return (float) call("drw_structure_function", true).real("x", x).real("std_dev", stdDev).real("tau", tau)
+                .buffer("out", 'f', 1).run().get("out")[0];
+    }
+
+    /**
+     * Finds the damped random walk structure function with its standard uncertainty.
+     *
+     * @param x the lag, or the frequency for the power, in one time unit
+     * @param stdDev the long-term standard deviation of the walk
+     * @param tau the damping time
+     * @param stdDevU the standard uncertainty of stdDev
+     * @param tauU the standard uncertainty of tau
+     * @return the value and its uncertainty
+     */
+    public static ValueU drwStructureFunctionU(double x, double stdDev, double tau, double stdDevU, double tauU) {
+        double[] r = call("drw_structure_function_u", false).real("x", x).real("std_dev", stdDev).real("tau", tau)
+                .real("std_dev_u", stdDevU).real("tau_u", tauU).buffer("out", 'f', 2).run().get("out");
+        return new ValueU(r[0], r[1]);
+    }
+
+    /**
+     * Finds the damped random walk structure function with its standard uncertainty, in float.
+     *
+     * @param x the lag, or the frequency for the power, in one time unit
+     * @param stdDev the long-term standard deviation of the walk
+     * @param tau the damping time
+     * @param stdDevU the standard uncertainty of stdDev
+     * @param tauU the standard uncertainty of tau
+     * @return the value and its uncertainty
+     */
+    public static ValueU drwStructureFunctionUF(float x, float stdDev, float tau, float stdDevU, float tauU) {
+        double[] r = call("drw_structure_function_u", true).real("x", x).real("std_dev", stdDev).real("tau", tau)
+                .real("std_dev_u", stdDevU).real("tau_u", tauU).buffer("out", 'f', 2).run().get("out");
+        return new ValueU(r[0], r[1]);
+    }
+
+    /**
+     * Finds the damped random walk power.
+     *
+     * @param x the lag, or the frequency for the power, in one time unit
+     * @param stdDev the long-term standard deviation of the walk
+     * @param tau the damping time
+     * @return the value
+     */
+    public static double drwPower(double x, double stdDev, double tau) {
+        return (double) call("drw_power", false).real("x", x).real("std_dev", stdDev).real("tau", tau)
+                .buffer("out", 'f', 1).run().get("out")[0];
+    }
+
+    /**
+     * Finds the damped random walk power, in float.
+     *
+     * @param x the lag, or the frequency for the power, in one time unit
+     * @param stdDev the long-term standard deviation of the walk
+     * @param tau the damping time
+     * @return the value
+     */
+    public static double drwPowerF(float x, float stdDev, float tau) {
+        return (float) call("drw_power", true).real("x", x).real("std_dev", stdDev).real("tau", tau)
+                .buffer("out", 'f', 1).run().get("out")[0];
+    }
+
+    /**
+     * Finds the damped random walk power with its standard uncertainty.
+     *
+     * @param x the lag, or the frequency for the power, in one time unit
+     * @param stdDev the long-term standard deviation of the walk
+     * @param tau the damping time
+     * @param stdDevU the standard uncertainty of stdDev
+     * @param tauU the standard uncertainty of tau
+     * @return the value and its uncertainty
+     */
+    public static ValueU drwPowerU(double x, double stdDev, double tau, double stdDevU, double tauU) {
+        double[] r = call("drw_power_u", false).real("x", x).real("std_dev", stdDev).real("tau", tau)
+                .real("std_dev_u", stdDevU).real("tau_u", tauU).buffer("out", 'f', 2).run().get("out");
+        return new ValueU(r[0], r[1]);
+    }
+
+    /**
+     * Finds the damped random walk power with its standard uncertainty, in float.
+     *
+     * @param x the lag, or the frequency for the power, in one time unit
+     * @param stdDev the long-term standard deviation of the walk
+     * @param tau the damping time
+     * @param stdDevU the standard uncertainty of stdDev
+     * @param tauU the standard uncertainty of tau
+     * @return the value and its uncertainty
+     */
+    public static ValueU drwPowerUF(float x, float stdDev, float tau, float stdDevU, float tauU) {
+        double[] r = call("drw_power_u", true).real("x", x).real("std_dev", stdDev).real("tau", tau)
+                .real("std_dev_u", stdDevU).real("tau_u", tauU).buffer("out", 'f', 2).run().get("out");
+        return new ValueU(r[0], r[1]);
+    }
+
+    /**
+     * Finds the bending power law at a frequency.
+     *
+     * @param frequency the frequency
+     * @param amplitude the amplitude
+     * @param kneeFrequency the bend or break frequency, in the unit of frequency
+     * @param slopeLow the slope below the knee
+     * @param slopeHigh the slope above the knee
+     * @return the value
+     */
+    public static double bendingPowerLaw(double frequency, double amplitude, double kneeFrequency, double slopeLow, double slopeHigh) {
+        return (double) call("bending_power_law", false).real("frequency", frequency).real("amplitude", amplitude)
+                .real("knee_frequency", kneeFrequency).real("slope_low", slopeLow).real("slope_high", slopeHigh)
+                .buffer("out", 'f', 1).run().get("out")[0];
+    }
+
+    /**
+     * Finds the bending power law at a frequency, in float.
+     *
+     * @param frequency the frequency
+     * @param amplitude the amplitude
+     * @param kneeFrequency the bend or break frequency, in the unit of frequency
+     * @param slopeLow the slope below the knee
+     * @param slopeHigh the slope above the knee
+     * @return the value
+     */
+    public static double bendingPowerLawF(float frequency, float amplitude, float kneeFrequency, float slopeLow, float slopeHigh) {
+        return (float) call("bending_power_law", true).real("frequency", frequency).real("amplitude", amplitude)
+                .real("knee_frequency", kneeFrequency).real("slope_low", slopeLow).real("slope_high", slopeHigh)
+                .buffer("out", 'f', 1).run().get("out")[0];
+    }
+
+    /**
+     * Finds the broken power law at a frequency.
+     *
+     * @param frequency the frequency
+     * @param amplitude the amplitude
+     * @param kneeFrequency the bend or break frequency, in the unit of frequency
+     * @param slopeLow the slope below the knee
+     * @param slopeHigh the slope above the knee
+     * @return the value
+     */
+    public static double brokenPowerLaw(double frequency, double amplitude, double kneeFrequency, double slopeLow, double slopeHigh) {
+        return (double) call("broken_power_law", false).real("frequency", frequency).real("amplitude", amplitude)
+                .real("knee_frequency", kneeFrequency).real("slope_low", slopeLow).real("slope_high", slopeHigh)
+                .buffer("out", 'f', 1).run().get("out")[0];
+    }
+
+    /**
+     * Finds the broken power law at a frequency, in float.
+     *
+     * @param frequency the frequency
+     * @param amplitude the amplitude
+     * @param kneeFrequency the bend or break frequency, in the unit of frequency
+     * @param slopeLow the slope below the knee
+     * @param slopeHigh the slope above the knee
+     * @return the value
+     */
+    public static double brokenPowerLawF(float frequency, float amplitude, float kneeFrequency, float slopeLow, float slopeHigh) {
+        return (float) call("broken_power_law", true).real("frequency", frequency).real("amplitude", amplitude)
+                .real("knee_frequency", kneeFrequency).real("slope_low", slopeLow).real("slope_high", slopeHigh)
+                .buffer("out", 'f', 1).run().get("out")[0];
+    }
+
+    /**
+     * Finds the damped random walk for the driving amplitude and the damping time.
+     *
+     * @param amplitude the driving amplitude
+     * @param tau the damping time
+     * @return the long-term standard deviation and the damping time
+     */
+    public static Walk drwFromDrivingAmplitude(double amplitude, double tau) {
+        double[] r = call("drw_from_driving_amplitude", false).real("amplitude", amplitude).real("tau", tau).buffer("out", 'f', 2).run().get("out");
+        return new Walk(r[0], r[1]);
+    }
+
+    /**
+     * Finds the damped random walk for the driving amplitude and the damping time, in float.
+     *
+     * @param amplitude the driving amplitude
+     * @param tau the damping time
+     * @return the long-term standard deviation and the damping time
+     */
+    public static Walk drwFromDrivingAmplitudeF(float amplitude, float tau) {
+        double[] r = call("drw_from_driving_amplitude", true).real("amplitude", amplitude).real("tau", tau).buffer("out", 'f', 2).run().get("out");
+        return new Walk(r[0], r[1]);
+    }
+
+    /**
+     * Finds the damped random walk for the structure function at infinite lag and the damping time.
+     *
+     * @param amplitude the structure function at infinite lag
+     * @param tau the damping time
+     * @return the long-term standard deviation and the damping time
+     */
+    public static Walk drwFromSfInfinity(double amplitude, double tau) {
+        double[] r = call("drw_from_sf_infinity", false).real("amplitude", amplitude).real("tau", tau).buffer("out", 'f', 2).run().get("out");
+        return new Walk(r[0], r[1]);
+    }
+
+    /**
+     * Finds the damped random walk for the structure function at infinite lag and the damping time, in float.
+     *
+     * @param amplitude the structure function at infinite lag
+     * @param tau the damping time
+     * @return the long-term standard deviation and the damping time
+     */
+    public static Walk drwFromSfInfinityF(float amplitude, float tau) {
+        double[] r = call("drw_from_sf_infinity", true).real("amplitude", amplitude).real("tau", tau).buffer("out", 'f', 2).run().get("out");
+        return new Walk(r[0], r[1]);
+    }
+
+    /**
+     * Finds the log-likelihood of a light curve for a damped random walk.
+     *
+     * @param t the times, strictly increasing
+     * @param y the samples
+     * @param stdDev the error of each sample
+     * @param mean the mean of the walk
+     * @param walkStdDev the long-term standard deviation
+     * @param tau the damping time
+     * @return the log-likelihood, with no unit
+     */
+    public static double drwLogLikelihood(double[] t, double[] y, double[] stdDev, double mean, double walkStdDev, double tau) {
+        return (double) call("drw_log_likelihood", false).view("t", 'f', t).view("y", 'f', y)
+                .view("std_dev", 'f', stdDev).real("mean", mean).real("walk_std_dev", walkStdDev).real("tau", tau)
+                .buffer("out", 'f', 1).run().get("out")[0];
+    }
+
+    /**
+     * Finds the log-likelihood of a light curve for a damped random walk, in float.
+     *
+     * @param t the times, strictly increasing
+     * @param y the samples
+     * @param stdDev the error of each sample
+     * @param mean the mean of the walk
+     * @param walkStdDev the long-term standard deviation
+     * @param tau the damping time
+     * @return the log-likelihood, with no unit
+     */
+    public static double drwLogLikelihoodF(float[] t, float[] y, float[] stdDev, float mean, float walkStdDev, float tau) {
+        return (float) call("drw_log_likelihood", true).view("t", 'f', widen(t)).view("y", 'f', widen(y))
+                .view("std_dev", 'f', widen(stdDev)).real("mean", mean).real("walk_std_dev", walkStdDev).real("tau", tau)
+                .buffer("out", 'f', 1).run().get("out")[0];
+    }
+
+    /**
+     * Finds the best constant mean of a light curve for a damped random walk.
+     *
+     * @param t the times, strictly increasing
+     * @param y the samples
+     * @param stdDev the error of each sample
+     * @param walkStdDev the long-term standard deviation
+     * @param tau the damping time
+     * @return the mean, its standard error and the log-likelihood
+     */
+    public static DrwMean drwFitMean(double[] t, double[] y, double[] stdDev, double walkStdDev, double tau) {
+        double[] r = call("drw_fit_mean", false).view("t", 'f', t).view("y", 'f', y)
+                .view("std_dev", 'f', stdDev).real("walk_std_dev", walkStdDev).real("tau", tau)
+                .buffer("out", 'f', 3).run().get("out");
+        return new DrwMean(r[0], r[1], r[2]);
+    }
+
+    /**
+     * Finds the best constant mean of a light curve for a damped random walk, in float.
+     *
+     * @param t the times, strictly increasing
+     * @param y the samples
+     * @param stdDev the error of each sample
+     * @param walkStdDev the long-term standard deviation
+     * @param tau the damping time
+     * @return the mean, its standard error and the log-likelihood
+     */
+    public static DrwMean drwFitMeanF(float[] t, float[] y, float[] stdDev, float walkStdDev, float tau) {
+        double[] r = call("drw_fit_mean", true).view("t", 'f', widen(t)).view("y", 'f', widen(y))
+                .view("std_dev", 'f', widen(stdDev)).real("walk_std_dev", walkStdDev).real("tau", tau)
+                .buffer("out", 'f', 3).run().get("out");
+        return new DrwMean(r[0], r[1], r[2]);
+    }
+
+    /**
+     * Makes one light curve of a damped random walk; the same seed gives the same values.
+     *
+     * @param t the times, strictly increasing
+     * @param stdDev the error that is added to each sample
+     * @param mean the mean of the walk
+     * @param walkStdDev the long-term standard deviation
+     * @param tau the damping time
+     * @param seed the seed, from 0 to 2^53
+     * @return the samples
+     */
+    public static double[] drwSimulate(double[] t, double[] stdDev, double mean, double walkStdDev, double tau, long seed) {
+        if (seed < 0 || seed > (1L << 53)) {
+            throw new SpectralEstException(SpectralEstException.Kind.INVALID_INPUT, "seed", "must be from 0 to 2^53");
+        }
+        return call("drw_simulate", false).view("t", 'f', t).view("std_dev", 'f', stdDev)
+                .real("mean", mean).real("walk_std_dev", walkStdDev).real("tau", tau).size("seed", seed)
+                .buffer("out", 'f', t.length).run().get("out");
+    }
+
+    /**
+     * Makes one light curve of a damped random walk; the same seed gives the same values, in float.
+     *
+     * @param t the times, strictly increasing
+     * @param stdDev the error that is added to each sample
+     * @param mean the mean of the walk
+     * @param walkStdDev the long-term standard deviation
+     * @param tau the damping time
+     * @param seed the seed, from 0 to 2^53
+     * @return the samples
+     */
+    public static float[] drwSimulateF(float[] t, float[] stdDev, float mean, float walkStdDev, float tau, long seed) {
+        if (seed < 0 || seed > (1L << 53)) {
+            throw new SpectralEstException(SpectralEstException.Kind.INVALID_INPUT, "seed", "must be from 0 to 2^53");
+        }
+        return narrow(call("drw_simulate", true).view("t", 'f', widen(t)).view("std_dev", 'f', widen(stdDev))
+                .real("mean", mean).real("walk_std_dev", walkStdDev).real("tau", tau).size("seed", seed)
+                .buffer("out", 'f', t.length).run().get("out"));
+    }
+
 
     // ---- streaming Welch (used by WelchStream) ----
 
