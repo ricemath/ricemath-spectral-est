@@ -109,6 +109,24 @@ is
       return (Ok => True);
    end Series_Outcome;
 
+   --  Keeps the first failure: Result is replaced only when it is Ok.
+   procedure Keep (Result : in out Outcome; Next : Outcome) is
+   begin
+      if Result.Ok then
+         Result := Next;
+      end if;
+   end Keep;
+
+   --  Checks a length: equal to Expected, or at least Expected when Min.
+   function Length_Is
+     (Name     : String;
+      Expected : Natural;
+      Found    : Natural;
+      Min      : Boolean := False) return Outcome
+   is (if (if Min then Found >= Expected else Found = Expected)
+       then Outcome'(Ok => True)
+       else Length_Of (Name, Expected, Found));
+
    --  Checks the length and the values of a standard deviation list.
    function Std_Dev_Outcome
      (Name : String; S : Real_Array; N : Natural) return Outcome is
@@ -120,34 +138,6 @@ is
       end if;
       return (Ok => True);
    end Std_Dev_Outcome;
-
-   function Structure_Check
-     (T, Y, Std_Dev, Lag_Edges : Real_Array;
-      Squared                  : Real_Array;
-      Pairs                    : Count_Array;
-      Work                     : F64_Array) return Outcome
-   is
-      M      : constant Natural :=
-        (if Lag_Edges'Length >= 1 then Lag_Edges'Length - 1 else 0);
-      Result : Outcome := Series_Outcome ("t", T, "y", Y);
-   begin
-      if Result.Ok then
-         Result := Std_Dev_Outcome ("std_dev", Std_Dev, T'Length);
-      end if;
-      if Result.Ok then
-         Result := Edges_Outcome (Lag_Edges, False);
-      end if;
-      if Result.Ok and then Squared'Length /= M then
-         Result := Length_Of ("squared", M, Squared'Length);
-      end if;
-      if Result.Ok and then Pairs'Length /= M then
-         Result := Length_Of ("pairs", M, Pairs'Length);
-      end if;
-      if Result.Ok and then Work'Length < 3 * M then
-         Result := Length_Of ("work", 3 * M, Work'Length);
-      end if;
-      return Result;
-   end Structure_Check;
 
    procedure Structure_Finish
      (Squared   : in out Real_Array;
@@ -195,8 +185,12 @@ is
       M : constant Natural :=
         (if Lag_Edges'Length >= 1 then Lag_Edges'Length - 1 else 0);
    begin
-      Result :=
-        Structure_Check (T, Y, Std_Dev, Lag_Edges, Squared, Pairs, Work);
+      Result := Series_Outcome ("t", T, "y", Y);
+      Keep (Result, Std_Dev_Outcome ("std_dev", Std_Dev, T'Length));
+      Keep (Result, Edges_Outcome (Lag_Edges, False));
+      Keep (Result, Length_Is ("squared", M, Squared'Length));
+      Keep (Result, Length_Is ("pairs", M, Pairs'Length));
+      Keep (Result, Length_Is ("work", 3 * M, Work'Length, True));
       if not Result.Ok then
          return;
       end if;
@@ -313,38 +307,10 @@ is
       Good := True;
    end Pass;
 
-   function Cross_Check
-     (T_A, A, T_B, B, Lags : Real_Array;
-      Min_Pairs            : Natural;
-      Correlation          : Real_Array;
-      Pairs                : Count_Array) return Outcome
-   is
-      Result : Outcome;
-   begin
-      Result := Series_Outcome ("t_a", T_A, "a", A);
-      if Result.Ok then
-         Result := Series_Outcome ("t_b", T_B, "b", B);
-      end if;
-      if Result.Ok and then not Strictly_Increasing (T_A) then
-         Result := Invalid ("t_a", "the times must increase strictly");
-      end if;
-      if Result.Ok and then not Strictly_Increasing (T_B) then
-         Result := Invalid ("t_b", "the times must increase strictly");
-      end if;
-      if Result.Ok and then not All_Finite (Lags) then
-         Result := Invalid ("lags", "each value must be finite");
-      end if;
-      if Result.Ok and then Min_Pairs < 3 then
-         Result := Invalid ("min_pairs", "must be 3 or more");
-      end if;
-      if Result.Ok and then Correlation'Length /= Lags'Length then
-         Result := Length_Of ("correlation", Lags'Length, Correlation'Length);
-      end if;
-      if Result.Ok and then Pairs'Length /= Lags'Length then
-         Result := Length_Of ("pairs", Lags'Length, Pairs'Length);
-      end if;
-      return Result;
-   end Cross_Check;
+   function Increasing_Outcome (Name : String; T : Real_Array) return Outcome
+   is (if Strictly_Increasing (T)
+       then Outcome'(Ok => True)
+       else Invalid (Name, "the times must increase strictly"));
 
    procedure Interpolated_Cross_Correlation
      (T_A, A, T_B, B, Lags : Real_Array;
@@ -437,45 +403,6 @@ is
       end if;
    end Moments;
 
-   function Discrete_Check
-     (T_A, A, Std_Dev_A, T_B, B, Std_Dev_B, Lag_Edges : Real_Array;
-      Correlation, Std_Err                            : Real_Array;
-      Pairs                                           : Count_Array;
-      Work                                            : F64_Array)
-      return Outcome
-   is
-      M      : constant Natural :=
-        (if Lag_Edges'Length >= 1 then Lag_Edges'Length - 1 else 0);
-      Result : Outcome;
-   begin
-      Result := Series_Outcome ("t_a", T_A, "a", A);
-      if Result.Ok then
-         Result := Series_Outcome ("t_b", T_B, "b", B);
-      end if;
-      if Result.Ok then
-         Result := Std_Dev_Outcome ("std_dev_a", Std_Dev_A, A'Length);
-      end if;
-      if Result.Ok then
-         Result := Std_Dev_Outcome ("std_dev_b", Std_Dev_B, B'Length);
-      end if;
-      if Result.Ok then
-         Result := Edges_Outcome (Lag_Edges, True);
-      end if;
-      if Result.Ok and then Correlation'Length /= M then
-         Result := Length_Of ("correlation", M, Correlation'Length);
-      end if;
-      if Result.Ok and then Std_Err'Length /= M then
-         Result := Length_Of ("std_err", M, Std_Err'Length);
-      end if;
-      if Result.Ok and then Pairs'Length /= M then
-         Result := Length_Of ("pairs", M, Pairs'Length);
-      end if;
-      if Result.Ok and then Work'Length < 2 * M then
-         Result := Length_Of ("work", 2 * M, Work'Length);
-      end if;
-      return Result;
-   end Discrete_Check;
-
    procedure Correlation_Finish
      (Correlation, Std_Err : in out Real_Array;
       Pairs                : Count_Array;
@@ -511,19 +438,15 @@ is
         (if Lag_Edges'Length >= 1 then Lag_Edges'Length - 1 else 0);
       Abar, Da, Bbar, Db, Scale : Long_Float;
    begin
-      Result :=
-        Discrete_Check
-          (T_A,
-           A,
-           Std_Dev_A,
-           T_B,
-           B,
-           Std_Dev_B,
-           Lag_Edges,
-           Correlation,
-           Std_Err,
-           Pairs,
-           Work);
+      Result := Series_Outcome ("t_a", T_A, "a", A);
+      Keep (Result, Series_Outcome ("t_b", T_B, "b", B));
+      Keep (Result, Std_Dev_Outcome ("std_dev_a", Std_Dev_A, A'Length));
+      Keep (Result, Std_Dev_Outcome ("std_dev_b", Std_Dev_B, B'Length));
+      Keep (Result, Edges_Outcome (Lag_Edges, True));
+      Keep (Result, Length_Is ("correlation", M, Correlation'Length));
+      Keep (Result, Length_Is ("std_err", M, Std_Err'Length));
+      Keep (Result, Length_Is ("pairs", M, Pairs'Length));
+      Keep (Result, Length_Is ("work", 2 * M, Work'Length, True));
       if Result.Ok then
          Moments ("a", A, Std_Dev_A, Abar, Da, Result);
       end if;
