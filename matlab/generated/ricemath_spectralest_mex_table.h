@@ -1656,7 +1656,7 @@ static int32_t rm_mex_vcall_drw_covariance_u(const rm_mex_vin *in, const double 
     const double tau = sc[2];
     const double std_dev_u = sc[3];
     const double tau_u = sc[4];
-    const size_t len_b_out = 1;
+    const size_t len_b_out = 2;
     double *const b_out = rm_mex_alloc(len_b_out, sizeof *b_out);
     double *const s_out = rm_mex_alloc(len_b_out, sizeof *s_out);
     const rm_drwmodeluargs a = {
@@ -1690,7 +1690,7 @@ static int32_t rm_mex_vcall_drw_structure_function_u(const rm_mex_vin *in, const
     const double tau = sc[2];
     const double std_dev_u = sc[3];
     const double tau_u = sc[4];
-    const size_t len_b_out = 1;
+    const size_t len_b_out = 2;
     double *const b_out = rm_mex_alloc(len_b_out, sizeof *b_out);
     double *const s_out = rm_mex_alloc(len_b_out, sizeof *s_out);
     const rm_drwmodeluargs a = {
@@ -1724,7 +1724,7 @@ static int32_t rm_mex_vcall_drw_power_u(const rm_mex_vin *in, const double *sc,
     const double tau = sc[2];
     const double std_dev_u = sc[3];
     const double tau_u = sc[4];
-    const size_t len_b_out = 1;
+    const size_t len_b_out = 2;
     double *const b_out = rm_mex_alloc(len_b_out, sizeof *b_out);
     double *const s_out = rm_mex_alloc(len_b_out, sizeof *s_out);
     const rm_drwmodeluargs a = {
@@ -1823,7 +1823,7 @@ static int32_t rm_mex_vcall_drw_from_driving_amplitude(const rm_mex_vin *in, con
     (void)in;
     const double amplitude = sc[0];
     const double tau = sc[1];
-    const size_t len_b_out = 1;
+    const size_t len_b_out = 2;
     double *const b_out = rm_mex_alloc(len_b_out, sizeof *b_out);
     double *const s_out = rm_mex_alloc(len_b_out, sizeof *s_out);
     const rm_drwwalkargs a = {
@@ -1851,7 +1851,7 @@ static int32_t rm_mex_vcall_drw_from_sf_infinity(const rm_mex_vin *in, const dou
     (void)in;
     const double amplitude = sc[0];
     const double tau = sc[1];
-    const size_t len_b_out = 1;
+    const size_t len_b_out = 2;
     double *const b_out = rm_mex_alloc(len_b_out, sizeof *b_out);
     double *const s_out = rm_mex_alloc(len_b_out, sizeof *s_out);
     const rm_drwwalkargs a = {

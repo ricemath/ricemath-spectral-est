@@ -134,6 +134,7 @@ CROSS_COMPLEX = {
     "result": ("1", None, True),
 }
 ONE_OUT = {"out": ("1", None, True)}
+TWO_OUT = {"out": ("2", None, True)}
 # Per function: buffer name -> (length rule in C, rows rule or None, returned).
 # The rules are those of the Rust function (docs/c-api.md, "Buffers and ownership").
 RULES: dict[str, dict[str, Rule]] = {
@@ -228,13 +229,13 @@ RULES: dict[str, dict[str, Rule]] = {
     "drw_covariance": ONE_OUT,
     "drw_structure_function": ONE_OUT,
     "drw_power": ONE_OUT,
-    "drw_covariance_u": ONE_OUT,
-    "drw_structure_function_u": ONE_OUT,
-    "drw_power_u": ONE_OUT,
+    "drw_covariance_u": TWO_OUT,
+    "drw_structure_function_u": TWO_OUT,
+    "drw_power_u": TWO_OUT,
     "bending_power_law": ONE_OUT,
     "broken_power_law": ONE_OUT,
-    "drw_from_driving_amplitude": ONE_OUT,
-    "drw_from_sf_infinity": ONE_OUT,
+    "drw_from_driving_amplitude": TWO_OUT,
+    "drw_from_sf_infinity": TWO_OUT,
     "drw_log_likelihood": ONE_OUT,
     "drw_fit_mean": {"out": ("3", None, True)},
     "drw_simulate": {"out": ("len_t", None, True)},

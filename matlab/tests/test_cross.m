@@ -37,7 +37,7 @@ end
 %!test
 %! % Given cross.tsv, when the cross spectrum, H1 and H2 run, then they match the reference.
 %! names = {'cross', 'h1', 'h2'};
-%! funcs = {@ricemath.spectralest.cross_spectrum, @ricemath.spectralest.transfer_h1, @ricemath.spectralest.transfer_h2};
+%! funcs = {@(varargin) ricemath.spectralest.cross_spectrum(varargin{:}), @(varargin) ricemath.spectralest.transfer_h1(varargin{:}), @(varargin) ricemath.spectralest.transfer_h2(varargin{:})};
 %! for f = 1:3
 %!   rows = rm_rows('cross.tsv', names{f});
 %!   for r = 1:numel(rows)
@@ -142,13 +142,18 @@ end
 %! assert(dc(1) > 0.9);
 %! ci = ricemath.spectralest.correlation_interval(0.5, 10);
 %! assert(all(ci > 0));
-%! assert(abs(ricemath.spectralest.drw_from_driving_amplitude(3, 2) - 3) <= 1e-12);
-%! assert(ricemath.spectralest.drw_from_sf_infinity(3, 2) > 0);
+%! w = ricemath.spectralest.drw_from_driving_amplitude(3, 2);
+%! assert(abs(w(1) - 3) <= 1e-12);
+%! v = ricemath.spectralest.drw_from_sf_infinity(3, 2);
+%! assert(v(1) > 0);
 %! assert(ricemath.spectralest.bending_power_law(1, 3, 1, 1, 2) > 0);
 %! assert(ricemath.spectralest.broken_power_law(1, 3, 1, 1, 2) > 0);
-%! assert(ricemath.spectralest.drw_covariance_u(1, 1, 2, 0.1, 0.1) > 0);
-%! assert(ricemath.spectralest.drw_structure_function_u(1, 1, 2, 0.1, 0.1) > 0);
-%! assert(ricemath.spectralest.drw_power_u(1, 1, 2, 0.1, 0.1) > 0);
+%! v = ricemath.spectralest.drw_covariance_u(1, 1, 2, 0.1, 0.1);
+%! assert(v(1) > 0);
+%! v = ricemath.spectralest.drw_structure_function_u(1, 1, 2, 0.1, 0.1);
+%! assert(v(1) > 0);
+%! v = ricemath.spectralest.drw_power_u(1, 1, 2, 0.1, 0.1);
+%! assert(v(1) > 0);
 
 %!test
 %! % Given an invalid input, when a new function runs, then the gateway gives the C error identifier.
