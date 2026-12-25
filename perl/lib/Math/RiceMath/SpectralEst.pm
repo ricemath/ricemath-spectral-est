@@ -344,6 +344,168 @@ Single precision C<welch_u>.
 
 Single precision C<cosine_window>.
 
+=head2 excess_variance
+
+C<excess_variance(\@y, \@std_dev, \@out)> fills C<out> with the excess variance of a light curve, the variance beyond the measurement noise.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 excess_variance_f32
+
+Single precision C<excess_variance>.
+
+=head2 structure_function
+
+C<structure_function(\@t, \@y, \@std_dev, \@lag_edges, $estimator, \@squared, \@pairs, \@work)> fills C<squared>, C<pairs> with the noise-corrected structure function in lag bins, with the pair count of each bin.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 structure_function_f32
+
+Single precision C<structure_function>.
+
+=head2 interpolated_cross_correlation
+
+C<interpolated_cross_correlation(\@t_a, \@a, \@t_b, \@b, \@lags, $mode, $min_pairs, \@correlation, \@pairs)> fills C<correlation>, C<pairs> with the cross-correlation of two light curves at given lags, by linear interpolation.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 interpolated_cross_correlation_f32
+
+Single precision C<interpolated_cross_correlation>.
+
+=head2 discrete_correlation
+
+C<discrete_correlation(\@t_a, \@a, \@std_dev_a, \@t_b, \@b, \@std_dev_b, \@lag_edges, \@correlation, \@std_err, \@pairs, \@work)> fills C<correlation>, C<std_err>, C<pairs> with the discrete correlation function of two light curves, with its error.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 discrete_correlation_f32
+
+Single precision C<discrete_correlation>.
+
+=head2 correlation_interval
+
+C<correlation_interval($r, $pairs, \@out)> fills C<out> with a confidence interval of a correlation coefficient from the pair count.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 correlation_interval_f32
+
+Single precision C<correlation_interval>.
+
+=head2 drw_covariance
+
+C<drw_covariance($x, $std_dev, $tau, \@out)> fills C<out> with the damped random walk covariance.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 drw_covariance_f32
+
+Single precision C<drw_covariance>.
+
+=head2 drw_structure_function
+
+C<drw_structure_function($x, $std_dev, $tau, \@out)> fills C<out> with the damped random walk structure function.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 drw_structure_function_f32
+
+Single precision C<drw_structure_function>.
+
+=head2 drw_power
+
+C<drw_power($x, $std_dev, $tau, \@out)> fills C<out> with the damped random walk power spectrum.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 drw_power_f32
+
+Single precision C<drw_power>.
+
+=head2 drw_covariance_u
+
+C<drw_covariance_u($x, $std_dev, $tau, $std_dev_u, $tau_u, \@out)> fills C<out> with the damped random walk covariance, with the uncertainty of the parameters.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 drw_covariance_u_f32
+
+Single precision C<drw_covariance_u>.
+
+=head2 drw_structure_function_u
+
+C<drw_structure_function_u($x, $std_dev, $tau, $std_dev_u, $tau_u, \@out)> fills C<out> with the damped random walk structure function, with the uncertainty of the parameters.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 drw_structure_function_u_f32
+
+Single precision C<drw_structure_function_u>.
+
+=head2 drw_power_u
+
+C<drw_power_u($x, $std_dev, $tau, $std_dev_u, $tau_u, \@out)> fills C<out> with the damped random walk power, with the uncertainty of the parameters.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 drw_power_u_f32
+
+Single precision C<drw_power_u>.
+
+=head2 bending_power_law
+
+C<bending_power_law($frequency, $amplitude, $knee_frequency, $slope_low, $slope_high, \@out)> fills C<out> with a bending power law spectrum.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 bending_power_law_f32
+
+Single precision C<bending_power_law>.
+
+=head2 broken_power_law
+
+C<broken_power_law($frequency, $amplitude, $knee_frequency, $slope_low, $slope_high, \@out)> fills C<out> with a broken power law spectrum.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 broken_power_law_f32
+
+Single precision C<broken_power_law>.
+
+=head2 drw_from_driving_amplitude
+
+C<drw_from_driving_amplitude($amplitude, $tau, \@out)> fills C<out> with the damped random walk standard deviation and variance from the driving amplitude.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 drw_from_driving_amplitude_f32
+
+Single precision C<drw_from_driving_amplitude>.
+
+=head2 drw_from_sf_infinity
+
+C<drw_from_sf_infinity($amplitude, $tau, \@out)> fills C<out> with the damped random walk parameters from the structure function at infinity.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 drw_from_sf_infinity_f32
+
+Single precision C<drw_from_sf_infinity>.
+
+=head2 drw_log_likelihood
+
+C<drw_log_likelihood(\@t, \@y, \@std_dev, $mean, $walk_std_dev, $tau, \@out)> fills C<out> with the damped random walk log likelihood of a light curve.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 drw_log_likelihood_f32
+
+Single precision C<drw_log_likelihood>.
+
+=head2 drw_fit_mean
+
+C<drw_fit_mean(\@t, \@y, \@std_dev, $walk_std_dev, $tau, \@out)> fills C<out> with the best mean and its uncertainty for a damped random walk.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 drw_fit_mean_f32
+
+Single precision C<drw_fit_mean>.
+
+=head2 drw_simulate
+
+C<drw_simulate(\@t, \@std_dev, $mean, $walk_std_dev, $tau, $seed, \@out)> fills C<out> with a damped random walk light curve for a given seed.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 drw_simulate_f32
+
+Single precision C<drw_simulate>.
+
 =head1 ERRORS
 
 A non-zero C status throws an object of a class under
