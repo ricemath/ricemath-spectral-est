@@ -1,1 +1,2 @@
 Resolve gate.sh merge conflict keeping both sides; then check lint baseline.
+- 2026-12-25T22:03:51Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, PROVENANCE.md, README.md, docs/bibliography/README.md, docs/bibliography/first-gaps.txt, docs/bibliography/functions.toml, docs/bibliography/works.bib, docs/bibliography/works.toml, docs/methods/complex.md, docs/methods/cross.md, docs/methods/drw.md.
