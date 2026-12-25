@@ -9,7 +9,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def c_type(rust: str) -> str:
     """Map the export subset of Rust types to standard C types."""
-    scalar = {"f64": "double", "f32": "float", "usize": "size_t", "u32": "uint32_t", "u64": "uint64_t"}
+    scalar = {
+        "f64": "double",
+        "f32": "float",
+        "usize": "size_t",
+        "u32": "uint32_t",
+        "u64": "uint64_t",
+    }
     if rust in scalar:
         return scalar[rust]
     return "rm_" + re.sub(r"[<>]", "_", rust).rstrip("_").lower()
