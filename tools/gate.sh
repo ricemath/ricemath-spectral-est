@@ -26,6 +26,10 @@ step "language pages name every function (self-test, then check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "each language has each function of the C header (self-test, then check)"
+python3 -I tools/check_language_functions.py --self-test
+python3 -I tools/check_language_functions.py
+
 step "generated C header"
 python3 -I tools/gen_capi.py --check
 

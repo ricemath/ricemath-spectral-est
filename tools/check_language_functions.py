@@ -46,13 +46,18 @@ def header_names(root: Path) -> list[str]:
     return names
 
 
+def is_test_file(name: str) -> bool:
+    """Say whether a file name is a test file: a test names a function without defining it."""
+    return name.endswith(("_test.go", "_test.py", "Test.java", "Tests.cs")) or name.startswith("test_")
+
+
 def source_text(root: Path, lang: str) -> str:
     """Return the text of the source files of a language folder."""
     base = root / lang
     parts = []
     for p in sorted(base.rglob("*")):
         rel = p.relative_to(base).parts
-        if not p.is_file() or set(rel[:-1]) & SKIP_PARTS or p.suffix not in SOURCE_SUFFIXES:
+        if not p.is_file() or set(rel[:-1]) & SKIP_PARTS or p.suffix not in SOURCE_SUFFIXES or is_test_file(p.name):
             continue
         parts.append(p.read_text(encoding="utf-8", errors="replace"))
     if lang == "cobol":
@@ -139,7 +144,7 @@ def check(root: Path, report: bool = True) -> list[str]:
                 errors.append(f"{lang}: function {n} is absent")
         for i, rl, fn, _ in rows:
             if rl == lang and fn == "*_f32":
-                if any(present(n, forms) for n in called if n.endswith("_f32")):
+                if all(present(n, forms) for n in called if n.endswith("_f32")):
                     errors.append(f"{TABLE}:{i}: {lang} {fn}: the exception is not needed")
             elif rl == lang and fn not in called:
                 errors.append(f"{TABLE}:{i}: {lang} {fn}: not a function of the header")

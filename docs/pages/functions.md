@@ -15,6 +15,8 @@ This library tells you which frequencies are in a signal, and how much power eac
 - Find the exact frequency of one or more tones, finer than the frequency grid: [tone_frequency](#tone_frequency) and [naff](#naff).
 - Carry measurement errors through to the result: [welch_u](#welch_u), [stft_u](#stft_u), [multitaper_u](#multitaper_u), [lomb_scargle_u](#lomb_scargle_u) and [tone_frequency_u](#tone_frequency_u). Then turn a complex value with its variance into amplitude and phase with [polar](#polar).
 
+**Which language has which function:** the table in [docs/language-coverage.md](../language-coverage.md) lists each function that a language folder has under another name or does not have, with the reason. `tools/check_language_functions.py` checks it against the C header on each gate run.
+
 **Who uses it:**
 
 - Vibration engineers, to find the rotation speed or a resonance in a sensor record.
