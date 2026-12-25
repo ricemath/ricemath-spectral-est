@@ -894,3 +894,416 @@
     call check_status(status, detail, 'cross_spectrum_scratch_len'//RM_SUFFIX)
     call compare('cross_spectrum_scratch_len'//RM_SUFFIX, 'result', [(real(result(i),c_double), i=1,1)])
   end subroutine case_cross_spectrum_scratch_len
+  subroutine case_excess_variance()
+    type(rm_detail) :: detail
+    integer(c_int32_t) :: status
+    integer :: i
+    real(RM_REAL_KIND), target :: y(16)
+    real(RM_REAL_KIND), target :: std_dev(16)
+    real(RM_REAL_KIND), target :: out(8)
+    do i=1, size(y)
+      y(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
+    end do
+    std_dev = real(0.1_c_double,RM_REAL_KIND)
+    out = 0
+    status = excess_variance(y=y, std_dev=std_dev, out=out, detail=detail)
+    call check_status(status, detail, 'excess_variance'//RM_SUFFIX)
+    call compare('excess_variance'//RM_SUFFIX, 'out', [(real(out(i),c_double), i=1,8)])
+  end subroutine case_excess_variance
+  subroutine case_structure_function()
+    type(rm_detail) :: detail
+    integer(c_int32_t) :: status
+    integer :: i
+    real(RM_REAL_KIND), target :: t(16)
+    real(RM_REAL_KIND), target :: y(16)
+    real(RM_REAL_KIND), target :: std_dev(16)
+    real(RM_REAL_KIND), target :: lag_edges(4)
+    integer(c_int32_t) :: estimator
+    real(RM_REAL_KIND), target :: squared(3)
+    integer(c_int64_t), target :: pairs(3)
+    real(c_double), target :: work(9)
+    do i=1, size(t)
+      t(i) = real(real(i-1,c_double) + 0.01_c_double*sin(real(i-1,c_double)),RM_REAL_KIND)
+    end do
+    do i=1, size(y)
+      y(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
+    end do
+    std_dev = real(0.1_c_double,RM_REAL_KIND)
+    do i=1, size(lag_edges)
+      lag_edges(i) = real(2.0_c_double*real(i-1,c_double),RM_REAL_KIND)
+    end do
+    estimator = 0
+    squared = 0
+    pairs = 0
+    work = 0
+    status = structure_function(t=t, y=y, std_dev=std_dev, lag_edges=lag_edges, &
+    estimator=estimator, squared=squared, pairs=pairs, work=work, detail=detail)
+    call check_status(status, detail, 'structure_function'//RM_SUFFIX)
+    call compare('structure_function'//RM_SUFFIX, 'squared', [(real(squared(i),c_double), i=1,3)])
+    call compare('structure_function'//RM_SUFFIX, 'pairs', [(real(pairs(i),c_double), i=1,3)])
+  end subroutine case_structure_function
+  subroutine case_interpolated_cross_correlation()
+    type(rm_detail) :: detail
+    integer(c_int32_t) :: status
+    integer :: i
+    real(RM_REAL_KIND), target :: t_a(16)
+    real(RM_REAL_KIND), target :: a(16)
+    real(RM_REAL_KIND), target :: t_b(16)
+    real(RM_REAL_KIND), target :: b(16)
+    real(RM_REAL_KIND), target :: lags(3)
+    integer(c_int32_t) :: mode
+    integer(c_size_t) :: min_pairs
+    real(RM_REAL_KIND), target :: correlation(3)
+    integer(c_size_t), target :: pairs(3)
+    do i=1, size(t_a)
+      t_a(i) = real(real(i-1,c_double) + 0.01_c_double*sin(real(i-1,c_double)),RM_REAL_KIND)
+    end do
+    do i=1, size(a)
+      a(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
+    end do
+    do i=1, size(t_b)
+      t_b(i) = real(real(i-1,c_double) + 0.01_c_double*sin(real(i-1,c_double)),RM_REAL_KIND)
+    end do
+    do i=1, size(b)
+      b(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
+    end do
+    do i=1, size(lags)
+      lags(i) = real(0.5_c_double*real(i-1,c_double),RM_REAL_KIND)
+    end do
+    mode = 2
+    min_pairs = 3
+    correlation = 0
+    pairs = 0
+    status = interpolated_cross_correlation(t_a=t_a, a=a, t_b=t_b, b=b, lags=lags, mode=mode, &
+    min_pairs=min_pairs, correlation=correlation, pairs=pairs, detail=detail)
+    call check_status(status, detail, 'interpolated_cross_correlation'//RM_SUFFIX)
+    call compare('interpolated_cross_correlation'//RM_SUFFIX, 'correlation', [(real(correlation(i),c_double), i=1,3)])
+    call compare('interpolated_cross_correlation'//RM_SUFFIX, 'pairs', [(real(pairs(i),c_double), i=1,3)])
+  end subroutine case_interpolated_cross_correlation
+  subroutine case_discrete_correlation()
+    type(rm_detail) :: detail
+    integer(c_int32_t) :: status
+    integer :: i
+    real(RM_REAL_KIND), target :: t_a(16)
+    real(RM_REAL_KIND), target :: a(16)
+    real(RM_REAL_KIND), target :: std_dev_a(16)
+    real(RM_REAL_KIND), target :: t_b(16)
+    real(RM_REAL_KIND), target :: b(16)
+    real(RM_REAL_KIND), target :: std_dev_b(16)
+    real(RM_REAL_KIND), target :: lag_edges(4)
+    real(RM_REAL_KIND), target :: correlation(3)
+    real(RM_REAL_KIND), target :: std_err(3)
+    integer(c_int64_t), target :: pairs(3)
+    real(c_double), target :: work(6)
+    do i=1, size(t_a)
+      t_a(i) = real(real(i-1,c_double) + 0.01_c_double*sin(real(i-1,c_double)),RM_REAL_KIND)
+    end do
+    do i=1, size(a)
+      a(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
+    end do
+    std_dev_a = real(0.1_c_double,RM_REAL_KIND)
+    do i=1, size(t_b)
+      t_b(i) = real(real(i-1,c_double) + 0.01_c_double*sin(real(i-1,c_double)),RM_REAL_KIND)
+    end do
+    do i=1, size(b)
+      b(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
+    end do
+    std_dev_b = real(0.1_c_double,RM_REAL_KIND)
+    do i=1, size(lag_edges)
+      lag_edges(i) = real(2.0_c_double*real(i-1,c_double),RM_REAL_KIND)
+    end do
+    correlation = 0
+    std_err = 0
+    pairs = 0
+    work = 0
+    status = discrete_correlation(t_a=t_a, a=a, std_dev_a=std_dev_a, t_b=t_b, b=b, &
+    std_dev_b=std_dev_b, lag_edges=lag_edges, correlation=correlation, std_err=std_err, &
+    pairs=pairs, work=work, detail=detail)
+    call check_status(status, detail, 'discrete_correlation'//RM_SUFFIX)
+    call compare('discrete_correlation'//RM_SUFFIX, 'correlation', [(real(correlation(i),c_double), i=1,3)])
+    call compare('discrete_correlation'//RM_SUFFIX, 'std_err', [(real(std_err(i),c_double), i=1,3)])
+    call compare('discrete_correlation'//RM_SUFFIX, 'pairs', [(real(pairs(i),c_double), i=1,3)])
+  end subroutine case_discrete_correlation
+  subroutine case_correlation_interval()
+    type(rm_detail) :: detail
+    integer(c_int32_t) :: status
+    integer :: i
+    real(RM_REAL_KIND) :: r
+    integer(c_size_t) :: pairs
+    real(RM_REAL_KIND), target :: out(2)
+    r = real(0.5_c_double,RM_REAL_KIND)
+    pairs = 10
+    out = 0
+    status = correlation_interval(r=r, pairs=pairs, out=out, detail=detail)
+    call check_status(status, detail, 'correlation_interval'//RM_SUFFIX)
+    call compare('correlation_interval'//RM_SUFFIX, 'out', [(real(out(i),c_double), i=1,2)])
+  end subroutine case_correlation_interval
+  subroutine case_drw_covariance()
+    type(rm_detail) :: detail
+    integer(c_int32_t) :: status
+    integer :: i
+    real(RM_REAL_KIND) :: x
+    real(RM_REAL_KIND) :: std_dev
+    real(RM_REAL_KIND) :: tau
+    real(RM_REAL_KIND), target :: out(1)
+    x = real(1.0_c_double,RM_REAL_KIND)
+    std_dev = real(1.5_c_double,RM_REAL_KIND)
+    tau = real(2.0_c_double,RM_REAL_KIND)
+    out = 0
+    status = drw_covariance(x=x, std_dev=std_dev, tau=tau, out=out, detail=detail)
+    call check_status(status, detail, 'drw_covariance'//RM_SUFFIX)
+    call compare('drw_covariance'//RM_SUFFIX, 'out', [(real(out(i),c_double), i=1,1)])
+  end subroutine case_drw_covariance
+  subroutine case_drw_structure_function()
+    type(rm_detail) :: detail
+    integer(c_int32_t) :: status
+    integer :: i
+    real(RM_REAL_KIND) :: x
+    real(RM_REAL_KIND) :: std_dev
+    real(RM_REAL_KIND) :: tau
+    real(RM_REAL_KIND), target :: out(1)
+    x = real(1.0_c_double,RM_REAL_KIND)
+    std_dev = real(1.5_c_double,RM_REAL_KIND)
+    tau = real(2.0_c_double,RM_REAL_KIND)
+    out = 0
+    status = drw_structure_function(x=x, std_dev=std_dev, tau=tau, out=out, detail=detail)
+    call check_status(status, detail, 'drw_structure_function'//RM_SUFFIX)
+    call compare('drw_structure_function'//RM_SUFFIX, 'out', [(real(out(i),c_double), i=1,1)])
+  end subroutine case_drw_structure_function
+  subroutine case_drw_power()
+    type(rm_detail) :: detail
+    integer(c_int32_t) :: status
+    integer :: i
+    real(RM_REAL_KIND) :: x
+    real(RM_REAL_KIND) :: std_dev
+    real(RM_REAL_KIND) :: tau
+    real(RM_REAL_KIND), target :: out(1)
+    x = real(1.0_c_double,RM_REAL_KIND)
+    std_dev = real(1.5_c_double,RM_REAL_KIND)
+    tau = real(2.0_c_double,RM_REAL_KIND)
+    out = 0
+    status = drw_power(x=x, std_dev=std_dev, tau=tau, out=out, detail=detail)
+    call check_status(status, detail, 'drw_power'//RM_SUFFIX)
+    call compare('drw_power'//RM_SUFFIX, 'out', [(real(out(i),c_double), i=1,1)])
+  end subroutine case_drw_power
+  subroutine case_drw_covariance_u()
+    type(rm_detail) :: detail
+    integer(c_int32_t) :: status
+    integer :: i
+    real(RM_REAL_KIND) :: x
+    real(RM_REAL_KIND) :: std_dev
+    real(RM_REAL_KIND) :: tau
+    real(RM_REAL_KIND) :: std_dev_u
+    real(RM_REAL_KIND) :: tau_u
+    real(RM_REAL_KIND), target :: out(2)
+    x = real(1.0_c_double,RM_REAL_KIND)
+    std_dev = real(1.5_c_double,RM_REAL_KIND)
+    tau = real(2.0_c_double,RM_REAL_KIND)
+    std_dev_u = real(0.1_c_double,RM_REAL_KIND)
+    tau_u = real(0.1_c_double,RM_REAL_KIND)
+    out = 0
+    status = drw_covariance_u(x=x, std_dev=std_dev, tau=tau, std_dev_u=std_dev_u, tau_u=tau_u, &
+    out=out, detail=detail)
+    call check_status(status, detail, 'drw_covariance_u'//RM_SUFFIX)
+    status = drw_covariance(x=x, std_dev=std_dev, tau=tau, std_dev_u=std_dev_u, tau_u=tau_u, &
+    out=out, detail=detail)
+    call check_status(status, detail, 'drw_covariance'//RM_SUFFIX//' optional std_dev')
+    call compare('drw_covariance_u'//RM_SUFFIX, 'out', [(real(out(i),c_double), i=1,2)])
+  end subroutine case_drw_covariance_u
+  subroutine case_drw_structure_function_u()
+    type(rm_detail) :: detail
+    integer(c_int32_t) :: status
+    integer :: i
+    real(RM_REAL_KIND) :: x
+    real(RM_REAL_KIND) :: std_dev
+    real(RM_REAL_KIND) :: tau
+    real(RM_REAL_KIND) :: std_dev_u
+    real(RM_REAL_KIND) :: tau_u
+    real(RM_REAL_KIND), target :: out(2)
+    x = real(1.0_c_double,RM_REAL_KIND)
+    std_dev = real(1.5_c_double,RM_REAL_KIND)
+    tau = real(2.0_c_double,RM_REAL_KIND)
+    std_dev_u = real(0.1_c_double,RM_REAL_KIND)
+    tau_u = real(0.1_c_double,RM_REAL_KIND)
+    out = 0
+    status = drw_structure_function_u(x=x, std_dev=std_dev, tau=tau, std_dev_u=std_dev_u, &
+    tau_u=tau_u, out=out, detail=detail)
+    call check_status(status, detail, 'drw_structure_function_u'//RM_SUFFIX)
+    status = drw_structure_function(x=x, std_dev=std_dev, tau=tau, std_dev_u=std_dev_u, &
+    tau_u=tau_u, out=out, detail=detail)
+    call check_status(status, detail, 'drw_structure_function'//RM_SUFFIX//' optional std_dev')
+    call compare('drw_structure_function_u'//RM_SUFFIX, 'out', [(real(out(i),c_double), i=1,2)])
+  end subroutine case_drw_structure_function_u
+  subroutine case_drw_power_u()
+    type(rm_detail) :: detail
+    integer(c_int32_t) :: status
+    integer :: i
+    real(RM_REAL_KIND) :: x
+    real(RM_REAL_KIND) :: std_dev
+    real(RM_REAL_KIND) :: tau
+    real(RM_REAL_KIND) :: std_dev_u
+    real(RM_REAL_KIND) :: tau_u
+    real(RM_REAL_KIND), target :: out(2)
+    x = real(1.0_c_double,RM_REAL_KIND)
+    std_dev = real(1.5_c_double,RM_REAL_KIND)
+    tau = real(2.0_c_double,RM_REAL_KIND)
+    std_dev_u = real(0.1_c_double,RM_REAL_KIND)
+    tau_u = real(0.1_c_double,RM_REAL_KIND)
+    out = 0
+    status = drw_power_u(x=x, std_dev=std_dev, tau=tau, std_dev_u=std_dev_u, tau_u=tau_u, out=out, &
+    detail=detail)
+    call check_status(status, detail, 'drw_power_u'//RM_SUFFIX)
+    status = drw_power(x=x, std_dev=std_dev, tau=tau, std_dev_u=std_dev_u, tau_u=tau_u, out=out, &
+    detail=detail)
+    call check_status(status, detail, 'drw_power'//RM_SUFFIX//' optional std_dev')
+    call compare('drw_power_u'//RM_SUFFIX, 'out', [(real(out(i),c_double), i=1,2)])
+  end subroutine case_drw_power_u
+  subroutine case_bending_power_law()
+    type(rm_detail) :: detail
+    integer(c_int32_t) :: status
+    integer :: i
+    real(RM_REAL_KIND) :: frequency
+    real(RM_REAL_KIND) :: amplitude
+    real(RM_REAL_KIND) :: knee_frequency
+    real(RM_REAL_KIND) :: slope_low
+    real(RM_REAL_KIND) :: slope_high
+    real(RM_REAL_KIND), target :: out(1)
+    frequency = real(1.0_c_double,RM_REAL_KIND)
+    amplitude = real(3.0_c_double,RM_REAL_KIND)
+    knee_frequency = real(1.0_c_double,RM_REAL_KIND)
+    slope_low = real(1.0_c_double,RM_REAL_KIND)
+    slope_high = real(2.0_c_double,RM_REAL_KIND)
+    out = 0
+    status = bending_power_law(frequency=frequency, amplitude=amplitude, &
+    knee_frequency=knee_frequency, slope_low=slope_low, slope_high=slope_high, out=out, &
+    detail=detail)
+    call check_status(status, detail, 'bending_power_law'//RM_SUFFIX)
+    call compare('bending_power_law'//RM_SUFFIX, 'out', [(real(out(i),c_double), i=1,1)])
+  end subroutine case_bending_power_law
+  subroutine case_broken_power_law()
+    type(rm_detail) :: detail
+    integer(c_int32_t) :: status
+    integer :: i
+    real(RM_REAL_KIND) :: frequency
+    real(RM_REAL_KIND) :: amplitude
+    real(RM_REAL_KIND) :: knee_frequency
+    real(RM_REAL_KIND) :: slope_low
+    real(RM_REAL_KIND) :: slope_high
+    real(RM_REAL_KIND), target :: out(1)
+    frequency = real(1.0_c_double,RM_REAL_KIND)
+    amplitude = real(3.0_c_double,RM_REAL_KIND)
+    knee_frequency = real(1.0_c_double,RM_REAL_KIND)
+    slope_low = real(1.0_c_double,RM_REAL_KIND)
+    slope_high = real(2.0_c_double,RM_REAL_KIND)
+    out = 0
+    status = broken_power_law(frequency=frequency, amplitude=amplitude, &
+    knee_frequency=knee_frequency, slope_low=slope_low, slope_high=slope_high, out=out, &
+    detail=detail)
+    call check_status(status, detail, 'broken_power_law'//RM_SUFFIX)
+    call compare('broken_power_law'//RM_SUFFIX, 'out', [(real(out(i),c_double), i=1,1)])
+  end subroutine case_broken_power_law
+  subroutine case_drw_from_driving_amplitude()
+    type(rm_detail) :: detail
+    integer(c_int32_t) :: status
+    integer :: i
+    real(RM_REAL_KIND) :: amplitude
+    real(RM_REAL_KIND) :: tau
+    real(RM_REAL_KIND), target :: out(2)
+    amplitude = real(3.0_c_double,RM_REAL_KIND)
+    tau = real(2.0_c_double,RM_REAL_KIND)
+    out = 0
+    status = drw_from_driving_amplitude(amplitude=amplitude, tau=tau, out=out, detail=detail)
+    call check_status(status, detail, 'drw_from_driving_amplitude'//RM_SUFFIX)
+    call compare('drw_from_driving_amplitude'//RM_SUFFIX, 'out', [(real(out(i),c_double), i=1,2)])
+  end subroutine case_drw_from_driving_amplitude
+  subroutine case_drw_from_sf_infinity()
+    type(rm_detail) :: detail
+    integer(c_int32_t) :: status
+    integer :: i
+    real(RM_REAL_KIND) :: amplitude
+    real(RM_REAL_KIND) :: tau
+    real(RM_REAL_KIND), target :: out(2)
+    amplitude = real(3.0_c_double,RM_REAL_KIND)
+    tau = real(2.0_c_double,RM_REAL_KIND)
+    out = 0
+    status = drw_from_sf_infinity(amplitude=amplitude, tau=tau, out=out, detail=detail)
+    call check_status(status, detail, 'drw_from_sf_infinity'//RM_SUFFIX)
+    call compare('drw_from_sf_infinity'//RM_SUFFIX, 'out', [(real(out(i),c_double), i=1,2)])
+  end subroutine case_drw_from_sf_infinity
+  subroutine case_drw_log_likelihood()
+    type(rm_detail) :: detail
+    integer(c_int32_t) :: status
+    integer :: i
+    real(RM_REAL_KIND), target :: t(16)
+    real(RM_REAL_KIND), target :: y(16)
+    real(RM_REAL_KIND), target :: std_dev(16)
+    real(RM_REAL_KIND) :: mean
+    real(RM_REAL_KIND) :: walk_std_dev
+    real(RM_REAL_KIND) :: tau
+    real(RM_REAL_KIND), target :: out(1)
+    do i=1, size(t)
+      t(i) = real(real(i-1,c_double) + 0.01_c_double*sin(real(i-1,c_double)),RM_REAL_KIND)
+    end do
+    do i=1, size(y)
+      y(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
+    end do
+    std_dev = real(0.1_c_double,RM_REAL_KIND)
+    mean = real(0.5_c_double,RM_REAL_KIND)
+    walk_std_dev = real(1.0_c_double,RM_REAL_KIND)
+    tau = real(2.0_c_double,RM_REAL_KIND)
+    out = 0
+    status = drw_log_likelihood(t=t, y=y, std_dev=std_dev, mean=mean, walk_std_dev=walk_std_dev, &
+    tau=tau, out=out, detail=detail)
+    call check_status(status, detail, 'drw_log_likelihood'//RM_SUFFIX)
+    call compare('drw_log_likelihood'//RM_SUFFIX, 'out', [(real(out(i),c_double), i=1,1)])
+  end subroutine case_drw_log_likelihood
+  subroutine case_drw_fit_mean()
+    type(rm_detail) :: detail
+    integer(c_int32_t) :: status
+    integer :: i
+    real(RM_REAL_KIND), target :: t(16)
+    real(RM_REAL_KIND), target :: y(16)
+    real(RM_REAL_KIND), target :: std_dev(16)
+    real(RM_REAL_KIND) :: walk_std_dev
+    real(RM_REAL_KIND) :: tau
+    real(RM_REAL_KIND), target :: out(3)
+    do i=1, size(t)
+      t(i) = real(real(i-1,c_double) + 0.01_c_double*sin(real(i-1,c_double)),RM_REAL_KIND)
+    end do
+    do i=1, size(y)
+      y(i) = real(sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double),RM_REAL_KIND)
+    end do
+    std_dev = real(0.1_c_double,RM_REAL_KIND)
+    walk_std_dev = real(1.0_c_double,RM_REAL_KIND)
+    tau = real(2.0_c_double,RM_REAL_KIND)
+    out = 0
+    status = drw_fit_mean(t=t, y=y, std_dev=std_dev, walk_std_dev=walk_std_dev, tau=tau, out=out, &
+    detail=detail)
+    call check_status(status, detail, 'drw_fit_mean'//RM_SUFFIX)
+    call compare('drw_fit_mean'//RM_SUFFIX, 'out', [(real(out(i),c_double), i=1,3)])
+  end subroutine case_drw_fit_mean
+  subroutine case_drw_simulate()
+    type(rm_detail) :: detail
+    integer(c_int32_t) :: status
+    integer :: i
+    real(RM_REAL_KIND), target :: t(16)
+    real(RM_REAL_KIND), target :: std_dev(16)
+    real(RM_REAL_KIND) :: mean
+    real(RM_REAL_KIND) :: walk_std_dev
+    real(RM_REAL_KIND) :: tau
+    integer(c_int64_t) :: seed
+    real(RM_REAL_KIND), target :: out(16)
+    do i=1, size(t)
+      t(i) = real(real(i-1,c_double) + 0.01_c_double*sin(real(i-1,c_double)),RM_REAL_KIND)
+    end do
+    std_dev = real(0.1_c_double,RM_REAL_KIND)
+    mean = real(0.5_c_double,RM_REAL_KIND)
+    walk_std_dev = real(1.0_c_double,RM_REAL_KIND)
+    tau = real(2.0_c_double,RM_REAL_KIND)
+    seed = 7
+    out = 0
+    status = drw_simulate(t=t, std_dev=std_dev, mean=mean, walk_std_dev=walk_std_dev, tau=tau, &
+    seed=seed, out=out, detail=detail)
+    call check_status(status, detail, 'drw_simulate'//RM_SUFFIX)
+    call compare('drw_simulate'//RM_SUFFIX, 'out', [(real(out(i),c_double), i=1,16)])
+  end subroutine case_drw_simulate
