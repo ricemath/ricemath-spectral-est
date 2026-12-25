@@ -37,3 +37,7 @@ The functions `interpolated_cross_correlation` and `discrete_correlation` are de
 | https://arxiv.org/pdf/0903.5315 | 2026-12-24 | fa5acaea685aa5169095108af771deaaedcbdc720e10ce4fc8026477253dce51 | docs/sources/arxiv-0903.5315.pdf |
 
 The functions `bending_power_law`, `broken_power_law`, `drw_fit_mean` and the generator of `drw_simulate` are derived from their definitions (`read: none`, `locator: missing`). Zu, Kochanek, Kozlowski & Udalski 2013 (arXiv:1202.3783) is not fetched yet: no equation of it is used. The same covariance and power are in Kelly et al. 2009, and `SF^2 = 2 (C(0) - C(lag))` follows from the definition.
+
+## Owner decision of 2026-12-25 about sources
+
+Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. A paid standard (ISO, IEC, ASTM and others), a draft or a copy of one is not read and not used. The register of works and functions is in `docs/bibliography/`; the formula of a function is published in the work that its entry names. No function of this crate has a paid standard as its only source.
