@@ -61,7 +61,7 @@ def fixed_double(request, field):
     return other.get(field) == 'rm_buffer_f64'
 
 
-SHARED = {'rm_detail', 'rm_view_usize', 'rm_buffer_usize'}
+SHARED = {'rm_detail', 'rm_view_usize', 'rm_buffer_usize', 'rm_view_u64', 'rm_buffer_u64'}
 SINGLE = {r for e, r in EXPORTS_ALL if e.endswith('_f32')}
 SINGLE |= {n for n in STRUCTS if n.endswith('_f32')}
 code = []
@@ -224,7 +224,7 @@ pairs = [('RM_BUFFER_REAL' if a == 'rm_buffer_f64' else a, b) for a, b in pairs]
 macros = ['#define RM_REAL_KIND c_float'] + [f'#define {a} {b}' for a, b in pairs]
 reset = ['#undef RM_REAL_KIND'] + [f'#undef {a}' for a, _ in pairs]
 common = []
-for name in ('rm_detail', 'rm_view_usize', 'rm_buffer_usize'):
+for name in ('rm_detail', 'rm_view_usize', 'rm_buffer_usize', 'rm_view_u64', 'rm_buffer_u64'):
     common += [f'  type, bind(C), public :: {name}']
     for typ, field in STRUCTS[name]:
         if '*' in typ or field.startswith('*'):

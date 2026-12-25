@@ -19,6 +19,15 @@ module ricemath_spectral_est
     integer(c_size_t) :: len
     type(c_ptr) :: staging
   end type rm_buffer_usize
+  type, bind(C), public :: rm_view_u64
+    type(c_ptr) :: data
+    integer(c_size_t) :: len
+  end type rm_view_u64
+  type, bind(C), public :: rm_buffer_u64
+    type(c_ptr) :: data
+    integer(c_size_t) :: len
+    type(c_ptr) :: staging
+  end type rm_buffer_u64
 #define RM_DOUBLE_BUFFER rm_buffer_f64
 #define RM_REAL_KIND c_double
 #define RM_BUFFER_REAL rm_buffer_f64

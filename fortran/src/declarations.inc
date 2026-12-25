@@ -26,15 +26,6 @@
     integer(c_size_t) :: len
     type(c_ptr) :: staging
   end type RM_BUFFER_REAL
-  type, bind(C), public :: rm_view_u64
-    type(c_ptr) :: data
-    integer(c_size_t) :: len
-  end type rm_view_u64
-  type, bind(C), public :: rm_buffer_u64
-    type(c_ptr) :: data
-    integer(c_size_t) :: len
-    type(c_ptr) :: staging
-  end type rm_buffer_u64
   type, bind(C), public :: rm_view_complex_f64
     type(c_ptr) :: data
     integer(c_size_t) :: len
