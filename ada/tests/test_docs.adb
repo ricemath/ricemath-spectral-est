@@ -166,12 +166,14 @@ package body Test_Docs is
                   or else Has_Line
                             (Page,
                              "<!-- output of ada/examples/function_examples.adb: "
-                             & Id & " -->"),
+                             & Id & " -->")
+                  or else Has_Line
+                            (Page, "<!-- shared example: " & Id & " -->"),
                   "docs/ada.md has no example output for " & Id);
             end;
          end if;
       end loop;
-      AUnit.Assertions.Assert (Parts = 24, "the program has 24 parts");
+      AUnit.Assertions.Assert (Parts = 26, "the program has 26 parts");
    end Test_Function_Examples;
 
    --  Each subprogram of a public package has a section of its own.

@@ -248,6 +248,254 @@ A state that adds up a Welch average from blocks of samples. Use it when the who
 
 Inputs and units are those of welch. The result has push(block) and finish() functions. Push adds a numeric sample block. Finish returns the power vector. The state retains samples, so its memory use grows with the record.
 
+### periodogram
+
+**In plain words:** The power spectrum of one short record, with no averaging.
+
+**Call:** `periodogram(x, rate, window, detrend = "constant", scaling = "density", precision = "double")`
+
+**Inputs and units:** `x`: real samples, any unit U; `rate`: samples per second, finite and above 0; `window`: window weights; one segment has this length; `detrend`: `none` or `constant`; `scaling`: `density` (U squared per hertz) or `spectrum` (U squared); `precision`: `"double"` (default) or `"single"`.
+
+**Result:** The power values, `floor(length(window) / 2) + 1` of them, from 0 to the Nyquist frequency.
+
+**It fails when:** the length of `x` differs from the window, `rate` is not above 0, a value is not finite, or an option is wrong. It raises `spectralest_error` (see Errors).
+
+### cross_spectrum
+
+**In plain words:** The power that two signals share at each frequency, with their phase.
+
+**Call:** `cross_spectrum(x, y, rate, window, overlap = 0, detrend = "constant", scaling = "density", precision = "double")`
+
+**Inputs and units:** `x`: real samples, any unit U; `y`: real samples (in a two-signal function: the same length as `x`); `rate`: samples per second, finite and above 0; `window`: window weights; one segment has this length; `overlap`: samples shared by two segments, less than the window length (default 0); `detrend`: `none` or `constant`; `scaling`: `density` (U squared per hertz) or `spectrum` (U squared); `precision`: `"double"` (default) or `"single"`.
+
+**Result:** The complex cross power `mean(conj(X) * Y)`, `floor(length(window) / 2) + 1` bins. A `y` that lags `x` has a negative phase.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. It raises `spectralest_error` (see Errors).
+
+### coherence
+
+**In plain words:** How well `y` follows `x` through a fixed linear link at each frequency: 0 to 1.
+
+**Call:** `coherence(x, y, rate, window, overlap = 0, detrend = "constant", scaling = "density", precision = "double")`
+
+**Inputs and units:** `x`: real samples, any unit U; `y`: real samples (in a two-signal function: the same length as `x`); `rate`: samples per second, finite and above 0; `window`: window weights; one segment has this length; `overlap`: samples shared by two segments, less than the window length (default 0); `detrend`: `none` or `constant`; `scaling`: `density` (U squared per hertz) or `spectrum` (U squared); `precision`: `"double"` (default) or `"single"`.
+
+**Result:** Real values from 0 to 1, with no unit, one for each bin. A bin with zero power gives 0.
+
+**It fails when:** fewer than two segments fit (one segment always gives 1), or for a reason of `cross_spectrum`. It raises `spectralest_error` (see Errors).
+
+### transfer_h1
+
+**In plain words:** The gain and phase of a system from its input `x` to its output `y`, best when noise is in the output.
+
+**Call:** `transfer_h1(x, y, rate, window, overlap = 0, detrend = "constant", scaling = "density", precision = "double")`
+
+**Inputs and units:** `x`: real samples, any unit U; `y`: real samples (in a two-signal function: the same length as `x`); `rate`: samples per second, finite and above 0; `window`: window weights; one segment has this length; `overlap`: samples shared by two segments, less than the window length (default 0); `detrend`: `none` or `constant`; `scaling`: `density` (U squared per hertz) or `spectrum` (U squared); `precision`: `"double"` (default) or `"single"`.
+
+**Result:** The complex transfer function `Pxy / Pxx`, in unit of `y` per unit of `x`. A bin with `Pxx = 0` gives 0.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. It raises `spectralest_error` (see Errors).
+
+### transfer_h2
+
+**In plain words:** The same system estimate, best when noise is in the input.
+
+**Call:** `transfer_h2(x, y, rate, window, overlap = 0, detrend = "constant", scaling = "density", precision = "double")`
+
+**Inputs and units:** `x`: real samples, any unit U; `y`: real samples (in a two-signal function: the same length as `x`); `rate`: samples per second, finite and above 0; `window`: window weights; one segment has this length; `overlap`: samples shared by two segments, less than the window length (default 0); `detrend`: `none` or `constant`; `scaling`: `density` (U squared per hertz) or `spectrum` (U squared); `precision`: `"double"` (default) or `"single"`.
+
+**Result:** The complex transfer function `Pyy / Pyx`, in unit of `y` per unit of `x`. A bin with `Pxy = 0` gives 0.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. It raises `spectralest_error` (see Errors).
+
+### cross_spectrum_scratch_len
+
+**In plain words:** How many `scratch` entries the functions above need for segments of length `n`: `Some(2n)` for `f64`, `Some(6n)` for `f32`, `None` if the size overflows.
+
+**Call:** `cross_spectrum_scratch_len(n, precision = "double")`
+
+**Inputs and units:** `n`: segment length, a whole number; `precision`: `"double"` (default) or `"single"`.
+
+**Result:** The number of work values that the cross spectrum functions need for a segment of length `n`: `2 n` for double precision.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. It raises `spectralest_error` (see Errors).
+
+### structure_function
+
+**In plain words:** Measures how much a light curve changes between two times that are a given lag apart, with the noise taken out. The times can be uneven and in any order.
+
+**Call:** `structure_function(t, y, std_dev, lag_edges, estimator = "root_mean_square", precision = "double")`
+
+**Inputs and units:** `t`: times, finite, in one time unit; `y`: real samples (in a two-signal function: the same length as `x`); `std_dev`: standard deviation of each sample, 0 or more; `lag_edges`: lag bin edges in the time unit, finite, 0 or more, strictly increasing; m + 1 edges give m bins; `estimator`: `root_mean_square` or `mean_absolute`; `precision`: `"double"` (default) or `"single"`.
+
+**Result:** The squared structure function of each lag bin, in the unit of `y` squared (noise taken out; it can be negative), and the number of pairs of each bin. A bin with no pair gives 0.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. It raises `spectralest_error` (see Errors).
+
+### interpolated_cross_correlation
+
+**In plain words:** For each lag, finds how well series `b` matches series `a` shifted by that lag. A positive lag means that `b` follows `a`.
+
+**Call:** `interpolated_cross_correlation(t_a, a, t_b, b, lags, mode = "both", min_pairs = 3, precision = "double")`
+
+**Inputs and units:** `t_a`: times of series a; `a`: samples of series a; `t_b`: times of series b; `b`: samples of series b; `lags`: lags in the time unit; `mode`: `first`, `second` or `both`; `min_pairs`: least number of pairs for a lag, 3 or more; `precision`: `"double"` (default) or `"single"`.
+
+**Result:** The correlation at each lag (no unit, -1 to 1) and the number of pairs. A positive lag means that `b` follows `a`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. It raises `spectralest_error` (see Errors).
+
+### discrete_correlation
+
+**In plain words:** Correlates two uneven series without interpolation. Each pair of samples falls in a lag bin; the bin value is the mean of the normalized products.
+
+**Call:** `discrete_correlation(t_a, a, std_dev_a, t_b, b, std_dev_b, lag_edges, precision = "double")`
+
+**Inputs and units:** `t_a`: times of series a; `a`: samples of series a; `std_dev_a`: errors of a; `t_b`: times of series b; `b`: samples of series b; `std_dev_b`: errors of b; `lag_edges`: lag bin edges in the time unit, finite, 0 or more, strictly increasing; m + 1 edges give m bins; `precision`: `"double"` (default) or `"single"`.
+
+**Result:** The correlation of each lag bin (no unit), its standard error and the number of pairs.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. It raises `spectralest_error` (see Errors).
+
+### excess_variance
+
+**In plain words:** Measures how much a light curve varies beyond what its measurement errors explain: the excess variance, the normalised excess variance and the fractional variability `F_var` (Vaughan et al. 2003, Eq. 6, 8-11, B2).
+
+**Call:** `excess_variance(y, std_dev, precision = "double")`
+
+**Inputs and units:** `y`: real samples (in a two-signal function: the same length as `x`); `std_dev`: standard deviation of each sample, 0 or more; `precision`: `"double"` (default) or `"single"`.
+
+**Result:** The mean, the variance, the noise variance, the excess variance (unit of `y` squared), the normalized excess variance with its error, and the fractional variability with its error. The fractional variability is missing when the excess variance is not above 0.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. It raises `spectralest_error` (see Errors).
+
+### correlation_interval
+
+**In plain words:** The lower and upper error of a correlation coefficient, found from the number of pairs behind it.
+
+**Call:** `correlation_interval(r, pairs, precision = "double")`
+
+**Inputs and units:** `r`: correlation coefficient, finite, with |r| below 1; `pairs`: number of pairs, 4 or more; `precision`: `"double"` (default) or `"single"`.
+
+**Result:** The lower error and the upper error of `r`, with no unit.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. It raises `spectralest_error` (see Errors).
+
+### drw_covariance
+
+**In plain words:** The covariance `sigma^2 exp(-|lag| / tau)` of the walk at a lag. `drw_covariance_u` adds the first-order standard uncertainty from those of `std_dev` and `tau`.
+
+**Call:** `drw_covariance(x, std_dev, tau, precision = "double")`
+
+**Inputs and units:** `x`: real samples, any unit U; `std_dev`: standard deviation of each sample, 0 or more; `tau`: damping time, above 0, in the time unit; `precision`: `"double"` (default) or `"single"`.
+
+**Result:** The covariance `std_dev^2 exp(-lag / tau)`, in the unit of `y` squared.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. It raises `spectralest_error` (see Errors).
+
+### drw_structure_function
+
+**In plain words:** The structure function `sqrt(2) sigma sqrt(1 - exp(-|lag| / tau))`. It uses `expm1`, so a short lag keeps its accuracy. `drw_structure_function_u` adds the uncertainty; at lag 0 both are 0.
+
+**Call:** `drw_structure_function(x, std_dev, tau, precision = "double")`
+
+**Inputs and units:** `x`: real samples, any unit U; `std_dev`: standard deviation of each sample, 0 or more; `tau`: damping time, above 0, in the time unit; `precision`: `"double"` (default) or `"single"`.
+
+**Result:** The structure function of the walk at `lag`, in the unit of `y`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. It raises `spectralest_error` (see Errors).
+
+### drw_power
+
+**In plain words:** The one-sided power density `4 sigma^2 tau / (1 + (2 pi tau f)^2)`, with the scaling of `Scaling::Density`. `drw_power_u` adds the uncertainty.
+
+**Call:** `drw_power(x, std_dev, tau, precision = "double")`
+
+**Inputs and units:** `x`: real samples, any unit U; `std_dev`: standard deviation of each sample, 0 or more; `tau`: damping time, above 0, in the time unit; `precision`: `"double"` (default) or `"single"`.
+
+**Result:** The power spectrum of the walk at `frequency`, in the unit of `y` squared times the time unit.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. It raises `spectralest_error` (see Errors).
+
+### bending_power_law
+
+**In plain words:** `bending_power_law(frequency, amplitude, bend_frequency, slope_low, slope_high)` is `amplitude x^(-slope_low) / (1 + x^(slope_high - slope_low))` with `x = frequency / bend_frequency`; at the bend it is `amplitude / 2`. `broken_power_law` is `amplitude x^(-slope_low)` for `x <= 1` and `amplitude x^(-slope_high)` above. A positive slope is a falling spectrum.
+
+**Call:** `bending_power_law(frequency, amplitude, knee_frequency, slope_low, slope_high, precision = "double")`
+
+**Inputs and units:** `frequency`: frequency, 0 or more, in the inverse of the time unit; `amplitude`: amplitude of the power law; `knee_frequency`: knee or break frequency, above 0; `slope_low`: slope below the knee; `slope_high`: slope above the knee; `precision`: `"double"` (default) or `"single"`.
+
+**Result:** The bending power law at `frequency`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. It raises `spectralest_error` (see Errors).
+
+### broken_power_law
+
+**In plain words:** `bending_power_law(frequency, amplitude, bend_frequency, slope_low, slope_high)` is `amplitude x^(-slope_low) / (1 + x^(slope_high - slope_low))` with `x = frequency / bend_frequency`; at the bend it is `amplitude / 2`. `broken_power_law` is `amplitude x^(-slope_low)` for `x <= 1` and `amplitude x^(-slope_high)` above. A positive slope is a falling spectrum.
+
+**Call:** `broken_power_law(frequency, amplitude, knee_frequency, slope_low, slope_high, precision = "double")`
+
+**Inputs and units:** `frequency`: frequency, 0 or more, in the inverse of the time unit; `amplitude`: amplitude of the power law; `knee_frequency`: knee or break frequency, above 0; `slope_low`: slope below the knee; `slope_high`: slope above the knee; `precision`: `"double"` (default) or `"single"`.
+
+**Result:** The broken power law at `frequency`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. It raises `spectralest_error` (see Errors).
+
+### drw_log_likelihood
+
+**In plain words:** The exact natural logarithm of the Gaussian likelihood of samples at uneven times with independent errors, in O(n) time and constant memory. `std_dev` has one value or one for each sample.
+
+**Call:** `drw_log_likelihood(t, y, std_dev, mean, walk_std_dev, tau, precision = "double")`
+
+**Inputs and units:** `t`: times, finite, in one time unit; `y`: real samples (in a two-signal function: the same length as `x`); `std_dev`: standard deviation of each sample, 0 or more; `mean`: mean of the light curve, in the unit of `y`; `walk_std_dev`: standard deviation of the walk, above 0, in the unit of `y`; `tau`: damping time, above 0, in the time unit; `precision`: `"double"` (default) or `"single"`.
+
+**Result:** The log-likelihood of the light curve, with no unit.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. It raises `spectralest_error` (see Errors).
+
+### drw_fit_mean
+
+**In plain words:** The best constant mean for a given walk (generalized least squares), its standard error and the log-likelihood there, in O(n) time.
+
+**Call:** `drw_fit_mean(t, y, std_dev, walk_std_dev, tau, precision = "double")`
+
+**Inputs and units:** `t`: times, finite, in one time unit; `y`: real samples (in a two-signal function: the same length as `x`); `std_dev`: standard deviation of each sample, 0 or more; `walk_std_dev`: standard deviation of the walk, above 0, in the unit of `y`; `tau`: damping time, above 0, in the time unit; `precision`: `"double"` (default) or `"single"`.
+
+**Result:** The best constant mean, its standard error and the log-likelihood.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. It raises `spectralest_error` (see Errors).
+
+### drw_simulate
+
+**In plain words:** One light curve of the walk at the given times by the exact step, with a fixed generator (`SplitMix64` and Box-Muller), so each language gives the same numbers for one seed. The generator is not for security. `[0.0]` as `std_dev` gives a curve without measurement noise.
+
+**Call:** `drw_simulate(t, std_dev, mean, walk_std_dev, tau, seed, precision = "double")`
+
+**Inputs and units:** `t`: times, finite, in one time unit; `std_dev`: standard deviation of each sample, 0 or more; `mean`: mean of the light curve, in the unit of `y`; `walk_std_dev`: standard deviation of the walk, above 0, in the unit of `y`; `tau`: damping time, above 0, in the time unit; `seed`: whole number, 0 to 2^53; the same seed gives the same values; `precision`: `"double"` (default) or `"single"`.
+
+**Result:** One simulated light curve at the times `t`; the same seed gives the same values.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. It raises `spectralest_error` (see Errors).
+
+### Example of the new functions
+
+```r
+library(rmathspectralest)
+x <- c(1, 2, -1, 0.5, 0.25, -2, 1.5, 1)
+print(periodogram(rep(1, 4), 2, rep(1, 4), detrend = "none"))
+print(coherence(x, 2 * x, 1, rep(1, 4), overlap = 2))
+print(cross_spectrum_scratch_len(8))
+print(structure_function(0:3, 0:3, 0, c(0.5, 1.5))$pairs)
+print(drw_covariance(0, 1, 4))
+```
+
+```text
+[1] 2 0 0
+[1] 0 1 1
+[1] 16
+[1] 3
+[1] 1
+```
+
 ## Release notes
 
 Version 0.1.0 adds the R package. It supports both C precisions, sample uncertainty, and streaming Welch.

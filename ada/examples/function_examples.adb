@@ -4,7 +4,9 @@ with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Text_IO;
 with Ricemath_Spectral_Est;
 with Ricemath_Spectral_Est.Complex_Types;
+with Ricemath_Spectral_Est.Cross;
 with Ricemath_Spectral_Est.Frames;
+with Ricemath_Spectral_Est.Lightcurve;
 with Ricemath_Spectral_Est.Multitaper;
 with Ricemath_Spectral_Est.Taper;
 with Ricemath_Spectral_Est.Tone;
@@ -20,6 +22,10 @@ procedure Function_Examples is
    type Complex_Array is array (Natural range <>) of CT.Complex;
    type Variance_Array is array (Natural range <>) of CT.Complex_Variance;
 
+   package Cross is new
+     Ricemath_Spectral_Est.Cross (Long_Float, F64_Array, CT, Complex_Array);
+   package Lightcurve is new
+     Ricemath_Spectral_Est.Lightcurve (Long_Float, F64_Array);
    package Taper is new Ricemath_Spectral_Est.Taper (Long_Float, F64_Array);
    package Multitaper is new
      Ricemath_Spectral_Est.Multitaper (Long_Float, F64_Array);
@@ -393,5 +399,32 @@ begin
          Show ("bias(1)", Bias (1));
          Show ("dof(1)", Dof (1));
       end;
+   end;
+
+   --  Periodogram: the two-signal group (Cross) shares its call style.
+   declare
+      Data    : constant F64_Array (0 .. 3) := [others => 1.0];
+      Window  : constant F64_Array (0 .. 3) := [others => 1.0];
+      Power   : F64_Array (0 .. 2) := [others => 0.0];
+      Scratch : F64_Array (0 .. 23) := [others => 0.0];
+   begin
+      Header ("Periodogram");
+      Cross.Periodogram
+        (Data, 2.0, Window, Density, No_Detrend, Power, Scratch, Result);
+      Check;
+      for K in Power'Range loop
+         Show ("power(" & Idx (K) & ")", Power (K));
+      end loop;
+   end;
+
+   --  Drw_Covariance: the light curve group (Lightcurve).
+   declare
+      Item  : constant Lightcurve.Walk := (Std_Dev => 1.0, Tau => 4.0);
+      Value : Long_Float := 0.0;
+   begin
+      Header ("Drw_Covariance");
+      Lightcurve.Drw_Covariance (0.0, Item, Value, Result);
+      Check;
+      Show ("covariance", Value);
    end;
 end Function_Examples;

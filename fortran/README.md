@@ -134,7 +134,7 @@ The C and Fortran calls leave every buffer unchanged on error.
 
 `status = cosine_window(window, symmetry, out, detail)`
 
-**In plain words:** Fills a buffer with a window made from a short sum of cosines. Use it to get a Hann, Hamming, Blackman or similar window for `welch` or `stft`.
+**In plain words:** Fills a buffer with a window made from a short sum of cosines. Use it to get a Hann, Hamming, Blackman or similar window for [welch](#welch) or [stft](#stft).
 
 **Inputs:**
 - `window`: the kind, one of `Rectangular`, `Hann`, `Hamming`, `Blackman`, `BlackmanHarris` or `FlatTop`.
@@ -203,7 +203,7 @@ The C and Fortran calls leave every buffer unchanged on error.
 
 `status = dpss(half_bandwidth, count, out, ratios, work, detail)`
 
-**In plain words:** Makes the special windows (tapers) that the `multitaper` functions use. Each one keeps as much of its energy as it can inside a chosen frequency band.
+**In plain words:** Makes the special windows (tapers) that the [multitaper](#multitaper) functions use. Each one keeps as much of its energy as it can inside a chosen frequency band.
 
 **Inputs:**
 - `half_bandwidth`: the time-bandwidth product `n*W`. It is finite and from above 0 to below `n/2`.
@@ -238,7 +238,7 @@ The C and Fortran calls leave every buffer unchanged on error.
 
 `status = welch_u(x, std_dev, rate, window, overlap, detrend, scaling, power, uncertainty_std_dev, bias, degrees_of_freedom, scratch, detail)`
 
-**In plain words:** Does what `welch` does, and also tells you how uncertain each power value is, how much of it is noise, and how many independent pieces of information stand behind it.
+**In plain words:** Does what [welch](#welch) does, and also tells you how uncertain each power value is, how much of it is noise, and how many independent pieces of information stand behind it.
 
 **Inputs:**
 - `x`, `rate`, `window`, `options`, `power`: as for `welch`.
@@ -271,7 +271,7 @@ The C and Fortran calls leave every buffer unchanged on error.
 
 `status = istft(x, window, hop, out, scratch, result, detail)`
 
-**In plain words:** Turns the frames of an `stft` back into a signal. Use it after you change the frames, for example to remove a band.
+**In plain words:** Turns the frames of an [stft](#stft) back into a signal. Use it after you change the frames, for example to remove a band.
 
 **Inputs:**
 - `x`: whole one-sided frames in the layout of `stft`. They are not empty, and each part is finite.
@@ -303,7 +303,7 @@ The C and Fortran calls leave every buffer unchanged on error.
 
 `status = stft_u(x, std_dev, window, hop, out, variance, scratch, result, detail)`
 
-**In plain words:** Does what `stft` does, and also gives the variance of each bin when the samples have independent errors.
+**In plain words:** Does what [stft](#stft) does, and also gives the variance of each bin when the samples have independent errors.
 
 **Inputs:**
 - `x`, `window`, `hop`, `out`, `scratch`: as for `stft`.
@@ -318,7 +318,7 @@ The C and Fortran calls leave every buffer unchanged on error.
 
 `status = analytic_signal_u(x, std_dev, out, variance, scratch, detail)`
 
-**In plain words:** Does what `analytic_signal` does, and also gives the variance of each output when the samples have independent errors.
+**In plain words:** Does what [analytic_signal](#analytic_signal) does, and also gives the variance of each output when the samples have independent errors.
 
 **Inputs:**
 - `x`, `out`: as for `analytic_signal`.
@@ -351,7 +351,7 @@ The C and Fortran calls leave every buffer unchanged on error.
 
 `status = multitaper_adaptive(x, rate, half_bandwidth, taper_count, power, scratch, detail)`
 
-**In plain words:** The same as `multitaper`, but each taper gets a weight at each frequency. Use it when the spectrum has a large range, so that leakage in a poor taper does not spoil the quiet bins.
+**In plain words:** The same as [multitaper](#multitaper), but each taper gets a weight at each frequency. Use it when the spectrum has a large range, so that leakage in a poor taper does not spoil the quiet bins.
 
 **Inputs:** The same as `multitaper`.
 
@@ -411,7 +411,7 @@ The C and Fortran calls leave every buffer unchanged on error.
 
 `status = fast_scratch_len(count, terms, fit_mean, result, detail)`
 
-**In plain words:** Tells you how big the `scratch` buffer for `lomb_scargle_fast` must be.
+**In plain words:** Tells you how big the `scratch` buffer for [lomb_scargle_fast](#lomb_scargle_fast) must be.
 
 **Inputs:**
 - `count`: the number of frequencies. It is at least 2.
@@ -425,7 +425,7 @@ The C and Fortran calls leave every buffer unchanged on error.
 
 `status = lomb_scargle_fast(t, y, std_dev, frequencies, terms, fit_mean, power, scratch, detail)`
 
-**In plain words:** The same result as `lomb_scargle`, computed quickly, when the frequencies are evenly spaced. Use it for a large number of frequencies.
+**In plain words:** The same result as [lomb_scargle](#lomb_scargle), computed quickly, when the frequencies are evenly spaced. Use it for a large number of frequencies.
 
 **Inputs:**
 - `t`, `y`, `std_dev`, `options`, `power`: as for `lomb_scargle`.
@@ -549,6 +549,486 @@ Give the same rate, window, overlap, detrend, and scaling on every call.
 `power` and `scratch` have the lengths and units of `welch`.
 Pass an empty `x` array. The call writes the mean power.
 Invalid options, insufficient archive space, or short result buffers return an error.
+
+### periodogram
+
+**In plain words:** The power spectrum of one short record, with no averaging.
+
+**Call:** `status = periodogram(x, rate, window, detrend, scaling, out, scratch, detail)`
+
+```f90
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), intent(in) :: rate
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: window(:)
+    integer(c_int32_t), intent(in) :: detrend
+    integer(c_int32_t), intent(in) :: scaling
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    type(rm_detail), intent(out) :: detail
+integer(c_int32_t) :: status
+```
+
+**Inputs and units:** `x`: real samples, any unit U; `rate`: samples per second, finite and above 0; `window`: window weights; one segment has this length; `detrend`: `0` (none) or `1` (constant); `scaling`: `density` (U squared per hertz) or `spectrum` (U squared). Outputs: `out`, `scratch` (the caller sets their sizes; `scratch` and `work` are work space); `detail` gets the error.
+
+**Result:** The power values, `floor(length(window) / 2) + 1` of them, from 0 to the Nyquist frequency. The `_f32` form has the same name with `_f32`.
+
+**It fails when:** the length of `x` differs from the window, `rate` is not above 0, a value is not finite, or an option is wrong. `status` is not `RM_OK` and `detail` names the argument; the outputs do not change.
+
+### cross_spectrum
+
+**In plain words:** The power that two signals share at each frequency, with their phase.
+
+**Call:** `status = cross_spectrum(x, y, rate, window, overlap, detrend, scaling, out, scratch, result, detail)`
+
+```f90
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
+    real(RM_REAL_KIND), intent(in) :: rate
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: window(:)
+    integer(c_size_t), intent(in) :: overlap
+    integer(c_int32_t), intent(in) :: detrend
+    integer(c_int32_t), intent(in) :: scaling
+    type(rm_complex_f64), contiguous, target, intent(inout) :: out(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    integer(c_size_t), contiguous, target, intent(inout) :: result(:)
+    type(rm_detail), intent(out) :: detail
+integer(c_int32_t) :: status
+```
+
+**Inputs and units:** `x`: real samples, any unit U; `y`: real samples (in a two-signal function: the same length as `x`); `rate`: samples per second, finite and above 0; `window`: window weights; one segment has this length; `overlap`: samples shared by two segments, less than the window length (default 0); `detrend`: `0` (none) or `1` (constant); `scaling`: `density` (U squared per hertz) or `spectrum` (U squared). Outputs: `out`, `scratch`, `result` (the caller sets their sizes; `scratch` and `work` are work space); `detail` gets the error.
+
+**Result:** The complex cross power `mean(conj(X) * Y)`, `floor(length(window) / 2) + 1` bins. A `y` that lags `x` has a negative phase. The `_f32` form has the same name with `_f32`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `status` is not `RM_OK` and `detail` names the argument; the outputs do not change.
+
+### coherence
+
+**In plain words:** How well `y` follows `x` through a fixed linear link at each frequency: 0 to 1.
+
+**Call:** `status = coherence(x, y, rate, window, overlap, detrend, scaling, out, scratch, result, detail)`
+
+```f90
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
+    real(RM_REAL_KIND), intent(in) :: rate
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: window(:)
+    integer(c_size_t), intent(in) :: overlap
+    integer(c_int32_t), intent(in) :: detrend
+    integer(c_int32_t), intent(in) :: scaling
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    integer(c_size_t), contiguous, target, intent(inout) :: result(:)
+    type(rm_detail), intent(out) :: detail
+integer(c_int32_t) :: status
+```
+
+**Inputs and units:** `x`: real samples, any unit U; `y`: real samples (in a two-signal function: the same length as `x`); `rate`: samples per second, finite and above 0; `window`: window weights; one segment has this length; `overlap`: samples shared by two segments, less than the window length (default 0); `detrend`: `0` (none) or `1` (constant); `scaling`: `density` (U squared per hertz) or `spectrum` (U squared). Outputs: `out`, `scratch`, `result` (the caller sets their sizes; `scratch` and `work` are work space); `detail` gets the error.
+
+**Result:** Real values from 0 to 1, with no unit, one for each bin. A bin with zero power gives 0. The `_f32` form has the same name with `_f32`.
+
+**It fails when:** fewer than two segments fit (one segment always gives 1), or for a reason of `cross_spectrum`. `status` is not `RM_OK` and `detail` names the argument; the outputs do not change.
+
+### transfer_h1
+
+**In plain words:** The gain and phase of a system from its input `x` to its output `y`, best when noise is in the output.
+
+**Call:** `status = transfer_h1(x, y, rate, window, overlap, detrend, scaling, out, scratch, result, detail)`
+
+```f90
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
+    real(RM_REAL_KIND), intent(in) :: rate
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: window(:)
+    integer(c_size_t), intent(in) :: overlap
+    integer(c_int32_t), intent(in) :: detrend
+    integer(c_int32_t), intent(in) :: scaling
+    type(rm_complex_f64), contiguous, target, intent(inout) :: out(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    integer(c_size_t), contiguous, target, intent(inout) :: result(:)
+    type(rm_detail), intent(out) :: detail
+integer(c_int32_t) :: status
+```
+
+**Inputs and units:** `x`: real samples, any unit U; `y`: real samples (in a two-signal function: the same length as `x`); `rate`: samples per second, finite and above 0; `window`: window weights; one segment has this length; `overlap`: samples shared by two segments, less than the window length (default 0); `detrend`: `0` (none) or `1` (constant); `scaling`: `density` (U squared per hertz) or `spectrum` (U squared). Outputs: `out`, `scratch`, `result` (the caller sets their sizes; `scratch` and `work` are work space); `detail` gets the error.
+
+**Result:** The complex transfer function `Pxy / Pxx`, in unit of `y` per unit of `x`. A bin with `Pxx = 0` gives 0. The `_f32` form has the same name with `_f32`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `status` is not `RM_OK` and `detail` names the argument; the outputs do not change.
+
+### transfer_h2
+
+**In plain words:** The same system estimate, best when noise is in the input.
+
+**Call:** `status = transfer_h2(x, y, rate, window, overlap, detrend, scaling, out, scratch, result, detail)`
+
+```f90
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: x(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
+    real(RM_REAL_KIND), intent(in) :: rate
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: window(:)
+    integer(c_size_t), intent(in) :: overlap
+    integer(c_int32_t), intent(in) :: detrend
+    integer(c_int32_t), intent(in) :: scaling
+    type(rm_complex_f64), contiguous, target, intent(inout) :: out(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: scratch(:)
+    integer(c_size_t), contiguous, target, intent(inout) :: result(:)
+    type(rm_detail), intent(out) :: detail
+integer(c_int32_t) :: status
+```
+
+**Inputs and units:** `x`: real samples, any unit U; `y`: real samples (in a two-signal function: the same length as `x`); `rate`: samples per second, finite and above 0; `window`: window weights; one segment has this length; `overlap`: samples shared by two segments, less than the window length (default 0); `detrend`: `0` (none) or `1` (constant); `scaling`: `density` (U squared per hertz) or `spectrum` (U squared). Outputs: `out`, `scratch`, `result` (the caller sets their sizes; `scratch` and `work` are work space); `detail` gets the error.
+
+**Result:** The complex transfer function `Pyy / Pyx`, in unit of `y` per unit of `x`. A bin with `Pxy = 0` gives 0. The `_f32` form has the same name with `_f32`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `status` is not `RM_OK` and `detail` names the argument; the outputs do not change.
+
+### cross_spectrum_scratch_len
+
+**In plain words:** How many `scratch` entries the functions above need for segments of length `n`: `Some(2n)` for `f64`, `Some(6n)` for `f32`, `None` if the size overflows.
+
+**Call:** `status = cross_spectrum_scratch_len(n, result, detail)`
+
+```f90
+    integer(c_size_t), intent(in) :: n
+    integer(c_size_t), contiguous, target, intent(inout) :: result(:)
+    type(rm_detail), intent(out) :: detail
+integer(c_int32_t) :: status
+```
+
+**Inputs and units:** `n`: segment length, a whole number. Outputs: `result` (the caller sets their sizes; `scratch` and `work` are work space); `detail` gets the error.
+
+**Result:** The number of work values that the cross spectrum functions need for a segment of length `n`: `2 n` for double precision. The `_f32` form has the same name with `_f32`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `status` is not `RM_OK` and `detail` names the argument; the outputs do not change.
+
+### structure_function
+
+**In plain words:** Measures how much a light curve changes between two times that are a given lag apart, with the noise taken out. The times can be uneven and in any order.
+
+**Call:** `status = structure_function(t, y, std_dev, lag_edges, estimator, squared, pairs, work, detail)`
+
+```f90
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: t(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: lag_edges(:)
+    integer(c_int32_t), intent(in) :: estimator
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: squared(:)
+    integer(c_int64_t), contiguous, target, intent(inout) :: pairs(:)
+    real(c_double), contiguous, target, intent(inout) :: work(:)
+    type(rm_detail), intent(out) :: detail
+integer(c_int32_t) :: status
+```
+
+**Inputs and units:** `t`: times, finite, in one time unit; `y`: real samples (in a two-signal function: the same length as `x`); `std_dev`: standard deviation of each sample, 0 or more; `lag_edges`: lag bin edges in the time unit, finite, 0 or more, strictly increasing; m + 1 edges give m bins; `estimator`: `root_mean_square` or `mean_absolute`; `pairs`: number of pairs, 4 or more. Outputs: `squared`, `pairs`, `work` (the caller sets their sizes; `scratch` and `work` are work space); `detail` gets the error.
+
+**Result:** The squared structure function of each lag bin, in the unit of `y` squared (noise taken out; it can be negative), and the number of pairs of each bin. A bin with no pair gives 0. The `_f32` form has the same name with `_f32`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `status` is not `RM_OK` and `detail` names the argument; the outputs do not change.
+
+### interpolated_cross_correlation
+
+**In plain words:** For each lag, finds how well series `b` matches series `a` shifted by that lag. A positive lag means that `b` follows `a`.
+
+**Call:** `status = interpolated_cross_correlation(t_a, a, t_b, b, lags, mode, min_pairs, correlation, pairs, detail)`
+
+```f90
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: t_a(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: a(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: t_b(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: b(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: lags(:)
+    integer(c_int32_t), intent(in) :: mode
+    integer(c_size_t), intent(in) :: min_pairs
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: correlation(:)
+    integer(c_size_t), contiguous, target, intent(inout) :: pairs(:)
+    type(rm_detail), intent(out) :: detail
+integer(c_int32_t) :: status
+```
+
+**Inputs and units:** `t_a`: times of series a; `a`: samples of series a; `t_b`: times of series b; `b`: samples of series b; `lags`: lags in the time unit; `mode`: `first`, `second` or `both`; `min_pairs`: least number of pairs for a lag, 3 or more; `pairs`: number of pairs, 4 or more. Outputs: `correlation`, `pairs` (the caller sets their sizes; `scratch` and `work` are work space); `detail` gets the error.
+
+**Result:** The correlation at each lag (no unit, -1 to 1) and the number of pairs. A positive lag means that `b` follows `a`. The `_f32` form has the same name with `_f32`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `status` is not `RM_OK` and `detail` names the argument; the outputs do not change.
+
+### discrete_correlation
+
+**In plain words:** Correlates two uneven series without interpolation. Each pair of samples falls in a lag bin; the bin value is the mean of the normalized products.
+
+**Call:** `status = discrete_correlation(t_a, a, std_dev_a, t_b, b, std_dev_b, lag_edges, correlation, std_err, pairs, work, detail)`
+
+```f90
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: t_a(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: a(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev_a(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: t_b(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: b(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev_b(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: lag_edges(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: correlation(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: std_err(:)
+    integer(c_int64_t), contiguous, target, intent(inout) :: pairs(:)
+    real(c_double), contiguous, target, intent(inout) :: work(:)
+    type(rm_detail), intent(out) :: detail
+integer(c_int32_t) :: status
+```
+
+**Inputs and units:** `t_a`: times of series a; `a`: samples of series a; `std_dev_a`: errors of a; `t_b`: times of series b; `b`: samples of series b; `std_dev_b`: errors of b; `lag_edges`: lag bin edges in the time unit, finite, 0 or more, strictly increasing; m + 1 edges give m bins; `pairs`: number of pairs, 4 or more. Outputs: `correlation`, `std_err`, `pairs`, `work` (the caller sets their sizes; `scratch` and `work` are work space); `detail` gets the error.
+
+**Result:** The correlation of each lag bin (no unit), its standard error and the number of pairs. The `_f32` form has the same name with `_f32`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `status` is not `RM_OK` and `detail` names the argument; the outputs do not change.
+
+### excess_variance
+
+**In plain words:** Measures how much a light curve varies beyond what its measurement errors explain: the excess variance, the normalised excess variance and the fractional variability `F_var` (Vaughan et al. 2003, Eq. 6, 8-11, B2).
+
+**Call:** `status = excess_variance(y, std_dev, out, detail)`
+
+```f90
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+integer(c_int32_t) :: status
+```
+
+**Inputs and units:** `y`: real samples (in a two-signal function: the same length as `x`); `std_dev`: standard deviation of each sample, 0 or more. Outputs: `out` (the caller sets their sizes; `scratch` and `work` are work space); `detail` gets the error.
+
+**Result:** The mean, the variance, the noise variance, the excess variance (unit of `y` squared), the normalized excess variance with its error, and the fractional variability with its error. The fractional variability is missing when the excess variance is not above 0. The `_f32` form has the same name with `_f32`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `status` is not `RM_OK` and `detail` names the argument; the outputs do not change.
+
+### correlation_interval
+
+**In plain words:** The lower and upper error of a correlation coefficient, found from the number of pairs behind it.
+
+**Call:** `status = correlation_interval(r, pairs, out, detail)`
+
+```f90
+    real(RM_REAL_KIND), intent(in) :: r
+    integer(c_size_t), intent(in) :: pairs
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+integer(c_int32_t) :: status
+```
+
+**Inputs and units:** `r`: correlation coefficient, finite, with |r| below 1; `pairs`: number of pairs, 4 or more. Outputs: `pairs`, `out` (the caller sets their sizes; `scratch` and `work` are work space); `detail` gets the error.
+
+**Result:** The lower error and the upper error of `r`, with no unit. The `_f32` form has the same name with `_f32`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `status` is not `RM_OK` and `detail` names the argument; the outputs do not change.
+
+### drw_covariance
+
+**In plain words:** The covariance `sigma^2 exp(-|lag| / tau)` of the walk at a lag. `drw_covariance_u` adds the first-order standard uncertainty from those of `std_dev` and `tau`.
+
+**Call:** `status = drw_covariance(x, std_dev, tau, out, detail)`
+
+```f90
+    real(RM_REAL_KIND), intent(in) :: x
+    real(RM_REAL_KIND), intent(in) :: std_dev
+    real(RM_REAL_KIND), intent(in) :: tau
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+integer(c_int32_t) :: status
+```
+
+**Inputs and units:** `x`: real samples, any unit U; `std_dev`: standard deviation of each sample, 0 or more; `tau`: damping time, above 0, in the time unit. Outputs: `out` (the caller sets their sizes; `scratch` and `work` are work space); `detail` gets the error.
+
+**Result:** The covariance `std_dev^2 exp(-lag / tau)`, in the unit of `y` squared. The `_f32` form has the same name with `_f32`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `status` is not `RM_OK` and `detail` names the argument; the outputs do not change.
+
+### drw_structure_function
+
+**In plain words:** The structure function `sqrt(2) sigma sqrt(1 - exp(-|lag| / tau))`. It uses `expm1`, so a short lag keeps its accuracy. `drw_structure_function_u` adds the uncertainty; at lag 0 both are 0.
+
+**Call:** `status = drw_structure_function(x, std_dev, tau, out, detail)`
+
+```f90
+    real(RM_REAL_KIND), intent(in) :: x
+    real(RM_REAL_KIND), intent(in) :: std_dev
+    real(RM_REAL_KIND), intent(in) :: tau
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+integer(c_int32_t) :: status
+```
+
+**Inputs and units:** `x`: real samples, any unit U; `std_dev`: standard deviation of each sample, 0 or more; `tau`: damping time, above 0, in the time unit. Outputs: `out` (the caller sets their sizes; `scratch` and `work` are work space); `detail` gets the error.
+
+**Result:** The structure function of the walk at `lag`, in the unit of `y`. The `_f32` form has the same name with `_f32`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `status` is not `RM_OK` and `detail` names the argument; the outputs do not change.
+
+### drw_power
+
+**In plain words:** The one-sided power density `4 sigma^2 tau / (1 + (2 pi tau f)^2)`, with the scaling of `Scaling::Density`. `drw_power_u` adds the uncertainty.
+
+**Call:** `status = drw_power(x, std_dev, tau, out, detail)`
+
+```f90
+    real(RM_REAL_KIND), intent(in) :: x
+    real(RM_REAL_KIND), intent(in) :: std_dev
+    real(RM_REAL_KIND), intent(in) :: tau
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+integer(c_int32_t) :: status
+```
+
+**Inputs and units:** `x`: real samples, any unit U; `std_dev`: standard deviation of each sample, 0 or more; `tau`: damping time, above 0, in the time unit. Outputs: `out` (the caller sets their sizes; `scratch` and `work` are work space); `detail` gets the error.
+
+**Result:** The power spectrum of the walk at `frequency`, in the unit of `y` squared times the time unit. The `_f32` form has the same name with `_f32`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `status` is not `RM_OK` and `detail` names the argument; the outputs do not change.
+
+### bending_power_law
+
+**In plain words:** `bending_power_law(frequency, amplitude, bend_frequency, slope_low, slope_high)` is `amplitude x^(-slope_low) / (1 + x^(slope_high - slope_low))` with `x = frequency / bend_frequency`; at the bend it is `amplitude / 2`. `broken_power_law` is `amplitude x^(-slope_low)` for `x <= 1` and `amplitude x^(-slope_high)` above. A positive slope is a falling spectrum.
+
+**Call:** `status = bending_power_law(frequency, amplitude, knee_frequency, slope_low, slope_high, out, detail)`
+
+```f90
+    real(RM_REAL_KIND), intent(in) :: frequency
+    real(RM_REAL_KIND), intent(in) :: amplitude
+    real(RM_REAL_KIND), intent(in) :: knee_frequency
+    real(RM_REAL_KIND), intent(in) :: slope_low
+    real(RM_REAL_KIND), intent(in) :: slope_high
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+integer(c_int32_t) :: status
+```
+
+**Inputs and units:** `frequency`: frequency, 0 or more, in the inverse of the time unit; `amplitude`: amplitude of the power law; `knee_frequency`: knee or break frequency, above 0; `slope_low`: slope below the knee; `slope_high`: slope above the knee. Outputs: `out` (the caller sets their sizes; `scratch` and `work` are work space); `detail` gets the error.
+
+**Result:** The bending power law at `frequency`. The `_f32` form has the same name with `_f32`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `status` is not `RM_OK` and `detail` names the argument; the outputs do not change.
+
+### broken_power_law
+
+**In plain words:** `bending_power_law(frequency, amplitude, bend_frequency, slope_low, slope_high)` is `amplitude x^(-slope_low) / (1 + x^(slope_high - slope_low))` with `x = frequency / bend_frequency`; at the bend it is `amplitude / 2`. `broken_power_law` is `amplitude x^(-slope_low)` for `x <= 1` and `amplitude x^(-slope_high)` above. A positive slope is a falling spectrum.
+
+**Call:** `status = broken_power_law(frequency, amplitude, knee_frequency, slope_low, slope_high, out, detail)`
+
+```f90
+    real(RM_REAL_KIND), intent(in) :: frequency
+    real(RM_REAL_KIND), intent(in) :: amplitude
+    real(RM_REAL_KIND), intent(in) :: knee_frequency
+    real(RM_REAL_KIND), intent(in) :: slope_low
+    real(RM_REAL_KIND), intent(in) :: slope_high
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+integer(c_int32_t) :: status
+```
+
+**Inputs and units:** `frequency`: frequency, 0 or more, in the inverse of the time unit; `amplitude`: amplitude of the power law; `knee_frequency`: knee or break frequency, above 0; `slope_low`: slope below the knee; `slope_high`: slope above the knee. Outputs: `out` (the caller sets their sizes; `scratch` and `work` are work space); `detail` gets the error.
+
+**Result:** The broken power law at `frequency`. The `_f32` form has the same name with `_f32`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `status` is not `RM_OK` and `detail` names the argument; the outputs do not change.
+
+### drw_log_likelihood
+
+**In plain words:** The exact natural logarithm of the Gaussian likelihood of samples at uneven times with independent errors, in O(n) time and constant memory. `std_dev` has one value or one for each sample.
+
+**Call:** `status = drw_log_likelihood(t, y, std_dev, mean, walk_std_dev, tau, out, detail)`
+
+```f90
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: t(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev(:)
+    real(RM_REAL_KIND), intent(in) :: mean
+    real(RM_REAL_KIND), intent(in) :: walk_std_dev
+    real(RM_REAL_KIND), intent(in) :: tau
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+integer(c_int32_t) :: status
+```
+
+**Inputs and units:** `t`: times, finite, in one time unit; `y`: real samples (in a two-signal function: the same length as `x`); `std_dev`: standard deviation of each sample, 0 or more; `mean`: mean of the light curve, in the unit of `y`; `walk_std_dev`: standard deviation of the walk, above 0, in the unit of `y`; `tau`: damping time, above 0, in the time unit. Outputs: `out` (the caller sets their sizes; `scratch` and `work` are work space); `detail` gets the error.
+
+**Result:** The log-likelihood of the light curve, with no unit. The `_f32` form has the same name with `_f32`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `status` is not `RM_OK` and `detail` names the argument; the outputs do not change.
+
+### drw_fit_mean
+
+**In plain words:** The best constant mean for a given walk (generalized least squares), its standard error and the log-likelihood there, in O(n) time.
+
+**Call:** `status = drw_fit_mean(t, y, std_dev, walk_std_dev, tau, out, detail)`
+
+```f90
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: t(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev(:)
+    real(RM_REAL_KIND), intent(in) :: walk_std_dev
+    real(RM_REAL_KIND), intent(in) :: tau
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+integer(c_int32_t) :: status
+```
+
+**Inputs and units:** `t`: times, finite, in one time unit; `y`: real samples (in a two-signal function: the same length as `x`); `std_dev`: standard deviation of each sample, 0 or more; `walk_std_dev`: standard deviation of the walk, above 0, in the unit of `y`; `tau`: damping time, above 0, in the time unit. Outputs: `out` (the caller sets their sizes; `scratch` and `work` are work space); `detail` gets the error.
+
+**Result:** The best constant mean, its standard error and the log-likelihood. The `_f32` form has the same name with `_f32`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `status` is not `RM_OK` and `detail` names the argument; the outputs do not change.
+
+### drw_simulate
+
+**In plain words:** One light curve of the walk at the given times by the exact step, with a fixed generator (`SplitMix64` and Box-Muller), so each language gives the same numbers for one seed. The generator is not for security. `[0.0]` as `std_dev` gives a curve without measurement noise.
+
+**Call:** `status = drw_simulate(t, std_dev, mean, walk_std_dev, tau, seed, out, detail)`
+
+```f90
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: t(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev(:)
+    real(RM_REAL_KIND), intent(in) :: mean
+    real(RM_REAL_KIND), intent(in) :: walk_std_dev
+    real(RM_REAL_KIND), intent(in) :: tau
+    integer(c_int64_t), intent(in) :: seed
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+integer(c_int32_t) :: status
+```
+
+**Inputs and units:** `t`: times, finite, in one time unit; `std_dev`: standard deviation of each sample, 0 or more; `mean`: mean of the light curve, in the unit of `y`; `walk_std_dev`: standard deviation of the walk, above 0, in the unit of `y`; `tau`: damping time, above 0, in the time unit; `seed`: whole number, 0 to 2^53; the same seed gives the same values. Outputs: `out` (the caller sets their sizes; `scratch` and `work` are work space); `detail` gets the error.
+
+**Result:** One simulated light curve at the times `t`; the same seed gives the same values. The `_f32` form has the same name with `_f32`.
+
+**It fails when:** a length is wrong, a value is not finite, or a value is out of its limit. The error names the argument. `status` is not `RM_OK` and `detail` names the argument; the outputs do not change.
+
+### Example of the new functions
+
+Save this as `app/main.f90` in your fpm application. Run it with `fpm run`.
+
+```fortran2
+program example
+  use, intrinsic :: iso_c_binding
+  use ricemath_spectral_est
+  implicit none
+  real(c_double), target :: x(4), window(4), power(3), scratch(12), z(1)
+  type(rm_detail) :: detail
+  integer(c_int32_t) :: status
+  x = 1.0_c_double
+  window = 1.0_c_double
+  status = periodogram(x, 2.0_c_double, window, 0_c_int32_t, 0_c_int32_t, power, scratch, detail)
+  if (status /= RM_OK) stop 1
+  print '(F3.1,2(1X,F3.1))', power
+  status = drw_covariance(0.0_c_double, 1.0_c_double, 4.0_c_double, z, detail)
+  if (status /= RM_OK) stop 1
+  print '(F3.1)', z(1)
+end program example
+```
+
+Output:
+
+```text2
+2.0 0.0 0.0
+1.0
+```
 
 ## Release notes
 

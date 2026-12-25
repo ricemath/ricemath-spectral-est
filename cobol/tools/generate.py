@@ -523,14 +523,15 @@ def sections():
     """Return the plain-word parts of each function page of docs/pages/functions.md."""
     text = (ROOT / 'docs/pages/functions.md').read_text()
     found = {}
-    for title, body in re.findall(r'^### (.+?)\n(.*?)(?=^##? |\Z)', text, re.DOTALL | re.MULTILINE):
+    for title, body in re.findall(r'^### (.+?)\n(.*?)(?=^#{1,3} |\Z)', text, re.DOTALL | re.MULTILINE):
         keep, on = [], False
         for line in body.split('\n'):
             if line.startswith('**'):
                 on = line.split(':')[0] in ('**In plain words', '**Inputs', '**Result', '**It fails when')
             if on:
                 keep.append(line)
-        found[title.strip()] = '\n'.join(keep).strip()
+        for name in title.strip().split(' and '):
+            found[name] = '\n'.join(keep).strip()
     return found
 
 

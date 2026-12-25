@@ -96,6 +96,9 @@ with their standard uncertainties. It throws an `input` error at a value that is
 | `falseAlarmProbability(power, samples, options)` | probability of a power by chance. |
 | `toneFrequency(x, options)` | frequency in cycles per sample. With `stdDev`: `{ frequency, stdDev }`. |
 | `naff(x, count)` | `count` tone frequencies, strongest first. |
+| `periodogram(x, rate, window, options)` | power of one segment, no averaging. |
+| `crossSpectrum`, `coherence`, `transferH1`, `transferH2` `(x, y, rate, window, options)` | `{ segments, values }`; complex values are interleaved real and imaginary parts. |
+| `crossSpectrumScratchLen(n)` | work size of the two-signal functions. |
 | `structureFunction(t, y, stdDev, lagEdges, estimator)` | `{ squared, pairs }` of a light curve; `estimator` is `rms` or `mean-abs`. |
 | `interpolatedCrossCorrelation(tA, a, tB, b, lags, options)` | `{ correlation, pairs }`. Options: `mode` (`first`, `second`, `both`), `minPairs` (3). |
 | `discreteCorrelation(tA, a, stdDevA, tB, b, stdDevB, lagEdges)` | `{ correlation, stdErr, pairs }`. |
@@ -110,3 +113,95 @@ The light-curve functions are written in JavaScript and work without `init`. `wa
 The streaming Welch state of the Rust crate is not part of this package.
 
 The gate runs `wasm/build-npm.sh`, then `node --test wasm/tests/package.mjs` and `cargo test -p ricemath-spectral-est-wasm`, which replays the fixtures under Node. A missing `node`, `npm` or wasm target fails the gate.
+
+### periodogram
+
+**In plain words:** The power spectrum of one short record, with no averaging.
+
+**Call:** `periodogram(x, rate, window, options?) -> Float64Array`
+
+**Inputs and units:** `x` has the length of `window` (any unit U). `rate` is in hertz. `options`: `detrend` (`constant` or `none`), `scaling` (`density` is U squared per hertz, `spectrum` is U squared).
+
+**Result:** A `Float64Array` of `window.length / 2 + 1` power values, from 0 to the Nyquist frequency.
+
+**It fails when:** the segment length is not valid, `x` and `y` have different lengths, a value is not finite, or the window is wrong. The function throws a `SpectralEstError` (see Errors).
+
+### cross_spectrum
+
+**In plain words:** The power that two signals share at each frequency, with their phase.
+
+**Call:** `crossSpectrum(x, y, rate, window, options?) -> { segments, values }`
+
+**Inputs and units:** `x` and `y` are real numbers of the same length (any unit U). `rate` is in hertz. `window` has the length of one segment. `options`: `overlap` (0), `detrend` (`constant` or `none`), `scaling` (`density` or `spectrum`). Units: unit of `x` times unit of `y`, per hertz or not.
+
+**Result:** `segments` is the number of segments. `values` is a `Float64Array` of interleaved real and imaginary parts, `window.length / 2 + 1` complex bins. A `y` that lags `x` has a negative phase.
+
+**It fails when:** the segment length is not valid, `x` and `y` have different lengths, a value is not finite, or the window is wrong. The function throws a `SpectralEstError` (see Errors).
+
+### coherence
+
+**In plain words:** How well `y` follows `x` through a fixed linear link at each frequency: 0 to 1.
+
+**Call:** `coherence(x, y, rate, window, options?) -> { segments, values }`
+
+**Inputs and units:** `x` and `y` are real numbers of the same length (any unit U). `rate` is in hertz. `window` has the length of one segment. `options`: `overlap` (0), `detrend` (`constant` or `none`), `scaling` (`density` or `spectrum`).
+
+**Result:** `values` has `window.length / 2 + 1` real numbers from 0 to 1, with no unit. A bin with zero power gives 0.
+
+**It fails when:** At least two segments are needed; one segment is an error. The other errors are those of `crossSpectrum`.
+
+### transfer_h1
+
+**In plain words:** The gain and phase of a system from its input `x` to its output `y`, best when noise is in the output.
+
+**Call:** `transferH1(x, y, rate, window, options?) -> { segments, values }`
+
+**Inputs and units:** `x` and `y` are real numbers of the same length (any unit U). `rate` is in hertz. `window` has the length of one segment. `options`: `overlap` (0), `detrend` (`constant` or `none`), `scaling` (`density` or `spectrum`).
+
+**Result:** `values` has interleaved real and imaginary parts of `Pxy / Pxx`, in unit of `y` per unit of `x`. A bin with zero `Pxx` gives 0.
+
+**It fails when:** The errors of `crossSpectrum`.
+
+### transfer_h2
+
+**In plain words:** The same system estimate, best when noise is in the input.
+
+**Call:** `transferH2(x, y, rate, window, options?) -> { segments, values }`
+
+**Inputs and units:** `x` and `y` are real numbers of the same length (any unit U). `rate` is in hertz. `window` has the length of one segment. `options`: `overlap` (0), `detrend` (`constant` or `none`), `scaling` (`density` or `spectrum`).
+
+**Result:** `values` has interleaved real and imaginary parts of `Pyy / Pyx`, in unit of `y` per unit of `x`. A bin with `Pxy = 0` gives 0.
+
+**It fails when:** The errors of `crossSpectrum`.
+
+### cross_spectrum_scratch_len
+
+**In plain words:** How many `scratch` entries the functions above need for segments of length `n`: `Some(2n)` for `f64`, `Some(6n)` for `f32`, `None` if the size overflows.
+
+**Call:** `crossSpectrumScratchLen(n) -> number`
+
+**Inputs and units:** `n` is the segment length (a whole number).
+
+**Result:** The number of work values that the cross spectrum functions need for one segment. It is `2 n`.
+
+**It fails when:** `n` is not a whole number of 0 or more.
+
+### Example of the two-signal functions
+
+```js
+import { initSync, periodogram, crossSpectrum, crossSpectrumScratchLen } from '@ricemath/spectral-est';
+import { readFileSync } from 'node:fs';
+
+initSync(readFileSync('ricemath_spectral_est.wasm'));
+const window = [1, 1, 1, 1];
+console.log(periodogram([1, 1, 1, 1], 2, window, { detrend: 'none' }));
+const r = crossSpectrum([1, 1, 1, 1], [2, 2, 2, 2], 2, window, { detrend: 'none' });
+console.log(r.segments, r.values);
+console.log(crossSpectrumScratchLen(8));
+```
+
+```text
+Float64Array(3) [ 2, 0, 0 ]
+1 Float64Array(6) [ 4, 0, 0, 0, 0, 0 ]
+16
+```
