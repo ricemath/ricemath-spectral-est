@@ -53,6 +53,23 @@ func lcSameLength(name string, expected, found int) error {
 	return nil
 }
 
+func lcAtLeast(name string, expected, found int) error {
+	if found < expected {
+		return &LengthError{Name: name, Expected: expected, Found: found}
+	}
+	return nil
+}
+
+// lcFirst gives the first error of the list. The checks have no side effects.
+func lcFirst(errs ...error) error {
+	for _, err := range errs {
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func lcSigma[T Float](s []T, i int) float64 {
 	if len(s) == 1 {
 		return toF64(s[0])
@@ -85,9 +102,14 @@ func lcCheckEdges[T Float](edges []T, allowNegative bool) error {
 	if !allowNegative && edges[0] < 0 {
 		return lcInvalid("lag_edges", "each edge must be 0 or more")
 	}
-	for i := 0; i+1 < len(edges); i++ {
-		if edges[i] >= edges[i+1] || math.IsNaN(float64(edges[i])) || math.IsNaN(float64(edges[i+1])) {
-			return lcInvalid("lag_edges", "the edges must increase strictly")
+	return lcIncreasing("lag_edges", "the edges must increase strictly", edges)
+}
+
+// lcIncreasing checks that the values increase strictly (a NaN does not).
+func lcIncreasing[T Float](name, reason string, v []T) error {
+	for i := 0; i+1 < len(v); i++ {
+		if !(v[i] < v[i+1]) {
+			return lcInvalid(name, reason)
 		}
 	}
 	return nil
@@ -141,33 +163,16 @@ func lcStructureFinish[T Float](squared []T, pairs []uint64, work []float64, est
 func StructureFunction[T Float](t, y, stdDev, lagEdges []T, estimator StructureEstimator,
 	squared []T, pairs []uint64, work []float64,
 ) error {
-	if err := lcSameLength("y", len(t), len(y)); err != nil {
-		return err
-	}
-	if len(t) < 2 {
-		return lcInvalid("t", "at least 2 samples are needed")
-	}
-	if err := lcAllFinite("t", t); err != nil {
-		return err
-	}
-	if err := lcAllFinite("y", y); err != nil {
-		return err
-	}
-	if err := lcCheckStdDev("std_dev", stdDev, len(t)); err != nil {
-		return err
-	}
-	if err := lcCheckEdges(lagEdges, false); err != nil {
-		return err
-	}
 	m := len(lagEdges) - 1
-	if err := lcSameLength("squared", m, len(squared)); err != nil {
+	if err := lcFirst(
+		lcCheckSeries("t", t, "y", y),
+		lcCheckStdDev("std_dev", stdDev, len(t)),
+		lcCheckEdges(lagEdges, false),
+		lcSameLength("squared", m, len(squared)),
+		lcSameLength("pairs", m, len(pairs)),
+		lcAtLeast("work", 3*m, len(work)),
+	); err != nil {
 		return err
-	}
-	if err := lcSameLength("pairs", m, len(pairs)); err != nil {
-		return err
-	}
-	if len(work) < 3*m {
-		return &LengthError{Name: "work", Expected: 3 * m, Found: len(work)}
 	}
 	work = work[:3*m]
 	lcZero(work, pairs)
@@ -192,16 +197,10 @@ func StructureFunction[T Float](t, y, stdDev, lagEdges []T, estimator StructureE
 }
 
 func lcCheckSeries[T Float](tn string, t []T, yn string, y []T) error {
-	if err := lcSameLength(yn, len(t), len(y)); err != nil {
-		return err
-	}
-	if len(t) < 2 {
+	if len(t) == len(y) && len(t) < 2 {
 		return lcInvalid(tn, "at least 2 samples are needed")
 	}
-	if err := lcAllFinite(tn, t); err != nil {
-		return err
-	}
-	return lcAllFinite(yn, y)
+	return lcFirst(lcSameLength(yn, len(t), len(y)), lcAllFinite(tn, t), lcAllFinite(yn, y))
 }
 
 // lcInterpolate gives the linear interpolation of (ts, ys) at x, and false
@@ -258,32 +257,19 @@ func lcPass[T Float](ts, ys, tq, yq []T, shift float64, minPairs int) (float64, 
 func InterpolatedCrossCorrelation[T Float](tA, a, tB, b, lags []T, mode Interpolate,
 	minPairs int, correlation []T, pairs []int,
 ) error {
-	if err := lcCheckSeries("t_a", tA, "a", a); err != nil {
-		return err
-	}
-	if err := lcCheckSeries("t_b", tB, "b", b); err != nil {
-		return err
-	}
-	for _, s := range []struct {
-		name string
-		t    []T
-	}{{"t_a", tA}, {"t_b", tB}} {
-		for i := 0; i+1 < len(s.t); i++ {
-			if s.t[i] >= s.t[i+1] || math.IsNaN(float64(s.t[i])) || math.IsNaN(float64(s.t[i+1])) {
-				return lcInvalid(s.name, "the times must increase strictly")
-			}
-		}
-	}
-	if err := lcAllFinite("lags", lags); err != nil {
+	if err := lcFirst(
+		lcCheckSeries("t_a", tA, "a", a),
+		lcCheckSeries("t_b", tB, "b", b),
+		lcIncreasing("t_a", tA),
+		lcIncreasing("t_b", tB),
+		lcAllFinite("lags", lags),
+	); err != nil {
 		return err
 	}
 	if minPairs < 3 {
 		return lcInvalid("min_pairs", "must be 3 or more")
 	}
-	if err := lcSameLength("correlation", len(lags), len(correlation)); err != nil {
-		return err
-	}
-	if err := lcSameLength("pairs", len(lags), len(pairs)); err != nil {
+	if err := lcFirst(lcSameLength("correlation", len(lags), len(correlation)), lcSameLength("pairs", len(lags), len(pairs))); err != nil {
 		return err
 	}
 	for i, l := range lags {
