@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a run example with real printed output for each of the 24 Ada functions that had none (`ada/examples/function_examples.adb`, `docs/ada.md`). The Ada test `each function has an example` runs the program and compares its output with the page.
+
 - Add the cross-spectrum functions (`periodogram`, `cross_spectrum`, `coherence`, `transfer_h1`, `transfer_h2`, `cross_spectrum_scratch_len`) to WebAssembly/JavaScript and the Excel add-in, with replay tests of `tests/fixtures/cross.tsv` and the `cross` module in the JavaScript coverage test.
 
 - Add the light-curve statistics and the damped random walk functions to Go and JavaScript (`go/lightcurve.go`, `go/drw.go`, `wasm/js/lightcurve.js`). Add the same functions to Ada (`Ricemath_Spectral_Est.Lightcurve`) and the Excel add-in (18 new functions).
