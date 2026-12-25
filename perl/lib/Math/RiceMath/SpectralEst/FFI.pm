@@ -145,7 +145,7 @@ sub _float_fields {
 sub _layout {
     my ( $slots, $prec ) = @_;
     my $float  = $prec eq 'f32' ? 'float' : 'double';
-    my %scalar = ( F => $float, S => 'size_t', U => 'uint32' );
+    my %scalar = ( F => $float, S => 'size_t', U => 'uint32', N => 'uint64' );
     my @fields;
     for my $slot ( @{$slots} ) {
         my ( $name, $kind ) = @{$slot};
