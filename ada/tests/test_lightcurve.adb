@@ -2,6 +2,7 @@ with Ada.Directories;
 with AUnit.Assertions;
 with Fixture_Reader;
 with Interfaces;
+with Ricemath_Spectral_Est.Float_Ops;
 with Ricemath_Spectral_Est.Lightcurve;
 
 package body Test_Lightcurve is
@@ -11,6 +12,7 @@ package body Test_Lightcurve is
 
    package LC is new Ricemath_Spectral_Est.Lightcurve (Long_Float, F64_Array);
    use type LC.Count_Array;
+   package Ops is new Ricemath_Spectral_Est.Float_Ops (Long_Float);
 
    Path : constant String :=
      (if Ada.Directories.Exists ("tests/fixtures/drw.tsv")
@@ -239,7 +241,7 @@ package body Test_Lightcurve is
       Out_B : F64_Array (0 .. 2);
       Cc  : F64_Array (0 .. 0);
       Cd  : F64_Array (0 .. 0);
-      Huge : constant Long_Float := Long_Float'Last;
+      Huge : constant Long_Float := Ops.Exp (1000.0);
    begin
       LC.Structure_Function (Ts, Ys, Sd, [1.0, 1.0], LC.Mean_Absolute, Sq, Pr, Wk, Res);
       Check (Is_Bad (Res, "lag_edges"), "edges not increasing");
@@ -257,7 +259,7 @@ package body Test_Lightcurve is
       Check (Is_Bad (Res, "lag_edges"), "dcf edges");
       LC.Drw_From_Driving_Amplitude (-1.0, 1.0, W, Res);
       Check (Is_Bad (Res, "sigma_hat"), "sigma_hat");
-      LC.Drw_Covariance (Huge - Huge / (Huge - Huge), (1.0, 1.0), V, Res);
+      LC.Drw_Covariance (Huge, (1.0, 1.0), V, Res);
       Check (Is_Bad (Res, "lag"), "lag infinite");
       LC.Drw_Power (-1.0, (1.0, 1.0), V, Res);
       Check (Is_Bad (Res, "frequency"), "frequency");
