@@ -26,19 +26,19 @@ main = code
 # Buffer and view lengths of the light-curve and damped-random-walk cases, as in r/tests/oracle.c.
 _v = lambda *names: {k: 16 for k in names}
 NEW_SIZES = {
-    'excess_variance': {**_v('y', 'std_dev'), 'out': 8},
-    'structure_function': {**_v('t', 'y', 'std_dev'), 'lag_edges': 4, 'squared': 3, 'pairs': 3, 'work': 9},
-    'interpolated_cross_correlation': {**_v('t_a', 'a', 't_b', 'b'), 'lags': 3, 'correlation': 3, 'pairs': 3},
-    'discrete_correlation': {**_v('t_a', 'a', 'std_dev_a', 't_b', 'b', 'std_dev_b'), 'lag_edges': 4,
-                             'correlation': 3, 'std_err': 3, 'pairs': 3, 'work': 6},
+    'excess_variance': _v('y', 'std_dev') | {'out': 8},
+    'structure_function': _v('t', 'y', 'std_dev') | {'lag_edges': 4, 'squared': 3, 'pairs': 3, 'work': 9},
+    'interpolated_cross_correlation': _v('t_a', 'a', 't_b', 'b') | {'lags': 3, 'correlation': 3, 'pairs': 3},
+    'discrete_correlation': _v('t_a', 'a', 'std_dev_a', 't_b', 'b', 'std_dev_b') | {'lag_edges': 4,
+        'correlation': 3, 'std_err': 3, 'pairs': 3, 'work': 6},
     'correlation_interval': {'out': 2},
     'drw_covariance': {'out': 1}, 'drw_structure_function': {'out': 1}, 'drw_power': {'out': 1},
     'drw_covariance_u': {'out': 2}, 'drw_structure_function_u': {'out': 2}, 'drw_power_u': {'out': 2},
     'bending_power_law': {'out': 1}, 'broken_power_law': {'out': 1},
     'drw_from_driving_amplitude': {'out': 2}, 'drw_from_sf_infinity': {'out': 2},
-    'drw_log_likelihood': {**_v('t', 'y', 'std_dev'), 'out': 1},
-    'drw_fit_mean': {**_v('t', 'y', 'std_dev'), 'out': 3},
-    'drw_simulate': {**_v('t', 'std_dev'), 'out': 16},
+    'drw_log_likelihood': _v('t', 'y', 'std_dev') | {'out': 1},
+    'drw_fit_mean': _v('t', 'y', 'std_dev') | {'out': 3},
+    'drw_simulate': _v('t', 'std_dev') | {'out': 16},
 }
 code = []
 for export, request in exports:
