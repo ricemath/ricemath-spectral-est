@@ -28,6 +28,7 @@ range_note: |
   result is first order, exact only for small errors.
 citations:
   - source: Laskar 1990
+    work: laskar1990
     locator: "missing"
     read: none
   - source: Wikipedia article "Newton's method", linked in the doc comment

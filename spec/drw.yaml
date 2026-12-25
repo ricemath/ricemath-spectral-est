@@ -99,9 +99,11 @@ range_note: |
   uncertainty from std_dev_u and tau_u (0 or more).
 citations:
   - source: Kelly, Bechtold and Siemiginowska 2009 (damped random walk model)
+    work: kelly2009
     locator: "missing"
     read: none
   - source: Kozlowski 2016 (structure function of the damped random walk)
+    work: kozlowski2016
     locator: "missing"
     read: none
 validation:

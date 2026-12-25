@@ -1,0 +1,117 @@
+# One table for each work. `checked` says where the publication data were checked, or "no".
+# Only percival1993 was checked (Crossref register, 2026-12-25). The other data come from the
+# title pages of the arXiv files in docs/sources/ or from the existing PROVENANCE.md; a DOI is
+# written only when it was checked.
+
+[percival1993]
+kind = "book"
+authors = ["Percival, D. B.", "Walden, A. T."]
+title = "Spectral Analysis for Physical Applications"
+year = 1993
+publisher = "Cambridge University Press"
+doi = "10.1017/cbo9780511622762"
+checked = "Crossref register, 2026-12-25"
+
+[harris1978]
+kind = "paper"
+authors = ["Harris, F. J."]
+title = "On the use of windows for harmonic analysis with the discrete Fourier transform"
+year = 1978
+container = "Proceedings of the IEEE"
+checked = "no"
+
+[welch1967]
+kind = "paper"
+authors = ["Welch, P. D."]
+title = "The use of fast Fourier transform for the estimation of power spectra: a method based on time averaging over short, modified periodograms"
+year = 1967
+container = "IEEE Transactions on Audio and Electroacoustics"
+checked = "no"
+
+[thomson1982]
+kind = "paper"
+authors = ["Thomson, D. J."]
+title = "Spectrum estimation and harmonic analysis"
+year = 1982
+container = "Proceedings of the IEEE"
+checked = "no"
+
+[lomb1976]
+kind = "paper"
+authors = ["Lomb, N. R."]
+title = "Least-squares frequency analysis of unequally spaced data"
+year = 1976
+container = "Astrophysics and Space Science"
+checked = "no"
+
+[scargle1982]
+kind = "paper"
+authors = ["Scargle, J. D."]
+title = "Studies in astronomical time series analysis. II. Statistical aspects of spectral analysis of unevenly spaced data"
+year = 1982
+container = "The Astrophysical Journal"
+checked = "no"
+
+[zechmeister2009]
+kind = "paper"
+authors = ["Zechmeister, M.", "Kuerster, M."]
+title = "The generalised Lomb-Scargle periodogram"
+year = 2009
+container = "Astronomy and Astrophysics"
+checked = "no"
+
+[laskar1990]
+kind = "paper"
+authors = ["Laskar, J."]
+title = "The chaotic motion of the solar system: a numerical estimate of the size of the chaotic zones"
+year = 1990
+container = "Icarus"
+checked = "no"
+
+[kelly2009]
+kind = "paper"
+authors = ["Kelly, B. C.", "Bechtold, J.", "Siemiginowska, A."]
+title = "Are the variations in quasar optical flux driven by thermal fluctuations?"
+year = 2009
+url = "https://arxiv.org/abs/0903.5315"
+checked = "title page of docs/sources/arxiv-0903.5315.pdf"
+
+[kozlowski2016]
+kind = "paper"
+authors = ["Kozlowski, S."]
+title = "Revisiting stochastic variability of AGNs with structure functions"
+year = 2016
+url = "https://arxiv.org/abs/1604.05858"
+checked = "title page of docs/sources/arxiv-1604.05858.pdf"
+
+[vaughan2003]
+kind = "paper"
+authors = ["Vaughan, S.", "Edelson, R.", "Warwick, R. S.", "Uttley, P."]
+title = "On characterising the variability properties of X-ray light curves from active galaxies"
+year = 2003
+url = "https://arxiv.org/abs/astro-ph/0307420"
+checked = "title page of docs/sources/arxiv-astro-ph-0307420.pdf"
+
+[alexander2013]
+kind = "paper"
+authors = ["Alexander, T."]
+title = "Improved AGN light curve analysis with the z-transformed discrete correlation function"
+year = 2013
+url = "https://arxiv.org/abs/1302.1508"
+checked = "title page of docs/sources/arxiv-1302.1508.pdf"
+
+[edelson1988]
+kind = "paper"
+authors = ["Edelson, R. A.", "Krolik, J. H."]
+title = "The discrete correlation function: a new method for analyzing unevenly sampled variability data"
+year = 1988
+container = "The Astrophysical Journal"
+checked = "no"
+
+[gaskell1987]
+kind = "paper"
+authors = ["Gaskell, C. M.", "Peterson, B. M."]
+title = "The accuracy of cross-correlation estimates of quasar emission-line region sizes"
+year = 1987
+container = "The Astrophysical Journal Supplement Series"
+checked = "no"

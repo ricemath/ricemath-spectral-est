@@ -22,6 +22,7 @@ range_note: |
   so far. The errors of tone_frequency apply.
 citations:
   - source: Laskar 1990
+    work: laskar1990
     locator: "missing"
     read: none
 validation:

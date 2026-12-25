@@ -39,12 +39,15 @@ range_note: |
   power has at least one entry for each frequency. A power near 0 has no symmetric uncertainty.
 citations:
   - source: Lomb 1976
+    work: lomb1976
     locator: "missing"
     read: none
   - source: Scargle 1982
+    work: scargle1982
     locator: "missing"
     read: none
   - source: Zechmeister and Kuerster 2009
+    work: zechmeister2009
     locator: "missing"
     read: none
   - source: Wikipedia article "Least-squares spectral analysis", linked in the doc comment

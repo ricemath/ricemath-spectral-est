@@ -26,6 +26,9 @@ step "language pages name every function (self-test, then check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "bibliography: every public function shows its sources and its method"
+python3 -I tools/bibliography.py --check
+
 step "generated C header"
 python3 -I tools/gen_capi.py --check
 

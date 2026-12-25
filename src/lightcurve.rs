@@ -147,6 +147,10 @@ fn bin_of<T: Float>(edges: &[T], lag: f64) -> Option<usize> {
 /// assert_eq!(pairs[0], 3);
 /// assert!((sq[0] - 1.0).abs() < 1e-12);
 /// ```
+///
+/// # References
+/// - Kozlowski 2016, Eq. 7 and Eq. 9 (formula; read directly)
+/// - Method: `docs/methods/lightcurve.md#structure_function`
 pub fn structure_function<T: Float>(
     t: &[T],
     y: &[T],
@@ -267,6 +271,11 @@ fn check_series<T: Float>(
 /// interpolated_cross_correlation(&t, &a, &t, &a, &[0.0], Interpolate::Both, 3, &mut r, &mut n).unwrap();
 /// assert!((r[0] - 1.0).abs() < 1e-12);
 /// ```
+///
+/// # References
+/// - Gaskell and Peterson 1987 (see-also; not read)
+/// - Method: `docs/methods/lightcurve.md#interpolated_cross_correlation`
+/// - Gap: Gaskell and Peterson 1987 was not read; the procedure is defined in the section only
 #[expect(
     clippy::too_many_arguments,
     reason = "the signature is the one of the task: two series, lags, mode and outputs"
@@ -432,6 +441,11 @@ fn series_moments<T: Float>(name: &'static str, y: &[T], s: &[T]) -> Result<(f64
 /// discrete_correlation(&t, &a, &[0.0], &t, &a, &[0.0], &[-0.5, 0.5], &mut r, &mut e, &mut n, &mut w).unwrap();
 /// assert_eq!(n[0], 4);
 /// ```
+///
+/// # References
+/// - Edelson and Krolik 1988 (see-also; not read)
+/// - Method: `docs/methods/lightcurve.md#discrete_correlation`
+/// - Gap: Edelson and Krolik 1988 was not read; the procedure is defined in the section only
 #[expect(
     clippy::too_many_arguments,
     reason = "the signature is the one of the task: two series with noise, bins and outputs"
@@ -557,6 +571,10 @@ pub struct ExcessVariance<T: Float> {
 /// assert!((r.mean - 2.5).abs() < 1e-12);
 /// assert!(r.fractional_variability.is_some());
 /// ```
+///
+/// # References
+/// - Vaughan et al. 2003, Eq. 6, 8, 9, 10, 11 and B2 (formula; read directly)
+/// - Method: `docs/methods/lightcurve.md#excess_variance`
 pub fn excess_variance<T: Float>(y: &[T], std_dev: &[T]) -> Result<ExcessVariance<T>, Error> {
     let len = y.len();
     if len < 2 {
@@ -638,6 +656,10 @@ pub struct CorrelationInterval<T: Float> {
 /// let e = correlation_interval(0.0f64, 11).unwrap();
 /// assert!((e.lower_error - e.upper_error).abs() < 1e-12);
 /// ```
+///
+/// # References
+/// - Alexander 2013, Eq. 5 to 8 (formula; read directly)
+/// - Method: `docs/methods/lightcurve.md#correlation_interval`
 pub fn correlation_interval<T: Float>(r: T, pairs: usize) -> Result<CorrelationInterval<T>, Error> {
     let r = r.to_f64();
     if !r.is_finite() || r.abs() >= 1.0 {

@@ -29,6 +29,7 @@ range_note: |
   scratch length is None when the size does not fit in usize.
 citations:
   - source: Welch 1967
+    work: welch1967
     locator: "missing"
     read: none
 validation:

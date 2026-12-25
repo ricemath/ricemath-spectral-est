@@ -15,6 +15,7 @@ range_note: |
   else Error naming out. On an input error out is unchanged.
 citations:
   - source: Harris 1978
+    work: harris1978
     locator: "missing"
     read: none
   - source: Wikipedia article "Kaiser window", linked in the doc comment
