@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The wheel and release test workflows call `platform-wheels.yml` and `platform-tests.yml` of this repository, not workflows of another repository.
+
 - Add `spec/`, one spec file for each public function (source, check and range), `tools/check_specs.py` to check them, and the example `validation_report`, which writes the largest error of every fixture function to `docs/validation-report.json`. The gate checks the specs and compares the report with `cmp`.
 - Run the tests of `matlab/` (Octave) and `wasm/` (Node) in `tools/gate.sh`; a missing tool fails the gate. Fix the MATLAB multitaper scratch size (5n, not 3n) and the replay test mapping.
 - Add `periodogram`, `cross_spectrum`, `coherence`, `transfer_h1`, `transfer_h2` and `cross_spectrum_scratch_len` to the C library (`double` and `float`).

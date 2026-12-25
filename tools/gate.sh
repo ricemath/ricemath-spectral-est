@@ -367,6 +367,15 @@ if have_go "staticcheck and golangci-lint"; then
     echo "SKIPPED: staticcheck is not installed"
   fi
   if command -v golangci-lint >/dev/null 2>&1; then
+    # The default cache dir (~/.cache/golangci-lint) may be unwritable in a
+    # sandbox; fall back to a temp dir so the linter can start.
+    if [ -z "${GOLANGCI_LINT_CACHE:-}" ]; then
+      lint_cache="${XDG_CACHE_HOME:-$HOME/.cache}/golangci-lint"
+      if ! mkdir -p "$lint_cache" 2>/dev/null || [ ! -w "$lint_cache" ]; then
+        GOLANGCI_LINT_CACHE="${TMPDIR:-/tmp}/golangci-lint-cache-$(id -u)"
+        export GOLANGCI_LINT_CACHE
+      fi
+    fi
     (cd go && golangci-lint run ./...)
   else
     echo "SKIPPED: golangci-lint is not installed"
