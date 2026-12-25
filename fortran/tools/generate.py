@@ -29,7 +29,7 @@ def ftype(typ):
     """Map one C scalar or record to its interoperable Fortran type."""
     return {'double': 'real(RM_REAL_KIND)', 'float': 'real(RM_REAL_KIND)',
             'size_t': 'integer(c_size_t)', 'uint32_t': 'integer(c_int32_t)',
-            'int32_t': 'integer(c_int32_t)', 'uint8_t': 'character(kind=c_char)'}.get(typ, f'type({typ})')
+            'int32_t': 'integer(c_int32_t)', 'uint64_t': 'integer(c_int64_t)', 'uint8_t': 'character(kind=c_char)'}.get(typ, f'type({typ})')
 
 
 def element(typ):

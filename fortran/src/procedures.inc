@@ -1231,7 +1231,7 @@
     real(RM_REAL_KIND), intent(in) :: mean
     real(RM_REAL_KIND), intent(in) :: walk_std_dev
     real(RM_REAL_KIND), intent(in) :: tau
-    type(uint64_t), intent(in) :: seed
+    integer(c_int64_t), intent(in) :: seed
     real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
     type(rm_detail), intent(out) :: detail
     integer(c_int32_t) :: status

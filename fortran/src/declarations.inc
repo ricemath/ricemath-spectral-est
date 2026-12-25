@@ -403,7 +403,7 @@
     real(RM_REAL_KIND) :: mean
     real(RM_REAL_KIND) :: walk_std_dev
     real(RM_REAL_KIND) :: tau
-    type(uint64_t) :: seed
+    integer(c_int64_t) :: seed
     type(RM_BUFFER_REAL) :: out
   end type rm_drwsimulateargs
   interface
