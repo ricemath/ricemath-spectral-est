@@ -87,7 +87,7 @@ def covers(funcs: dict, name: str) -> dict | None:
     """The entry of a name, or the `Type::*` entry that covers it."""
     if name in funcs:
         return funcs[name]
-    return funcs.get(name.split("::")[0] + "::*") if "::" in name else None
+    return funcs.get(name.split("::", maxsplit=1)[0] + "::*") if "::" in name else None
 
 
 def good_ref(ref: dict) -> bool:
@@ -121,7 +121,7 @@ def problems(root: Path) -> list[str]:
     out = []
     for name in sorted(names):
         if covers(funcs, name) is None and name not in gaps:
-            out.append(f"{name}: no entry. Add [\"{name}\"] to docs/bibliography/functions.toml or a line to {GAP}")
+            out.append(f'{name}: no entry. Add ["{name}"] to docs/bibliography/functions.toml or a line to {GAP}')
     for name in sorted(funcs):
         base = name.split("::")[0]
         if name not in names and not (name.endswith("::*") and any(n.startswith(base + "::") for n in names)):
@@ -135,7 +135,7 @@ def problems(root: Path) -> list[str]:
                 out.append(f"{name}: same-as needs `of` = a public function, and no refs")
             continue
         if not headings(root, entry.get("method", "")):
-            out.append(f"{name}: write the section and set method = \"docs/methods/<module>.md#<heading>\"")
+            out.append(f'{name}: write the section and set method = "docs/methods/<module>.md#<heading>"')
         for ref in entry.get("refs", []):
             out += ref_faults(works, funcs, name, ref)
     for name in sorted(gaps):
@@ -345,7 +345,7 @@ def readme_block(text: str, funcs: dict, gaps: dict, names: dict, root: Path) ->
     line = (f"{MARK[0]}\nSources: {done} of {len(names)} public functions have a complete source and method; "
             f"{len(gaps)} are in the gap list. See [docs/pages/bibliography.md](docs/pages/bibliography.md).\n{MARK[1]}")
     if MARK[0] in text:
-        return re.sub(re.escape(MARK[0]) + r".*?" + re.escape(MARK[1]), lambda _: line, text, flags=re.S)
+        return re.sub(re.escape(MARK[0]) + r".*?" + re.escape(MARK[1]), lambda _: line, text, flags=re.DOTALL)
     return text.replace("## Status", f"## Sources\n\n{line}\n\n## Status", 1) if "## Status" in text else text + f"\n{line}\n"
 
 
