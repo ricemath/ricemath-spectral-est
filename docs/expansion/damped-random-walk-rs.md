@@ -28,3 +28,7 @@ The tests compare with `tests/fixtures/drw.tsv` (from `tools/oracle/gen_drw.py`,
 - `docs/uncertainty-scope.md` does not exist in the repository, so it is not changed.
 - Zu, Kochanek, Kozlowski & Udalski 2013 (arXiv:1202.3783, key `zu2013_drw_covariance_psd`) is not in `docs/sources/` (the fetch was not done). No equation is taken from it. Its covariance and power equal those of Kelly et al. 2009 (Eq. 1 and 2, `read: direct`), and the structure function follows from `SF^2 = 2 (C(0) - C(lag))`. Fetch it to add its citation.
 - The Kelly et al. likelihood recursion (Eq. 6 to 12) is written in the form of the task with `P = sigma^2 (1 - r^2) + r^2 P s^2 / F`. The tests prove it equals the dense form; the paper's printed equations were not retyped one by one.
+
+## Languages
+
+Go (`go/drw.go`) and JavaScript (`wasm/js/lightcurve.js`) have all functions of the list. The fixtures `tests/fixtures/drw.tsv` are replayed in both. Ada and the Excel add-in do not have them yet.

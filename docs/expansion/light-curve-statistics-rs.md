@@ -25,3 +25,7 @@ Identity tests agree within 1e-12 for `f64`. No reference fixtures were measured
 ## correlation_interval
 
 `correlation_interval<T: Float>(r: T, pairs: usize) -> Result<CorrelationInterval<T>, Error>`. Struct `CorrelationInterval<T> { lower_error, upper_error }`. Eq. 5 to 8 of Alexander 2013 were read in the fetched document and equal the planner readings. Errors: `|r| >= 1` or not finite, `pairs < 4`.
+
+## Languages
+
+Go (`go/lightcurve.go`) and JavaScript (`wasm/js/lightcurve.js`, pure JavaScript because the C API has no export for these functions) have all five functions. Ada and the Excel add-in do not have them yet.

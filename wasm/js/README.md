@@ -96,7 +96,16 @@ with their standard uncertainties. It throws an `input` error at a value that is
 | `falseAlarmProbability(power, samples, options)` | probability of a power by chance. |
 | `toneFrequency(x, options)` | frequency in cycles per sample. With `stdDev`: `{ frequency, stdDev }`. |
 | `naff(x, count)` | `count` tone frequencies, strongest first. |
+| `structureFunction(t, y, stdDev, lagEdges, estimator)` | `{ squared, pairs }` of a light curve; `estimator` is `rms` or `mean-abs`. |
+| `interpolatedCrossCorrelation(tA, a, tB, b, lags, options)` | `{ correlation, pairs }`. Options: `mode` (`first`, `second`, `both`), `minPairs` (3). |
+| `discreteCorrelation(tA, a, stdDevA, tB, b, stdDevB, lagEdges)` | `{ correlation, stdErr, pairs }`. |
+| `excessVariance(y, stdDev)`, `correlationInterval(r, pairs)` | excess variance and fractional variability; errors of a correlation. |
+| `drwCovariance`, `drwStructureFunction`, `drwPower` (and `...U` forms) | damped random walk with `walk = { stdDev, tau }`; a `U` form gives `{ value, stdDev }`. |
+| `bendingPowerLaw`, `brokenPowerLaw`, `drwFromDrivingAmplitude`, `drwFromSfInfinity` | power laws; build a walk. |
+| `drwLogLikelihood`, `drwFitMean`, `drwSimulate` | likelihood, best mean `{ mean, stdErr, logLikelihood }`, and a simulated curve (the seed is a `bigint`). |
 | `init(source)`, `initSync(bytes)`, `memoryBytes()` | start the library, and the size of its memory. |
+
+The light-curve functions are written in JavaScript and work without `init`. `wasm/tests/lightcurve.mjs` replays `tests/fixtures/drw.tsv` and gives an example for each of them.
 
 The streaming Welch state of the Rust crate is not part of this package.
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the light-curve statistics and the damped random walk functions to Go and JavaScript (`go/lightcurve.go`, `go/drw.go`, `wasm/js/lightcurve.js`). Ada and the Excel add-in do not have them yet.
+
 - The wheel and release test workflows call `platform-wheels.yml` and `platform-tests.yml` of this repository, not workflows of another repository.
 
 - Add `spec/`, one spec file for each public function (source, check and range), `tools/check_specs.py` to check them, and the example `validation_report`, which writes the largest error of every fixture function to `docs/validation-report.json`. The gate checks the specs and compares the report with `cmp`.
