@@ -209,6 +209,11 @@ impl<'a, T: Float> Welch<'a, T> {
     /// assert_eq!(state.finish()?, 1);
     /// # Ok::<(), ricemath_spectral_est::Error>(())
     /// ```
+    ///
+    /// # References
+    /// - Welch 1967 (algorithm; not read)
+    /// Method: docs/methods/welch.md#welchnew
+    /// Gap: Welch 1967 was not read
     pub fn new(
         rate: T,
         window: &'a [T],
@@ -268,6 +273,11 @@ impl<'a, T: Float> Welch<'a, T> {
     /// assert_eq!(power, [0.0; 2]);
     /// # Ok::<(), ricemath_spectral_est::Error>(())
     /// ```
+    ///
+    /// # References
+    /// - Welch 1967 (algorithm; not read)
+    /// Method: docs/methods/welch.md#welchpush
+    /// Gap: Welch 1967 was not read
     pub fn push(&mut self, x: &[T]) -> Result<(), Error> {
         samples(x)?;
         for value in x {
@@ -322,6 +332,11 @@ impl<'a, T: Float> Welch<'a, T> {
     /// assert!((power[1] - 0.5_f64).abs() < 1e-15);
     /// # Ok::<(), ricemath_spectral_est::Error>(())
     /// ```
+    ///
+    /// # References
+    /// - Welch 1967 (algorithm; not read)
+    /// Method: docs/methods/welch.md#welchfinish
+    /// Gap: Welch 1967 was not read
     pub fn finish(self) -> Result<usize, Error> {
         if self.segments == 0 {
             return Err(invalid("x", "needs one complete segment"));
@@ -366,6 +381,12 @@ impl<'a, T: Float> Welch<'a, T> {
 /// assert_eq!(power, [2.0, 0.0, 0.0]);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// - Welch 1967 (algorithm; not read)
+/// - Harris 1978 (see-also; not read)
+/// Method: docs/methods/welch.md#welch
+/// Gap: Welch 1967 and Harris 1978 were not read
 pub fn welch<T: Float>(
     x: &[T],
     rate: T,
@@ -555,6 +576,10 @@ fn validate_noise<T: Float>(
 /// assert_eq!(degrees, [1.0; 2]);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// Same method as `welch`; see its references.
+/// Gap: same as welch, which has a gap
 pub fn welch_u<T: Float>(
     x: &[T],
     std_dev: &[T],

@@ -40,9 +40,11 @@ range_note: |
   value names std_dev. Zero std_dev gives zero uncertainty and bias.
 citations:
   - source: Thomson 1982
+    work: thomson1982
     locator: "missing"
     read: none
   - source: Percival and Walden 1993
+    work: percival1993
     locator: "missing"
     read: none
   - source: Wikipedia article "Multitaper", linked in the doc comment

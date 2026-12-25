@@ -70,6 +70,11 @@ impl CosineWindow {
 /// assert_eq!(w, [0.0, 0.5, 1.0, 0.5]);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// - Harris 1978 (constants; not read)
+/// Method: docs/methods/window.md#cosine_window
+/// Gap: Harris 1978 was not read; the coefficients have no source that was read
 pub fn cosine_window<T: Float>(
     window: CosineWindow,
     symmetry: Symmetry,

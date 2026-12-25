@@ -19,6 +19,7 @@ range_note: |
   point is 1. The two halves of the window have the same bits.
 citations:
   - source: Harris 1978
+    work: harris1978
     locator: "missing"
     read: none
   - source: Wikipedia article "Window function", linked in the doc comment

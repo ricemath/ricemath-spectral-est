@@ -31,6 +31,7 @@ range_note: |
   length does not fit. The errors of lomb_scargle apply; power is unchanged on an error.
 citations:
   - source: Zechmeister and Kuerster 2009
+    work: zechmeister2009
     locator: "missing"
     read: none
   - source: Wikipedia article "Non-uniform discrete Fourier transform", linked in the doc comment

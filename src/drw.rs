@@ -82,6 +82,10 @@ impl<T: Float> DampedRandomWalk<T> {
     /// assert!(DampedRandomWalk::from_driving_amplitude(0.0f64, 8.0).is_err());
     /// # Ok::<(), ricemath_spectral_est::Error>(())
     /// ```
+    ///
+    /// # References
+    /// - Kelly et al. 2009, Eq. 1 and 2 (formula; read directly)
+    /// Method: docs/methods/drw.md#dampedrandomwalkfrom_driving_amplitude
     pub fn from_driving_amplitude(sigma_hat: T, tau: T) -> Result<Self, Error> {
         let s = positive("sigma_hat", sigma_hat.to_f64())?;
         let tau64 = positive("tau", tau.to_f64())?;
@@ -104,6 +108,10 @@ impl<T: Float> DampedRandomWalk<T> {
     /// assert!(DampedRandomWalk::from_sf_infinity(1.0f64, -1.0).is_err());
     /// # Ok::<(), ricemath_spectral_est::Error>(())
     /// ```
+    ///
+    /// # References
+    /// - Kozlowski 2016, Section 2.6 (formula; read directly)
+    /// Method: docs/methods/drw.md#dampedrandomwalkfrom_sf_infinity
     pub fn from_sf_infinity(sf_infinity: T, tau: T) -> Result<Self, Error> {
         let s = positive("sf_infinity", sf_infinity.to_f64())?;
         positive("tau", tau.to_f64())?;
@@ -150,6 +158,10 @@ fn freq_of<T: Float>(frequency: T) -> Result<f64, Error> {
 /// assert!(drw_covariance(f64::NAN, walk).is_err());
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// - Kelly et al. 2009, Eq. 1 (formula; read directly)
+/// Method: docs/methods/drw.md#drw_covariance
 pub fn drw_covariance<T: Float>(lag: T, walk: DampedRandomWalk<T>) -> Result<T, Error> {
     let l = lag_of(lag)?;
     let (s, tau) = walk.parts()?;
@@ -171,6 +183,9 @@ pub fn drw_covariance<T: Float>(lag: T, walk: DampedRandomWalk<T>) -> Result<T, 
 /// assert!((u - 0.4).abs() < 1e-15);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// Same method as `drw_covariance`; see its references.
 pub fn drw_covariance_u<T: Float>(
     lag: T,
     walk: DampedRandomWalk<T>,
@@ -213,6 +228,11 @@ fn uncertainties<T: Float>(std_dev_u: T, tau_u: T) -> Result<(f64, f64), Error> 
 /// assert!((drw_structure_function(1e9, walk)? - 2.0f64.sqrt()).abs() < 1e-12);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// - Kelly et al. 2009, Eq. 1 (formula; read directly)
+/// - Kozlowski 2016, Section 2.6 (see-also; read directly)
+/// Method: docs/methods/drw.md#drw_structure_function
 pub fn drw_structure_function<T: Float>(lag: T, walk: DampedRandomWalk<T>) -> Result<T, Error> {
     let l = lag_of(lag)?;
     let (s, tau) = walk.parts()?;
@@ -236,6 +256,9 @@ pub fn drw_structure_function<T: Float>(lag: T, walk: DampedRandomWalk<T>) -> Re
 /// assert!((u / v - 0.1).abs() < 1e-12);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// Same method as `drw_structure_function`; see its references.
 pub fn drw_structure_function_u<T: Float>(
     lag: T,
     walk: DampedRandomWalk<T>,
@@ -277,6 +300,10 @@ pub fn drw_structure_function_u<T: Float>(
 /// assert!(drw_power(-1.0, walk).is_err());
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// - Kelly et al. 2009, Eq. 2 (formula; read directly)
+/// Method: docs/methods/drw.md#drw_power
 pub fn drw_power<T: Float>(frequency: T, walk: DampedRandomWalk<T>) -> Result<T, Error> {
     let f = freq_of(frequency)?;
     let (s, tau) = walk.parts()?;
@@ -299,6 +326,9 @@ pub fn drw_power<T: Float>(frequency: T, walk: DampedRandomWalk<T>) -> Result<T,
 /// assert!((u - 1.6).abs() < 1e-12);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// Same method as `drw_power`; see its references.
 pub fn drw_power_u<T: Float>(
     frequency: T,
     walk: DampedRandomWalk<T>,
@@ -350,6 +380,10 @@ fn power_law_args(
 /// assert!(bending_power_law(1.0f64, 3.0, 1.0, 2.0, 2.0).is_err());
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// - The definition is written in the method section.
+/// Method: docs/methods/drw.md#bending_power_law
 pub fn bending_power_law<T: Float>(
     frequency: T,
     amplitude: T,
@@ -390,6 +424,10 @@ pub fn bending_power_law<T: Float>(
 /// assert!(broken_power_law(0.0f64, 3.0, 1.0, 0.0, 1.0).is_err());
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// - The definition is written in the method section.
+/// Method: docs/methods/drw.md#broken_power_law
 pub fn broken_power_law<T: Float>(
     frequency: T,
     amplitude: T,
@@ -544,6 +582,10 @@ fn mean_arg<T: Float>(mean: T) -> Result<f64, Error> {
 /// assert!(drw_log_likelihood(&[1.0, 1.0], &[0.0, 0.0], &[0.0], 0.0, walk).is_err());
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// - Kelly et al. 2009, Eq. 6 to 12 (algorithm; read directly)
+/// Method: docs/methods/drw.md#drw_log_likelihood
 pub fn drw_log_likelihood<T: Float>(
     t: &[T],
     y: &[T],
@@ -575,6 +617,11 @@ pub fn drw_log_likelihood<T: Float>(
 /// assert!((fit.mean - 3.0).abs() < 1e-12 && fit.std_err > 0.0);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// - Kelly et al. 2009, Eq. 6 to 12 (see-also; read directly)
+/// Method: docs/methods/drw.md#drw_fit_mean
+/// Gap: no full derivation of the generalized least-squares mean is written, and no source was read
 pub fn drw_fit_mean<T: Float>(
     t: &[T],
     y: &[T],
@@ -664,6 +711,11 @@ impl Generator {
 /// assert_eq!(a, b);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// - Kozlowski 2016, Section 2.6 (see-also; read directly)
+/// Method: docs/methods/drw.md#drw_simulate
+/// Gap: the SplitMix64 generator and the Box-Muller step have no source that was read
 pub fn drw_simulate<T: Float>(
     t: &[T],
     std_dev: &[T],

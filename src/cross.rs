@@ -42,6 +42,10 @@ struct Setup<'a, T> {
 /// assert_eq!(ricemath_spectral_est::cross::cross_spectrum_scratch_len::<f64>(8), Some(16));
 /// assert_eq!(ricemath_spectral_est::cross::cross_spectrum_scratch_len::<f32>(8), Some(48));
 /// ```
+///
+/// # References
+/// - The definition is written in the method section.
+/// Method: docs/methods/cross.md#cross_spectrum_scratch_len
 #[must_use]
 pub fn cross_spectrum_scratch_len<T: Float>(n: usize) -> Option<usize> {
     table_len::<T>(n)
@@ -169,6 +173,10 @@ fn pair<T: Float>(re: f64, im: f64) -> Result<Complex<T>, Error> {
 /// assert_eq!(power, [2.0, 0.0, 0.0]);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// - The definition is written in the method section.
+/// Method: docs/methods/cross.md#periodogram
 pub fn periodogram<T: Float>(
     x: &[T],
     rate: T,
@@ -215,6 +223,10 @@ pub fn periodogram<T: Float>(
 /// assert_eq!(out[0].re, 4.0);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// - Welch 1967 (see-also; not read)
+/// Method: docs/methods/cross.md#cross_spectrum
 pub fn cross_spectrum<T: Float>(
     x: &[T],
     y: &[T],
@@ -258,6 +270,10 @@ pub fn cross_spectrum<T: Float>(
 /// assert!((out[1] - 1.0).abs() < 1e-12);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// - The definition is written in the method section.
+/// Method: docs/methods/cross.md#coherence
 pub fn coherence<T: Float>(
     x: &[T],
     y: &[T],
@@ -311,6 +327,10 @@ pub fn coherence<T: Float>(
 /// assert!((out[1].re - 2.0).abs() < 1e-12);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// - The definition is written in the method section.
+/// Method: docs/methods/cross.md#transfer_h1
 pub fn transfer_h1<T: Float>(
     x: &[T],
     y: &[T],
@@ -358,6 +378,10 @@ pub fn transfer_h1<T: Float>(
 /// assert!((out[1].re - 2.0).abs() < 1e-12);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// - The definition is written in the method section.
+/// Method: docs/methods/cross.md#transfer_h2
 pub fn transfer_h2<T: Float>(
     x: &[T],
     y: &[T],

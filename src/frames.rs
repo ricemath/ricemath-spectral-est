@@ -100,6 +100,10 @@ fn load_frame<T: Float>(x: &[T], window: &[T], data: &mut [Complex<T>]) -> Resul
 /// assert_eq!(out, [Complex::new(4.0, 0.0), Complex::new(-2.0, 0.0)]);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// - The definition is written in the method section.
+/// Method: docs/methods/frames.md#stft
 pub fn stft<T: Float>(
     x: &[T],
     window: &[T],
@@ -217,6 +221,10 @@ fn inverse_frame<T: Float>(frame: &[Complex<T>], data: &mut [Complex<T>]) -> Res
 /// assert_eq!(out, [1.0, 3.0]);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// Method: docs/methods/frames.md#istft
+/// Gap: no source was read; the weighted overlap-add is written in the section only
 pub fn istft<T: Float>(
     x: &[Complex<T>],
     window: &[T],
@@ -281,6 +289,10 @@ fn analytic_layout<T: Float>(
 /// assert_eq!(out[1], Complex::new(0.0, 1.0));
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// Method: docs/methods/frames.md#analytic_signal
+/// Gap: no source was read; the construction is written in the section only
 pub fn analytic_signal<T: Float>(
     x: &[T],
     out: &mut [Complex<T>],
@@ -391,6 +403,9 @@ fn stft_variance<T: Float>(
 /// assert_eq!(variance[0].re, 0.5);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// Same method as `stft`; see its references.
 pub fn stft_u<T: Float>(
     x: &[T],
     std_dev: &[T],
@@ -510,6 +525,10 @@ fn analytic_variance<T: Float>(
 /// assert_eq!(variance[0].covariance, 0.0);
 /// # Ok::<(), ricemath_spectral_est::Error>(())
 /// ```
+///
+/// # References
+/// Same method as `analytic_signal`; see its references.
+/// Gap: same as analytic_signal, which has a gap
 pub fn analytic_signal_u<T: Float>(
     x: &[T],
     std_dev: &[T],

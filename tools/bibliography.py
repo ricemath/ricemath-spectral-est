@@ -179,8 +179,12 @@ def spec_faults(root: Path, works: dict, funcs: dict) -> list[str]:
     """A spec citation with `work:` names a work, and its read says no more than the register."""
     out, best = [], register_reads(funcs)
     for path in sorted((root / "spec").glob("*.yaml")) if (root / "spec").is_dir() else []:
-        work = None
-        for line in path.read_text(encoding="utf-8").splitlines() + ["- end"]:
+        work, inside = None, False
+        for line in path.read_text(encoding="utf-8").splitlines() + ["end:"]:
+            if re.match(r"^[a-z_]+:", line):
+                inside = line.startswith("citations:")
+            if not inside:
+                continue
             if m := re.match(r"\s*work:\s*(\S+)", line):
                 work = m.group(1)
             elif work and (r := re.match(r"\s*read:\s*(\w+)", line)):
