@@ -35,3 +35,5 @@ ok( $count > 50,              'the header gave many functions' );
 ok( !$have{no_such_function}, 'the check names a missing function' );
 
 done_testing;
+
+1;

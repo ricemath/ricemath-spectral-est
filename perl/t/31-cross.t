@@ -128,3 +128,5 @@ is( [ sort keys %seen ], [qw(coherence cross h1 h2)], 'every fixture function ra
 }
 
 done_testing;
+
+1;
