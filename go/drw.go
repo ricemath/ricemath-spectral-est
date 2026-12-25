@@ -66,30 +66,30 @@ func drwParts[T Float](w DampedRandomWalk[T]) (float64, float64, error) {
 	return s, tau, err
 }
 
-func drwLag[T Float](lag T) (float64, error) {
-	l := toF64(lag)
-	if math.IsNaN(l) || math.IsInf(l, 0) {
-		return 0, lcInvalid("lag", "must be finite")
+// drwSetup checks a lag (isLag) or a frequency, the walk and, when u is set,
+// the uncertainties. A lag comes back as its absolute value.
+func drwSetup[T Float](x T, isLag bool, w DampedRandomWalk[T], stdDevU, tauU T, u bool) (xv, s, tau, us, ut float64, err error) {
+	xv = toF64(x)
+	if isLag {
+		if math.IsNaN(xv) || math.IsInf(xv, 0) {
+			return 0, 0, 0, 0, 0, lcInvalid("lag", "must be finite")
+		}
+		xv = math.Abs(xv)
+	} else if xv, err = drwNonNegative("frequency", xv); err != nil {
+		return
 	}
-	return math.Abs(l), nil
-}
-
-func drwUncertainties[T Float](stdDevU, tauU T) (float64, float64, error) {
-	us, err := drwNonNegative("std_dev_u", toF64(stdDevU))
-	if err != nil {
-		return 0, 0, err
+	if s, tau, err = drwParts(w); err != nil || !u {
+		return
 	}
-	ut, err := drwNonNegative("tau_u", toF64(tauU))
-	return us, ut, err
+	if us, err = drwNonNegative("std_dev_u", toF64(stdDevU)); err == nil {
+		ut, err = drwNonNegative("tau_u", toF64(tauU))
+	}
+	return
 }
 
 // DrwCovariance gives sigma^2 exp(-|lag| / tau).
 func DrwCovariance[T Float](lag T, walk DampedRandomWalk[T]) (T, error) {
-	l, err := drwLag(lag)
-	if err != nil {
-		return 0, err
-	}
-	s, tau, err := drwParts(walk)
+	l, s, tau, _, _, err := drwSetup(lag, true, walk, 0, 0, false)
 	if err != nil {
 		return 0, err
 	}
@@ -98,15 +98,7 @@ func DrwCovariance[T Float](lag T, walk DampedRandomWalk[T]) (T, error) {
 
 // DrwCovarianceU gives the covariance and its first-order uncertainty.
 func DrwCovarianceU[T Float](lag T, walk DampedRandomWalk[T], stdDevU, tauU T) (T, T, error) {
-	l, err := drwLag(lag)
-	if err != nil {
-		return 0, 0, err
-	}
-	s, tau, err := drwParts(walk)
-	if err != nil {
-		return 0, 0, err
-	}
-	us, ut, err := drwUncertainties(stdDevU, tauU)
+	l, s, tau, us, ut, err := drwSetup(lag, true, walk, stdDevU, tauU, true)
 	if err != nil {
 		return 0, 0, err
 	}

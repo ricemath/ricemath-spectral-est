@@ -260,8 +260,8 @@ func InterpolatedCrossCorrelation[T Float](tA, a, tB, b, lags []T, mode Interpol
 	if err := lcFirst(
 		lcCheckSeries("t_a", tA, "a", a),
 		lcCheckSeries("t_b", tB, "b", b),
-		lcIncreasing("t_a", tA),
-		lcIncreasing("t_b", tB),
+		lcIncreasing("t_a", "the times must increase strictly", tA),
+		lcIncreasing("t_b", "the times must increase strictly", tB),
 		lcAllFinite("lags", lags),
 	); err != nil {
 		return err
@@ -323,23 +323,6 @@ func lcMoments[T Float](name string, y, s []T) (float64, float64, error) {
 	return 0, 0, lcInvalid(name, "the variance minus the noise variance must be above 0")
 }
 
-// lcCheckCorrelationOutputs checks the lengths of the outputs for m bins.
-func lcCheckCorrelationOutputs(m, correlation, stdErr, pairs, work int) error {
-	if err := lcSameLength("correlation", m, correlation); err != nil {
-		return err
-	}
-	if err := lcSameLength("std_err", m, stdErr); err != nil {
-		return err
-	}
-	if err := lcSameLength("pairs", m, pairs); err != nil {
-		return err
-	}
-	if work < 2*m {
-		return &LengthError{Name: "work", Expected: 2 * m, Found: work}
-	}
-	return nil
-}
-
 // lcCorrelationFinish writes the mean and the standard error of each bin.
 func lcCorrelationFinish[T Float](correlation, stdErr []T, pairs []uint64, work []float64) {
 	m := len(pairs)
@@ -361,23 +344,18 @@ func lcCorrelationFinish[T Float](correlation, stdErr []T, pairs []uint64, work 
 func DiscreteCorrelation[T Float](tA, a, stdDevA, tB, b, stdDevB, lagEdges []T,
 	correlation, stdErr []T, pairs []uint64, work []float64,
 ) error {
-	if err := lcCheckSeries("t_a", tA, "a", a); err != nil {
-		return err
-	}
-	if err := lcCheckSeries("t_b", tB, "b", b); err != nil {
-		return err
-	}
-	if err := lcCheckStdDev("std_dev_a", stdDevA, len(a)); err != nil {
-		return err
-	}
-	if err := lcCheckStdDev("std_dev_b", stdDevB, len(b)); err != nil {
-		return err
-	}
-	if err := lcCheckEdges(lagEdges, true); err != nil {
-		return err
-	}
 	m := len(lagEdges) - 1
-	if err := lcCheckCorrelationOutputs(m, len(correlation), len(stdErr), len(pairs), len(work)); err != nil {
+	if err := lcFirst(
+		lcCheckSeries("t_a", tA, "a", a),
+		lcCheckSeries("t_b", tB, "b", b),
+		lcCheckStdDev("std_dev_a", stdDevA, len(a)),
+		lcCheckStdDev("std_dev_b", stdDevB, len(b)),
+		lcCheckEdges(lagEdges, true),
+		lcSameLength("correlation", m, len(correlation)),
+		lcSameLength("std_err", m, len(stdErr)),
+		lcSameLength("pairs", m, len(pairs)),
+		lcAtLeast("work", 2*m, len(work)),
+	); err != nil {
 		return err
 	}
 	abar, da, err := lcMoments("a", a, stdDevA)
