@@ -6,6 +6,8 @@ import com.ricemath.spectralest.Types.ComplexF;
 import com.ricemath.spectralest.Types.ComplexVariance;
 import com.ricemath.spectralest.Types.ComplexVarianceF;
 import com.ricemath.spectralest.Types.Detrend;
+import com.ricemath.spectralest.Types.Interpolate;
+import com.ricemath.spectralest.Types.StructureEstimator;
 import com.ricemath.spectralest.Types.Dpss;
 import com.ricemath.spectralest.Types.LombScargleUncertainty;
 import com.ricemath.spectralest.Types.Polar;
@@ -37,7 +39,10 @@ public final class ReplayTest {
     private static double sample(String name, int i) {
         return switch (name) {
             case "window" -> 1;
-            case "std_dev" -> 0.1;
+            case "std_dev", "std_dev_a", "std_dev_b" -> 0.1;
+            case "lags" -> 0.5 * i;
+            case "lag_edges" -> 2.0 * i;
+            case "t_a", "t_b" -> i + 0.01 * Math.sin(i);
             case "frequencies" -> 0.1 + 0.1 * i;
             case "t" -> i + 0.01 * Math.sin(i);
             default -> Math.sin(0.7 * i) + 0.1 * i;
@@ -299,6 +304,108 @@ public final class ReplayTest {
         both(op, "degrees_of_freedom", d.degreesOfFreedom(), widen(f));
     }
 
+    private static double[] vec(double... v) {
+        return v;
+    }
+
+    private static double[] longsToDoubles(long[] a) {
+        double[] r = new double[a.length];
+        for (int i = 0; i < a.length; i++) {
+            r[i] = a[i];
+        }
+        return r;
+    }
+
+    /** Given the C replay lines, when the light-curve and walk methods run, then each agrees with the C library. */
+    private static void lightCurves() {
+        double[] t = fill("t", 16);
+        double[] y = fill("y", 16);
+        double[] sd = fill("std_dev", 16);
+        double[] edges = fill("lag_edges", 4);
+        double[] lags = fill("lags", 3);
+        float[] tf = narrow(t);
+        float[] yf = narrow(y);
+        float[] sdf = narrow(sd);
+        var ev = SpectralEst.excessVariance(y, sd);
+        var evf = SpectralEst.excessVarianceF(yf, sdf);
+        both("excess_variance", "out", vec(ev.mean(), ev.variance(), ev.noiseVariance(), ev.excessVariance(),
+                ev.normalized(), ev.normalizedStdErr(), ev.fractionalVariability(), ev.fractionalVariabilityStdErr()),
+                vec(evf.mean(), evf.variance(), evf.noiseVariance(), evf.excessVariance(), evf.normalized(),
+                        evf.normalizedStdErr(), evf.fractionalVariability(), evf.fractionalVariabilityStdErr()));
+        var sf = SpectralEst.structureFunction(t, y, sd, edges, StructureEstimator.ROOT_MEAN_SQUARE);
+        var sff = SpectralEst.structureFunctionF(tf, yf, sdf, narrow(edges), StructureEstimator.ROOT_MEAN_SQUARE);
+        both("structure_function", "squared", sf.squared(), sff.squared());
+        both("structure_function", "pairs", longsToDoubles(sf.pairs()), longsToDoubles(sff.pairs()));
+        var ic = SpectralEst.interpolatedCrossCorrelation(t, y, t, y, lags, Interpolate.BOTH, 3);
+        var icf = SpectralEst.interpolatedCrossCorrelationF(tf, yf, tf, yf, narrow(lags), Interpolate.BOTH, 3);
+        both("interpolated_cross_correlation", "correlation", ic.correlation(), icf.correlation());
+        both("interpolated_cross_correlation", "pairs", longsToDoubles(ic.pairs()), longsToDoubles(icf.pairs()));
+        var dc = SpectralEst.discreteCorrelation(t, y, sd, t, y, sd, edges);
+        var dcf = SpectralEst.discreteCorrelationF(tf, yf, sdf, tf, yf, sdf, narrow(edges));
+        both("discrete_correlation", "correlation", dc.correlation(), dcf.correlation());
+        both("discrete_correlation", "std_err", dc.stdErr(), dcf.stdErr());
+        both("discrete_correlation", "pairs", longsToDoubles(dc.pairs()), longsToDoubles(dcf.pairs()));
+        var ci = SpectralEst.correlationInterval(0.5, 10);
+        var cif = SpectralEst.correlationIntervalF(0.5f, 10);
+        both("correlation_interval", "out", vec(ci.lowerError(), ci.upperError()), vec(cif.lowerError(), cif.upperError()));
+        both("drw_covariance", "out", vec(SpectralEst.drwCovariance(1, 1.5, 2)), vec(SpectralEst.drwCovarianceF(1, 1.5f, 2)));
+        both("drw_structure_function", "out", vec(SpectralEst.drwStructureFunction(1, 1.5, 2)),
+                vec(SpectralEst.drwStructureFunctionF(1, 1.5f, 2)));
+        both("drw_power", "out", vec(SpectralEst.drwPower(1, 1.5, 2)), vec(SpectralEst.drwPowerF(1, 1.5f, 2)));
+        var cu = SpectralEst.drwCovarianceU(1, 1.5, 2, 0.1, 0.1);
+        var cuf = SpectralEst.drwCovarianceUF(1, 1.5f, 2, 0.1f, 0.1f);
+        both("drw_covariance_u", "out", vec(cu.value(), cu.uncertainty()), vec(cuf.value(), cuf.uncertainty()));
+        var su = SpectralEst.drwStructureFunctionU(1, 1.5, 2, 0.1, 0.1);
+        var suf = SpectralEst.drwStructureFunctionUF(1, 1.5f, 2, 0.1f, 0.1f);
+        both("drw_structure_function_u", "out", vec(su.value(), su.uncertainty()), vec(suf.value(), suf.uncertainty()));
+        var pu = SpectralEst.drwPowerU(1, 1.5, 2, 0.1, 0.1);
+        var puf = SpectralEst.drwPowerUF(1, 1.5f, 2, 0.1f, 0.1f);
+        both("drw_power_u", "out", vec(pu.value(), pu.uncertainty()), vec(puf.value(), puf.uncertainty()));
+        both("bending_power_law", "out", vec(SpectralEst.bendingPowerLaw(1, 3, 1, 1, 2)),
+                vec(SpectralEst.bendingPowerLawF(1, 3, 1, 1, 2)));
+        both("broken_power_law", "out", vec(SpectralEst.brokenPowerLaw(1, 3, 1, 1, 2)),
+                vec(SpectralEst.brokenPowerLawF(1, 3, 1, 1, 2)));
+        var wd = SpectralEst.drwFromDrivingAmplitude(3, 2);
+        var wdf = SpectralEst.drwFromDrivingAmplitudeF(3, 2);
+        both("drw_from_driving_amplitude", "out", vec(wd.stdDev(), wd.tau()), vec(wdf.stdDev(), wdf.tau()));
+        var ws = SpectralEst.drwFromSfInfinity(3, 2);
+        var wsf = SpectralEst.drwFromSfInfinityF(3, 2);
+        both("drw_from_sf_infinity", "out", vec(ws.stdDev(), ws.tau()), vec(wsf.stdDev(), wsf.tau()));
+        both("drw_log_likelihood", "out", vec(SpectralEst.drwLogLikelihood(t, y, sd, 0.5, 1, 2)),
+                vec(SpectralEst.drwLogLikelihoodF(tf, yf, sdf, 0.5f, 1, 2)));
+        var fm = SpectralEst.drwFitMean(t, y, sd, 1, 2);
+        var fmf = SpectralEst.drwFitMeanF(tf, yf, sdf, 1, 2);
+        both("drw_fit_mean", "out", vec(fm.mean(), fm.stdErr(), fm.logLikelihood()),
+                vec(fmf.mean(), fmf.stdErr(), fmf.logLikelihood()));
+        both("drw_simulate", "out", SpectralEst.drwSimulate(t, sd, 0.5, 1, 2, 7),
+                widen(SpectralEst.drwSimulateF(tf, sdf, 0.5f, 1, 2, 7)));
+        // Given an invalid input, when each method runs, then it throws and the process stays alive.
+        try {
+            SpectralEst.excessVariance(new double[] {1}, new double[] {0.1});
+            throw new AssertionError("one sample must fail");
+        } catch (SpectralEstException e) {
+            if (e.kind() != SpectralEstException.Kind.INVALID_INPUT && e.kind() != SpectralEstException.Kind.LENGTH) {
+                throw new AssertionError("wrong kind " + e.kind());
+            }
+        }
+        try {
+            SpectralEst.correlationInterval(1.5, 10);
+            throw new AssertionError("r above 1 must fail");
+        } catch (SpectralEstException e) {
+            if (e.argument() == null || e.reason().isEmpty()) {
+                throw new AssertionError("error fields are missing: " + e);
+            }
+        }
+        try {
+            SpectralEst.drwSimulate(t, sd, 0, 1, 2, -1);
+            throw new AssertionError("negative seed must fail");
+        } catch (SpectralEstException e) {
+            if (!"seed".equals(e.argument())) {
+                throw new AssertionError("wrong argument " + e.argument());
+            }
+        }
+    }
+
     private static void errors() {
         try {
             SpectralEst.welch(new double[] {1, 2, 3, 4}, 1.0, new double[0], 0, Detrend.NONE, Scaling.DENSITY);
@@ -414,6 +521,7 @@ public final class ReplayTest {
         }
         unknownPlatform();
         replay();
+        lightCurves();
         errors();
         threads();
         System.out.println("ReplayTest ok: " + checked + " outputs agree");
