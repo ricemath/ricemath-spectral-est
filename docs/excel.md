@@ -98,6 +98,10 @@ The command `node excel/tools/addin.mjs functions-json --check` keeps both in st
 The functions have no mathematics of their own. They call the wrapper in `wasm/js/`,
 and the wrapper calls the Rust bits of the library.
 
+## Functions that Excel does not have
+
+The stream functions `welch_new`, `welch_push` and `welch_finish` are not in the add-in. They keep a state between calls, and a cell function has no state. Use `SPECTRALEST.WELCH` on the whole range instead. The JavaScript package has them as the class `WelchStream`.
+
 ## Build and sideload
 
 These are owner steps. The gate does not run them.
