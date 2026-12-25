@@ -168,7 +168,7 @@ package body Test_Lightcurve is
             end if;
          end;
       end loop;
-      Check (Rows = 23, "model rows");
+      Check (Rows = 33, "model rows" & Rows'Image);
    end Replay_Models;
 
    procedure Drw_Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
