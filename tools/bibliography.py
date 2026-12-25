@@ -299,9 +299,7 @@ def work_line(w: dict) -> str:
     """Return one work in plain words."""
     authors = ", ".join(w.get("authors", []))
     parts = [f"{authors} ({w.get('year')}).", f"*{w.get('title')}*."]
-    for k in ("container", "publisher"):
-        if w.get(k):
-            parts.append(f"{w[k]}.")
+    parts.extend(f"{w[k]}." for k in ("container", "publisher") if w.get(k))
     parts.extend(f"{k} {w[k]}." for k in ("volume", "issue", "pages", "edition") if w.get(k))
     parts.extend(f"{k.upper()}: {w[k]}" for k in ("doi", "url") if w.get(k))
     parts.append(f"Publication data checked: {w.get('checked', 'no')}.")
