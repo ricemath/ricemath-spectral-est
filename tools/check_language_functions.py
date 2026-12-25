@@ -245,7 +245,7 @@ def check(root: Path, *, report: bool = True) -> list[str]:
     rows = read_exceptions(root)
     errors = bad_reasons(rows)
     for lang in LANGS:
-        errors += lang_errors(rows, lang, names, report)
+        errors += lang_errors(rows, lang, names, report=report)
     return sorted(set(errors))
 
 
