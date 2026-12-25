@@ -91,11 +91,12 @@ _SCALARS: dict[str, Any] = {
     "f": ctypes.c_double,
     "u": ctypes.c_uint32,
     "z": ctypes.c_size_t,
+    "q": ctypes.c_uint64,
     "c": _Complex,
     "cv": _ComplexVariance,
 }
 # Number of numbers in one element of a buffer or view, and the C number type.
-_WIDTH = {"f": 1, "z": 1, "c": 2, "v": 3, "p": 4, "t": 2}
+_WIDTH = {"f": 1, "z": 1, "q": 1, "c": 2, "v": 3, "p": 4, "t": 2}
 
 Schema = Sequence[tuple[str, str]]
 _STRUCTS: dict[tuple[str, ...], Any] = {}
@@ -155,13 +156,16 @@ def complexes(name: str, value: Any) -> list[float]:
     return out
 
 
+def _ctype(kind: str) -> Any:
+    return {"z": ctypes.c_size_t, "q": ctypes.c_uint64}.get(kind, ctypes.c_double)
+
+
 def _array(kind: str, data: Sequence[float]) -> Any:
-    ctype = ctypes.c_size_t if kind == "z" else ctypes.c_double
-    return (ctype * len(data))(*data)
+    return (_ctype(kind) * len(data))(*data)
 
 
 def _zeros(kind: str, length: int) -> Any:
-    return ((ctypes.c_size_t if kind == "z" else ctypes.c_double) * length)()
+    return (_ctype(kind) * length)()
 
 
 def call(export: str, schema: Schema, values: dict[str, Any]) -> dict[str, list[Any]]:
@@ -178,7 +182,7 @@ def call(export: str, schema: Schema, values: dict[str, Any]) -> dict[str, list[
         value = values[name]
         if kind == "f":
             setattr(request, name, real(name, value))
-        elif kind in ("u", "z"):
+        elif kind in ("u", "z", "q"):
             setattr(request, name, whole(name, value))
         elif kind == "c":
             setattr(request, name, _Complex(value.real, value.imag))
@@ -216,5 +220,5 @@ def call(export: str, schema: Schema, values: dict[str, Any]) -> dict[str, list[
         )
     result: dict[str, list[Any]] = {}
     for name, data, t in outputs:
-        result[name] = list(data) if t != "z" else [int(v) for v in data]
+        result[name] = [int(v) for v in data] if t in ("z", "q") else list(data)
     return result
