@@ -26,6 +26,15 @@
     integer(c_size_t) :: len
     type(c_ptr) :: staging
   end type RM_BUFFER_REAL
+  type, bind(C), public :: rm_view_u64
+    type(c_ptr) :: data
+    integer(c_size_t) :: len
+  end type rm_view_u64
+  type, bind(C), public :: rm_buffer_u64
+    type(c_ptr) :: data
+    integer(c_size_t) :: len
+    type(c_ptr) :: staging
+  end type rm_buffer_u64
   type, bind(C), public :: rm_view_complex_f64
     type(c_ptr) :: data
     integer(c_size_t) :: len
@@ -300,6 +309,103 @@
     integer(c_size_t) :: n
     type(rm_buffer_usize) :: result
   end type rm_crossscratchlenargs
+  type, bind(C), public :: rm_excessvarianceargs
+    type(rm_view_f64) :: y
+    type(rm_view_f64) :: std_dev
+    type(RM_BUFFER_REAL) :: out
+  end type rm_excessvarianceargs
+  type, bind(C), public :: rm_structurefunctionargs
+    type(rm_view_f64) :: t
+    type(rm_view_f64) :: y
+    type(rm_view_f64) :: std_dev
+    type(rm_view_f64) :: lag_edges
+    integer(c_int32_t) :: estimator
+    type(RM_BUFFER_REAL) :: squared
+    type(rm_buffer_u64) :: pairs
+    type(RM_DOUBLE_BUFFER) :: work
+  end type rm_structurefunctionargs
+  type, bind(C), public :: rm_interpolatedcorrelationargs
+    type(rm_view_f64) :: t_a
+    type(rm_view_f64) :: a
+    type(rm_view_f64) :: t_b
+    type(rm_view_f64) :: b
+    type(rm_view_f64) :: lags
+    integer(c_int32_t) :: mode
+    integer(c_size_t) :: min_pairs
+    type(RM_BUFFER_REAL) :: correlation
+    type(rm_buffer_usize) :: pairs
+  end type rm_interpolatedcorrelationargs
+  type, bind(C), public :: rm_discretecorrelationargs
+    type(rm_view_f64) :: t_a
+    type(rm_view_f64) :: a
+    type(rm_view_f64) :: std_dev_a
+    type(rm_view_f64) :: t_b
+    type(rm_view_f64) :: b
+    type(rm_view_f64) :: std_dev_b
+    type(rm_view_f64) :: lag_edges
+    type(RM_BUFFER_REAL) :: correlation
+    type(RM_BUFFER_REAL) :: std_err
+    type(rm_buffer_u64) :: pairs
+    type(RM_DOUBLE_BUFFER) :: work
+  end type rm_discretecorrelationargs
+  type, bind(C), public :: rm_correlationintervalargs
+    real(RM_REAL_KIND) :: r
+    integer(c_size_t) :: pairs
+    type(RM_BUFFER_REAL) :: out
+  end type rm_correlationintervalargs
+  type, bind(C), public :: rm_drwmodelargs
+    real(RM_REAL_KIND) :: x
+    real(RM_REAL_KIND) :: std_dev
+    real(RM_REAL_KIND) :: tau
+    type(RM_BUFFER_REAL) :: out
+  end type rm_drwmodelargs
+  type, bind(C), public :: rm_drwmodeluargs
+    real(RM_REAL_KIND) :: x
+    real(RM_REAL_KIND) :: std_dev
+    real(RM_REAL_KIND) :: tau
+    real(RM_REAL_KIND) :: std_dev_u
+    real(RM_REAL_KIND) :: tau_u
+    type(RM_BUFFER_REAL) :: out
+  end type rm_drwmodeluargs
+  type, bind(C), public :: rm_powerlawargs
+    real(RM_REAL_KIND) :: frequency
+    real(RM_REAL_KIND) :: amplitude
+    real(RM_REAL_KIND) :: knee_frequency
+    real(RM_REAL_KIND) :: slope_low
+    real(RM_REAL_KIND) :: slope_high
+    type(RM_BUFFER_REAL) :: out
+  end type rm_powerlawargs
+  type, bind(C), public :: rm_drwwalkargs
+    real(RM_REAL_KIND) :: amplitude
+    real(RM_REAL_KIND) :: tau
+    type(RM_BUFFER_REAL) :: out
+  end type rm_drwwalkargs
+  type, bind(C), public :: rm_drwlikelihoodargs
+    type(rm_view_f64) :: t
+    type(rm_view_f64) :: y
+    type(rm_view_f64) :: std_dev
+    real(RM_REAL_KIND) :: mean
+    real(RM_REAL_KIND) :: walk_std_dev
+    real(RM_REAL_KIND) :: tau
+    type(RM_BUFFER_REAL) :: out
+  end type rm_drwlikelihoodargs
+  type, bind(C), public :: rm_drwfitmeanargs
+    type(rm_view_f64) :: t
+    type(rm_view_f64) :: y
+    type(rm_view_f64) :: std_dev
+    real(RM_REAL_KIND) :: walk_std_dev
+    real(RM_REAL_KIND) :: tau
+    type(RM_BUFFER_REAL) :: out
+  end type rm_drwfitmeanargs
+  type, bind(C), public :: rm_drwsimulateargs
+    type(rm_view_f64) :: t
+    type(rm_view_f64) :: std_dev
+    real(RM_REAL_KIND) :: mean
+    real(RM_REAL_KIND) :: walk_std_dev
+    real(RM_REAL_KIND) :: tau
+    type(uint64_t) :: seed
+    type(RM_BUFFER_REAL) :: out
+  end type rm_drwsimulateargs
   interface
     ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
     ! Errors return status and detail. The process continues.
@@ -607,6 +713,168 @@
       type(rm_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function rm_spectralest_cross_spectrum_scratch_len
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.F90, case_excess_variance.
+    function rm_spectralest_excess_variance(a, detail) bind(C) result(status)
+      import
+      type(rm_excessvarianceargs), value :: a
+      type(rm_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function rm_spectralest_excess_variance
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.F90, case_structure_function.
+    function rm_spectralest_structure_function(a, detail) bind(C) result(status)
+      import
+      type(rm_structurefunctionargs), value :: a
+      type(rm_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function rm_spectralest_structure_function
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.F90, case_interpolated_cross_correlation.
+    function rm_spectralest_interpolated_cross_correlation(a, detail) bind(C) result(status)
+      import
+      type(rm_interpolatedcorrelationargs), value :: a
+      type(rm_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function rm_spectralest_interpolated_cross_correlation
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.F90, case_discrete_correlation.
+    function rm_spectralest_discrete_correlation(a, detail) bind(C) result(status)
+      import
+      type(rm_discretecorrelationargs), value :: a
+      type(rm_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function rm_spectralest_discrete_correlation
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.F90, case_correlation_interval.
+    function rm_spectralest_correlation_interval(a, detail) bind(C) result(status)
+      import
+      type(rm_correlationintervalargs), value :: a
+      type(rm_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function rm_spectralest_correlation_interval
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.F90, case_drw_covariance.
+    function rm_spectralest_drw_covariance(a, detail) bind(C) result(status)
+      import
+      type(rm_drwmodelargs), value :: a
+      type(rm_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function rm_spectralest_drw_covariance
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.F90, case_drw_structure_function.
+    function rm_spectralest_drw_structure_function(a, detail) bind(C) result(status)
+      import
+      type(rm_drwmodelargs), value :: a
+      type(rm_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function rm_spectralest_drw_structure_function
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.F90, case_drw_power.
+    function rm_spectralest_drw_power(a, detail) bind(C) result(status)
+      import
+      type(rm_drwmodelargs), value :: a
+      type(rm_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function rm_spectralest_drw_power
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.F90, case_drw_covariance_u.
+    function rm_spectralest_drw_covariance_u(a, detail) bind(C) result(status)
+      import
+      type(rm_drwmodeluargs), value :: a
+      type(rm_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function rm_spectralest_drw_covariance_u
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.F90, case_drw_structure_function_u.
+    function rm_spectralest_drw_structure_function_u(a, detail) bind(C) result(status)
+      import
+      type(rm_drwmodeluargs), value :: a
+      type(rm_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function rm_spectralest_drw_structure_function_u
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.F90, case_drw_power_u.
+    function rm_spectralest_drw_power_u(a, detail) bind(C) result(status)
+      import
+      type(rm_drwmodeluargs), value :: a
+      type(rm_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function rm_spectralest_drw_power_u
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.F90, case_bending_power_law.
+    function rm_spectralest_bending_power_law(a, detail) bind(C) result(status)
+      import
+      type(rm_powerlawargs), value :: a
+      type(rm_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function rm_spectralest_bending_power_law
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.F90, case_broken_power_law.
+    function rm_spectralest_broken_power_law(a, detail) bind(C) result(status)
+      import
+      type(rm_powerlawargs), value :: a
+      type(rm_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function rm_spectralest_broken_power_law
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.F90, case_drw_from_driving_amplitude.
+    function rm_spectralest_drw_from_driving_amplitude(a, detail) bind(C) result(status)
+      import
+      type(rm_drwwalkargs), value :: a
+      type(rm_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function rm_spectralest_drw_from_driving_amplitude
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.F90, case_drw_from_sf_infinity.
+    function rm_spectralest_drw_from_sf_infinity(a, detail) bind(C) result(status)
+      import
+      type(rm_drwwalkargs), value :: a
+      type(rm_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function rm_spectralest_drw_from_sf_infinity
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.F90, case_drw_log_likelihood.
+    function rm_spectralest_drw_log_likelihood(a, detail) bind(C) result(status)
+      import
+      type(rm_drwlikelihoodargs), value :: a
+      type(rm_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function rm_spectralest_drw_log_likelihood
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.F90, case_drw_fit_mean.
+    function rm_spectralest_drw_fit_mean(a, detail) bind(C) result(status)
+      import
+      type(rm_drwfitmeanargs), value :: a
+      type(rm_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function rm_spectralest_drw_fit_mean
+    ! C ABI rule: use initialized, disjoint buffers and separate staging arrays.
+    ! Errors return status and detail. The process continues.
+    ! Tested by test/replay.F90, case_drw_simulate.
+    function rm_spectralest_drw_simulate(a, detail) bind(C) result(status)
+      import
+      type(rm_drwsimulateargs), value :: a
+      type(rm_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function rm_spectralest_drw_simulate
   end interface
   public :: rm_spectralest_cosine_window, cosine_window
   public :: rm_spectralest_polar, polar
@@ -642,3 +910,21 @@
   public :: rm_spectralest_transfer_h2, transfer_h2
   public :: rm_spectralest_coherence, coherence
   public :: rm_spectralest_cross_spectrum_scratch_len, cross_spectrum_scratch_len
+  public :: rm_spectralest_excess_variance, excess_variance
+  public :: rm_spectralest_structure_function, structure_function
+  public :: rm_spectralest_interpolated_cross_correlation, interpolated_cross_correlation
+  public :: rm_spectralest_discrete_correlation, discrete_correlation
+  public :: rm_spectralest_correlation_interval, correlation_interval
+  public :: rm_spectralest_drw_covariance, drw_covariance
+  public :: rm_spectralest_drw_structure_function, drw_structure_function
+  public :: rm_spectralest_drw_power, drw_power
+  public :: rm_spectralest_drw_covariance_u, drw_covariance_u
+  public :: rm_spectralest_drw_structure_function_u, drw_structure_function_u
+  public :: rm_spectralest_drw_power_u, drw_power_u
+  public :: rm_spectralest_bending_power_law, bending_power_law
+  public :: rm_spectralest_broken_power_law, broken_power_law
+  public :: rm_spectralest_drw_from_driving_amplitude, drw_from_driving_amplitude
+  public :: rm_spectralest_drw_from_sf_infinity, drw_from_sf_infinity
+  public :: rm_spectralest_drw_log_likelihood, drw_log_likelihood
+  public :: rm_spectralest_drw_fit_mean, drw_fit_mean
+  public :: rm_spectralest_drw_simulate, drw_simulate

@@ -851,6 +851,401 @@
     a%result = rm_buffer_usize(c_loc(result), size(result, kind=c_size_t), c_loc(stage_result))
     status = rm_spectralest_cross_spectrum_scratch_len(a, detail)
   end function cross_spectrum_scratch_len
+  ! Call rm_spectralest_excess_variance. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.F90, case_excess_variance. See README.md for inputs.
+  function excess_variance(y, std_dev, out, detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_excessvarianceargs) :: a
+    real(RM_REAL_KIND), target :: stage_out(size(out))
+    a%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
+    a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_excess_variance(a, detail)
+  end function excess_variance
+  ! Call rm_spectralest_structure_function. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.F90, case_structure_function. See README.md for inputs.
+  function structure_function(t, y, std_dev, lag_edges, estimator, squared, pairs, work, &
+    detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: t(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: lag_edges(:)
+    integer(c_int32_t), intent(in) :: estimator
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: squared(:)
+    type(rm_u64), contiguous, target, intent(inout) :: pairs(:)
+    real(c_double), contiguous, target, intent(inout) :: work(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_structurefunctionargs) :: a
+    real(RM_REAL_KIND), target :: stage_squared(size(squared))
+    type(rm_u64), target :: stage_pairs(size(pairs))
+    real(c_double), target :: stage_work(size(work))
+    a%t = rm_view_f64(c_loc(t), size(t, kind=c_size_t))
+    a%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
+    a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    a%lag_edges = rm_view_f64(c_loc(lag_edges), size(lag_edges, kind=c_size_t))
+    a%estimator = estimator
+    a%squared = RM_BUFFER_REAL(c_loc(squared), size(squared, kind=c_size_t), c_loc(stage_squared))
+    a%pairs = rm_buffer_u64(c_loc(pairs), size(pairs, kind=c_size_t), c_loc(stage_pairs))
+    a%work = RM_DOUBLE_BUFFER(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
+    status = rm_spectralest_structure_function(a, detail)
+  end function structure_function
+  ! Call rm_spectralest_interpolated_cross_correlation. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.F90, case_interpolated_cross_correlation. See README.md for inputs.
+  function interpolated_cross_correlation(t_a, a, t_b, b, lags, mode, min_pairs, correlation, &
+    pairs, detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: t_a(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: a(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: t_b(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: b(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: lags(:)
+    integer(c_int32_t), intent(in) :: mode
+    integer(c_size_t), intent(in) :: min_pairs
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: correlation(:)
+    integer(c_size_t), contiguous, target, intent(inout) :: pairs(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_interpolatedcorrelationargs) :: a
+    real(RM_REAL_KIND), target :: stage_correlation(size(correlation))
+    integer(c_size_t), target :: stage_pairs(size(pairs))
+    a%t_a = rm_view_f64(c_loc(t_a), size(t_a, kind=c_size_t))
+    a%a = rm_view_f64(c_loc(a), size(a, kind=c_size_t))
+    a%t_b = rm_view_f64(c_loc(t_b), size(t_b, kind=c_size_t))
+    a%b = rm_view_f64(c_loc(b), size(b, kind=c_size_t))
+    a%lags = rm_view_f64(c_loc(lags), size(lags, kind=c_size_t))
+    a%mode = mode
+    a%min_pairs = min_pairs
+    a%correlation = RM_BUFFER_REAL(c_loc(correlation), size(correlation, kind=c_size_t), c_loc(stage_correlation))
+    a%pairs = rm_buffer_usize(c_loc(pairs), size(pairs, kind=c_size_t), c_loc(stage_pairs))
+    status = rm_spectralest_interpolated_cross_correlation(a, detail)
+  end function interpolated_cross_correlation
+  ! Call rm_spectralest_discrete_correlation. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.F90, case_discrete_correlation. See README.md for inputs.
+  function discrete_correlation(t_a, a, std_dev_a, t_b, b, std_dev_b, lag_edges, correlation, &
+    std_err, pairs, work, detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: t_a(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: a(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev_a(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: t_b(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: b(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev_b(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: lag_edges(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: correlation(:)
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: std_err(:)
+    type(rm_u64), contiguous, target, intent(inout) :: pairs(:)
+    real(c_double), contiguous, target, intent(inout) :: work(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_discretecorrelationargs) :: a
+    real(RM_REAL_KIND), target :: stage_correlation(size(correlation))
+    real(RM_REAL_KIND), target :: stage_std_err(size(std_err))
+    type(rm_u64), target :: stage_pairs(size(pairs))
+    real(c_double), target :: stage_work(size(work))
+    a%t_a = rm_view_f64(c_loc(t_a), size(t_a, kind=c_size_t))
+    a%a = rm_view_f64(c_loc(a), size(a, kind=c_size_t))
+    a%std_dev_a = rm_view_f64(c_loc(std_dev_a), size(std_dev_a, kind=c_size_t))
+    a%t_b = rm_view_f64(c_loc(t_b), size(t_b, kind=c_size_t))
+    a%b = rm_view_f64(c_loc(b), size(b, kind=c_size_t))
+    a%std_dev_b = rm_view_f64(c_loc(std_dev_b), size(std_dev_b, kind=c_size_t))
+    a%lag_edges = rm_view_f64(c_loc(lag_edges), size(lag_edges, kind=c_size_t))
+    a%correlation = RM_BUFFER_REAL(c_loc(correlation), size(correlation, kind=c_size_t), c_loc(stage_correlation))
+    a%std_err = RM_BUFFER_REAL(c_loc(std_err), size(std_err, kind=c_size_t), c_loc(stage_std_err))
+    a%pairs = rm_buffer_u64(c_loc(pairs), size(pairs, kind=c_size_t), c_loc(stage_pairs))
+    a%work = RM_DOUBLE_BUFFER(c_loc(work), size(work, kind=c_size_t), c_loc(stage_work))
+    status = rm_spectralest_discrete_correlation(a, detail)
+  end function discrete_correlation
+  ! Call rm_spectralest_correlation_interval. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.F90, case_correlation_interval. See README.md for inputs.
+  function correlation_interval(r, pairs, out, detail) result(status)
+    real(RM_REAL_KIND), intent(in) :: r
+    integer(c_size_t), intent(in) :: pairs
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_correlationintervalargs) :: a
+    real(RM_REAL_KIND), target :: stage_out(size(out))
+    a%r = r
+    a%pairs = pairs
+    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_correlation_interval(a, detail)
+  end function correlation_interval
+  ! Call rm_spectralest_drw_covariance. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.F90, case_drw_covariance. See README.md for inputs.
+  function drw_covariance(x, std_dev, tau, out, detail) result(status)
+    real(RM_REAL_KIND), intent(in) :: x
+    real(RM_REAL_KIND), intent(in) :: std_dev
+    real(RM_REAL_KIND), intent(in) :: tau
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_drwmodelargs) :: a
+    real(RM_REAL_KIND), target :: stage_out(size(out))
+    a%x = x
+    a%std_dev = std_dev
+    a%tau = tau
+    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_drw_covariance(a, detail)
+  end function drw_covariance
+  ! Call rm_spectralest_drw_structure_function. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.F90, case_drw_structure_function. See README.md for inputs.
+  function drw_structure_function(x, std_dev, tau, out, detail) result(status)
+    real(RM_REAL_KIND), intent(in) :: x
+    real(RM_REAL_KIND), intent(in) :: std_dev
+    real(RM_REAL_KIND), intent(in) :: tau
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_drwmodelargs) :: a
+    real(RM_REAL_KIND), target :: stage_out(size(out))
+    a%x = x
+    a%std_dev = std_dev
+    a%tau = tau
+    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_drw_structure_function(a, detail)
+  end function drw_structure_function
+  ! Call rm_spectralest_drw_power. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.F90, case_drw_power. See README.md for inputs.
+  function drw_power(x, std_dev, tau, out, detail) result(status)
+    real(RM_REAL_KIND), intent(in) :: x
+    real(RM_REAL_KIND), intent(in) :: std_dev
+    real(RM_REAL_KIND), intent(in) :: tau
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_drwmodelargs) :: a
+    real(RM_REAL_KIND), target :: stage_out(size(out))
+    a%x = x
+    a%std_dev = std_dev
+    a%tau = tau
+    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_drw_power(a, detail)
+  end function drw_power
+  ! Call rm_spectralest_drw_covariance_u. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.F90, case_drw_covariance_u. See README.md for inputs.
+  function drw_covariance_u(x, std_dev, tau, std_dev_u, tau_u, out, detail) result(status)
+    real(RM_REAL_KIND), intent(in) :: x
+    real(RM_REAL_KIND), intent(in) :: std_dev
+    real(RM_REAL_KIND), intent(in) :: tau
+    real(RM_REAL_KIND), intent(in) :: std_dev_u
+    real(RM_REAL_KIND), intent(in) :: tau_u
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_drwmodeluargs) :: a
+    real(RM_REAL_KIND), target :: stage_out(size(out))
+    a%x = x
+    a%std_dev = std_dev
+    a%tau = tau
+    a%std_dev_u = std_dev_u
+    a%tau_u = tau_u
+    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_drw_covariance_u(a, detail)
+  end function drw_covariance_u
+  ! Call rm_spectralest_drw_structure_function_u. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.F90, case_drw_structure_function_u. See README.md for inputs.
+  function drw_structure_function_u(x, std_dev, tau, std_dev_u, tau_u, out, detail) result(status)
+    real(RM_REAL_KIND), intent(in) :: x
+    real(RM_REAL_KIND), intent(in) :: std_dev
+    real(RM_REAL_KIND), intent(in) :: tau
+    real(RM_REAL_KIND), intent(in) :: std_dev_u
+    real(RM_REAL_KIND), intent(in) :: tau_u
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_drwmodeluargs) :: a
+    real(RM_REAL_KIND), target :: stage_out(size(out))
+    a%x = x
+    a%std_dev = std_dev
+    a%tau = tau
+    a%std_dev_u = std_dev_u
+    a%tau_u = tau_u
+    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_drw_structure_function_u(a, detail)
+  end function drw_structure_function_u
+  ! Call rm_spectralest_drw_power_u. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.F90, case_drw_power_u. See README.md for inputs.
+  function drw_power_u(x, std_dev, tau, std_dev_u, tau_u, out, detail) result(status)
+    real(RM_REAL_KIND), intent(in) :: x
+    real(RM_REAL_KIND), intent(in) :: std_dev
+    real(RM_REAL_KIND), intent(in) :: tau
+    real(RM_REAL_KIND), intent(in) :: std_dev_u
+    real(RM_REAL_KIND), intent(in) :: tau_u
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_drwmodeluargs) :: a
+    real(RM_REAL_KIND), target :: stage_out(size(out))
+    a%x = x
+    a%std_dev = std_dev
+    a%tau = tau
+    a%std_dev_u = std_dev_u
+    a%tau_u = tau_u
+    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_drw_power_u(a, detail)
+  end function drw_power_u
+  ! Call rm_spectralest_bending_power_law. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.F90, case_bending_power_law. See README.md for inputs.
+  function bending_power_law(frequency, amplitude, knee_frequency, slope_low, slope_high, out, &
+    detail) result(status)
+    real(RM_REAL_KIND), intent(in) :: frequency
+    real(RM_REAL_KIND), intent(in) :: amplitude
+    real(RM_REAL_KIND), intent(in) :: knee_frequency
+    real(RM_REAL_KIND), intent(in) :: slope_low
+    real(RM_REAL_KIND), intent(in) :: slope_high
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_powerlawargs) :: a
+    real(RM_REAL_KIND), target :: stage_out(size(out))
+    a%frequency = frequency
+    a%amplitude = amplitude
+    a%knee_frequency = knee_frequency
+    a%slope_low = slope_low
+    a%slope_high = slope_high
+    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_bending_power_law(a, detail)
+  end function bending_power_law
+  ! Call rm_spectralest_broken_power_law. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.F90, case_broken_power_law. See README.md for inputs.
+  function broken_power_law(frequency, amplitude, knee_frequency, slope_low, slope_high, out, &
+    detail) result(status)
+    real(RM_REAL_KIND), intent(in) :: frequency
+    real(RM_REAL_KIND), intent(in) :: amplitude
+    real(RM_REAL_KIND), intent(in) :: knee_frequency
+    real(RM_REAL_KIND), intent(in) :: slope_low
+    real(RM_REAL_KIND), intent(in) :: slope_high
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_powerlawargs) :: a
+    real(RM_REAL_KIND), target :: stage_out(size(out))
+    a%frequency = frequency
+    a%amplitude = amplitude
+    a%knee_frequency = knee_frequency
+    a%slope_low = slope_low
+    a%slope_high = slope_high
+    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_broken_power_law(a, detail)
+  end function broken_power_law
+  ! Call rm_spectralest_drw_from_driving_amplitude. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.F90, case_drw_from_driving_amplitude. See README.md for inputs.
+  function drw_from_driving_amplitude(amplitude, tau, out, detail) result(status)
+    real(RM_REAL_KIND), intent(in) :: amplitude
+    real(RM_REAL_KIND), intent(in) :: tau
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_drwwalkargs) :: a
+    real(RM_REAL_KIND), target :: stage_out(size(out))
+    a%amplitude = amplitude
+    a%tau = tau
+    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_drw_from_driving_amplitude(a, detail)
+  end function drw_from_driving_amplitude
+  ! Call rm_spectralest_drw_from_sf_infinity. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.F90, case_drw_from_sf_infinity. See README.md for inputs.
+  function drw_from_sf_infinity(amplitude, tau, out, detail) result(status)
+    real(RM_REAL_KIND), intent(in) :: amplitude
+    real(RM_REAL_KIND), intent(in) :: tau
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_drwwalkargs) :: a
+    real(RM_REAL_KIND), target :: stage_out(size(out))
+    a%amplitude = amplitude
+    a%tau = tau
+    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_drw_from_sf_infinity(a, detail)
+  end function drw_from_sf_infinity
+  ! Call rm_spectralest_drw_log_likelihood. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.F90, case_drw_log_likelihood. See README.md for inputs.
+  function drw_log_likelihood(t, y, std_dev, mean, walk_std_dev, tau, out, detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: t(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev(:)
+    real(RM_REAL_KIND), intent(in) :: mean
+    real(RM_REAL_KIND), intent(in) :: walk_std_dev
+    real(RM_REAL_KIND), intent(in) :: tau
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_drwlikelihoodargs) :: a
+    real(RM_REAL_KIND), target :: stage_out(size(out))
+    a%t = rm_view_f64(c_loc(t), size(t, kind=c_size_t))
+    a%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
+    a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    a%mean = mean
+    a%walk_std_dev = walk_std_dev
+    a%tau = tau
+    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_drw_log_likelihood(a, detail)
+  end function drw_log_likelihood
+  ! Call rm_spectralest_drw_fit_mean. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.F90, case_drw_fit_mean. See README.md for inputs.
+  function drw_fit_mean(t, y, std_dev, walk_std_dev, tau, out, detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: t(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: y(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev(:)
+    real(RM_REAL_KIND), intent(in) :: walk_std_dev
+    real(RM_REAL_KIND), intent(in) :: tau
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_drwfitmeanargs) :: a
+    real(RM_REAL_KIND), target :: stage_out(size(out))
+    a%t = rm_view_f64(c_loc(t), size(t, kind=c_size_t))
+    a%y = rm_view_f64(c_loc(y), size(y, kind=c_size_t))
+    a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    a%walk_std_dev = walk_std_dev
+    a%tau = tau
+    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_drw_fit_mean(a, detail)
+  end function drw_fit_mean
+  ! Call rm_spectralest_drw_simulate. Return its status and argument detail; never stop.
+  ! Rule: array lengths and units follow the C header; errors leave buffers unchanged.
+  ! Tested example: test/replay.F90, case_drw_simulate. See README.md for inputs.
+  function drw_simulate(t, std_dev, mean, walk_std_dev, tau, seed, out, detail) result(status)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: t(:)
+    real(RM_REAL_KIND), contiguous, target, intent(in) :: std_dev(:)
+    real(RM_REAL_KIND), intent(in) :: mean
+    real(RM_REAL_KIND), intent(in) :: walk_std_dev
+    real(RM_REAL_KIND), intent(in) :: tau
+    type(uint64_t), intent(in) :: seed
+    real(RM_REAL_KIND), contiguous, target, intent(inout) :: out(:)
+    type(rm_detail), intent(out) :: detail
+    integer(c_int32_t) :: status
+    type(rm_drwsimulateargs) :: a
+    real(RM_REAL_KIND), target :: stage_out(size(out))
+    a%t = rm_view_f64(c_loc(t), size(t, kind=c_size_t))
+    a%std_dev = rm_view_f64(c_loc(std_dev), size(std_dev, kind=c_size_t))
+    a%mean = mean
+    a%walk_std_dev = walk_std_dev
+    a%tau = tau
+    a%seed = seed
+    a%out = RM_BUFFER_REAL(c_loc(out), size(out, kind=c_size_t), c_loc(stage_out))
+    status = rm_spectralest_drw_simulate(a, detail)
+  end function drw_simulate
   ! welch: optional std_dev selects uncertainty propagation.
   ! Supply each uncertainty output too. Missing outputs return RM_LENGTH.
   ! Tested example: test/replay.F90, case_welch_u.
