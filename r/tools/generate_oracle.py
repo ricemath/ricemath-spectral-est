@@ -59,7 +59,9 @@ for export, struct in exports:
             n = {'x':16, 'y':16, 't':16, 'std_dev':1, 'frequencies':3, 'window':8,
                  'scratch':8192, 'work':8192, 'power':9, 'uncertainty_std_dev':9,
                  'bias':9, 'degrees_of_freedom':9, 'result':1, 'used':1, 'archive':16,
-                 'ratios':2, 'f':9, 'variance':16, 'out':16}[name]
+                 'ratios':2, 'f':9, 'variance':16, 'out':16}.get(name, 16)
+            if base in LIGHT_SIZES:
+                n = LIGHT_SIZES[base].get(name, n)
             if name in ('power','uncertainty_std_dev','bias','degrees_of_freedom'):
                 n = 3 if base.startswith('lomb') else 5 if base.startswith('welch') else 9
             if name == 'out':
@@ -79,10 +81,14 @@ for export, struct in exports:
                 code += [f'        {ctype} p_{name}[{max(1,n)}] = {{0}};',
                          f'        fill_{element}(p_{name}, {max(1,n)}, "{name}", "{base}");',
                          f'        a.{name} = ({typ}){{p_{name}, {n}}};']
-        elif typ in ('double','float','size_t','uint32_t'):
+        elif typ in ('double','float','size_t','uint32_t','uint64_t'):
             val = {'window':1,'symmetry':1,'beta':2,'half_bandwidth':2.5,'count':2 if base=='dpss' else 3 if base=='fast_scratch_len' else 1,
                    'rate':2,'overlap':4,'detrend':1,'scaling':0,'hop':2,'taper_count':3,'weighting':1,
-                   'n':8,'terms':1,'fit_mean':1,'power':0.5,'samples':16}[name]
+                   'n':8,'terms':1,'fit_mean':1,'power':0.5,'samples':16,
+                   'x':1.0,'std_dev':1.5,'tau':2.0,'std_dev_u':0.1,'tau_u':0.1,'amplitude':3.0,
+                   'frequency':1.0,'knee_frequency':1.0,'slope_low':1.0,'slope_high':2.0,
+                   'walk_std_dev':1.0,'mean':0.5,'seed':7,'r':0.5,'pairs':10,'estimator':0,'mode':2,
+                   'min_pairs':3}[name]
             code += [f'        a.{name} = {val};']
         else:
             vals = [3,4] if name=='value' else [0.25,0.25,0]
