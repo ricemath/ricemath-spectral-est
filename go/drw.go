@@ -256,7 +256,7 @@ func newDrwSamples[T Float](t, y, s []T, needY bool) (drwSamples[T], error) {
 	}
 	bad := lcAllFinite("t", t) != nil
 	for i := 0; i+1 < n; i++ {
-		if !(t[i] < t[i+1]) {
+		if t[i] >= t[i+1] || math.IsNaN(float64(t[i])) || math.IsNaN(float64(t[i+1])) {
 			bad = true
 		}
 	}

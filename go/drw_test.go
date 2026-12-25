@@ -181,7 +181,6 @@ func TestDrwInvalidInputGivesAnError(t *testing.T) {
 	}
 }
 
-
 func TestLightCurveIdentitiesAndInvalidInput(t *testing.T) {
 	// A ramp y = t has squared differences lag^2 in each bin; the noise is 0.
 	times := []float64{0, 1, 2, 3}
@@ -199,6 +198,9 @@ func TestLightCurveIdentitiesAndInvalidInput(t *testing.T) {
 		sq[:1], pairs[:1], make([]float64, 3)); !errors.Is(err, ErrLength) {
 		t.Fatal(err)
 	}
+}
+
+func TestLightCurveCrossCorrelationIdentities(t *testing.T) {
 	// Self correlation of a series is 1 at lag 0.
 	cc := make([]float64, 1)
 	cp := make([]int, 1)
@@ -223,6 +225,9 @@ func TestLightCurveIdentitiesAndInvalidInput(t *testing.T) {
 		make([]float64, 2)); !errors.Is(err, ErrInvalidInput) {
 		t.Fatal(err)
 	}
+}
+
+func TestLightCurveExcessVarianceAndInterval(t *testing.T) {
 	// Excess variance of 1, 3 with no noise: mean 2, variance 2.
 	ev, err := ExcessVarianceOf([]float64{1, 3}, []float64{0})
 	if err != nil || ev.Mean != 2 || ev.Variance != 2 || ev.Normalized != 0.5 || !ev.HasFractional {

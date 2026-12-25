@@ -86,7 +86,7 @@ func lcCheckEdges[T Float](edges []T, allowNegative bool) error {
 		return lcInvalid("lag_edges", "each edge must be 0 or more")
 	}
 	for i := 0; i+1 < len(edges); i++ {
-		if !(edges[i] < edges[i+1]) {
+		if edges[i] >= edges[i+1] || math.IsNaN(float64(edges[i])) || math.IsNaN(float64(edges[i+1])) {
 			return lcInvalid("lag_edges", "the edges must increase strictly")
 		}
 	}
@@ -269,7 +269,7 @@ func InterpolatedCrossCorrelation[T Float](tA, a, tB, b, lags []T, mode Interpol
 		t    []T
 	}{{"t_a", tA}, {"t_b", tB}} {
 		for i := 0; i+1 < len(s.t); i++ {
-			if !(s.t[i] < s.t[i+1]) {
+			if s.t[i] >= s.t[i+1] || math.IsNaN(float64(s.t[i])) || math.IsNaN(float64(s.t[i+1])) {
 				return lcInvalid(s.name, "the times must increase strictly")
 			}
 		}
@@ -302,7 +302,7 @@ func InterpolatedCrossCorrelation[T Float](tA, a, tB, b, lags []T, mode Interpol
 			r, n, ok = one(true)
 		case InterpolateSecond:
 			r, n, ok = one(false)
-		default:
+		case InterpolateBoth:
 			r1, n1, ok1 := one(true)
 			r2, n2, ok2 := one(false)
 			if ok1 && ok2 {
