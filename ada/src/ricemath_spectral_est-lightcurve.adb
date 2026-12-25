@@ -109,20 +109,15 @@ is
       return (Ok => True);
    end Series_Outcome;
 
-   ------------------------
-   -- Structure_Function --
-   ------------------------
-
-   procedure Structure_Function
+   function Structure_Check
      (T, Y, Std_Dev, Lag_Edges : Real_Array;
-      Estimator                : Structure_Estimator;
-      Squared                  : in out Real_Array;
-      Pairs                    : in out Count_Array;
-      Work                     : in out F64_Array;
-      Result                   : out Outcome)
+      Squared                  : Real_Array;
+      Pairs                    : Count_Array;
+      Work                     : F64_Array) return Outcome
    is
-      M : constant Natural :=
+      M      : constant Natural :=
         (if Lag_Edges'Length >= 1 then Lag_Edges'Length - 1 else 0);
+      Result : Outcome;
    begin
       Result := Length_Of ("y", T'Length, Y'Length);
       if T'Length = Y'Length then
@@ -158,6 +153,57 @@ is
       if Result.Ok and then Work'Length < 3 * M then
          Result := Length_Of ("work", 3 * M, Work'Length);
       end if;
+      return Result;
+   end Structure_Check;
+
+   procedure Structure_Finish
+     (Squared   : in out Real_Array;
+      Pairs     : Count_Array;
+      Work      : F64_Array;
+      Estimator : Structure_Estimator)
+   is
+      M : constant Natural := Squared'Length;
+   begin
+      for K in 0 .. M - 1 loop
+         Squared (Squared'First + K) := 0.0;
+         if Pairs (Pairs'First + K) /= 0 then
+            declare
+               Count : constant Long_Float :=
+                 Long_Float (Pairs (Pairs'First + K));
+               B     : constant Natural := Work'First + 3 * K;
+               Noise : constant Long_Float := Work (B + 2) / Count;
+               V     : Long_Float;
+               A     : Long_Float;
+            begin
+               if Estimator = Root_Mean_Square then
+                  V := Work (B) / Count - Noise;
+               else
+                  A := Work (B + 1) / Count;
+                  V := Pi / 2.0 * A * A - Noise;
+               end if;
+               Squared (Squared'First + K) := Real (V);
+            end;
+         end if;
+      end loop;
+   end Structure_Finish;
+
+   ------------------------
+   -- Structure_Function --
+   ------------------------
+
+   procedure Structure_Function
+     (T, Y, Std_Dev, Lag_Edges : Real_Array;
+      Estimator                : Structure_Estimator;
+      Squared                  : in out Real_Array;
+      Pairs                    : in out Count_Array;
+      Work                     : in out F64_Array;
+      Result                   : out Outcome)
+   is
+      M : constant Natural :=
+        (if Lag_Edges'Length >= 1 then Lag_Edges'Length - 1 else 0);
+   begin
+      Result :=
+        Structure_Check (T, Y, Std_Dev, Lag_Edges, Squared, Pairs, Work);
       if not Result.Ok then
          return;
       end if;
@@ -190,27 +236,7 @@ is
             end loop;
          end;
       end loop;
-      for K in 0 .. M - 1 loop
-         Squared (Squared'First + K) := 0.0;
-         if Pairs (Pairs'First + K) /= 0 then
-            declare
-               Count : constant Long_Float :=
-                 Long_Float (Pairs (Pairs'First + K));
-               B     : constant Natural := Work'First + 3 * K;
-               Noise : constant Long_Float := Work (B + 2) / Count;
-               V     : Long_Float;
-               A     : Long_Float;
-            begin
-               if Estimator = Root_Mean_Square then
-                  V := Work (B) / Count - Noise;
-               else
-                  A := Work (B + 1) / Count;
-                  V := Pi / 2.0 * A * A - Noise;
-               end if;
-               Squared (Squared'First + K) := Real (V);
-            end;
-         end if;
-      end loop;
+      Structure_Finish (Squared, Pairs, Work, Estimator);
    end Structure_Function;
 
    ------------------------------------
@@ -294,13 +320,13 @@ is
       Good := True;
    end Pass;
 
-   procedure Interpolated_Cross_Correlation
+   function Cross_Check
      (T_A, A, T_B, B, Lags : Real_Array;
-      Mode                 : Interpolate;
       Min_Pairs            : Natural;
-      Correlation          : in out Real_Array;
-      Pairs                : in out Count_Array;
-      Result               : out Outcome) is
+      Correlation          : Real_Array;
+      Pairs                : Count_Array) return Outcome
+   is
+      Result : Outcome;
    begin
       Result := Series_Outcome ("t_a", T_A, "a", A);
       if Result.Ok then
@@ -324,6 +350,19 @@ is
       if Result.Ok and then Pairs'Length /= Lags'Length then
          Result := Length_Of ("pairs", Lags'Length, Pairs'Length);
       end if;
+      return Result;
+   end Cross_Check;
+
+   procedure Interpolated_Cross_Correlation
+     (T_A, A, T_B, B, Lags : Real_Array;
+      Mode                 : Interpolate;
+      Min_Pairs            : Natural;
+      Correlation          : in out Real_Array;
+      Pairs                : in out Count_Array;
+      Result               : out Outcome) is
+   begin
+      Result :=
+        Cross_Check (T_A, A, T_B, B, Lags, Min_Pairs, Correlation, Pairs);
       if not Result.Ok then
          return;
       end if;
@@ -405,16 +444,16 @@ is
       end if;
    end Moments;
 
-   procedure Discrete_Correlation
+   function Discrete_Check
      (T_A, A, Std_Dev_A, T_B, B, Std_Dev_B, Lag_Edges : Real_Array;
-      Correlation, Std_Err                            : in out Real_Array;
-      Pairs                                           : in out Count_Array;
-      Work                                            : in out F64_Array;
-      Result                                          : out Outcome)
+      Correlation, Std_Err                            : Real_Array;
+      Pairs                                           : Count_Array;
+      Work                                            : F64_Array)
+      return Outcome
    is
-      M                         : constant Natural :=
+      M      : constant Natural :=
         (if Lag_Edges'Length >= 1 then Lag_Edges'Length - 1 else 0);
-      Abar, Da, Bbar, Db, Scale : Long_Float;
+      Result : Outcome;
    begin
       Result := Series_Outcome ("t_a", T_A, "a", A);
       if Result.Ok then
@@ -453,6 +492,57 @@ is
       if Result.Ok and then Work'Length < 2 * M then
          Result := Length_Of ("work", 2 * M, Work'Length);
       end if;
+      return Result;
+   end Discrete_Check;
+
+   procedure Correlation_Finish
+     (Correlation, Std_Err : in out Real_Array;
+      Pairs                : Count_Array;
+      Work                 : F64_Array)
+   is
+      M : constant Natural := Correlation'Length;
+   begin
+      for K in 0 .. M - 1 loop
+         Correlation (Correlation'First + K) := 0.0;
+         Std_Err (Std_Err'First + K) := 0.0;
+         if Pairs (Pairs'First + K) >= 2 then
+            declare
+               Count : constant Long_Float :=
+                 Long_Float (Pairs (Pairs'First + K));
+               W     : constant Natural := Work'First + 2 * K;
+            begin
+               Correlation (Correlation'First + K) := Real (Work (W));
+               Std_Err (Std_Err'First + K) :=
+                 Real (Fun.Sqrt (Work (W + 1) / (Count * (Count - 1.0))));
+            end;
+         end if;
+      end loop;
+   end Correlation_Finish;
+
+   procedure Discrete_Correlation
+     (T_A, A, Std_Dev_A, T_B, B, Std_Dev_B, Lag_Edges : Real_Array;
+      Correlation, Std_Err                            : in out Real_Array;
+      Pairs                                           : in out Count_Array;
+      Work                                            : in out F64_Array;
+      Result                                          : out Outcome)
+   is
+      M                         : constant Natural :=
+        (if Lag_Edges'Length >= 1 then Lag_Edges'Length - 1 else 0);
+      Abar, Da, Bbar, Db, Scale : Long_Float;
+   begin
+      Result :=
+        Discrete_Check
+          (T_A,
+           A,
+           Std_Dev_A,
+           T_B,
+           B,
+           Std_Dev_B,
+           Lag_Edges,
+           Correlation,
+           Std_Err,
+           Pairs,
+           Work);
       if Result.Ok then
          Moments ("a", A, Std_Dev_A, Abar, Da, Result);
       end if;
@@ -493,21 +583,7 @@ is
             end loop;
          end;
       end loop;
-      for K in 0 .. M - 1 loop
-         Correlation (Correlation'First + K) := 0.0;
-         Std_Err (Std_Err'First + K) := 0.0;
-         if Pairs (Pairs'First + K) >= 2 then
-            declare
-               Count : constant Long_Float :=
-                 Long_Float (Pairs (Pairs'First + K));
-               W     : constant Natural := Work'First + 2 * K;
-            begin
-               Correlation (Correlation'First + K) := Real (Work (W));
-               Std_Err (Std_Err'First + K) :=
-                 Real (Fun.Sqrt (Work (W + 1) / (Count * (Count - 1.0))));
-            end;
-         end if;
-      end loop;
+      Correlation_Finish (Correlation, Std_Err, Pairs, Work);
    end Discrete_Correlation;
 
    ---------------------
