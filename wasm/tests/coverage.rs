@@ -31,6 +31,7 @@ fn every_public_function_has_a_javascript_function_and_a_type() {
         "multitaper",
         "uneven",
         "tone",
+        "cross",
     ] {
         let source = fs::read_to_string(format!("../src/{module}.rs")).unwrap();
         for line in source.lines().filter(|l| l.starts_with("pub fn ")) {
@@ -60,5 +61,5 @@ fn every_public_function_has_a_javascript_function_and_a_type() {
             seen += 1;
         }
     }
-    assert!(seen >= 24, "only {seen} functions found");
+    assert!(seen >= 30, "only {seen} functions found");
 }
