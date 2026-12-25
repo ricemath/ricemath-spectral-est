@@ -78,3 +78,25 @@ export function falseAlarmProbability(power: number, samples: number, options?: 
 export function toneFrequency(x: Reals, options?: { stdDev?: undefined }): number;
 export function toneFrequency(x: Reals, options: { stdDev: StdDev }): { frequency: number; stdDev: number };
 export function naff(x: Reals, count: number): Float64Array;
+
+// Light-curve statistics and the damped random walk (pure JavaScript, no init needed).
+export interface Walk { stdDev: number; tau: number }
+export interface Valued { value: number; stdDev: number }
+export function structureFunction(t: Reals, y: Reals, stdDev: Reals, lagEdges: Reals, estimator?: 'rms' | 'mean-abs'): { squared: Float64Array; pairs: Float64Array };
+export function interpolatedCrossCorrelation(tA: Reals, a: Reals, tB: Reals, b: Reals, lags: Reals, options?: { mode?: 'first' | 'second' | 'both'; minPairs?: number }): { correlation: Float64Array; pairs: Float64Array };
+export function discreteCorrelation(tA: Reals, a: Reals, stdDevA: Reals, tB: Reals, b: Reals, stdDevB: Reals, lagEdges: Reals): { correlation: Float64Array; stdErr: Float64Array; pairs: Float64Array };
+export function excessVariance(y: Reals, stdDev: Reals): { mean: number; variance: number; noiseVariance: number; excessVariance: number; normalized: number; normalizedStdErr: number; fractionalVariability: number | null; fractionalVariabilityStdErr: number | null };
+export function correlationInterval(r: number, pairs: number): { lowerError: number; upperError: number };
+export function drwFromDrivingAmplitude(sigmaHat: number, tau: number): Walk;
+export function drwFromSfInfinity(sfInfinity: number, tau: number): Walk;
+export function drwCovariance(lag: number, walk: Walk): number;
+export function drwCovarianceU(lag: number, walk: Walk, stdDevU: number, tauU: number): Valued;
+export function drwStructureFunction(lag: number, walk: Walk): number;
+export function drwStructureFunctionU(lag: number, walk: Walk, stdDevU: number, tauU: number): Valued;
+export function drwPower(frequency: number, walk: Walk): number;
+export function drwPowerU(frequency: number, walk: Walk, stdDevU: number, tauU: number): Valued;
+export function bendingPowerLaw(frequency: number, amplitude: number, bendFrequency: number, slopeLow: number, slopeHigh: number): number;
+export function brokenPowerLaw(frequency: number, amplitude: number, breakFrequency: number, slopeLow: number, slopeHigh: number): number;
+export function drwLogLikelihood(t: Reals, y: Reals, stdDev: Reals, mean: number, walk: Walk): number;
+export function drwFitMean(t: Reals, y: Reals, stdDev: Reals, walk: Walk): { mean: number; stdErr: number; logLikelihood: number };
+export function drwSimulate(t: Reals, stdDev: Reals, mean: number, walk: Walk, seed: bigint | number): Float64Array;

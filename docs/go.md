@@ -681,6 +681,22 @@ These types are also public: `Float`, `Complex`, `ComplexVariance`, `Polar`, `Ta
 
 **Method:** The functions follow the steps of the Rust functions in `src/cross.rs`. Tests replay `tests/fixtures/cross.tsv` with the tolerance of the Rust test.
 
+### Light curves and the damped random walk
+
+**In plain words:** These functions work on a light curve: samples `y` at uneven times `t`, with a noise `stdDev` for each sample. `StructureFunction` measures how much the curve changes over a lag. `InterpolatedCrossCorrelation` and `DiscreteCorrelation` compare two curves for each lag. `ExcessVarianceOf` gives the variance above the noise. `CorrelationIntervalOf` gives the errors of a correlation. The damped random walk functions give the covariance, structure function and power of the walk (`DrwCovariance`, `DrwStructureFunction`, `DrwPower`, each with a `U` form), `BendingPowerLaw` and `BrokenPowerLaw`, the likelihood of a curve (`DrwLogLikelihood`), the best mean (`DrwFitMean`) and a simulated curve (`DrwSimulate`). `DrwFromDrivingAmplitude` and `DrwFromSfInfinity` build a `DampedRandomWalk{StdDev, Tau}`. The Rust functions have the names in `src/lightcurve.rs` and `src/drw.rs`.
+
+**Call:** The plain call comes first, for example `spectralest.DrwCovariance(lag, walk)`, which returns `(T, error)`. `StructureFunction(t, y, stdDev, lagEdges, estimator, squared, pairs, work)` writes one value for each lag bin; `work` has `3` places for each bin (`2` for `DiscreteCorrelation`). `InterpolatedCrossCorrelation` takes the mode `InterpolateFirst`, `InterpolateSecond` or `InterpolateBoth`. A `U` form gives the value and its uncertainty. `ExcessVarianceOf` returns the struct `ExcessVariance[T]`; its fractional fields are valid when `HasFractional` is true.
+
+**Inputs:** Times and lags have one unit. `stdDev` has one value or one for each sample. `lagEdges` increase strictly. The walk needs `StdDev > 0` and `Tau > 0`.
+
+**Result:** Floating-point numbers, in the unit of `y`, squared for the structure function. A bin with no pair gives 0.
+
+**Errors:** `*InvalidInputError` names the argument that breaks a rule. `*LengthError` names a slice of the wrong length. `*OverflowError` means a likelihood step is not finite.
+
+**Example:** `TestLightCurveIdentitiesAndInvalidInput` in `go/drw_test.go` gives the ramp `y = t` at the times 0, 1, 2, 3 with the bins `[0.5, 1.5)` and `[1.5, 3.5)`. `StructureFunction` returns the squares 1 and 17/3. It also gives the excess variance of 1 and 3 (variance 2, normalized 1/2) and one invalid input for each function. Tests replay `tests/fixtures/drw.tsv` with the tolerance of the Rust test.
+
+**Method:** The functions follow the Rust code step by step and compute in `float64`.
+
 ### `NewCosineWindow`
 
 **In plain words:** Makes a cosine-sum window. The Rust function is `cosine_window`.

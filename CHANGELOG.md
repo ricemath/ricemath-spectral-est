@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the light-curve statistics and the damped random walk functions to Go and JavaScript (`go/lightcurve.go`, `go/drw.go`, `wasm/js/lightcurve.js`). Add the same functions to Ada (`Ricemath_Spectral_Est.Lightcurve`) and the Excel add-in (18 new functions).
+
 - Add the light-curve statistics (`excess_variance`, `structure_function`, `interpolated_cross_correlation`, `discrete_correlation`, `correlation_interval`) and the damped random walk functions to the C library (`double` and `float`). The other languages follow.
 
 - Add the light-curve statistics and the damped random walk functions to C#, Java, Python (ctypes), Perl and R, with tests against the reference files and one invalid input for each language. MATLAB and Octave, Fortran and COBOL follow.

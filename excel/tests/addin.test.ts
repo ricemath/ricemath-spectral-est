@@ -17,10 +17,10 @@ function ids(text: string): string[] {
   return [...text.matchAll(/"id": "(\w+)"/g)].map((m) => m[1] ?? '').sort();
 }
 
-await test('functions.json is current and holds 25 functions', (): void => {
+await test('functions.json is current and holds 43 functions', (): void => {
   const r = run('functions-json', '--check');
   assert.equal(r.status, 0, r.text);
-  assert.equal(ids(readFileSync(join(excel, 'generated/functions.json'), 'utf8')).length, 25);
+  assert.equal(ids(readFileSync(join(excel, 'generated/functions.json'), 'utf8')).length, 43);
 });
 
 await test('one changed @param makes --check fail naming the function', (): void => {

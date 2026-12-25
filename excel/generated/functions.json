@@ -43,6 +43,90 @@
       }
     },
     {
+      "id": "BENDING_POWER_LAW",
+      "name": "BENDING_POWER_LAW",
+      "description": "A bending power law.",
+      "parameters": [
+        {
+          "name": "frequency",
+          "description": "Frequency, more than 0 (cycles per day).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "amplitude",
+          "description": "Amplitude, more than 0 (power unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bendFrequency",
+          "description": "Bend frequency, more than 0 (cycles per day).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slopeLow",
+          "description": "Slope below the bend (no unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slopeHigh",
+          "description": "Slope above the bend, more than the slope below (no unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar",
+        "description": "The power (power unit)."
+      }
+    },
+    {
+      "id": "BROKEN_POWER_LAW",
+      "name": "BROKEN_POWER_LAW",
+      "description": "A broken power law.",
+      "parameters": [
+        {
+          "name": "frequency",
+          "description": "Frequency, more than 0 (cycles per day).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "amplitude",
+          "description": "Amplitude, more than 0 (power unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "breakFrequency",
+          "description": "Break frequency, more than 0 (cycles per day).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slopeLow",
+          "description": "Slope up to the break (no unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slopeHigh",
+          "description": "Slope above the break (no unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar",
+        "description": "The power (power unit)."
+      }
+    },
+    {
       "id": "COHERENT_GAIN",
       "name": "COHERENT_GAIN",
       "description": "The coherent gain of a window, which is its mean.",
@@ -58,6 +142,30 @@
         "type": "number",
         "dimensionality": "scalar",
         "description": "The mean of the window (no unit)."
+      }
+    },
+    {
+      "id": "CORRELATION_INTERVAL",
+      "name": "CORRELATION_INTERVAL",
+      "description": "The Fisher z errors of a correlation coefficient.",
+      "parameters": [
+        {
+          "name": "coefficient",
+          "description": "Correlation coefficient, between -1 and 1, not equal to either (no unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pairs",
+          "description": "Number of pairs, a whole number of 4 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "One row: lower error, upper error (no unit)."
       }
     },
     {
@@ -91,6 +199,60 @@
       }
     },
     {
+      "id": "DISCRETE_CORRELATION",
+      "name": "DISCRETE_CORRELATION",
+      "description": "The discrete correlation function of two light curves with noise.",
+      "parameters": [
+        {
+          "name": "tA",
+          "description": "Times of the first series as a range (days).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Values of the first series (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "stdDevA",
+          "description": "Standard uncertainty of the first series, one cell or one for each sample (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tB",
+          "description": "Times of the second series as a range (days).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Values of the second series (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "stdDevB",
+          "description": "Standard uncertainty of the second series, one cell or one for each sample (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lagEdges",
+          "description": "Lag bin edges as a range (days), strictly increasing; a lag is time B minus time A.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "One row for each bin: correlation (no unit), standard error (no unit), number of pairs."
+      }
+    },
+    {
       "id": "DPSS",
       "name": "DPSS",
       "description": "Slepian (DPSS) tapers. The result has one row for each taper. Its fields are the samples of the taper, then the concentration ratio in the last column.",
@@ -118,6 +280,432 @@
         "type": "number",
         "dimensionality": "matrix",
         "description": "The tapers (no unit), each row ending with its ratio (0 to 1)."
+      }
+    },
+    {
+      "id": "DRW_COVARIANCE",
+      "name": "DRW_COVARIANCE",
+      "description": "The covariance of a damped random walk.",
+      "parameters": [
+        {
+          "name": "lag",
+          "description": "Time lag (days).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "walkStdDev",
+          "description": "Long-term standard deviation of the walk, more than 0 (signal unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Damping time of the walk, more than 0 (days).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar",
+        "description": "The covariance (signal unit squared)."
+      }
+    },
+    {
+      "id": "DRW_COVARIANCE_U",
+      "name": "DRW_COVARIANCE_U",
+      "description": "The covariance of a damped random walk with its uncertainty.",
+      "parameters": [
+        {
+          "name": "lag",
+          "description": "Time lag (days).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "walkStdDev",
+          "description": "Long-term standard deviation of the walk, more than 0 (signal unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Damping time of the walk, more than 0 (days).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "stdDevU",
+          "description": "Standard uncertainty of the walk standard deviation, 0 or more (signal unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tauU",
+          "description": "Standard uncertainty of the damping time, 0 or more (days).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "One row: covariance, standard uncertainty (signal unit squared)."
+      }
+    },
+    {
+      "id": "DRW_FIT_MEAN",
+      "name": "DRW_FIT_MEAN",
+      "description": "The best mean of a light curve under a damped random walk.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Sample times as a range (days).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Sample values as a range (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "stdDev",
+          "description": "Standard uncertainty of the samples, one cell or one for each sample (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "walkStdDev",
+          "description": "Long-term standard deviation of the walk, more than 0 (signal unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Damping time of the walk, more than 0 (days).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "One row: mean (signal unit), standard error (signal unit), log likelihood (no unit)."
+      }
+    },
+    {
+      "id": "DRW_FROM_DRIVING_AMPLITUDE",
+      "name": "DRW_FROM_DRIVING_AMPLITUDE",
+      "description": "The damped random walk of a driving amplitude.",
+      "parameters": [
+        {
+          "name": "sigmaHat",
+          "description": "Driving amplitude, more than 0 (signal unit per square root of day).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Damping time of the walk, more than 0 (days).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "One row: long-term standard deviation (signal unit), damping time (days)."
+      }
+    },
+    {
+      "id": "DRW_FROM_SF_INFINITY",
+      "name": "DRW_FROM_SF_INFINITY",
+      "description": "The damped random walk of a structure function at infinite lag.",
+      "parameters": [
+        {
+          "name": "sfInfinity",
+          "description": "Structure function at infinite lag, more than 0 (signal unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Damping time of the walk, more than 0 (days).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "One row: long-term standard deviation (signal unit), damping time (days)."
+      }
+    },
+    {
+      "id": "DRW_LOG_LIKELIHOOD",
+      "name": "DRW_LOG_LIKELIHOOD",
+      "description": "The exact log likelihood of an uneven light curve under a damped random walk.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Sample times as a range (days).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Sample values as a range (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "stdDev",
+          "description": "Standard uncertainty of the samples, one cell or one for each sample (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mean",
+          "description": "Mean of the walk (signal unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "walkStdDev",
+          "description": "Long-term standard deviation of the walk, more than 0 (signal unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Damping time of the walk, more than 0 (days).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar",
+        "description": "The log likelihood (no unit)."
+      }
+    },
+    {
+      "id": "DRW_POWER",
+      "name": "DRW_POWER",
+      "description": "The one-sided power density of a damped random walk.",
+      "parameters": [
+        {
+          "name": "frequency",
+          "description": "Frequency, 0 or more (cycles per day).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "walkStdDev",
+          "description": "Long-term standard deviation of the walk, more than 0 (signal unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Damping time of the walk, more than 0 (days).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar",
+        "description": "The power density (signal unit squared days)."
+      }
+    },
+    {
+      "id": "DRW_POWER_U",
+      "name": "DRW_POWER_U",
+      "description": "The power density of a damped random walk with its uncertainty.",
+      "parameters": [
+        {
+          "name": "frequency",
+          "description": "Frequency, 0 or more (cycles per day).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "walkStdDev",
+          "description": "Long-term standard deviation of the walk, more than 0 (signal unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Damping time of the walk, more than 0 (days).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "stdDevU",
+          "description": "Standard uncertainty of the walk standard deviation, 0 or more (signal unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tauU",
+          "description": "Standard uncertainty of the damping time, 0 or more (days).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "One row: power density, standard uncertainty (signal unit squared days)."
+      }
+    },
+    {
+      "id": "DRW_SIMULATE",
+      "name": "DRW_SIMULATE",
+      "description": "A simulation of a damped random walk at given times.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Sample times as a range (days).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "stdDev",
+          "description": "Standard uncertainty of the samples, one cell or one for each sample (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mean",
+          "description": "Mean of the walk (signal unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "walkStdDev",
+          "description": "Long-term standard deviation of the walk, more than 0 (signal unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Damping time of the walk, more than 0 (days).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "seed",
+          "description": "Seed, a whole number of 0 or more up to 2^53.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "The simulated values as a column (signal unit)."
+      }
+    },
+    {
+      "id": "DRW_STRUCTURE_FUNCTION",
+      "name": "DRW_STRUCTURE_FUNCTION",
+      "description": "The structure function of a damped random walk.",
+      "parameters": [
+        {
+          "name": "lag",
+          "description": "Time lag (days).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "walkStdDev",
+          "description": "Long-term standard deviation of the walk, more than 0 (signal unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Damping time of the walk, more than 0 (days).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar",
+        "description": "The structure function (signal unit)."
+      }
+    },
+    {
+      "id": "DRW_STRUCTURE_FUNCTION_U",
+      "name": "DRW_STRUCTURE_FUNCTION_U",
+      "description": "The structure function of a damped random walk with its uncertainty.",
+      "parameters": [
+        {
+          "name": "lag",
+          "description": "Time lag (days).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "walkStdDev",
+          "description": "Long-term standard deviation of the walk, more than 0 (signal unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Damping time of the walk, more than 0 (days).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "stdDevU",
+          "description": "Standard uncertainty of the walk standard deviation, 0 or more (signal unit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tauU",
+          "description": "Standard uncertainty of the damping time, 0 or more (days).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "One row: structure function, standard uncertainty (signal unit)."
+      }
+    },
+    {
+      "id": "EXCESS_VARIANCE",
+      "name": "EXCESS_VARIANCE",
+      "description": "The excess variance and the fractional variability of a light curve with noise.",
+      "parameters": [
+        {
+          "name": "y",
+          "description": "Sample values as a range (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "stdDev",
+          "description": "Standard uncertainty of the samples, one cell or one for each sample (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "One row: mean, variance, noise variance, excess variance, normalized excess variance, its standard error, fractional variability, its standard error. The last two are #NUM! when the excess variance is not above 0."
       }
     },
     {
@@ -184,6 +772,60 @@
         "type": "number",
         "dimensionality": "scalar",
         "description": "The number of scratch values (count)."
+      }
+    },
+    {
+      "id": "INTERPOLATED_CROSS_CORRELATION",
+      "name": "INTERPOLATED_CROSS_CORRELATION",
+      "description": "The correlation of two light curves for each lag, after linear interpolation.",
+      "parameters": [
+        {
+          "name": "tA",
+          "description": "Times of the first series as a range (days), strictly increasing.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Values of the first series (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tB",
+          "description": "Times of the second series as a range (days), strictly increasing.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Values of the second series (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lags",
+          "description": "Lags as a range (days).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mode",
+          "description": "0 interpolate the first series, 1 the second, 2 both.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "minPairs",
+          "description": "Fewest pairs for a lag, a whole number of 3 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "One row for each lag: correlation coefficient (no unit), number of pairs."
       }
     },
     {
@@ -688,6 +1330,48 @@
         "type": "number",
         "dimensionality": "matrix",
         "description": "One row for each bin of each frame: re, im, variance of re, of im, covariance."
+      }
+    },
+    {
+      "id": "STRUCTURE_FUNCTION",
+      "name": "STRUCTURE_FUNCTION",
+      "description": "The first-order structure function of a light curve, with the noise taken out.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Sample times as a range (days).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Sample values as a range (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "stdDev",
+          "description": "Standard uncertainty of the samples, one cell or one for each sample (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lagEdges",
+          "description": "Lag bin edges as a range (days), 0 or more, strictly increasing.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "estimator",
+          "description": "0 root mean square, 1 mean absolute.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "One row for each bin: squared structure function (signal unit squared), number of pairs."
       }
     },
     {

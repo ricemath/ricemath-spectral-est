@@ -809,6 +809,22 @@ noise bandwidth = 1.699438
 
 **Method:** The first-order standard deviation. Dof = tr (A) ** 2 / tr (A ** 2).
 
+## Light curves and the damped random walk
+
+**In plain words:** The generic package `Ricemath_Spectral_Est.Lightcurve (Real, Real_Array)` works on a light curve: samples `Y` at uneven times `T`, with a noise `Std_Dev` for each sample. `Structure_Function` measures how much the curve changes over a lag. `Interpolated_Cross_Correlation` and `Discrete_Correlation` compare two curves for each lag. `Excess_Variance` and `Correlation_Interval` measure variability and the error of a correlation. The `Drw_*` procedures, `Bending_Power_Law` and `Broken_Power_Law` give the damped random walk, its likelihood and a simulation.
+
+**Call:** The plain call comes first, for example `Drw_Covariance (Lag, (Std_Dev => 2.0, Tau => 8.0), Value, Result)`. `Structure_Function` writes one value for each lag bin; `Work` has `3` places for each bin (`2` for `Discrete_Correlation`). A result with several values is a record, for example `Excess_Variance_Value`.
+
+**Inputs:** Times and lags have one unit. `Std_Dev` has one value or one for each sample. `Lag_Edges` increase strictly. The walk needs `Std_Dev > 0` and `Tau > 0`.
+
+**Result:** Numbers in the unit of `Y`, squared for the structure function. A bin with no pair gives 0.
+
+**Errors:** `Result` is an `Outcome`. A failed outcome names the argument that breaks a rule, the slice of the wrong length, or the likelihood step that is not finite. The outputs do not change on an error.
+
+**Example:** The tests `light curve statistics` and `light curve errors` in `ada/tests/test_lightcurve.adb` give the series `y = 1, 3, 2, 5, 4` at the times 0 to 4: the first bin `[0.5, 1.5)` has 4 pairs and the value 15/4, the mean is 3 and the variance is 5/2. The tests `drw likelihood fixtures` and `drw model and simulation fixtures` replay `tests/fixtures/drw.tsv`; the gate runs them.
+
+**Method:** The procedures follow the Rust code step by step and compute in `Long_Float`.
+
 ## Errors
 
 A subprogram does not raise an exception for bad input. It sets `Result` to an `Outcome`. When `Result.Ok` is False, `Result.Failure` is an `Error` of one of four kinds:

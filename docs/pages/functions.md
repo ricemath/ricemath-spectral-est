@@ -728,7 +728,9 @@ A tone is a steady sine wave. A transform gives its frequency only to the neares
 
 ## Light curves (module `lightcurve`)
 
-These functions are in the module `ricemath_spectral_est::lightcurve`. They are not re-exported at the crate root and are not yet in the other languages.
+These functions are in the module `ricemath_spectral_est::lightcurve`. They are not re-exported at the crate root.
+
+**Languages:** Rust, Go (`StructureFunction`, `InterpolatedCrossCorrelation`, `DiscreteCorrelation`, `ExcessVarianceOf`, `CorrelationIntervalOf`) JavaScript (`structureFunction`, `interpolatedCrossCorrelation`, `discreteCorrelation`, `excessVariance`, `correlationInterval`), Ada (`Structure_Function`, `Interpolated_Cross_Correlation`, `Discrete_Correlation`, `Excess_Variance`, `Correlation_Interval` in `Ricemath_Spectral_Est.Lightcurve`) and the Excel add-in (`STRUCTURE_FUNCTION`, `INTERPOLATED_CROSS_CORRELATION`, `DISCRETE_CORRELATION`, `EXCESS_VARIANCE`, `CORRELATION_INTERVAL`) have these functions. Each has an example that a test checks: `TestLightCurveIdentitiesAndInvalidInput` in `go/drw_test.go` and the test `light-curve identities and invalid input` in `wasm/tests/lightcurve.mjs`, `light curve statistics` and `light curve errors` in `ada/tests/test_lightcurve.adb`, and `the statistics give the rows of the wrapper` in `excel/tests/lightcurve.test.ts`. WebAssembly has no separate export for them. The JavaScript functions are written in JavaScript and need no `init` call, because the C library has no export for them.
 
 ### structure_function
 
@@ -826,7 +828,9 @@ assert!(e.lower_error > 0.0 && e.upper_error > 0.0);
 
 ## Damped random walk (module `drw`)
 
-These functions are in the module `ricemath_spectral_est::drw`. They are not re-exported at the crate root and are not yet in the other languages. All of them compute in `f64`. Times and lags have one unit; frequencies are in cycles for each time unit. The type `DampedRandomWalk { std_dev, tau }` holds the long-term standard deviation `sigma` and the damping time. Build it from the driving amplitude with `DampedRandomWalk::from_driving_amplitude(sigma_hat, tau)` (`std_dev = sigma_hat sqrt(tau / 2)`) or from the structure function at infinity with `DampedRandomWalk::from_sf_infinity(sf_infinity, tau)` (`std_dev = sf_infinity / sqrt(2)`).
+These functions are in the module `ricemath_spectral_est::drw`. They are not re-exported at the crate root. All of them compute in `f64`. Times and lags have one unit; frequencies are in cycles for each time unit. The type `DampedRandomWalk { std_dev, tau }` holds the long-term standard deviation `sigma` and the damping time. Build it from the driving amplitude with `DampedRandomWalk::from_driving_amplitude(sigma_hat, tau)` (`std_dev = sigma_hat sqrt(tau / 2)`) or from the structure function at infinity with `DampedRandomWalk::from_sf_infinity(sf_infinity, tau)` (`std_dev = sf_infinity / sqrt(2)`).
+
+**Languages:** Rust, Go (`DrwCovariance`, `DrwStructureFunction`, `DrwPower`, the `U` forms, `BendingPowerLaw`, `BrokenPowerLaw`, `DrwLogLikelihood`, `DrwFitMean`, `DrwSimulate`, `DrwFromDrivingAmplitude`, `DrwFromSfInfinity`) JavaScript (the same names in camel case, for example `drwCovariance`), Ada (the same names with underscores, for example `Drw_Covariance`, in `Ricemath_Spectral_Est.Lightcurve`) and the Excel add-in (`DRW_COVARIANCE`, `DRW_FIT_MEAN`, `DRW_SIMULATE` and the other `DRW_*`, `BENDING_POWER_LAW` and `BROKEN_POWER_LAW`) have these functions. In Ada and Excel the walk is passed as two numbers or a record `(Std_Dev, Tau)`. In JavaScript a `U` form gives `{ value, stdDev }` and the seed of `drwSimulate` is a `bigint` or a number. Tests replay `tests/fixtures/drw.tsv`: `TestDrwLogLikelihoodAndFitMeanMatchTheReference`, `TestDrwCovarianceStructureFunctionAndPowerMatchTheReference` and `TestDrwSimulateMatchesTheReference` in `go/drw_test.go`, `wasm/tests/lightcurve.mjs`, and the tests `drw likelihood fixtures` and `drw model and simulation fixtures` in `ada/tests/test_lightcurve.adb` and `excel/tests/lightcurve.test.ts`.
 
 ### drw_covariance
 

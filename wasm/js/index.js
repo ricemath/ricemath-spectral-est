@@ -638,3 +638,5 @@ export function naff(x, count) {
   });
   return /** @type {Float64Array} */ (r.out);
 }
+
+export * from './lightcurve.js';
