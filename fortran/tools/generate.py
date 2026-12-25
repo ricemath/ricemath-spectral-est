@@ -29,13 +29,13 @@ def ftype(typ):
     """Map one C scalar or record to its interoperable Fortran type."""
     return {'double': 'real(RM_REAL_KIND)', 'float': 'real(RM_REAL_KIND)',
             'size_t': 'integer(c_size_t)', 'uint32_t': 'integer(c_int32_t)',
-            'int32_t': 'integer(c_int32_t)', 'uint8_t': 'character(kind=c_char)'}.get(typ, f'type({typ})')
+            'int32_t': 'integer(c_int32_t)', 'uint64_t': 'integer(c_int64_t)', 'uint8_t': 'character(kind=c_char)'}.get(typ, f'type({typ})')
 
 
 def element(typ):
     """Get a view or buffer element type."""
     suffix = typ.replace('rm_buffer_', '').replace('rm_view_', '')
-    return {'f64': 'double', 'f32': 'float', 'usize': 'size_t'}.get(suffix, 'rm_' + suffix)
+    return {'f64': 'double', 'f32': 'float', 'usize': 'size_t', 'u64': 'uint64_t'}.get(suffix, 'rm_' + suffix)
 
 
 def lines_call(prefix, args, ending=')'):
@@ -61,7 +61,7 @@ def fixed_double(request, field):
     return other.get(field) == 'rm_buffer_f64'
 
 
-SHARED = {'rm_detail', 'rm_view_usize', 'rm_buffer_usize'}
+SHARED = {'rm_detail', 'rm_view_usize', 'rm_buffer_usize', 'rm_view_u64', 'rm_buffer_u64'}
 SINGLE = {r for e, r in EXPORTS_ALL if e.endswith('_f32')}
 SINGLE |= {n for n in STRUCTS if n.endswith('_f32')}
 code = []
@@ -115,7 +115,7 @@ for export, request in EXPORTS:
         else:
             code += [f'    {ftype(typ)}, intent(in) :: {field}']
     code += ['    type(rm_detail), intent(out) :: detail', '    integer(c_int32_t) :: status',
-             f'    type({request}) :: a']
+             f'    type({request}) :: args']
     if base == 'lomb_scargle_fast':
         code += [f'    {ftype("float" if op.endswith("f32") else "double")}, target :: unit_weight(1)']
     for typ, field in fields:
@@ -125,19 +125,19 @@ for export, request in EXPORTS:
     for typ, field in fields:
         if typ.startswith(('rm_view_', 'rm_buffer_')):
             if base == 'lomb_scargle_fast' and field == 'std_dev':
-                code += ['    unit_weight = 1', '    a%std_dev%data = c_loc(unit_weight)', '    a%std_dev%len = 1', '    if (present(std_dev)) then']
+                code += ['    unit_weight = 1', '    args%std_dev%data = c_loc(unit_weight)', '    args%std_dev%len = 1', '    if (present(std_dev)) then']
             record = typ
             if fixed_double(request, field):
                 record = 'RM_DOUBLE_BUFFER'
             values = [f'c_loc({field})', f'size({field}, kind=c_size_t)']
             if typ.startswith('rm_buffer_'):
                 values += [f'c_loc(stage_{field})']
-            code += [f'    a%{field} = {record}(' + ', '.join(values) + ')']
+            code += [f'    args%{field} = {record}(' + ', '.join(values) + ')']
             if base == 'lomb_scargle_fast' and field == 'std_dev':
                 code += ['    end if']
         else:
-            code += [f'    a%{field} = {field}']
-    code += [f'    status = {export}(a, detail)', f'  end function {name}']
+            code += [f'    args%{field} = {field}']
+    code += [f'    status = {export}(args, detail)', f'  end function {name}']
 
 # Optional std_dev selects the uncertainty call. The explicit _u call stays available.
 for export, request in EXPORTS:
@@ -224,7 +224,7 @@ pairs = [('RM_BUFFER_REAL' if a == 'rm_buffer_f64' else a, b) for a, b in pairs]
 macros = ['#define RM_REAL_KIND c_float'] + [f'#define {a} {b}' for a, b in pairs]
 reset = ['#undef RM_REAL_KIND'] + [f'#undef {a}' for a, _ in pairs]
 common = []
-for name in ('rm_detail', 'rm_view_usize', 'rm_buffer_usize'):
+for name in ('rm_detail', 'rm_view_usize', 'rm_buffer_usize', 'rm_view_u64', 'rm_buffer_u64'):
     common += [f'  type, bind(C), public :: {name}']
     for typ, field in STRUCTS[name]:
         if '*' in typ or field.startswith('*'):

@@ -1,0 +1,201 @@
+
+    /// <summary>Finds the excess variance of a light curve, in the unit of y squared. y needs 2 or more samples and a mean that is not 0.</summary>
+    public static ExcessVariance<@T@> ExcessVariance(ReadOnlySpan<@T@> y, ReadOnlySpan<@T@> stdDev)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<@T@>(8);
+        var a = new Excessvarianceargs@A@ { Y = p.View(y), StdDev = p.View(stdDev), Out = o.Native };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_excess_variance@X@(a, &d), &d);
+        var r = o.Data;
+        return new ExcessVariance<@T@>(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7]);
+    }
+
+    /// <summary>Finds the squared structure function of the lag bins, with the noise taken off. lagEdges has 2 or more strictly increasing values.</summary>
+    public static StructureFunction<@T@> StructureFunction(ReadOnlySpan<@T@> t, ReadOnlySpan<@T@> y, ReadOnlySpan<@T@> stdDev, ReadOnlySpan<@T@> lagEdges, StructureEstimator estimator)
+    {
+        using var p = new Pins();
+        var bins = Math.Max(lagEdges.Length - 1, 0);
+        var sq = p.Buffer<@T@>(bins);
+        var pr = p.Buffer<ulong>(bins);
+        var w = p.Buffer<double>(3L * bins);
+        var a = new Structurefunctionargs@A@
+        {
+            T = p.View(t), Y = p.View(y), StdDev = p.View(stdDev), LagEdges = p.View(lagEdges),
+            Estimator = (uint)estimator, Squared = sq.Native, Pairs = pr.Native, Work = w.Native,
+        };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_structure_function@X@(a, &d), &d);
+        return new StructureFunction<@T@>(sq.Data, pr.Data);
+    }
+
+    /// <summary>Finds the correlation of two light curves at each lag with linear interpolation. minPairs is 3 or more.</summary>
+    public static InterpolatedCorrelation<@T@> InterpolatedCrossCorrelation(ReadOnlySpan<@T@> tA, ReadOnlySpan<@T@> a, ReadOnlySpan<@T@> tB, ReadOnlySpan<@T@> b, ReadOnlySpan<@T@> lags, Interpolate mode, int minPairs)
+    {
+        using var p = new Pins();
+        var c = p.Buffer<@T@>(lags.Length);
+        var pr = p.Buffer<nuint>(lags.Length);
+        var args = new Interpolatedcorrelationargs@A@
+        {
+            TA = p.View(tA), A = p.View(a), TB = p.View(tB), B = p.View(b), Lags = p.View(lags), Mode = (uint)mode,
+            MinPairs = (nuint)minPairs, Correlation = c.Native, Pairs = pr.Native,
+        };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_interpolated_cross_correlation@X@(args, &d), &d);
+        return new InterpolatedCorrelation<@T@>(c.Data, Array.ConvertAll(pr.Data, v => (ulong)v));
+    }
+
+    /// <summary>Finds the discrete correlation function of two light curves in lag bins. lagEdges has 2 or more strictly increasing values.</summary>
+    public static DiscreteCorrelation<@T@> DiscreteCorrelation(ReadOnlySpan<@T@> tA, ReadOnlySpan<@T@> a, ReadOnlySpan<@T@> stdDevA, ReadOnlySpan<@T@> tB, ReadOnlySpan<@T@> b, ReadOnlySpan<@T@> stdDevB, ReadOnlySpan<@T@> lagEdges)
+    {
+        using var p = new Pins();
+        var bins = Math.Max(lagEdges.Length - 1, 0);
+        var c = p.Buffer<@T@>(bins);
+        var e = p.Buffer<@T@>(bins);
+        var pr = p.Buffer<ulong>(bins);
+        var w = p.Buffer<double>(2L * bins);
+        var args = new Discretecorrelationargs@A@
+        {
+            TA = p.View(tA), A = p.View(a), StdDevA = p.View(stdDevA), TB = p.View(tB), B = p.View(b), StdDevB = p.View(stdDevB),
+            LagEdges = p.View(lagEdges), Correlation = c.Native, StdErr = e.Native, Pairs = pr.Native, Work = w.Native,
+        };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_discrete_correlation@X@(args, &d), &d);
+        return new DiscreteCorrelation<@T@>(c.Data, e.Data, pr.Data);
+    }
+
+    /// <summary>Finds the lower and upper error of a correlation coefficient r. r is finite with an absolute value below 1, and pairs is 4 or more.</summary>
+    public static CorrelationInterval<@T@> CorrelationInterval(@T@ r, int pairs)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<@T@>(2);
+        var a = new Correlationintervalargs@A@ { R = r, Pairs = (nuint)pairs, Out = o.Native };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_correlation_interval@X@(a, &d), &d);
+        return new CorrelationInterval<@T@>(o.Data[0], o.Data[1]);
+    }
+
+    /// <summary>Gives the damped random walk covariance at a lag, in the unit of the walk squared.</summary>
+    public static @T@ DrwCovariance(@T@ lag, @T@ stdDev, @T@ tau) => DrwModel(0, lag, stdDev, tau);
+
+    /// <summary>Gives the damped random walk structure function (not squared) at a lag.</summary>
+    public static @T@ DrwStructureFunction(@T@ lag, @T@ stdDev, @T@ tau) => DrwModel(1, lag, stdDev, tau);
+
+    /// <summary>Gives the damped random walk power density at a frequency, in cycles per time unit.</summary>
+    public static @T@ DrwPower(@T@ frequency, @T@ stdDev, @T@ tau) => DrwModel(2, frequency, stdDev, tau);
+
+    private static @T@ DrwModel(int which, @T@ x, @T@ stdDev, @T@ tau)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<@T@>(1);
+        var a = new Drwmodelargs@A@ { X = x, StdDev = stdDev, Tau = tau, Out = o.Native };
+        Detail d = default;
+        Errors.Check(
+            which == 0 ? Native.rm_spectralest_drw_covariance@X@(a, &d)
+            : which == 1 ? Native.rm_spectralest_drw_structure_function@X@(a, &d)
+            : Native.rm_spectralest_drw_power@X@(a, &d),
+            &d);
+        return o.Data[0];
+    }
+
+    /// <summary>Gives the damped random walk covariance with its standard uncertainty.</summary>
+    public static ValueU<@T@> DrwCovarianceU(@T@ lag, @T@ stdDev, @T@ tau, @T@ stdDevU, @T@ tauU) => DrwModelU(0, lag, stdDev, tau, stdDevU, tauU);
+
+    /// <summary>Gives the damped random walk structure function with its standard uncertainty.</summary>
+    public static ValueU<@T@> DrwStructureFunctionU(@T@ lag, @T@ stdDev, @T@ tau, @T@ stdDevU, @T@ tauU) => DrwModelU(1, lag, stdDev, tau, stdDevU, tauU);
+
+    /// <summary>Gives the damped random walk power density with its standard uncertainty.</summary>
+    public static ValueU<@T@> DrwPowerU(@T@ frequency, @T@ stdDev, @T@ tau, @T@ stdDevU, @T@ tauU) => DrwModelU(2, frequency, stdDev, tau, stdDevU, tauU);
+
+    private static ValueU<@T@> DrwModelU(int which, @T@ x, @T@ stdDev, @T@ tau, @T@ stdDevU, @T@ tauU)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<@T@>(2);
+        var a = new Drwmodeluargs@A@ { X = x, StdDev = stdDev, Tau = tau, StdDevU = stdDevU, TauU = tauU, Out = o.Native };
+        Detail d = default;
+        Errors.Check(
+            which == 0 ? Native.rm_spectralest_drw_covariance_u@X@(a, &d)
+            : which == 1 ? Native.rm_spectralest_drw_structure_function_u@X@(a, &d)
+            : Native.rm_spectralest_drw_power_u@X@(a, &d),
+            &d);
+        return new ValueU<@T@>(o.Data[0], o.Data[1]);
+    }
+
+    /// <summary>Gives a bending power law: amplitude, a knee frequency and two slopes.</summary>
+    public static @T@ BendingPowerLaw(@T@ frequency, @T@ amplitude, @T@ kneeFrequency, @T@ slopeLow, @T@ slopeHigh) =>
+        PowerLaw(false, frequency, amplitude, kneeFrequency, slopeLow, slopeHigh);
+
+    /// <summary>Gives a broken power law: amplitude, a break frequency and two slopes.</summary>
+    public static @T@ BrokenPowerLaw(@T@ frequency, @T@ amplitude, @T@ kneeFrequency, @T@ slopeLow, @T@ slopeHigh) =>
+        PowerLaw(true, frequency, amplitude, kneeFrequency, slopeLow, slopeHigh);
+
+    private static @T@ PowerLaw(bool broken, @T@ frequency, @T@ amplitude, @T@ kneeFrequency, @T@ slopeLow, @T@ slopeHigh)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<@T@>(1);
+        var a = new Powerlawargs@A@
+        {
+            Frequency = frequency, Amplitude = amplitude, KneeFrequency = kneeFrequency, SlopeLow = slopeLow, SlopeHigh = slopeHigh, Out = o.Native,
+        };
+        Detail d = default;
+        Errors.Check(broken ? Native.rm_spectralest_broken_power_law@X@(a, &d) : Native.rm_spectralest_bending_power_law@X@(a, &d), &d);
+        return o.Data[0];
+    }
+
+    /// <summary>Makes a walk from the driving amplitude (sigma hat) and the damping time tau.</summary>
+    public static Walk<@T@> DrwFromDrivingAmplitude(@T@ amplitude, @T@ tau) => WalkCall(false, amplitude, tau);
+
+    /// <summary>Makes a walk from the structure function at infinite lag and the damping time tau.</summary>
+    public static Walk<@T@> DrwFromSfInfinity(@T@ amplitude, @T@ tau) => WalkCall(true, amplitude, tau);
+
+    private static Walk<@T@> WalkCall(bool sf, @T@ amplitude, @T@ tau)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<@T@>(2);
+        var a = new Drwwalkargs@A@ { Amplitude = amplitude, Tau = tau, Out = o.Native };
+        Detail d = default;
+        Errors.Check(sf ? Native.rm_spectralest_drw_from_sf_infinity@X@(a, &d) : Native.rm_spectralest_drw_from_driving_amplitude@X@(a, &d), &d);
+        return new Walk<@T@>(o.Data[0], o.Data[1]);
+    }
+
+    /// <summary>Gives the log-likelihood of a light curve for a damped random walk with a known mean.</summary>
+    public static @T@ DrwLogLikelihood(ReadOnlySpan<@T@> t, ReadOnlySpan<@T@> y, ReadOnlySpan<@T@> stdDev, @T@ mean, @T@ walkStdDev, @T@ tau)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<@T@>(1);
+        var a = new Drwlikelihoodargs@A@
+        {
+            T = p.View(t), Y = p.View(y), StdDev = p.View(stdDev), Mean = mean, WalkStdDev = walkStdDev, Tau = tau, Out = o.Native,
+        };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_drw_log_likelihood@X@(a, &d), &d);
+        return o.Data[0];
+    }
+
+    /// <summary>Finds the best mean of a light curve for a damped random walk, its standard error and the log-likelihood.</summary>
+    public static DrwMean<@T@> DrwFitMean(ReadOnlySpan<@T@> t, ReadOnlySpan<@T@> y, ReadOnlySpan<@T@> stdDev, @T@ walkStdDev, @T@ tau)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<@T@>(3);
+        var a = new Drwfitmeanargs@A@
+        {
+            T = p.View(t), Y = p.View(y), StdDev = p.View(stdDev), WalkStdDev = walkStdDev, Tau = tau, Out = o.Native,
+        };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_drw_fit_mean@X@(a, &d), &d);
+        return new DrwMean<@T@>(o.Data[0], o.Data[1], o.Data[2]);
+    }
+
+    /// <summary>Simulates a damped random walk at the times t, with noise stdDev. The same seed gives the same values.</summary>
+    public static @T@[] DrwSimulate(ReadOnlySpan<@T@> t, ReadOnlySpan<@T@> stdDev, @T@ mean, @T@ walkStdDev, @T@ tau, ulong seed)
+    {
+        using var p = new Pins();
+        var o = p.Buffer<@T@>(t.Length);
+        var a = new Drwsimulateargs@A@
+        {
+            T = p.View(t), StdDev = p.View(stdDev), Mean = mean, WalkStdDev = walkStdDev, Tau = tau, Seed = seed, Out = o.Native,
+        };
+        Detail d = default;
+        Errors.Check(Native.rm_spectralest_drw_simulate@X@(a, &d), &d);
+        return o.Data;
+    }

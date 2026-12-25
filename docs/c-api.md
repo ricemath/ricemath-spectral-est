@@ -79,6 +79,18 @@ DPSS, multitaper, and fast Lomb-Scargle scratch use double in both precisions.
 | transfer_h1, transfer_h2 | cross_spectrum inputs | Complex transfer function `Pxy/Pxx` (H1) or `Pyy/Pyx` (H2) in `out`. A bin with zero power gives 0. |
 | coherence | cross_spectrum inputs | Real value from 0 to 1 in `out`. One segment is an input error. |
 | cross_spectrum_scratch_len | n | Scratch length in elements in scalar result. |
+| excess_variance | y, std_dev | `out` has 8 values: mean, variance, noise variance, excess variance, normalized excess variance, its standard error, fractional variability and its standard error. The last two are NaN when the excess variance is not above 0. |
+| structure_function | t, y, std_dev, lag_edges, estimator (0 root mean square, 1 mean absolute) | `squared` (one value for each bin), `pairs` (`uint64_t`, one for each bin) and `work` (`double`, `3 m` values for `m` bins). |
+| interpolated_cross_correlation | t_a, a, t_b, b, lags, mode (0 first, 1 second, 2 both), min_pairs | `correlation` and `pairs` (`size_t`) have one value for each lag. `min_pairs` is 3 or more. |
+| discrete_correlation | t_a, a, std_dev_a, t_b, b, std_dev_b, lag_edges | `correlation`, `std_err`, `pairs` (`uint64_t`) have one value for each bin. `work` has `2 m` `double` values. |
+| correlation_interval | r, pairs | `out` has 2 values: lower and upper error of the correlation `r`. |
+| drw_covariance, drw_structure_function, drw_power | x (lag or frequency), std_dev, tau | `out` has 1 value. |
+| drw_covariance_u, drw_structure_function_u, drw_power_u | the same, with std_dev_u, tau_u | `out` has 2 values: the value and its standard uncertainty. |
+| bending_power_law, broken_power_law | frequency, amplitude, knee_frequency, slope_low, slope_high | `out` has 1 value. |
+| drw_from_driving_amplitude, drw_from_sf_infinity | amplitude, tau | `out` has 2 values: the long-term standard deviation and tau. |
+| drw_log_likelihood | t, y, std_dev, mean, walk_std_dev, tau | `out` has 1 value. |
+| drw_fit_mean | t, y, std_dev, walk_std_dev, tau | `out` has 3 values: best mean, its standard error and the log-likelihood. |
+| drw_simulate | t, std_dev, mean, walk_std_dev, tau, seed (`uint64_t`) | `out` has one simulated value for each sample time. |
 | stft | samples, window, hop in samples | Complex windowed DFT in `out`; scalar result is frame count. |
 | stft_u | stft inputs and std_dev | Same values and complex variance for each bin. |
 | istft | complex frames, window, hop | Real samples in `out`; scalar result is covered sample count. |

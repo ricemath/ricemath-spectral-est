@@ -19,7 +19,7 @@ elements = sorted({typ.removeprefix('rm_view_').removeprefix('rm_buffer_')
 
 def element_type(element):
     """Reuse the C API generator's scalar and record type mapping."""
-    return capi['c_type'](element) if element in ('f64', 'f32', 'usize') else 'rm_' + element
+    return capi['c_type'](element) if element in ('f64', 'f32', 'usize', 'u64') else 'rm_' + element
 
 
 def generate():
@@ -96,7 +96,8 @@ static SEXP result(int32_t status, const rm_detail *detail, const output *out, s
             code += [f'        p[i].{name} = ({typ})REAL(v)[{width}*i+{j}];'
                      for j, (typ, name) in enumerate(members)]
         else:
-            value = 'whole(REAL(v)[i])' if ctype == 'size_t' else f'({ctype})REAL(v)[i]'
+            value = (f'({ctype})whole(REAL(v)[i])' if ctype in ('size_t', 'uint64_t')
+                     else f'({ctype})REAL(v)[i]')
             code += [f'        p[i] = {value};']
         code += ['    }', '    return p;', '}',
                  f'static rm_buffer_{element} buffer_{element}(SEXP args, const char *name) {{',
@@ -127,9 +128,9 @@ static SEXP result(int32_t status, const rm_detail *detail, const output *out, s
                 outputs += [f'{{"{name}", a.{name}.data, a.{name}.len, pack_{element}}}']
             elif typ.startswith('rm_view_'):
                 code += [f'        a.{name}.data = read_{typ.removeprefix("rm_view_")}(args, "{name}", &a.{name}.len);']
-            elif typ in ('double', 'float', 'size_t', 'uint32_t'):
+            elif typ in ('double', 'float', 'size_t', 'uint32_t', 'uint64_t'):
                 value = f'scalar(args, "{name}")'
-                if typ in ('size_t', 'uint32_t'):
+                if typ in ('size_t', 'uint32_t', 'uint64_t'):
                     value = f'whole({value})'
                 code += [f'        a.{name} = ({typ}){value};']
             else:

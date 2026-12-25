@@ -21,8 +21,25 @@ for export, request in exports:
     code += [f'  call case_{op}()', f'  call case_{op}_f32()']
 code += ['  block', '    integer :: eof', '    character :: extra', '    read(oracle, *, iostat=eof) extra',
          '    if (eof >= 0) stop 9', '  end block', '  close(oracle)',
-         "  print '(A)', 'Fortran replay PASS: all 60 C exports, both precisions'", 'contains']
+         "  print '(A)', 'Fortran replay PASS: all C exports, both precisions'", 'contains']
 main = code
+# Buffer and view lengths of the light-curve and damped-random-walk cases, as in r/tests/oracle.c.
+_v = lambda *names: {k: 16 for k in names}
+NEW_SIZES = {
+    'excess_variance': _v('y', 'std_dev') | {'out': 8},
+    'structure_function': _v('t', 'y', 'std_dev') | {'lag_edges': 4, 'squared': 3, 'pairs': 3, 'work': 9},
+    'interpolated_cross_correlation': _v('t_a', 'a', 't_b', 'b') | {'lags': 3, 'correlation': 3, 'pairs': 3},
+    'discrete_correlation': _v('t_a', 'a', 'std_dev_a', 't_b', 'b', 'std_dev_b') | {'lag_edges': 4,
+        'correlation': 3, 'std_err': 3, 'pairs': 3, 'work': 6},
+    'correlation_interval': {'out': 2},
+    'drw_covariance': {'out': 1}, 'drw_structure_function': {'out': 1}, 'drw_power': {'out': 1},
+    'drw_covariance_u': {'out': 2}, 'drw_structure_function_u': {'out': 2}, 'drw_power_u': {'out': 2},
+    'bending_power_law': {'out': 1}, 'broken_power_law': {'out': 1},
+    'drw_from_driving_amplitude': {'out': 2}, 'drw_from_sf_infinity': {'out': 2},
+    'drw_log_likelihood': _v('t', 'y', 'std_dev') | {'out': 1},
+    'drw_fit_mean': _v('t', 'y', 'std_dev') | {'out': 3},
+    'drw_simulate': _v('t', 'std_dev') | {'out': 16},
+}
 code = []
 for export, request in exports:
     op = export.removeprefix('rm_spectralest_')
@@ -39,7 +56,7 @@ for export, request in exports:
             n = {'x':16, 'y':16, 't':16, 'std_dev':1, 'frequencies':3, 'window':8,
                  'scratch':8192, 'work':8192, 'power':9, 'uncertainty_std_dev':9,
                  'bias':9, 'degrees_of_freedom':9, 'result':1, 'used':1, 'archive':16,
-                 'ratios':2, 'f':9, 'variance':16, 'out':16}[name]
+                 'ratios':2, 'f':9, 'variance':16, 'out':16}.get(name, 16)
             if name in ('power', 'uncertainty_std_dev', 'bias', 'degrees_of_freedom'):
                 n = 3 if base.startswith('lomb') else 5 if base.startswith('welch') else 9
             if name == 'out':
@@ -55,7 +72,10 @@ for export, request in exports:
                 n = 8
             if name == 'x' and base in ('welch_new', 'welch_finish'):
                 n = 0
+            n = NEW_SIZES.get(base, {}).get(name, n)
             kind = 'real(c_double)' if g['fixed_double'](request, name) else g['ftype'](et)
+            if et == 'uint64_t':
+                kind = 'integer(c_int64_t)'
             code += [f'    {kind}, target :: {name}({n})']
             if not buf:
                 pass
@@ -68,7 +88,7 @@ for export, request in exports:
                 if name not in ('scratch', 'work', 'archive'):
                     outputs.append((name, n, et))
             elif n > 0:
-                if name in ('window', 'std_dev') and et not in structs:
+                if name in ('window', 'std_dev', 'std_dev_a', 'std_dev_b') and et not in structs:
                     init += [f'    {name} = ' + ('1.0_rk' if name == 'window' else '0.1_rk')]
                     continue
                 init += [f'    do i=1, size({name})']
@@ -87,18 +107,26 @@ for export, request in exports:
                 else:
                     value = {'window':'1.0_c_double', 'std_dev':'0.1_c_double',
                              'frequencies':'0.1_c_double + 0.1_c_double*real(i-1,c_double)',
+                             'lags':'0.5_c_double*real(i-1,c_double)',
+                             'lag_edges':'2.0_c_double*real(i-1,c_double)',
+                             't_a':'real(i-1,c_double) + 0.01_c_double*sin(real(i-1,c_double))',
+                             't_b':'real(i-1,c_double) + 0.01_c_double*sin(real(i-1,c_double))',
                              't':'real(i-1,c_double) + 0.01_c_double*sin(real(i-1,c_double))'}.get(name,
                              'sin(0.7_c_double*real(i-1,c_double)) + 0.1_c_double*real(i-1,c_double)')
                     if et in ('double', 'float'):
                         value = f'real({value},rk)'
                     init += [f'      {name}(i) = {value}']
                 init += ['    end do']
-        elif typ in ('double', 'float', 'size_t', 'uint32_t'):
-            code += [f'    {g["ftype"](typ)} :: {name}']
+        elif typ in ('double', 'float', 'size_t', 'uint32_t', 'uint64_t'):
+            code += [f'    {"integer(c_int64_t)" if typ == "uint64_t" else g["ftype"](typ)} :: {name}']
             value = {'window':1, 'symmetry':1, 'beta':2, 'half_bandwidth':2.5,
                      'count':2 if base == 'dpss' else 3 if base == 'fast_scratch_len' else 1,
                      'rate':2, 'overlap':4, 'detrend':1, 'scaling':0, 'hop':2, 'taper_count':3,
-                     'weighting':1, 'terms':1, 'n':8, 'fit_mean':1, 'power':0.5, 'samples':16}[name]
+                     'weighting':1, 'terms':1, 'n':8, 'fit_mean':1, 'power':0.5, 'samples':16,
+                     'estimator':0, 'mode':2, 'min_pairs':3, 'r':0.5, 'pairs':10, 'x':1.0,
+                     'std_dev':1.5, 'tau':2.0, 'std_dev_u':0.1, 'tau_u':0.1, 'frequency':1.0,
+                     'amplitude':3.0, 'knee_frequency':1.0, 'slope_low':1.0, 'slope_high':2.0,
+                     'mean':0.5, 'walk_std_dev':1.0, 'seed':7}[name]
             if typ in ('double', 'float'):
                 value = f'{float(value)}_rk'
             init += [f'    {name} = {value}']
@@ -121,7 +149,7 @@ for export, request in exports:
     args = [f'{n}={n}' for _, n in fields] + ['detail=detail']
     code += g['lines_call'](f'    status = {op}(', args)
     code += [f"    call check_status(status, detail, '{op}'//RM_SUFFIX)"]
-    if base.endswith('_u'):
+    if base.endswith('_u') and not base.startswith('drw_'):
         plain = base.removesuffix('_u') + ('_f32' if op.endswith('_f32') else '')
         args = [f'{n}={n}' for _, n in fields] + ['detail=detail']
         if base == 'tone_frequency_u':

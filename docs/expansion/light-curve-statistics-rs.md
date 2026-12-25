@@ -28,4 +28,8 @@ Identity tests agree within 1e-12 for `f64`. No reference fixtures were measured
 
 ## Languages
 
-Go (`go/lightcurve.go`) and JavaScript (`wasm/js/lightcurve.js`, pure JavaScript because the C API has no export for these functions) have all five functions. Ada (`ada/src/ricemath_spectral_est-lightcurve.ads`) and the Excel add-in (`excel/src/functions.ts`) have all of them too. No function is missing in any language.
+Go (`go/lightcurve.go`) and JavaScript (`wasm/js/lightcurve.js`, pure JavaScript) have all five functions. Ada (`ada/src/ricemath_spectral_est-lightcurve.ads`) and the Excel add-in (`excel/src/functions.ts`) have all of them too.
+
+C: all five functions (`rm_spectralest_excess_variance`, `_structure_function`, `_interpolated_cross_correlation`, `_discrete_correlation`, `_correlation_interval`, and the `_f32` forms). The Rust functions have no callback, so no C function pointer is needed.
+
+Languages with these functions now: C, C#, Java, Python (the ctypes module; the repository has no pyo3 module), Perl, R, Go, JavaScript (WebAssembly), Ada and the Excel add-in. Open: MATLAB and Octave (the generator `tools/matlab/gen_mex.py` has no length rule for the new functions; it also skips the cross spectrum functions), Fortran, COBOL. There is no `excel-xll/` folder, so no XLL work.

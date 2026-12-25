@@ -31,4 +31,8 @@ The tests compare with `tests/fixtures/drw.tsv` (from `tools/oracle/gen_drw.py`,
 
 ## Languages
 
-Go (`go/drw.go`) and JavaScript (`wasm/js/lightcurve.js`) have all functions of the list. The fixtures `tests/fixtures/drw.tsv` are replayed in both. Ada (`ada/src/ricemath_spectral_est-lightcurve.ads`) and the Excel add-in (`excel/src/functions.ts`) have all of them too. No function is missing in any language.
+Go (`go/drw.go`) and JavaScript (`wasm/js/lightcurve.js`) have all functions of the list. The fixtures `tests/fixtures/drw.tsv` are replayed in both. Ada (`ada/src/ricemath_spectral_est-lightcurve.ads`) and the Excel add-in (`excel/src/functions.ts`) have all of them too.
+
+C: all functions of the list above (`rm_spectralest_drw_*`, `rm_spectralest_bending_power_law`, `rm_spectralest_broken_power_law`, and the `_f32` forms). A walk is two scalars `walk_std_dev` and `tau` in each request.
+
+Languages with these functions now: C, C#, Java, Python (the ctypes module; the repository has no pyo3 module), Perl, R, Go, JavaScript (WebAssembly), Ada and the Excel add-in. Open: MATLAB and Octave (no length rule in `tools/matlab/gen_mex.py` yet), Fortran, COBOL. There is no `excel-xll/` folder.

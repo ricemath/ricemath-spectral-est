@@ -6,9 +6,12 @@
 
 static double sample(const char *name, size_t i) {
     if (strcmp(name, "window") == 0) return 1;
-    if (strcmp(name, "std_dev") == 0) return 0.1;
+    if (strncmp(name, "std_dev", 7) == 0) return 0.1;
     if (strcmp(name, "frequencies") == 0) return 0.1 + 0.1*(double)i;
-    if (strcmp(name, "t") == 0) return (double)i + 0.01*sin((double)i);
+    if (strcmp(name, "lags") == 0) return 0.5*(double)i;
+    if (strcmp(name, "lag_edges") == 0) return 2.0*(double)i;
+    if (strcmp(name, "t") == 0 || strcmp(name, "t_a") == 0 || strcmp(name, "t_b") == 0)
+        return (double)i + 0.01*sin((double)i);
     return sin(0.7*(double)i) + 0.1*(double)i;
 }
 
@@ -119,6 +122,13 @@ static void print_toneresult_f64(const char *op, const char *name, const rm_tone
     for (size_t i = 0; i < n; ++i) {
         printf("%.17g,", (double)p[i].frequency);
         printf("%.17g,", (double)p[i].std_dev);
+    }
+    putchar('\n');
+}
+static void print_u64(const char *op, const char *name, const uint64_t *p, size_t n) {
+    printf("%s\t%s\t", op, name);
+    for (size_t i = 0; i < n; ++i) {
+        printf("%.17g,", (double)p[i]);
     }
     putchar('\n');
 }
@@ -854,6 +864,332 @@ static void print_usize(const char *op, const char *name, const size_t *p, size_
         if (status != RM_OK) { fprintf(stderr, P2, detail.argument, detail.reason); return 1; } \
         print_usize(P3, "result", p_result, 1); \
     }
+#define CASE_EXCESS_VARIANCE(P0, P1, P2, P3, P4, P5, P6, P7, P8) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_y[16] = {0}; \
+        P2(p_y, 16, "y", "excess_variance"); \
+        a.y = (P3){p_y, 16}; \
+        P1 p_std_dev[16] = {0}; \
+        P2(p_std_dev, 16, "std_dev", "excess_variance"); \
+        a.std_dev = (P3){p_std_dev, 16}; \
+        P1 p_out[8] = {0}, s_out[8] = {0}; \
+        a.out = (P4){p_out, 8, s_out}; \
+        int status = P5(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P6, detail.argument, detail.reason); return 1; } \
+        P7(P8, "out", p_out, 8); \
+    }
+#define CASE_STRUCTURE_FUNCTION(P0, P1, P2, P3, P4, P5, P6, P7, P8) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_t[16] = {0}; \
+        P2(p_t, 16, "t", "structure_function"); \
+        a.t = (P3){p_t, 16}; \
+        P1 p_y[16] = {0}; \
+        P2(p_y, 16, "y", "structure_function"); \
+        a.y = (P3){p_y, 16}; \
+        P1 p_std_dev[16] = {0}; \
+        P2(p_std_dev, 16, "std_dev", "structure_function"); \
+        a.std_dev = (P3){p_std_dev, 16}; \
+        P1 p_lag_edges[4] = {0}; \
+        P2(p_lag_edges, 4, "lag_edges", "structure_function"); \
+        a.lag_edges = (P3){p_lag_edges, 4}; \
+        a.estimator = 0; \
+        P1 p_squared[3] = {0}, s_squared[3] = {0}; \
+        a.squared = (P4){p_squared, 3, s_squared}; \
+        uint64_t p_pairs[3] = {0}, s_pairs[3] = {0}; \
+        a.pairs = (rm_buffer_u64){p_pairs, 3, s_pairs}; \
+        double p_work[9] = {0}, s_work[9] = {0}; \
+        a.work = (rm_buffer_f64){p_work, 9, s_work}; \
+        int status = P5(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P6, detail.argument, detail.reason); return 1; } \
+        P7(P8, "squared", p_squared, 3); \
+        print_u64(P8, "pairs", p_pairs, 3); \
+    }
+#define CASE_INTERPOLATED_CROSS_CORRELATION(P0, P1, P2, P3, P4, P5, P6, P7, P8) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_t_a[16] = {0}; \
+        P2(p_t_a, 16, "t_a", "interpolated_cross_correlation"); \
+        a.t_a = (P3){p_t_a, 16}; \
+        P1 p_a[16] = {0}; \
+        P2(p_a, 16, "a", "interpolated_cross_correlation"); \
+        a.a = (P3){p_a, 16}; \
+        P1 p_t_b[16] = {0}; \
+        P2(p_t_b, 16, "t_b", "interpolated_cross_correlation"); \
+        a.t_b = (P3){p_t_b, 16}; \
+        P1 p_b[16] = {0}; \
+        P2(p_b, 16, "b", "interpolated_cross_correlation"); \
+        a.b = (P3){p_b, 16}; \
+        P1 p_lags[3] = {0}; \
+        P2(p_lags, 3, "lags", "interpolated_cross_correlation"); \
+        a.lags = (P3){p_lags, 3}; \
+        a.mode = 2; \
+        a.min_pairs = 3; \
+        P1 p_correlation[3] = {0}, s_correlation[3] = {0}; \
+        a.correlation = (P4){p_correlation, 3, s_correlation}; \
+        size_t p_pairs[3] = {0}, s_pairs[3] = {0}; \
+        a.pairs = (rm_buffer_usize){p_pairs, 3, s_pairs}; \
+        int status = P5(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P6, detail.argument, detail.reason); return 1; } \
+        P7(P8, "correlation", p_correlation, 3); \
+        print_usize(P8, "pairs", p_pairs, 3); \
+    }
+#define CASE_DISCRETE_CORRELATION(P0, P1, P2, P3, P4, P5, P6, P7, P8) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_t_a[16] = {0}; \
+        P2(p_t_a, 16, "t_a", "discrete_correlation"); \
+        a.t_a = (P3){p_t_a, 16}; \
+        P1 p_a[16] = {0}; \
+        P2(p_a, 16, "a", "discrete_correlation"); \
+        a.a = (P3){p_a, 16}; \
+        P1 p_std_dev_a[16] = {0}; \
+        P2(p_std_dev_a, 16, "std_dev_a", "discrete_correlation"); \
+        a.std_dev_a = (P3){p_std_dev_a, 16}; \
+        P1 p_t_b[16] = {0}; \
+        P2(p_t_b, 16, "t_b", "discrete_correlation"); \
+        a.t_b = (P3){p_t_b, 16}; \
+        P1 p_b[16] = {0}; \
+        P2(p_b, 16, "b", "discrete_correlation"); \
+        a.b = (P3){p_b, 16}; \
+        P1 p_std_dev_b[16] = {0}; \
+        P2(p_std_dev_b, 16, "std_dev_b", "discrete_correlation"); \
+        a.std_dev_b = (P3){p_std_dev_b, 16}; \
+        P1 p_lag_edges[4] = {0}; \
+        P2(p_lag_edges, 4, "lag_edges", "discrete_correlation"); \
+        a.lag_edges = (P3){p_lag_edges, 4}; \
+        P1 p_correlation[3] = {0}, s_correlation[3] = {0}; \
+        a.correlation = (P4){p_correlation, 3, s_correlation}; \
+        P1 p_std_err[3] = {0}, s_std_err[3] = {0}; \
+        a.std_err = (P4){p_std_err, 3, s_std_err}; \
+        uint64_t p_pairs[3] = {0}, s_pairs[3] = {0}; \
+        a.pairs = (rm_buffer_u64){p_pairs, 3, s_pairs}; \
+        double p_work[6] = {0}, s_work[6] = {0}; \
+        a.work = (rm_buffer_f64){p_work, 6, s_work}; \
+        int status = P5(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P6, detail.argument, detail.reason); return 1; } \
+        P7(P8, "correlation", p_correlation, 3); \
+        P7(P8, "std_err", p_std_err, 3); \
+        print_u64(P8, "pairs", p_pairs, 3); \
+    }
+#define CASE_CORRELATION_INTERVAL(P0, P1, P2, P3, P4, P5, P6) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        a.r = 0.5; \
+        a.pairs = 10; \
+        P1 p_out[2] = {0}, s_out[2] = {0}; \
+        a.out = (P2){p_out, 2, s_out}; \
+        int status = P3(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P4, detail.argument, detail.reason); return 1; } \
+        P5(P6, "out", p_out, 2); \
+    }
+#define CASE_DRW_COVARIANCE(P0, P1, P2, P3, P4, P5, P6) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        a.x = 1.0; \
+        a.std_dev = 1.5; \
+        a.tau = 2.0; \
+        P1 p_out[1] = {0}, s_out[1] = {0}; \
+        a.out = (P2){p_out, 1, s_out}; \
+        int status = P3(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P4, detail.argument, detail.reason); return 1; } \
+        P5(P6, "out", p_out, 1); \
+    }
+#define CASE_DRW_STRUCTURE_FUNCTION(P0, P1, P2, P3, P4, P5, P6) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        a.x = 1.0; \
+        a.std_dev = 1.5; \
+        a.tau = 2.0; \
+        P1 p_out[1] = {0}, s_out[1] = {0}; \
+        a.out = (P2){p_out, 1, s_out}; \
+        int status = P3(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P4, detail.argument, detail.reason); return 1; } \
+        P5(P6, "out", p_out, 1); \
+    }
+#define CASE_DRW_POWER(P0, P1, P2, P3, P4, P5, P6) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        a.x = 1.0; \
+        a.std_dev = 1.5; \
+        a.tau = 2.0; \
+        P1 p_out[1] = {0}, s_out[1] = {0}; \
+        a.out = (P2){p_out, 1, s_out}; \
+        int status = P3(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P4, detail.argument, detail.reason); return 1; } \
+        P5(P6, "out", p_out, 1); \
+    }
+#define CASE_DRW_COVARIANCE_U(P0, P1, P2, P3, P4, P5, P6) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        a.x = 1.0; \
+        a.std_dev = 1.5; \
+        a.tau = 2.0; \
+        a.std_dev_u = 0.1; \
+        a.tau_u = 0.1; \
+        P1 p_out[2] = {0}, s_out[2] = {0}; \
+        a.out = (P2){p_out, 2, s_out}; \
+        int status = P3(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P4, detail.argument, detail.reason); return 1; } \
+        P5(P6, "out", p_out, 2); \
+    }
+#define CASE_DRW_STRUCTURE_FUNCTION_U(P0, P1, P2, P3, P4, P5, P6) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        a.x = 1.0; \
+        a.std_dev = 1.5; \
+        a.tau = 2.0; \
+        a.std_dev_u = 0.1; \
+        a.tau_u = 0.1; \
+        P1 p_out[2] = {0}, s_out[2] = {0}; \
+        a.out = (P2){p_out, 2, s_out}; \
+        int status = P3(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P4, detail.argument, detail.reason); return 1; } \
+        P5(P6, "out", p_out, 2); \
+    }
+#define CASE_DRW_POWER_U(P0, P1, P2, P3, P4, P5, P6) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        a.x = 1.0; \
+        a.std_dev = 1.5; \
+        a.tau = 2.0; \
+        a.std_dev_u = 0.1; \
+        a.tau_u = 0.1; \
+        P1 p_out[2] = {0}, s_out[2] = {0}; \
+        a.out = (P2){p_out, 2, s_out}; \
+        int status = P3(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P4, detail.argument, detail.reason); return 1; } \
+        P5(P6, "out", p_out, 2); \
+    }
+#define CASE_BENDING_POWER_LAW(P0, P1, P2, P3, P4, P5, P6) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        a.frequency = 1.0; \
+        a.amplitude = 3.0; \
+        a.knee_frequency = 1.0; \
+        a.slope_low = 1.0; \
+        a.slope_high = 2.0; \
+        P1 p_out[1] = {0}, s_out[1] = {0}; \
+        a.out = (P2){p_out, 1, s_out}; \
+        int status = P3(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P4, detail.argument, detail.reason); return 1; } \
+        P5(P6, "out", p_out, 1); \
+    }
+#define CASE_BROKEN_POWER_LAW(P0, P1, P2, P3, P4, P5, P6) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        a.frequency = 1.0; \
+        a.amplitude = 3.0; \
+        a.knee_frequency = 1.0; \
+        a.slope_low = 1.0; \
+        a.slope_high = 2.0; \
+        P1 p_out[1] = {0}, s_out[1] = {0}; \
+        a.out = (P2){p_out, 1, s_out}; \
+        int status = P3(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P4, detail.argument, detail.reason); return 1; } \
+        P5(P6, "out", p_out, 1); \
+    }
+#define CASE_DRW_FROM_DRIVING_AMPLITUDE(P0, P1, P2, P3, P4, P5, P6) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        a.amplitude = 3.0; \
+        a.tau = 2.0; \
+        P1 p_out[2] = {0}, s_out[2] = {0}; \
+        a.out = (P2){p_out, 2, s_out}; \
+        int status = P3(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P4, detail.argument, detail.reason); return 1; } \
+        P5(P6, "out", p_out, 2); \
+    }
+#define CASE_DRW_FROM_SF_INFINITY(P0, P1, P2, P3, P4, P5, P6) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        a.amplitude = 3.0; \
+        a.tau = 2.0; \
+        P1 p_out[2] = {0}, s_out[2] = {0}; \
+        a.out = (P2){p_out, 2, s_out}; \
+        int status = P3(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P4, detail.argument, detail.reason); return 1; } \
+        P5(P6, "out", p_out, 2); \
+    }
+#define CASE_DRW_LOG_LIKELIHOOD(P0, P1, P2, P3, P4, P5, P6, P7, P8) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_t[16] = {0}; \
+        P2(p_t, 16, "t", "drw_log_likelihood"); \
+        a.t = (P3){p_t, 16}; \
+        P1 p_y[16] = {0}; \
+        P2(p_y, 16, "y", "drw_log_likelihood"); \
+        a.y = (P3){p_y, 16}; \
+        P1 p_std_dev[16] = {0}; \
+        P2(p_std_dev, 16, "std_dev", "drw_log_likelihood"); \
+        a.std_dev = (P3){p_std_dev, 16}; \
+        a.mean = 0.5; \
+        a.walk_std_dev = 1.0; \
+        a.tau = 2.0; \
+        P1 p_out[1] = {0}, s_out[1] = {0}; \
+        a.out = (P4){p_out, 1, s_out}; \
+        int status = P5(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P6, detail.argument, detail.reason); return 1; } \
+        P7(P8, "out", p_out, 1); \
+    }
+#define CASE_DRW_FIT_MEAN(P0, P1, P2, P3, P4, P5, P6, P7, P8) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_t[16] = {0}; \
+        P2(p_t, 16, "t", "drw_fit_mean"); \
+        a.t = (P3){p_t, 16}; \
+        P1 p_y[16] = {0}; \
+        P2(p_y, 16, "y", "drw_fit_mean"); \
+        a.y = (P3){p_y, 16}; \
+        P1 p_std_dev[16] = {0}; \
+        P2(p_std_dev, 16, "std_dev", "drw_fit_mean"); \
+        a.std_dev = (P3){p_std_dev, 16}; \
+        a.walk_std_dev = 1.0; \
+        a.tau = 2.0; \
+        P1 p_out[3] = {0}, s_out[3] = {0}; \
+        a.out = (P4){p_out, 3, s_out}; \
+        int status = P5(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P6, detail.argument, detail.reason); return 1; } \
+        P7(P8, "out", p_out, 3); \
+    }
+#define CASE_DRW_SIMULATE(P0, P1, P2, P3, P4, P5, P6, P7, P8) \
+    { \
+        P0 a = {0}; \
+        rm_detail detail = {0}; \
+        P1 p_t[16] = {0}; \
+        P2(p_t, 16, "t", "drw_simulate"); \
+        a.t = (P3){p_t, 16}; \
+        P1 p_std_dev[16] = {0}; \
+        P2(p_std_dev, 16, "std_dev", "drw_simulate"); \
+        a.std_dev = (P3){p_std_dev, 16}; \
+        a.mean = 0.5; \
+        a.walk_std_dev = 1.0; \
+        a.tau = 2.0; \
+        a.seed = 7; \
+        P1 p_out[16] = {0}, s_out[16] = {0}; \
+        a.out = (P4){p_out, 16, s_out}; \
+        int status = P5(a, &detail); \
+        if (status != RM_OK) { fprintf(stderr, P6, detail.argument, detail.reason); return 1; } \
+        P7(P8, "out", p_out, 16); \
+    }
 int main(void) {
     CASE_COSINE_WINDOW(rm_cosinewindowargs, double, rm_buffer_f64, rm_spectralest_cosine_window, "cosine_window: %s %s\n", print_f64, "cosine_window");
     CASE_COSINE_WINDOW(rm_cosinewindowargsf32, float, rm_buffer_f32, rm_spectralest_cosine_window_f32, "cosine_window_f32: %s %s\n", print_f32, "cosine_window_f32");
@@ -923,5 +1259,41 @@ int main(void) {
     CASE_COHERENCE(rm_coherenceargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_coherence_f32, "coherence_f32: %s %s\n", print_f32, "coherence_f32");
     CASE_CROSS_SPECTRUM_SCRATCH_LEN(rm_crossscratchlenargs, rm_spectralest_cross_spectrum_scratch_len, "cross_spectrum_scratch_len: %s %s\n", "cross_spectrum_scratch_len");
     CASE_CROSS_SPECTRUM_SCRATCH_LEN(rm_crossscratchlenargsf32, rm_spectralest_cross_spectrum_scratch_len_f32, "cross_spectrum_scratch_len_f32: %s %s\n", "cross_spectrum_scratch_len_f32");
+    CASE_EXCESS_VARIANCE(rm_excessvarianceargs, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_spectralest_excess_variance, "excess_variance: %s %s\n", print_f64, "excess_variance");
+    CASE_EXCESS_VARIANCE(rm_excessvarianceargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_excess_variance_f32, "excess_variance_f32: %s %s\n", print_f32, "excess_variance_f32");
+    CASE_STRUCTURE_FUNCTION(rm_structurefunctionargs, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_spectralest_structure_function, "structure_function: %s %s\n", print_f64, "structure_function");
+    CASE_STRUCTURE_FUNCTION(rm_structurefunctionargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_structure_function_f32, "structure_function_f32: %s %s\n", print_f32, "structure_function_f32");
+    CASE_INTERPOLATED_CROSS_CORRELATION(rm_interpolatedcorrelationargs, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_spectralest_interpolated_cross_correlation, "interpolated_cross_correlation: %s %s\n", print_f64, "interpolated_cross_correlation");
+    CASE_INTERPOLATED_CROSS_CORRELATION(rm_interpolatedcorrelationargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_interpolated_cross_correlation_f32, "interpolated_cross_correlation_f32: %s %s\n", print_f32, "interpolated_cross_correlation_f32");
+    CASE_DISCRETE_CORRELATION(rm_discretecorrelationargs, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_spectralest_discrete_correlation, "discrete_correlation: %s %s\n", print_f64, "discrete_correlation");
+    CASE_DISCRETE_CORRELATION(rm_discretecorrelationargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_discrete_correlation_f32, "discrete_correlation_f32: %s %s\n", print_f32, "discrete_correlation_f32");
+    CASE_CORRELATION_INTERVAL(rm_correlationintervalargs, double, rm_buffer_f64, rm_spectralest_correlation_interval, "correlation_interval: %s %s\n", print_f64, "correlation_interval");
+    CASE_CORRELATION_INTERVAL(rm_correlationintervalargsf32, float, rm_buffer_f32, rm_spectralest_correlation_interval_f32, "correlation_interval_f32: %s %s\n", print_f32, "correlation_interval_f32");
+    CASE_DRW_COVARIANCE(rm_drwmodelargs, double, rm_buffer_f64, rm_spectralest_drw_covariance, "drw_covariance: %s %s\n", print_f64, "drw_covariance");
+    CASE_DRW_COVARIANCE(rm_drwmodelargsf32, float, rm_buffer_f32, rm_spectralest_drw_covariance_f32, "drw_covariance_f32: %s %s\n", print_f32, "drw_covariance_f32");
+    CASE_DRW_STRUCTURE_FUNCTION(rm_drwmodelargs, double, rm_buffer_f64, rm_spectralest_drw_structure_function, "drw_structure_function: %s %s\n", print_f64, "drw_structure_function");
+    CASE_DRW_STRUCTURE_FUNCTION(rm_drwmodelargsf32, float, rm_buffer_f32, rm_spectralest_drw_structure_function_f32, "drw_structure_function_f32: %s %s\n", print_f32, "drw_structure_function_f32");
+    CASE_DRW_POWER(rm_drwmodelargs, double, rm_buffer_f64, rm_spectralest_drw_power, "drw_power: %s %s\n", print_f64, "drw_power");
+    CASE_DRW_POWER(rm_drwmodelargsf32, float, rm_buffer_f32, rm_spectralest_drw_power_f32, "drw_power_f32: %s %s\n", print_f32, "drw_power_f32");
+    CASE_DRW_COVARIANCE_U(rm_drwmodeluargs, double, rm_buffer_f64, rm_spectralest_drw_covariance_u, "drw_covariance_u: %s %s\n", print_f64, "drw_covariance_u");
+    CASE_DRW_COVARIANCE_U(rm_drwmodeluargsf32, float, rm_buffer_f32, rm_spectralest_drw_covariance_u_f32, "drw_covariance_u_f32: %s %s\n", print_f32, "drw_covariance_u_f32");
+    CASE_DRW_STRUCTURE_FUNCTION_U(rm_drwmodeluargs, double, rm_buffer_f64, rm_spectralest_drw_structure_function_u, "drw_structure_function_u: %s %s\n", print_f64, "drw_structure_function_u");
+    CASE_DRW_STRUCTURE_FUNCTION_U(rm_drwmodeluargsf32, float, rm_buffer_f32, rm_spectralest_drw_structure_function_u_f32, "drw_structure_function_u_f32: %s %s\n", print_f32, "drw_structure_function_u_f32");
+    CASE_DRW_POWER_U(rm_drwmodeluargs, double, rm_buffer_f64, rm_spectralest_drw_power_u, "drw_power_u: %s %s\n", print_f64, "drw_power_u");
+    CASE_DRW_POWER_U(rm_drwmodeluargsf32, float, rm_buffer_f32, rm_spectralest_drw_power_u_f32, "drw_power_u_f32: %s %s\n", print_f32, "drw_power_u_f32");
+    CASE_BENDING_POWER_LAW(rm_powerlawargs, double, rm_buffer_f64, rm_spectralest_bending_power_law, "bending_power_law: %s %s\n", print_f64, "bending_power_law");
+    CASE_BENDING_POWER_LAW(rm_powerlawargsf32, float, rm_buffer_f32, rm_spectralest_bending_power_law_f32, "bending_power_law_f32: %s %s\n", print_f32, "bending_power_law_f32");
+    CASE_BROKEN_POWER_LAW(rm_powerlawargs, double, rm_buffer_f64, rm_spectralest_broken_power_law, "broken_power_law: %s %s\n", print_f64, "broken_power_law");
+    CASE_BROKEN_POWER_LAW(rm_powerlawargsf32, float, rm_buffer_f32, rm_spectralest_broken_power_law_f32, "broken_power_law_f32: %s %s\n", print_f32, "broken_power_law_f32");
+    CASE_DRW_FROM_DRIVING_AMPLITUDE(rm_drwwalkargs, double, rm_buffer_f64, rm_spectralest_drw_from_driving_amplitude, "drw_from_driving_amplitude: %s %s\n", print_f64, "drw_from_driving_amplitude");
+    CASE_DRW_FROM_DRIVING_AMPLITUDE(rm_drwwalkargsf32, float, rm_buffer_f32, rm_spectralest_drw_from_driving_amplitude_f32, "drw_from_driving_amplitude_f32: %s %s\n", print_f32, "drw_from_driving_amplitude_f32");
+    CASE_DRW_FROM_SF_INFINITY(rm_drwwalkargs, double, rm_buffer_f64, rm_spectralest_drw_from_sf_infinity, "drw_from_sf_infinity: %s %s\n", print_f64, "drw_from_sf_infinity");
+    CASE_DRW_FROM_SF_INFINITY(rm_drwwalkargsf32, float, rm_buffer_f32, rm_spectralest_drw_from_sf_infinity_f32, "drw_from_sf_infinity_f32: %s %s\n", print_f32, "drw_from_sf_infinity_f32");
+    CASE_DRW_LOG_LIKELIHOOD(rm_drwlikelihoodargs, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_spectralest_drw_log_likelihood, "drw_log_likelihood: %s %s\n", print_f64, "drw_log_likelihood");
+    CASE_DRW_LOG_LIKELIHOOD(rm_drwlikelihoodargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_drw_log_likelihood_f32, "drw_log_likelihood_f32: %s %s\n", print_f32, "drw_log_likelihood_f32");
+    CASE_DRW_FIT_MEAN(rm_drwfitmeanargs, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_spectralest_drw_fit_mean, "drw_fit_mean: %s %s\n", print_f64, "drw_fit_mean");
+    CASE_DRW_FIT_MEAN(rm_drwfitmeanargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_drw_fit_mean_f32, "drw_fit_mean_f32: %s %s\n", print_f32, "drw_fit_mean_f32");
+    CASE_DRW_SIMULATE(rm_drwsimulateargs, double, fill_f64, rm_view_f64, rm_buffer_f64, rm_spectralest_drw_simulate, "drw_simulate: %s %s\n", print_f64, "drw_simulate");
+    CASE_DRW_SIMULATE(rm_drwsimulateargsf32, float, fill_f32, rm_view_f32, rm_buffer_f32, rm_spectralest_drw_simulate_f32, "drw_simulate_f32: %s %s\n", print_f32, "drw_simulate_f32");
     return 0;
 }

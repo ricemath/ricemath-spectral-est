@@ -9,17 +9,31 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def c_type(rust: str) -> str:
     """Map the export subset of Rust types to standard C types."""
-    scalar = {"f64": "double", "f32": "float", "usize": "size_t", "u32": "uint32_t"}
+    scalar = {
+        "f64": "double",
+        "f32": "float",
+        "usize": "size_t",
+        "u32": "uint32_t",
+        "u64": "uint64_t",
+    }
     if rust in scalar:
         return scalar[rust]
     return "rm_" + re.sub(r"[<>]", "_", rust).rstrip("_").lower()
 
 
 def export_source() -> str:
-    """Expand the two explicit precision invocations for header inspection."""
-    source = (ROOT / "capi/src/lib.rs").read_text(encoding="utf-8")
+    """Expand the precision invocations of each export file for header inspection."""
+    return "\n".join(
+        expand_precisions("capi/src/lib.rs", "precision")
+        + expand_precisions("capi/src/lightcurve.rs", "precision_lc")
+    )
+
+
+def expand_precisions(path: str, macro: str) -> list[str]:
+    """Expand the two precision invocations of one macro in one source file."""
+    source = (ROOT / path).read_text(encoding="utf-8")
     template = re.search(
-        r"macro_rules! precision \{\s*\((.*?)\) => \{(.*?)\n    \};\n\}",
+        r"macro_rules! " + macro + r" \{\s*\((.*?)\) => \{(.*?)\n    \};\n\}",
         source,
         re.DOTALL,
     )
@@ -28,7 +42,7 @@ def export_source() -> str:
         raise ValueError(message)
     parameters = re.findall(r"\$(\w+):(?:ty|ident)", template[1])
     exports = []
-    for invocation in re.findall(r"\nprecision!\((.*?)\n\);", source, re.DOTALL):
+    for invocation in re.findall(r"\n" + macro + r"!\((.*?)\n\);", source, re.DOTALL):
         arguments = [item.strip() for item in invocation.split(",")]
         if len(arguments) != len(parameters):
             message = "precision argument count differs"
@@ -42,7 +56,7 @@ def export_source() -> str:
     if len(exports) != 2:
         message = "both precisions are required"
         raise ValueError(message)
-    return "\n".join(exports)
+    return exports
 
 
 def header() -> str:
@@ -75,6 +89,7 @@ def header() -> str:
         "f64",
         "f32",
         "usize",
+        "u64",
         "Complex<f64>",
         "Complex<f32>",
         "ComplexVariance<f64>",

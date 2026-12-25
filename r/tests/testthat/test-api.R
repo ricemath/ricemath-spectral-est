@@ -94,6 +94,17 @@ test_that("Given independent sample errors, when transforms run, then values are
   }
 })
 
+test_that("Given a light curve or walk call with bad input, when called, then R reports a condition", {
+  for (p in c("double", "single")) {
+    expect_error(excess_variance(1, 0.1, p), class = "spectralest_error")
+    expect_error(correlation_interval(1.5, 10, p), class = "spectralest_error")
+    expect_error(structure_function(0:3, 0:3, rep(0.1, 4), 1, precision = p), class = "spectralest_error")
+    expect_error(drw_covariance(1, -1, 2, p), class = "spectralest_error")
+    expect_error(drw_simulate(0:3, rep(0.1, 4), 0, 1, 2, -1, p), class = "spectralest_error")
+  }
+  expect_equal(drw_simulate(0:7, rep(0.1, 8), 0.5, 1, 2, 7), drw_simulate(0:7, rep(0.1, 8), 0.5, 1, 2, 7), tolerance = 0)
+})
+
 test_that("Given malformed scalar arguments, when called, then R reports a condition", {
   for (p in c("double", "single")) {
     expect_error(kaiser(c(1, 2), 4, p), class = "spectralest_error")
