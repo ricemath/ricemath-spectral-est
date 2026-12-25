@@ -107,7 +107,8 @@ func lcBinOf[T Float](edges []T, lag float64) int {
 // lagEdges; work holds 3 values for each bin. The outputs do not change on an
 // error.
 func StructureFunction[T Float](t, y, stdDev, lagEdges []T, estimator StructureEstimator,
-	squared []T, pairs []uint64, work []float64) error {
+	squared []T, pairs []uint64, work []float64,
+) error {
 	if err := lcSameLength("y", len(t), len(y)); err != nil {
 		return err
 	}
@@ -244,7 +245,8 @@ func lcPass[T Float](ts, ys, tq, yq []T, shift float64, minPairs int) (float64, 
 // each series must increase strictly. A lag with fewer than minPairs pairs
 // gives 0 and 0 pairs.
 func InterpolatedCrossCorrelation[T Float](tA, a, tB, b, lags []T, mode Interpolate,
-	minPairs int, correlation []T, pairs []int) error {
+	minPairs int, correlation []T, pairs []int,
+) error {
 	if err := lcCheckSeries("t_a", tA, "a", a); err != nil {
 		return err
 	}
@@ -329,7 +331,8 @@ func lcMoments[T Float](name string, y, s []T) (float64, float64, error) {
 // correlation, stdErr and pairs hold one value for each bin; work holds 2
 // values for each bin.
 func DiscreteCorrelation[T Float](tA, a, stdDevA, tB, b, stdDevB, lagEdges []T,
-	correlation, stdErr []T, pairs []uint64, work []float64) error {
+	correlation, stdErr []T, pairs []uint64, work []float64,
+) error {
 	if err := lcCheckSeries("t_a", tA, "a", a); err != nil {
 		return err
 	}
