@@ -2,7 +2,7 @@ package main;
 
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp    qw(croak);
 use FindBin qw($Bin);
 
 use Test2::V0;
@@ -15,7 +15,10 @@ use Math::RiceMath::SpectralEst qw(
 );
 
 # Given the drw.tsv reference rows, when each walk function runs, then it agrees within the Rust tolerance.
-sub list { my ($text) = @_; return [ map { $_ + 0 } grep { length } split /,/x, $text ] }
+sub list {
+    my ($text) = @_;
+    return [ map { $_ + 0 } grep {length} split /,/x, $text ];
+}
 
 sub near {
     my ( $got, $want, $limit, $name ) = @_;
@@ -38,11 +41,22 @@ my %replay = (
     log_likelihood => sub {
         my ( $a, $want ) = @_;
         my $out = [0];
-        drw_log_likelihood( list( $a->[0] ), list( $a->[1] ), list( $a->[2] ), @{$a}[ 3 .. 5 ], $out );
+        drw_log_likelihood(
+            list( $a->[0] ),
+            list( $a->[1] ),
+            list( $a->[2] ),
+            @{$a}[ 3 .. 5 ],
+            $out
+        );
         near( $out->[0], $want->[0], 1e-11, 'log likelihood' );
         my $single = [0];
-        drw_log_likelihood_f32( list( $a->[0] ), list( $a->[1] ), list( $a->[2] ), @{$a}[ 3 .. 5 ],
-            $single );
+        drw_log_likelihood_f32(
+            list( $a->[0] ),
+            list( $a->[1] ),
+            list( $a->[2] ),
+            @{$a}[ 3 .. 5 ],
+            $single
+        );
         near( $single->[0], $want->[0], 1e-3, 'log likelihood f32' );
     },
     fit_mean => sub {
@@ -73,7 +87,7 @@ for my $row (@rows) {
     elsif ( $replay{$fn} ) {
         $replay{$fn}->( \@a, $want );
     }
-    else { next }
+    else {next}
     $seen++;
 }
 ok( $seen >= 40, "replayed $seen drw rows" );
@@ -84,7 +98,7 @@ my @y  = map { 2 + sin 0.7 * $_ } 0 .. 15;
 my @sd = (0.1) x 16;
 my $ev = [ (0) x 8 ];
 excess_variance( \@y, \@sd, $ev );
-near( $ev->[2], 0.01, 1e-12, 'noise variance is the mean of the squared errors' );
+near( $ev->[2], 0.01,                1e-12, 'noise variance is the mean of the squared errors' );
 near( $ev->[3], $ev->[1] - $ev->[2], 1e-12, 'excess variance is variance minus noise variance' );
 my $evf = [ (0) x 8 ];
 excess_variance_f32( \@y, \@sd, $evf );
@@ -125,9 +139,9 @@ is( $s1, $s2, 'the same seed gives the same values' );
 
 # Given an invalid input, when each function runs, then it throws an error object.
 my $error = dies { excess_variance( [1], [0.1], [ (0) x 8 ] ) };
-ok( ref $error, 'one sample is an error object' );
+ok( ref $error,                                         'one sample is an error object' );
 ok( dies { correlation_interval( 1.5, 10, [ 0, 0 ] ) }, 'r above 1 is an error' );
-ok( dies { drw_covariance_f32( 1, -1, 2, [0] ) },        'a negative std dev is an error' );
+ok( dies { drw_covariance_f32( 1, -1, 2, [0] ) },       'a negative std dev is an error' );
 
 done_testing;
 

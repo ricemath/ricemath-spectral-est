@@ -32,3 +32,5 @@ The tests compare with `tests/fixtures/drw.tsv` (from `tools/oracle/gen_drw.py`,
 ## Languages
 
 C: all functions of the list above (`rm_spectralest_drw_*`, `rm_spectralest_bending_power_law`, `rm_spectralest_broken_power_law`, and the `_f32` forms). A walk is two scalars `walk_std_dev` and `tau` in each request. No other language has them yet: C#, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL are open.
+
+Languages with these functions now: C, C#, Java, Python (the ctypes module; the repository has no pyo3 module), Perl and R. Open: MATLAB and Octave (no length rule in `tools/matlab/gen_mex.py` yet), Fortran, COBOL. There is no `excel-xll/` folder.
