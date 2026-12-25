@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the missing functions to JavaScript (`WelchStream` push and finish), Perl (`coherence`, `periodogram`, `transfer_h1`, `transfer_h2`, `welch_push`) and MATLAB (19 cross-spectrum, light-curve and damped random walk functions, with the forms with an uncertainty). Add a coverage test to the Excel add-in and to Perl and MATLAB that reads the C header. Excel and MATLAB name the Welch stream on their pages as not offered, with the reason.
+
 - Add a run example with real printed output for each of the 24 Ada functions that had none (`ada/examples/function_examples.adb`, `docs/ada.md`). The Ada test `each function has an example` runs the program and compares its output with the page.
 
 - Add the cross-spectrum functions (`periodogram`, `cross_spectrum`, `coherence`, `transfer_h1`, `transfer_h2`, `cross_spectrum_scratch_len`) to WebAssembly/JavaScript and the Excel add-in, with replay tests of `tests/fixtures/cross.tsv` and the `cross` module in the JavaScript coverage test.

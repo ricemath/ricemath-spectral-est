@@ -41,6 +41,23 @@ my @TABLE = (
     [ welch_u => 'x:vF std_dev:vF rate:F window:vF options:W power:bF uncertainty:X scratch:bF' ],
     [ cosine_window => 'window:U symmetry:U out:bF' ],
 
+    # Cross spectrum, coherence, transfer functions and the Welch stream.
+    [ periodogram    => 'x:vF rate:F window:vF detrend:U scaling:U out:bF scratch:bF' ],
+    [ cross_spectrum => 'x:vF y:vF rate:F window:vF options:W out:bC scratch:bF result:rS' ],
+    [ coherence      => 'x:vF y:vF rate:F window:vF options:W out:bF scratch:bF result:rS' ],
+    [ cross_spectrum_scratch_len => 'n:S result:rS' ],
+    [ transfer_h1 => 'x:vF y:vF rate:F window:vF options:W out:bC scratch:bF result:rS' ],
+    [ transfer_h2 => 'x:vF y:vF rate:F window:vF options:W out:bC scratch:bF result:rS' ],
+    [   welch_new =>
+            'rate:F options:W window:vF x:vF archive:bF used:bS result:rS power:bF scratch:bF'
+    ],
+    [   welch_push =>
+            'rate:F options:W window:vF x:vF archive:bF used:bS result:rS power:bF scratch:bF'
+    ],
+    [   welch_finish =>
+            'rate:F options:W window:vF x:vF archive:bF used:bS result:rS power:bF scratch:bF'
+    ],
+
     # Light curves and the damped random walk. A size_t buffer also holds a uint64_t count.
     [ excess_variance => 'y:vF std_dev:vF out:bF' ],
     [   structure_function =>
@@ -343,6 +360,87 @@ Single precision C<welch_u>.
 =head2 cosine_window_f32
 
 Single precision C<cosine_window>.
+
+=head2 periodogram
+
+C<periodogram(\@x, $rate, \@window, $detrend, $scaling, \@out, \@scratch)> fills C<@out> with the power of one record. C<@x> has the length of the window.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 periodogram_f32
+
+Single precision C<periodogram>.
+
+=head2 cross_spectrum
+
+C<cross_spectrum(\@x, \@y, $rate, \@window, $options, \@out, \@scratch)> fills C<@out> with the complex cross spectrum, the mean of conj(X) * Y, and returns the segment count. C<$options> is as for C<welch>.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 cross_spectrum_f32
+
+Single precision C<cross_spectrum>.
+
+=head2 coherence
+
+C<coherence(\@x, \@y, $rate, \@window, $options, \@out, \@scratch)> fills C<@out> with the magnitude-squared coherence, from 0 to 1 for each bin, and returns the segment count.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 coherence_f32
+
+Single precision C<coherence>.
+
+=head2 transfer_h1
+
+C<transfer_h1(\@x, \@y, $rate, \@window, $options, \@out, \@scratch)> fills C<@out> with the complex H1 transfer function and returns the segment count.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 transfer_h1_f32
+
+Single precision C<transfer_h1>.
+
+=head2 transfer_h2
+
+C<transfer_h2(\@x, \@y, $rate, \@window, $options, \@out, \@scratch)> fills C<@out> with the complex H2 transfer function and returns the segment count.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 transfer_h2_f32
+
+Single precision C<transfer_h2>.
+
+=head2 cross_spectrum_scratch_len
+
+C<cross_spectrum_scratch_len($n)> returns the number of numbers that the cross spectrum functions need as scratch for a window of C<$n> samples.
+A bad input throws an error object.
+
+=head2 cross_spectrum_scratch_len_f32
+
+Single precision C<cross_spectrum_scratch_len>.
+
+=head2 welch_new
+
+C<welch_new($rate, $options, \@window, \@x, \@archive, \@used, \@power, \@scratch)> starts a Welch stream. Use the same settings and buffers for all calls of one stream. C<@x> is empty. C<@used> has one number. C<@archive> holds all samples so far; its length is the stream capacity. The scratch has 8 times the window length.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 welch_new_f32
+
+Single precision C<welch_new>.
+
+=head2 welch_push
+
+C<welch_push($rate, $options, \@window, \@x, \@archive, \@used, \@power, \@scratch)> adds the block C<@x> to the stream. C<@archive> holds the samples before the block and then the block; C<@used> has the number of samples before the block. C<@power> gets the sums that are not yet normalized.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 welch_push_f32
+
+Single precision C<welch_push>.
+
+=head2 welch_finish
+
+C<welch_finish($rate, $options, \@window, \@x, \@archive, \@used, \@power, \@scratch)> ends the stream. C<@x> is empty. C<@power> gets the mean power. It returns the segment count.
+A bad input throws an error object and leaves the outputs unchanged.
+
+=head2 welch_finish_f32
+
+Single precision C<welch_finish>.
 
 =head2 excess_variance
 

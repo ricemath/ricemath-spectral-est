@@ -278,8 +278,11 @@ const MEMBERS: Record<string, string[]> = {
   drwFitMean: ['DRW_FIT_MEAN'],
   drwSimulate: ['DRW_SIMULATE'],
 };
-/** Module exports of the wrapper that are no calculation. */
-const NOT_MEMBERS = new Set(['SpectralEstError', 'init', 'initSync', 'memoryBytes']);
+/**
+ * Module exports of the wrapper that are no calculation, or that cannot be a cell function.
+ * `WelchStream` keeps a state between calls (see docs/excel.md).
+ */
+const NOT_MEMBERS = new Set(['SpectralEstError', 'init', 'initSync', 'memoryBytes', 'WelchStream']);
 /** Wrapper functions that the wrapper does not give. A test fails when this list changes. */
 const MISSING_IN_WRAPPER: string[] = [];
 
