@@ -59,9 +59,7 @@ is
 
    --  Excess variance and fractional variability (Vaughan et al. 2003).
    procedure Excess_Variance
-     (Y, Std_Dev : Real_Array;
-      Item       : out Excess_Variance_Value;
-      Result     : out Outcome);
+     (Y, Std_Dev : Real_Array; Item       : out Excess_Variance_Value; Result     : out Outcome);
 
    type Correlation_Interval_Value is record
       Lower_Error, Upper_Error : Real := 0.0;

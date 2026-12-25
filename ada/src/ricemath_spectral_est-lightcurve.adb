@@ -31,11 +31,7 @@ is
    end All_Finite;
 
    function Sigma (S : Real_Array; I : Natural) return Long_Float
-   is (if S'Length = 1
-       then F (S, 0)
-       elsif I < S'Length
-       then F (S, I)
-       else 0.0);
+   is (if S'Length = 1 then F (S, 0) elsif I < S'Length then F (S, I) else 0.0);
 
    function Std_Dev_Ok (S : Real_Array; N : Natural) return Boolean is
    begin
@@ -506,9 +502,7 @@ is
    ---------------------
 
    procedure Excess_Variance
-     (Y, Std_Dev : Real_Array;
-      Item       : out Excess_Variance_Value;
-      Result     : out Outcome)
+     (Y, Std_Dev : Real_Array; Item       : out Excess_Variance_Value; Result     : out Outcome)
    is
       N                                                               :
         constant Long_Float := Long_Float (Y'Length);
@@ -603,9 +597,7 @@ is
             Sz2  : constant Long_Float :=
               1.0
               / M
-              * (1.0
-                 + (4.0 - R2) / (2.0 * M)
-                 + (22.0 - 6.0 * R2 - 3.0 * R2 * R2) / (6.0 * M * M));
+              * (1.0 + (4.0 - R2) / (2.0 * M) + (22.0 - 6.0 * R2 - 3.0 * R2 * R2) / (6.0 * M * M));
             Sz   : constant Long_Float := Fun.Sqrt (Sz2);
          begin
             Item.Lower_Error := Real (abs (Fun.Tanh (Zbar - Sz) - Rv));
@@ -656,8 +648,7 @@ is
       end if;
       if Result.Ok then
          Item :=
-           (Std_Dev => Real (Long_Float (Sf_Infinity) / Fun.Sqrt (2.0)),
-            Tau     => Tau);
+           (Std_Dev => Real (Long_Float (Sf_Infinity) / Fun.Sqrt (2.0)), Tau     => Tau);
       end if;
    end Drw_From_Sf_Infinity;
 
@@ -799,19 +790,7 @@ is
    begin
       Value := 0.0;
       Uncertainty := 0.0;
-      Setup
-        (Frequency,
-         Std_Dev_U,
-         Tau_U,
-         False,
-         True,
-         W,
-         Fr,
-         S,
-         Tau,
-         Us,
-         Ut,
-         Result);
+      Setup (Frequency, Std_Dev_U, Tau_U, False, True, W, Fr, S, Tau, Us, Ut, Result);
       if Result.Ok then
          A := 2.0 * Pi * Tau * Fr;
          D := 1.0 + A * A;
@@ -857,22 +836,14 @@ is
    begin
       Value := 0.0;
       Power_Law_Args
-        (Frequency,
-         Amplitude,
-         Bend_Frequency,
-         Slope_Low,
-         Slope_High,
-         X,
-         Result);
+        (Frequency, Amplitude, Bend_Frequency, Slope_Low, Slope_High, X, Result);
       if Result.Ok and then Hi <= Lo then
          Result := Invalid ("slope_high", "must be above slope_low");
       end if;
       if Result.Ok then
          Value :=
            Real
-             (Long_Float (Amplitude)
-              * Fun."**" (X, -Lo)
-              / (1.0 + Fun."**" (X, Hi - Lo)));
+             (Long_Float (Amplitude) * Fun."**" (X, -Lo) / (1.0 + Fun."**" (X, Hi - Lo)));
       end if;
    end Bending_Power_Law;
 
@@ -887,13 +858,7 @@ is
    begin
       Value := 0.0;
       Power_Law_Args
-        (Frequency,
-         Amplitude,
-         Break_Frequency,
-         Slope_Low,
-         Slope_High,
-         X,
-         Result);
+        (Frequency, Amplitude, Break_Frequency, Slope_Low, Slope_High, X, Result);
       if Result.Ok then
          Slope := Long_Float (if X <= 1.0 then Slope_Low else Slope_High);
          Value := Real (Long_Float (Amplitude) * Fun."**" (X, -Slope));

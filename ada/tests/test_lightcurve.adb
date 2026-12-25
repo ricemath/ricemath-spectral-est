@@ -103,8 +103,7 @@ package body Test_Lightcurve is
                   Check
                     (Near (Item.Std_Err, Want (1), Scale, 1.0E-10), "fit std err");
                   Check
-                    (Near (Item.Log_Likelihood, Want (2), Scale, 1.0E-10),
-                     "fit log likelihood");
+                    (Near (Item.Log_Likelihood, Want (2), Scale, 1.0E-10), "fit log likelihood");
                end;
             end if;
          end;
