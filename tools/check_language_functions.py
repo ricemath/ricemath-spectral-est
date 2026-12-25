@@ -23,7 +23,7 @@ NOT_CALLED = {"fast_scratch_len", "cross_spectrum_scratch_len"}  # work length: 
 NOT_CALLED_F32 = {n + "_f32" for n in NOT_CALLED}
 SOURCE_SUFFIXES = {
     ".go", ".py", ".rs", ".js", ".mjs", ".ts", ".d.ts", ".r", ".R", ".c", ".h", ".pm", ".pl", ".t", ".xs",
-    ".java", ".cs", ".ads", ".adb", ".f90", ".f", ".m", ".cob", ".cbl", ".cpy", ".json",
+    ".java", ".cs", ".ads", ".adb", ".f90", ".F90", ".f", ".inc", ".m", ".cob", ".cbl", ".cpy", ".json",
 }
 SKIP_PARTS = {"tests", "test", "t", "examples", "target", "node_modules", "man", "docs", "tools", "tests-package"}
 TABLE = "docs/language-coverage.md"
@@ -83,6 +83,8 @@ def present(name: str, forms: set[str]) -> bool:
     unc = base.endswith("_u")
     stem = norm(base[:-2] if unc else base)
     cands = {stem + u for u in UNCERTAIN} if unc else {stem}
+    if base.endswith("_new"):
+        cands.add("new" + norm(base[:-4]))  # a constructor: `NewWelch` for `welch_new`
     if f32:
         return any(c + "f32" in forms or ("f32" + c) in forms for c in cands) or any(
             c + "f32" in forms for c in cands
