@@ -122,8 +122,6 @@ package body Test_Lightcurve is
             Name  : constant String := Row.Fields.Element (1);
             Args  : constant FR.Field_Vectors.Vector :=
               FR.Split_On (Row.Fields.Element (2), ';');
-            Want  : constant Long_Float := Num (Row.Fields.Element (4));
-            Scale : constant Long_Float := Num (Row.Fields.Element (5));
             Res   : Outcome;
             Value : Long_Float := 0.0;
          begin
@@ -133,6 +131,8 @@ package body Test_Lightcurve is
             then
                Rows := Rows + 1;
                declare
+                  Want  : constant Long_Float := Num (Row.Fields.Element (4));
+                  Scale : constant Long_Float := Num (Row.Fields.Element (5));
                   X : constant Long_Float := Num (Args.Element (1));
                   W : constant LC.Walk :=
                     (Num (Args.Element (2)), Num (Args.Element (3)));
@@ -144,9 +144,9 @@ package body Test_Lightcurve is
                   else
                      LC.Drw_Power (X, W, Value, Res);
                   end if;
+                  Check (Res.Ok, "model ok");
+                  Check (Near (Value, Want, Scale, 1.0E-14), Name & Value'Image);
                end;
-               Check (Res.Ok, "model ok");
-               Check (Near (Value, Want, Scale, 1.0E-14), Name & Value'Image);
             elsif Name = "simulate" then
                Rows := Rows + 1;
                declare
