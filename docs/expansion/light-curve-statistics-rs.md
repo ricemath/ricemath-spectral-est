@@ -28,4 +28,4 @@ Identity tests agree within 1e-12 for `f64`. No reference fixtures were measured
 
 ## Languages
 
-Go (`go/lightcurve.go`) and JavaScript (`wasm/js/lightcurve.js`, pure JavaScript because the C API has no export for these functions) have all five functions. Ada and the Excel add-in do not have them yet.
+Go (`go/lightcurve.go`) and JavaScript (`wasm/js/lightcurve.js`, pure JavaScript because the C API has no export for these functions) have all five functions. Ada (`ada/src/ricemath_spectral_est-lightcurve.ads`) and the Excel add-in (`excel/src/functions.ts`) have all of them too. No function is missing in any language.

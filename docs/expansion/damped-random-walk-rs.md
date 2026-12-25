@@ -31,4 +31,4 @@ The tests compare with `tests/fixtures/drw.tsv` (from `tools/oracle/gen_drw.py`,
 
 ## Languages
 
-Go (`go/drw.go`) and JavaScript (`wasm/js/lightcurve.js`) have all functions of the list. The fixtures `tests/fixtures/drw.tsv` are replayed in both. Ada and the Excel add-in do not have them yet.
+Go (`go/drw.go`) and JavaScript (`wasm/js/lightcurve.js`) have all functions of the list. The fixtures `tests/fixtures/drw.tsv` are replayed in both. Ada (`ada/src/ricemath_spectral_est-lightcurve.ads`) and the Excel add-in (`excel/src/functions.ts`) have all of them too. No function is missing in any language.

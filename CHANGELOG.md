@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Add the light-curve statistics and the damped random walk functions to Go and JavaScript (`go/lightcurve.go`, `go/drw.go`, `wasm/js/lightcurve.js`). Ada and the Excel add-in do not have them yet.
+- Add the light-curve statistics and the damped random walk functions to Go and JavaScript (`go/lightcurve.go`, `go/drw.go`, `wasm/js/lightcurve.js`). Add the same functions to Ada (`Ricemath_Spectral_Est.Lightcurve`) and the Excel add-in (18 new functions).
 
 - The wheel and release test workflows call `platform-wheels.yml` and `platform-tests.yml` of this repository, not workflows of another repository.
 

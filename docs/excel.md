@@ -66,6 +66,9 @@ The last column of the table is the Rust function that does the work.
 Window numbers: 0 rectangular, 1 hann, 2 hamming, 3 blackman, 4 blackmanHarris, 5 flatTop.
 Symmetry: 0 symmetric, 1 periodic. Detrend: 0 none, 1 constant. Scaling: 0 density, 1 spectrum.
 Weighting: 0 equal, 1 adaptive.
+Structure function estimator: 0 root mean square, 1 mean absolute. Interpolation mode: 0 first series, 1 second, 2 both.
+
+The light-curve and damped-random-walk functions (`STRUCTURE_FUNCTION` to `DRW_SIMULATE`) take the walk as two cells: `walkStdDev` and `tau`. They are written in JavaScript. `EXCESS_VARIANCE` gives #NUM! in its last two fields when the excess variance is not above 0. The tests in `excel/tests/lightcurve.test.ts` replay `tests/fixtures/drw.tsv`.
 
 ## Errors
 
