@@ -39,7 +39,7 @@ function replay(
     if (row !== name) continue;
     const a = argText.split(';');
     const n = Number(a[1]);
-    const window = col(wasm.cosineWindow(a[3] ?? '', 'periodic', n));
+    const window = col(wasm.cosineWindow(a[3] === 'hann' ? 'hann' : 'rectangular', 'periodic', n));
     const got = run(
       col(list(a[6] ?? '')),
       col(list(a[7] ?? '')),
