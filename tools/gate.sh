@@ -325,7 +325,7 @@ need_tool node
 need_tool npm
 rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown || { echo "FAILED: rust target wasm32-unknown-unknown is not installed"; exit 1; }
 bash wasm/build-npm.sh
-node --test wasm/tests/package.mjs wasm/tests/lightcurve.mjs
+node --test wasm/tests/package.mjs wasm/tests/lightcurve.mjs wasm/tests/cross.mjs
 cargo test --offline --locked $J -p ricemath-spectral-est-wasm
 
 export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"

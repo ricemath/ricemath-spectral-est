@@ -256,7 +256,7 @@ The [Welch method](https://en.wikipedia.org/wiki/Welch%27s_method) cuts a record
 
 All five functions use the segments, window, detrending and scaling of [welch](#welch). The kernel is `exp(-2 pi i j k / n)`. In a cross spectrum **`x` is conjugated**: `Pxy = mean(conj(X) * Y)`. The phase of a result is the phase of `y` minus the phase of `x`. A `y` that is `x` delayed by `d` samples has the phase `-2 pi k d / n` (negative). `x` and `y` must have the same length. A bin with zero power gives 0 for a ratio.
 
-**Languages:** Rust, Go (`CrossSpectrum`, `Coherence`, `TransferH1`, `TransferH2`, `Periodogram`) and Ada (`Cross_Spectrum`, `Coherence`, `Transfer_H1`, `Transfer_H2`, `Periodogram`) have these functions. WebAssembly, JavaScript and the Excel add-in do not have them yet: they call the C library, which does not offer these functions so far.
+**Languages:** Rust, Go (`CrossSpectrum`, `Coherence`, `TransferH1`, `TransferH2`, `Periodogram`) and Ada (`Cross_Spectrum`, `Coherence`, `Transfer_H1`, `Transfer_H2`, `Periodogram`) have these functions. WebAssembly, JavaScript (`periodogram`, `crossSpectrum`, `coherence`, `transferH1`, `transferH2`, `crossSpectrumScratchLen`) and the Excel add-in (`SPECTRALEST.PERIODOGRAM`, `CROSS_SPECTRUM`, `COHERENCE`, `TRANSFER_H1`, `TRANSFER_H2`, `CROSS_SPECTRUM_SCRATCH_LEN`) have them too. In JavaScript the complex results are interleaved re and im numbers in `values`, and `segments` is the number of segments. The other bindings are not checked here.
 
 ### periodogram
 

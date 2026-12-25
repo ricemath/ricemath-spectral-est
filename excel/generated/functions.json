@@ -127,6 +127,60 @@
       }
     },
     {
+      "id": "COHERENCE",
+      "name": "COHERENCE",
+      "description": "The magnitude-squared coherence of two signals.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Real samples of the first signal as a range (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Real samples of the second signal as a range, the same length as x (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rate",
+          "description": "Sample rate in Hz, more than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "window",
+          "description": "The window samples as a range (no unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "overlap",
+          "description": "Overlap in samples, less than the window length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "detrend",
+          "description": "0 none, 1 constant.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scaling",
+          "description": "0 density, 1 spectrum.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "The coherence of the bins 0 to length/2 as a column (no unit), from 0 to 1."
+      }
+    },
+    {
       "id": "COHERENT_GAIN",
       "name": "COHERENT_GAIN",
       "description": "The coherent gain of a window, which is its mean.",
@@ -196,6 +250,78 @@
         "type": "number",
         "dimensionality": "matrix",
         "description": "The window as a column (no unit)."
+      }
+    },
+    {
+      "id": "CROSS_SPECTRUM",
+      "name": "CROSS_SPECTRUM",
+      "description": "The cross spectrum of two signals: the mean of conj(X) times Y. The first signal is conjugated.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Real samples of the first signal as a range (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Real samples of the second signal as a range, the same length as x (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rate",
+          "description": "Sample rate in Hz, more than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "window",
+          "description": "The window samples as a range (no unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "overlap",
+          "description": "Overlap in samples, less than the window length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "detrend",
+          "description": "0 none, 1 constant.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scaling",
+          "description": "0 density, 1 spectrum.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "One row for each bin 0 to length/2: real part, imaginary part (unit of x times unit of y)."
+      }
+    },
+    {
+      "id": "CROSS_SPECTRUM_SCRATCH_LEN",
+      "name": "CROSS_SPECTRUM_SCRATCH_LEN",
+      "description": "The scratch length that the cross spectrum needs for one segment.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Segment length in samples, a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar",
+        "description": "The number of scratch values (no unit)."
       }
     },
     {
@@ -1225,6 +1351,48 @@
       }
     },
     {
+      "id": "PERIODOGRAM",
+      "name": "PERIODOGRAM",
+      "description": "The periodogram of one record: the Welch power with one segment.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Real samples as a range (signal unit); the length equals the window length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rate",
+          "description": "Sample rate in Hz, more than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "window",
+          "description": "The window samples as a range (no unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "detrend",
+          "description": "0 none, 1 constant.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scaling",
+          "description": "0 density, 1 spectrum.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "The power of the bins 0 to length/2 as a column (signal unit squared per Hz for density)."
+      }
+    },
+    {
       "id": "POLAR",
       "name": "POLAR",
       "description": "The amplitude and phase of a complex value, with uncertainties.",
@@ -1414,6 +1582,114 @@
         "type": "number",
         "dimensionality": "matrix",
         "description": "One row: frequency, standard uncertainty (cycles per sample)."
+      }
+    },
+    {
+      "id": "TRANSFER_H1",
+      "name": "TRANSFER_H1",
+      "description": "The transfer function H1 of two signals: the cross spectrum divided by the power of x.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Real samples of the input signal as a range (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Real samples of the output signal as a range, the same length as x (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rate",
+          "description": "Sample rate in Hz, more than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "window",
+          "description": "The window samples as a range (no unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "overlap",
+          "description": "Overlap in samples, less than the window length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "detrend",
+          "description": "0 none, 1 constant.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scaling",
+          "description": "0 density, 1 spectrum.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "One row for each bin 0 to length/2: real part, imaginary part (unit of y per unit of x)."
+      }
+    },
+    {
+      "id": "TRANSFER_H2",
+      "name": "TRANSFER_H2",
+      "description": "The transfer function H2 of two signals: the power of y divided by the cross spectrum.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Real samples of the input signal as a range (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Real samples of the output signal as a range, the same length as x (signal unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rate",
+          "description": "Sample rate in Hz, more than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "window",
+          "description": "The window samples as a range (no unit).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "overlap",
+          "description": "Overlap in samples, less than the window length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "detrend",
+          "description": "0 none, 1 constant.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scaling",
+          "description": "0 density, 1 spectrum.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix",
+        "description": "One row for each bin 0 to length/2: real part, imaginary part (unit of y per unit of x)."
       }
     },
     {
