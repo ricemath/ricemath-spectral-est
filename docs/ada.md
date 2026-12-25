@@ -143,7 +143,7 @@ Every subprogram has an `out` parameter `Result` of type `Outcome`. The name in 
 These types are also public: `Outcome`, `Error`, `Weighting`, `Scaling`, `Detrend`, `Cosine_Window`, `Symmetry`, `Welch_Options`, `Lomb_Scargle_Options`, `Tapers`, `Complex` and `Complex_Variance`.
 ### `Cosine_Window`
 
-**In plain words:** Makes a window from a short sum of cosines (Hann, Hamming, Blackman and others). The Rust function is `cosine_window`.
+**In plain words:** Fills a buffer with a window made from a short sum of cosines. Use it to get a Hann, Hamming, Blackman or similar window for [welch](#welch) or [stft](#stft).
 
 **Call:** `Window.Cosine_Window (Kind, Form, Out_Buf, Result)`; the package is `Window`.
 
@@ -172,7 +172,7 @@ hann(3) = 0.500000
 
 ### `Kaiser`
 
-**In plain words:** Fills a buffer with a Kaiser window. The Rust function is `kaiser`.
+**In plain words:** Fills a buffer with a Kaiser window, a window whose shape you tune with one number. Use it when you want to trade a narrow main peak for low side lobes.
 
 **Call:** `Taper.Kaiser (Beta, Out_Buf, Result)`; the package is `Taper`.
 
@@ -202,7 +202,7 @@ error: beta: must be finite and nonnegative
 
 ### `Coherent_Gain`
 
-**In plain words:** Gives the mean of a window. The Rust function is `coherent_gain`.
+**In plain words:** Gives the average value of a window. It tells you how much a window lowers the height of a steady wave.
 
 **Call:** `Taper.Coherent_Gain (Window, Value, Result)`; the package is `Taper`.
 
@@ -226,7 +226,7 @@ coherent gain = 0.435825
 
 ### `Noise_Bandwidth`
 
-**In plain words:** Gives the equivalent noise bandwidth of a window, in bins. The Rust function is `noise_bandwidth`.
+**In plain words:** Tells you how wide a window is for noise, in bins. Use it to compare windows or to turn a power in one bin into a power density.
 
 **Call:** `Taper.Noise_Bandwidth (Window, Value, Result)`; the package is `Taper`.
 
@@ -250,7 +250,7 @@ noise bandwidth = 1.699438
 
 ### `Dpss`
 
-**In plain words:** Makes Slepian tapers and their energy ratios. The Rust function is `dpss`.
+**In plain words:** Makes the special windows (tapers) that the [multitaper](#multitaper) functions use. Each one keeps as much of its energy as it can inside a chosen frequency band.
 
 **Call:** `Taper.Dpss (Half_Bandwidth, Count, Out_Buf, Ratios, Work, Result)`; the package is `Taper`.
 
@@ -285,7 +285,7 @@ The gate runs the program and compares each line of its output with this block.
 
 ### `Multitaper`
 
-**In plain words:** Estimates the power density with equal taper weights. The Rust function is `multitaper`.
+**In plain words:** Estimates the power spectrum of one short record with low leakage. Use it when you have too few samples for Welch averaging.
 
 **Call:** `Multitaper.Multitaper (X, Rate, Set, Power, Scratch, Result)`; the package is `Multitaper`.
 
@@ -325,7 +325,7 @@ The gate runs the program and compares each line of its output with this block.
 
 ### `Multitaper_Adaptive`
 
-**In plain words:** Estimates the power density with adaptive taper weights. The Rust function is `multitaper_adaptive`.
+**In plain words:** The same as [multitaper](#multitaper), but each taper gets a weight at each frequency. Use it when the spectrum has a large range, so that leakage in a poor taper does not spoil the quiet bins.
 
 **Call:** `Multitaper.Multitaper_Adaptive (X, Rate, Set, Power, Scratch, Result)`; the package is `Multitaper`.
 
@@ -365,7 +365,7 @@ The gate runs the program and compares each line of its output with this block.
 
 ### `Multitaper_F_Test`
 
-**In plain words:** Tests each frequency for a pure tone. The Rust function is `multitaper_f_test`.
+**In plain words:** Tests each frequency for a pure sine wave that is bigger than the noise. A high value means that a line is likely there.
 
 **Call:** `Multitaper.Multitaper_F_Test (X, Rate, Set, F, Scratch, Result)`; the package is `Multitaper`.
 
@@ -405,7 +405,7 @@ The gate runs the program and compares each line of its output with this block.
 
 ### `Multitaper_U`
 
-**In plain words:** Estimates the power density and its uncertainty. The Rust function is `multitaper_u`.
+**In plain words:** Gives the multitaper power, its uncertainty, its noise bias and its degrees of freedom. Use it when the samples have a known error.
 
 **Call:** `Multitaper.Multitaper_U (X, Std_Dev, Rate, Set, Mode, Power, Power_Std, Bias, Dof, Scratch, Result)`; the package is `Multitaper`.
 
@@ -442,7 +442,7 @@ The gate runs the program and compares each line of its output with this block.
 
 ### `Tone_Frequency`
 
-**In plain words:** Finds the frequency of the strongest tone. The Rust function is `tone_frequency`.
+**In plain words:** Finds the frequency of the strongest tone in a complex record, to better than one bin. Use it when you need a frequency, not a whole spectrum.
 
 **Call:** `Tone.Tone_Frequency (X, Work, Value, Result)`; the package is `Tone`.
 
@@ -471,7 +471,7 @@ The gate runs the program and compares each line of its output with this block.
 
 ### `Tone_Frequency_U`
 
-**In plain words:** Finds the frequency of the strongest tone and its uncertainty. The Rust function is `tone_frequency_u`.
+**In plain words:** Finds the frequency of the strongest tone, and gives its standard uncertainty. Use it when the samples have a known error.
 
 **Call:** `Tone.Tone_Frequency_U (X, Std_Dev, Work, Value, Uncertainty, Result)`; the package is `Tone`.
 
@@ -502,7 +502,7 @@ The gate runs the program and compares each line of its output with this block.
 
 ### `Naff`
 
-**In plain words:** Finds the strongest frequencies, strongest first. The Rust function is `naff`.
+**In plain words:** Finds the frequencies of the `count` strongest tones, strongest first. Use it when a record has several tones.
 
 **Call:** `Tone.Naff (X, Count, Out_Buf, Work, Result)`; the package is `Tone`.
 
@@ -534,7 +534,7 @@ The gate runs the program and compares each line of its output with this block.
 
 ### `Polar`
 
-**In plain words:** Turns a complex value and its variance into amplitude and phase with uncertainties. The Rust function is `polar`.
+**In plain words:** Turns a complex value and its variances into an amplitude and a phase, each with a standard uncertainty. Use it to read a bin of a transform that has errors.
 
 **Call:** `Uncertainty.Polar (Value, Variance, Item, Result)`; the package is `Uncertainty`.
 
@@ -566,7 +566,7 @@ The gate runs the program and compares each line of its output with this block.
 
 ### `Stft`
 
-**In plain words:** Makes the short-time Fourier transform. The Rust function is `stft`.
+**In plain words:** Cuts a record into frames and gives the Fourier transform of each one. Use it to see how the frequencies in a signal change over time.
 
 **Call:** `Frames.Stft (X, Window, Hop, Out_Buf, Scratch, Count, Result)`; the package is `Frames`.
 
@@ -600,7 +600,7 @@ The gate runs the program and compares each line of its output with this block.
 
 ### `Istft`
 
-**In plain words:** Goes back from frames to samples. The Rust function is `istft`.
+**In plain words:** Turns the frames of an [stft](#stft) back into a signal. Use it after you change the frames, for example to remove a band.
 
 **Call:** `Frames.Istft (X, Window, Hop, Out_Buf, Scratch, Covered, Result)`; the package is `Frames`.
 
@@ -640,7 +640,7 @@ The gate runs the program and compares each line of its output with this block.
 
 ### `Analytic_Signal`
 
-**In plain words:** Makes the complex analytic signal of a real signal. The Rust function is `analytic_signal`.
+**In plain words:** Turns a real signal into a complex one. The real part is the signal, and the imaginary part is the signal shifted by a quarter cycle. Use it to get the envelope and the phase.
 
 **Call:** `Frames.Analytic_Signal (X, Out_Buf, Scratch, Result)`; the package is `Frames`.
 
@@ -677,7 +677,7 @@ The gate runs the program and compares each line of its output with this block.
 
 ### `Stft_U`
 
-**In plain words:** Makes the STFT with the variance of each bin. The Rust function is `stft_u`.
+**In plain words:** Does what [stft](#stft) does, and also gives the variance of each bin when the samples have independent errors.
 
 **Call:** `Frames.Stft_U (X, Std_Dev, Window, Hop, Out_Buf, Variance, Scratch, Count, Result)`; the package is `Frames`.
 
@@ -711,7 +711,7 @@ The gate runs the program and compares each line of its output with this block.
 
 ### `Analytic_Signal_U`
 
-**In plain words:** Makes the analytic signal with the variance of each sample. The Rust function is `analytic_signal_u`.
+**In plain words:** Does what [analytic_signal](#analytic_signal) does, and also gives the variance of each output when the samples have independent errors.
 
 **Call:** `Frames.Analytic_Signal_U (X, Std_Dev, Out_Buf, Variance, Scratch, Result)`; the package is `Frames`.
 
@@ -745,7 +745,7 @@ The gate runs the program and compares each line of its output with this block.
 
 ### `Lomb_Scargle`
 
-**In plain words:** Finds periods in samples taken at uneven times. The Rust function is `lomb_scargle`.
+**In plain words:** Gives the Lomb-Scargle power at each frequency that you ask for, for samples at uneven times. Use it to look for a period in irregular data.
 
 **Call:** `Uneven.Lomb_Scargle (T, Y, Std_Dev, Frequencies, Options, Power, Result)`; the package is `Uneven`.
 
@@ -782,7 +782,7 @@ The gate runs the program and compares each line of its output with this block.
 
 ### `Fast_Scratch_Len`
 
-**In plain words:** Gives the work space size that `Lomb_Scargle_Fast` needs. The Rust function is `fast_scratch_len`.
+**In plain words:** Tells you how big the `scratch` buffer for [lomb_scargle_fast](#lomb_scargle_fast) must be.
 
 **Call:** `Uneven.Fast_Scratch_Len (Count, Options, Len, Result)`; the package is `Uneven`.
 
@@ -811,7 +811,7 @@ The gate runs the program and compares each line of its output with this block.
 
 ### `Lomb_Scargle_Fast`
 
-**In plain words:** Gives a fast approximation of `Lomb_Scargle`. The Rust function is `lomb_scargle_fast`.
+**In plain words:** The same result as [lomb_scargle](#lomb_scargle), computed quickly, when the frequencies are evenly spaced. Use it for a large number of frequencies.
 
 **Call:** `Uneven.Lomb_Scargle_Fast (T, Y, Std_Dev, Frequencies, Options, Power, Scratch, Result)`; the package is `Uneven`.
 
@@ -849,7 +849,7 @@ The gate runs the program and compares each line of its output with this block.
 
 ### `Lomb_Scargle_U`
 
-**In plain words:** Gives `Lomb_Scargle` with its uncertainty. The Rust function is `lomb_scargle_u`.
+**In plain words:** Gives the Lomb-Scargle power with its uncertainty and its noise bias. Use it when the samples have a known error.
 
 **Call:** `Uneven.Lomb_Scargle_U (T, Y, Std_Dev, Frequencies, Options, Power, U_Std_Dev, Bias, Result)`; the package is `Uneven`.
 
@@ -884,7 +884,7 @@ The gate runs the program and compares each line of its output with this block.
 
 ### `False_Alarm_Probability`
 
-**In plain words:** Gives the chance that noise makes a peak this high. The Rust function is `false_alarm_probability`.
+**In plain words:** Tells you how likely it is that pure noise gives a Lomb-Scargle power as high as the one you see. A small number means that the peak is probably real.
 
 **Call:** `Uneven.False_Alarm_Probability (Power, Samples, Options, Value, Result)`; the package is `Uneven`.
 
@@ -1008,7 +1008,7 @@ The gate runs the program and compares each line of its output with this block.
 
 ### `Welch`
 
-**In plain words:** Estimates the one-sided power by Welch averaging. The Rust function is `welch`.
+**In plain words:** Estimates how the power of a record spreads over frequency, and reduces the noise by averaging. Use it for a long, evenly timed record.
 
 **Call:** `Welch.Welch (X, Rate, Window, Options, Power, Scratch, Result)`; the package is `Welch`.
 
@@ -1045,7 +1045,7 @@ The gate runs the program and compares each line of its output with this block.
 
 ### `Welch_U`
 
-**In plain words:** Gives `Welch` with its uncertainty. The Rust function is `welch_u`.
+**In plain words:** Does what [welch](#welch) does, and also tells you how uncertain each power value is, how much of it is noise, and how many independent pieces of information stand behind it.
 
 **Call:** `Welch.Welch_U (X, Std_Dev, Rate, Window, Options, Power, U_Std_Dev, U_Bias, U_Dof, Scratch, Result)`; the package is `Welch`.
 
