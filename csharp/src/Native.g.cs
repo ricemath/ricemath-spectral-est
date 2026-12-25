@@ -667,6 +667,272 @@ internal struct Crossscratchlenargsf32
     public Buffer<nuint> Result;
 }
 
+[StructLayout(LayoutKind.Sequential)]
+internal struct Excessvarianceargs
+{
+    public View<double> Y;
+    public View<double> StdDev;
+    public Buffer<double> Out;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Structurefunctionargs
+{
+    public View<double> T;
+    public View<double> Y;
+    public View<double> StdDev;
+    public View<double> LagEdges;
+    public uint Estimator;
+    public Buffer<double> Squared;
+    public Buffer<ulong> Pairs;
+    public Buffer<double> Work;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Interpolatedcorrelationargs
+{
+    public View<double> TA;
+    public View<double> A;
+    public View<double> TB;
+    public View<double> B;
+    public View<double> Lags;
+    public uint Mode;
+    public nuint MinPairs;
+    public Buffer<double> Correlation;
+    public Buffer<nuint> Pairs;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Discretecorrelationargs
+{
+    public View<double> TA;
+    public View<double> A;
+    public View<double> StdDevA;
+    public View<double> TB;
+    public View<double> B;
+    public View<double> StdDevB;
+    public View<double> LagEdges;
+    public Buffer<double> Correlation;
+    public Buffer<double> StdErr;
+    public Buffer<ulong> Pairs;
+    public Buffer<double> Work;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Correlationintervalargs
+{
+    public double R;
+    public nuint Pairs;
+    public Buffer<double> Out;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Drwmodelargs
+{
+    public double X;
+    public double StdDev;
+    public double Tau;
+    public Buffer<double> Out;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Drwmodeluargs
+{
+    public double X;
+    public double StdDev;
+    public double Tau;
+    public double StdDevU;
+    public double TauU;
+    public Buffer<double> Out;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Powerlawargs
+{
+    public double Frequency;
+    public double Amplitude;
+    public double KneeFrequency;
+    public double SlopeLow;
+    public double SlopeHigh;
+    public Buffer<double> Out;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Drwwalkargs
+{
+    public double Amplitude;
+    public double Tau;
+    public Buffer<double> Out;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Drwlikelihoodargs
+{
+    public View<double> T;
+    public View<double> Y;
+    public View<double> StdDev;
+    public double Mean;
+    public double WalkStdDev;
+    public double Tau;
+    public Buffer<double> Out;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Drwfitmeanargs
+{
+    public View<double> T;
+    public View<double> Y;
+    public View<double> StdDev;
+    public double WalkStdDev;
+    public double Tau;
+    public Buffer<double> Out;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Drwsimulateargs
+{
+    public View<double> T;
+    public View<double> StdDev;
+    public double Mean;
+    public double WalkStdDev;
+    public double Tau;
+    public ulong Seed;
+    public Buffer<double> Out;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Excessvarianceargsf32
+{
+    public View<float> Y;
+    public View<float> StdDev;
+    public Buffer<float> Out;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Structurefunctionargsf32
+{
+    public View<float> T;
+    public View<float> Y;
+    public View<float> StdDev;
+    public View<float> LagEdges;
+    public uint Estimator;
+    public Buffer<float> Squared;
+    public Buffer<ulong> Pairs;
+    public Buffer<double> Work;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Interpolatedcorrelationargsf32
+{
+    public View<float> TA;
+    public View<float> A;
+    public View<float> TB;
+    public View<float> B;
+    public View<float> Lags;
+    public uint Mode;
+    public nuint MinPairs;
+    public Buffer<float> Correlation;
+    public Buffer<nuint> Pairs;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Discretecorrelationargsf32
+{
+    public View<float> TA;
+    public View<float> A;
+    public View<float> StdDevA;
+    public View<float> TB;
+    public View<float> B;
+    public View<float> StdDevB;
+    public View<float> LagEdges;
+    public Buffer<float> Correlation;
+    public Buffer<float> StdErr;
+    public Buffer<ulong> Pairs;
+    public Buffer<double> Work;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Correlationintervalargsf32
+{
+    public float R;
+    public nuint Pairs;
+    public Buffer<float> Out;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Drwmodelargsf32
+{
+    public float X;
+    public float StdDev;
+    public float Tau;
+    public Buffer<float> Out;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Drwmodeluargsf32
+{
+    public float X;
+    public float StdDev;
+    public float Tau;
+    public float StdDevU;
+    public float TauU;
+    public Buffer<float> Out;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Powerlawargsf32
+{
+    public float Frequency;
+    public float Amplitude;
+    public float KneeFrequency;
+    public float SlopeLow;
+    public float SlopeHigh;
+    public Buffer<float> Out;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Drwwalkargsf32
+{
+    public float Amplitude;
+    public float Tau;
+    public Buffer<float> Out;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Drwlikelihoodargsf32
+{
+    public View<float> T;
+    public View<float> Y;
+    public View<float> StdDev;
+    public float Mean;
+    public float WalkStdDev;
+    public float Tau;
+    public Buffer<float> Out;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Drwfitmeanargsf32
+{
+    public View<float> T;
+    public View<float> Y;
+    public View<float> StdDev;
+    public float WalkStdDev;
+    public float Tau;
+    public Buffer<float> Out;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Drwsimulateargsf32
+{
+    public View<float> T;
+    public View<float> StdDev;
+    public float Mean;
+    public float WalkStdDev;
+    public float Tau;
+    public ulong Seed;
+    public Buffer<float> Out;
+}
+
 internal static unsafe partial class Native
 {
     [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_cosine_window")]
@@ -940,5 +1206,149 @@ internal static unsafe partial class Native
     [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_cross_spectrum_scratch_len_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int rm_spectralest_cross_spectrum_scratch_len_f32(Crossscratchlenargsf32 a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_excess_variance")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_excess_variance(Excessvarianceargs a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_structure_function")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_structure_function(Structurefunctionargs a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_interpolated_cross_correlation")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_interpolated_cross_correlation(Interpolatedcorrelationargs a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_discrete_correlation")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_discrete_correlation(Discretecorrelationargs a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_correlation_interval")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_correlation_interval(Correlationintervalargs a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_drw_covariance")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_drw_covariance(Drwmodelargs a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_drw_structure_function")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_drw_structure_function(Drwmodelargs a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_drw_power")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_drw_power(Drwmodelargs a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_drw_covariance_u")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_drw_covariance_u(Drwmodeluargs a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_drw_structure_function_u")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_drw_structure_function_u(Drwmodeluargs a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_drw_power_u")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_drw_power_u(Drwmodeluargs a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_bending_power_law")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_bending_power_law(Powerlawargs a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_broken_power_law")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_broken_power_law(Powerlawargs a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_drw_from_driving_amplitude")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_drw_from_driving_amplitude(Drwwalkargs a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_drw_from_sf_infinity")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_drw_from_sf_infinity(Drwwalkargs a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_drw_log_likelihood")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_drw_log_likelihood(Drwlikelihoodargs a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_drw_fit_mean")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_drw_fit_mean(Drwfitmeanargs a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_drw_simulate")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_drw_simulate(Drwsimulateargs a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_excess_variance_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_excess_variance_f32(Excessvarianceargsf32 a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_structure_function_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_structure_function_f32(Structurefunctionargsf32 a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_interpolated_cross_correlation_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_interpolated_cross_correlation_f32(Interpolatedcorrelationargsf32 a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_discrete_correlation_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_discrete_correlation_f32(Discretecorrelationargsf32 a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_correlation_interval_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_correlation_interval_f32(Correlationintervalargsf32 a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_drw_covariance_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_drw_covariance_f32(Drwmodelargsf32 a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_drw_structure_function_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_drw_structure_function_f32(Drwmodelargsf32 a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_drw_power_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_drw_power_f32(Drwmodelargsf32 a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_drw_covariance_u_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_drw_covariance_u_f32(Drwmodeluargsf32 a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_drw_structure_function_u_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_drw_structure_function_u_f32(Drwmodeluargsf32 a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_drw_power_u_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_drw_power_u_f32(Drwmodeluargsf32 a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_bending_power_law_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_bending_power_law_f32(Powerlawargsf32 a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_broken_power_law_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_broken_power_law_f32(Powerlawargsf32 a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_drw_from_driving_amplitude_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_drw_from_driving_amplitude_f32(Drwwalkargsf32 a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_drw_from_sf_infinity_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_drw_from_sf_infinity_f32(Drwwalkargsf32 a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_drw_log_likelihood_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_drw_log_likelihood_f32(Drwlikelihoodargsf32 a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_drw_fit_mean_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_drw_fit_mean_f32(Drwfitmeanargsf32 a, Detail* detail);
+
+    [LibraryImport(Loader.Library, EntryPoint = "rm_spectralest_drw_simulate_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int rm_spectralest_drw_simulate_f32(Drwsimulateargsf32 a, Detail* detail);
 
 }
