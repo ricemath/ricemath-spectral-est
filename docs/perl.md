@@ -104,6 +104,14 @@ A complex number is a hash reference with `re` and `im`. An output array referen
 | [`welch`](#welch) | Estimates the one-sided power by Welch averaging. |
 | [`welch_u`](#welch_u) | Gives `welch` with its uncertainty. |
 | [`cosine_window`](#cosine_window) | Makes a cosine-sum window. |
+| [`periodogram`](#periodogram) | Gives the power of one record. |
+| [`cross_spectrum`](#cross_spectrum) | Gives the complex cross spectrum of two signals. |
+| [`coherence`](#coherence) | Gives the magnitude-squared coherence of two signals. |
+| [`transfer_h1`](#transfer_h1) | Gives the H1 transfer function of two signals. |
+| [`transfer_h2`](#transfer_h2) | Gives the H2 transfer function of two signals. |
+| [`welch_new`](#welch_new) | Starts a Welch average that takes its samples in blocks. |
+| [`welch_push`](#welch_push) | Adds a block of samples to a Welch stream. |
+| [`welch_finish`](#welch_finish) | Ends a Welch stream and gives the mean power. |
 | [`excess_variance`](#excess_variance) | Gives the variance of a light curve beyond the measurement noise. |
 | [`structure_function`](#structure_function) | Gives the noise-corrected structure function in lag bins. |
 | [`interpolated_cross_correlation`](#interpolated_cross_correlation) | Gives the cross-correlation of two light curves at given lags. |
@@ -782,6 +790,134 @@ Perl numbers go to the C library as `double`. The `_f32` twins use `float`.
 ## Accuracy
 
 The results equal the results of the Rust core bit for bit. The test `perl/t/10-replay.t` checks every fixture row.
+
+### `periodogram`
+
+**In plain words:** Gives the power of one record.
+
+**Call:** `periodogram(\@x, $rate, \@window, $detrend, $scaling, \@out, \@scratch)`. The single-precision twin is `periodogram_f32`.
+
+**Inputs:** The same kinds as `welch`: array references of numbers, `$rate`, and `$options` with `overlap`, `detrend` and `scaling`.
+
+**Result:** Fills `@out` with the Welch power of one segment. `@x` has the length of the window. Returns 1.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** `perl/t/31-cross.t` calls it with the rows of `tests/fixtures/cross.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `cross_spectrum`
+
+**In plain words:** Gives the complex cross spectrum of two signals.
+
+**Call:** `cross_spectrum(\@x, \@y, $rate, \@window, $options, \@out, \@scratch)`. The single-precision twin is `cross_spectrum_f32`.
+
+**Inputs:** The same kinds as `welch`: array references of numbers, `$rate`, and `$options` with `overlap`, `detrend` and `scaling`.
+
+**Result:** Fills `@out` with `mean(conj(X) * Y)` as hash references with `re` and `im`. Returns the segment count.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** `perl/t/31-cross.t` calls it with the rows of `tests/fixtures/cross.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `coherence`
+
+**In plain words:** Gives the magnitude-squared coherence of two signals.
+
+**Call:** `coherence(\@x, \@y, $rate, \@window, $options, \@out, \@scratch)`. The single-precision twin is `coherence_f32`.
+
+**Inputs:** The same kinds as `welch`: array references of numbers, `$rate`, and `$options` with `overlap`, `detrend` and `scaling`.
+
+**Result:** Fills `@out` with values from 0 to 1. Returns the segment count.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** `perl/t/31-cross.t` calls it with the rows of `tests/fixtures/cross.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `transfer_h1`
+
+**In plain words:** Gives the H1 transfer function of two signals.
+
+**Call:** `transfer_h1(\@x, \@y, $rate, \@window, $options, \@out, \@scratch)`. The single-precision twin is `transfer_h1_f32`.
+
+**Inputs:** The same kinds as `welch`: array references of numbers, `$rate`, and `$options` with `overlap`, `detrend` and `scaling`.
+
+**Result:** Fills `@out` with complex values. Returns the segment count.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** `perl/t/31-cross.t` calls it with the rows of `tests/fixtures/cross.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `transfer_h2`
+
+**In plain words:** Gives the H2 transfer function of two signals.
+
+**Call:** `transfer_h2(\@x, \@y, $rate, \@window, $options, \@out, \@scratch)`. The single-precision twin is `transfer_h2_f32`.
+
+**Inputs:** The same kinds as `welch`: array references of numbers, `$rate`, and `$options` with `overlap`, `detrend` and `scaling`.
+
+**Result:** Fills `@out` with complex values. Returns the segment count.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** `perl/t/31-cross.t` calls it with the rows of `tests/fixtures/cross.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `welch_new`
+
+**In plain words:** Starts a Welch average that takes its samples in blocks.
+
+**Call:** `welch_new($rate, $options, \@window, \@x, \@archive, \@used, \@power, \@scratch)`. The single-precision twin is `welch_new_f32`.
+
+**Inputs:** The same kinds as `welch`: array references of numbers, `$rate`, and `$options` with `overlap`, `detrend` and `scaling`.
+
+**Result:** Use the same settings and buffers for all calls of one stream. `@x` is empty and `@used` is `[0]`. `@scratch` has 8 times the window length. Returns 0.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** `perl/t/31-cross.t` calls it with the rows of `tests/fixtures/cross.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `welch_push`
+
+**In plain words:** Adds a block of samples to a Welch stream.
+
+**Call:** `welch_push($rate, $options, \@window, \@x, \@archive, \@used, \@power, \@scratch)`. The single-precision twin is `welch_push_f32`.
+
+**Inputs:** The same kinds as `welch`: array references of numbers, `$rate`, and `$options` with `overlap`, `detrend` and `scaling`.
+
+**Result:** `@x` is the new block. `@archive` holds the samples before the block, then the block. `@used` has the number of samples before the block. `@power` gets the sums that are not yet normalized. Returns 0.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** `perl/t/31-cross.t` calls it with the rows of `tests/fixtures/cross.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
+
+### `welch_finish`
+
+**In plain words:** Ends a Welch stream and gives the mean power.
+
+**Call:** `welch_finish($rate, $options, \@window, \@x, \@archive, \@used, \@power, \@scratch)`. The single-precision twin is `welch_finish_f32`.
+
+**Inputs:** The same kinds as `welch`: array references of numbers, `$rate`, and `$options` with `overlap`, `detrend` and `scaling`.
+
+**Result:** `@x` is empty. `@archive` holds all samples and `@used` their number. `@power` gets the mean power. Returns the segment count.
+
+**Errors:** `Math::RiceMath::SpectralEst::Error::Length` when an array has the wrong length; `InvalidInput` when a value is out of range. Fix: change the argument that `->field` names.
+
+**Example:** `perl/t/31-cross.t` calls it with the rows of `tests/fixtures/cross.tsv`.
+
+**Method:** The C library does the work; this function checks the arguments and calls it.
 
 ### `excess_variance`
 
