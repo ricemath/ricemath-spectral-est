@@ -552,6 +552,195 @@ export function welchU(
   );
 }
 
+/**
+ * The periodogram of one record: the Welch power with one segment.
+ * @customfunction PERIODOGRAM
+ * @param x Real samples as a range (signal unit); the length equals the window length.
+ * @param rate Sample rate in Hz, more than 0.
+ * @param window The window samples as a range (no unit).
+ * @param detrend 0 none, 1 constant.
+ * @param scaling 0 density, 1 spectrum.
+ * @returns The power of the bins 0 to length/2 as a column (signal unit squared per Hz for density).
+ */
+export function periodogram(
+  x: number[][],
+  rate: number,
+  window: number[][],
+  detrend: number,
+  scaling: number,
+): number[][] {
+  return call(() =>
+    column(
+      engine().f64.periodogram(flat(x), rate, flat(window), {
+        detrend: pick('detrend', DETREND_NAMES, detrend),
+        scaling: pick('scaling', SCALING_NAMES, scaling),
+      }),
+    ),
+  );
+}
+
+/**
+ * The cross spectrum of two signals: the mean of conj(X) times Y. The first signal is conjugated.
+ * @customfunction CROSS_SPECTRUM
+ * @param x Real samples of the first signal as a range (signal unit).
+ * @param y Real samples of the second signal as a range, the same length as x (signal unit).
+ * @param rate Sample rate in Hz, more than 0.
+ * @param window The window samples as a range (no unit).
+ * @param overlap Overlap in samples, less than the window length.
+ * @param detrend 0 none, 1 constant.
+ * @param scaling 0 density, 1 spectrum.
+ * @returns One row for each bin 0 to length/2: real part, imaginary part (unit of x times unit of y).
+ */
+export function crossSpectrum(
+  x: number[][],
+  y: number[][],
+  rate: number,
+  window: number[][],
+  overlap: number,
+  detrend: number,
+  scaling: number,
+): number[][] {
+  return call(() =>
+    fields(
+      engine().f64.crossSpectrum(
+        flat(x),
+        flat(y),
+        rate,
+        flat(window),
+        twoSignalOptions(overlap, detrend, scaling),
+      ).values,
+      2,
+    ),
+  );
+}
+
+/**
+ * The magnitude-squared coherence of two signals.
+ * @customfunction COHERENCE
+ * @param x Real samples of the first signal as a range (signal unit).
+ * @param y Real samples of the second signal as a range, the same length as x (signal unit).
+ * @param rate Sample rate in Hz, more than 0.
+ * @param window The window samples as a range (no unit).
+ * @param overlap Overlap in samples, less than the window length.
+ * @param detrend 0 none, 1 constant.
+ * @param scaling 0 density, 1 spectrum.
+ * @returns The coherence of the bins 0 to length/2 as a column (no unit), from 0 to 1.
+ */
+export function coherence(
+  x: number[][],
+  y: number[][],
+  rate: number,
+  window: number[][],
+  overlap: number,
+  detrend: number,
+  scaling: number,
+): number[][] {
+  return call(() =>
+    column(
+      engine().f64.coherence(
+        flat(x),
+        flat(y),
+        rate,
+        flat(window),
+        twoSignalOptions(overlap, detrend, scaling),
+      ).values,
+    ),
+  );
+}
+
+/**
+ * The transfer function H1 of two signals: the cross spectrum divided by the power of x.
+ * @customfunction TRANSFER_H1
+ * @param x Real samples of the input signal as a range (signal unit).
+ * @param y Real samples of the output signal as a range, the same length as x (signal unit).
+ * @param rate Sample rate in Hz, more than 0.
+ * @param window The window samples as a range (no unit).
+ * @param overlap Overlap in samples, less than the window length.
+ * @param detrend 0 none, 1 constant.
+ * @param scaling 0 density, 1 spectrum.
+ * @returns One row for each bin 0 to length/2: real part, imaginary part (unit of y per unit of x).
+ */
+export function transferH1(
+  x: number[][],
+  y: number[][],
+  rate: number,
+  window: number[][],
+  overlap: number,
+  detrend: number,
+  scaling: number,
+): number[][] {
+  return call(() =>
+    fields(
+      engine().f64.transferH1(
+        flat(x),
+        flat(y),
+        rate,
+        flat(window),
+        twoSignalOptions(overlap, detrend, scaling),
+      ).values,
+      2,
+    ),
+  );
+}
+
+/**
+ * The transfer function H2 of two signals: the power of y divided by the cross spectrum.
+ * @customfunction TRANSFER_H2
+ * @param x Real samples of the input signal as a range (signal unit).
+ * @param y Real samples of the output signal as a range, the same length as x (signal unit).
+ * @param rate Sample rate in Hz, more than 0.
+ * @param window The window samples as a range (no unit).
+ * @param overlap Overlap in samples, less than the window length.
+ * @param detrend 0 none, 1 constant.
+ * @param scaling 0 density, 1 spectrum.
+ * @returns One row for each bin 0 to length/2: real part, imaginary part (unit of y per unit of x).
+ */
+export function transferH2(
+  x: number[][],
+  y: number[][],
+  rate: number,
+  window: number[][],
+  overlap: number,
+  detrend: number,
+  scaling: number,
+): number[][] {
+  return call(() =>
+    fields(
+      engine().f64.transferH2(
+        flat(x),
+        flat(y),
+        rate,
+        flat(window),
+        twoSignalOptions(overlap, detrend, scaling),
+      ).values,
+      2,
+    ),
+  );
+}
+
+/**
+ * The scratch length that the cross spectrum needs for one segment.
+ * @customfunction CROSS_SPECTRUM_SCRATCH_LEN
+ * @param n Segment length in samples, a whole number.
+ * @returns The number of scratch values (no unit).
+ */
+export function crossSpectrumScratchLen(n: number): number {
+  return call(() => engine().f64.crossSpectrumScratchLen(whole('n', n)));
+}
+
+/** The options of the two-signal functions from the numbers of Excel. */
+function twoSignalOptions(
+  overlap: number,
+  detrend: number,
+  scaling: number,
+): wasm.TwoSignalOptions {
+  return {
+    overlap: whole('overlap', overlap),
+    detrend: pick('detrend', DETREND_NAMES, detrend),
+    scaling: pick('scaling', SCALING_NAMES, scaling),
+  };
+}
+
 const ESTIMATOR_NAMES = ['rms', 'mean-abs'] as const;
 const INTERPOLATE_NAMES = ['first', 'second', 'both'] as const;
 

@@ -100,3 +100,11 @@ export function brokenPowerLaw(frequency: number, amplitude: number, breakFreque
 export function drwLogLikelihood(t: Reals, y: Reals, stdDev: Reals, mean: number, walk: Walk): number;
 export function drwFitMean(t: Reals, y: Reals, stdDev: Reals, walk: Walk): { mean: number; stdErr: number; logLikelihood: number };
 export function drwSimulate(t: Reals, stdDev: Reals, mean: number, walk: Walk, seed: bigint | number): Float64Array;
+
+export interface TwoSignalOptions { overlap?: number; detrend?: 'none' | 'constant'; scaling?: 'density' | 'spectrum' }
+export function periodogram(x: Reals, rate: number, window: Reals, options?: { detrend?: 'none' | 'constant'; scaling?: 'density' | 'spectrum' }): Float64Array;
+export function crossSpectrum(x: Reals, y: Reals, rate: number, window: Reals, options?: TwoSignalOptions): { segments: number; values: Float64Array };
+export function coherence(x: Reals, y: Reals, rate: number, window: Reals, options?: TwoSignalOptions): { segments: number; values: Float64Array };
+export function transferH1(x: Reals, y: Reals, rate: number, window: Reals, options?: TwoSignalOptions): { segments: number; values: Float64Array };
+export function transferH2(x: Reals, y: Reals, rate: number, window: Reals, options?: TwoSignalOptions): { segments: number; values: Float64Array };
+export function crossSpectrumScratchLen(n: number): number;

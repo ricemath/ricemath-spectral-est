@@ -354,6 +354,115 @@ export function welch(x, rate, window, options = {}) {
 }
 
 /**
+ * The periodogram of one record: the Welch power with one segment. `x` has the length of the window.
+ * @param {number[] | Float64Array} x
+ * @param {number} rate
+ * @param {number[] | Float64Array} window
+ * @param {{ detrend?: string, scaling?: string }} [options]
+ */
+export function periodogram(x, rate, window, options = {}) {
+  const xs = reals('x', x);
+  const ws = reals('window', window);
+  const r = call(
+    'rm_spectralest_periodogram',
+    [['x', 'Vf'], ['rate', 'f'], ['window', 'Vf'], ['detrend', 'u'], ['scaling', 'u'], ['out', 'Bf'],
+      ['scratch', 'Bf']],
+    {
+      x: xs, rate, window: ws, detrend: choose('detrend', options.detrend, DETREND, 1),
+      scaling: choose('scaling', options.scaling, SCALING, 0),
+      out: Math.floor(ws.length / 2) + 1, scratch: 3 * ws.length,
+    },
+  );
+  return /** @type {Float64Array} */ (r.out);
+}
+
+/**
+ * Runs one of the two-signal exports. `kind` is `Bc` for a complex result and `Bf` for a real one.
+ * @param {string} exportName
+ * @param {string} kind
+ * @param {any} x
+ * @param {any} y
+ * @param {number} rate
+ * @param {any} window
+ * @param {{ overlap?: number, detrend?: string, scaling?: string }} options
+ */
+function twoSignals(exportName, kind, x, y, rate, window, options) {
+  const xs = reals('x', x);
+  const ys = reals('y', y);
+  const ws = reals('window', window);
+  const r = call(
+    exportName,
+    [['x', 'Vf'], ['y', 'Vf'], ['rate', 'f'], ['window', 'Vf'], ['overlap', 'z'], ['detrend', 'u'],
+      ['scaling', 'u'], ['out', kind], ['scratch', 'Bf'], ['result', 'Bz']],
+    {
+      x: xs, y: ys, rate, window: ws, overlap: options.overlap ?? 0,
+      detrend: choose('detrend', options.detrend, DETREND, 1),
+      scaling: choose('scaling', options.scaling, SCALING, 0),
+      out: Math.floor(ws.length / 2) + 1, scratch: 2 * ws.length, result: 1,
+    },
+  );
+  return { segments: r.result[0] ?? 0, values: /** @type {Float64Array} */ (r.out) };
+}
+
+/**
+ * The cross spectrum `mean(conj(X) * Y)` as interleaved re and im numbers. `x` is conjugated.
+ * @param {number[] | Float64Array} x
+ * @param {number[] | Float64Array} y
+ * @param {number} rate
+ * @param {number[] | Float64Array} window
+ * @param {{ overlap?: number, detrend?: string, scaling?: string }} [options]
+ */
+export function crossSpectrum(x, y, rate, window, options = {}) {
+  return twoSignals('rm_spectralest_cross_spectrum', 'Bc', x, y, rate, window, options);
+}
+
+/**
+ * The magnitude-squared coherence of two signals, from 0 to 1 for each bin.
+ * @param {number[] | Float64Array} x
+ * @param {number[] | Float64Array} y
+ * @param {number} rate
+ * @param {number[] | Float64Array} window
+ * @param {{ overlap?: number, detrend?: string, scaling?: string }} [options]
+ */
+export function coherence(x, y, rate, window, options = {}) {
+  return twoSignals('rm_spectralest_coherence', 'Bf', x, y, rate, window, options);
+}
+
+/**
+ * The transfer function H1 = Pxy / Pxx as interleaved re and im numbers.
+ * @param {number[] | Float64Array} x
+ * @param {number[] | Float64Array} y
+ * @param {number} rate
+ * @param {number[] | Float64Array} window
+ * @param {{ overlap?: number, detrend?: string, scaling?: string }} [options]
+ */
+export function transferH1(x, y, rate, window, options = {}) {
+  return twoSignals('rm_spectralest_transfer_h1', 'Bc', x, y, rate, window, options);
+}
+
+/**
+ * The transfer function H2 = Pyy / Pyx as interleaved re and im numbers.
+ * @param {number[] | Float64Array} x
+ * @param {number[] | Float64Array} y
+ * @param {number} rate
+ * @param {number[] | Float64Array} window
+ * @param {{ overlap?: number, detrend?: string, scaling?: string }} [options]
+ */
+export function transferH2(x, y, rate, window, options = {}) {
+  return twoSignals('rm_spectralest_transfer_h2', 'Bc', x, y, rate, window, options);
+}
+
+/**
+ * The scratch length that `crossSpectrum` needs for a segment of `n` samples, in numbers.
+ * @param {number} n
+ * @returns {number}
+ */
+export function crossSpectrumScratchLen(n) {
+  const r = call('rm_spectralest_cross_spectrum_scratch_len', [['n', 'z'], ['result', 'Bz']], { n, result: 1 });
+  return r.result[0] ?? 0;
+}
+
+/**
  * The short-time Fourier transform. `values` has the frames in time order, each with
  * `window.length / 2 + 1` bins, as interleaved re and im numbers. With `stdDev` the result also
  * has `variance`: for each bin the variance of re, the variance of im and their covariance.
