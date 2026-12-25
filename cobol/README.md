@@ -121,47 +121,6 @@ Call it as `rmc_cosine_window` (and `rmc_cosine_window_f32`).
 
 **It fails when:** `out` is empty or has more than `2^32 - 1` items (`Error::Length`).
 
-**In plain words:** Fills a buffer with a Kaiser window, a window whose shape you tune with one number. Use it when you want to trade a narrow main peak for low side lobes.
-
-**Inputs:**
-- `beta`: the shape number. It must be finite and not negative. `0` gives a flat window.
-- `out`: the buffer to fill. Its length is from 1 to `u32::MAX`.
-
-**Result:** The symmetric window values in `out`. A one-point window is 1. With `beta` 0, a window of 3 points is `[1.0, 1.0, 1.0]`.
-
-**It fails when:** `beta` is not finite or is negative (an input error naming `beta`), or `out` is empty or too long (a length error naming `out`). On an error `out` is unchanged.
-
-**In plain words:** Makes the special windows (tapers) that the [multitaper](#multitaper) functions use. Each one keeps as much of its energy as it can inside a chosen frequency band.
-
-**Inputs:**
-- `half_bandwidth`: the time-bandwidth product `n*W`. It is finite and from above 0 to below `n/2`.
-- `count`: the number of tapers, from 1 to `n`.
-- `out`: space for `count` tapers of `n` samples each. Its length is `n * count`. The tapers lie one after the other.
-- `ratios`: gets the band concentration of each taper, a number from 0 to 1. It needs at least `count` entries.
-- `work`: scratch space of `3*n` `f64` values.
-
-**Result:** `count` tapers with unit norm (the sum of squares is 1) in `out`, in order, and their concentrations in `ratios`. Even tapers have a positive sum. Odd tapers have a positive first lobe.
-
-**It fails when:** `1 <= count <= n <= u32::MAX` is false, `out.len()` is not divisible by `count`, or `half_bandwidth` is not finite and in `(0, n/2)`. A length error names `ratios` or `work` if either is short. `Error::Overflow` when the iteration cannot give a finite norm. Input errors leave all buffers unchanged.
-
-**In plain words:** Gives the average value of a window. It tells you how much a window lowers the height of a steady wave.
-
-**Inputs:**
-- `window`: the window values. It is not empty, has at most `u32::MAX` values and each one is finite.
-
-**Result:** The mean of the samples, `sum(window)/n`. For `[0.0, 1.0, 1.0, 0.0]` the result is `0.5`.
-
-**It fails when:** `window` is empty, is longer than `u32::MAX`, or has a value that is not finite.
-
-**In plain words:** Tells you how wide a window is for noise, in bins. Use it to compare windows or to turn a power in one bin into a power density.
-
-**Inputs:**
-- `window`: the window values. It is not empty, has at most `u32::MAX` values, each one is finite, and the sum is not zero.
-
-**Result:** The equivalent noise bandwidth in bins, `n*sum(w*w)/sum(w)^2`. A rectangular window gives `1.0`. The window `[0.0, 1.0, 0.0]` gives `3.0`.
-
-**It fails when:** `window` is empty, is longer than `u32::MAX`, has a value that is not finite, or has a zero sum. `Error::Overflow` when the result does not fit in the type.
-
 ### polar
 
 Call it as `rmc_polar` (and `rmc_polar_f32`).
@@ -175,6 +134,63 @@ Call it as `rmc_polar` (and `rmc_polar_f32`).
 **Result:** A `Polar` value: `amplitude` (the absolute value), `amplitude_std_dev`, `phase` (an angle in radians, from `-pi` to `pi`) and `phase_std_dev` (in radians). For `3 + 4i` with variances of 0.01 and no covariance, the amplitude is 5 and its standard uncertainty is 0.1.
 
 **It fails when:** `value` or `variance` is not finite, a variance is negative, or `value` is zero within its uncertainty. That means its squared amplitude is not above the largest variance in any direction, so the phase has no meaning. All of these give `Error::InvalidInput`.
+
+### kaiser
+
+Call it as `rmc_kaiser` (and `rmc_kaiser_f32`).
+
+**In plain words:** Fills a buffer with a Kaiser window, a window whose shape you tune with one number. Use it when you want to trade a narrow main peak for low side lobes.
+
+**Inputs:**
+- `beta`: the shape number. It must be finite and not negative. `0` gives a flat window.
+- `out`: the buffer to fill. Its length is from 1 to `u32::MAX`.
+
+**Result:** The symmetric window values in `out`. A one-point window is 1. With `beta` 0, a window of 3 points is `[1.0, 1.0, 1.0]`.
+
+**It fails when:** `beta` is not finite or is negative (an input error naming `beta`), or `out` is empty or too long (a length error naming `out`). On an error `out` is unchanged.
+
+### coherent_gain
+
+Call it as `rmc_coherent_gain` (and `rmc_coherent_gain_f32`).
+
+**In plain words:** Gives the average value of a window. It tells you how much a window lowers the height of a steady wave.
+
+**Inputs:**
+- `window`: the window values. It is not empty, has at most `u32::MAX` values and each one is finite.
+
+**Result:** The mean of the samples, `sum(window)/n`. For `[0.0, 1.0, 1.0, 0.0]` the result is `0.5`.
+
+**It fails when:** `window` is empty, is longer than `u32::MAX`, or has a value that is not finite.
+
+### noise_bandwidth
+
+Call it as `rmc_noise_bandwidth` (and `rmc_noise_bandwidth_f32`).
+
+**In plain words:** Tells you how wide a window is for noise, in bins. Use it to compare windows or to turn a power in one bin into a power density.
+
+**Inputs:**
+- `window`: the window values. It is not empty, has at most `u32::MAX` values, each one is finite, and the sum is not zero.
+
+**Result:** The equivalent noise bandwidth in bins, `n*sum(w*w)/sum(w)^2`. A rectangular window gives `1.0`. The window `[0.0, 1.0, 0.0]` gives `3.0`.
+
+**It fails when:** `window` is empty, is longer than `u32::MAX`, has a value that is not finite, or has a zero sum. `Error::Overflow` when the result does not fit in the type.
+
+### dpss
+
+Call it as `rmc_dpss` (and `rmc_dpss_f32`).
+
+**In plain words:** Makes the special windows (tapers) that the [multitaper](#multitaper) functions use. Each one keeps as much of its energy as it can inside a chosen frequency band.
+
+**Inputs:**
+- `half_bandwidth`: the time-bandwidth product `n*W`. It is finite and from above 0 to below `n/2`.
+- `count`: the number of tapers, from 1 to `n`.
+- `out`: space for `count` tapers of `n` samples each. Its length is `n * count`. The tapers lie one after the other.
+- `ratios`: gets the band concentration of each taper, a number from 0 to 1. It needs at least `count` entries.
+- `work`: scratch space of `3*n` `f64` values.
+
+**Result:** `count` tapers with unit norm (the sum of squares is 1) in `out`, in order, and their concentrations in `ratios`. Even tapers have a positive sum. Odd tapers have a positive first lobe.
+
+**It fails when:** `1 <= count <= n <= u32::MAX` is false, `out.len()` is not divisible by `count`, or `half_bandwidth` is not finite and in `(0, n/2)`. A length error names `ratios` or `work` if either is short. `Error::Overflow` when the iteration cannot give a finite norm. Input errors leave all buffers unchanged.
 
 ### welch
 
@@ -194,16 +210,9 @@ Call it as `rmc_welch` (and `rmc_welch_f32`).
 
 **It fails when:** An input error names `x` (a value that is not finite, or fewer than `n` samples), `rate`, `window` or `overlap`. A length error names `power` or `scratch`. `Error::Overflow` when a power sum or the result does not fit; the output can be partial. Input errors leave the outputs unchanged. At most `u32::MAX` segments are supported.
 
-**In plain words:** A state that adds up a Welch average from blocks of samples. Use it when the whole record does not fit in memory, or when data arrive over time.
+### welch_u
 
-**Inputs:**
-- `Welch::new(rate, window, options, power, scratch)` starts it with the same settings as [welch](#welch). `power` needs `n/2 + 1` entries and `scratch` needs `3*n` entries for `f64` and `7*n` for `f32`.
-- `push(x)` adds a block of samples in time order. A block can have any length, even zero.
-- `finish()` ends the run.
-
-**Result:** `finish` writes the mean power into the `power` buffer and returns the number of complete segments. The block borders do not change the bits of the result. Only complete segments count.
-
-**It fails when:** `new` fails for a bad `rate`, `window` or `overlap`, or a short `power` or `scratch`. `push` fails for a value that is not finite (the state stays unchanged), and with `Error::Overflow` for more than `u32::MAX` segments or a power sum that does not fit; discard the state then. `finish` fails when no complete segment came in, and with `Error::Overflow` when a result does not fit.
+Call it as `rmc_welch_u` (and `rmc_welch_u_f32`).
 
 **In plain words:** Does what [welch](#welch) does, and also tells you how uncertain each power value is, how much of it is noise, and how many independent pieces of information stand behind it.
 
@@ -234,6 +243,10 @@ Call it as `rmc_stft` (and `rmc_stft_f32`).
 
 **It fails when:** An input error names `window` (empty, too large or not finite), `hop` (zero), or `x` (not finite, or fewer samples than one frame). A short buffer names `out` or `scratch`. `Error::Overflow` for an intermediate value or a result that does not fit; the output can be partial. Input errors leave `out` unchanged.
 
+### istft
+
+Call it as `rmc_istft` (and `rmc_istft_f32`).
+
 **In plain words:** Turns the frames of an [stft](#stft) back into a signal. Use it after you change the frames, for example to remove a band.
 
 **Inputs:**
@@ -247,6 +260,10 @@ Call it as `rmc_stft` (and `rmc_stft_f32`).
 
 **It fails when:** An input error names `x` (empty, incomplete or not finite), `hop` (zero or a gap), or `window` (not valid, or a sample with zero total weight). A short buffer names `out` or `scratch`. `Error::Overflow` for a value that does not fit; the output can be partial. Input errors leave `out` unchanged.
 
+### analytic_signal
+
+Call it as `rmc_analytic_signal` (and `rmc_analytic_signal_f32`).
+
 **In plain words:** Turns a real signal into a complex one. The real part is the signal, and the imaginary part is the signal shifted by a quarter cycle. Use it to get the envelope and the phase.
 
 **Inputs:**
@@ -258,6 +275,10 @@ Call it as `rmc_stft` (and `rmc_stft_f32`).
 
 **It fails when:** An input error names `x` (empty, too large or not finite). A short buffer names `out` or `scratch`. `Error::Overflow` for a value that does not fit; the output can be partial. Input errors leave `out` unchanged.
 
+### stft_u
+
+Call it as `rmc_stft_u` (and `rmc_stft_u_f32`).
+
 **In plain words:** Does what [stft](#stft) does, and also gives the variance of each bin when the samples have independent errors.
 
 **Inputs:**
@@ -268,6 +289,10 @@ Call it as `rmc_stft` (and `rmc_stft_f32`).
 **Result:** `out` has the same bits as [stft](#stft). `variance` gives the moments of each bin. Frames that overlap can be correlated, and this function gives the moments of each bin alone. A zero `std_dev` gives zero moments. For `x = [1, 3]`, `std_dev` 0.5 and a window of two ones, the real variance of bin 0 is 0.5.
 
 **It fails when:** The errors of [stft](#stft) apply. A bad `std_dev` names `std_dev`. A short `variance` buffer names `variance`. Input errors leave the outputs unchanged. `Error::Overflow` can leave a partial output.
+
+### analytic_signal_u
+
+Call it as `rmc_analytic_signal_u` (and `rmc_analytic_signal_u_f32`).
 
 **In plain words:** Does what [analytic_signal](#analytic_signal) does, and also gives the variance of each output when the samples have independent errors.
 
@@ -298,6 +323,10 @@ Call it as `rmc_multitaper` (and `rmc_multitaper_f32`).
 
 **It fails when:** An input error names `rate`, `x`, `tapers`, `power` or `scratch`. Input errors leave `power` unchanged. A result that is not finite gives `Error::Overflow`.
 
+### multitaper_adaptive
+
+Call it as `rmc_multitaper_adaptive` (and `rmc_multitaper_adaptive_f32`).
+
 **In plain words:** The same as [multitaper](#multitaper), but each taper gets a weight at each frequency. Use it when the spectrum has a large range, so that leakage in a poor taper does not spoil the quiet bins.
 
 **Inputs:** The same as [multitaper](#multitaper).
@@ -305,6 +334,10 @@ Call it as `rmc_multitaper` (and `rmc_multitaper_f32`).
 **Result:** The power at `n/2 + 1` frequencies, in the units of [multitaper](#multitaper). The weights depend on each taper's concentration and the noise level `V = mean(x^2)/rate`. Every value is zero or more.
 
 **It fails when:** The errors of [multitaper](#multitaper) apply.
+
+### multitaper_f_test
+
+Call it as `rmc_multitaper_f_test` (and `rmc_multitaper_f_test_f32`).
 
 **In plain words:** Tests each frequency for a pure sine wave that is bigger than the noise. A high value means that a line is likely there.
 
@@ -315,6 +348,10 @@ Call it as `rmc_multitaper` (and `rmc_multitaper_f32`).
 **Result:** In `f`, the F value at each frequency, with 2 and `2K - 2` degrees of freedom (`K` is the number of tapers). A bin with no line gives 0.
 
 **It fails when:** The errors of [multitaper](#multitaper) apply, with `f` as the name of the output, and `tapers` when `count < 2`. A bin with a line and no residual gives `Error::Overflow`.
+
+### multitaper_u
+
+Call it as `rmc_multitaper_u` (and `rmc_multitaper_u_f32`).
 
 **In plain words:** Gives the multitaper power, its uncertainty, its noise bias and its degrees of freedom. Use it when the samples have a known error.
 
@@ -346,16 +383,9 @@ Call it as `rmc_lomb_scargle` (and `rmc_lomb_scargle_f32`).
 
 **It fails when:** An error names the argument: `options` (terms not from 1 to 4), `t`, `y` or `std_dev` (wrong length, or fewer than `2 * terms + fit_mean + 1` samples), `std_dev` (a value that is not finite or not above 0), `t`, `y` or `frequencies` (a value that is not finite, or a negative frequency), `y` (no variance to explain) and `power` (too short). On an error `power` is unchanged. No input makes the function panic.
 
-**In plain words:** The same result as [lomb_scargle](#lomb_scargle), computed quickly, when the frequencies are evenly spaced. Use it for a large number of frequencies.
+### fast_scratch_len
 
-**Inputs:**
-- `t`, `y`, `std_dev`, `options`, `power`: as for [lomb_scargle](#lomb_scargle).
-- `frequencies`: at least 2, rising by an equal step. The tolerance is 16 times the machine epsilon of the type, relative to the larger of the step and the last frequency.
-- `scratch`: [fast_scratch_len](#fast_scratch_len) `f64` entries. Its content on return is not defined.
-
-**Result:** In `power`, the same numbers as [lomb_scargle](#lomb_scargle), to about `1e-10` for well-posed input.
-
-**It fails when:** The errors of [lomb_scargle](#lomb_scargle) apply. It also fails for `frequencies` that are not evenly spaced, and for a `scratch` that is too short. On an error `power` is unchanged.
+Call it as `rmc_fast_scratch_len` (and `rmc_fast_scratch_len_f32`).
 
 **In plain words:** Tells you how big the `scratch` buffer for [lomb_scargle_fast](#lomb_scargle_fast) must be.
 
@@ -367,6 +397,25 @@ Call it as `rmc_lomb_scargle` (and `rmc_lomb_scargle_f32`).
 
 **It fails when:** `count` is below 2 (an error naming `frequencies`), `terms` is not from 1 to 4, or the length does not fit (`Error::Overflow`).
 
+### lomb_scargle_fast
+
+Call it as `rmc_lomb_scargle_fast` (and `rmc_lomb_scargle_fast_f32`).
+
+**In plain words:** The same result as [lomb_scargle](#lomb_scargle), computed quickly, when the frequencies are evenly spaced. Use it for a large number of frequencies.
+
+**Inputs:**
+- `t`, `y`, `std_dev`, `options`, `power`: as for [lomb_scargle](#lomb_scargle).
+- `frequencies`: at least 2, rising by an equal step. The tolerance is 16 times the machine epsilon of the type, relative to the larger of the step and the last frequency.
+- `scratch`: [fast_scratch_len](#fast_scratch_len) `f64` entries. Its content on return is not defined.
+
+**Result:** In `power`, the same numbers as [lomb_scargle](#lomb_scargle), to about `1e-10` for well-posed input.
+
+**It fails when:** The errors of [lomb_scargle](#lomb_scargle) apply. It also fails for `frequencies` that are not evenly spaced, and for a `scratch` that is too short. On an error `power` is unchanged.
+
+### lomb_scargle_u
+
+Call it as `rmc_lomb_scargle_u` (and `rmc_lomb_scargle_u_f32`).
+
 **In plain words:** Gives the Lomb-Scargle power with its uncertainty and its noise bias. Use it when the samples have a known error.
 
 **Inputs:**
@@ -376,6 +425,10 @@ Call it as `rmc_lomb_scargle` (and `rmc_lomb_scargle_f32`).
 **Result:** `power` has the same bits as [lomb_scargle](#lomb_scargle). `uncertainty.std_dev` is the first-order standard uncertainty of the power. `uncertainty.bias` is the mean power of pure noise, `rank / (samples - fit_mean)`, where `rank` is the number of wave columns that the fit keeps. It is not subtracted. In the doc example, with 20 samples, one term and a fitted mean, the bias is `2/19`.
 
 **It fails when:** The errors of [lomb_scargle](#lomb_scargle) apply. `uncertainty.std_dev` or `uncertainty.bias` that is too short also fails. After an `Overflow` error the outputs are not defined.
+
+### false_alarm_probability
+
+Call it as `rmc_false_alarm_probability` (and `rmc_false_alarm_probability_f32`).
 
 **In plain words:** Tells you how likely it is that pure noise gives a Lomb-Scargle power as high as the one you see. A small number means that the peak is probably real.
 
@@ -402,6 +455,10 @@ Call it as `rmc_tone_frequency` (and `rmc_tone_frequency_f32`).
 
 **It fails when:** `x` has fewer than 4 samples, or `work` is too short (`Error::Length` naming `x` or `work`). `x` has a sample that is not finite, or all samples are zero (`Error::InvalidInput` naming `x`).
 
+### tone_frequency_u
+
+Call it as `rmc_tone_frequency_u` (and `rmc_tone_frequency_u_f32`).
+
 **In plain words:** Finds the frequency of the strongest tone, and gives its standard uncertainty. Use it when the samples have a known error.
 
 **Inputs:**
@@ -411,6 +468,10 @@ Call it as `rmc_tone_frequency` (and `rmc_tone_frequency_f32`).
 **Result:** A pair, the frequency and its standard uncertainty, both in cycles per sample. The frequency has the same bits as [tone_frequency](#tone_frequency). A `std_dev` of zeros gives an uncertainty of zero. In the doc example, a tone at 0.2 with errors of 0.01 gives an uncertainty above 0 and below `1e-3`.
 
 **It fails when:** The errors of [tone_frequency](#tone_frequency) apply. `std_dev` that has a length other than 1 or `x.len()`, or a value that is negative or not finite, also fails and names `std_dev`. `Error::Overflow` when the uncertainty is not finite.
+
+### naff
+
+Call it as `rmc_naff` (and `rmc_naff_f32`).
 
 **In plain words:** Finds the frequencies of the `count` strongest tones, strongest first. Use it when a record has several tones.
 
@@ -435,6 +496,10 @@ Call it as `rmc_periodogram` (and `rmc_periodogram_f32`).
 
 **It fails when:** `x.len()` differs from `window.len()` (names `x`), and the errors of [welch](#welch).
 
+### cross_spectrum
+
+Call it as `rmc_cross_spectrum` (and `rmc_cross_spectrum_f32`).
+
 **In plain words:** The power that two signals share at each frequency, with their phase.
 
 **Inputs:** `x`, `y`, `rate`, `window`, `options`, `out` (`n/2 + 1` complex values), `scratch` (`cross_spectrum_scratch_len::<T>(n)` entries: `2n` for `f64`, `6n` for `f32`).
@@ -443,19 +508,44 @@ Call it as `rmc_periodogram` (and `rmc_periodogram_f32`).
 
 **It fails when:** The errors of [welch](#welch) for `x`, `rate`, `window`, `overlap`; `y` with another length or a non-finite sample names `y`; a short `out` or `scratch` names it.
 
-**In plain words:** How well `y` follows `x` through a fixed linear link at each frequency: 0 to 1.
+### transfer_h1
 
-**It fails when:** Fewer than two segments fit (names `x`): one segment always gives 1. Also the errors of [cross_spectrum](#cross_spectrum).
+Call it as `rmc_transfer_h1` (and `rmc_transfer_h1_f32`).
 
 **In plain words:** The gain and phase of a system from its input `x` to its output `y`, best when noise is in the output.
 
 **It fails when:** The errors of [cross_spectrum](#cross_spectrum).
 
+### transfer_h2
+
+Call it as `rmc_transfer_h2` (and `rmc_transfer_h2_f32`).
+
 **In plain words:** The same system estimate, best when noise is in the input.
 
 **It fails when:** The errors of [cross_spectrum](#cross_spectrum).
 
+### coherence
+
+Call it as `rmc_coherence` (and `rmc_coherence_f32`).
+
+**In plain words:** How well `y` follows `x` through a fixed linear link at each frequency: 0 to 1.
+
+**It fails when:** Fewer than two segments fit (names `x`): one segment always gives 1. Also the errors of [cross_spectrum](#cross_spectrum).
+
+### cross_spectrum_scratch_len
+
+Call it as `rmc_cross_scratch_len` (and `rmc_cross_scratch_len_f32`).
+
 **In plain words:** How many `scratch` entries the functions above need for segments of length `n`: `Some(2n)` for `f64`, `Some(6n)` for `f32`, `None` if the size overflows.
+
+### excess_variance
+
+Call it as `rmc_excess_variance` (and `rmc_excess_variance_f32`).
+
+**In plain words:** Measures how much a light curve varies beyond what its measurement errors explain: the excess variance, the normalised excess variance and the fractional variability `F_var` (Vaughan et al. 2003, Eq. 6, 8-11, B2).
+**Result:** fields `mean`, `variance` (divisor N-1), `noise_variance`, `excess_variance`, `normalized` (can be negative), `normalized_std_err`, `fractional_variability` and `fractional_variability_std_err` (both `None` when the excess is not above 0). For the error of a negative result, `F_var^2 = max(normalized, 0)` is used: this is a choice of the library. The errors do not include the random scatter of a red-noise process.
+
+**It fails when:** there are fewer than 2 samples, a value is not finite, the mean is 0, or `std_dev` has a wrong length or a negative value.
 
 ### structure_function
 
@@ -474,6 +564,10 @@ Call it as `rmc_structure_function` (and `rmc_structure_function_f32`).
 
 **It fails when:** a length is wrong, a value is not finite, `std_dev` is negative, or the edges do not increase strictly. The outputs do not change.
 
+### interpolated_cross_correlation
+
+Call it as `rmc_interp_cross_corr` (and `rmc_interp_cross_corr_f32`).
+
 **In plain words:** For each lag, finds how well series `b` matches series `a` shifted by that lag. A positive lag means that `b` follows `a`.
 
 **Inputs:** `t_a`, `a`, `t_b`, `b` (each series: at least 2 finite samples, times strictly increasing), `lags` (finite), `mode` (`Interpolate::First`, `Second` or `Both`), `min_pairs` (3 or more), and the outputs `correlation` and `pairs`, one value for each lag.
@@ -481,6 +575,10 @@ Call it as `rmc_structure_function` (and `rmc_structure_function_f32`).
 **Result:** The Pearson coefficient of the pairs made by linear interpolation, with no extrapolation. A lag with too few pairs or a zero sum of squares gets 0 and 0 pairs. You find the peak and the centroid.
 
 **It fails when:** a series is too short, not finite or not increasing, `min_pairs` is below 3, or an output length is wrong.
+
+### discrete_correlation
+
+Call it as `rmc_discrete_correlation` (and `rmc_discrete_correlation_f32`).
 
 **In plain words:** Correlates two uneven series without interpolation. Each pair of samples falls in a lag bin; the bin value is the mean of the normalized products.
 
@@ -490,10 +588,11 @@ Call it as `rmc_structure_function` (and `rmc_structure_function_f32`).
 
 **It fails when:** a length is wrong, a value is not finite, or the variance minus the noise variance of a series is not above 0 (the error names the series).
 
-**In plain words:** Measures how much a light curve varies beyond what its measurement errors explain: the excess variance, the normalised excess variance and the fractional variability `F_var` (Vaughan et al. 2003, Eq. 6, 8-11, B2).
-**Result:** fields `mean`, `variance` (divisor N-1), `noise_variance`, `excess_variance`, `normalized` (can be negative), `normalized_std_err`, `fractional_variability` and `fractional_variability_std_err` (both `None` when the excess is not above 0). For the error of a negative result, `F_var^2 = max(normalized, 0)` is used: this is a choice of the library. The errors do not include the random scatter of a red-noise process.
+### correlation_interval
 
-**It fails when:** there are fewer than 2 samples, a value is not finite, the mean is 0, or `std_dev` has a wrong length or a negative value.
+Call it as `rmc_correlation_interval` (and `rmc_correlation_interval_f32`).
+
+**In plain words:** The lower and upper error of a correlation coefficient, found from the number of pairs behind it.
 
 **Result:** `lower_error` and `upper_error` of `r` from `pairs` independent pairs by the Fisher z transform (Alexander 2013, Eq. 5 to 8, series cut after the printed terms). The bins of `discrete_correlation` in general share samples, so their pairs are not independent.
 
@@ -509,15 +608,45 @@ Call it as `rmc_drw_covariance` (and `rmc_drw_covariance_f32`).
 
 **In plain words:** The covariance `sigma^2 exp(-|lag| / tau)` of the walk at a lag. `drw_covariance_u` adds the first-order standard uncertainty from those of `std_dev` and `tau`.
 
+### drw_structure_function
+
+Call it as `rmc_drw_structure_function` (and `rmc_drw_structure_function_f32`).
+
 **In plain words:** The structure function `sqrt(2) sigma sqrt(1 - exp(-|lag| / tau))`. It uses `expm1`, so a short lag keeps its accuracy. `drw_structure_function_u` adds the uncertainty; at lag 0 both are 0.
+
+### drw_power
+
+Call it as `rmc_drw_power` (and `rmc_drw_power_f32`).
 
 **In plain words:** The one-sided power density `4 sigma^2 tau / (1 + (2 pi tau f)^2)`, with the scaling of `Scaling::Density`. `drw_power_u` adds the uncertainty.
 
+### bending_power_law
+
+Call it as `rmc_bending_power_law` (and `rmc_bending_power_law_f32`).
+
 **In plain words:** `bending_power_law(frequency, amplitude, bend_frequency, slope_low, slope_high)` is `amplitude x^(-slope_low) / (1 + x^(slope_high - slope_low))` with `x = frequency / bend_frequency`; at the bend it is `amplitude / 2`. `broken_power_law` is `amplitude x^(-slope_low)` for `x <= 1` and `amplitude x^(-slope_high)` above. A positive slope is a falling spectrum.
+
+### broken_power_law
+
+Call it as `rmc_broken_power_law` (and `rmc_broken_power_law_f32`).
+
+**In plain words:** `bending_power_law(frequency, amplitude, bend_frequency, slope_low, slope_high)` is `amplitude x^(-slope_low) / (1 + x^(slope_high - slope_low))` with `x = frequency / bend_frequency`; at the bend it is `amplitude / 2`. `broken_power_law` is `amplitude x^(-slope_low)` for `x <= 1` and `amplitude x^(-slope_high)` above. A positive slope is a falling spectrum.
+
+### drw_log_likelihood
+
+Call it as `rmc_drw_log_likelihood` (and `rmc_drw_log_likelihood_f32`).
 
 **In plain words:** The exact natural logarithm of the Gaussian likelihood of samples at uneven times with independent errors, in O(n) time and constant memory. `std_dev` has one value or one for each sample.
 
+### drw_fit_mean
+
+Call it as `rmc_drw_fit_mean` (and `rmc_drw_fit_mean_f32`).
+
 **In plain words:** The best constant mean for a given walk (generalized least squares), its standard error and the log-likelihood there, in O(n) time.
+
+### drw_simulate
+
+Call it as `rmc_drw_simulate` (and `rmc_drw_simulate_f32`).
 
 **In plain words:** One light curve of the walk at the given times by the exact step, with a fixed generator (`SplitMix64` and Box-Muller), so each language gives the same numbers for one seed. The generator is not for security. `[0.0]` as `std_dev` gives a curve without measurement noise.
 
@@ -525,7 +654,16 @@ Call it as `rmc_drw_covariance` (and `rmc_drw_covariance_f32`).
 
 Call them as `rmc_welch_new`, `rmc_welch_push` and `rmc_welch_finish`, and the `_f32` forms.
 
+**In plain words:** A state that adds up a Welch average from blocks of samples. Use it when the whole record does not fit in memory, or when data arrive over time.
 
+**Inputs:**
+- `Welch::new(rate, window, options, power, scratch)` starts it with the same settings as [welch](#welch). `power` needs `n/2 + 1` entries and `scratch` needs `3*n` entries for `f64` and `7*n` for `f32`.
+- `push(x)` adds a block of samples in time order. A block can have any length, even zero.
+- `finish()` ends the run.
+
+**Result:** `finish` writes the mean power into the `power` buffer and returns the number of complete segments. The block borders do not change the bits of the result. Only complete segments count.
+
+**It fails when:** `new` fails for a bad `rate`, `window` or `overlap`, or a short `power` or `scratch`. `push` fails for a value that is not finite (the state stays unchanged), and with `Error::Overflow` for more than `u32::MAX` segments or a power sum that does not fit; discard the state then. `finish` fails when no complete segment came in, and with `Error::Overflow` when a result does not fit.
 
 ## Release notes
 
