@@ -15,7 +15,8 @@ is
    type Count_Array is array (Natural range <>) of Natural;
 
    type Structure_Estimator is (Root_Mean_Square, Mean_Absolute);
-   type Interpolate is (Interpolate_First, Interpolate_Second, Interpolate_Both);
+   type Interpolate is
+     (Interpolate_First, Interpolate_Second, Interpolate_Both);
 
    --  First-order structure function (squared, noise taken out) in each bin
    --  of Lag_Edges. Squared and Pairs have one place for each bin; Work has
@@ -118,14 +119,16 @@ is
    --  A x^-lo / (1 + x^(hi - lo)) with x = frequency / bend.
    procedure Bending_Power_Law
      (Frequency, Amplitude, Bend_Frequency, Slope_Low, Slope_High : Real;
-      Value  : out Real;
-      Result : out Outcome);
+      Value                                                       : out Real;
+      Result                                                      :
+        out Outcome);
 
    --  A x^-slope, with the low slope up to the break.
    procedure Broken_Power_Law
      (Frequency, Amplitude, Break_Frequency, Slope_Low, Slope_High : Real;
-      Value  : out Real;
-      Result : out Outcome);
+      Value                                                        : out Real;
+      Result                                                       :
+        out Outcome);
 
    --  Exact log likelihood of an uneven series (Kelly et al. 2009).
    procedure Drw_Log_Likelihood
