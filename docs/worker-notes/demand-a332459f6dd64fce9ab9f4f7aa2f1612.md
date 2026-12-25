@@ -8,3 +8,4 @@ ada lightcurve body compiles; next: format, test, excel
 excel functions.ts + register added; next json gen, prettier, tests, docs
 excel functions+tests pass, committing; next docs (excel.md done rows, expansion notes, changelog, ada docs)
 docs updated; next: commit, run gate pieces (prettier, docs tests)
+final: ada + excel ports, tests, docs committed; full gate not run (needs wasm build, gnatcheck/gnatprove)
