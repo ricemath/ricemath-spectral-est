@@ -737,25 +737,35 @@ is
       end if;
    end Parts;
 
-   procedure Lag_Of (Lag : Real; L : out Long_Float; Result : out Outcome) is
+   --  Checks a lag (or a frequency), the walk and, when U is set, the
+   --  uncertainties. X is the absolute lag, or the frequency.
+   procedure Setup
+     (X_In, Us_In, Ut_In : Real;
+      Is_Lag, U          : Boolean;
+      W                  : Walk;
+      X, S, Tau, Us, Ut  : out Long_Float;
+      Result             : out Outcome) is
    begin
-      L := abs Long_Float (Lag);
-      Result :=
-        (if Fin (Long_Float (Lag))
-         then Outcome'(Ok => True)
-         else Invalid ("lag", "must be finite"));
-   end Lag_Of;
-
-   procedure Uncertainties
-     (Us_In, Ut_In : Real; Us, Ut : out Long_Float; Result : out Outcome) is
-   begin
+      X := Long_Float (X_In);
       Us := Long_Float (Us_In);
       Ut := Long_Float (Ut_In);
-      Result := Non_Negative_Outcome ("std_dev_u", Us);
+      Result :=
+        (if not Is_Lag
+         then Non_Negative_Outcome ("frequency", X)
+         elsif Fin (X)
+         then Outcome'(Ok => True)
+         else Invalid ("lag", "must be finite"));
+      X := (if Is_Lag then abs X else X);
       if Result.Ok then
-         Result := Non_Negative_Outcome ("tau_u", Ut);
+         Parts (W, S, Tau, Result);
       end if;
-   end Uncertainties;
+      if Result.Ok and then U then
+         Result := Non_Negative_Outcome ("std_dev_u", Us);
+         if Result.Ok then
+            Result := Non_Negative_Outcome ("tau_u", Ut);
+         end if;
+      end if;
+   end Setup;
 
    function Hypot (X, Y : Long_Float) return Long_Float
    is (Fun.Sqrt (X * X + Y * Y));
@@ -763,13 +773,10 @@ is
    procedure Drw_Covariance
      (Lag : Real; W : Walk; Value : out Real; Result : out Outcome)
    is
-      L, S, Tau : Long_Float;
+      L, S, Tau, Us, Ut : Long_Float;
    begin
       Value := 0.0;
-      Lag_Of (Lag, L, Result);
-      if Result.Ok then
-         Parts (W, S, Tau, Result);
-      end if;
+      Setup (Lag, 0.0, 0.0, True, False, W, L, S, Tau, Us, Ut, Result);
       if Result.Ok then
          Value := Real (S * S * Fun.Exp (-L / Tau));
       end if;
@@ -786,13 +793,7 @@ is
    begin
       Value := 0.0;
       Uncertainty := 0.0;
-      Lag_Of (Lag, L, Result);
-      if Result.Ok then
-         Parts (W, S, Tau, Result);
-      end if;
-      if Result.Ok then
-         Uncertainties (Std_Dev_U, Tau_U, Us, Ut, Result);
-      end if;
+      Setup (Lag, Std_Dev_U, Tau_U, True, True, W, L, S, Tau, Us, Ut, Result);
       if Result.Ok then
          E := Fun.Exp (-L / Tau);
          Ds := 2.0 * S * E;
@@ -805,13 +806,10 @@ is
    procedure Drw_Structure_Function
      (Lag : Real; W : Walk; Value : out Real; Result : out Outcome)
    is
-      L, S, Tau : Long_Float;
+      L, S, Tau, Us, Ut : Long_Float;
    begin
       Value := 0.0;
-      Lag_Of (Lag, L, Result);
-      if Result.Ok then
-         Parts (W, S, Tau, Result);
-      end if;
+      Setup (Lag, 0.0, 0.0, True, False, W, L, S, Tau, Us, Ut, Result);
       if Result.Ok then
          Value := Real (Fun.Sqrt (2.0) * S * Fun.Sqrt (-C_Expm1 (-L / Tau)));
       end if;
@@ -828,13 +826,7 @@ is
    begin
       Value := 0.0;
       Uncertainty := 0.0;
-      Lag_Of (Lag, L, Result);
-      if Result.Ok then
-         Parts (W, S, Tau, Result);
-      end if;
-      if Result.Ok then
-         Uncertainties (Std_Dev_U, Tau_U, Us, Ut, Result);
-      end if;
+      Setup (Lag, Std_Dev_U, Tau_U, True, True, W, L, S, Tau, Us, Ut, Result);
       if Result.Ok then
          U := -C_Expm1 (-L / Tau);
          if U /= 0.0 then
@@ -849,23 +841,13 @@ is
       end if;
    end Drw_Structure_Function_U;
 
-   procedure Frequency_Of
-     (Frequency : Real; F_Out : out Long_Float; Result : out Outcome) is
-   begin
-      F_Out := Long_Float (Frequency);
-      Result := Non_Negative_Outcome ("frequency", F_Out);
-   end Frequency_Of;
-
    procedure Drw_Power
      (Frequency : Real; W : Walk; Value : out Real; Result : out Outcome)
    is
-      Fr, S, Tau, A : Long_Float;
+      Fr, S, Tau, Us, Ut, A : Long_Float;
    begin
       Value := 0.0;
-      Frequency_Of (Frequency, Fr, Result);
-      if Result.Ok then
-         Parts (W, S, Tau, Result);
-      end if;
+      Setup (Frequency, 0.0, 0.0, False, False, W, Fr, S, Tau, Us, Ut, Result);
       if Result.Ok then
          A := 2.0 * Pi * Tau * Fr;
          Value := Real (4.0 * S * S * Tau / (1.0 + A * A));
