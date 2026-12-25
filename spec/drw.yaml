@@ -1,0 +1,130 @@
+name: drw
+module: drw
+status: implemented
+functions:
+  - drw_covariance
+  - drw_covariance_u
+  - drw_structure_function
+  - drw_structure_function_u
+  - drw_power
+  - drw_power_u
+  - bending_power_law
+  - broken_power_law
+  - drw_log_likelihood
+  - drw_fit_mean
+  - drw_simulate
+  - DampedRandomWalk::from_driving_amplitude
+  - DampedRandomWalk::from_sf_infinity
+signatures: |
+  pub fn drw_covariance<T: Float>(lag: T, walk: DampedRandomWalk<T>) -> Result<T, Error>
+
+  pub fn drw_covariance_u<T: Float>(
+      lag: T,
+      walk: DampedRandomWalk<T>,
+      std_dev_u: T,
+      tau_u: T,
+  ) -> Result<(T, T), Error>
+
+  pub fn drw_structure_function<T: Float>(lag: T, walk: DampedRandomWalk<T>) -> Result<T, Error>
+
+  pub fn drw_structure_function_u<T: Float>(
+      lag: T,
+      walk: DampedRandomWalk<T>,
+      std_dev_u: T,
+      tau_u: T,
+  ) -> Result<(T, T), Error>
+
+  pub fn drw_power<T: Float>(frequency: T, walk: DampedRandomWalk<T>) -> Result<T, Error>
+
+  pub fn drw_power_u<T: Float>(
+      frequency: T,
+      walk: DampedRandomWalk<T>,
+      std_dev_u: T,
+      tau_u: T,
+  ) -> Result<(T, T), Error>
+
+  pub fn bending_power_law<T: Float>(
+      frequency: T,
+      amplitude: T,
+      bend_frequency: T,
+      slope_low: T,
+      slope_high: T,
+  ) -> Result<T, Error>
+
+  pub fn broken_power_law<T: Float>(
+      frequency: T,
+      amplitude: T,
+      break_frequency: T,
+      slope_low: T,
+      slope_high: T,
+  ) -> Result<T, Error>
+
+  pub fn drw_log_likelihood<T: Float>(
+      t: &[T],
+      y: &[T],
+      std_dev: &[T],
+      mean: T,
+      walk: DampedRandomWalk<T>,
+  ) -> Result<T, Error>
+
+  pub fn drw_fit_mean<T: Float>(
+      t: &[T],
+      y: &[T],
+      std_dev: &[T],
+      walk: DampedRandomWalk<T>,
+  ) -> Result<DrwMean<T>, Error>
+
+  pub fn drw_simulate<T: Float>(
+      t: &[T],
+      std_dev: &[T],
+      mean: T,
+      walk: DampedRandomWalk<T>,
+      seed: u64,
+      out: &mut [T],
+  ) -> Result<(), Error>
+
+  pub fn from_driving_amplitude(sigma_hat: T, tau: T) -> Result<Self, Error>
+
+  pub fn from_sf_infinity(sf_infinity: T, tau: T) -> Result<Self, Error>
+summary: The damped random walk (an Ornstein-Uhlenbeck process): its covariance, structure function and power, a likelihood with a fitted mean, and a repeatable simulation.
+fixture: tests/fixtures/drw.tsv function=covariance,structure_function,power,log_likelihood,fit_mean,simulate
+formula: |
+  With std_dev s and tau t: covariance C(x) = s^2 exp(-|x|/t); structure function SF(x) = sqrt(2 (C(0) - C(x)));
+  power P(f) = 4 s^2 t / (1 + (2 pi t f)^2). The likelihood is the Gaussian one of the irregular series with
+  the measurement variance added, built by a linear-time recursion. The fitted mean is the weighted least
+  squares mean with its standard error. The simulation uses a SplitMix64 generator with the given seed.
+range_note: |
+  std_dev and tau are finite and above 0, lags and frequencies are finite (a frequency is 0 or more),
+  and times rise strictly. Else an Error naming the argument. The _u forms add the first-order
+  uncertainty from std_dev_u and tau_u (0 or more).
+citations:
+  - source: Kelly, Bechtold and Siemiginowska 2009 (damped random walk model)
+    locator: "missing"
+    read: none
+  - source: Kozlowski 2016 (structure function of the damped random walk)
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: covariance, structure function and power equal the oracle
+    test: tests/drw.rs::covariance_structure_function_and_power_equal_the_oracle
+  - route: O
+    what: the likelihood equals the dense form
+    test: tests/drw.rs::log_likelihood_equals_the_dense_form
+  - route: O
+    what: the fitted mean equals the dense least squares mean
+    test: tests/drw.rs::fit_mean_equals_the_dense_least_squares_mean
+  - route: O
+    what: the first simulated values match the oracle
+    test: tests/drw.rs::splitmix_and_first_simulated_values_match_the_oracle
+  - route: P
+    what: the power integrates to the variance
+    test: tests/drw.rs::power_integrates_to_the_variance
+  - route: P
+    what: the uncertainty forms match finite differences
+    test: tests/drw.rs::uncertainty_forms_match_finite_differences
+  - route: P
+    what: every limited argument has an error
+    test: tests/drw.rs::every_limited_argument_has_an_error
+types: |
+  Generic over T: Float (f32 and f64). The walk is DampedRandomWalk { std_dev, tau }.

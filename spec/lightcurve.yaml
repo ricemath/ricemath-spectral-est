@@ -1,0 +1,87 @@
+name: lightcurve
+module: lightcurve
+status: implemented
+functions:
+  - structure_function
+  - interpolated_cross_correlation
+  - discrete_correlation
+  - excess_variance
+  - correlation_interval
+signatures: |
+  pub fn structure_function<T: Float>(
+      t: &[T],
+      y: &[T],
+      std_dev: &[T],
+      lag_edges: &[T],
+      estimator: StructureEstimator,
+      squared: &mut [T],
+      pairs: &mut [u64],
+      work: &mut [f64],
+  ) -> Result<(), Error>
+
+  pub fn interpolated_cross_correlation<T: Float>(
+      t_a: &[T],
+      a: &[T],
+      t_b: &[T],
+      b: &[T],
+      lags: &[T],
+      mode: Interpolate,
+      min_pairs: usize,
+      correlation: &mut [T],
+      pairs: &mut [usize],
+  ) -> Result<(), Error>
+
+  pub fn discrete_correlation<T: Float>(
+      t_a: &[T],
+      a: &[T],
+      std_dev_a: &[T],
+      t_b: &[T],
+      b: &[T],
+      std_dev_b: &[T],
+      lag_edges: &[T],
+      correlation: &mut [T],
+      std_err: &mut [T],
+      pairs: &mut [u64],
+      work: &mut [f64],
+  ) -> Result<(), Error>
+
+  pub fn excess_variance<T: Float>(y: &[T], std_dev: &[T]) -> Result<ExcessVariance<T>, Error>
+
+  pub fn correlation_interval<T: Float>(r: T, pairs: usize) -> Result<CorrelationInterval<T>, Error>
+summary: Light curve measures for uneven series: structure function, interpolated and discrete cross-correlation, excess variance and the interval of a correlation.
+fixture: none
+formula: |
+  The structure function of a bin is mean(d^2) - mean(n) over the pairs whose lag is in the bin, with d the
+  difference of two samples and n the noise variance of the pair. The other functions follow the cited
+  methods; see the function pages.
+range_note: |
+  Times and values are finite, std_dev is 0 or more, and bin edges rise strictly. Else an Error naming
+  the argument. The outputs do not change on an error.
+citations:
+  - source: Kozlowski 2016 (structure function)
+    locator: "missing"
+    read: none
+  - source: Edelson and Krolik 1988 (discrete correlation function)
+    locator: "missing"
+    read: none
+  - source: Gaskell and Peterson 1987 (interpolated cross-correlation)
+    locator: "missing"
+    read: none
+validation:
+  - route: S
+    what: a constant series gives minus two noise variance
+    test: tests/lightcurve.rs::constant_series_gives_minus_two_noise_variance
+  - route: S
+    what: a ramp on an even grid gives lag squared
+    test: tests/lightcurve.rs::ramp_on_even_grid_gives_lag_squared
+  - route: P
+    what: errors leave the outputs unchanged
+    test: tests/lightcurve.rs::structure_function_errors_leave_outputs
+  - route: S
+    what: the interpolated self correlation and the shift
+    test: tests/lightcurve.rs::interpolated_self_correlation_and_shift
+  - route: P
+    what: the discrete form is mirrored by a swap
+    test: tests/lightcurve.rs::discrete_self_correlation_is_mirrored_by_swap
+types: |
+  Generic over T: Float (f32 and f64); work buffers are f64.
