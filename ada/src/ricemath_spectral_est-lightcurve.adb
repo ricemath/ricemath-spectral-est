@@ -109,6 +109,18 @@ is
       return (Ok => True);
    end Series_Outcome;
 
+   --  Checks the length and the values of a standard deviation list.
+   function Std_Dev_Outcome
+     (Name : String; S : Real_Array; N : Natural) return Outcome is
+   begin
+      if S'Length /= 1 and then S'Length /= N then
+         return Length_Of (Name, N, S'Length);
+      elsif not Std_Dev_Ok (S, N) then
+         return Invalid (Name, "each value must be finite and 0 or more");
+      end if;
+      return (Ok => True);
+   end Std_Dev_Outcome;
+
    function Structure_Check
      (T, Y, Std_Dev, Lag_Edges : Real_Array;
       Squared                  : Real_Array;
@@ -117,29 +129,10 @@ is
    is
       M      : constant Natural :=
         (if Lag_Edges'Length >= 1 then Lag_Edges'Length - 1 else 0);
-      Result : Outcome;
+      Result : Outcome := Series_Outcome ("t", T, "y", Y);
    begin
-      Result := Length_Of ("y", T'Length, Y'Length);
-      if T'Length = Y'Length then
-         Result :=
-           (if T'Length < 2
-            then Invalid ("t", "at least 2 samples are needed")
-            else (Ok => True));
-      end if;
-      if Result.Ok and then not All_Finite (T) then
-         Result := Invalid ("t", "each value must be finite");
-      end if;
-      if Result.Ok and then not All_Finite (Y) then
-         Result := Invalid ("y", "each value must be finite");
-      end if;
-      if Result.Ok
-        and then Std_Dev'Length /= 1
-        and then Std_Dev'Length /= T'Length
-      then
-         Result := Length_Of ("std_dev", T'Length, Std_Dev'Length);
-      elsif Result.Ok and then not Std_Dev_Ok (Std_Dev, T'Length) then
-         Result :=
-           Invalid ("std_dev", "each value must be finite and 0 or more");
+      if Result.Ok then
+         Result := Std_Dev_Outcome ("std_dev", Std_Dev, T'Length);
       end if;
       if Result.Ok then
          Result := Edges_Outcome (Lag_Edges, False);
@@ -459,23 +452,11 @@ is
       if Result.Ok then
          Result := Series_Outcome ("t_b", T_B, "b", B);
       end if;
-      if Result.Ok
-        and then Std_Dev_A'Length /= 1
-        and then Std_Dev_A'Length /= A'Length
-      then
-         Result := Length_Of ("std_dev_a", A'Length, Std_Dev_A'Length);
-      elsif Result.Ok and then not Std_Dev_Ok (Std_Dev_A, A'Length) then
-         Result :=
-           Invalid ("std_dev_a", "each value must be finite and 0 or more");
+      if Result.Ok then
+         Result := Std_Dev_Outcome ("std_dev_a", Std_Dev_A, A'Length);
       end if;
-      if Result.Ok
-        and then Std_Dev_B'Length /= 1
-        and then Std_Dev_B'Length /= B'Length
-      then
-         Result := Length_Of ("std_dev_b", B'Length, Std_Dev_B'Length);
-      elsif Result.Ok and then not Std_Dev_Ok (Std_Dev_B, B'Length) then
-         Result :=
-           Invalid ("std_dev_b", "each value must be finite and 0 or more");
+      if Result.Ok then
+         Result := Std_Dev_Outcome ("std_dev_b", Std_Dev_B, B'Length);
       end if;
       if Result.Ok then
          Result := Edges_Outcome (Lag_Edges, True);
