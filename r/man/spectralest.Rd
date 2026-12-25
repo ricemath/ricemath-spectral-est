@@ -20,6 +20,24 @@
 \alias{tone_frequency}
 \alias{naff}
 \alias{welch_stream}
+\alias{excess_variance}
+\alias{structure_function}
+\alias{interpolated_cross_correlation}
+\alias{discrete_correlation}
+\alias{correlation_interval}
+\alias{drw_covariance}
+\alias{drw_structure_function}
+\alias{drw_power}
+\alias{drw_covariance_u}
+\alias{drw_structure_function_u}
+\alias{drw_power_u}
+\alias{bending_power_law}
+\alias{broken_power_law}
+\alias{drw_from_driving_amplitude}
+\alias{drw_from_sf_infinity}
+\alias{drw_log_likelihood}
+\alias{drw_fit_mean}
+\alias{drw_simulate}
 \title{Spectrum estimates with measurement uncertainty}
 \description{Calls the ricemath spectral estimation C library.}
 \usage{
