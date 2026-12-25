@@ -1225,7 +1225,7 @@ function Scratch_Len (N : Natural) return Natural;
 
 **Example:** See the example of `Periodogram`. It has the same style of call.
 
-<!-- shared example: Scratch_Len -->
+<!-- shared example: Scratch_Len` (Rust name `cross_spectrum_scratch_len -->
 
 ### `Structure_Function`
 
