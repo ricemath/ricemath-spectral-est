@@ -78,7 +78,8 @@ step "Python package: version, lint, types, tests (the C library is built above)
 CARGO_VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
 grep -qx "version = \"$CARGO_VERSION\"" python/pyproject.toml
 if have ruff; then ruff check --config python/ruff.toml python; fi
-if have mypy; then mypy --config-file python/pyproject.toml python/pyrmathspectralest; fi
+have mypy || { echo "gate: mypy is missing; install mypy"; exit 1; }
+mypy --config-file python/pyproject.toml python/pyrmathspectralest
 python3 -B -m unittest discover -s python/tests -t python
 
 step "R package: required tools, install, fixtures, and direct C replay"

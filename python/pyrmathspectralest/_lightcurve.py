@@ -91,7 +91,7 @@ def excess_variance(y: Reals, std_dev: Reals) -> ExcessVariance:
     """
     schema = [("y", "Vf"), ("std_dev", "Vf"), ("out", "Bf")]
     out = call(_PREFIX + "excess_variance", schema, {"y": reals("y", y), "std_dev": reals("std_dev", std_dev), "out": 8})["out"]
-    return ExcessVariance(*out[:6], _none_if_nan(out[6]), _none_if_nan(out[7]))
+    return ExcessVariance(out[0], out[1], out[2], out[3], out[4], out[5], _none_if_nan(out[6]), _none_if_nan(out[7]))
 
 
 def structure_function(
@@ -171,7 +171,7 @@ def _model(export: str, x: float, std_dev: float, tau: float, std_dev_u: float |
     values: dict[str, object] = {"x": x, "std_dev": std_dev, "tau": tau}
     if std_dev_u is None:
         out = call(_PREFIX + export, [*base, ("out", "Bf")], {**values, "out": 1})["out"]
-        return out[0]
+        return float(out[0])
     schema = [*base, ("std_dev_u", "f"), ("tau_u", "f"), ("out", "Bf")]
     out = call(_PREFIX + export + "_u", schema, {**values, "std_dev_u": std_dev_u, "tau_u": tau_u, "out": 2})["out"]
     return (out[0], out[1])
@@ -219,7 +219,7 @@ def _law(export: str, frequency: float, amplitude: float, knee_frequency: float,
               ("slope_high", "f"), ("out", "Bf")]
     values = {"frequency": frequency, "amplitude": amplitude, "knee_frequency": knee_frequency,
               "slope_low": slope_low, "slope_high": slope_high, "out": 1}
-    return call(_PREFIX + export, schema, values)["out"][0]
+    return float(call(_PREFIX + export, schema, values)["out"][0])
 
 
 def bending_power_law(frequency: float, amplitude: float, knee_frequency: float, slope_low: float, slope_high: float) -> float:
@@ -271,7 +271,7 @@ def drw_log_likelihood(t: Reals, y: Reals, std_dev: Reals, mean: float, walk_std
               ("out", "Bf")]
     values = {"t": reals("t", t), "y": reals("y", y), "std_dev": reals("std_dev", std_dev), "mean": mean,
               "walk_std_dev": walk_std_dev, "tau": tau, "out": 1}
-    return call(_PREFIX + "drw_log_likelihood", schema, values)["out"][0]
+    return float(call(_PREFIX + "drw_log_likelihood", schema, values)["out"][0])
 
 
 def drw_fit_mean(t: Reals, y: Reals, std_dev: Reals, walk_std_dev: float, tau: float) -> DrwMean:

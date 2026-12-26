@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix the 8 mypy errors of the Python package with `float(...)` and explicit fields; `tools/gate.sh` now fails and names mypy when mypy is missing.
+
 - Add `tools/check_language_functions.py` and `docs/language-coverage.md`: the gate fails when a language folder lacks a function of the C header and the table of exceptions does not give a reason. The check has a self-test.
 
 - The Ada gnatcheck step of `tools/gate.sh` prints each finding (file, line, column and rule text) from `gnatcheck.out` when it fails, and deletes an old `gnatcheck.out` first.
