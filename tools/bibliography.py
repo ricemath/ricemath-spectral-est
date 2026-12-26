@@ -341,6 +341,9 @@ def sources_text(works: dict, entries: list[tuple[str, dict]]) -> str:
 
 def sources_lines(text: str, works: dict, funcs: dict, names: dict) -> str:
     """Put one `**Sources:**` line at the end of each `###` section that names a function."""
+    cut = text.rfind("\n---\n**[justanyone.com]")
+    tail = text[cut:] if cut >= 0 else ""
+    text = text[:cut] if cut >= 0 else text
     parts = re.split(r"(?m)^(?=### )", text)
     for i, block in enumerate(parts):
         head = block.split("\n", 1)[0]
@@ -352,8 +355,8 @@ def sources_lines(text: str, works: dict, funcs: dict, names: dict) -> str:
         body = re.sub(r"(?m)^\*\*Sources:\*\*.*\n?", "", block).rstrip("\n")
         if entries:
             body += "\n\n" + sources_text(works, entries)
-        parts[i] = body + ("\n\n" if i + 1 < len(parts) else "\n")
-    return "".join(parts)
+        parts[i] = body + "\n\n"
+    return "".join(parts).rstrip("\n") + "\n" + tail
 
 
 def readme_block(text: str, funcs: dict, gaps: dict, names: dict, root: Path) -> str:
