@@ -1085,7 +1085,7 @@ func extendedFixtures[T se.Float](t *testing.T, a extendedAPI[T]) {
 				if err != nil || goErr != nil {
 					t.Fatalf("cgo %v, pure Go %v", err, goErr)
 				}
-				// Cross routes use 64 epsilon; DRW routes use 128 epsilon.
+				// Compare both ports at twice the existing spectral replay bound.
 				ulps := 128.0
 				if file == "cross" {
 					ulps = 64
@@ -1286,3 +1286,82 @@ func TestCgoCrossDrwLightValuesF64(t *testing.T) { checkExtendedCalls(t, extende
 func TestCgoCrossDrwLightValuesF32(t *testing.T) { checkExtendedCalls(t, extended32(), false) }
 func TestCgoCrossDrwLightErrorsF64(t *testing.T) { checkExtendedCalls(t, extended64(), true) }
 func TestCgoCrossDrwLightErrorsF32(t *testing.T) { checkExtendedCalls(t, extended32(), true) }
+
+func extendedLengthCalls[T se.Float]() []extendedCall[T] {
+	x, w := []T{1, 2, 3, 4}, []T{1, 1}
+	times, sd := []T{0, 1, 2, 3}, []T{0}
+	opts := se.WelchOptions{Detrend: se.DetrendNone}
+	walk := se.DampedRandomWalk[T]{StdDev: 1, Tau: 2}
+	return []extendedCall[T]{
+		{"cross_y", func(a extendedAPI[T]) ([]T, error) {
+			_, err := a.cross(x, x[:3], 1, w, opts, make([]se.Complex[T], 2), make([]T, 12))
+			return nil, err
+		}},
+		{"h1_scratch", func(a extendedAPI[T]) ([]T, error) {
+			_, err := a.h1(x, x, 1, w, opts, make([]se.Complex[T], 2), nil)
+			return nil, err
+		}},
+		{"h2_out", func(a extendedAPI[T]) ([]T, error) {
+			_, err := a.h2(x, x, 1, w, opts, nil, make([]T, 12))
+			return nil, err
+		}},
+		{"coherence_segments", func(a extendedAPI[T]) ([]T, error) {
+			_, err := a.coherence(x[:2], x[:2], 1, w, opts, make([]T, 2), make([]T, 12))
+			return nil, err
+		}},
+		{"simulate_out", func(a extendedAPI[T]) ([]T, error) { return nil, a.simulate(times, sd, 0, walk, 0, nil) }},
+		{"likelihood_y", func(a extendedAPI[T]) ([]T, error) {
+			_, err := a.likelihood(times, x[:3], sd, 0, walk)
+			return nil, err
+		}},
+		{"structure_pairs", func(a extendedAPI[T]) ([]T, error) {
+			return nil, a.sf(times, x, sd, []T{0, 2}, se.RootMeanSquare, make([]T, 1), nil, make([]float64, 3))
+		}},
+		{"iccf_pairs", func(a extendedAPI[T]) ([]T, error) {
+			return nil, a.iccf(times, x, times, x, []T{0}, se.InterpolateBoth, 3, make([]T, 1), nil)
+		}},
+		{"dcf_work", func(a extendedAPI[T]) ([]T, error) {
+			return nil, a.dcf(times, x, sd, times, x, sd, []T{-1, 1}, make([]T, 1), make([]T, 1), make([]uint64, 1), nil)
+		}},
+		{"interval_pairs", func(a extendedAPI[T]) ([]T, error) { _, err := a.interval(T(1)/2, -1); return nil, err }},
+	}
+}
+
+func extendedEdges[T se.Float](t *testing.T, a extendedAPI[T]) {
+	t.Helper()
+	for _, c := range extendedLengthCalls[T]() {
+		t.Run(c.name, func(t *testing.T) {
+			_, err := c.call(a)
+			_, goErr := c.call(extendedGo[T]())
+			assertErrorParity(t, err, goErr)
+		})
+	}
+	for _, n := range []int{0, 1, 8, math.MaxInt / 6, math.MaxInt / 2, math.MaxInt} {
+		got, ok := a.scratch(n)
+		want, goOK := se.CrossSpectrumScratchLen[T](n)
+		if got != want || ok != goOK {
+			t.Fatalf("scratch %d: (%d,%t) != (%d,%t)", n, got, ok, want, goOK)
+		}
+	}
+	// Noise above the sample variance makes fractional variability absent.
+	got, err := a.excess([]T{1, 3}, []T{3})
+	want, goErr := se.ExcessVarianceOf([]T{1, 3}, []T{3})
+	if err != nil || goErr != nil || got.HasFractional || got != want {
+		t.Fatalf("excess: %+v %+v %v %v", got, want, err, goErr)
+	}
+	// A failed ICCF call must preserve both output buffers.
+	corr, pairs := []T{7}, []int{9}
+	err = a.iccf([]T{0, 1, 2}, []T{1, 3, 2}, []T{0, 1, 2}, []T{1, 3, 2}, []T{0}, se.InterpolateBoth, -1, corr, pairs)
+	if err == nil || corr[0] != 7 || pairs[0] != 9 {
+		t.Fatalf("ICCF: %v %v %v", corr, pairs, err)
+	}
+}
+
+func TestCgoCrossDrwLightEdgesF64(t *testing.T) { extendedEdges(t, extended64()) }
+func TestCgoCrossDrwLightEdgesF32(t *testing.T) { extendedEdges(t, extended32()) }
+
+func ExampleDrwCovariance() {
+	value, err := DrwCovariance(0, se.DampedRandomWalk[float64]{StdDev: 2, Tau: 3})
+	fmt.Println(value, err)
+	// Output: 4 <nil>
+}
