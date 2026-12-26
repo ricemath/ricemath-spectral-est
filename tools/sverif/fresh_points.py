@@ -17,8 +17,8 @@ import importlib
 import importlib.util
 import math
 import sys
-from typing import Any
 from pathlib import Path
+from typing import Any
 
 import mpmath as mp
 import numpy as np
@@ -30,7 +30,9 @@ FIXTURES = ROOT / "tests" / "fixtures"
 
 def load(name: str) -> Any:
     """Import one oracle module of tools/oracle/ by its path."""
-    spec = importlib.util.spec_from_file_location(name, ROOT / "tools" / "oracle" / f"{name}.py")
+    spec = importlib.util.spec_from_file_location(
+        name, ROOT / "tools" / "oracle" / f"{name}.py"
+    )
     assert spec is not None
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
@@ -41,7 +43,9 @@ def load(name: str) -> Any:
 def args_of() -> argparse.Namespace:
     """Read the command line."""
     p = argparse.ArgumentParser()
-    p.add_argument("--upstream-src", default=None, help="source tree of scipy (route X)")
+    p.add_argument(
+        "--upstream-src", default=None, help="source tree of scipy (route X)"
+    )
     return p.parse_args()
 
 
@@ -56,7 +60,7 @@ windows = importlib.import_module("scipy.signal.windows")
 gen = load("gen_fixtures")
 load("gen_cross")
 load("gen_drw")
-setattr(mp.mp, "dps", 40)
+mp.mp.dps = 40
 ROWS: list[tuple[str, list[str], str, str]] = []
 
 
@@ -115,7 +119,12 @@ def rows_cosine_window() -> None:
     """Add the rows of cosine_window."""
     # cosine_window: oracle and upstream are scipy.signal.windows (the fixture route).
     for name, theirs in gen.NAMES.items():
-        for sym, n in (("symmetric", 3), ("periodic", 4), ("symmetric", 17), ("periodic", 129)):
+        for sym, n in (
+            ("symmetric", 3),
+            ("periodic", 4),
+            ("symmetric", 17),
+            ("periodic", 129),
+        ):
             w = getattr(windows, theirs)(n, sym=sym == "symmetric")
             add("cosine_window", [name, sym, n], w, w)
 
@@ -126,7 +135,8 @@ def rows_kaiser() -> None:
     for beta, n in ((0.5, 3), (2.5, 10), (8.6, 31), (20.0, 64)):
         m = n - 1
         o = [
-            mp.besseli(0, beta * mp.sqrt(1 - (2 * mp.mpf(i) / m - 1) ** 2)) / mp.besseli(0, beta)
+            mp.besseli(0, beta * mp.sqrt(1 - (2 * mp.mpf(i) / m - 1) ** 2))
+            / mp.besseli(0, beta)
             for i in range(n)
         ]
         add("kaiser", [beta, n], [float(v) for v in o], windows.kaiser(n, beta))
@@ -146,12 +156,20 @@ def rows_polar() -> None:
     # polar: first-derivative formulas in mpmath.
     for re, im in ((1.25, -0.75), (-6.5, 2.25), (0.0, 3.5), (2.0, 0.015625)):
         for a, b, c in ((0.0625, 0.125, 0.015625), (0.5, 0.5, 0.0)):
-            fs = (lambda x, y: mp.sqrt(x * x + y * y), lambda x, y: mp.arg(mp.mpc(x, y)))
+            fs = (
+                lambda x, y: mp.sqrt(x * x + y * y),
+                lambda x, y: mp.arg(mp.mpc(x, y)),
+            )
             spreads = []
             for f in fs:
                 dx, dy = mp.diff(f, (re, im), (1, 0)), mp.diff(f, (re, im), (0, 1))
                 spreads.append(mp.sqrt(a * dx**2 + b * dy**2 + 2 * c * dx * dy))
-            value = [mp.sqrt(re**2 + im**2), spreads[0], mp.arg(mp.mpc(re, im)), spreads[1]]
+            value = [
+                mp.sqrt(re**2 + im**2),
+                spreads[0],
+                mp.arg(mp.mpc(re, im)),
+                spreads[1],
+            ]
             add("polar", [re, im, a, b, c], [float(v) for v in value])
 
 
@@ -175,10 +193,17 @@ def rows_welch() -> None:
                 mean = sum(part) / seg
                 part = [v - mean for v in part]
             for k in range(seg // 2 + 1):
-                z = sum(w[i] * part[i] * mp.expjpi(-2 * mp.mpf(k * i) / seg) for i in range(seg))
+                z = sum(
+                    w[i] * part[i] * mp.expjpi(-2 * mp.mpf(k * i) / seg)
+                    for i in range(seg)
+                )
                 total[k] += abs(z) ** 2
             count += 1
-        norm = 1 / (rate * sum(v * v for v in w)) if scaling == "density" else 1 / sum(w) ** 2
+        norm = (
+            1 / (rate * sum(v * v for v in w))
+            if scaling == "density"
+            else 1 / sum(w) ** 2
+        )
         p = [t * norm / count for t in total]
         for k in range(1, (seg + 1) // 2):
             p[k] *= 2
@@ -191,7 +216,12 @@ def rows_welch() -> None:
             detrend=False if det == "none" else det,
             scaling=scaling,
         )
-        add("welch", [rate, seg, over, win, det, scaling, x], [float(v) for v in p], theirs)
+        add(
+            "welch",
+            [rate, seg, over, win, det, scaling, x],
+            [float(v) for v in p],
+            theirs,
+        )
 
 
 def rows_stft() -> None:
@@ -271,7 +301,12 @@ def cov(x: float, s: float, tau: float) -> Any:
 def rows_drw() -> None:
     """Add the rows of drw."""
     # drw: formulas of the spec in mpmath.
-    for lag, s, tau in ((0.125, 1.5, 2.0), (7.5, 0.5, 0.25), (0.0, 2.0, 1.0), (40.0, 1.0, 3.0)):
+    for lag, s, tau in (
+        (0.125, 1.5, 2.0),
+        (7.5, 0.5, 0.25),
+        (0.0, 2.0, 1.0),
+        (40.0, 1.0, 3.0),
+    ):
         add("drw_covariance", [lag, s, tau], float(cov(lag, s, tau)))
         sf = mp.sqrt(2 * (cov(0, s, tau) - cov(lag, s, tau)))
         add("drw_structure_function", [lag, s, tau], float(sf))
