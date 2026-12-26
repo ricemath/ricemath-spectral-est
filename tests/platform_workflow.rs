@@ -15,8 +15,8 @@ fn workflow_text() -> String {
     std::fs::read_to_string(root.join(".github/workflows/platform-tests.yml")).unwrap()
 }
 
-/// The Alpine lines from the package_root line up to the unpack line, run with star expansion
-/// off at the start, as the job has it after it splits EXTRA_ARGS. The block must turn it on again.
+/// The Alpine lines from the `package_root` line up to the unpack line, run with star expansion
+/// off at the start, as the job has it after it splits `EXTRA_ARGS`. The block must turn it on again.
 fn alpine_find_script(text: &str) -> String {
     // Given the workflow lines, when the find part is cut out, then it runs after set -f.
     let lines: Vec<&str> = text.lines().collect();
@@ -64,7 +64,12 @@ fn alpine_finds_the_one_crate_file_with_star_expansion() {
     let out = run_find(&dir, &script);
     let stdout = String::from_utf8_lossy(&out.stdout).into_owned();
     let _ = std::fs::remove_dir_all(&dir);
-    assert_eq!(out.status.code(), Some(0), "stderr: {}", String::from_utf8_lossy(&out.stderr));
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert!(stdout.contains("FOUND target/package/demo-0.1.0.crate"));
 }
 
@@ -105,10 +110,10 @@ fn emulator_steps_run_before_the_cross_tests() {
     let version = text
         .find("docker run --rm --privileged tonistiigi/binfmt --version")
         .unwrap();
-    let test = text
+    let cross_step = text
         .find("name: Test the unpacked crate package under cross and QEMU")
         .unwrap();
     assert!(install < version);
-    assert!(version < test);
+    assert!(version < cross_step);
     assert!(text.contains("-lt 8"));
 }
