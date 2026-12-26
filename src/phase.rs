@@ -160,6 +160,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(target_pointer_width = "64")]
     fn a_size_beyond_32_bits_is_not_counted_as_1() {
         let n = (1_usize << 40) + 3;
         assert_eq!(reduce(1 << 20, 1 << 21, n), (1_usize << 41) % n);
@@ -167,6 +168,16 @@ mod tests {
         assert_eq!(reduce(5, 7, 0), 0);
         let (s, c) = exact(n / 4, n);
         assert!(s > 0.99 && c.abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_size_near_the_largest_32_bit_value_is_reduced() {
+        // Given a size of 2^32 - 5, which fits in every usize, when the product is reduced,
+        // then the square of n - 1 is reduced mod n, and small products are unchanged.
+        let n = u32::MAX as usize - 4;
+        assert_eq!(reduce(n - 1, n - 1, n), 1);
+        assert_eq!(reduce(5, 7, n), 35 % n);
+        assert_eq!(reduce(0, n - 1, n), 0);
     }
 
     #[test]
