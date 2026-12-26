@@ -17,6 +17,7 @@ import importlib
 import importlib.util
 import math
 import sys
+from typing import Any
 from pathlib import Path
 
 import mpmath as mp
@@ -27,7 +28,7 @@ OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
 FIXTURES = ROOT / "tests" / "fixtures"
 
 
-def load(name: str) -> object:
+def load(name: str) -> Any:
     """Import one oracle module of tools/oracle/ by its path."""
     spec = importlib.util.spec_from_file_location(name, ROOT / "tools" / "oracle" / f"{name}.py")
     assert spec is not None
@@ -55,13 +56,13 @@ windows = importlib.import_module("scipy.signal.windows")
 gen = load("gen_fixtures")
 load("gen_cross")
 load("gen_drw")
-mp.mp.dps = 40
+setattr(mp.mp, "dps", 40)
 ROWS: list[tuple[str, list[str], str, str]] = []
 
 
 def num(v: float) -> str:
     """Give a float with 17 significant digits."""
-    return f"{float(v):.17g}"
+    return f"{v:.17g}"
 
 
 def text(v: object) -> str:
@@ -100,7 +101,7 @@ def fixture_keys() -> set:
 KNOWN = fixture_keys()
 
 
-def add(name: str, args: list[object], oracle: object, upstream: object = None) -> None:
+def add(name: str, args: list[Any], oracle: Any, upstream: Any = None) -> None:
     """Add a row unless its inputs are in the fixtures."""
     texts = [text(a) for a in args]
     if (name, key_of(texts)) in KNOWN:
@@ -262,7 +263,7 @@ def rows_tone() -> None:
         add("tone", [n, 0.75, 0.37], f)
 
 
-def cov(x: float, s: float, tau: float) -> object:
+def cov(x: float, s: float, tau: float) -> Any:
     """Give the DRW covariance in mpmath."""
     return mp.mpf(s) ** 2 * mp.exp(-abs(mp.mpf(x)) / tau)
 
