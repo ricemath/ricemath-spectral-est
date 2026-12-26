@@ -13,3 +13,4 @@ Focused tests now pass in 0.036 seconds. Bibliography write and check pass. The 
 Go lint passes with zero issues. Full gate stopped in the language-function checker self-test; inspecting its clean-tree requirement.
 The gate found the old Go F32 coverage exception is now unnecessary. The first removal missed its backticks. Removed the matching row and will rerun both checks.
 The language coverage self-test now passes after the stale Go F32 exception was removed. Full gate rerun is in progress.
+Gate passed coverage, bibliography, formatting, Rust lint and C checks. It has reached the language-package checks.
