@@ -10,3 +10,5 @@ Added success and invalid-input tests for every new wrapper in both precisions. 
 Focused fixture and value/error tests pass. F3 passes. Lint found four slice-capacity hints; fixing those before the full gate.
 Edge tests caught absent fractional fields returned as NaN; mapped them to the pure Go zero fields and false flag. Fixed lint slice-capacity hints.
 Focused tests now pass in 0.036 seconds. Bibliography write and check pass. The full gate is running.
+Go lint passes with zero issues. Full gate stopped in the language-function checker self-test; inspecting its clean-tree requirement.
+The gate found the old Go F32 coverage exception is now unnecessary. Removed that stale documentation row; the checker and its self-test pass.
