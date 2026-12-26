@@ -4,14 +4,19 @@
 #[cfg(test)]
 mod common;
 
-use ricemath_spectral_est::drw::{
-    DampedRandomWalk, drw_covariance, drw_power, drw_structure_function,
+use ricemath_spectral_est::cross::{
+    coherence, cross_spectrum, cross_spectrum_scratch_len, periodogram, transfer_h1, transfer_h2,
 };
+use ricemath_spectral_est::drw::{
+    DampedRandomWalk, drw_covariance, drw_log_likelihood, drw_power, drw_structure_function,
+};
+use ricemath_spectral_est::lightcurve::{StructureEstimator, structure_function};
 use ricemath_spectral_est::{
     Complex, ComplexVariance, CosineWindow, Detrend, Error, Float, LombScargle, Scaling, Symmetry,
-    WelchOptions, WelchUncertainty, analytic_signal, coherent_gain, cosine_window, dpss,
-    false_alarm_probability, kaiser, lomb_scargle, noise_bandwidth, polar, stft, tone_frequency,
-    welch, welch_u,
+    Tapers, WelchOptions, WelchUncertainty, analytic_signal, coherent_gain, cosine_window, dpss,
+    false_alarm_probability, fast_scratch_len, kaiser, lomb_scargle, lomb_scargle_fast, multitaper,
+    multitaper_adaptive, multitaper_f_test, noise_bandwidth, polar, stft, tone_frequency, welch,
+    welch_u,
 };
 
 /// One fresh point: the function, its inputs, the oracle values and the upstream values.
@@ -674,4 +679,224 @@ fn f3_cgo_binds_the_functions_of_pure_go() {
             "go/cgo lacks {name}"
         );
     }
+}
+
+/// The bound of a fresh point: `rel` times the largest oracle value, and at least `rel`.
+#[cfg(test)]
+fn bound_of(p: &Point, rel64: f64, rel32: f64, single: bool) -> f64 {
+    let top = p.oracle.iter().fold(1.0_f64, |m, v| m.max(v.abs()));
+    (if single { rel32 } else { rel64 }) * top
+}
+
+#[cfg(test)]
+fn cross_setup<T: Float>(p: &Point) -> (T, Vec<T>, WelchOptions, Vec<T>, Vec<T>) {
+    let n: usize = p.args[1].parse().unwrap();
+    let mut window = vec![T::ZERO; n];
+    cosine_window(kind(p.args[3]), Symmetry::Periodic, &mut window).unwrap();
+    let options = WelchOptions {
+        overlap: p.args[2].parse().unwrap(),
+        detrend: if p.args[4] == "none" {
+            Detrend::None
+        } else {
+            Detrend::Constant
+        },
+        scaling: if p.args[5] == "density" {
+            Scaling::Density
+        } else {
+            Scaling::Spectrum
+        },
+    };
+    let rate = T::from_f64(p.args[0].parse().unwrap());
+    (rate, window, options, floats(p.args[6]), floats(p.args[7]))
+}
+
+#[cfg(test)]
+fn cross_family<T: Float>() {
+    let single = eps::<T>() > 1e-10;
+    for p in points("cross_spectrum") {
+        let (rate, w, o, x, y) = cross_setup::<T>(&p);
+        let bins = w.len() / 2 + 1;
+        let mut out = vec![Complex::ZERO; bins];
+        let mut scratch = vec![T::ZERO; cross_spectrum_scratch_len::<T>(w.len()).unwrap()];
+        cross_spectrum(&x, &y, rate, &w, o, &mut out, &mut scratch).unwrap();
+        let flat: Vec<T> = out
+            .iter()
+            .map(|v| v.re)
+            .chain(out.iter().map(|v| v.im))
+            .collect();
+        compare(&p, &flat, bound_of(&p, 1e-10, 2e-4, single));
+    }
+    for p in points("coherence") {
+        let (rate, w, o, x, y) = cross_setup::<T>(&p);
+        let mut out = vec![T::ZERO; w.len() / 2 + 1];
+        let mut scratch = vec![T::ZERO; cross_spectrum_scratch_len::<T>(w.len()).unwrap()];
+        coherence(&x, &y, rate, &w, o, &mut out, &mut scratch).unwrap();
+        compare(&p, &out, if single { 2e-3 } else { 1e-9 });
+    }
+    for (name, h2) in [("transfer_h1", false), ("transfer_h2", true)] {
+        for p in points(name) {
+            let (rate, w, o, x, y) = cross_setup::<T>(&p);
+            let mut out = vec![Complex::ZERO; w.len() / 2 + 1];
+            let mut scratch = vec![T::ZERO; cross_spectrum_scratch_len::<T>(w.len()).unwrap()];
+            if h2 {
+                transfer_h2(&x, &y, rate, &w, o, &mut out, &mut scratch).unwrap();
+            } else {
+                transfer_h1(&x, &y, rate, &w, o, &mut out, &mut scratch).unwrap();
+            }
+            let flat: Vec<T> = out
+                .iter()
+                .map(|v| v.re)
+                .chain(out.iter().map(|v| v.im))
+                .collect();
+            compare(&p, &flat, bound_of(&p, 1e-9, 5e-3, single));
+        }
+    }
+    for p in points("periodogram") {
+        let n: usize = p.args[1].parse().unwrap();
+        let mut w = vec![T::ZERO; n];
+        cosine_window(kind(p.args[2]), Symmetry::Periodic, &mut w).unwrap();
+        let detrend = if p.args[3] == "none" {
+            Detrend::None
+        } else {
+            Detrend::Constant
+        };
+        let scaling = if p.args[4] == "density" {
+            Scaling::Density
+        } else {
+            Scaling::Spectrum
+        };
+        let x = floats::<T>(p.args[5]);
+        let mut out = vec![T::ZERO; n / 2 + 1];
+        let mut scratch = vec![T::ZERO; 8 * n + 16];
+        let rate = T::from_f64(p.args[0].parse().unwrap());
+        periodogram(&x, rate, &w, scaling, detrend, &mut out, &mut scratch).unwrap();
+        compare(&p, &out, bound_of(&p, 1e-10, 2e-4, single));
+    }
+}
+
+#[test]
+fn fresh_cross_family_f64() {
+    cross_family::<f64>();
+}
+
+#[test]
+fn fresh_cross_family_f32() {
+    cross_family::<f32>();
+}
+
+#[cfg(test)]
+fn multitapers<T: Float>() {
+    let single = eps::<T>() > 1e-10;
+    for name in ["multitaper", "multitaper_adaptive", "multitaper_f_test"] {
+        for p in points(name) {
+            let x = floats::<T>(p.args[3]);
+            let n = x.len();
+            let t = Tapers {
+                half_bandwidth: T::from_f64(p.args[1].parse().unwrap()),
+                count: p.args[2].parse().unwrap(),
+            };
+            let rate = T::from_f64(p.args[0].parse().unwrap());
+            let mut out = vec![T::ZERO; n / 2 + 1];
+            let mut scratch = vec![0.0; t.count * (n + 4) + 5 * n];
+            match name {
+                "multitaper" => multitaper(&x, rate, t, &mut out, &mut scratch),
+                "multitaper_adaptive" => multitaper_adaptive(&x, rate, t, &mut out, &mut scratch),
+                _ => multitaper_f_test(&x, rate, t, &mut out, &mut scratch),
+            }
+            .unwrap();
+            let rel = if name == "multitaper_f_test" {
+                1e-7
+            } else {
+                1e-9
+            };
+            compare(&p, &out, bound_of(&p, rel, 2e-3, single));
+        }
+    }
+}
+
+#[test]
+fn fresh_multitaper_family_f64() {
+    multitapers::<f64>();
+}
+
+#[test]
+fn fresh_multitaper_family_f32() {
+    multitapers::<f32>();
+}
+
+#[cfg(test)]
+fn fast_lomb<T: Float>() {
+    for p in points("lomb_scargle_fast") {
+        let o = LombScargle {
+            terms: p.args[0].parse().unwrap(),
+            fit_mean: p.args[1] == "1",
+        };
+        let (t, y, s, f) = (
+            floats::<T>(p.args[2]),
+            floats::<T>(p.args[3]),
+            floats::<T>(p.args[4]),
+            floats::<T>(p.args[5]),
+        );
+        let mut out = vec![T::ZERO; f.len()];
+        let mut scratch = vec![0.0; fast_scratch_len(f.len(), o).unwrap()];
+        lomb_scargle_fast(&t, &y, &s, &f, o, &mut out, &mut scratch).unwrap();
+        // The fast form is an approximation of the fit: the bound is that of the approximation.
+        compare(&p, &out, if eps::<T>() > 1e-10 { 5e-3 } else { 1e-5 });
+    }
+}
+
+#[test]
+fn fresh_lomb_scargle_fast_f64() {
+    fast_lomb::<f64>();
+}
+
+#[test]
+fn fresh_lomb_scargle_fast_f32() {
+    fast_lomb::<f32>();
+}
+
+#[cfg(test)]
+fn structure_and_likelihood<T: Float>() {
+    let single = eps::<T>() > 1e-10;
+    for p in points("structure_function") {
+        let est = if p.args[0] == "rms" {
+            StructureEstimator::RootMeanSquare
+        } else {
+            StructureEstimator::MeanAbsolute
+        };
+        let (t, y, s, e) = (
+            floats::<T>(p.args[1]),
+            floats::<T>(p.args[2]),
+            floats::<T>(p.args[3]),
+            floats::<T>(p.args[4]),
+        );
+        let m = e.len() - 1;
+        let (mut sq, mut pairs, mut work) = (vec![T::ZERO; m], vec![0_u64; m], vec![0.0; 3 * m]);
+        structure_function(&t, &y, &s, &e, est, &mut sq, &mut pairs, &mut work).unwrap();
+        compare(&p, &sq, bound_of(&p, 1e-10, 1e-4, single));
+    }
+    for p in points("drw_log_likelihood") {
+        let (t, y, s) = (
+            floats::<T>(p.args[0]),
+            floats::<T>(p.args[1]),
+            floats::<T>(p.args[2]),
+        );
+        let walk = DampedRandomWalk {
+            std_dev: T::from_f64(p.args[4].parse().unwrap()),
+            tau: T::from_f64(p.args[5].parse().unwrap()),
+        };
+        let mean = T::from_f64(p.args[3].parse().unwrap());
+        let got = drw_log_likelihood(&t, &y, &s, mean, walk).unwrap();
+        compare(&p, &[got], bound_of(&p, 1e-9, 1e-4, single));
+    }
+}
+
+#[test]
+fn fresh_structure_function_and_drw_likelihood_f64() {
+    structure_and_likelihood::<f64>();
+}
+
+#[test]
+fn fresh_structure_function_and_drw_likelihood_f32() {
+    structure_and_likelihood::<f32>();
 }
