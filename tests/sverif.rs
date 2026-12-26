@@ -950,7 +950,7 @@ fn d3_1_range_ends_of_the_scratch_and_option_limits() {
 
 #[test]
 fn d4_1_rectangular_is_one_and_hann_overlap_adds_to_a_constant() {
-    let mut w = vec![0.0; 16];
+    let mut w = vec![0.0_f64; 16];
     cosine_window(CosineWindow::Rectangular, Symmetry::Periodic, &mut w).unwrap();
     assert!(w.iter().all(|v| *v == 1.0));
     cosine_window(CosineWindow::Hann, Symmetry::Periodic, &mut w).unwrap();
@@ -1084,8 +1084,8 @@ fn d4_16_drw_properties() {
         tau: 2.0,
     };
     assert_eq!(drw_covariance(0.0, w).unwrap(), 2.25);
-    let mut last_c = 3.0;
-    let mut last_p = 100.0;
+    let mut last_c = 3.0_f64;
+    let mut last_p = 100.0_f64;
     for k in 1..30 {
         let l = f64::from(k) * 0.4;
         let c = drw_covariance(l, w).unwrap();

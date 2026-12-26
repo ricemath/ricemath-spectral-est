@@ -16,7 +16,7 @@ Scope of this run: the run had a limit of 40 minutes, so many statements were no
 | D1.6 | yes | all names found as `pub fn/struct/enum/trait` in src/; every `pub fn` of src/*.rs is in a spec `functions` list (script over spec/*.yaml) |
 | D1.7 | yes | all names found as `pub fn/struct/enum/trait` in src/; every `pub fn` of src/*.rs is in a spec `functions` list (script over spec/*.yaml) |
 | D1.8 | yes | structure_function, interpolated_cross_correlation, discrete_correlation, excess_variance found in src/lightcurve.rs |
-| D1.9 | no | doc finding F5: `correlation_interval` exists in src and C/wasm/Go/Python, PLAN.md says "still to do" |
+| D1.9 | yes | F5 closed: PLAN.md lists `correlation_interval` as done and says C, wasm, Go and Python bind `drw` and `lightcurve`. Before: `correlation_interval` exists in src and C/wasm/Go/Python, PLAN.md says "still to do" |
 | D1.10 | yes | all names found as `pub fn/struct/enum/trait` in src/; every `pub fn` of src/*.rs is in a spec `functions` list (script over spec/*.yaml) |
 | D1.11 | yes | src/lib.rs `pub use` lines hold Complex, ComplexVariance, Polar, CosineWindow, Symmetry, Error, Float |
 | D1.12 | yes | src/lib.rs:20-25: `pub mod cross`, `pub mod drw`, `pub mod lightcurve`; the rest are `mod` with `pub use` |
@@ -33,28 +33,28 @@ Scope of this run: the run had a limit of 40 minutes, so many statements were no
 | D2.4 | SKIPPED | coherent_gain and noise_bandwidth on fresh windows: only hand-sized checks in d3_2_window_figures_error_paths |
 | D2.5 | yes | tests/sverif.rs::fresh_polar_f64, fresh_polar_f32 (8 fresh points, mpmath first derivative) |
 | D2.6 | yes | tests/sverif.rs::fresh_welch_f64, fresh_welch_f32 (4 points: mpmath direct sum and scipy; welch_u value bits equal welch) |
-| D2.7 | SKIPPED | periodogram has no fresh point in this run |
-| D2.8 | SKIPPED | cross_spectrum, coherence, transfer_h1, transfer_h2 have no fresh point in this run |
+| D2.7 | yes | tests/sverif.rs::fresh_cross_family_f64, fresh_cross_family_f32: 3 fresh points (tests/sverif/generated/fresh_points.tsv, route O gen_cross.py) |
+| D2.8 | yes | tests/sverif.rs::fresh_cross_family_f64, fresh_cross_family_f32: 3 fresh points each for cross_spectrum, coherence, transfer_h1, transfer_h2 (route O gen_cross.py) |
 | D2.9 | yes | tests/sverif.rs::fresh_stft_and_analytic_signal_f64, _f32 (2 points, frame count asserted) |
 | D2.10 | yes | tests/sverif.rs::fresh_stft_and_analytic_signal_f64, _f32 (lengths 3, 10, 31, 64 vs scipy.signal.hilbert) |
-| D2.11 | SKIPPED | multitaper family has no fresh point in this run |
+| D2.11 | yes | tests/sverif.rs::fresh_multitaper_family_f64, fresh_multitaper_family_f32: 3 fresh points each for multitaper, multitaper_adaptive, multitaper_f_test (Thomson formulas; upstream scipy dpss) |
 | D2.12 | yes | tests/sverif.rs::fresh_uneven_f64, _f32 (terms 3 and 4, fit_mean 1 and 0, weighted) |
-| D2.13 | SKIPPED | lomb_scargle_fast not compared in this run |
+| D2.13 | yes | tests/sverif.rs::fresh_lomb_scargle_fast_f64, fresh_lomb_scargle_fast_f32: 3 fresh points against the weighted least-squares oracle; bound 1e-5 (f64), 5e-3 (f32) as the fast form is an approximation |
 | D2.14 | yes | tests/sverif.rs::fresh_uneven_f64, _f32 (4 points vs mpmath betainc) |
 | D2.15 | SKIPPED | tone_frequency part holds: fresh_tone_f64, fresh_tone_f32 (4 points incl. -0.4999 and 0.5-2^-12); naff not checked |
 | D2.16 | yes | tests/sverif.rs::fresh_drw_formulas (12 points, mpmath) |
-| D2.17 | SKIPPED | not checked in this run (time limit) |
+| D2.17 | SKIPPED | drw_log_likelihood has 3 fresh points (fresh_structure_function_and_drw_likelihood_f64/f32, dense matrix oracle of gen_drw.py); drw_fit_mean and drw_simulate not checked |
 | D2.18 | SKIPPED | not checked in this run (time limit) |
-| D2.19 | SKIPPED | not checked in this run (time limit) |
+| D2.19 | SKIPPED | structure_function has 3 fresh points (fresh_structure_function_and_drw_likelihood_f64/f32); the constant-series -2v check, interpolated_cross_correlation and discrete_correlation not checked |
 | D2.20 | SKIPPED | not checked in this run (time limit) |
 | D2.21 | SKIPPED | not checked in this run (time limit) |
-| D3.1 | SKIPPED | only the ends of kaiser beta, dpss, false_alarm_probability terms and samples were called (d3_*) |
+| D3.1 | SKIPPED | range ends called in d3_1_range_ends_of_the_scratch_and_option_limits: terms 0, 1, 4, 5, count 1 and 2 of fast_scratch_len, welch overlap n-1 and n; the other range_note limits not called |
 | D3.2 | yes | tests/sverif.rs::d3_2_nonfinite_floats_name_the_argument: NaN, +inf, -inf for kaiser, dpss, polar, false_alarm_probability, drw_covariance, drw_power (6 of 12+ functions) |
 | D3.3 | SKIPPED | not checked in this run (time limit) |
-| D3.4 | SKIPPED | noise_bandwidth zero sum gives InvalidInput naming window (spec window_figures says "nonzero sum"); other Overflow calls not made |
+| D3.4 | SKIPPED | multitaper with x = 1e200 gives Overflow (d3_4_overflow_is_returned_for_a_result_that_does_not_fit); noise_bandwidth zero sum gives InvalidInput (spec says nonzero sum); multitaper_f_test and dpss Overflow calls not made |
 | D3.5 | yes | tests/sverif.rs::d3_5_and_d3_6_length_and_input_errors |
 | D3.6 | yes | tests/sverif.rs::d3_5_and_d3_6_length_and_input_errors (kaiser(-1) names beta) |
-| D3.7 | no | F2: no function of src/ returns `Error::Write`; `grep -rn "Error::Write\/Self::Write" src` -> only src/error.rs:44; tests/sverif.rs::f2_error_write_is_reachable |
+| D3.7 | yes | F2 closed: `Error::Write` doc says no function returns it (src/error.rs); tests/sverif.rs::f2_error_write_is_documented_as_unreachable. Before: no function of src/ returns `Error::Write`; `grep -rn "Error::Write\/Self::Write" src` -> only src/error.rs:44; tests/sverif.rs::f2_error_write_is_reachable |
 | D3.8 | SKIPPED | kaiser out unchanged is checked in d3_2_nonfinite_floats_name_the_argument; dpss, multitaper, lomb_scargle, structure_function not checked |
 | D3.9 | SKIPPED | not checked in this run (time limit) |
 | D3.10 | yes | tests/sverif.rs::d3_10_one_point_windows_are_one_and_symmetric_halves_match (6 kinds, both symmetries; halves equal bits for n 2, 7, 64, 129) |
@@ -68,22 +68,22 @@ Scope of this run: the run had a limit of 40 minutes, so many statements were no
 | D3.18 | SKIPPED | not checked in this run (time limit) |
 | D3.19 | SKIPPED | drw tau and std_dev of 0 or negative give an error (d3_19_drw_rejects_bad_parameters); the name of the argument and the time order are not checked |
 | D3.20 | SKIPPED | not checked in this run (time limit) |
-| D4.1 | SKIPPED | not checked in this run (time limit) |
+| D4.1 | yes | tests/sverif.rs::d4_1_rectangular_is_one_and_hann_overlap_adds_to_a_constant |
 | D4.2 | yes | tests/sverif.rs::d4_2_kaiser_properties |
-| D4.3 | SKIPPED | not checked in this run (time limit) |
-| D4.4 | SKIPPED | not checked in this run (time limit) |
+| D4.3 | yes | tests/sverif.rs::d4_3_dpss_tapers_are_orthonormal_and_ratios_fall |
+| D4.4 | yes | tests/sverif.rs::d4_4_to_d4_8_welch_and_cross_properties (Parseval, one rectangular segment) |
 | D4.5 | SKIPPED | not checked in this run (time limit) |
-| D4.6 | SKIPPED | not checked in this run (time limit) |
-| D4.7 | SKIPPED | not checked in this run (time limit) |
-| D4.8 | SKIPPED | not checked in this run (time limit) |
+| D4.6 | SKIPPED | welch power times 4 for a scale of 2 and coherence of a scaled copy is 1 (d4_4_to_d4_8_welch_and_cross_properties); coherence of two different scalings not compared |
+| D4.7 | SKIPPED | coherence in [0, 1], 1 for a scaled copy and transfer_h1 equals transfer_h2 (d4_4_to_d4_8_welch_and_cross_properties); a delayed copy not checked |
+| D4.8 | SKIPPED | cross_spectrum(x, x) is real and equals welch (d4_4_to_d4_8_welch_and_cross_properties); the phase of a delay not checked |
 | D4.9 | SKIPPED | real part equals input (d4_9_analytic_real_part_is_input, n 3 to 100); orthogonality and spectrum not checked |
 | D4.10 | SKIPPED | not checked in this run (time limit) |
 | D4.11 | SKIPPED | not checked in this run (time limit) |
 | D4.12 | SKIPPED | not checked in this run (time limit) |
-| D4.13 | SKIPPED | not checked in this run (time limit) |
-| D4.14 | SKIPPED | not checked in this run (time limit) |
+| D4.13 | SKIPPED | range [0, 1], shift of t, constant added, order of frequencies (d4_13_and_d4_14_lomb_scargle_properties); the pure sinusoid peak not checked |
+| D4.14 | yes | tests/sverif.rs::d4_13_and_d4_14_lomb_scargle_properties (non-increasing in power and samples, in [0, 1]) |
 | D4.15 | SKIPPED | not checked in this run (time limit) |
-| D4.16 | SKIPPED | not checked in this run (time limit) |
+| D4.16 | yes | tests/sverif.rs::d4_16_drw_properties |
 | D4.17 | SKIPPED | not checked in this run (time limit) |
 | D4.18 | SKIPPED | not checked in this run (time limit) |
 | D4.19 | SKIPPED | not checked in this run (time limit) |
@@ -129,9 +129,9 @@ Scope of this run: the run had a limit of 40 minutes, so many statements were no
 | Id | Grade | Statement | Proof |
 |---|---|---|---|
 | F1 | C | D2.2, D2.21 | `kaiser(20.0, out of 64)`: at one point of the window the oracle (mpmath I0 ratio, exact r) gives 0.8188040362574369 and the crate gives 0.818804036257434 (2.9e-15, 13 eps; the fixture route allows 8 eps). scipy is 1.6e-15 from the oracle at the worst point. Test `f1_kaiser_large_beta_meets_the_route_tolerance`. Other points (beta 0.5, 2.5, 8.6) pass at 8 eps; f32 passes. |
-| F2 | B | D3.7 | `grep -rn "Error::Write\|Self::Write" src` returns only src/error.rs:44 (the Display line). No public function returns the variant, and its doc says "The writer that the caller gave reported an error" with no writer in the API. Test `f2_error_write_is_reachable`. |
+| F2 | B | D3.7 | `grep -rn "Error::Write\|Self::Write" src` returns only src/error.rs:44 (the Display line). No public function returns the variant, and its doc says "The writer that the caller gave reported an error" with no writer in the API. Fixed in SVERIF-FIX-3: the doc now says so; test `f2_error_write_is_documented_as_unreachable`. |
 | F3 | C | D5.10 | go/cgo/spectralestcgo.go defines no Periodogram, CrossSpectrum, Coherence, TransferH1, TransferH2, CrossSpectrumScratchLen, Drw*, BendingPowerLaw, BrokenPowerLaw, StructureFunction, InterpolatedCrossCorrelation, DiscreteCorrelation, ExcessVarianceOf or CorrelationIntervalOf; Go pure and the C header have them. Not known whether an open row adds them (D5.16): the owner can drop this finding. Test `f3_cgo_binds_the_functions_of_pure_go`. |
-| F4 | B | all SKIPPED | The statements marked SKIPPED in the table: not checked in this run. Group finding. |
+| F4 | B | all SKIPPED | The statements still marked SKIPPED in the table: not checked. SVERIF-FIX-3 closed D2.7, D2.8, D2.11, D2.13, D4.1, D4.3, D4.4, D4.14 and D4.16, and part of D2.17, D2.19, D3.1, D3.4, D4.6, D4.7, D4.8 and D4.13. Group finding. |
 | F5 | B | D1.9 | PLAN.md says `correlation_interval` is still to do and `drw` is "Rust only for now"; the C header, wasm, Go and Python bind them and `correlation_interval` is in src/lightcurve.rs and in spec. Doc drift. |
 
 Not findings (checked, hold): `welch_u` value bits equal `welch`, and a zero `std_dev` gives zero uncertainty, at 4 fresh points in f64 and f32. `false_alarm_probability` with `samples` not above `2 terms + fit_mean` gives `Error::Length` naming `samples` (the dod text says an error naming `samples`, so it holds).
