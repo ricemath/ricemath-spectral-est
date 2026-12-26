@@ -58,8 +58,8 @@ signal = importlib.import_module("scipy.signal")
 windows = importlib.import_module("scipy.signal.windows")
 
 gen = load("gen_fixtures")
-load("gen_cross")
-load("gen_drw")
+cross = load("gen_cross")
+drwgen = load("gen_drw")
 mp.mp.dps = 40
 ROWS: list[tuple[str, list[str], str, str]] = []
 
@@ -318,6 +318,124 @@ def rows_drw() -> None:
         )
 
 
+def chance_list(seed: int, n: int, low: float, high: float) -> list[float]:
+    """Give n repeatable values, multiples of 1/64, so that they are exact in f32."""
+    r = np.random.default_rng(seed)
+    return [float(round(64 * v) / 64) for v in r.uniform(low, high, n)]
+
+
+def rows_cross() -> None:
+    """Add the rows of periodogram, cross_spectrum, coherence, transfer_h1 and transfer_h2."""
+    # Route O: the direct sums of tools/oracle/gen_cross.py (mpmath, 40 digits).
+    setups = (
+        (8, 40, 4, "hann", "constant", "density"),
+        (10, 45, 0, "rectangular", "none", "spectrum"),
+        (7, 33, 3, "hann", "none", "density"),
+    )
+    for i, (n, length, overlap, kind, detrend, scaling) in enumerate(setups):
+        x = chance_list(100 + i, length, -2, 2)
+        y = [round(64 * (0.5 * a + b)) / 64 for a, b in zip(x, chance_list(200 + i, length, -1, 1), strict=True)]
+        rate = 4.0
+        c = cross.Setup(mp.mpf(rate), n, overlap, kind, detrend, scaling)
+        r = cross.spectra(x, y, c)
+        args = [rate, n, overlap, kind, detrend, scaling, x, y]
+        add("cross_spectrum", args, [float(v[2].real) for v in r] + [float(v[2].imag) for v in r])
+        tiny = mp.mpf(10) ** -25 * max(*(v[3] for v in r), *(v[4] for v in r))
+        ok = [v[3] > tiny and v[4] > tiny for v in r]
+        add("coherence", args, [float(abs(v[5]) ** 2 / (v[3] * v[4])) if o else 0.0 for v, o in zip(r, ok, strict=True)])
+        h1 = [v[5] / v[3] if o else mp.mpc(0) for v, o in zip(r, ok, strict=True)]
+        h2 = [v[4] / mp.conj(v[5]) if o else mp.mpc(0) for v, o in zip(r, ok, strict=True)]
+        add("transfer_h1", args, [float(v.real) for v in h1] + [float(v.imag) for v in h1])
+        add("transfer_h2", args, [float(v.real) for v in h2] + [float(v.imag) for v in h2])
+        # periodogram: one segment of the whole input.
+        one = cross.spectra(x[:n], y[:n], cross.Setup(mp.mpf(rate), n, 0, kind, detrend, scaling))
+        add("periodogram", [rate, n, kind, detrend, scaling, x[:n]], [float(v[0]) for v in one])
+
+
+def rows_multitaper() -> None:
+    """Add the rows of multitaper, multitaper_adaptive and multitaper_f_test."""
+    # Route O: Thomson 1982 formulas in numpy, as tools/oracle/gen_fixtures.py; upstream is the same.
+    rate = 4.0
+    for n, half, count in ((24, 2.5, 4), (41, 3.0, 5), (50, 4.0, 6)):
+        x = np.array(chance_list(300 + n, n, -3, 3))
+        tapers_, ratios = windows.dpss(n, half, count, return_ratios=True)
+        inner = np.fft.rfft(tapers_ * x, axis=1)
+        single = np.abs(inner) ** 2 / rate
+        args = [rate, half, count, list(x)]
+        add("multitaper", args, single.mean(axis=0), single.mean(axis=0))
+        noise = float(np.mean(x**2)) / rate
+        sm = single[:2].mean(axis=0)
+        lam = ratios[:, None]
+        for _ in range(2000):
+            wt = lam * sm**2 / (lam * sm + (1 - lam) * noise) ** 2
+            sm = (wt * single).sum(axis=0) / wt.sum(axis=0)
+        add("multitaper_adaptive", args, sm, sm)
+        flat = tapers_.sum(axis=1)[:, None]
+        line = (flat * inner).sum(axis=0) / (flat**2).sum()
+        rest = (np.abs(inner - line * flat) ** 2).sum(axis=0)
+        test = (count - 1) * np.abs(line) ** 2 * (flat**2).sum() / rest
+        add("multitaper_f_test", args, test, test)
+
+
+def rows_lomb_scargle_fast() -> None:
+    """Add the rows of lomb_scargle_fast."""
+    # Route O: the weighted least-squares fit of lomb_scargle (the fast form is an approximation).
+    t = sorted(float(v) for v in np.round(np.random.default_rng(7).uniform(0, 30, 60) * 64) / 64)
+    y = [round(64 * (1.5 + math.sin(1.1 * v))) / 64 for v in t]
+    for terms, mean, step in ((1, 1, 0.01), (2, 0, 0.0125), (3, 1, 0.015625)):
+        errors = [0.25] * len(t)
+        w = 1 / np.array(errors)
+        freqs = [0.03125 + step * k for k in range(24)]
+        power = []
+        for f in freqs:
+            waves = [
+                g(2 * np.pi * (j + 1) * f * np.array(t))
+                for j in range(terms)
+                for g in (np.cos, np.sin)
+            ]
+            base = [np.ones(len(t))] if mean else []
+            chi = [gen.misfit(m, w, np.array(y)) for m in (base, base + waves)]
+            power.append(float(1 - chi[1] / chi[0]))
+        add("lomb_scargle_fast", [terms, mean, t, y, errors, freqs], power)
+
+
+def rows_structure_function() -> None:
+    """Add the rows of structure_function."""
+    # Route O: the definition (Kozlowski 2016, Eq. 7 and 9) in mpmath.
+    for seed, n, est in ((11, 18, "rms"), (12, 25, "abs"), (13, 14, "rms")):
+        t = sorted({float(v) for v in np.round(np.random.default_rng(seed).uniform(0, 20, n) * 4) / 4})
+        y = chance_list(seed + 50, len(t), -2, 2)
+        s = [0.125 + (i % 3) / 8 for i in range(len(t))]
+        edges = [0.1, 1.1, 3.1, 7.1, 25.1]
+        out = []
+        for k in range(len(edges) - 1):
+            ds, ns = [], []
+            for i in range(len(t)):
+                for j in range(i + 1, len(t)):
+                    if edges[k] <= abs(t[j] - t[i]) < edges[k + 1]:
+                        ds.append(mp.mpf(y[j]) - mp.mpf(y[i]))
+                        ns.append(mp.mpf(s[i]) ** 2 + mp.mpf(s[j]) ** 2)
+            if not ds:
+                out.append(0.0)
+            elif est == "rms":
+                out.append(float(sum(d * d for d in ds) / len(ds) - sum(ns) / len(ns)))
+            else:
+                a = sum(abs(d) for d in ds) / len(ds)
+                out.append(float(mp.pi / 2 * a * a - sum(ns) / len(ns)))
+        add("structure_function", [est, t, y, s, edges], out)
+
+
+def rows_drw_log_likelihood() -> None:
+    """Add the rows of drw_log_likelihood."""
+    # Route O: the dense covariance matrix of tools/oracle/gen_drw.py in mpmath.
+    for seed, n, sigma, tau, mean in ((21, 6, 0.75, 2.5, 0.5), (22, 9, 1.25, 0.5, -0.25), (23, 12, 0.5, 8.0, 1.0)):
+        t = sorted({float(v) for v in np.round(np.random.default_rng(seed).uniform(0, 15, n) * 8) / 8})
+        y = chance_list(seed + 50, len(t), -2, 2)
+        s = [0.125 + (i % 4) / 16 for i in range(len(t))]
+        case = drwgen.Case(t, y, s, mp.mpf(mean), sigma, tau)
+        add("drw_log_likelihood", [t, y, s, mean, sigma, tau], float(drwgen.dense_ll(case)))
+
+
 def main() -> None:
     """Make every group of rows and write the file."""
     rows_cosine_window()
@@ -331,6 +449,11 @@ def main() -> None:
     rows_false_alarm_probability()
     rows_tone()
     rows_drw()
+    rows_cross()
+    rows_multitaper()
+    rows_lomb_scargle_fast()
+    rows_structure_function()
+    rows_drw_log_likelihood()
     version = f"{mp.__version__} upstream scipy {scipy.__version__}"
     today = dt.datetime.now(tz=dt.UTC).date()
     head = f"# generator: tools/sverif/fresh_points.py {today} mpmath {version}"
