@@ -1,10 +1,12 @@
 I will check the cgo surface against the pure Go and C APIs.
 I will first enable the F3 test and add fixture and error parity tests.
 I will bind the missing functions within go/cgo and run the project gate.
-Enabled F3 and extended it to every requested function and F32 twin; it fails on Periodogram as expected.
+Enabled F3 and extended it to every requested function and F32 twin; it fails on CrossSpectrumScratchLen as expected.
 Checked C records and pure Go signatures. Implementing f64 and f32 wrappers with staged pair buffers.
 Added wrappers for the full requested API in both precisions. Next: fixture replay, bad arguments, and staged-output tests.
 - 2026-12-26T23:54:39Z launcher: no commit for 60 s; 184 s elapsed. Files changed so far: docs/worker-notes/demand-3c9ddfddecc2451281a7ae4bf706ce59.md, go/cgo/spectralestcgo.go, tests/sverif.rs.
 Fixture replay now covers every cross.tsv and drw.tsv row in f64 and f32, using each implementation scratch-size helper.
 Added success and invalid-input tests for every new wrapper in both precisions. Added all interpolation modes and both structure estimators.
 Focused fixture and value/error tests pass. F3 passes. Lint found four slice-capacity hints; fixing those before the full gate.
+Edge tests caught absent fractional fields returned as NaN; mapped them to the pure Go zero fields and false flag. Fixed lint slice-capacity hints.
+Focused tests now pass in 0.036 seconds. Bibliography write and check pass. The full gate is running.
