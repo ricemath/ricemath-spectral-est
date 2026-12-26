@@ -9,3 +9,4 @@ ignored F1-F3 fail as expected; writing report+followups
 - 2026-12-26T21:53:40Z launcher: no commit for 60 s; 395 s elapsed. Files changed so far: docs/worker-notes/demand-5a3bb7c94c8c4a159c3ff1d5e38c2d8a.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
 generator ruff-clean; gate3 running; then report+followups
 - 2026-12-26T21:55:11Z launcher: no commit for 60 s; 485 s elapsed. Files changed so far: docs/worker-notes/demand-5a3bb7c94c8c4a159c3ff1d5e38c2d8a.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+- 2026-12-26T21:57:43Z launcher: no commit for 60 s; 638 s elapsed. Files changed so far: docs/sverif/followups.md, docs/worker-notes/demand-5a3bb7c94c8c4a159c3ff1d5e38c2d8a.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
