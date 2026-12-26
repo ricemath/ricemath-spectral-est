@@ -21,6 +21,7 @@ exclude = [
   "tests/release_files.rs",
   "tests/shared_workflows.rs",
   "tests/tool_present/",
+  "tests/user_pages.rs",
   "tests/validation_report_coverage.rs",
 ]
 

@@ -185,6 +185,8 @@ def main() -> int:
     if "--self-test" in sys.argv:
         self_test()
         return 0
+    if user_pages():
+        return 1
     ref = reference((ROOT / "docs/pages/functions.md").read_text())
     bad = 0
     for page in PAGES:
@@ -192,7 +194,7 @@ def main() -> int:
             print(f"{page}: {problem}")
             bad += 1
     print("pages ok" if not bad else f"{bad} problem(s)")
-    return 1 if bad or user_pages() else 0
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":
