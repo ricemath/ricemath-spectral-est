@@ -1070,6 +1070,10 @@ func extendedFixtures[T se.Float](t *testing.T, a extendedAPI[T]) {
 	t.Helper()
 	for _, file := range []string{"cross", "drw"} {
 		for i, row := range extendedRows(t, file) {
+			// splitmix tests the private generator, which has no public binding.
+			if file == "drw" && row[0] == "splitmix" {
+				continue
+			}
 			t.Run(fmt.Sprintf("%s/%s/%d", file, row[0], i), func(t *testing.T) {
 				r := fixtureRow{Args: strings.Split(row[1], ";"), Error: row[2], Value: row[3], Scale: row[4]}
 				call := drwReplay[T]
@@ -1096,3 +1100,189 @@ func extendedFixtures[T se.Float](t *testing.T, a extendedAPI[T]) {
 
 func TestCgoCrossAndDrwFixturesF64(t *testing.T) { extendedFixtures(t, extended64()) }
 func TestCgoCrossAndDrwFixturesF32(t *testing.T) { extendedFixtures(t, extended32()) }
+
+// extendedCall runs the same input with either implementation.
+type extendedCall[T se.Float] struct {
+	name string
+	call func(extendedAPI[T]) ([]T, error)
+}
+
+func extendedCrossCalls[T se.Float](bad bool) []extendedCall[T] {
+	x, window := signal[T](16), []T{1, 1, 1, 1}
+	rate := T(2)
+	if bad {
+		rate = -1
+	}
+	opts := se.WelchOptions{Detrend: se.DetrendNone, Scaling: se.ScalingDensity}
+	complexCall := func(pick func(extendedAPI[T]) func([]T, []T, T, []T, se.WelchOptions, []se.Complex[T], []T) (int, error)) func(extendedAPI[T]) ([]T, error) {
+		return func(a extendedAPI[T]) ([]T, error) {
+			n, _ := a.scratch(len(window))
+			out := make([]se.Complex[T], 3)
+			count, err := pick(a)(x, x, rate, window, opts, out, make([]T, n))
+			return append(flatten(out), T(count)), err
+		}
+	}
+	return []extendedCall[T]{
+		{"periodogram", func(a extendedAPI[T]) ([]T, error) {
+			out := make([]T, 3)
+			err := a.periodogram(x[:4], rate, window, opts.Scaling, opts.Detrend, out, make([]T, 7*len(window)))
+			return out, err
+		}},
+		{"cross", complexCall(func(a extendedAPI[T]) func([]T, []T, T, []T, se.WelchOptions, []se.Complex[T], []T) (int, error) {
+			return a.cross
+		})},
+		{"h1", complexCall(func(a extendedAPI[T]) func([]T, []T, T, []T, se.WelchOptions, []se.Complex[T], []T) (int, error) {
+			return a.h1
+		})},
+		{"h2", complexCall(func(a extendedAPI[T]) func([]T, []T, T, []T, se.WelchOptions, []se.Complex[T], []T) (int, error) {
+			return a.h2
+		})},
+		{"coherence", func(a extendedAPI[T]) ([]T, error) {
+			n, _ := a.scratch(len(window))
+			out := make([]T, 3)
+			count, err := a.coherence(x, x, rate, window, opts, out, make([]T, n))
+			return append(out, T(count)), err
+		}},
+	}
+}
+
+func extendedModelCalls[T se.Float](bad bool) []extendedCall[T] {
+	walk := se.DampedRandomWalk[T]{StdDev: 2, Tau: 3}
+	if bad {
+		walk.Tau = -1
+	}
+	calls := make([]extendedCall[T], 0, 6)
+	models := []func(extendedAPI[T]) func(T, se.DampedRandomWalk[T]) (T, error){
+		func(a extendedAPI[T]) func(T, se.DampedRandomWalk[T]) (T, error) { return a.covariance },
+		func(a extendedAPI[T]) func(T, se.DampedRandomWalk[T]) (T, error) { return a.structure },
+		func(a extendedAPI[T]) func(T, se.DampedRandomWalk[T]) (T, error) { return a.power },
+	}
+	uncertainties := []func(extendedAPI[T]) func(T, se.DampedRandomWalk[T], T, T) (T, T, error){
+		func(a extendedAPI[T]) func(T, se.DampedRandomWalk[T], T, T) (T, T, error) { return a.covarianceU },
+		func(a extendedAPI[T]) func(T, se.DampedRandomWalk[T], T, T) (T, T, error) { return a.structureU },
+		func(a extendedAPI[T]) func(T, se.DampedRandomWalk[T], T, T) (T, T, error) { return a.powerU },
+	}
+	for i, name := range []string{"covariance", "structure", "power"} {
+		calls = append(calls, extendedCall[T]{name, func(a extendedAPI[T]) ([]T, error) {
+			v, err := models[i](a)(1, walk)
+			return []T{v}, err
+		}}, extendedCall[T]{name + "_u", func(a extendedAPI[T]) ([]T, error) {
+			v, u, err := uncertainties[i](a)(1, walk, T(1)/10, T(1)/5)
+			return []T{v, u}, err
+		}})
+	}
+	return calls
+}
+
+func extendedDrwCalls[T se.Float](bad bool) []extendedCall[T] {
+	tau, knee := T(3), T(1)
+	if bad {
+		tau, knee = -1, -1
+	}
+	walk := se.DampedRandomWalk[T]{StdDev: 2, Tau: tau}
+	times, y, sd := []T{0, 1, 3}, []T{1, 3, 2}, []T{T(1) / 10}
+	return []extendedCall[T]{
+		{"driving", func(a extendedAPI[T]) ([]T, error) { v, err := a.driving(2, tau); return []T{v.StdDev, v.Tau}, err }},
+		{"infinity", func(a extendedAPI[T]) ([]T, error) { v, err := a.infinity(2, tau); return []T{v.StdDev, v.Tau}, err }},
+		{"bending", func(a extendedAPI[T]) ([]T, error) { v, err := a.bending(2, 3, knee, 0, 2); return []T{v}, err }},
+		{"broken", func(a extendedAPI[T]) ([]T, error) { v, err := a.broken(2, 3, knee, 0, 2); return []T{v}, err }},
+		{"likelihood", func(a extendedAPI[T]) ([]T, error) { v, err := a.likelihood(times, y, sd, 1, walk); return []T{v}, err }},
+		{"fit", func(a extendedAPI[T]) ([]T, error) {
+			v, err := a.fit(times, y, sd, walk)
+			return []T{v.Mean, v.StdErr, v.LogLikelihood}, err
+		}},
+		{"simulate", func(a extendedAPI[T]) ([]T, error) {
+			out := make([]T, len(times))
+			err := a.simulate(times, sd, 1, walk, 42, out)
+			return out, err
+		}},
+	}
+}
+
+func extendedLightCalls[T se.Float](bad bool) []extendedCall[T] {
+	times, y, sd := []T{0, 1, 2, 3, 4}, []T{1, 3, 2, 5, 4}, []T{0}
+	r := T(1) / 2
+	if bad {
+		sd[0], r = -1, 1
+	}
+	return []extendedCall[T]{
+		{"structure_rms", func(a extendedAPI[T]) ([]T, error) { return extendedSF(a, times, y, sd, se.RootMeanSquare) }},
+		{"structure_absolute", func(a extendedAPI[T]) ([]T, error) { return extendedSF(a, times, y, sd, se.MeanAbsolute) }},
+		{"iccf_first", func(a extendedAPI[T]) ([]T, error) { return extendedICCF(a, times, y, bad, se.InterpolateFirst) }},
+		{"iccf_second", func(a extendedAPI[T]) ([]T, error) { return extendedICCF(a, times, y, bad, se.InterpolateSecond) }},
+		{"iccf_both", func(a extendedAPI[T]) ([]T, error) { return extendedICCF(a, times, y, bad, se.InterpolateBoth) }},
+		{"dcf", func(a extendedAPI[T]) ([]T, error) {
+			c, e, p := make([]T, 1), make([]T, 1), make([]uint64, 1)
+			err := a.dcf(times, y, sd, times, y, sd, []T{-T(1) / 2, T(1) / 2}, c, e, p, make([]float64, 2))
+			return []T{c[0], e[0], T(p[0])}, err
+		}},
+		{"excess", func(a extendedAPI[T]) ([]T, error) {
+			v, err := a.excess(y, sd)
+			flag := T(0)
+			if v.HasFractional {
+				flag = 1
+			}
+			return []T{v.Mean, v.Variance, v.NoiseVariance, v.ExcessVariance, v.Normalized, v.NormalizedStdErr, v.FractionalVariability, v.FractionalVariabilityStdErr, flag}, err
+		}},
+		{"interval", func(a extendedAPI[T]) ([]T, error) {
+			v, err := a.interval(r, 20)
+			return []T{v.LowerError, v.UpperError}, err
+		}},
+	}
+}
+
+func extendedSF[T se.Float](a extendedAPI[T], times, y, sd []T, estimator se.StructureEstimator) ([]T, error) {
+	out, pairs := make([]T, 2), make([]uint64, 2)
+	err := a.sf(times, y, sd, []T{T(1) / 2, T(3) / 2, T(9) / 2}, estimator, out, pairs, make([]float64, 6))
+	return append(out, T(pairs[0]), T(pairs[1])), err
+}
+
+func extendedICCF[T se.Float](a extendedAPI[T], times, y []T, bad bool, mode se.Interpolate) ([]T, error) {
+	minPairs := 3
+	if bad {
+		minPairs = -1
+	}
+	out, pairs := make([]T, 1), make([]int, 1)
+	err := a.iccf(times, y, times, y, []T{0}, mode, minPairs, out, pairs)
+	return append(out, T(pairs[0])), err
+}
+
+func checkExtendedCalls[T se.Float](t *testing.T, a extendedAPI[T], bad bool) {
+	t.Helper()
+	calls := append(extendedCrossCalls[T](bad), extendedModelCalls[T](bad)...)
+	calls = append(calls, extendedDrwCalls[T](bad)...)
+	calls = append(calls, extendedLightCalls[T](bad)...)
+	for _, c := range calls {
+		t.Run(c.name, func(t *testing.T) {
+			got, err := c.call(a)
+			want, goErr := c.call(extendedGo[T]())
+			if bad {
+				assertErrorParity(t, err, goErr)
+				return
+			}
+			if err != nil || goErr != nil {
+				t.Fatalf("cgo %v, Go %v", err, goErr)
+			}
+			if err := near(got, want, 256*epsilon[T]()); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+func assertErrorParity(t *testing.T, got, want error) {
+	t.Helper()
+	if got == nil || want == nil {
+		t.Fatalf("cgo %v, Go %v", got, want)
+	}
+	gk, gn := kindOf(got)
+	wk, wn := kindOf(want)
+	if gk == "other" || gk != wk || gn != wn {
+		t.Fatalf("cgo %v (%s %s), Go %v (%s %s)", got, gk, gn, want, wk, wn)
+	}
+}
+
+func TestCgoCrossDrwLightValuesF64(t *testing.T) { checkExtendedCalls(t, extended64(), false) }
+func TestCgoCrossDrwLightValuesF32(t *testing.T) { checkExtendedCalls(t, extended32(), false) }
+func TestCgoCrossDrwLightErrorsF64(t *testing.T) { checkExtendedCalls(t, extended64(), true) }
+func TestCgoCrossDrwLightErrorsF32(t *testing.T) { checkExtendedCalls(t, extended32(), true) }

@@ -789,7 +789,7 @@ func StructureFunction(t, y, stdDev, lagEdges []float64, estimator se.StructureE
 // InterpolatedCrossCorrelation calls the C library; see spectralest.InterpolatedCrossCorrelation for the rule and errors.
 func InterpolatedCrossCorrelation(tA, a, tB, b, lags []float64, mode se.Interpolate, minPairs int, correlation []float64, pairs []int) error {
 	if minPairs < 0 {
-		return &se.InvalidInputError{Name: "min_pairs", Reason: "at least 3 pairs are needed"}
+		minPairs = 0
 	}
 	p := make([]C.size_t, len(pairs))
 	var d C.rm_detail
@@ -823,7 +823,7 @@ func ExcessVarianceOf(y, stdDev []float64) (se.ExcessVariance[float64], error) {
 // CorrelationIntervalOf calls the C library; see spectralest.CorrelationIntervalOf for the rule and errors.
 func CorrelationIntervalOf(r float64, pairs int) (se.CorrelationInterval[float64], error) {
 	if pairs < 0 {
-		return se.CorrelationInterval[float64]{}, &se.InvalidInputError{Name: "pairs", Reason: "at least 4 pairs are needed"}
+		pairs = 0
 	}
 	out := make([]float64, 2)
 	var d C.rm_detail
@@ -997,7 +997,7 @@ func StructureFunctionF32(t, y, stdDev, lagEdges []float32, estimator se.Structu
 // InterpolatedCrossCorrelationF32 calls the C library; see spectralest.InterpolatedCrossCorrelation for the rule and errors.
 func InterpolatedCrossCorrelationF32(tA, a, tB, b, lags []float32, mode se.Interpolate, minPairs int, correlation []float32, pairs []int) error {
 	if minPairs < 0 {
-		return &se.InvalidInputError{Name: "min_pairs", Reason: "at least 3 pairs are needed"}
+		minPairs = 0
 	}
 	p := make([]C.size_t, len(pairs))
 	var d C.rm_detail
@@ -1031,7 +1031,7 @@ func ExcessVarianceOfF32(y, stdDev []float32) (se.ExcessVariance[float32], error
 // CorrelationIntervalOfF32 calls the C library; see spectralest.CorrelationIntervalOf for the rule and errors.
 func CorrelationIntervalOfF32(r float32, pairs int) (se.CorrelationInterval[float32], error) {
 	if pairs < 0 {
-		return se.CorrelationInterval[float32]{}, &se.InvalidInputError{Name: "pairs", Reason: "at least 4 pairs are needed"}
+		pairs = 0
 	}
 	out := make([]float32, 2)
 	var d C.rm_detail
