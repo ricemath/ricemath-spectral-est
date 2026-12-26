@@ -1,16 +1,15 @@
 //! The platform workflow tests the unpacked crate package in each of its three jobs.
+#[cfg(test)]
 fn workflow() -> String {
     std::fs::read_to_string("../.github/workflows/platform-tests.yml").unwrap()
 }
 
+#[cfg(test)]
 fn job(text: &str, name: &str) -> String {
-    let start = text.find(&format!("\n  {name}:\n")).unwrap();
+    let marker = format!("\n  {name}:\n");
+    let start = text.find(&marker).unwrap();
     let rest = &text[start + 1..];
-    let end = rest[1..].find("\n  ").map_or(rest.len(), |_| {
-        rest.match_indices("\n\n  ")
-            .nth(0)
-            .map_or(rest.len(), |(i, _)| i)
-    });
+    let end = rest.find("\n\n  ").unwrap_or(rest.len());
     rest[..end].to_string()
 }
 

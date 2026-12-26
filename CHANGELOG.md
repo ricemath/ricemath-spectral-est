@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The gate and the platform workflow test the unpacked crate package, as a user gets it. Tests that read repository files or start python3, node or git (`tests/bibliography/`, `c_release_workflow`, `python_replay`, `release_files`, `shared_workflows`, `validation_report_coverage` and the helper `tests/tool_present/`) are left out of the package and still run in `tools/gate.sh`; the platform workflow no longer runs them.
 - Fix the 8 mypy errors of the Python package with `float(...)` and explicit fields; `tools/gate.sh` now fails and names mypy when mypy is missing.
 
 - Add `tools/check_language_functions.py` and `docs/language-coverage.md`: the gate fails when a language folder lacks a function of the C header and the table of exceptions does not give a reason. The check has a self-test.
