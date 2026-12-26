@@ -176,9 +176,10 @@ jobs:
         env:
           TARGET: ${{ matrix.target }}
         run: |
-          version="$(docker run --rm --privileged tonistiigi/binfmt --version 2>/dev/null || true)"
-          major="$(printf '%s\n' "$version" | grep -oE '[0-9]+' | head -n 1 || true)"
-          if [ -z "$major" ]; then echo "no binfmt version found for $TARGET"; exit 1; fi
+          out="$(docker run --rm --privileged tonistiigi/binfmt --version 2>&1)" || { echo "$out"; exit 1; }
+          version="$(printf '%s\n' "$out" | grep -oE '[0-9]+\.[0-9]+' | head -n 1 || true)"
+          if [ -z "$version" ]; then echo "$out"; echo "no binfmt version found for $TARGET"; exit 1; fi
+          major="${version%%.*}"
           if [ "$major" -lt 8 ]; then echo "binfmt major version $major is below 8 for $TARGET"; exit 1; fi
       - name: Test the unpacked crate package under cross and QEMU
         shell: bash
