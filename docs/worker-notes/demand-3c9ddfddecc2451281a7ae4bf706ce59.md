@@ -5,3 +5,4 @@ Enabled F3 and extended it to every requested function and F32 twin; it fails on
 Checked C records and pure Go signatures. Implementing f64 and f32 wrappers with staged pair buffers.
 Added wrappers for the full requested API in both precisions. Next: fixture replay, bad arguments, and staged-output tests.
 - 2026-12-26T23:54:39Z launcher: no commit for 60 s; 184 s elapsed. Files changed so far: docs/worker-notes/demand-3c9ddfddecc2451281a7ae4bf706ce59.md, go/cgo/spectralestcgo.go, tests/sverif.rs.
+Fixture replay now covers every cross.tsv and drw.tsv row in f64 and f32, using each implementation scratch-size helper.
