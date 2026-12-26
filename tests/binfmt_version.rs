@@ -21,11 +21,12 @@ fn step_script() -> String {
     let end = rest.find(STEP_END).unwrap();
     let block = &rest[..end];
     let run = block.find("run: |").unwrap() + "run: |".len();
-    block[run..]
-        .lines()
-        .filter(|l| !l.trim().is_empty())
-        .map(|l| format!("{}\n", l.trim_start()))
-        .collect()
+    let mut script = String::new();
+    for line in block[run..].lines().filter(|l| !l.trim().is_empty()) {
+        script.push_str(line.trim_start());
+        script.push('\n');
+    }
+    script
 }
 
 fn scratch_dir(name: &str) -> PathBuf {
@@ -71,7 +72,11 @@ fn version_on_standard_error_is_read() {
     // when the step runs, then it succeeds.
     let dir = docker_stand_in("stderr", "echo 'binfmt version 9.0.1' 1>&2");
     let out = run_step(&dir);
-    assert!(out.status.success(), "stderr: {}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 #[test]
