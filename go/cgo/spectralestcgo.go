@@ -817,7 +817,11 @@ func ExcessVarianceOf(y, stdDev []float64) (se.ExcessVariance[float64], error) {
 	if err != nil {
 		return se.ExcessVariance[float64]{}, err
 	}
-	return se.ExcessVariance[float64]{Mean: r[0], Variance: r[1], NoiseVariance: r[2], ExcessVariance: r[3], Normalized: r[4], NormalizedStdErr: r[5], FractionalVariability: r[6], FractionalVariabilityStdErr: r[7], HasFractional: !math.IsNaN(float64(r[6]))}, nil
+	hasFractional := !math.IsNaN(float64(r[6]))
+	if !hasFractional {
+		r[6], r[7] = 0, 0
+	}
+	return se.ExcessVariance[float64]{Mean: r[0], Variance: r[1], NoiseVariance: r[2], ExcessVariance: r[3], Normalized: r[4], NormalizedStdErr: r[5], FractionalVariability: r[6], FractionalVariabilityStdErr: r[7], HasFractional: hasFractional}, nil
 }
 
 // CorrelationIntervalOf calls the C library; see spectralest.CorrelationIntervalOf for the rule and errors.
@@ -1025,7 +1029,11 @@ func ExcessVarianceOfF32(y, stdDev []float32) (se.ExcessVariance[float32], error
 	if err != nil {
 		return se.ExcessVariance[float32]{}, err
 	}
-	return se.ExcessVariance[float32]{Mean: r[0], Variance: r[1], NoiseVariance: r[2], ExcessVariance: r[3], Normalized: r[4], NormalizedStdErr: r[5], FractionalVariability: r[6], FractionalVariabilityStdErr: r[7], HasFractional: !math.IsNaN(float64(r[6]))}, nil
+	hasFractional := !math.IsNaN(float64(r[6]))
+	if !hasFractional {
+		r[6], r[7] = 0, 0
+	}
+	return se.ExcessVariance[float32]{Mean: r[0], Variance: r[1], NoiseVariance: r[2], ExcessVariance: r[3], Normalized: r[4], NormalizedStdErr: r[5], FractionalVariability: r[6], FractionalVariabilityStdErr: r[7], HasFractional: hasFractional}, nil
 }
 
 // CorrelationIntervalOfF32 calls the C library; see spectralest.CorrelationIntervalOf for the rule and errors.

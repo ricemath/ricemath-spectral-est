@@ -1012,7 +1012,7 @@ func crossReplay[T se.Float](t *testing.T, a extendedAPI[T], r fixtureRow, name 
 	}
 	x, y, rate := argList[T](t, r, 6), argList[T](t, r, 7), argF[T](t, r, 0)
 	if name == "coherence" {
-		out := make([]T, n/2+1)
+		out := make([]T, n/2+1, n/2+2)
 		count, err := a.coherence(x, y, rate, window, options, out, make([]T, size))
 		return append(out, T(count)), err
 	}
@@ -1139,7 +1139,7 @@ func extendedCrossCalls[T se.Float](bad bool) []extendedCall[T] {
 		})},
 		{"coherence", func(a extendedAPI[T]) ([]T, error) {
 			n, _ := a.scratch(len(window))
-			out := make([]T, 3)
+			out := make([]T, 3, 4)
 			count, err := a.coherence(x, x, rate, window, opts, out, make([]T, n))
 			return append(out, T(count)), err
 		}},
@@ -1232,7 +1232,7 @@ func extendedLightCalls[T se.Float](bad bool) []extendedCall[T] {
 }
 
 func extendedSF[T se.Float](a extendedAPI[T], times, y, sd []T, estimator se.StructureEstimator) ([]T, error) {
-	out, pairs := make([]T, 2), make([]uint64, 2)
+	out, pairs := make([]T, 2, 4), make([]uint64, 2)
 	err := a.sf(times, y, sd, []T{T(1) / 2, T(3) / 2, T(9) / 2}, estimator, out, pairs, make([]float64, 6))
 	return append(out, T(pairs[0]), T(pairs[1])), err
 }
@@ -1242,7 +1242,7 @@ func extendedICCF[T se.Float](a extendedAPI[T], times, y []T, bad bool, mode se.
 	if bad {
 		minPairs = -1
 	}
-	out, pairs := make([]T, 1), make([]int, 1)
+	out, pairs := make([]T, 1, 2), make([]int, 1)
 	err := a.iccf(times, y, times, y, []T{0}, mode, minPairs, out, pairs)
 	return append(out, T(pairs[0])), err
 }

@@ -7,3 +7,4 @@ Added wrappers for the full requested API in both precisions. Next: fixture repl
 - 2026-12-26T23:54:39Z launcher: no commit for 60 s; 184 s elapsed. Files changed so far: docs/worker-notes/demand-3c9ddfddecc2451281a7ae4bf706ce59.md, go/cgo/spectralestcgo.go, tests/sverif.rs.
 Fixture replay now covers every cross.tsv and drw.tsv row in f64 and f32, using each implementation scratch-size helper.
 Added success and invalid-input tests for every new wrapper in both precisions. Added all interpolation modes and both structure estimators.
+Focused fixture and value/error tests pass. F3 passes. Lint found four slice-capacity hints; fixing those before the full gate.
