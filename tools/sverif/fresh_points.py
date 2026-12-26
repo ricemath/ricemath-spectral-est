@@ -18,7 +18,7 @@ import importlib.util
 import math
 import sys
 from pathlib import Path
-from typing import Any
+from types import ModuleType
 
 import mpmath as mp
 import numpy as np
@@ -28,7 +28,7 @@ OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
 FIXTURES = ROOT / "tests" / "fixtures"
 
 
-def load(name: str) -> Any:
+def load(name: str) -> ModuleType:
     """Import one oracle module of tools/oracle/ by its path."""
     spec = importlib.util.spec_from_file_location(
         name, ROOT / "tools" / "oracle" / f"{name}.py"
@@ -105,7 +105,7 @@ def fixture_keys() -> set:
 KNOWN = fixture_keys()
 
 
-def add(name: str, args: list[Any], oracle: Any, upstream: Any = None) -> None:
+def add(name: str, args: list[float], oracle: object, upstream: object = None) -> None:
     """Add a row unless its inputs are in the fixtures."""
     texts = [text(a) for a in args]
     if (name, key_of(texts)) in KNOWN:
@@ -293,7 +293,7 @@ def rows_tone() -> None:
         add("tone", [n, 0.75, 0.37], f)
 
 
-def cov(x: float, s: float, tau: float) -> Any:
+def cov(x: float, s: float, tau: float) -> mp.mpf:
     """Give the DRW covariance in mpmath."""
     return mp.mpf(s) ** 2 * mp.exp(-abs(mp.mpf(x)) / tau)
 
