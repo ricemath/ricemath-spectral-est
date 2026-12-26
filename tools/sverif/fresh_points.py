@@ -30,9 +30,7 @@ FIXTURES = ROOT / "tests" / "fixtures"
 
 def load(name: str) -> ModuleType:
     """Import one oracle module of tools/oracle/ by its path."""
-    spec = importlib.util.spec_from_file_location(
-        name, ROOT / "tools" / "oracle" / f"{name}.py"
-    )
+    spec = importlib.util.spec_from_file_location(name, ROOT / "tools" / "oracle" / f"{name}.py")
     assert spec is not None
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
@@ -43,9 +41,7 @@ def load(name: str) -> ModuleType:
 def args_of() -> argparse.Namespace:
     """Read the command line."""
     p = argparse.ArgumentParser()
-    p.add_argument(
-        "--upstream-src", default=None, help="source tree of scipy (route X)"
-    )
+    p.add_argument("--upstream-src", default=None, help="source tree of scipy (route X)")
     return p.parse_args()
 
 
@@ -135,8 +131,7 @@ def rows_kaiser() -> None:
     for beta, n in ((0.5, 3), (2.5, 10), (8.6, 31), (20.0, 64)):
         m = n - 1
         o = [
-            mp.besseli(0, beta * mp.sqrt(1 - (2 * mp.mpf(i) / m - 1) ** 2))
-            / mp.besseli(0, beta)
+            mp.besseli(0, beta * mp.sqrt(1 - (2 * mp.mpf(i) / m - 1) ** 2)) / mp.besseli(0, beta)
             for i in range(n)
         ]
         add("kaiser", [beta, n], [float(v) for v in o], windows.kaiser(n, beta))
@@ -193,17 +188,10 @@ def rows_welch() -> None:
                 mean = sum(part) / seg
                 part = [v - mean for v in part]
             for k in range(seg // 2 + 1):
-                z = sum(
-                    w[i] * part[i] * mp.expjpi(-2 * mp.mpf(k * i) / seg)
-                    for i in range(seg)
-                )
+                z = sum(w[i] * part[i] * mp.expjpi(-2 * mp.mpf(k * i) / seg) for i in range(seg))
                 total[k] += abs(z) ** 2
             count += 1
-        norm = (
-            1 / (rate * sum(v * v for v in w))
-            if scaling == "density"
-            else 1 / sum(w) ** 2
-        )
+        norm = 1 / (rate * sum(v * v for v in w)) if scaling == "density" else 1 / sum(w) ** 2
         p = [t * norm / count for t in total]
         for k in range(1, (seg + 1) // 2):
             p[k] *= 2
@@ -334,7 +322,10 @@ def rows_cross() -> None:
     )
     for i, (n, length, overlap, kind, detrend, scaling) in enumerate(setups):
         x = chance_list(100 + i, length, -2, 2)
-        y = [round(64 * (0.5 * a + b)) / 64 for a, b in zip(x, chance_list(200 + i, length, -1, 1), strict=True)]
+        y = [
+            round(64 * (0.5 * a + b)) / 64
+            for a, b in zip(x, chance_list(200 + i, length, -1, 1), strict=True)
+        ]
         rate = 4.0
         c = cross.Setup(mp.mpf(rate), n, overlap, kind, detrend, scaling)
         r = cross.spectra(x, y, c)
@@ -342,7 +333,14 @@ def rows_cross() -> None:
         add("cross_spectrum", args, [float(v[2].real) for v in r] + [float(v[2].imag) for v in r])
         tiny = mp.mpf(10) ** -25 * max(*(v[3] for v in r), *(v[4] for v in r))
         ok = [v[3] > tiny and v[4] > tiny for v in r]
-        add("coherence", args, [float(abs(v[5]) ** 2 / (v[3] * v[4])) if o else 0.0 for v, o in zip(r, ok, strict=True)])
+        add(
+            "coherence",
+            args,
+            [
+                float(abs(v[5]) ** 2 / (v[3] * v[4])) if o else 0.0
+                for v, o in zip(r, ok, strict=True)
+            ],
+        )
         h1 = [v[5] / v[3] if o else mp.mpc(0) for v, o in zip(r, ok, strict=True)]
         h2 = [v[4] / mp.conj(v[5]) if o else mp.mpc(0) for v, o in zip(r, ok, strict=True)]
         add("transfer_h1", args, [float(v.real) for v in h1] + [float(v.imag) for v in h1])
@@ -403,7 +401,9 @@ def rows_structure_function() -> None:
     """Add the rows of structure_function."""
     # Route O: the definition (Kozlowski 2016, Eq. 7 and 9) in mpmath.
     for seed, n, est in ((11, 18, "rms"), (12, 25, "abs"), (13, 14, "rms")):
-        t = sorted({float(v) for v in np.round(np.random.default_rng(seed).uniform(0, 20, n) * 4) / 4})
+        t = sorted(
+            {float(v) for v in np.round(np.random.default_rng(seed).uniform(0, 20, n) * 4) / 4}
+        )
         y = chance_list(seed + 50, len(t), -2, 2)
         s = [0.125 + (i % 3) / 8 for i in range(len(t))]
         edges = [0.1, 1.1, 3.1, 7.1, 25.1]
@@ -428,8 +428,14 @@ def rows_structure_function() -> None:
 def rows_drw_log_likelihood() -> None:
     """Add the rows of drw_log_likelihood."""
     # Route O: the dense covariance matrix of tools/oracle/gen_drw.py in mpmath.
-    for seed, n, sigma, tau, mean in ((21, 6, 0.75, 2.5, 0.5), (22, 9, 1.25, 0.5, -0.25), (23, 12, 0.5, 8.0, 1.0)):
-        t = sorted({float(v) for v in np.round(np.random.default_rng(seed).uniform(0, 15, n) * 8) / 8})
+    for seed, n, sigma, tau, mean in (
+        (21, 6, 0.75, 2.5, 0.5),
+        (22, 9, 1.25, 0.5, -0.25),
+        (23, 12, 0.5, 8.0, 1.0),
+    ):
+        t = sorted(
+            {float(v) for v in np.round(np.random.default_rng(seed).uniform(0, 15, n) * 8) / 8}
+        )
         y = chance_list(seed + 50, len(t), -2, 2)
         s = [0.125 + (i % 4) / 16 for i in range(len(t))]
         case = drwgen.Case(t, y, s, mp.mpf(mean), sigma, tau)

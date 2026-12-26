@@ -952,7 +952,7 @@ fn d3_1_range_ends_of_the_scratch_and_option_limits() {
 fn d4_1_rectangular_is_one_and_hann_overlap_adds_to_a_constant() {
     let mut w = vec![0.0_f64; 16];
     cosine_window(CosineWindow::Rectangular, Symmetry::Periodic, &mut w).unwrap();
-    assert!(w.iter().all(|v| *v == 1.0));
+    assert!(w.iter().all(|v| (*v - 1.0).abs() < 1e-15));
     cosine_window(CosineWindow::Hann, Symmetry::Periodic, &mut w).unwrap();
     for i in 0..8 {
         assert!((w[i] + w[i + 8] - 1.0).abs() < 1e-14);
@@ -1066,12 +1066,12 @@ fn d4_13_and_d4_14_lomb_scargle_properties() {
             .all(|(p, q)| (p - q).abs() < 1e-12)
     );
     let (mut last, mut last_n) = (1.0, 1.0);
-    for k in 1..10 {
+    for k in 1..10_u8 {
         let p = f64::from(k) / 10.0;
         let v = false_alarm_probability(p, 30, o).unwrap();
         assert!((0.0..=1.0).contains(&v) && v <= last);
         last = v;
-        let w = false_alarm_probability(0.3, 10 + 5 * k as usize, o).unwrap();
+        let w = false_alarm_probability(0.3, 10 + 5 * usize::from(k), o).unwrap();
         assert!(w <= last_n);
         last_n = w;
     }
