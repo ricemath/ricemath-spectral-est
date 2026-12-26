@@ -10,7 +10,6 @@ user does not call (work length of a scratch buffer) are in the list `NOT_CALLED
 
 | language | function | other name or reason |
 |---|---|---|
-| go | `*_f32` | The pure Go port is generic over `Float`, so one function serves float32 and float64. The `go/cgo` package has the `F32` names for part of the list. |
 | python | `*_f32` | The wrapper calls the float64 functions only. |
 | python | `drw_covariance_u` | Folded into `drw_covariance`: pass `std_dev_u` and `tau_u` to get the uncertainty. |
 | python | `drw_power_u` | Folded into `drw_power`: pass `std_dev_u` and `tau_u` to get the uncertainty. |
