@@ -9,7 +9,6 @@ Each "**In plain words:**" text of a section must equal the text in docs/pages/f
 Standard library only. Run: python3 -I tools/check_pages.py [--self-test]
 """
 
-import pathlib
 import re
 import sys
 from pathlib import Path
