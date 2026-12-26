@@ -189,6 +189,37 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "crate package: unpack the .crate file and run its tests with no python3, node or git"
+python3 -I -c 'import shutil; shutil.rmtree("target/package", ignore_errors=True)'
+cargo package --no-verify --allow-dirty --offline
+pkg_crates=(target/package/ricemath-spectral-est-*.crate)
+if [ "${#pkg_crates[@]}" -ne 1 ] || [ ! -f "${pkg_crates[0]}" ]; then echo "ERROR: expected exactly one .crate file" >&2; exit 1; fi
+pkg_root="$PWD"
+pkg_tmp=$(python3 -I -c 'import tempfile; print(tempfile.mkdtemp(prefix="pkg-test-"))')
+pkg_clean() { python3 -I -c 'import shutil,sys; shutil.rmtree(sys.argv[1], ignore_errors=True)' "$pkg_tmp"; }
+pkg_bin="$pkg_tmp/bin"
+mkdir -p "$pkg_bin"
+for tool in cargo rustc cc gcc ld as ar; do
+  tool_path=$(command -v "$tool" || true)
+  if [ -n "$tool_path" ]; then ln -s "$tool_path" "$pkg_bin/$tool"; fi
+done
+for tool in python3 node git; do
+  printf '#!/bin/sh\necho "%s is not available in the package test" >&2\nexit 127\n' "$tool" > "$pkg_bin/$tool"
+  chmod +x "$pkg_bin/$tool"
+done
+python3 -I -c 'import sys,tarfile; tarfile.open(sys.argv[1]).extractall(sys.argv[2], filter="data")' "${pkg_crates[0]}" "$pkg_tmp/unpacked"
+pkg_log="$pkg_tmp/test.log"
+if ! (cd "$pkg_tmp"/unpacked/ricemath-spectral-est-* && env PATH="$pkg_bin" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_TARGET_DIR="$pkg_root/target/package-test" cargo test --offline) >"$pkg_log" 2>&1; then
+  cat "$pkg_log"
+  pkg_clean
+  echo "ERROR: the package tests failed" >&2
+  exit 1
+fi
+pkg_total=$(python3 -I -c 'import re,sys; print(sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", open(sys.argv[1]).read())))' "$pkg_log")
+pkg_clean
+echo "package tests passed: $pkg_total"
+if [ "$pkg_total" -eq 0 ]; then echo "ERROR: no package test ran" >&2; exit 1; fi
+
 step "validation report: the example output equals docs/validation-report.json"
 mkdir -p target
 cargo run --offline --locked $J --quiet --example validation_report -- target/validation-report.json
