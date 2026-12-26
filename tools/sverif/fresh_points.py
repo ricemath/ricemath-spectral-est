@@ -352,7 +352,7 @@ def rows_cross() -> None:
 
 def rows_multitaper() -> None:
     """Add the rows of multitaper, multitaper_adaptive and multitaper_f_test."""
-    # Route O: Thomson 1982 formulas in numpy, as tools/oracle/gen_fixtures.py; upstream is the same.
+    # Route O: Thomson 1982 formulas in numpy, as gen_fixtures.py; upstream is the same.
     rate = 4.0
     for n, half, count in ((24, 2.5, 4), (41, 3.0, 5), (50, 4.0, 6)):
         x = np.array(chance_list(300 + n, n, -3, 3))
