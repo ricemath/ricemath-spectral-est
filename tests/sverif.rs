@@ -1,0 +1,439 @@
+//! SVERIF check of release 0.1: fresh oracle points, edges, error paths and properties.
+//! The points come from `tests/sverif/generated/fresh_points.tsv` (made by
+//! `tools/sverif/fresh_points.py`). Findings that fail today are `#[ignore]` with a reason.
+#[cfg(test)]
+mod common;
+
+use ricemath_spectral_est::drw::{DampedRandomWalk, drw_covariance, drw_power, drw_structure_function};
+use ricemath_spectral_est::{
+    Complex, ComplexVariance, CosineWindow, Detrend, Error, Float, LombScargle, Scaling, Symmetry,
+    WelchOptions, WelchUncertainty, analytic_signal, coherent_gain, cosine_window, dpss,
+    false_alarm_probability, kaiser, lomb_scargle, noise_bandwidth, polar, stft, tone_frequency,
+    welch, welch_u,
+};
+
+/// One fresh point: the function, its inputs, the oracle values and the upstream values.
+#[cfg(test)]
+struct Point {
+    name: &'static str,
+    args: Vec<&'static str>,
+    oracle: Vec<f64>,
+    upstream: Vec<f64>,
+}
+
+#[cfg(test)]
+fn points(function: &str) -> Vec<Point> {
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    let mut found = Vec::new();
+    for line in text.lines().filter(|l| !l.starts_with('#')) {
+        let c: Vec<&'static str> = line.split('\t').collect();
+        if c[0] != function {
+            continue;
+        }
+        let n = c.len();
+        let upstream = if c[n - 1] == "-" { Vec::new() } else { common::list(c[n - 1]) };
+        found.push(Point {
+            name: c[0],
+            args: c[1..n - 2].to_vec(),
+            oracle: common::list(c[n - 2]),
+            upstream,
+        });
+    }
+    assert!(!found.is_empty(), "no fresh points for {function}");
+    found
+}
+
+/// True when every number of the inputs is exact in f32.
+#[cfg(test)]
+fn exact32(p: &Point) -> bool {
+    p.args.iter().all(|a| {
+        a.split(',').all(|i| i.parse::<f64>().map_or(true, |v| f64::from(v as f32) == v))
+    })
+}
+
+/// Compare with the oracle and with the upstream value; `bound` is the absolute limit.
+#[cfg(test)]
+fn compare<T: Float>(p: &Point, got: &[T], bound: f64) {
+    for want in [&p.oracle, &p.upstream] {
+        if want.is_empty() {
+            continue;
+        }
+        assert_eq!(got.len(), want.len(), "{} {:?}", p.name, p.args);
+        for (g, w) in got.iter().zip(want.iter()) {
+            assert!((g.to_f64() - w).abs() <= bound, "{} {:?}: {g} != {w}", p.name, p.args);
+        }
+    }
+}
+
+#[cfg(test)]
+fn eps<T: Float>() -> f64 {
+    T::EPSILON.to_f64()
+}
+
+#[cfg(test)]
+fn kind(name: &str) -> CosineWindow {
+    match name {
+        "rectangular" => CosineWindow::Rectangular,
+        "hann" => CosineWindow::Hann,
+        "hamming" => CosineWindow::Hamming,
+        "blackman" => CosineWindow::Blackman,
+        "blackman_harris" => CosineWindow::BlackmanHarris,
+        _ => CosineWindow::FlatTop,
+    }
+}
+
+#[cfg(test)]
+fn sym(name: &str) -> Symmetry {
+    if name == "periodic" { Symmetry::Periodic } else { Symmetry::Symmetric }
+}
+
+#[cfg(test)]
+fn floats<T: Float>(text: &str) -> Vec<T> {
+    common::list::<f64>(text).into_iter().map(T::from_f64).collect()
+}
+
+#[cfg(test)]
+fn windows_and_kaiser<T: Float>() {
+    for p in points("cosine_window") {
+        let mut out = vec![T::ZERO; p.args[2].parse().unwrap()];
+        cosine_window(kind(p.args[0]), sym(p.args[1]), &mut out).unwrap();
+        compare(&p, &out, 8.0 * eps::<T>());
+    }
+    for p in points("kaiser").into_iter().filter(|p| exact32(p) || eps::<T>() < 1e-10) {
+        let mut out = vec![T::ZERO; p.args[1].parse().unwrap()];
+        kaiser(T::from_f64(p.args[0].parse().unwrap()), &mut out).unwrap();
+        compare(&p, &out, 8.0 * eps::<T>());
+    }
+}
+
+#[test]
+fn fresh_windows_and_kaiser_f64() {
+    windows_and_kaiser::<f64>();
+}
+
+#[test]
+fn fresh_windows_and_kaiser_f32() {
+    windows_and_kaiser::<f32>();
+}
+
+#[cfg(test)]
+fn tapers<T: Float>() {
+    for (p, r) in points("dpss").into_iter().zip(points("dpss_ratios")) {
+        let n: usize = p.args[0].parse().unwrap();
+        let count: usize = p.args[2].parse().unwrap();
+        let mut out = vec![T::ZERO; n * count];
+        let mut ratios = vec![T::ZERO; count];
+        dpss(T::from_f64(p.args[1].parse().unwrap()), count, &mut out, &mut ratios, &mut vec![0.0; 3 * n])
+            .unwrap();
+        compare(&p, &out, 64.0 * eps::<T>());
+        compare(&r, &ratios, 64.0 * eps::<T>());
+        for t in out.chunks(n) {
+            let sum: f64 = t.iter().map(|v| v.to_f64() * v.to_f64()).sum();
+            assert!((sum - 1.0).abs() < 1e-5 + 1e3 * eps::<T>());
+        }
+    }
+}
+
+#[test]
+fn fresh_dpss_f64() {
+    tapers::<f64>();
+}
+
+#[test]
+fn fresh_dpss_f32() {
+    tapers::<f32>();
+}
+
+#[cfg(test)]
+fn polars<T: Float>() {
+    for p in points("polar").into_iter().filter(exact32) {
+        let a: Vec<T> = p.args.iter().map(|s| T::from_f64(s.parse().unwrap())).collect();
+        let v = ComplexVariance { re: a[2], im: a[3], covariance: a[4] };
+        let r = polar(Complex::new(a[0], a[1]), v).unwrap();
+        let got = [r.amplitude, r.amplitude_std_dev, r.phase, r.phase_std_dev];
+        let bound = if eps::<T>() < 1e-10 { 1e-14 * 8.0 } else { 64.0 * eps::<T>() * 8.0 };
+        compare(&p, &got, bound);
+    }
+}
+
+#[test]
+fn fresh_polar_f64() {
+    polars::<f64>();
+}
+
+#[test]
+fn fresh_polar_f32() {
+    polars::<f32>();
+}
+
+#[cfg(test)]
+fn spectra<T: Float>() {
+    for p in points("welch") {
+        let n: usize = p.args[1].parse().unwrap();
+        let options = WelchOptions {
+            overlap: p.args[2].parse().unwrap(),
+            detrend: if p.args[4] == "none" { Detrend::None } else { Detrend::Constant },
+            scaling: if p.args[5] == "density" { Scaling::Density } else { Scaling::Spectrum },
+        };
+        let mut window = vec![T::ZERO; n];
+        cosine_window(kind(p.args[3]), Symmetry::Periodic, &mut window).unwrap();
+        let x = floats::<T>(p.args[6]);
+        let rate = T::from_f64(p.args[0].parse().unwrap());
+        let mut power = vec![T::ZERO; n / 2 + 1];
+        welch(&x, rate, &window, options, &mut power, &mut vec![T::ZERO; 7 * n]).unwrap();
+        let top = p.oracle.iter().fold(0.0_f64, |m, v| m.max(*v));
+        compare(&p, &power, 64.0 * eps::<T>() * top.max(1e-3));
+        // The value part of the uncertainty form has the same bits (D2.6).
+        let zeros = vec![T::ZERO; x.len()];
+        let (mut a, mut b, mut c) = (vec![T::ZERO; n / 2 + 1], vec![T::ZERO; n / 2 + 1], vec![T::ZERO; n / 2 + 1]);
+        let mut again = vec![T::ZERO; n / 2 + 1];
+        let u = WelchUncertainty { std_dev: &mut a, bias: &mut b, degrees_of_freedom: &mut c };
+        welch_u(&x, &zeros, rate, &window, options, &mut again, u, &mut vec![T::ZERO; 7 * n]).unwrap();
+        assert!(again.iter().zip(&power).all(|(l, r)| l.to_f64().to_bits() == r.to_f64().to_bits()));
+        assert!(a.iter().all(|v| v.to_f64() == 0.0), "zero std_dev gives zero uncertainty");
+    }
+}
+
+#[test]
+fn fresh_welch_f64() {
+    spectra::<f64>();
+}
+
+#[test]
+fn fresh_welch_f32() {
+    spectra::<f32>();
+}
+
+#[cfg(test)]
+fn frames<T: Float>() {
+    for p in points("stft") {
+        let size: usize = p.args[0].parse().unwrap();
+        let hop: usize = p.args[1].parse().unwrap();
+        let x = floats::<T>(p.args[2]);
+        let mut w = vec![T::ZERO; size];
+        cosine_window(CosineWindow::Hann, Symmetry::Periodic, &mut w).unwrap();
+        let count = (x.len() - size) / hop + 1;
+        let mut out = vec![Complex::ZERO; count * (size / 2 + 1)];
+        let got = stft(&x, &w, hop, &mut out, &mut vec![Complex::ZERO; 2 * size]).unwrap();
+        assert_eq!(got, count);
+        let flat: Vec<T> = out.iter().flat_map(|v| [v.re, v.im]).collect();
+        compare(&p, &flat, 128.0 * eps::<T>() * size as f64);
+    }
+    for p in points("analytic_signal") {
+        let x = floats::<T>(p.args[0]);
+        let mut out = vec![Complex::ZERO; x.len()];
+        analytic_signal(&x, &mut out, &mut vec![Complex::ZERO; 2 * x.len()]).unwrap();
+        let flat: Vec<T> = out.iter().flat_map(|v| [v.re, v.im]).collect();
+        compare(&p, &flat, 128.0 * eps::<T>() * x.len() as f64);
+    }
+}
+
+#[test]
+fn fresh_stft_and_analytic_signal_f64() {
+    frames::<f64>();
+}
+
+#[test]
+fn fresh_stft_and_analytic_signal_f32() {
+    frames::<f32>();
+}
+
+#[cfg(test)]
+fn options(terms: usize, mean: &str) -> LombScargle {
+    LombScargle { terms, fit_mean: mean == "1" }
+}
+
+#[cfg(test)]
+fn uneven<T: Float>() {
+    for p in points("lomb_scargle") {
+        let o = options(p.args[0].parse().unwrap(), p.args[1]);
+        let (t, y, s, f) = (floats::<T>(p.args[2]), floats::<T>(p.args[3]), floats::<T>(p.args[4]), floats::<T>(p.args[5]));
+        let mut power = vec![T::ZERO; f.len()];
+        lomb_scargle(&t, &y, &s, &f, o, &mut power).unwrap();
+        compare(&p, &power, 64.0 * eps::<T>());
+    }
+    for p in points("false_alarm_probability").into_iter().filter(|p| exact32(p) || eps::<T>() < 1e-10) {
+        let o = options(p.args[2].parse().unwrap(), p.args[3]);
+        let got = false_alarm_probability(T::from_f64(p.args[0].parse().unwrap()), p.args[1].parse().unwrap(), o).unwrap();
+        compare(&p, &[got], if eps::<T>() < 1e-10 { 1e-12 } else { 1e-5 });
+    }
+}
+
+#[test]
+fn fresh_uneven_f64() {
+    uneven::<f64>();
+}
+
+#[test]
+fn fresh_uneven_f32() {
+    uneven::<f32>();
+}
+
+#[cfg(test)]
+fn tones<T: Float>(limit: f64) {
+    for p in points("tone") {
+        let n: usize = p.args[0].parse().unwrap();
+        let (amp, phase): (f64, f64) = (p.args[1].parse().unwrap(), p.args[2].parse().unwrap());
+        let f = p.oracle[0];
+        let x: Vec<Complex<T>> = (0..n)
+            .map(|j| {
+                let a = core::f64::consts::TAU * (f * j as f64 + phase);
+                Complex::new(T::from_f64(amp * a.cos()), T::from_f64(amp * a.sin()))
+            })
+            .collect();
+        let got = tone_frequency(&x, &mut vec![Complex::ZERO; n]).unwrap();
+        compare(&p, &[got], limit);
+    }
+}
+
+#[test]
+fn fresh_tone_f64() {
+    tones::<f64>(1e-10);
+}
+
+#[test]
+fn fresh_tone_f32() {
+    tones::<f32>(64.0 * f64::from(f32::EPSILON));
+}
+
+#[test]
+fn fresh_drw_formulas() {
+    for (name, tol) in [("drw_covariance", 1e-14), ("drw_structure_function", 1e-14), ("drw_power", 1e-14)] {
+        for p in points(name) {
+            let a: Vec<f64> = p.args.iter().map(|s| s.parse().unwrap()).collect();
+            let w = DampedRandomWalk { std_dev: a[1], tau: a[2] };
+            let got = match name {
+                "drw_covariance" => drw_covariance(a[0], w),
+                "drw_structure_function" => drw_structure_function(a[0], w),
+                _ => drw_power(a[0], w),
+            }
+            .unwrap();
+            compare(&p, &[got], tol * a[1] * a[1].max(1.0) * 4.0 * a[2].max(1.0));
+        }
+    }
+}
+
+#[test]
+fn fresh_points_are_not_fixtures() {
+    // The generator drops fixture inputs; here a window point and the fixture rows differ.
+    let fixed = common::rows("cosine_window");
+    assert!(fixed.iter().all(|r| r.error.is_empty() && !r.scale.is_empty()));
+    let lengths: Vec<&str> = fixed.iter().map(|r| r.args[2]).collect();
+    assert!(points("cosine_window").iter().all(|p| !lengths.contains(&p.args[2])));
+}
+
+// ----- edges, error paths and properties -----
+
+#[cfg(test)]
+fn named<T: core::fmt::Debug>(r: Result<T, Error>, argument: &str) {
+    match r {
+        Err(Error::InvalidInput { name, .. }) => assert_eq!(name, argument),
+        other => panic!("expected InvalidInput {argument}, got {other:?}"),
+    }
+}
+
+#[test]
+fn d3_2_nonfinite_floats_name_the_argument() {
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let mut out = [7.0_f64; 4];
+        named(kaiser(bad, &mut out), "beta");
+        assert_eq!(out, [7.0; 4], "out unchanged");
+        let mut r = [0.0; 2];
+        named(dpss(bad, 2, &mut out, &mut r, &mut [0.0; 12]), "half_bandwidth");
+        assert!(polar(Complex::new(bad, 1.0), ComplexVariance::ZERO).is_err());
+        assert!(false_alarm_probability(bad, 10, LombScargle { terms: 1, fit_mean: true }).is_err());
+        let w = DampedRandomWalk { std_dev: 1.0, tau: 1.0 };
+        assert!(drw_covariance(bad, w).is_err());
+        assert!(drw_power(bad, w).is_err());
+    }
+}
+
+#[test]
+fn d3_5_and_d3_6_length_and_input_errors() {
+    assert!(matches!(cosine_window::<f64>(CosineWindow::Hann, Symmetry::Periodic, &mut []), Err(Error::Length { .. }) | Err(Error::InvalidInput { .. })));
+    named(kaiser(-1.0, &mut [0.0; 3]), "beta");
+    let short = tone_frequency(&[Complex::new(1.0, 0.0); 8], &mut [Complex::ZERO; 2]);
+    assert!(matches!(short, Err(Error::Length { .. }) | Err(Error::InvalidInput { .. })), "{short:?}");
+}
+
+#[test]
+fn d3_10_one_point_windows_are_one_and_symmetric_halves_match() {
+    for k in ["rectangular", "hann", "hamming", "blackman", "blackman_harris", "flat_top"] {
+        for s in ["symmetric", "periodic"] {
+            let mut one = [0.0_f64; 1];
+            cosine_window(kind(k), sym(s), &mut one).unwrap();
+            assert_eq!(one[0], 1.0, "{k} {s}");
+        }
+        for n in [2_usize, 7, 64, 129] {
+            let mut w = vec![0.0_f64; n];
+            cosine_window(kind(k), Symmetry::Symmetric, &mut w).unwrap();
+            for i in 0..n / 2 {
+                assert_eq!(w[i].to_bits(), w[n - 1 - i].to_bits(), "{k} n {n} i {i}");
+            }
+        }
+    }
+}
+
+#[test]
+fn d3_12_polar_of_zero_and_negative_variance() {
+    let v = ComplexVariance { re: 0.25, im: 0.25, covariance: 0.0 };
+    assert!(polar(Complex::new(0.0, 0.0), v).is_err());
+    let neg = ComplexVariance { re: -1.0, im: 0.25, covariance: 0.0 };
+    assert!(polar(Complex::new(3.0, 4.0), neg).is_err());
+}
+
+#[test]
+fn d3_13_false_alarm_limits_and_samples() {
+    let o = LombScargle { terms: 2, fit_mean: true };
+    assert_eq!(false_alarm_probability(0.0, 20, o).unwrap(), 1.0);
+    assert_eq!(false_alarm_probability(1.0, 20, o).unwrap(), 0.0);
+    named(false_alarm_probability(0.5, 5, o), "samples");
+    named(false_alarm_probability(0.5, 6, o), "samples");
+    assert!(false_alarm_probability(0.5, 7, o).is_ok());
+    for terms in [0, 5] {
+        named(false_alarm_probability(0.5, 40, LombScargle { terms, fit_mean: true }), "options");
+    }
+}
+
+#[test]
+fn d3_19_drw_rejects_bad_parameters() {
+    for (s, t) in [(0.0, 1.0), (-1.0, 1.0), (1.0, 0.0), (1.0, -2.0)] {
+        assert!(drw_covariance(1.0, DampedRandomWalk { std_dev: s, tau: t }).is_err());
+    }
+}
+
+#[test]
+fn d3_2_window_figures_error_paths() {
+    assert!(coherent_gain::<f64>(&[]).is_err());
+    assert!(noise_bandwidth::<f64>(&[]).is_err());
+    let g = coherent_gain(&[1.0, 3.0]).unwrap();
+    assert_eq!(g, 2.0);
+    assert_eq!(noise_bandwidth(&[1.0, 3.0]).unwrap(), 2.0 * 10.0 / 16.0);
+}
+
+#[test]
+fn d4_2_kaiser_properties() {
+    let mut w = [0.0_f64; 33];
+    kaiser(0.0, &mut w).unwrap();
+    assert!(w.iter().all(|v| *v == 1.0));
+    let mut last = 1.0;
+    for beta in [1.0, 4.0, 8.0, 14.0] {
+        kaiser(beta, &mut w).unwrap();
+        assert!((w[16] - 1.0).abs() < 1e-15);
+        assert!((0..16).all(|i| w[i] == w[32 - i]));
+        assert!(w[0] < last, "narrower with beta");
+        last = w[0];
+    }
+}
+
+#[test]
+fn d4_9_analytic_real_part_is_input() {
+    for n in [3_usize, 8, 31, 64, 100] {
+        let x: Vec<f64> = (0..n).map(|i| ((i * 7 % 13) as f64) / 4.0 - 1.0).collect();
+        let mut out = vec![Complex::ZERO; n];
+        analytic_signal(&x, &mut out, &mut vec![Complex::ZERO; 2 * n]).unwrap();
+        for (a, b) in out.iter().zip(&x) {
+            assert!((a.re - b).abs() < 1e-12, "n {n}");
+        }
+    }
+}
