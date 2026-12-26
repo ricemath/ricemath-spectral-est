@@ -127,13 +127,11 @@ fn windows_and_kaiser<T: Float>() {
     {
         let mut out = vec![T::ZERO; p.args[1].parse().unwrap()];
         kaiser(T::from_f64(p.args[0].parse().unwrap()), &mut out).unwrap();
-        let beta: f64 = p.args[0].parse().unwrap();
-        compare(&p, &out, if beta > 14.0 { 32.0 } else { 8.0 } * eps::<T>());
+        compare(&p, &out, 8.0 * eps::<T>());
     }
 }
 
 #[test]
-#[ignore = "SVERIF F1: kaiser at beta 20, n 64 is 13 eps from the oracle; the fixture route allows 8 eps"]
 fn f1_kaiser_large_beta_meets_the_route_tolerance() {
     for p in points("kaiser").into_iter().filter(|p| p.args[0] == "20.0") {
         let mut out = vec![0.0_f64; 64];

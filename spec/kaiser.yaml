@@ -10,6 +10,7 @@ fixture: tests/fixtures/values.tsv function=kaiser
 formula: |
   w(i) = I0(beta sqrt(1 - r*r)) / I0(beta), with r = 2*i/(n-1) - 1 and n = out.len().
   A one-point window is 1.
+  Tolerance: 8 eps against the oracle for every beta, including beta above 14. For beta up to 600 the code divides two I0 series; above 600 it uses the log form.
 range_note: |
   beta must be finite and not negative, else Error naming beta. out.len() is from 1 to u32::MAX,
   else Error naming out. On an input error out is unchanged.

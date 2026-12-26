@@ -18,20 +18,25 @@ fn length(name: &'static str, expected: usize, found: usize) -> Error {
     }
 }
 
-// Log of exp(-x) I0(x). The positive series has no cancellation.
+// I0(x) for x up to 600 by its positive series. It has no cancellation.
+fn i0_series(x: f64) -> f64 {
+    let mut term = 1.0;
+    let mut sum = 1.0;
+    for k in 1..1024_u32 {
+        let factor = x / (2.0 * f64::from(k));
+        term *= factor * factor;
+        sum += term;
+        if term <= f64::EPSILON * sum {
+            break;
+        }
+    }
+    sum
+}
+
+// Log of exp(-x) I0(x) for x above 600.
 fn log_scaled_i0(x: f64) -> f64 {
     if x <= 600.0 {
-        let mut term = 1.0;
-        let mut sum = 1.0;
-        for k in 1..1024_u32 {
-            let factor = x / (2.0 * f64::from(k));
-            term *= factor * factor;
-            sum += term;
-            if term <= f64::EPSILON * sum {
-                break;
-            }
-        }
-        libm::log(sum) - x
+        libm::log(i0_series(x)) - x
     } else {
         // The large-argument expansion avoids overflow in the series.
         let mut term = 1.0;
@@ -80,16 +85,22 @@ pub fn kaiser<T: Float>(beta: T, out: &mut [T]) -> Result<(), Error> {
     if n == 0 || u32::try_from(n).is_err() {
         return Err(length("out", 1, n));
     }
-    let denominator = log_scaled_i0(beta);
+    let direct = beta <= 600.0;
+    let denominator = if direct {
+        i0_series(beta)
+    } else {
+        log_scaled_i0(beta)
+    };
     for (i, value) in out.iter_mut().enumerate() {
         let r = real(i.min(n - 1 - i)) * 2.0 / real((n - 1).max(1)) - 1.0;
         let root = libm::sqrt((1.0 - r) * (1.0 + r));
-        let log_ratio = beta * (root - 1.0) + log_scaled_i0(beta * root) - denominator;
-        *value = T::from_f64(if n == 1 {
-            1.0
+        // Below 600 the ratio of two series keeps a relative error of a few eps.
+        let ratio = if direct {
+            i0_series(beta * root) / denominator
         } else {
-            libm::exp(log_ratio).min(1.0)
-        });
+            libm::exp(beta * (root - 1.0) + log_scaled_i0(beta * root) - denominator)
+        };
+        *value = T::from_f64(if n == 1 { 1.0 } else { ratio.min(1.0) });
     }
     Ok(())
 }
