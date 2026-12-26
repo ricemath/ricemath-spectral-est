@@ -53,5 +53,8 @@ fn a_page_without_the_footer_fails_and_is_named() {
         return;
     };
     assert!(!ok, "{text}");
-    assert!(text.contains("README.md: missing: justanyone.com"), "{text}");
+    assert!(
+        text.contains("README.md: missing: justanyone.com"),
+        "{text}"
+    );
 }
