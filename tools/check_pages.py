@@ -1,11 +1,15 @@
 """Check that each language page names every function of docs/pages/functions.md.
 
+It also checks the form of each user page (a page with the user-page mark): the mark,
+the language line, the footer and the release notes.
+
 A function is named when the page has a `###` section for it, or its name is on the line
 "Not in this language: `a`, `b`." Names are compared without `_` and without case.
 Each "**In plain words:**" text of a section must equal the text in docs/pages/functions.md.
 Standard library only. Run: python3 -I tools/check_pages.py [--self-test]
 """
 
+import pathlib
 import re
 import sys
 from pathlib import Path
@@ -23,6 +27,60 @@ PAGES = [
 ]
 PLAIN = "**In plain words:**"
 NOT_IN = "Not in this language:"
+
+MARK = "<!-- user-page -->"
+NEEDED = ("README.md", "docs/pages/functions.md", "docs/pages/under-construction.md")
+FOLDERS = {
+    "capi": ("docs/c-api.md",),
+    "wasm": ("wasm/js/README.md",),
+    "python": ("python/README.md",),
+    "go": ("go/README.md",),
+    "ada": ("ada/README.md", "docs/ada.md"),
+    "r": ("r/README.md",),
+    "java": ("java/README.md",),
+    "csharp": ("csharp/README.md",),
+    "fortran": ("fortran/README.md",),
+    "cobol": ("cobol/README.md",),
+    "perl": ("perl/README.md", "docs/perl.md"),
+    "matlab": ("matlab/README.md", "docs/matlab.md"),
+    "excel": ("excel/README.md", "docs/excel.md"),
+    "excel-xll": ("excel-xll/README.md", "docs/excel-xll.md"),
+}
+PARTS = ("**Languages:**", "justanyone.com", "LICENSE-MIT", "LICENSE-APACHE")
+BANNED = re.compile(r"factory-progress|\bdev-0\d\d\b|PLAN\.md|/home/")
+
+
+def faults(label: str, text: str) -> list[str]:
+    """Return the faults of one page."""
+    out = [f"{label}: missing: {part}" for part in (MARK, *PARTS) if part not in text]
+    out += [f"{label}: not for a user page: {m}" for m in sorted(set(BANNED.findall(text)))]
+    if not label.startswith("docs/pages/") and "\n## Release notes" not in text:
+        out.append(f"{label}: missing: ## Release notes")
+    return out
+
+
+def user_pages() -> int:
+    """Check the needed pages and the page of each language folder."""
+    pages = list(NEEDED)
+    out = []
+    for folder, names in FOLDERS.items():
+        if (ROOT / folder).is_dir():
+            here = [name for name in names if (ROOT / name).is_file()]
+            pages += here[:1]
+            if not here:
+                out.append(f"{names[0]}: missing: the page of {folder}/")
+    for name in pages:
+        path = ROOT / name
+        if path.is_file():
+            out += faults(name, path.read_text(encoding="utf-8"))
+        else:
+            out.append(f"{name}: missing")
+    if out:
+        print("\n".join(out))
+        return 1
+    print(f"user pages: ok, {len(pages)} pages")
+    return 0
+
 
 
 def norm(name: str) -> str:
@@ -114,6 +172,11 @@ def self_test() -> None:
     )
     both = reference("### bending_power_law and broken_power_law\n\n**In plain words:** Two.\n")
     assert set(both) == {"bendingpowerlaw", "brokenpowerlaw"}
+    page = "# T\n\n**Languages:** x\n\n## Release notes\n\nLICENSE-MIT LICENSE-APACHE\n\n" + MARK
+    found = faults("some/README.md", page)
+    assert found == ["some/README.md: missing: justanyone.com"], found
+    assert not faults("some/README.md", page + " justanyone.com")
+    assert any("PLAN.md" in f for f in faults("a.md", page + " justanyone.com PLAN.md"))
     print("self-test ok")
 
 
@@ -129,7 +192,7 @@ def main() -> int:
             print(f"{page}: {problem}")
             bad += 1
     print("pages ok" if not bad else f"{bad} problem(s)")
-    return 1 if bad else 0
+    return 1 if bad or user_pages() else 0
 
 
 if __name__ == "__main__":
