@@ -260,7 +260,7 @@ def coherent_gain(window: Reals) -> float:
         [("window", "Vf"), ("result", "Bf")],
         {"window": reals("window", window), "result": 1},
     )
-    return r["result"][0]
+    return float(r["result"][0])
 
 
 def noise_bandwidth(window: Reals) -> float:
@@ -273,7 +273,7 @@ def noise_bandwidth(window: Reals) -> float:
         [("window", "Vf"), ("result", "Bf")],
         {"window": reals("window", window), "result": 1},
     )
-    return r["result"][0]
+    return float(r["result"][0])
 
 
 def polar(value: complex, variance: Sequence[float]) -> Polar:
@@ -757,7 +757,7 @@ def false_alarm_probability(power: float, samples: int, terms: int = 1, fit_mean
         [("power", "f"), ("samples", "z"), ("terms", "z"), ("fit_mean", "u"), ("result", "Bf")],
         {"power": power, "samples": samples, "terms": terms, "fit_mean": 1 if fit_mean else 0, "result": 1},
     )
-    return r["result"][0]
+    return float(r["result"][0])
 
 
 def tone_frequency(x: Complexes, std_dev: StdDevComplex | None = None) -> float | ToneUncertainty:
@@ -777,7 +777,7 @@ def tone_frequency(x: Complexes, std_dev: StdDevComplex | None = None) -> float 
             [("x", "Vc"), ("work", "Bc"), ("result", "Bf")],
             {"x": xs, "work": n, "result": 1},
         )
-        return r["result"][0]
+        return float(r["result"][0])
     r = call(
         "rm_spectralest_tone_frequency_u",
         [("x", "Vc"), ("std_dev", "Vc"), ("work", "Bc"), ("result", "Bt")],
