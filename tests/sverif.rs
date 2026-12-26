@@ -4,7 +4,9 @@
 #[cfg(test)]
 mod common;
 
-use ricemath_spectral_est::drw::{DampedRandomWalk, drw_covariance, drw_power, drw_structure_function};
+use ricemath_spectral_est::drw::{
+    DampedRandomWalk, drw_covariance, drw_power, drw_structure_function,
+};
 use ricemath_spectral_est::{
     Complex, ComplexVariance, CosineWindow, Detrend, Error, Float, LombScargle, Scaling, Symmetry,
     WelchOptions, WelchUncertainty, analytic_signal, coherent_gain, cosine_window, dpss,
@@ -31,7 +33,11 @@ fn points(function: &str) -> Vec<Point> {
             continue;
         }
         let n = c.len();
-        let upstream = if c[n - 1] == "-" { Vec::new() } else { common::list(c[n - 1]) };
+        let upstream = if c[n - 1] == "-" {
+            Vec::new()
+        } else {
+            common::list(c[n - 1])
+        };
         found.push(Point {
             name: c[0],
             args: c[1..n - 2].to_vec(),
@@ -47,7 +53,8 @@ fn points(function: &str) -> Vec<Point> {
 #[cfg(test)]
 fn exact32(p: &Point) -> bool {
     p.args.iter().all(|a| {
-        a.split(',').all(|i| i.parse::<f64>().map_or(true, |v| f64::from(v as f32) == v))
+        a.split(',')
+            .all(|i| i.parse::<f64>().map_or(true, |v| f64::from(v as f32) == v))
     })
 }
 
@@ -60,7 +67,12 @@ fn compare<T: Float>(p: &Point, got: &[T], bound: f64) {
         }
         assert_eq!(got.len(), want.len(), "{} {:?}", p.name, p.args);
         for (g, w) in got.iter().zip(want.iter()) {
-            assert!((g.to_f64() - w).abs() <= bound, "{} {:?}: {g} != {w}", p.name, p.args);
+            assert!(
+                (g.to_f64() - w).abs() <= bound,
+                "{} {:?}: {g} != {w}",
+                p.name,
+                p.args
+            );
         }
     }
 }
@@ -84,12 +96,19 @@ fn kind(name: &str) -> CosineWindow {
 
 #[cfg(test)]
 fn sym(name: &str) -> Symmetry {
-    if name == "periodic" { Symmetry::Periodic } else { Symmetry::Symmetric }
+    if name == "periodic" {
+        Symmetry::Periodic
+    } else {
+        Symmetry::Symmetric
+    }
 }
 
 #[cfg(test)]
 fn floats<T: Float>(text: &str) -> Vec<T> {
-    common::list::<f64>(text).into_iter().map(T::from_f64).collect()
+    common::list::<f64>(text)
+        .into_iter()
+        .map(T::from_f64)
+        .collect()
 }
 
 #[cfg(test)]
@@ -99,7 +118,10 @@ fn windows_and_kaiser<T: Float>() {
         cosine_window(kind(p.args[0]), sym(p.args[1]), &mut out).unwrap();
         compare(&p, &out, 8.0 * eps::<T>());
     }
-    for p in points("kaiser").into_iter().filter(|p| exact32(p) || eps::<T>() < 1e-10) {
+    for p in points("kaiser")
+        .into_iter()
+        .filter(|p| exact32(p) || eps::<T>() < 1e-10)
+    {
         let mut out = vec![T::ZERO; p.args[1].parse().unwrap()];
         kaiser(T::from_f64(p.args[0].parse().unwrap()), &mut out).unwrap();
         let beta: f64 = p.args[0].parse().unwrap();
@@ -134,8 +156,14 @@ fn tapers<T: Float>() {
         let count: usize = p.args[2].parse().unwrap();
         let mut out = vec![T::ZERO; n * count];
         let mut ratios = vec![T::ZERO; count];
-        dpss(T::from_f64(p.args[1].parse().unwrap()), count, &mut out, &mut ratios, &mut vec![0.0; 3 * n])
-            .unwrap();
+        dpss(
+            T::from_f64(p.args[1].parse().unwrap()),
+            count,
+            &mut out,
+            &mut ratios,
+            &mut vec![0.0; 3 * n],
+        )
+        .unwrap();
         compare(&p, &out, 64.0 * eps::<T>());
         compare(&r, &ratios, 64.0 * eps::<T>());
         for t in out.chunks(n) {
@@ -158,11 +186,23 @@ fn fresh_dpss_f32() {
 #[cfg(test)]
 fn polars<T: Float>() {
     for p in points("polar").into_iter().filter(exact32) {
-        let a: Vec<T> = p.args.iter().map(|s| T::from_f64(s.parse().unwrap())).collect();
-        let v = ComplexVariance { re: a[2], im: a[3], covariance: a[4] };
+        let a: Vec<T> = p
+            .args
+            .iter()
+            .map(|s| T::from_f64(s.parse().unwrap()))
+            .collect();
+        let v = ComplexVariance {
+            re: a[2],
+            im: a[3],
+            covariance: a[4],
+        };
         let r = polar(Complex::new(a[0], a[1]), v).unwrap();
         let got = [r.amplitude, r.amplitude_std_dev, r.phase, r.phase_std_dev];
-        let bound = if eps::<T>() < 1e-10 { 1e-14 * 8.0 } else { 64.0 * eps::<T>() * 8.0 };
+        let bound = if eps::<T>() < 1e-10 {
+            1e-14 * 8.0
+        } else {
+            64.0 * eps::<T>() * 8.0
+        };
         compare(&p, &got, bound);
     }
 }
@@ -183,25 +223,67 @@ fn spectra<T: Float>() {
         let n: usize = p.args[1].parse().unwrap();
         let options = WelchOptions {
             overlap: p.args[2].parse().unwrap(),
-            detrend: if p.args[4] == "none" { Detrend::None } else { Detrend::Constant },
-            scaling: if p.args[5] == "density" { Scaling::Density } else { Scaling::Spectrum },
+            detrend: if p.args[4] == "none" {
+                Detrend::None
+            } else {
+                Detrend::Constant
+            },
+            scaling: if p.args[5] == "density" {
+                Scaling::Density
+            } else {
+                Scaling::Spectrum
+            },
         };
         let mut window = vec![T::ZERO; n];
         cosine_window(kind(p.args[3]), Symmetry::Periodic, &mut window).unwrap();
         let x = floats::<T>(p.args[6]);
         let rate = T::from_f64(p.args[0].parse().unwrap());
         let mut power = vec![T::ZERO; n / 2 + 1];
-        welch(&x, rate, &window, options, &mut power, &mut vec![T::ZERO; 7 * n]).unwrap();
+        welch(
+            &x,
+            rate,
+            &window,
+            options,
+            &mut power,
+            &mut vec![T::ZERO; 7 * n],
+        )
+        .unwrap();
         let top = p.oracle.iter().fold(0.0_f64, |m, v| m.max(*v));
         compare(&p, &power, 64.0 * eps::<T>() * top.max(1e-3));
         // The value part of the uncertainty form has the same bits (D2.6).
         let zeros = vec![T::ZERO; x.len()];
-        let (mut a, mut b, mut c) = (vec![T::ZERO; n / 2 + 1], vec![T::ZERO; n / 2 + 1], vec![T::ZERO; n / 2 + 1]);
+        let (mut a, mut b, mut c) = (
+            vec![T::ZERO; n / 2 + 1],
+            vec![T::ZERO; n / 2 + 1],
+            vec![T::ZERO; n / 2 + 1],
+        );
         let mut again = vec![T::ZERO; n / 2 + 1];
-        let u = WelchUncertainty { std_dev: &mut a, bias: &mut b, degrees_of_freedom: &mut c };
-        welch_u(&x, &zeros, rate, &window, options, &mut again, u, &mut vec![T::ZERO; 16 * n]).unwrap();
-        assert!(again.iter().zip(&power).all(|(l, r)| l.to_f64().to_bits() == r.to_f64().to_bits()));
-        assert!(a.iter().all(|v| v.to_f64() == 0.0), "zero std_dev gives zero uncertainty");
+        let u = WelchUncertainty {
+            std_dev: &mut a,
+            bias: &mut b,
+            degrees_of_freedom: &mut c,
+        };
+        welch_u(
+            &x,
+            &zeros,
+            rate,
+            &window,
+            options,
+            &mut again,
+            u,
+            &mut vec![T::ZERO; 16 * n],
+        )
+        .unwrap();
+        assert!(
+            again
+                .iter()
+                .zip(&power)
+                .all(|(l, r)| l.to_f64().to_bits() == r.to_f64().to_bits())
+        );
+        assert!(
+            a.iter().all(|v| v.to_f64() == 0.0),
+            "zero std_dev gives zero uncertainty"
+        );
     }
 }
 
@@ -251,21 +333,37 @@ fn fresh_stft_and_analytic_signal_f32() {
 
 #[cfg(test)]
 fn options(terms: usize, mean: &str) -> LombScargle {
-    LombScargle { terms, fit_mean: mean == "1" }
+    LombScargle {
+        terms,
+        fit_mean: mean == "1",
+    }
 }
 
 #[cfg(test)]
 fn uneven<T: Float>() {
     for p in points("lomb_scargle") {
         let o = options(p.args[0].parse().unwrap(), p.args[1]);
-        let (t, y, s, f) = (floats::<T>(p.args[2]), floats::<T>(p.args[3]), floats::<T>(p.args[4]), floats::<T>(p.args[5]));
+        let (t, y, s, f) = (
+            floats::<T>(p.args[2]),
+            floats::<T>(p.args[3]),
+            floats::<T>(p.args[4]),
+            floats::<T>(p.args[5]),
+        );
         let mut power = vec![T::ZERO; f.len()];
         lomb_scargle(&t, &y, &s, &f, o, &mut power).unwrap();
         compare(&p, &power, 64.0 * eps::<T>());
     }
-    for p in points("false_alarm_probability").into_iter().filter(|p| exact32(p) || eps::<T>() < 1e-10) {
+    for p in points("false_alarm_probability")
+        .into_iter()
+        .filter(|p| exact32(p) || eps::<T>() < 1e-10)
+    {
         let o = options(p.args[2].parse().unwrap(), p.args[3]);
-        let got = false_alarm_probability(T::from_f64(p.args[0].parse().unwrap()), p.args[1].parse().unwrap(), o).unwrap();
+        let got = false_alarm_probability(
+            T::from_f64(p.args[0].parse().unwrap()),
+            p.args[1].parse().unwrap(),
+            o,
+        )
+        .unwrap();
         compare(&p, &[got], if eps::<T>() < 1e-10 { 1e-12 } else { 1e-5 });
     }
 }
@@ -309,10 +407,17 @@ fn fresh_tone_f32() {
 
 #[test]
 fn fresh_drw_formulas() {
-    for (name, tol) in [("drw_covariance", 1e-14), ("drw_structure_function", 1e-14), ("drw_power", 1e-14)] {
+    for (name, tol) in [
+        ("drw_covariance", 1e-14),
+        ("drw_structure_function", 1e-14),
+        ("drw_power", 1e-14),
+    ] {
         for p in points(name) {
             let a: Vec<f64> = p.args.iter().map(|s| s.parse().unwrap()).collect();
-            let w = DampedRandomWalk { std_dev: a[1], tau: a[2] };
+            let w = DampedRandomWalk {
+                std_dev: a[1],
+                tau: a[2],
+            };
             let got = match name {
                 "drw_covariance" => drw_covariance(a[0], w),
                 "drw_structure_function" => drw_structure_function(a[0], w),
@@ -328,9 +433,17 @@ fn fresh_drw_formulas() {
 fn fresh_points_are_not_fixtures() {
     // The generator drops fixture inputs; here a window point and the fixture rows differ.
     let fixed = common::rows("cosine_window");
-    assert!(fixed.iter().all(|r| r.error.is_empty() && !r.scale.is_empty()));
+    assert!(
+        fixed
+            .iter()
+            .all(|r| r.error.is_empty() && !r.scale.is_empty())
+    );
     let lengths: Vec<&str> = fixed.iter().map(|r| r.args[2]).collect();
-    assert!(points("cosine_window").iter().all(|p| !lengths.contains(&p.args[2])));
+    assert!(
+        points("cosine_window")
+            .iter()
+            .all(|p| !lengths.contains(&p.args[2]))
+    );
 }
 
 // ----- edges, error paths and properties -----
@@ -350,10 +463,26 @@ fn d3_2_nonfinite_floats_name_the_argument() {
         named(kaiser(bad, &mut out), "beta");
         assert_eq!(out, [7.0; 4], "out unchanged");
         let mut r = [0.0; 2];
-        named(dpss(bad, 2, &mut out, &mut r, &mut [0.0; 12]), "half_bandwidth");
+        named(
+            dpss(bad, 2, &mut out, &mut r, &mut [0.0; 12]),
+            "half_bandwidth",
+        );
         assert!(polar(Complex::new(bad, 1.0), ComplexVariance::ZERO).is_err());
-        assert!(false_alarm_probability(bad, 10, LombScargle { terms: 1, fit_mean: true }).is_err());
-        let w = DampedRandomWalk { std_dev: 1.0, tau: 1.0 };
+        assert!(
+            false_alarm_probability(
+                bad,
+                10,
+                LombScargle {
+                    terms: 1,
+                    fit_mean: true
+                }
+            )
+            .is_err()
+        );
+        let w = DampedRandomWalk {
+            std_dev: 1.0,
+            tau: 1.0,
+        };
         assert!(drw_covariance(bad, w).is_err());
         assert!(drw_power(bad, w).is_err());
     }
@@ -361,15 +490,31 @@ fn d3_2_nonfinite_floats_name_the_argument() {
 
 #[test]
 fn d3_5_and_d3_6_length_and_input_errors() {
-    assert!(matches!(cosine_window::<f64>(CosineWindow::Hann, Symmetry::Periodic, &mut []), Err(Error::Length { .. }) | Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        cosine_window::<f64>(CosineWindow::Hann, Symmetry::Periodic, &mut []),
+        Err(Error::Length { .. }) | Err(Error::InvalidInput { .. })
+    ));
     named(kaiser(-1.0, &mut [0.0; 3]), "beta");
     let short = tone_frequency(&[Complex::new(1.0, 0.0); 8], &mut [Complex::ZERO; 2]);
-    assert!(matches!(short, Err(Error::Length { .. }) | Err(Error::InvalidInput { .. })), "{short:?}");
+    assert!(
+        matches!(
+            short,
+            Err(Error::Length { .. }) | Err(Error::InvalidInput { .. })
+        ),
+        "{short:?}"
+    );
 }
 
 #[test]
 fn d3_10_one_point_windows_are_one_and_symmetric_halves_match() {
-    for k in ["rectangular", "hann", "hamming", "blackman", "blackman_harris", "flat_top"] {
+    for k in [
+        "rectangular",
+        "hann",
+        "hamming",
+        "blackman",
+        "blackman_harris",
+        "flat_top",
+    ] {
         for s in ["symmetric", "periodic"] {
             let mut one = [0.0_f64; 1];
             cosine_window(kind(k), sym(s), &mut one).unwrap();
@@ -387,26 +532,49 @@ fn d3_10_one_point_windows_are_one_and_symmetric_halves_match() {
 
 #[test]
 fn d3_12_polar_of_zero_and_negative_variance() {
-    let v = ComplexVariance { re: 0.25, im: 0.25, covariance: 0.0 };
+    let v = ComplexVariance {
+        re: 0.25,
+        im: 0.25,
+        covariance: 0.0,
+    };
     assert!(polar(Complex::new(0.0, 0.0), v).is_err());
-    let neg = ComplexVariance { re: -1.0, im: 0.25, covariance: 0.0 };
+    let neg = ComplexVariance {
+        re: -1.0,
+        im: 0.25,
+        covariance: 0.0,
+    };
     assert!(polar(Complex::new(3.0, 4.0), neg).is_err());
 }
 
 #[test]
 fn d3_13_false_alarm_limits_and_samples() {
-    let o = LombScargle { terms: 2, fit_mean: true };
+    let o = LombScargle {
+        terms: 2,
+        fit_mean: true,
+    };
     assert_eq!(false_alarm_probability(0.0, 20, o).unwrap(), 1.0);
     assert_eq!(false_alarm_probability(1.0, 20, o).unwrap(), 0.0);
     for samples in [4, 5] {
         match false_alarm_probability(0.5, samples, o) {
-            Err(Error::InvalidInput { name, .. } | Error::Length { name, .. }) => assert_eq!(name, "samples"),
+            Err(Error::InvalidInput { name, .. } | Error::Length { name, .. }) => {
+                assert_eq!(name, "samples")
+            }
             other => panic!("expected an error naming samples, got {other:?}"),
         }
     }
     assert!(false_alarm_probability(0.5, 6, o).is_ok());
     for terms in [0, 5] {
-        named(false_alarm_probability(0.5, 40, LombScargle { terms, fit_mean: true }), "options");
+        named(
+            false_alarm_probability(
+                0.5,
+                40,
+                LombScargle {
+                    terms,
+                    fit_mean: true,
+                },
+            ),
+            "options",
+        );
     }
 }
 
@@ -474,7 +642,19 @@ fn d4_9_analytic_real_part_is_input() {
 #[ignore = "SVERIF F3: go/cgo binds no cross-spectrum, drw or light-curve function"]
 fn f3_cgo_binds_the_functions_of_pure_go() {
     let cgo = include_str!("../go/cgo/spectralestcgo.go");
-    for name in ["Periodogram", "CrossSpectrum", "Coherence", "TransferH1", "TransferH2", "DrwCovariance", "DrwPower", "StructureFunction"] {
-        assert!(cgo.contains(&format!("func {name}(")), "go/cgo lacks {name}");
+    for name in [
+        "Periodogram",
+        "CrossSpectrum",
+        "Coherence",
+        "TransferH1",
+        "TransferH2",
+        "DrwCovariance",
+        "DrwPower",
+        "StructureFunction",
+    ] {
+        assert!(
+            cgo.contains(&format!("func {name}(")),
+            "go/cgo lacks {name}"
+        );
     }
 }

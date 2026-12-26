@@ -5,3 +5,4 @@ tests/sverif.rs written; running
 tests run: 4 fails analysed (kaiser beta20 13eps => F1; Error::Write unreachable => F2); next checks greps then report
 tests committed; binding checks then report/followups
 gate started in background; writing report
+ignored F1-F3 fail as expected; writing report+followups
