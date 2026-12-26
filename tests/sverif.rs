@@ -53,8 +53,11 @@ fn points(function: &str) -> Vec<Point> {
 #[cfg(test)]
 fn exact32(p: &Point) -> bool {
     p.args.iter().all(|a| {
-        a.split(',')
-            .all(|i| i.parse::<f64>().map_or(true, |v| f64::from(v as f32) == v))
+        a.split(',').all(|i| {
+            i.parse::<f32>().map_or(true, |v| {
+                (f64::from(v) - i.parse::<f64>().unwrap_or(f64::NAN)).abs() == 0.0
+            })
+        })
     })
 }
 
@@ -310,14 +313,22 @@ fn frames<T: Float>() {
         let got = stft(&x, &w, hop, &mut out, &mut vec![Complex::ZERO; 2 * size]).unwrap();
         assert_eq!(got, count);
         let flat: Vec<T> = out.iter().flat_map(|v| [v.re, v.im]).collect();
-        compare(&p, &flat, 128.0 * eps::<T>() * size as f64);
+        compare(
+            &p,
+            &flat,
+            128.0 * eps::<T>() * f64::from(u32::try_from(size).unwrap()),
+        );
     }
     for p in points("analytic_signal") {
         let x = floats::<T>(p.args[0]);
         let mut out = vec![Complex::ZERO; x.len()];
         analytic_signal(&x, &mut out, &mut vec![Complex::ZERO; 2 * x.len()]).unwrap();
         let flat: Vec<T> = out.iter().flat_map(|v| [v.re, v.im]).collect();
-        compare(&p, &flat, 128.0 * eps::<T>() * x.len() as f64);
+        compare(
+            &p,
+            &flat,
+            128.0 * eps::<T>() * f64::from(u32::try_from(x.len()).unwrap()),
+        );
     }
 }
 
@@ -386,7 +397,7 @@ fn tones<T: Float>(limit: f64) {
         let f = p.oracle[0];
         let x: Vec<Complex<T>> = (0..n)
             .map(|j| {
-                let a = core::f64::consts::TAU * (f * j as f64 + phase);
+                let a = core::f64::consts::TAU * (f * f64::from(u32::try_from(j).unwrap()) + phase);
                 Complex::new(T::from_f64(amp * a.cos()), T::from_f64(amp * a.sin()))
             })
             .collect();
@@ -492,14 +503,14 @@ fn d3_2_nonfinite_floats_name_the_argument() {
 fn d3_5_and_d3_6_length_and_input_errors() {
     assert!(matches!(
         cosine_window::<f64>(CosineWindow::Hann, Symmetry::Periodic, &mut []),
-        Err(Error::Length { .. }) | Err(Error::InvalidInput { .. })
+        Err(Error::Length { .. } | Error::InvalidInput { .. })
     ));
     named(kaiser(-1.0, &mut [0.0; 3]), "beta");
     let short = tone_frequency(&[Complex::new(1.0, 0.0); 8], &mut [Complex::ZERO; 2]);
     assert!(
         matches!(
             short,
-            Err(Error::Length { .. }) | Err(Error::InvalidInput { .. })
+            Err(Error::Length { .. } | Error::InvalidInput { .. })
         ),
         "{short:?}"
     );
@@ -557,7 +568,7 @@ fn d3_13_false_alarm_limits_and_samples() {
     for samples in [4, 5] {
         match false_alarm_probability(0.5, samples, o) {
             Err(Error::InvalidInput { name, .. } | Error::Length { name, .. }) => {
-                assert_eq!(name, "samples")
+                assert_eq!(name, "samples");
             }
             other => panic!("expected an error naming samples, got {other:?}"),
         }
@@ -615,12 +626,12 @@ fn d3_2_window_figures_error_paths() {
 fn d4_2_kaiser_properties() {
     let mut w = [0.0_f64; 33];
     kaiser(0.0, &mut w).unwrap();
-    assert!(w.iter().all(|v| *v == 1.0));
+    assert!(w.iter().all(|v| (*v - 1.0).abs() == 0.0));
     let mut last = 1.0;
     for beta in [1.0, 4.0, 8.0, 14.0] {
         kaiser(beta, &mut w).unwrap();
         assert!((w[16] - 1.0).abs() < 1e-15);
-        assert!((0..16).all(|i| w[i] == w[32 - i]));
+        assert!((0..16).all(|i| w[i].to_bits() == w[32 - i].to_bits()));
         assert!(w[0] < last, "narrower with beta");
         last = w[0];
     }
@@ -629,7 +640,9 @@ fn d4_2_kaiser_properties() {
 #[test]
 fn d4_9_analytic_real_part_is_input() {
     for n in [3_usize, 8, 31, 64, 100] {
-        let x: Vec<f64> = (0..n).map(|i| ((i * 7 % 13) as f64) / 4.0 - 1.0).collect();
+        let x: Vec<f64> = (0..n)
+            .map(|i| f64::from(u32::try_from(i * 7 % 13).unwrap()) / 4.0 - 1.0)
+            .collect();
         let mut out = vec![Complex::ZERO; n];
         analytic_signal(&x, &mut out, &mut vec![Complex::ZERO; 2 * n]).unwrap();
         for (a, b) in out.iter().zip(&x) {
