@@ -15,6 +15,7 @@ exclude = [
   "docs/sources/",
   "tests/bibliography/",
   "tests/c_release_workflow.rs",
+  "tests/platform_workflow.rs",
   "tests/python_replay.rs",
   "tests/release_files.rs",
   "tests/shared_workflows.rs",

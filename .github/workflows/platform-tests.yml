@@ -137,7 +137,7 @@ jobs:
               set +f
               set -- "$package_root"/"$CRATE_NAME"-*.crate
               if [ "$#" -ne 1 ]; then echo "expected exactly one .crate file in $package_root for $CRATE_NAME, found $#"; exit 1; fi
-              if [ ! -f "$1" ]; then echo "the .crate file $1 is not a regular file"; exit 1; fi
+              if [ ! -f "$1" ]; then echo "expected exactly one .crate file: no regular file matches $1"; exit 1; fi
               mkdir -p /tmp/unpacked
               tar -xzf "$1" -C /tmp/unpacked
               # Split optional flags again without star expansion, then re-enable it for the cd glob.
