@@ -469,3 +469,12 @@ fn d4_9_analytic_real_part_is_input() {
         }
     }
 }
+
+#[test]
+#[ignore = "SVERIF F3: go/cgo binds no cross-spectrum, drw or light-curve function"]
+fn f3_cgo_binds_the_functions_of_pure_go() {
+    let cgo = include_str!("../go/cgo/spectralestcgo.go");
+    for name in ["Periodogram", "CrossSpectrum", "Coherence", "TransferH1", "TransferH2", "DrwCovariance", "DrwPower", "StructureFunction"] {
+        assert!(cgo.contains(&format!("func {name}(")), "go/cgo lacks {name}");
+    }
+}

@@ -4,3 +4,4 @@ fresh_points.py done+committed; next tests/sverif.rs
 tests/sverif.rs written; running
 tests run: 4 fails analysed (kaiser beta20 13eps => F1; Error::Write unreachable => F2); next checks greps then report
 tests committed; binding checks then report/followups
+gate started in background; writing report
