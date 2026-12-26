@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The platform workflow's Alpine job finds the one `.crate` file with star expansion on (`set +f` before the find and the cd glob; `set -f` only around the splits of `EXTRA_ARGS`), and prints the reason before each `exit 1`. The emulated job registers the binfmt emulators before its tests, and s390x and powerpc64le check that binfmt is version 8 or later. `tests/platform_workflow.rs` (in the gate) runs the Alpine find part on 0, 1 and 2 `.crate` files and checks the step order.
 - The gate and the platform workflow test the unpacked crate package, as a user gets it. Tests that read repository files or start python3, node or git (`tests/bibliography/`, `c_release_workflow`, `python_replay`, `release_files`, `shared_workflows`, `validation_report_coverage` and the helper `tests/tool_present/`) are left out of the package and still run in `tools/gate.sh`; the platform workflow no longer runs them.
 - Fix the 8 mypy errors of the Python package with `float(...)` and explicit fields; `tools/gate.sh` now fails and names mypy when mypy is missing.
 

@@ -127,16 +127,23 @@ jobs:
               # Split optional flags into arguments without evaluating shell code or globs.
               set -f
               set -- $EXTRA_ARGS
+              set +f
               cargo test --release --locked -j 2 --workspace --exclude "$CRATE_NAME" --exclude "$WASM_PACKAGE" --lib "$@"
               cargo test --release --locked -j 2 -p "$C_LIBRARY_PACKAGE" --test boundary --test cross --test lightcurve --test replay --test stream "$@"
               # Test the crate as a user downloads it: unpack the package and run its tests there.
               cargo package --no-verify --allow-dirty --locked
               package_root="${CARGO_TARGET_DIR:-target}/package"
+              # Star expansion is on here, so the shell finds the .crate files.
+              set +f
               set -- "$package_root"/"$CRATE_NAME"-*.crate
-              if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then echo "expected exactly one .crate file"; exit 1; fi
+              if [ "$#" -ne 1 ]; then echo "expected exactly one .crate file in $package_root for $CRATE_NAME, found $#"; exit 1; fi
+              if [ ! -f "$1" ]; then echo "expected exactly one .crate file: no regular file matches $1"; exit 1; fi
               mkdir -p /tmp/unpacked
               tar -xzf "$1" -C /tmp/unpacked
+              # Split optional flags again without star expansion, then re-enable it for the cd glob.
+              set -f
               set -- $EXTRA_ARGS
+              set +f
               (cd /tmp/unpacked/"$CRATE_NAME"-* && CARGO_TARGET_DIR=/work/target/package-test cargo test --release "$@")
               cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
               library="target/release/lib$(printf "%s" "$C_LIBRARY_PACKAGE" | tr - _).a"
@@ -160,6 +167,19 @@ jobs:
         with:
           tool: cross
       - run: cargo fetch --locked
+      # Register the emulators before any test runs: without them the foreign binaries fail with "Exec format error".
+      - name: Register the binfmt emulators
+        run: docker run --privileged --rm tonistiigi/binfmt --install all
+      - name: Check the binfmt version for s390x and powerpc64le
+        if: matrix.target == 's390x-unknown-linux-gnu' || matrix.target == 'powerpc64le-unknown-linux-gnu'
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          version="$(docker run --rm --privileged tonistiigi/binfmt --version 2>/dev/null || true)"
+          major="$(printf '%s\n' "$version" | grep -oE '[0-9]+' | head -n 1 || true)"
+          if [ -z "$major" ]; then echo "no binfmt version found for $TARGET"; exit 1; fi
+          if [ "$major" -lt 8 ]; then echo "binfmt major version $major is below 8 for $TARGET"; exit 1; fi
       - name: Test the unpacked crate package under cross and QEMU
         shell: bash
         env:
