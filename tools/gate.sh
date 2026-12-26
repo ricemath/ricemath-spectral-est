@@ -22,7 +22,7 @@ step "exact numbers in the new functions (self-test, then check)"
 python3 -I tools/check_exact_numbers.py --self-test
 python3 -I tools/check_exact_numbers.py
 
-step "language pages name every function (self-test, then check)"
+step "language pages name every function, and each user page has its mark, language line and footer (self-test, then check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
