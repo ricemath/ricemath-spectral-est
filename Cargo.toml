@@ -10,7 +10,17 @@ keywords = ["spectrum", "welch", "lomb-scargle", "multitaper", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-spectral-est"
 # The fetched papers are for reading only; they are not part of the package.
-exclude = ["docs/sources/"]
+# Tests that read repository files or start python3, node or git stay out of the package; the gate runs them.
+exclude = [
+  "docs/sources/",
+  "tests/bibliography/",
+  "tests/c_release_workflow.rs",
+  "tests/python_replay.rs",
+  "tests/release_files.rs",
+  "tests/shared_workflows.rs",
+  "tests/tool_present/",
+  "tests/validation_report_coverage.rs",
+]
 
 [lib]
 name = "ricemath_spectral_est"
