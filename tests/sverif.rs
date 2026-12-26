@@ -596,14 +596,18 @@ fn d3_7_error_write_has_no_path_in_the_public_api() {
 }
 
 #[test]
-#[ignore = "SVERIF F2: Error::Write is returned by no function of src/"]
-fn f2_error_write_is_reachable() {
-    let found = include_str!("../src/welch.rs").contains("Error::Write")
-        || include_str!("../src/frames.rs").contains("Error::Write")
-        || include_str!("../src/multitaper.rs").contains("Error::Write")
-        || include_str!("../src/uneven.rs").contains("Error::Write")
-        || include_str!("../src/taper.rs").contains("Error::Write");
-    assert!(found, "no function returns Error::Write");
+fn f2_error_write_is_documented_as_unreachable() {
+    let doc = include_str!("../src/error.rs");
+    assert!(doc.contains("No function of this crate returns this variant today"));
+    for file in [
+        include_str!("../src/welch.rs"),
+        include_str!("../src/frames.rs"),
+        include_str!("../src/multitaper.rs"),
+        include_str!("../src/uneven.rs"),
+        include_str!("../src/taper.rs"),
+    ] {
+        assert!(!file.contains("Error::Write"));
+    }
 }
 
 #[test]

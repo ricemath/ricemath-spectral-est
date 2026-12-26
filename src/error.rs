@@ -28,6 +28,9 @@ pub enum Error {
         function: &'static str,
     },
     /// The writer that the caller gave reported an error.
+    ///
+    /// No function of this crate returns this variant today: no function takes a writer.
+    /// The variant stays for the bindings, which map a failed write of their own to it.
     Write,
 }
 
