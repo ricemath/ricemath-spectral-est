@@ -3523,13 +3523,24 @@ fn f4_d3_3_d1_13_both_types_and_extreme_inputs_return_results_or_named_errors() 
 // Given a constant nonzero signal, the DC line has no residual in either taper.
 #[cfg(test)]
 fn r3_residual_free_f_test<T: Float>() {
-    let tapers = Tapers { half_bandwidth: T::from_f64(0.5), count: 2 };
+    let tapers = Tapers {
+        half_bandwidth: T::from_f64(0.5),
+        count: 2,
+    };
     let mut out = [T::ZERO; 2];
     let mut scratch = [0.0; 22];
-    assert_eq!(multitaper_f_test(&[T::ONE; 2], T::ONE, tapers, &mut out, &mut scratch), Err(Error::Overflow { function: "multitaper" }));
+    assert_eq!(
+        multitaper_f_test(&[T::ONE; 2], T::ONE, tapers, &mut out, &mut scratch),
+        Err(Error::Overflow {
+            function: "multitaper"
+        })
+    );
     // prepare stores the two generated tapers first. At DC, a constant input
     // has transform equal to the taper sum, so the fitted amplitude is one.
-    let sums = [scratch[..2].iter().sum::<f64>(), scratch[2..4].iter().sum::<f64>()];
+    let sums = [
+        scratch[..2].iter().sum::<f64>(),
+        scratch[2..4].iter().sum::<f64>(),
+    ];
     let flats: f64 = sums.iter().map(|s| s * s).sum();
     let amplitude: f64 = sums.iter().map(|s| s * s / flats).sum();
     assert_eq!(amplitude, 1.0);
@@ -3540,18 +3551,44 @@ fn r3_residual_free_f_test<T: Float>() {
 }
 
 #[test]
-fn r3_residual_free_f_test_f64() { r3_residual_free_f_test::<f64>(); }
+fn r3_residual_free_f_test_f64() {
+    r3_residual_free_f_test::<f64>();
+}
 
 #[test]
-fn r3_residual_free_f_test_f32() { r3_residual_free_f_test::<f32>(); }
+fn r3_residual_free_f_test_f32() {
+    r3_residual_free_f_test::<f32>();
+}
 
+// Given valid public inputs, n=4096 and bandwidth immediately below n/2
+// reach the finite-norm guard. Work is f64 for either output type.
+#[cfg(test)]
+fn r3_dpss_finite_norm_overflow<T: Float>(half: T) {
+    let n = 4096;
+    let mut out = vec![T::from_f64(7.0); n];
+    let mut ratios = [T::from_f64(7.0)];
+    let mut work = vec![0.0; 3 * n];
+    assert_eq!(
+        dpss(half, 1, &mut out, &mut ratios, &mut work),
+        Err(Error::Overflow { function: "dpss" })
+    );
+    // All shape checks passed: the factorization and first solve wrote work.
+    // The only later Overflow is the norm guard, before any taper is stored.
+    let norm = work[..n].iter().map(|v| v * v).sum::<f64>().sqrt();
+    assert!(!norm.is_finite() || norm == 0.0);
+    assert_eq!(out, vec![T::from_f64(7.0); n]);
+    assert_eq!(ratios, [T::from_f64(7.0)]);
+}
 #[test]
-fn r3_dpss_norm_probe() {
-    for n in [1024,1536,2048,2560,3072,4096] {
-        for count in [1,2] {
-            let result = dpss((idx(n)/2.0).next_down(), count, &mut vec![0.0; n*count], &mut vec![0.0;count], &mut vec![0.0; 3*n]);
-            eprintln!("n={n} count={count} result={result:?}");
-        }
+fn r3_dpss_finite_norm_overflow_f64() {
+    r3_dpss_finite_norm_overflow(2048.0_f64.next_down());
+}
+#[test]
+fn r3_dpss_finite_norm_overflow_f32() {
+    for n in [4096, 5120, 6144, 8192] {
+        let half = (n as f32 / 2.0).next_down();
+        let r = dpss(half,1,&mut vec![0.0_f32;n],&mut [0.0_f32],&mut vec![0.0;3*n]);
+        eprintln!("f32 n={n} {r:?}");
     }
 }
 
@@ -3562,225 +3599,876 @@ fn r3_spectral_ranges<T: Float>() {
     let window = [T::ONE; 2];
     let x = [T::ONE, -T::ONE, T::ONE, -T::ONE];
     let table = cross_spectrum_scratch_len::<T>(2).unwrap();
-    let options = WelchOptions { overlap: 1, detrend: Detrend::None, scaling: Scaling::Density };
+    let options = WelchOptions {
+        overlap: 1,
+        detrend: Detrend::None,
+        scaling: Scaling::Density,
+    };
     let mut power = [marker; 2];
     let mut scratch = vec![T::ZERO; 2 + table];
-    for rate in [T::ZERO, -T::ONE, T::from_f64(f64::INFINITY), T::from_f64(f64::NAN)] {
-        r2_named(welch(&x, rate, &window, options, &mut power, &mut scratch), "rate");
+    for rate in [
+        T::ZERO,
+        -T::ONE,
+        T::from_f64(f64::INFINITY),
+        T::from_f64(f64::NAN),
+    ] {
+        r2_named(
+            welch(&x, rate, &window, options, &mut power, &mut scratch),
+            "rate",
+        );
         assert_eq!(power, [marker; 2]);
     }
-    let bad_options = WelchOptions { overlap: 2, ..options };
-    r2_named(welch(&x, T::ONE, &window, bad_options, &mut power, &mut scratch), "overlap");
-    r2_named(welch(&x[..1], T::ONE, &window, options, &mut power, &mut scratch), "x");
+    let bad_options = WelchOptions {
+        overlap: 2,
+        ..options
+    };
+    r2_named(
+        welch(&x, T::ONE, &window, bad_options, &mut power, &mut scratch),
+        "overlap",
+    );
+    r2_named(
+        welch(&x[..1], T::ONE, &window, options, &mut power, &mut scratch),
+        "x",
+    );
     for w in [&[][..], &[T::ZERO; 2], &[T::from_f64(f64::INFINITY); 2]] {
-        r2_named(welch(&x, T::ONE, w, options, &mut power, &mut scratch), "window");
+        r2_named(
+            welch(&x, T::ONE, w, options, &mut power, &mut scratch),
+            "window",
+        );
     }
-    r2_named(welch(&x, T::ONE, &window, options, &mut power[..1], &mut scratch), "power");
-    let short = scratch.len()-1;
-    r2_named(welch(&x, T::ONE, &window, options, &mut power, &mut scratch[..short]), "scratch");
-    r2_named(welch(&[T::from_f64(f64::NAN);4], T::ONE, &window, options, &mut power, &mut scratch), "x");
-    assert_eq!(power, [marker;2]);
+    r2_named(
+        welch(&x, T::ONE, &window, options, &mut power[..1], &mut scratch),
+        "power",
+    );
+    let short = scratch.len() - 1;
+    r2_named(
+        welch(
+            &x,
+            T::ONE,
+            &window,
+            options,
+            &mut power,
+            &mut scratch[..short],
+        ),
+        "scratch",
+    );
+    r2_named(
+        welch(
+            &[T::from_f64(f64::NAN); 4],
+            T::ONE,
+            &window,
+            options,
+            &mut power,
+            &mut scratch,
+        ),
+        "x",
+    );
+    assert_eq!(power, [marker; 2]);
     welch(&x, T::ONE, &window, options, &mut power, &mut scratch).unwrap();
-    welch(&x[..2], T::ONE, &window, WelchOptions { overlap: 0, ..options }, &mut power, &mut scratch).unwrap();
+    welch(
+        &x[..2],
+        T::ONE,
+        &window,
+        WelchOptions {
+            overlap: 0,
+            ..options
+        },
+        &mut power,
+        &mut scratch,
+    )
+    .unwrap();
     // Singleton is the minimum nonempty window and one segment is allowed.
-    welch(&x[..1], T::ONE, &[T::ONE], WelchOptions { overlap:0, ..options }, &mut power[..1], &mut scratch).unwrap();
-    let mut cross = [Complex::new(marker, marker);2];
-    for y in [&x[..3], &[T::from_f64(f64::INFINITY);4]] {
-        r2_named(cross_spectrum(&x,y,T::ONE,&window,options,&mut cross,&mut scratch),"y");
-        assert_eq!(cross,[Complex::new(marker,marker);2]);
+    welch(
+        &x[..1],
+        T::ONE,
+        &[T::ONE],
+        WelchOptions {
+            overlap: 0,
+            ..options
+        },
+        &mut power[..1],
+        &mut scratch,
+    )
+    .unwrap();
+    let mut cross = [Complex::new(marker, marker); 2];
+    for y in [&x[..3], &[T::from_f64(f64::INFINITY); 4]] {
+        r2_named(
+            cross_spectrum(&x, y, T::ONE, &window, options, &mut cross, &mut scratch),
+            "y",
+        );
+        assert_eq!(cross, [Complex::new(marker, marker); 2]);
     }
-    r2_named(cross_spectrum(&x,&x,T::ONE,&window,options,&mut cross[..1],&mut scratch),"out");
-    r2_named(cross_spectrum(&x,&x,T::ONE,&window,options,&mut cross,&mut scratch[..table-1]),"scratch");
-    cross_spectrum(&x,&x,T::ONE,&window,options,&mut cross,&mut scratch[..table]).unwrap();
-    r2_named(coherence(&x,&x,T::ONE,&window,options,&mut power[..1],&mut scratch),"out");
-    coherence(&x[..3],&x[..3],T::ONE,&window,options,&mut power,&mut scratch[..table]).unwrap();
+    r2_named(
+        cross_spectrum(
+            &x,
+            &x,
+            T::ONE,
+            &window,
+            options,
+            &mut cross[..1],
+            &mut scratch,
+        ),
+        "out",
+    );
+    r2_named(
+        cross_spectrum(
+            &x,
+            &x,
+            T::ONE,
+            &window,
+            options,
+            &mut cross,
+            &mut scratch[..table - 1],
+        ),
+        "scratch",
+    );
+    cross_spectrum(
+        &x,
+        &x,
+        T::ONE,
+        &window,
+        options,
+        &mut cross,
+        &mut scratch[..table],
+    )
+    .unwrap();
+    r2_named(
+        coherence(
+            &x,
+            &x,
+            T::ONE,
+            &window,
+            options,
+            &mut power[..1],
+            &mut scratch,
+        ),
+        "out",
+    );
+    coherence(
+        &x[..3],
+        &x[..3],
+        T::ONE,
+        &window,
+        options,
+        &mut power,
+        &mut scratch[..table],
+    )
+    .unwrap();
     for run in [transfer_h1::<T>, transfer_h2::<T>] {
-        r2_named(run(&x,&x,T::ONE,&window,options,&mut cross[..1],&mut scratch),"out");
-        run(&x[..3],&x[..3],T::ONE,&window,options,&mut cross,&mut scratch[..table]).unwrap();
+        r2_named(
+            run(
+                &x,
+                &x,
+                T::ONE,
+                &window,
+                options,
+                &mut cross[..1],
+                &mut scratch,
+            ),
+            "out",
+        );
+        run(
+            &x[..3],
+            &x[..3],
+            T::ONE,
+            &window,
+            options,
+            &mut cross,
+            &mut scratch[..table],
+        )
+        .unwrap();
     }
-    r2_named(coherence(&x[..2],&x[..2],T::ONE,&window,options,&mut power,&mut scratch),"x");
-    r2_named(periodogram(&x,T::ONE,&window,Scaling::Density,Detrend::None,&mut power,&mut scratch),"x");
-    r2_named(periodogram(&x[..2],T::ONE,&window,Scaling::Density,Detrend::None,&mut power[..1],&mut scratch),"power");
-    r2_named(periodogram(&x[..2],T::ONE,&window,Scaling::Density,Detrend::None,&mut power,&mut scratch[..short]),"scratch");
-    periodogram(&x[..2],T::ONE,&window,Scaling::Density,Detrend::None,&mut power,&mut scratch).unwrap();
-    assert_eq!(cross_spectrum_scratch_len::<T>(0),Some(0));
-    let factor = table/2;
-    let last = usize::MAX/factor;
-    assert_eq!(cross_spectrum_scratch_len::<T>(last),Some(last*factor));
-    assert_eq!(cross_spectrum_scratch_len::<T>(last+1),None);
+    r2_named(
+        coherence(
+            &x[..2],
+            &x[..2],
+            T::ONE,
+            &window,
+            options,
+            &mut power,
+            &mut scratch,
+        ),
+        "x",
+    );
+    r2_named(
+        periodogram(
+            &x,
+            T::ONE,
+            &window,
+            Scaling::Density,
+            Detrend::None,
+            &mut power,
+            &mut scratch,
+        ),
+        "x",
+    );
+    r2_named(
+        periodogram(
+            &x[..2],
+            T::ONE,
+            &window,
+            Scaling::Density,
+            Detrend::None,
+            &mut power[..1],
+            &mut scratch,
+        ),
+        "power",
+    );
+    r2_named(
+        periodogram(
+            &x[..2],
+            T::ONE,
+            &window,
+            Scaling::Density,
+            Detrend::None,
+            &mut power,
+            &mut scratch[..short],
+        ),
+        "scratch",
+    );
+    periodogram(
+        &x[..2],
+        T::ONE,
+        &window,
+        Scaling::Density,
+        Detrend::None,
+        &mut power,
+        &mut scratch,
+    )
+    .unwrap();
+    assert_eq!(cross_spectrum_scratch_len::<T>(0), Some(0));
+    let factor = table / 2;
+    let last = usize::MAX / factor;
+    assert_eq!(cross_spectrum_scratch_len::<T>(last), Some(last * factor));
+    assert_eq!(cross_spectrum_scratch_len::<T>(last + 1), None);
 }
 
 #[test]
-fn r3_spectral_ranges_f64() { r3_spectral_ranges::<f64>(); }
+fn r3_spectral_ranges_f64() {
+    r3_spectral_ranges::<f64>();
+}
 #[test]
-fn r3_spectral_ranges_f32() { r3_spectral_ranges::<f32>(); }
+fn r3_spectral_ranges_f32() {
+    r3_spectral_ranges::<f32>();
+}
 
 // Given the minimum sample count for each model, check both sides of each limit.
 #[cfg(test)]
 fn r3_uneven_ranges<T: Float>() {
     let marker = T::from_f64(7.0);
-    for terms in [1,4] {
-        for fit_mean in [false,true] {
-            let options = LombScargle { terms,fit_mean };
-            let n = 2*terms+usize::from(fit_mean)+1;
+    for terms in [1, 4] {
+        for fit_mean in [false, true] {
+            let options = LombScargle { terms, fit_mean };
+            let n = 2 * terms + usize::from(fit_mean) + 1;
             let t: Vec<T> = (0..n).map(|i| T::from_f64(idx(i))).collect();
-            let y: Vec<T> = (0..n).map(|i| T::from_f64(idx(i*i))).collect();
-            let mut power = [marker;2];
-            lomb_scargle(&t,&y,&[T::ONE],&[T::from_f64(0.125)],options,&mut power).unwrap();
-            r2_named(lomb_scargle(&t[..n-1],&y[..n-1],&[T::ONE],&[T::from_f64(0.125)],options,&mut power),"t");
-            r2_named(false_alarm_probability(T::ZERO,n-1,options),"samples");
-            assert_eq!(false_alarm_probability(T::ZERO,n,options).unwrap(),T::ONE);
-            assert_eq!(false_alarm_probability(T::ONE,n,options).unwrap(),T::ZERO);
+            let y: Vec<T> = (0..n).map(|i| T::from_f64(idx(i * i))).collect();
+            let mut power = [marker; 2];
+            lomb_scargle(
+                &t,
+                &y,
+                &[T::ONE],
+                &[T::from_f64(0.125)],
+                options,
+                &mut power,
+            )
+            .unwrap();
+            r2_named(
+                lomb_scargle(
+                    &t[..n - 1],
+                    &y[..n - 1],
+                    &[T::ONE],
+                    &[T::from_f64(0.125)],
+                    options,
+                    &mut power,
+                ),
+                "t",
+            );
+            r2_named(false_alarm_probability(T::ZERO, n - 1, options), "samples");
+            assert_eq!(
+                false_alarm_probability(T::ZERO, n, options).unwrap(),
+                T::ONE
+            );
+            assert_eq!(
+                false_alarm_probability(T::ONE, n, options).unwrap(),
+                T::ZERO
+            );
         }
     }
-    let options = LombScargle { terms:1,fit_mean:true };
+    let options = LombScargle {
+        terms: 1,
+        fit_mean: true,
+    };
     let t: Vec<T> = (0..16).map(|i| T::from_f64(idx(i))).collect();
     let y: Vec<T> = wave(16).into_iter().map(T::from_f64).collect();
-    let mut power = [marker;3];
-    for bad in [-T::EPSILON,T::ONE+T::EPSILON,T::from_f64(f64::NAN),T::from_f64(f64::INFINITY)] {
-        r2_named(false_alarm_probability(bad,16,options),"power");
+    let mut power = [marker; 3];
+    for bad in [
+        -T::EPSILON,
+        T::ONE + T::EPSILON,
+        T::from_f64(f64::NAN),
+        T::from_f64(f64::INFINITY),
+    ] {
+        r2_named(false_alarm_probability(bad, 16, options), "power");
     }
-    for terms in [0,5] {
-        let bad = LombScargle { terms,..options };
-        r2_named(lomb_scargle(&t,&y,&[T::ONE],&[T::ONE],bad,&mut power),"options");
-        r2_named(false_alarm_probability(T::ZERO,16,bad),"options");
+    for terms in [0, 5] {
+        let bad = LombScargle { terms, ..options };
+        r2_named(
+            lomb_scargle(&t, &y, &[T::ONE], &[T::ONE], bad, &mut power),
+            "options",
+        );
+        r2_named(false_alarm_probability(T::ZERO, 16, bad), "options");
     }
-    for bad in [T::ZERO,-T::EPSILON,T::from_f64(f64::NAN),T::from_f64(f64::INFINITY)] {
-        r2_named(lomb_scargle(&t,&y,&[bad],&[T::ONE],options,&mut power),"std_dev");
+    for bad in [
+        T::ZERO,
+        -T::EPSILON,
+        T::from_f64(f64::NAN),
+        T::from_f64(f64::INFINITY),
+    ] {
+        r2_named(
+            lomb_scargle(&t, &y, &[bad], &[T::ONE], options, &mut power),
+            "std_dev",
+        );
     }
-    r2_named(lomb_scargle(&t,&y,&[T::ONE;2],&[T::ONE],options,&mut power),"std_dev");
-    for bad in [-T::EPSILON,T::from_f64(f64::NAN),T::from_f64(f64::INFINITY)] {
-        r2_named(lomb_scargle(&t,&y,&[T::ONE],&[bad],options,&mut power),"frequencies");
+    r2_named(
+        lomb_scargle(&t, &y, &[T::ONE; 2], &[T::ONE], options, &mut power),
+        "std_dev",
+    );
+    for bad in [
+        -T::EPSILON,
+        T::from_f64(f64::NAN),
+        T::from_f64(f64::INFINITY),
+    ] {
+        r2_named(
+            lomb_scargle(&t, &y, &[T::ONE], &[bad], options, &mut power),
+            "frequencies",
+        );
     }
-    r2_named(lomb_scargle(&t,&y,&[T::ONE],&[T::ONE],options,&mut []),"power");
-    assert_eq!(power,[marker;3]);
+    r2_named(
+        lomb_scargle(&t, &y, &[T::ONE], &[T::ONE], options, &mut []),
+        "power",
+    );
+    assert_eq!(power, [marker; 3]);
     // Zero frequency is allowed, but the fitted mean already spans its constant column.
-    lomb_scargle(&t,&y,&[T::ONE;16],&[T::from_f64(0.125),T::ZERO],options,&mut power[..2]).unwrap();
-    let length = fast_scratch_len(3,options).unwrap();
-    let mut scratch = vec![0.0;length];
-    let exact = [T::ZERO,T::from_f64(0.125),T::from_f64(0.25)];
-    lomb_scargle_fast(&t,&y,&[T::ONE],&exact,options,&mut power,&mut scratch).unwrap();
-    r2_named(lomb_scargle_fast(&t,&y,&[T::ONE],&exact,options,&mut power,&mut scratch[..length-1]),"scratch");
-    for f in [vec![],vec![T::ZERO],vec![T::ONE,T::ZERO],vec![T::ZERO,T::ZERO]] {
-        r2_named(lomb_scargle_fast(&t,&y,&[T::ONE],&f,options,&mut power,&mut scratch),"frequencies");
+    lomb_scargle(
+        &t,
+        &y,
+        &[T::ONE; 16],
+        &[T::from_f64(0.125), T::ZERO],
+        options,
+        &mut power[..2],
+    )
+    .unwrap();
+    let length = fast_scratch_len(3, options).unwrap();
+    let mut scratch = vec![0.0; length];
+    let exact = [T::ZERO, T::from_f64(0.125), T::from_f64(0.25)];
+    lomb_scargle_fast(&t, &y, &[T::ONE], &exact, options, &mut power, &mut scratch).unwrap();
+    r2_named(
+        lomb_scargle_fast(
+            &t,
+            &y,
+            &[T::ONE],
+            &exact,
+            options,
+            &mut power,
+            &mut scratch[..length - 1],
+        ),
+        "scratch",
+    );
+    for f in [
+        vec![],
+        vec![T::ZERO],
+        vec![T::ONE, T::ZERO],
+        vec![T::ZERO, T::ZERO],
+    ] {
+        r2_named(
+            lomb_scargle_fast(&t, &y, &[T::ONE], &f, options, &mut power, &mut scratch),
+            "frequencies",
+        );
     }
     // With step 1/8 and last 1/4, the grid limit is exactly 4 eps.
-    for (offset,valid) in [(4.0,true),(5.0,false)] {
-        let f = [T::ZERO,T::from_f64(0.125)+T::from_f64(offset)*T::EPSILON,T::from_f64(0.25)];
-        let result = lomb_scargle_fast(&t,&y,&[T::ONE],&f,options,&mut power,&mut scratch);
-        if valid { result.unwrap(); } else { r2_named(result,"frequencies"); }
+    for (offset, valid) in [(4.0, true), (5.0, false)] {
+        let f = [
+            T::ZERO,
+            T::from_f64(0.125) + T::from_f64(offset) * T::EPSILON,
+            T::from_f64(0.25),
+        ];
+        let result = lomb_scargle_fast(&t, &y, &[T::ONE], &f, options, &mut power, &mut scratch);
+        if valid {
+            result.unwrap();
+        } else {
+            r2_named(result, "frequencies");
+        }
     }
-    r2_named(fast_scratch_len(1,options),"frequencies");
-    assert!(fast_scratch_len(2,options).is_ok());
-    assert!(matches!(fast_scratch_len(usize::MAX,options),Err(Error::Overflow { .. })));
+    r2_named(fast_scratch_len(1, options), "frequencies");
+    assert!(fast_scratch_len(2, options).is_ok());
+    assert!(matches!(
+        fast_scratch_len(usize::MAX, options),
+        Err(Error::Overflow { .. })
+    ));
 }
 
 #[test]
-fn r3_uneven_ranges_f64() { r3_uneven_ranges::<f64>(); }
+fn r3_uneven_ranges_f64() {
+    r3_uneven_ranges::<f64>();
+}
 #[test]
-fn r3_uneven_ranges_f32() { r3_uneven_ranges::<f32>(); }
+fn r3_uneven_ranges_f32() {
+    r3_uneven_ranges::<f32>();
+}
 
 #[cfg(test)]
 fn r3_multitaper_ranges<T: Float>() {
     let marker = T::from_f64(7.0);
-    let x = [T::ONE,-T::ONE,T::ONE,-T::ONE];
-    let tapers = Tapers { half_bandwidth:T::ONE,count:2 };
-    let mut scratch = [0.0;36];
-    let mut power = [marker;3];
-    for run in [multitaper::<T>,multitaper_adaptive::<T>] {
-        for (input,rate,t) in [
-            (&x[..],T::ZERO,tapers),(&[][..],T::ONE,tapers),
-            (&x[..],T::ONE,Tapers { count:0,..tapers }),
-            (&x[..],T::ONE,Tapers { count:5,..tapers }),
-            (&x[..],T::ONE,Tapers { half_bandwidth:T::ZERO,..tapers }),
-            (&x[..],T::ONE,Tapers { half_bandwidth:T::from_f64(2.0),..tapers }),
+    let x = [T::ONE, -T::ONE, T::ONE, -T::ONE];
+    let tapers = Tapers {
+        half_bandwidth: T::ONE,
+        count: 2,
+    };
+    let mut scratch = [0.0; 36];
+    let mut power = [marker; 3];
+    for run in [multitaper::<T>, multitaper_adaptive::<T>] {
+        for (input, rate, t) in [
+            (&x[..], T::ZERO, tapers),
+            (&[][..], T::ONE, tapers),
+            (&x[..], T::ONE, Tapers { count: 0, ..tapers }),
+            (&x[..], T::ONE, Tapers { count: 5, ..tapers }),
+            (
+                &x[..],
+                T::ONE,
+                Tapers {
+                    half_bandwidth: T::ZERO,
+                    ..tapers
+                },
+            ),
+            (
+                &x[..],
+                T::ONE,
+                Tapers {
+                    half_bandwidth: T::from_f64(2.0),
+                    ..tapers
+                },
+            ),
         ] {
-            let name = if rate==T::ZERO { "rate" } else if input.is_empty() { "x" } else { "tapers" };
-            r2_named(run(input,rate,t,&mut power,&mut scratch),name);
-            assert_eq!(power,[marker;3]);
+            let name = if rate == T::ZERO {
+                "rate"
+            } else if input.is_empty() {
+                "x"
+            } else {
+                "tapers"
+            };
+            r2_named(run(input, rate, t, &mut power, &mut scratch), name);
+            assert_eq!(power, [marker; 3]);
         }
-        r2_named(run(&x,T::ONE,tapers,&mut power[..2],&mut scratch),"power");
-        r2_named(run(&x,T::ONE,tapers,&mut power,&mut scratch[..35]),"scratch");
-        run(&x,T::ONE,tapers,&mut power,&mut scratch).unwrap();
-        for count in [1,4] {
-            run(&x,T::ONE,Tapers { count,..tapers },&mut power,&mut [0.0;52]).unwrap();
+        r2_named(
+            run(&x, T::ONE, tapers, &mut power[..2], &mut scratch),
+            "power",
+        );
+        r2_named(
+            run(&x, T::ONE, tapers, &mut power, &mut scratch[..35]),
+            "scratch",
+        );
+        run(&x, T::ONE, tapers, &mut power, &mut scratch).unwrap();
+        for count in [1, 4] {
+            run(
+                &x,
+                T::ONE,
+                Tapers { count, ..tapers },
+                &mut power,
+                &mut [0.0; 52],
+            )
+            .unwrap();
         }
         power.fill(marker);
     }
-    r2_named(multitaper_f_test(&x,T::ONE,Tapers { count:1,..tapers },&mut power,&mut scratch),"tapers");
-    r2_named(multitaper_f_test(&x,T::ONE,tapers,&mut power[..2],&mut scratch),"f");
-    r2_named(multitaper_f_test(&x,T::ONE,tapers,&mut power,&mut scratch[..35]),"scratch");
-    assert_eq!(power,[marker;3]);
-    for noise in [vec![],vec![T::ONE;2],vec![-T::EPSILON],vec![T::from_f64(f64::NAN)],vec![T::from_f64(f64::INFINITY)]] {
-        let (mut std,mut bias,mut dof) = ([marker;3],[marker;3],[marker;3]);
-        r2_named(multitaper_u(&x,&noise,T::ONE,tapers,Weighting::Equal,&mut power,MultitaperUncertainty {std_dev:&mut std,bias:&mut bias,degrees_of_freedom:&mut dof},&mut scratch),"std_dev");
-        assert_eq!((power,std,bias,dof),([marker;3],[marker;3],[marker;3],[marker;3]));
+    r2_named(
+        multitaper_f_test(
+            &x,
+            T::ONE,
+            Tapers { count: 1, ..tapers },
+            &mut power,
+            &mut scratch,
+        ),
+        "tapers",
+    );
+    r2_named(
+        multitaper_f_test(&x, T::ONE, tapers, &mut power[..2], &mut scratch),
+        "f",
+    );
+    r2_named(
+        multitaper_f_test(&x, T::ONE, tapers, &mut power, &mut scratch[..35]),
+        "scratch",
+    );
+    assert_eq!(power, [marker; 3]);
+    for noise in [
+        vec![],
+        vec![T::ONE; 2],
+        vec![-T::EPSILON],
+        vec![T::from_f64(f64::NAN)],
+        vec![T::from_f64(f64::INFINITY)],
+    ] {
+        let (mut std, mut bias, mut dof) = ([marker; 3], [marker; 3], [marker; 3]);
+        r2_named(
+            multitaper_u(
+                &x,
+                &noise,
+                T::ONE,
+                tapers,
+                Weighting::Equal,
+                &mut power,
+                MultitaperUncertainty {
+                    std_dev: &mut std,
+                    bias: &mut bias,
+                    degrees_of_freedom: &mut dof,
+                },
+                &mut scratch,
+            ),
+            "std_dev",
+        );
+        assert_eq!(
+            (power, std, bias, dof),
+            ([marker; 3], [marker; 3], [marker; 3], [marker; 3])
+        );
     }
-    for noise in [vec![T::ZERO],vec![T::ZERO;4]] {
-        let (mut std,mut bias,mut dof) = ([marker;3],[marker;3],[marker;3]);
-        multitaper_u(&x,&noise,T::ONE,tapers,Weighting::Equal,&mut power,MultitaperUncertainty {std_dev:&mut std,bias:&mut bias,degrees_of_freedom:&mut dof},&mut scratch).unwrap();
-        assert_eq!(std,[T::ZERO;3]); assert_eq!(bias,[T::ZERO;3]);
+    for noise in [vec![T::ZERO], vec![T::ZERO; 4]] {
+        let (mut std, mut bias, mut dof) = ([marker; 3], [marker; 3], [marker; 3]);
+        multitaper_u(
+            &x,
+            &noise,
+            T::ONE,
+            tapers,
+            Weighting::Equal,
+            &mut power,
+            MultitaperUncertainty {
+                std_dev: &mut std,
+                bias: &mut bias,
+                degrees_of_freedom: &mut dof,
+            },
+            &mut scratch,
+        )
+        .unwrap();
+        assert_eq!(std, [T::ZERO; 3]);
+        assert_eq!(bias, [T::ZERO; 3]);
     }
 }
 #[test]
-fn r3_multitaper_ranges_f64() { r3_multitaper_ranges::<f64>(); }
+fn r3_multitaper_ranges_f64() {
+    r3_multitaper_ranges::<f64>();
+}
 #[test]
-fn r3_multitaper_ranges_f32() { r3_multitaper_ranges::<f32>(); }
+fn r3_multitaper_ranges_f32() {
+    r3_multitaper_ranges::<f32>();
+}
 
 #[cfg(test)]
 fn r3_tone_polar_complex_ranges<T: Float>() {
-    let mut work = [Complex::ZERO;4];
-    let x = [Complex::new(T::ONE,T::ZERO),Complex::new(-T::ONE,T::ZERO),Complex::new(T::ONE,T::ZERO),Complex::new(-T::ONE,T::ZERO)];
-    let f = tone_frequency(&x,&mut work).unwrap().to_f64();
+    let mut work = [Complex::ZERO; 4];
+    let x = [
+        Complex::new(T::ONE, T::ZERO),
+        Complex::new(-T::ONE, T::ZERO),
+        Complex::new(T::ONE, T::ZERO),
+        Complex::new(-T::ONE, T::ZERO),
+    ];
+    let f = tone_frequency(&x, &mut work).unwrap().to_f64();
     assert!((-0.5..=0.5).contains(&f));
-    assert!((f.abs()-0.5).abs() <= 64.0*eps::<T>());
-    r2_named(tone_frequency(&x[..3],&mut work),"x");
-    r2_named(tone_frequency(&x,&mut work[..3]),"work");
-    r2_named(tone_frequency(&[Complex::ZERO;4],&mut work),"x");
+    assert!((f.abs() - 0.5).abs() <= 64.0 * eps::<T>());
+    r2_named(tone_frequency(&x[..3], &mut work), "x");
+    r2_named(tone_frequency(&x, &mut work[..3]), "work");
+    r2_named(tone_frequency(&[Complex::ZERO; 4], &mut work), "x");
     let mut out = [T::ZERO];
-    r2_named(naff(&x,0,&mut out,&mut work),"count");
-    r2_named(naff(&x,1,&mut [],&mut work),"out");
-    naff(&x,1,&mut out,&mut work).unwrap();
-    for v in [-T::EPSILON,T::from_f64(f64::NAN),T::from_f64(f64::INFINITY)] {
-        for noise in [Complex::new(v,T::ZERO),Complex::new(T::ZERO,v)] {
-            r2_named(tone_frequency_u(&x,&[noise],&mut work),"std_dev");
+    r2_named(naff(&x, 0, &mut out, &mut work), "count");
+    r2_named(naff(&x, 1, &mut [], &mut work), "out");
+    naff(&x, 1, &mut out, &mut work).unwrap();
+    for v in [
+        -T::EPSILON,
+        T::from_f64(f64::NAN),
+        T::from_f64(f64::INFINITY),
+    ] {
+        for noise in [Complex::new(v, T::ZERO), Complex::new(T::ZERO, v)] {
+            r2_named(tone_frequency_u(&x, &[noise], &mut work), "std_dev");
         }
     }
-    let variance = ComplexVariance { re:T::ONE,im:T::ONE,covariance:T::ZERO };
-    r2_named(polar(Complex::new(T::ONE,T::ZERO),variance),"value");
-    polar(Complex::new(T::ONE+T::EPSILON,T::ZERO),variance).unwrap();
-    for v in [T::from_f64(f64::NAN),T::from_f64(f64::INFINITY),T::from_f64(f64::NEG_INFINITY)] {
-        for z in [Complex::new(v,T::ZERO),Complex::new(T::ZERO,v)] {
-            r2_named(polar(z,variance),"value");
-            r2_named(tone_frequency(&[z;4],&mut work),"x");
+    let variance = ComplexVariance {
+        re: T::ONE,
+        im: T::ONE,
+        covariance: T::ZERO,
+    };
+    r2_named(polar(Complex::new(T::ONE, T::ZERO), variance), "value");
+    polar(Complex::new(T::ONE + T::EPSILON, T::ZERO), variance).unwrap();
+    for v in [
+        T::from_f64(f64::NAN),
+        T::from_f64(f64::INFINITY),
+        T::from_f64(f64::NEG_INFINITY),
+    ] {
+        for z in [Complex::new(v, T::ZERO), Complex::new(T::ZERO, v)] {
+            r2_named(polar(z, variance), "value");
+            r2_named(tone_frequency(&[z; 4], &mut work), "x");
         }
-        for variance in [ComplexVariance { re:v,..variance },ComplexVariance { im:v,..variance },ComplexVariance { covariance:v,..variance }] {
-            r2_named(polar(Complex::new(T::from_f64(2.0),T::ZERO),variance),"variance");
+        for variance in [
+            ComplexVariance { re: v, ..variance },
+            ComplexVariance { im: v, ..variance },
+            ComplexVariance {
+                covariance: v,
+                ..variance
+            },
+        ] {
+            r2_named(
+                polar(Complex::new(T::from_f64(2.0), T::ZERO), variance),
+                "variance",
+            );
         }
     }
-    for variance in [ComplexVariance { re:-T::EPSILON,..variance },ComplexVariance { im:-T::EPSILON,..variance }] {
-        r2_named(polar(Complex::new(T::from_f64(2.0),T::ZERO),variance),"variance");
+    for variance in [
+        ComplexVariance {
+            re: -T::EPSILON,
+            ..variance
+        },
+        ComplexVariance {
+            im: -T::EPSILON,
+            ..variance
+        },
+    ] {
+        r2_named(
+            polar(Complex::new(T::from_f64(2.0), T::ZERO), variance),
+            "variance",
+        );
     }
-    for v in [T::ZERO,-T::ZERO,T::from_f64(f64::MAX),T::from_f64(f64::NEG_INFINITY),T::from_f64(f64::NAN)] {
-        let z = Complex::new(v,v);
-        assert_eq!(z.re.to_f64().to_bits(),v.to_f64().to_bits());
-        assert_eq!(z.im.to_f64().to_bits(),v.to_f64().to_bits());
+    for v in [
+        T::ZERO,
+        -T::ZERO,
+        T::from_f64(f64::MAX),
+        T::from_f64(f64::NEG_INFINITY),
+        T::from_f64(f64::NAN),
+    ] {
+        let z = Complex::new(v, v);
+        assert_eq!(z.re.to_f64().to_bits(), v.to_f64().to_bits());
+        assert_eq!(z.im.to_f64().to_bits(), v.to_f64().to_bits());
     }
-    for kind in [CosineWindow::Rectangular,CosineWindow::Hann,CosineWindow::Hamming,CosineWindow::Blackman,CosineWindow::BlackmanHarris,CosineWindow::FlatTop] {
-        for symmetry in [Symmetry::Symmetric,Symmetry::Periodic] {
-            r2_named(cosine_window::<T>(kind,symmetry,&mut []),"out");
+    for kind in [
+        CosineWindow::Rectangular,
+        CosineWindow::Hann,
+        CosineWindow::Hamming,
+        CosineWindow::Blackman,
+        CosineWindow::BlackmanHarris,
+        CosineWindow::FlatTop,
+    ] {
+        for symmetry in [Symmetry::Symmetric, Symmetry::Periodic] {
+            r2_named(cosine_window::<T>(kind, symmetry, &mut []), "out");
             let mut single = [T::ZERO];
-            cosine_window(kind,symmetry,&mut single).unwrap();
-            assert_eq!(single,[T::ONE]);
-            let mut window = [T::ZERO;8];
-            cosine_window(kind,Symmetry::Symmetric,&mut window).unwrap();
-            for (a,b) in window.iter().zip(window.iter().rev()) {
-                assert_eq!(a.to_f64().to_bits(),b.to_f64().to_bits());
+            cosine_window(kind, symmetry, &mut single).unwrap();
+            assert_eq!(single, [T::ONE]);
+            let mut window = [T::ZERO; 8];
+            cosine_window(kind, Symmetry::Symmetric, &mut window).unwrap();
+            for (a, b) in window.iter().zip(window.iter().rev()) {
+                assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
             }
         }
     }
 }
 #[test]
-fn r3_tone_polar_complex_ranges_f64() { r3_tone_polar_complex_ranges::<f64>(); }
+fn r3_tone_polar_complex_ranges_f64() {
+    r3_tone_polar_complex_ranges::<f64>();
+}
 #[test]
-fn r3_tone_polar_complex_ranges_f32() { r3_tone_polar_complex_ranges::<f32>(); }
+fn r3_tone_polar_complex_ranges_f32() {
+    r3_tone_polar_complex_ranges::<f32>();
+}
+
+#[cfg(test)]
+fn r3_drw_lightcurve_ranges<T: Float>(tiny: T, largest: T) {
+    let walk = DampedRandomWalk {
+        std_dev: T::ONE,
+        tau: T::ONE,
+    };
+    for positive in [tiny, T::ONE, largest] {
+        for w in [
+            DampedRandomWalk {
+                std_dev: positive,
+                ..walk
+            },
+            DampedRandomWalk {
+                tau: positive,
+                ..walk
+            },
+        ] {
+            drw_covariance(T::ZERO, w).unwrap();
+        }
+    }
+    for bad in [
+        T::ZERO,
+        -tiny,
+        T::from_f64(f64::NAN),
+        T::from_f64(f64::INFINITY),
+        T::from_f64(f64::NEG_INFINITY),
+    ] {
+        r2_named(
+            drw_covariance(
+                T::ZERO,
+                DampedRandomWalk {
+                    std_dev: bad,
+                    ..walk
+                },
+            ),
+            "walk.std_dev",
+        );
+        r2_named(
+            drw_covariance(T::ZERO, DampedRandomWalk { tau: bad, ..walk }),
+            "walk.tau",
+        );
+    }
+    for lag in [-largest, T::ZERO, largest] {
+        drw_covariance(lag, walk).unwrap();
+        drw_structure_function(lag, walk).unwrap();
+    }
+    for freq in [T::ZERO, largest] {
+        drw_power(freq, walk).unwrap();
+    }
+    r2_named(drw_power(-tiny, walk), "frequency");
+    for bad in [
+        T::from_f64(f64::NAN),
+        T::from_f64(f64::INFINITY),
+        T::from_f64(f64::NEG_INFINITY),
+    ] {
+        r2_named(drw_covariance(bad, walk), "lag");
+        r2_named(drw_structure_function(bad, walk), "lag");
+        r2_named(drw_power(bad, walk), "frequency");
+    }
+    for u in [T::ZERO, largest] {
+        drw_covariance_u(T::ZERO, walk, u, u).unwrap();
+        drw_structure_function_u(T::ONE, walk, u, u).unwrap();
+        drw_power_u(T::ZERO, walk, u, u).unwrap();
+    }
+    for bad in [-tiny, T::from_f64(f64::NAN), T::from_f64(f64::INFINITY)] {
+        r2_named(drw_covariance_u(T::ZERO, walk, bad, T::ZERO), "std_dev_u");
+        r2_named(drw_covariance_u(T::ZERO, walk, T::ZERO, bad), "tau_u");
+        r2_named(
+            drw_structure_function_u(T::ONE, walk, bad, T::ZERO),
+            "std_dev_u",
+        );
+        r2_named(
+            drw_structure_function_u(T::ONE, walk, T::ZERO, bad),
+            "tau_u",
+        );
+        r2_named(drw_power_u(T::ZERO, walk, bad, T::ZERO), "std_dev_u");
+        r2_named(drw_power_u(T::ZERO, walk, T::ZERO, bad), "tau_u");
+    }
+    let t = [T::ZERO, T::ONE, T::from_f64(2.0)];
+    let y = [T::ONE, -T::ONE, T::ZERO];
+    drw_log_likelihood(&t, &y, &[T::ZERO], T::ZERO, walk).unwrap();
+    for times in [[T::ZERO, T::ZERO, T::ONE], [T::ZERO, -tiny, T::ONE]] {
+        r2_named(
+            drw_log_likelihood(&times, &y, &[T::ZERO], T::ZERO, walk),
+            "t",
+        );
+        r2_named(drw_fit_mean(&times, &y, &[T::ZERO], walk), "t");
+    }
+    let marker = T::from_f64(7.0);
+    for (times, values, noise, edges, name) in [
+        (
+            vec![T::ZERO, T::from_f64(f64::NAN), T::ONE],
+            y.to_vec(),
+            vec![T::ZERO],
+            vec![T::ZERO, T::ONE],
+            "t",
+        ),
+        (
+            t.to_vec(),
+            vec![T::ZERO, T::from_f64(f64::INFINITY), T::ONE],
+            vec![T::ZERO],
+            vec![T::ZERO, T::ONE],
+            "y",
+        ),
+        (
+            t.to_vec(),
+            y.to_vec(),
+            vec![-tiny],
+            vec![T::ZERO, T::ONE],
+            "std_dev",
+        ),
+        (
+            t.to_vec(),
+            y.to_vec(),
+            vec![T::from_f64(f64::INFINITY)],
+            vec![T::ZERO, T::ONE],
+            "std_dev",
+        ),
+        (
+            t.to_vec(),
+            y.to_vec(),
+            vec![T::from_f64(f64::NAN)],
+            vec![T::ZERO, T::ONE],
+            "std_dev",
+        ),
+        (
+            t.to_vec(),
+            y.to_vec(),
+            vec![T::ZERO],
+            vec![T::ZERO, T::ZERO],
+            "lag_edges",
+        ),
+        (
+            t.to_vec(),
+            y.to_vec(),
+            vec![T::ZERO],
+            vec![T::ONE, T::ZERO],
+            "lag_edges",
+        ),
+        (
+            t.to_vec(),
+            y.to_vec(),
+            vec![T::ZERO],
+            vec![T::ZERO, T::from_f64(f64::INFINITY)],
+            "lag_edges",
+        ),
+    ] {
+        let mut squared = [marker];
+        let mut pairs = [7];
+        let mut work = [7.0; 3];
+        r2_named(
+            structure_function(
+                &times,
+                &values,
+                &noise,
+                &edges,
+                StructureEstimator::RootMeanSquare,
+                &mut squared,
+                &mut pairs,
+                &mut work,
+            ),
+            name,
+        );
+        assert_eq!(squared, [marker]);
+        assert_eq!(pairs, [7]);
+    }
+    for edges in [[T::ZERO, tiny], [T::ZERO, largest]] {
+        structure_function(
+            &t,
+            &y,
+            &[T::ZERO],
+            &edges,
+            StructureEstimator::RootMeanSquare,
+            &mut [T::ZERO],
+            &mut [0],
+            &mut [0.0; 3],
+        )
+        .unwrap();
+    }
+    // Values on either edge of the finite domain remain valid inputs.
+    structure_function(
+        &[-largest, largest],
+        &[-largest, largest],
+        &[largest],
+        &[T::ZERO, largest],
+        StructureEstimator::RootMeanSquare,
+        &mut [T::ZERO],
+        &mut [0],
+        &mut [0.0; 3],
+    )
+    .unwrap();
+}
+#[test]
+fn r3_drw_lightcurve_ranges_f64() {
+    r3_drw_lightcurve_ranges(f64::from_bits(1), f64::MAX);
+}
+#[test]
+fn r3_drw_lightcurve_ranges_f32() {
+    r3_drw_lightcurve_ranges(f32::from_bits(1), f32::MAX);
+}
