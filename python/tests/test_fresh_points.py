@@ -13,6 +13,7 @@ import pyrmathspectralest as lib
 
 TABLE = Path(__file__).resolve().parents[2] / "tests" / "sverif" / "generated" / "fresh_points.tsv"
 TOLERANCE = 1e-12
+__all__ = ["FreshPoints"]
 
 
 def point(name: str) -> tuple[list[float], list[float]]:
@@ -48,8 +49,8 @@ class FreshPoints(unittest.TestCase):
     def test_drw_power(self) -> None:
         a, want = point("drw_power")
         got = lib.drw_power(a[0], a[1], a[2])
-        self.assertIsInstance(got, float)
-        self.agree([float(got)], want, "drw_power")
+        assert isinstance(got, float)
+        self.agree([got], want, "drw_power")
 
 
 if __name__ == "__main__":
