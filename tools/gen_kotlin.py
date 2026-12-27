@@ -176,8 +176,12 @@ def types_file(types_src: str, exception_src: str) -> str:
     exc = re.search(
         r"/\*\*(.*?)\*/\s*public final class SpectralEstException", exception_src, re.DOTALL
     )
-    items.append(("SpectralEstException", parse_doc(exc.group(1)).summary if exc else "", ""))
-    items.append(("ErrorKind", "The kind of an error.", "SpectralEstException."))
+    items.extend(
+        (
+            ("SpectralEstException", parse_doc(exc.group(1)).summary if exc else "", ""),
+            ("ErrorKind", "The kind of an error.", "SpectralEstException."),
+        )
+    )
     text = HEADER + PACKAGE + "\n"
     for name, summary, outer in items:
         target = "Kind" if name == "ErrorKind" else name
