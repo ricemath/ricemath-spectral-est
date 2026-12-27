@@ -17,20 +17,12 @@ use ricemath_spectral_est::lightcurve::{
     structure_function,
 };
 use ricemath_spectral_est::{
-<<<<<<< HEAD
-    Complex, ComplexVariance, CosineWindow, Detrend, Error, Float, LombScargle, Scaling, Symmetry,
-    Tapers, WelchOptions, WelchUncertainty, analytic_signal, analytic_signal_u, coherent_gain,
-    cosine_window, dpss, false_alarm_probability, fast_scratch_len, istft, kaiser, lomb_scargle,
-    lomb_scargle_fast, multitaper, multitaper_adaptive, multitaper_f_test, noise_bandwidth, polar,
-    stft, stft_u, tone_frequency, welch, welch_u,
-=======
     Complex, ComplexVariance, CosineWindow, Detrend, Error, Float, LombScargle,
     LombScargleUncertainty, Scaling, Symmetry, Tapers, WelchOptions, WelchUncertainty,
-    analytic_signal, coherent_gain, cosine_window, dpss, false_alarm_probability, fast_scratch_len,
-    kaiser, lomb_scargle, lomb_scargle_fast, lomb_scargle_u, multitaper, multitaper_adaptive,
-    multitaper_f_test, naff, noise_bandwidth, polar, stft, tone_frequency, tone_frequency_u, welch,
-    welch_u,
->>>>>>> origin/dev-001
+    analytic_signal, analytic_signal_u, coherent_gain, cosine_window, dpss,
+    false_alarm_probability, fast_scratch_len, istft, kaiser, lomb_scargle, lomb_scargle_fast,
+    lomb_scargle_u, multitaper, multitaper_adaptive, multitaper_f_test, naff, noise_bandwidth,
+    polar, stft, stft_u, tone_frequency, tone_frequency_u, welch, welch_u,
 };
 
 /// One fresh point: the function, its inputs, the oracle values and the upstream values.
@@ -1172,7 +1164,6 @@ fn f6_complex_constructor_has_a_doc_example() {
     );
 }
 
-<<<<<<< HEAD
 // Given neighbouring lengths, both transform routes must have fresh oracle inputs.
 #[test]
 fn r2_neighbouring_lengths_have_oracles() {
@@ -1183,7 +1174,9 @@ fn r2_neighbouring_lengths_have_oracles() {
                 .iter()
                 .any(|p| floats::<f64>(p.args[0]).len() == n)
         );
-=======
+    }
+}
+
 // ----- F4 recheck fix 3: uneven and tone checks -----
 
 #[cfg(test)]
@@ -1245,12 +1238,10 @@ fn walk_of<T: Float>(std_dev: &str, tau: &str) -> DampedRandomWalk<T> {
     DampedRandomWalk {
         std_dev: scalar(std_dev),
         tau: scalar(tau),
->>>>>>> origin/dev-001
     }
 }
 
 #[cfg(test)]
-<<<<<<< HEAD
 fn r2_named<T: core::fmt::Debug>(result: Result<T, Error>, name: &str) {
     match result.unwrap_err() {
         Error::InvalidInput { name: got, .. } | Error::Length { name: got, .. } => {
@@ -1531,7 +1522,10 @@ fn r2_frame_uncertainties<T: Float>(
         if sigma == T::ZERO {
             assert_eq!(broadcast, vec![ComplexVariance::ZERO; length]);
         }
-=======
+    }
+}
+
+#[cfg(test)]
 fn shifted_tone<T: Float>(f: f64, n: usize, conj: bool, shift: f64) -> Vec<Complex<T>> {
     (0..n)
         .map(|j| {
@@ -1611,12 +1605,10 @@ fn drw_family<T: Float>() {
         )
         .unwrap();
         compare(&p, &[got], bound_of(&p, 1e-12, 1e-6, single));
->>>>>>> origin/dev-001
     }
 }
 
 #[test]
-<<<<<<< HEAD
 fn r2_analytic_spectrum_and_frame_closure_f64() {
     r2_analytic_properties::<f64>();
     r2_frame_closure::<f64>();
@@ -2048,7 +2040,10 @@ fn r2_analytic_direct_moments<T: Float>(x: &[T], noise: &[T], scratch: &mut [Com
         assert!((got.re.to_f64() - noise[i].to_f64().powi(2)).abs() <= eps::<T>());
         assert!((got.im.to_f64() - imaginary).abs() <= 128.0 * eps::<T>() * size);
         assert_eq!(got.covariance, T::ZERO);
-=======
+    }
+}
+
+#[test]
 fn d4_15_tone_modulation_and_conjugation_f64() {
     tone_metamorphic::<f64>(1e-9);
 }
@@ -2142,12 +2137,10 @@ fn correlations<T: Float>() {
                 .map(|v| T::from_f64(f64::from(u32::try_from(*v).unwrap()))),
         );
         compare(&p, &got, bound_of(&p, 1e-9, 1e-5, single));
->>>>>>> origin/dev-001
     }
 }
 
 #[test]
-<<<<<<< HEAD
 fn r2_frame_direct_moments_f64() {
     r2_frame_direct_moments::<f64>();
 }
@@ -2155,7 +2148,9 @@ fn r2_frame_direct_moments_f64() {
 #[test]
 fn r2_frame_direct_moments_f32() {
     r2_frame_direct_moments::<f32>();
-=======
+}
+
+#[test]
 fn fresh_correlations_f64() {
     correlations::<f64>();
 }
@@ -2703,5 +2698,4 @@ fn d4_20_drw_uncertainty_forms_have_zero_spreads_and_the_value_bits() {
         drw_structure_function_u(0.0, walk, 0.1, 0.1).unwrap().0,
         0.0
     );
->>>>>>> origin/dev-001
 }
