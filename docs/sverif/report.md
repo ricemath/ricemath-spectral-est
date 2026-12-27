@@ -1728,3 +1728,6 @@ The command is `npm_config_cache="$PWD/target/sverif-cache/npm" bash tools/gate.
 The cache is build output. No repository setting was changed.
 The audit embeds its spec and test inputs at compile time. It runs without repository paths at runtime.
 All 54 SVERIF tests also pass from an isolated working directory.
+The package-test build cache was cleared after it reused a binary with the old filesystem audit.
+The package archive was checked to contain the embedded-input version before this retry.
+Only build output was cleared. The gate command and package checks were not changed.
