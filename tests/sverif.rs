@@ -1674,12 +1674,10 @@ fn d3_17_scalar_std_dev_equals_the_broadcast_array_bit_for_bit() {
             .zip(&z.1)
             .all(|(u, v)| u.to_bits() == v.to_bits())
             && x.2 == z.2
->>>>>>> origin/dev-001
     );
 }
 
 #[cfg(test)]
-<<<<<<< HEAD
 fn uncertainty_forms<T: Float>() {
     let n = 64;
     let x = shifted_tone::<T>(0.2, n, false, 0.0);
@@ -1788,7 +1786,8 @@ fn d3_3_extreme_uneven_arguments_return_results_or_named_errors() {
         }
     }
 }
-=======
+
+#[cfg(test)]
 fn series(seed: u64, n: usize, step: f64, noise: f64, walk: DampedRandomWalk<f64>) -> Vec<f64> {
     let t: Vec<f64> = (0..n)
         .map(|i| step * f64::from(u32::try_from(i).unwrap()))
@@ -1955,4 +1954,3 @@ fn d4_20_drw_uncertainty_forms_have_zero_spreads_and_the_value_bits() {
         0.0
     );
 }
->>>>>>> origin/dev-001

@@ -21,7 +21,6 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D1.11 | yes | src/lib.rs `pub use` lines hold Complex, ComplexVariance, Polar, CosineWindow, Symmetry, Error, Float |
 | D1.12 | yes | src/lib.rs:20-25: `pub mod cross`, `pub mod drw`, `pub mod lightcurve`; the rest are `mod` with `pub use` |
 | D1.13 | yes | Recheck 2 (F4): tests/sverif.rs fresh_drw_fit_simulate_and_power_laws_f64/_f32, fresh_correlations_f64/_f32 and fresh_structure_function_and_drw_likelihood_f64/_f32 call every DRW and light-curve oracle function with both types. |
->>>>>>> origin/dev-001
 | D1.14 | yes | `grep -rnE 'todo!/unimplemented!/panic!' src/` -> no output |
 | D1.15 | yes | `grep -L 'status: implemented' spec/*.yaml` -> no output |
 | D1.16 | yes | script: set of `pub fn` names of src/*.rs minus union of spec `functions` is empty |
