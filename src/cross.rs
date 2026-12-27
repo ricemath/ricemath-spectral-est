@@ -37,6 +37,11 @@ struct Setup<'a, T> {
 ///
 /// `None` when the size does not fit in `usize`.
 ///
+/// The result counts T entries, not bytes: 2*n for f64 and 6*n for f32. Any usize n is accepted; arithmetic overflow returns None.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
+///
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_spectral_est::cross::cross_spectrum_scratch_len::<f64>(8), Some(16));
@@ -165,6 +170,11 @@ fn pair<T: Float>(re: f64, im: f64) -> Result<Complex<T>, Error> {
 /// # Errors
 /// Names `x` when its length differs from `window.len()`, and every error of [`welch`](fn@crate::welch).
 ///
+/// Density has sample unit squared per unit rate; spectrum has sample unit squared.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
+///
 /// # Examples
 /// ```
 /// use ricemath_spectral_est::{cross::periodogram, Detrend, Scaling};
@@ -213,6 +223,11 @@ pub fn periodogram<T: Float>(
 /// # Errors
 /// The input errors of [`welch`](fn@crate::welch) apply to `x`, `rate`, `window` and `overlap`. A different length of `y`, or a non-finite `y`, names `y`. A short `out` or `scratch` names it. A result that does not fit gives [`Error::Overflow`].
 ///
+/// Frequency bins are in the unit of rate. Density has unit x times unit y per unit rate; spectrum omits per unit rate.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
+///
 /// # Examples
 /// ```
 /// use ricemath_spectral_est::{cross::cross_spectrum, Detrend, WelchOptions};
@@ -258,6 +273,11 @@ pub fn cross_spectrum<T: Float>(
 ///
 /// # Errors
 /// The errors of [`cross_spectrum`](fn@crate::cross::cross_spectrum), and `x` when fewer than two segments fit.
+///
+/// The output has no unit and is from 0 to 1.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
 ///
 /// # Examples
 /// ```
@@ -316,6 +336,11 @@ pub fn coherence<T: Float>(
 /// # Errors
 /// The errors of [`cross_spectrum`](fn@crate::cross::cross_spectrum).
 ///
+/// The output unit is the unit of y divided by the unit of x.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
+///
 /// # Examples
 /// ```
 /// use ricemath_spectral_est::{cross::transfer_h1, Complex, Detrend, WelchOptions};
@@ -366,6 +391,11 @@ pub fn transfer_h1<T: Float>(
 ///
 /// # Errors
 /// The errors of [`cross_spectrum`](fn@crate::cross::cross_spectrum).
+///
+/// The output unit is the unit of y divided by the unit of x.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
 ///
 /// # Examples
 /// ```

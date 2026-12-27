@@ -409,6 +409,11 @@ fn direct_sums<T: Float>(
 /// negative frequency), `y` (no variance to explain) and `power` (too short). On an error
 /// `power` is unchanged. No input makes the function panic.
 ///
+/// Times use one time unit; frequencies use cycles per time unit. Power, its uncertainty and bias, and probabilities have no unit.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
+///
 /// # Examples
 /// ```
 /// use ricemath_spectral_est::{lomb_scargle, LombScargle};
@@ -457,6 +462,11 @@ pub fn lomb_scargle<T: Float>(
 ///
 /// # Errors
 /// `frequencies` when `count` is below 2; `Overflow` when the length does not fit.
+///
+/// The result counts f64 entries for either output type. This function does integer size arithmetic only.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
 ///
 /// # Examples
 /// ```
@@ -526,6 +536,11 @@ fn even_grid<T: Float>(frequencies: &[T]) -> Result<(f64, f64), Error> {
 /// # Errors
 /// The errors of [`lomb_scargle`]; `frequencies` when they are not evenly spaced; `scratch`
 /// when it is too short. On an error `power` is unchanged.
+///
+/// Times use one time unit; frequencies use cycles per time unit. Power, its uncertainty and bias, and probabilities have no unit.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
 ///
 /// # Examples
 /// ```
@@ -672,6 +687,11 @@ fn derivative_std<T: Float>(
 /// The errors of [`lomb_scargle`]; `uncertainty.std_dev` or `uncertainty.bias` when too short.
 /// After an `Overflow` error the outputs are not defined.
 ///
+/// Times use one time unit; frequencies use cycles per time unit. Power, its uncertainty and bias, and probabilities have no unit.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
+///
 /// # Examples
 /// ```
 /// use ricemath_spectral_est::{lomb_scargle_u, LombScargle, LombScargleUncertainty};
@@ -783,6 +803,11 @@ fn beta_fraction(x: f64, a: f64, b: f64) -> f64 {
 /// # Errors
 /// `power` when it is not finite or not in 0 to 1; `options` when `terms` is not from 1 to 4;
 /// `samples` when it is not above `2 * terms + fit_mean`.
+///
+/// Times use one time unit; frequencies use cycles per time unit. Power, its uncertainty and bias, and probabilities have no unit.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
 ///
 /// # Examples
 /// ```

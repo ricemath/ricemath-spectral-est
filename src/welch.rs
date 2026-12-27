@@ -198,6 +198,11 @@ impl<'a, T: Float> Welch<'a, T> {
     /// Names `rate`, `window`, or `overlap` for invalid settings. Names `power` or
     /// `scratch` for a short buffer. Input errors leave both buffers unchanged.
     ///
+    /// Density, its standard uncertainty and bias have sample unit squared per unit rate. Spectrum omits per unit rate. Degrees of freedom have no unit.
+    ///
+    /// For f32, input rounding is retained and outputs are rounded to f32.
+    /// The f64 form retains f64 precision. Buffer sizes follow the rules above.
+    ///
     /// # Examples
     /// ```
     /// use ricemath_spectral_est::{Welch, WelchOptions};
@@ -261,6 +266,11 @@ impl<'a, T: Float> Welch<'a, T> {
     /// `u32::MAX` complete segments, or a power sum that does not fit, gives
     /// [`Error::Overflow`]. Discard the state after an overflow.
     ///
+    /// Density, its standard uncertainty and bias have sample unit squared per unit rate. Spectrum omits per unit rate. Degrees of freedom have no unit.
+    ///
+    /// For f32, input rounding is retained and outputs are rounded to f32.
+    /// The f64 form retains f64 precision. Buffer sizes follow the rules above.
+    ///
     /// # Examples
     /// ```
     /// use ricemath_spectral_est::{Welch, WelchOptions};
@@ -321,6 +331,11 @@ impl<'a, T: Float> Welch<'a, T> {
     /// Names `x` if no complete segment was supplied. A result that does not fit
     /// gives [`Error::Overflow`]. On overflow, some outputs may be written.
     ///
+    /// Density, its standard uncertainty and bias have sample unit squared per unit rate. Spectrum omits per unit rate. Degrees of freedom have no unit.
+    ///
+    /// For f32, input rounding is retained and outputs are rounded to f32.
+    /// The f64 form retains f64 precision. Buffer sizes follow the rules above.
+    ///
     /// # Examples
     /// ```
     /// use ricemath_spectral_est::{Welch, WelchOptions};
@@ -371,6 +386,11 @@ impl<'a, T: Float> Welch<'a, T> {
 /// A short buffer names `power` or `scratch`. Input errors leave outputs unchanged.
 /// An unrepresentable power sum or result gives [`Error::Overflow`] and may leave
 /// partial output. At most `u32::MAX` segments are supported.
+///
+/// Density, its standard uncertainty and bias have sample unit squared per unit rate. Spectrum omits per unit rate. Degrees of freedom have no unit.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
 ///
 /// # Examples
 /// ```
@@ -560,6 +580,11 @@ fn validate_noise<T: Float>(
 /// A short workspace names `scratch`. Input errors leave outputs unchanged.
 /// Size arithmetic or a non-finite result gives [`Error::Overflow`]; outputs may
 /// then be partial. At most `u32::MAX` complete segments are supported.
+///
+/// Density, its standard uncertainty and bias have sample unit squared per unit rate. Spectrum omits per unit rate. Degrees of freedom have no unit.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
 ///
 /// # Examples
 /// ```

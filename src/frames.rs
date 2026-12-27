@@ -92,6 +92,11 @@ fn load_frame<T: Float>(x: &[T], window: &[T], data: &mut [Complex<T>]) -> Resul
 /// Short buffers name `out` or `scratch`. Input errors leave `out` unchanged.
 /// An unrepresentable intermediate or result gives [`Error::Overflow`] and can leave partial output.
 ///
+/// Window weights have no unit. Transform values have the sample unit. Variances and covariances have its square.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
+///
 /// # Examples
 /// ```
 /// use ricemath_spectral_est::{stft, Complex};
@@ -212,6 +217,11 @@ fn inverse_frame<T: Float>(frame: &[Complex<T>], data: &mut [Complex<T>]) -> Res
 /// Short buffers name `out` or `scratch`. Input errors leave `out` unchanged.
 /// An unrepresentable intermediate or result gives [`Error::Overflow`] and can leave partial output.
 ///
+/// Window weights have no unit. Transform values have the sample unit. Variances and covariances have its square.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
+///
 /// # Examples
 /// ```
 /// use ricemath_spectral_est::{istft, Complex};
@@ -280,6 +290,11 @@ fn analytic_layout<T: Float>(
 /// Names `x` for an empty, too large, or non-finite input. Short buffers name
 /// `out` or `scratch`. Input errors leave `out` unchanged.
 /// An unrepresentable intermediate or result gives [`Error::Overflow`] and can leave partial output.
+///
+/// Window weights have no unit. Transform values have the sample unit. Variances and covariances have its square.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
 ///
 /// # Examples
 /// ```
@@ -392,6 +407,11 @@ fn stft_variance<T: Float>(
 /// The errors of [`stft`] apply. Bad noise names `std_dev`; a short moment buffer
 /// names `variance`. Input errors leave outputs unchanged. Overflow can leave
 /// partial output.
+///
+/// Window weights have no unit. Transform values have the sample unit. Variances and covariances have its square.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
 ///
 /// # Examples
 /// ```
@@ -512,6 +532,11 @@ fn analytic_variance<T: Float>(
 /// The errors of [`analytic_signal`] apply. Bad noise names `std_dev`; a short
 /// moment buffer names `variance`. Input errors leave outputs unchanged.
 /// Overflow can leave partial output.
+///
+/// Window weights have no unit. Transform values have the sample unit. Variances and covariances have its square.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
 ///
 /// # Examples
 /// ```

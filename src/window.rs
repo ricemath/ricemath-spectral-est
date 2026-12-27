@@ -62,6 +62,11 @@ impl CosineWindow {
 /// # Errors
 /// [`Error::Length`] when `out` is empty or has more than `2^32 - 1` items.
 ///
+/// Window weights have no unit.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
+///
 /// # Examples
 /// ```
 /// use ricemath_spectral_est::{CosineWindow, Symmetry, cosine_window};

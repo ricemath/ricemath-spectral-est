@@ -88,6 +88,11 @@ fn log_scaled_i0(x: f64) -> f64 {
 /// Returns an error naming `out` unless its length is in `1..=u32::MAX`.
 /// On an input error, `out` is unchanged.
 ///
+/// Window weights, gains and concentration ratios have no unit. Noise bandwidth is in bins.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
+///
 /// # Examples
 /// ```
 /// use ricemath_spectral_est::kaiser;
@@ -174,6 +179,11 @@ fn window_sums<T: Float>(window: &[T]) -> Result<(f64, f64, f64), Error> {
 /// Returns an error naming `window` if it is empty, longer than `u32::MAX`,
 /// or has a nonfinite sample.
 ///
+/// Window weights, gains and concentration ratios have no unit. Noise bandwidth is in bins.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
+///
 /// # Examples
 /// ```
 /// use ricemath_spectral_est::coherent_gain;
@@ -200,6 +210,11 @@ pub fn coherent_gain<T: Float>(window: &[T]) -> Result<T, Error> {
 /// Returns an error naming `window` if it is empty, longer than `u32::MAX`,
 /// has a nonfinite sample, or has a zero sum. Returns [`Error::Overflow`]
 /// if the result does not fit in `T`.
+///
+/// Window weights, gains and concentration ratios have no unit. Noise bandwidth is in bins.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
 ///
 /// # Examples
 /// ```
@@ -360,6 +375,11 @@ fn concentration(vector: &[f64], bandwidth: f64) -> f64 {
 /// Input errors leave `out`, `ratios`, and `work` unchanged.
 /// Returns [`Error::Overflow`] if iteration cannot produce a finite norm;
 /// in this case the buffers can contain partial results.
+///
+/// Window weights, gains and concentration ratios have no unit. Noise bandwidth is in bins.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
 ///
 /// # Examples
 /// ```

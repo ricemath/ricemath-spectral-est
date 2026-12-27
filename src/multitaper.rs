@@ -264,6 +264,11 @@ fn run<T: Float>(
 /// Input errors name `rate`, `x`, `tapers`, `power` or `scratch`. Input errors leave `power`
 /// unchanged. A non-finite result gives [`Error::Overflow`].
 ///
+/// Power and its standard uncertainty and bias have sample unit squared per unit rate. F values and degrees of freedom have no unit.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
+///
 /// # Examples
 /// ```
 /// use ricemath_spectral_est::{multitaper, Tapers};
@@ -304,6 +309,11 @@ pub fn multitaper<T: Float>(
 /// # Errors
 /// The errors of [`multitaper`].
 ///
+/// Power and its standard uncertainty and bias have sample unit squared per unit rate. F values and degrees of freedom have no unit.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
+///
 /// # Examples
 /// ```
 /// use ricemath_spectral_est::{multitaper_adaptive, Tapers};
@@ -342,6 +352,11 @@ pub fn multitaper_adaptive<T: Float>(
 ///
 /// # Errors
 /// The errors of [`multitaper`], with `f` for the output name, and `tapers` when `count < 2`.
+///
+/// Power and its standard uncertainty and bias have sample unit squared per unit rate. F values and degrees of freedom have no unit.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
 ///
 /// # Examples
 /// ```
@@ -439,6 +454,11 @@ fn sigma<T: Float>(std_dev: &[T], i: usize) -> f64 {
 /// # Errors
 /// The errors of [`multitaper`]. A `std_dev` of wrong length, or with a negative or
 /// non-finite value, gives an error that names `std_dev`. A short output names its field.
+///
+/// Power and its standard uncertainty and bias have sample unit squared per unit rate. F values and degrees of freedom have no unit.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
 ///
 /// # Examples
 /// ```
