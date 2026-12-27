@@ -3,9 +3,10 @@
 
 use std::path::Path;
 
-fn page() -> String {
+/// The page, or `None` when the file is not in this tree (the unpacked crate has no `python/`).
+fn page() -> Option<String> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("python/README.md");
-    std::fs::read_to_string(path).expect("python/README.md is readable")
+    std::fs::read_to_string(path).ok()
 }
 
 /// The text from `## Install` up to the next level-2 heading.
@@ -36,7 +37,9 @@ fn says_unpublished(text: &str) -> bool {
 fn install_section_starts_with_the_pypi_install_line() {
     // Given the Python page, when its Install section is read,
     // then a block holds `pip install pyrmathspectralest` before the source build.
-    let text = page();
+    let Some(text) = page() else {
+        return;
+    };
     let section = install_section(&text);
     let line_at = section
         .find("pip install pyrmathspectralest")
@@ -55,7 +58,9 @@ fn install_section_starts_with_the_pypi_install_line() {
 fn page_does_not_say_the_python_package_is_unpublished() {
     // Given the Python page, when it is read,
     // then no sentence says that the package is not published.
-    let text = page();
+    let Some(text) = page() else {
+        return;
+    };
     assert!(
         !says_unpublished(&text),
         "the page must not say the package is not published"
@@ -66,7 +71,9 @@ fn page_does_not_say_the_python_package_is_unpublished() {
 fn source_build_commands_are_in_the_documented_order() {
     // Given the source build part, when its commands are read,
     // then the cargo build comes before the Python import check.
-    let text = page();
+    let Some(text) = page() else {
+        return;
+    };
     let section = install_section(&text);
     let build_at = section
         .find("### Build from the source")
