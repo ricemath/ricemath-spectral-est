@@ -1342,3 +1342,30 @@ fn audit_definition_oracles() {
     assert!((interval.lower_error - sz.tanh()).abs() <= 8.0 * f64::EPSILON);
     assert!((interval.upper_error - sz.tanh()).abs() <= 8.0 * f64::EPSILON);
 }
+
+#[test]
+fn validation_clauses_have_tests_and_audited_bounds() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let report = include_str!("../docs/sverif/report.md");
+    for entry in std::fs::read_dir(root.join("spec")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|v| v != "yaml") {
+            continue;
+        }
+        let source = std::fs::read_to_string(&path).unwrap();
+        for line in source.lines() {
+            if let Some(target) = line.strip_prefix("    test: ") {
+                let (file, name) = target.split_once("::").unwrap();
+                let test = std::fs::read_to_string(root.join(file)).unwrap();
+                assert!(test.contains(&format!("fn {name}(")), "F4: missing {target}");
+                assert!(report.contains(&format!("`{target}`")), "F4: unaudited {target}");
+            }
+        }
+    }
+    let taper = include_str!("taper.rs");
+    assert!(taper.contains("row.scale.parse().unwrap(), 8.0"));
+    let uneven = include_str!("uneven.rs");
+    assert!(uneven.contains("(a - b).abs() < 1e-10"));
+    let current = include_str!("sverif.rs");
+    assert!(current.contains("1e-14 * (1.0 + expected.abs())"));
+}

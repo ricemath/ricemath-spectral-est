@@ -24,6 +24,12 @@ citations:
     locator: "missing"
     read: none
 validation:
+  - route: O
+    what: independent mpmath sums for coherent gain and noise bandwidth at fresh exact inputs
+    test: tests/sverif.rs::fresh_window_figures_f64
+  - route: O
+    what: the same independent window-figure sums in f32
+    test: tests/sverif.rs::fresh_window_figures_f32
   - route: P
     what: exact values for a rectangular window, a triangle and large samples
     test: tests/taper.rs::window_figures_and_kaiser_properties

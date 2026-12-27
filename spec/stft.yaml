@@ -56,6 +56,9 @@ citations:
     read: none
 validation:
   - route: O
+    what: inverse DC-only frame equals the constant from the inverse DFT definition
+    test: tests/sverif.rs::audit_definition_oracles
+  - route: O
     what: 2 fixture rows of stft, in f64
     test: tests/frames.rs::fixtures_f64
   - route: O

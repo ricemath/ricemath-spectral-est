@@ -38,6 +38,12 @@ citations:
     locator: "missing"
     read: none
 validation:
+  - route: O
+    what: independent weighted least-squares oracle; f64 absolute bound 1e-10
+    test: tests/sverif.rs::fresh_lomb_scargle_fast_f64
+  - route: O
+    what: independent weighted least-squares oracle; f32 absolute bound 5e-3
+    test: tests/sverif.rs::fresh_lomb_scargle_fast_f32
   - route: S
     what: the fast result agrees with the direct method lomb_scargle
     test: tests/uneven.rs::fast_agrees_with_direct
