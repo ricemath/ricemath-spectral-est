@@ -195,8 +195,8 @@ Here eps is the output type epsilon; n is the transform length.
 |---|---|---|
 | kaiser | 8 eps absolute on fresh oracle rows; finite [0,1] at extremes | fresh_windows_and_kaiser_f64/f32; r2_taper_boundaries_f64/f32 |
 | dpss and ratios | 64 eps absolute on fresh oracle rows; 64 eps orthonormality at new limits | fresh_dpss_f64/f32; r2_taper_boundaries_f64/f32 |
-| coherent_gain | Existing fresh-window route bound; exact constant-window extremes | fresh_window_figures_f64/f32; r2_taper_boundaries_f64/f32 |
-| noise_bandwidth | Existing fresh-window route bound; exact constant-window extremes; named overflow | fresh_window_figures_f64/f32; r2_taper_boundaries_f64/f32 |
+| coherent_gain | 32 eps absolute on fresh oracle rows; exact constant-window extremes | fresh_window_figures_f64/f32; r2_taper_boundaries_f64/f32 |
+| noise_bandwidth | 32 eps absolute on fresh oracle rows; exact constant-window extremes; named overflow | fresh_window_figures_f64/f32; r2_taper_boundaries_f64/f32 |
 | stft | 128 eps n absolute against each oracle route | fresh_stft_and_analytic_signal_f64/f32 |
 | analytic_signal | 128 eps n absolute against each oracle route; exact real bits | fresh_stft_and_analytic_signal_f64/f32; r2_analytic_spectrum_and_frame_closure_f64/f32 |
 | istft after stft | 128 eps absolute on every covered sample | r2_analytic_spectrum_and_frame_closure_f64/f32 |
