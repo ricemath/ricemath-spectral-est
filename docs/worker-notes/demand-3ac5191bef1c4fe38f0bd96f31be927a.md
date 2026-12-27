@@ -14,3 +14,4 @@ Gate continues through no_std and binding checks. All focused tests and final Ru
 Gate passed no_std, docs, microcontroller build, and Excel checks. It is running the remaining language checks. The only unresolved scope item is the DPSS finite-norm overflow proof.
 The gate is still running the remaining language checks. Focused tests and Rust lint pass. No further source changes are needed for these new proofs.
 The gate is still running the remaining language checks. Focused tests and Rust lint pass. No further source changes are needed for these new proofs.
+The gate is still running the remaining language checks. Focused tests and Rust lint pass. No further source changes are needed for these new proofs.
