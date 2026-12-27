@@ -39,6 +39,7 @@ const calls = {
   falseAlarmPower: () => lib.falseAlarmProbability(1.5, 20),
   drwPowerWalk: () => lib.drwPower(0.1, { stdDev: 0, tau: 1 }),
   drwPowerUStdDev: () => lib.drwPowerU(0.1, { stdDev: 1, tau: 1 }, -1, 0.1),
+  drwLikelihoodOverflow: () => lib.drwLogLikelihood([0, 1], [0, 0], [0, 0], 0, { stdDev: 1e200, tau: 1 }),
   welchOverlap: () => lib.welch([1, 2, 3, 4], 1, [1, 1], { overlap: 5 }),
   welchLength: () => lib.welch([1, 2, 3, 4], 1, [1, 1, 1, 1, 1, 1], {}),
 };
