@@ -36,7 +36,8 @@ fn exception_stems(text: &str) -> BTreeSet<String> {
         } else if inside {
             if let Some(body) = line.strip_prefix('#') {
                 if let Some((stem, reason)) = body.split_once(':') {
-                    if !stem.trim().is_empty() && !reason.trim().is_empty() {
+                    let stem = stem.trim();
+                    if !stem.is_empty() && !stem.starts_with('(') && !reason.trim().is_empty() {
                         stems.insert(stem.trim().to_string());
                     }
                 }
@@ -57,15 +58,13 @@ fn files_not_run(text: &str, stems: &BTreeSet<String>) -> Vec<String> {
         if !(line.contains("test") && line.contains(PACKAGE_ARG)) {
             continue;
         }
-        match line.split_once(" --test ") {
-            None => whole_package = true,
-            Some((_, rest)) => {
-                for name in rest.split_whitespace() {
-                    if name.starts_with('-') || name.starts_with('"') {
-                        break;
-                    }
-                    covered.insert(name.to_string());
-                }
+        let words: Vec<&str> = line.split_whitespace().collect();
+        if !words.contains(&"--test") {
+            whole_package = true;
+        }
+        for pair in words.windows(2) {
+            if pair[0] == "--test" {
+                covered.insert(pair[1].to_string());
             }
         }
     }
