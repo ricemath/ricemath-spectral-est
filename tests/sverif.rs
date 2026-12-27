@@ -1294,7 +1294,7 @@ fn audit_definition_oracles() {
 #[cfg(test)]
 fn audit_model_definitions() {
     use ricemath_spectral_est::drw::{bending_power_law, broken_power_law};
-    // The two model definitions in spec/drw.yaml, evaluated without the crate's helpers.
+    // The two definitions in docs/methods/drw.md, evaluated without the crate's helpers.
     for frequency in [0.5_f64, 1.0, 2.0, 4.0] {
         let ratio = frequency / 2.0;
         let bend = 3.0 / (1.0 + ratio * ratio);

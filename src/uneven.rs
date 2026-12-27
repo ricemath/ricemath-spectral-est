@@ -520,7 +520,7 @@ fn even_grid<T: Float>(frequencies: &[T]) -> Result<(f64, f64), Error> {
 ///
 /// The Lomb-Scargle power by a fast method for evenly spaced frequencies.
 ///
-/// The result agrees with [`lomb_scargle`] to about `1e-10` for well-posed input. The method
+/// The f64 result agrees with [`lomb_scargle`] to about `1e-10` for well-posed input. The method
 /// spreads the weighted samples on a periodic grid with its own private code, applies an FFT,
 /// and builds the least-squares sums of every harmonic from them. `frequencies` must rise by
 /// an equal step (to 16 times the machine epsilon of the type, relative to the larger of the step and the last one), at least 2 of them. `scratch` needs
