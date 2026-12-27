@@ -1663,7 +1663,13 @@ fn r2_frame_overflow<T: Float>(tiny: T, largest: T) {
         let mut real = vec![T::ZERO; n];
         let frames = vec![Complex::new(largest, T::ZERO); n / 2 + 1];
         assert!(matches!(
-            istft(&frames, &vec![T::ONE; n], 1, &mut real, &mut scratch),
+            istft(
+                &frames,
+                &vec![T::from_f64(0.25); n],
+                1,
+                &mut real,
+                &mut scratch
+            ),
             Err(Error::Overflow { function: "frames" })
         ));
         // A finite inverse frame divided by a subnormal window cannot fit.
