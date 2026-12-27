@@ -20,3 +20,7 @@ python/NOTICE
 wasm/js/LICENSE-MIT
 wasm/js/LICENSE-APACHE
 wasm/js/NOTICE
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/
