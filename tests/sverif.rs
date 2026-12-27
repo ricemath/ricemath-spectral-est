@@ -1506,8 +1506,16 @@ fn validation_test_sources() -> [(&'static str, &'static str); 12] {
 #[test]
 fn validation_clauses_have_tests_and_audited_bounds() {
     let report = include_str!("../docs/sverif/report.md");
-    for (_, source) in audit_specs() {
+    for (path, source) in audit_specs() {
+        let mut route = "";
+        let mut clause = "";
         for line in source.lines() {
+            if let Some(value) = line.strip_prefix("  - route: ") {
+                route = value;
+            }
+            if let Some(value) = line.strip_prefix("    what: ") {
+                clause = value;
+            }
             if let Some(target) = line.strip_prefix("    test: ") {
                 let (file, name) = target.split_once("::").unwrap();
                 let (_, test) = validation_test_sources()
@@ -1519,18 +1527,65 @@ fn validation_clauses_have_tests_and_audited_bounds() {
                     "F4: missing {target}"
                 );
                 assert!(
-                    report.contains(&format!("`{target}`")),
-                    "F4: unaudited {target}"
+                    report.contains(&format!("| `{path}` | {route} | {clause} | `{target}` |")),
+                    "F4: unaudited clause {path}: {clause} ({target})"
                 );
             }
         }
     }
-    let taper = include_str!("taper.rs");
-    assert!(taper.contains("row.scale.parse().unwrap(), 8.0"));
-    let uneven = include_str!("uneven.rs");
-    assert!(uneven.contains("(a - b).abs() < 1e-10"));
-    let current = include_str!("sverif.rs");
-    assert!(current.contains("1e-14 * (1.0 + expected.abs())"));
+    // Inspect the tested function, so audit assertion text cannot satisfy itself.
+    for (source, name, comparison) in [
+        (
+            include_str!("taper.rs"),
+            "replay",
+            "row.scale.parse().unwrap(), 8.0",
+        ),
+        (
+            include_str!("uneven.rs"),
+            "fast_agrees_with_direct",
+            "(a - b).abs() < 1e-10",
+        ),
+        (
+            include_str!("polar.rs"),
+            "polar_replays_the_fixtures",
+            "1e-14 * (1.0 + e.abs())",
+        ),
+        (
+            include_str!("sverif.rs"),
+            "polars",
+            "1e-14 * (1.0 + expected.abs())",
+        ),
+        (
+            include_str!("sverif.rs"),
+            "fast_lomb",
+            "{ 5e-3 } else { 1e-10 }",
+        ),
+        (
+            include_str!("sverif.rs"),
+            "windows_and_kaiser",
+            "8.0 * eps::<T>()",
+        ),
+        (
+            include_str!("tone.rs"),
+            "fixtures_f64",
+            "replay::<f64>(|_| 1e-10)",
+        ),
+        (
+            include_str!("tone.rs"),
+            "fixtures_f32",
+            "64.0 * f64::from(f32::EPSILON) * scale",
+        ),
+    ] {
+        let declaration = format!("\nfn {name}");
+        let body = source
+            .split_once(&declaration)
+            .unwrap()
+            .1
+            .split_once("\n}")
+            .unwrap()
+            .0;
+        assert!(body.contains(comparison), "F4: unaudited bound in {name}");
+    }
 }
 
 #[test]
