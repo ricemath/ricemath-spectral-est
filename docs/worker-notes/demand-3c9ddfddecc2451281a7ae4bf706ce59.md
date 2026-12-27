@@ -26,3 +26,4 @@ Gate passed C#, package-only replay, and MATLAB. It stopped at npm pack because 
 The cache-adjusted gate rerun has passed early checks and all Fortran and COBOL replay again. The full Go race test run is also active.
 All Go race tests passed: pure Go 19.950 s, cgo 9.438 s. CGO-disabled build passed. Gate rerun has again passed Rust workspace tests.
 Gate rerun passed packaged-crate, no_std, Excel and Perl stages again. No additional code changes were made.
+C# build, formatting, and 17 binding tests passed on the rerun. Waiting for package replay and the last language checks.
