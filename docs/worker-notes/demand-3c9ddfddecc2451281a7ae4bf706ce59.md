@@ -20,3 +20,5 @@ Java replay and coverage passed. Rust workspace tests now run; cross, DRW and li
 Rust workspace and documentation tests passed, including enabled F3. The gate is testing the unpacked crate next.
 All 183 unpacked-crate tests passed. Validation-report comparison and Python binding replay passed. The no_std host test run is in progress.
 The no_std host run passed. Excel and Perl checks passed. The gate has reached C#.
+C# build, formatting, and all 17 binding tests passed. Package-only C# replay is next.
+Gate passed C#, package-only replay, and MATLAB. It stopped at npm pack because the default npm cache is read-only. Rerunning with npm_config_cache in target/.
