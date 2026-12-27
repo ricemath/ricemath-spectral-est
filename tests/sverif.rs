@@ -1155,3 +1155,72 @@ fn f6_complex_constructor_has_a_doc_example() {
         "F6: Complex::new has no doc example"
     );
 }
+
+/// Read the public declarations, not a second hand-maintained name list.
+#[cfg(test)]
+fn public_sources() -> [(&'static str, &'static str); 12] {
+    [
+        ("Complex", include_str!("../src/complex.rs")),
+        ("cross", include_str!("../src/cross.rs")),
+        ("DampedRandomWalk", include_str!("../src/drw.rs")),
+        ("frames", include_str!("../src/frames.rs")),
+        ("lightcurve", include_str!("../src/lightcurve.rs")),
+        ("multitaper", include_str!("../src/multitaper.rs")),
+        ("taper", include_str!("../src/taper.rs")),
+        ("tone", include_str!("../src/tone.rs")),
+        ("uncertainty", include_str!("../src/uncertainty.rs")),
+        ("uneven", include_str!("../src/uneven.rs")),
+        ("Welch", include_str!("../src/welch.rs")),
+        ("window", include_str!("../src/window.rs")),
+    ]
+}
+
+/// Public methods need the type name to distinguish the two constructors.
+#[cfg(test)]
+fn public_functions() -> Vec<String> {
+    let mut names = Vec::new();
+    for (owner, source) in public_sources() {
+        for line in source.lines() {
+            let text = line.trim_start();
+            let Some(rest) = text
+                .strip_prefix("pub fn ")
+                .or_else(|| text.strip_prefix("pub const fn "))
+            else {
+                continue;
+            };
+            let name = rest.split(['<', '(']).next().unwrap();
+            names.push(if line.starts_with(' ') {
+                format!("{owner}::{name}")
+            } else {
+                name.to_owned()
+            });
+        }
+    }
+    names
+}
+
+#[test]
+fn f6_complete_public_names_are_listed() {
+    for name in public_functions() {
+        for (path, text) in [
+            ("README.md", include_str!("../README.md")),
+            ("CHANGELOG.md", include_str!("../CHANGELOG.md")),
+        ] {
+            assert!(text.contains(&format!("`{name}`")), "F6: {path} lacks {name}");
+        }
+    }
+}
+
+#[test]
+fn documentation_audit_covers_every_public_function() {
+    let report = include_str!("../docs/sverif/report.md");
+    for name in public_functions() {
+        assert!(
+            report.contains(&format!("| `{name}` |")),
+            "F4: no contract and oracle audit for {name}"
+        );
+    }
+    for heading in ["Units", "Range", "f32", "Errors", "Output", "Example", "Source", "Oracle"] {
+        assert!(report.contains(heading), "F4: missing audit field {heading}");
+    }
+}
