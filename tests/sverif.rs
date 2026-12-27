@@ -3557,3 +3557,126 @@ fn r3_dpss_norm_probe() {
     }
     assert!(hit);
 }
+
+// Given exact and one-short buffers, check the Welch and cross-family range ends.
+#[cfg(test)]
+fn r3_spectral_ranges<T: Float>() {
+    let marker = T::from_f64(7.0);
+    let window = [T::ONE; 2];
+    let x = [T::ONE, -T::ONE, T::ONE, -T::ONE];
+    let table = cross_spectrum_scratch_len::<T>(2).unwrap();
+    let options = WelchOptions { overlap: 1, detrend: Detrend::None, scaling: Scaling::Density };
+    let mut power = [marker; 2];
+    let mut scratch = vec![T::ZERO; 2 + table];
+    for rate in [T::ZERO, -T::ONE, T::from_f64(f64::INFINITY), T::from_f64(f64::NAN)] {
+        r2_named(welch(&x, rate, &window, options, &mut power, &mut scratch), "rate");
+        assert_eq!(power, [marker; 2]);
+    }
+    let bad_options = WelchOptions { overlap: 2, ..options };
+    r2_named(welch(&x, T::ONE, &window, bad_options, &mut power, &mut scratch), "overlap");
+    r2_named(welch(&x[..1], T::ONE, &window, options, &mut power, &mut scratch), "x");
+    for w in [&[][..], &[T::ZERO; 2], &[T::from_f64(f64::INFINITY); 2]] {
+        r2_named(welch(&x, T::ONE, w, options, &mut power, &mut scratch), "window");
+    }
+    r2_named(welch(&x, T::ONE, &window, options, &mut power[..1], &mut scratch), "power");
+    let short = scratch.len()-1;
+    r2_named(welch(&x, T::ONE, &window, options, &mut power, &mut scratch[..short]), "scratch");
+    r2_named(welch(&[T::from_f64(f64::NAN);4], T::ONE, &window, options, &mut power, &mut scratch), "x");
+    assert_eq!(power, [marker;2]);
+    assert_eq!(welch(&x, T::ONE, &window, options, &mut power, &mut scratch).unwrap(),3);
+    welch(&x[..2], T::ONE, &window, WelchOptions { overlap: 0, ..options }, &mut power, &mut scratch).unwrap();
+    // Singleton is the minimum nonempty window and one segment is allowed.
+    welch(&x[..1], T::ONE, &[T::ONE], WelchOptions { overlap:0, ..options }, &mut power[..1], &mut scratch).unwrap();
+    let mut cross = [Complex::new(marker, marker);2];
+    for y in [&x[..3], &[T::from_f64(f64::INFINITY);4]] {
+        r2_named(cross_spectrum(&x,y,T::ONE,&window,options,&mut cross,&mut scratch),"y");
+        assert_eq!(cross,[Complex::new(marker,marker);2]);
+    }
+    r2_named(cross_spectrum(&x,&x,T::ONE,&window,options,&mut cross[..1],&mut scratch),"out");
+    r2_named(cross_spectrum(&x,&x,T::ONE,&window,options,&mut cross,&mut scratch[..table-1]),"scratch");
+    cross_spectrum(&x,&x,T::ONE,&window,options,&mut cross,&mut scratch[..table]).unwrap();
+    for run in [coherence::<T>, transfer_h1::<T>, transfer_h2::<T>] {
+        r2_named(run(&x,&x,T::ONE,&window,options,&mut power[..1],&mut scratch),"out");
+        run(&x[..3],&x[..3],T::ONE,&window,options,&mut power,&mut scratch[..table]).unwrap();
+    }
+    r2_named(coherence(&x[..2],&x[..2],T::ONE,&window,options,&mut power,&mut scratch),"x");
+    r2_named(periodogram(&x,T::ONE,&window,Scaling::Density,Detrend::None,&mut power,&mut scratch),"x");
+    r2_named(periodogram(&x[..2],T::ONE,&window,Scaling::Density,Detrend::None,&mut power[..1],&mut scratch),"power");
+    r2_named(periodogram(&x[..2],T::ONE,&window,Scaling::Density,Detrend::None,&mut power,&mut scratch[..short]),"scratch");
+    periodogram(&x[..2],T::ONE,&window,Scaling::Density,Detrend::None,&mut power,&mut scratch).unwrap();
+    assert_eq!(cross_spectrum_scratch_len::<T>(0),Some(0));
+    let factor = table/2;
+    let last = usize::MAX/factor;
+    assert_eq!(cross_spectrum_scratch_len::<T>(last),Some(last*factor));
+    assert_eq!(cross_spectrum_scratch_len::<T>(last+1),None);
+}
+
+#[test]
+fn r3_spectral_ranges_f64() { r3_spectral_ranges::<f64>(); }
+#[test]
+fn r3_spectral_ranges_f32() { r3_spectral_ranges::<f32>(); }
+
+// Given the minimum sample count for each model, check both sides of each limit.
+#[cfg(test)]
+fn r3_uneven_ranges<T: Float>() {
+    let marker = T::from_f64(7.0);
+    for terms in [1,4] {
+        for fit_mean in [false,true] {
+            let options = LombScargle { terms,fit_mean };
+            let n = 2*terms+usize::from(fit_mean)+1;
+            let t: Vec<T> = (0..n).map(|i| T::from_f64(idx(i))).collect();
+            let y: Vec<T> = (0..n).map(|i| T::from_f64(idx(i*i))).collect();
+            let mut power = [marker;2];
+            lomb_scargle(&t,&y,&[T::ONE],&[T::from_f64(0.125)],options,&mut power).unwrap();
+            r2_named(lomb_scargle(&t[..n-1],&y[..n-1],&[T::ONE],&[T::from_f64(0.125)],options,&mut power),"t");
+            r2_named(false_alarm_probability(T::ZERO,n-1,options),"samples");
+            assert_eq!(false_alarm_probability(T::ZERO,n,options).unwrap(),T::ONE);
+            assert_eq!(false_alarm_probability(T::ONE,n,options).unwrap(),T::ZERO);
+        }
+    }
+    let options = LombScargle { terms:1,fit_mean:true };
+    let t: Vec<T> = (0..16).map(|i| T::from_f64(idx(i))).collect();
+    let y: Vec<T> = wave(16).into_iter().map(T::from_f64).collect();
+    let mut power = [marker;3];
+    for bad in [-T::EPSILON,T::ONE+T::EPSILON,T::from_f64(f64::NAN),T::from_f64(f64::INFINITY)] {
+        r2_named(false_alarm_probability(bad,16,options),"power");
+    }
+    for terms in [0,5] {
+        let bad = LombScargle { terms,..options };
+        r2_named(lomb_scargle(&t,&y,&[T::ONE],&[T::ONE],bad,&mut power),"options");
+        r2_named(false_alarm_probability(T::ZERO,16,bad),"options");
+    }
+    for bad in [T::ZERO,-T::EPSILON,T::from_f64(f64::NAN),T::from_f64(f64::INFINITY)] {
+        r2_named(lomb_scargle(&t,&y,&[bad],&[T::ONE],options,&mut power),"std_dev");
+    }
+    r2_named(lomb_scargle(&t,&y,&[T::ONE;2],&[T::ONE],options,&mut power),"std_dev");
+    for bad in [-T::EPSILON,T::from_f64(f64::NAN),T::from_f64(f64::INFINITY)] {
+        r2_named(lomb_scargle(&t,&y,&[T::ONE],&[bad],options,&mut power),"frequencies");
+    }
+    r2_named(lomb_scargle(&t,&y,&[T::ONE],&[T::ONE],options,&mut []),"power");
+    assert_eq!(power,[marker;3]);
+    // Zero frequency is allowed, but the fitted mean already spans its constant column.
+    lomb_scargle(&t,&y,&[T::ONE;16],&[T::from_f64(0.125),T::ZERO],options,&mut power[..2]).unwrap();
+    let length = fast_scratch_len(3,options).unwrap();
+    let mut scratch = vec![0.0;length];
+    let exact = [T::ZERO,T::from_f64(0.125),T::from_f64(0.25)];
+    lomb_scargle_fast(&t,&y,&[T::ONE],&exact,options,&mut power,&mut scratch).unwrap();
+    r2_named(lomb_scargle_fast(&t,&y,&[T::ONE],&exact,options,&mut power,&mut scratch[..length-1]),"scratch");
+    for f in [vec![],vec![T::ZERO],vec![T::ONE,T::ZERO],vec![T::ZERO,T::ZERO]] {
+        r2_named(lomb_scargle_fast(&t,&y,&[T::ONE],&f,options,&mut power,&mut scratch),"frequencies");
+    }
+    // With step 1/8 and last 1/4, the grid limit is exactly 4 eps.
+    for (offset,valid) in [(4.0,true),(5.0,false)] {
+        let f = [T::ZERO,T::from_f64(0.125)+T::from_f64(offset)*T::EPSILON,T::from_f64(0.25)];
+        let result = lomb_scargle_fast(&t,&y,&[T::ONE],&f,options,&mut power,&mut scratch);
+        if valid { result.unwrap(); } else { r2_named(result,"frequencies"); }
+    }
+    r2_named(fast_scratch_len(1,options),"frequencies");
+    assert!(fast_scratch_len(2,options).is_ok());
+    assert!(matches!(fast_scratch_len(usize::MAX,options),Err(Error::Overflow { .. })));
+}
+
+#[test]
+fn r3_uneven_ranges_f64() { r3_uneven_ranges::<f64>(); }
+#[test]
+fn r3_uneven_ranges_f32() { r3_uneven_ranges::<f32>(); }
