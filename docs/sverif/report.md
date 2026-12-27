@@ -1990,4 +1990,11 @@ The raw-weight `[0, 1]` statement in `docs/sverif/dod.md` remains open.
 Changing the product formula or the statement is outside this tests-only row.
 F4 and the overall grade stay B. The other F4 proof gaps are unchanged.
 
+R3 focused validation:
+`cargo test --offline --locked --test sverif --test cross --test multitaper`
+passes all 112 tests, with none ignored. SVERIF takes 1.23 s, cross 0.05 s,
+and multitaper 12.73 s. The changed tests are below the one-minute limit.
+`cargo clippy --offline --locked --workspace --all-targets -- -D warnings`,
+`cargo fmt --all --check` and the lint-standard check pass.
+
 SVERIF: B 2026-12-27 0a90b0a2c15df86aa18d2d8eec98825a02b6bd42
