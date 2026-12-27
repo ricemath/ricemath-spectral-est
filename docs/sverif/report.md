@@ -1,6 +1,8 @@
 # SVERIF report: check of release 0.1 against docs/sverif/dod.md
 
-R2-6: F6 is closed. The documentation part of F4 is audited below. Other numerical coverage gaps remain explicit.
+Recheck 2, 2026-12-27, base 0a90b0a2c15df86aa18d2d8eec98825a02b6bd42. Grade: **B**.
+F1, F2, F3, F5 and F6 are closed. F4 remains open for missing proofs.
+The statement table gives the current result. Later R2 sections retain historical evidence.
 
 Historical recheck. Base commit 07b975e914e103e9768aa061925dc36ca84acf4c. Date 2026-12-26. Recheck 1. Grade: **B**. F1, F2, F3 and F5 are closed. F4 and F6 remain open at B.
 
@@ -50,17 +52,17 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D2.19 | yes | Recheck 2 (F4): 3 fresh rows each for interpolated_cross_correlation (one for each mode) and discrete_correlation (mpmath direct sums, with pair counts); both types pass. |
 | D2.20 | yes | Recheck 2 (F4): tests/sverif.rs::d2_20_drw_uncertainties_match_the_scatter_of_perturbed_inputs: 4000 perturbed draws; the scatter of the covariance, structure function and power is within 6% of each reported uncertainty. Taper and frame slice (this branch): Frame slice: `r2_frame_direct_moments_f64/f32` check both uncertainty functions against independent coefficient sums at 127, 128 and 129. `r2_analytic_spectrum_and_frame_closure_f64/f32` prove zero moments, value bits and broadcast equality. Other nonlinear uncertainty audits remain open. |
 | D2.21 | yes | Recheck 2 (F4): Measured error for the new rows, relative to max(1, |oracle|): f64 at most 2.8e-16 (fit_mean 2.8e-16, simulate 2.2e-16, broken_power_law 1.6e-16, bending_power_law below 1e-16, interpolated_cross_correlation 5.6e-17, discrete_correlation 1.8e-16); f32 at most 4.7e-8 (fit_mean 1.7e-8, simulate 4.6e-8, bending 4.6e-8, broken 1.7e-8, interpolated 2.3e-8, discrete 3.6e-8). Limits are 1e-9 or 1e-10 (f64) and 1e-4 to 1e-6 (f32). The earlier rows pass. Taper and frame slice (this branch): Taper and frame bounds and measured maximum absolute errors are recorded in the R2 tables below. All fresh replays pass for both types. The complete library error table remains open. |
-| D3.1 | SKIPPED | Recheck: d3_1_range_ends_of_the_scratch_and_option_limits and taper::bandwidth_boundaries_and_singleton pass. No complete limit-to-test matrix for all range_note clauses. F4. Taper and frame slice (this branch): Taper and frame slice: `r2_taper_boundaries_f64/f32` and `r2_frame_boundaries_and_overflow_f64/f32` check singleton, zero, count endpoints, bandwidth endpoints, short buffers and hops. `r2_dpss_adjacent_bandwidths_f64/f32` add immediate representable bandwidth neighbours and a huge count. Allocation-sized upper lengths are not exercised. Other range clauses remain open. |
+| D3.1 | SKIPPED | Recheck 2: d3_1_range_ends_of_the_scratch_and_option_limits, r2_taper_boundaries_f64/f32, r2_dpss_adjacent_bandwidths_f64/f32 and r2_frame_boundaries_and_overflow_f64/f32 pass. DRW/light-curve and uneven error tests also pass. A complete range_note-to-boundary-test matrix is still absent. F4, grade B. |
 | D3.2 | yes | tests/sverif.rs::d3_2_nonfinite_floats_name_the_argument: NaN, +inf, -inf for kaiser, dpss, polar, false_alarm_probability, drw_covariance, drw_power (6 of 12+ functions) |
 | D3.3 | yes | Fix 3: d3_3_extreme_uneven_arguments_return_results_or_named_errors passes for NaN, infinity, f32::MAX and subnormal scale in Lomb. Other modules unchanged. Taper and frame slice (this branch): Taper and frame slice: the new r2 boundary tests pass with minimum subnormals, maximum finite values and all nonfinite classes in both types. Other modules remain open. |
-| D3.4 | SKIPPED | Recheck: d3_4_overflow_is_returned_for_a_result_that_does_not_fit and drw::overflow_when_the_variance_underflows_to_zero pass. Zero-sum bandwidth is an input error per spec. No public-call proof of dpss and multitaper_f_test overflow. F4. Taper and frame slice (this branch): New r2 tests prove noise_bandwidth overflow and both frame transform routes, window products, inverse output, and uncertainty-square overflow in both types. DPSS norm failure and allocation-sized integer overflow remain unforced. multitaper_f_test remains outside this row. |
+| D3.4 | SKIPPED | Recheck 2: d3_4_overflow_is_returned_for_a_result_that_does_not_fit proves multitaper overflow. DRW underflow and frame overflow tests pass. The DPSS finite-norm and residual-free F-test Overflow paths still have no public-call proof. Valid DPSS boundary probes do not prove overflow. F4, grade B. |
 | D3.5 | yes | tests/sverif.rs::d3_5_and_d3_6_length_and_input_errors |
 | D3.6 | yes | tests/sverif.rs::d3_5_and_d3_6_length_and_input_errors (kaiser(-1) names beta) |
 | D3.7 | yes | F2 closed: `Error::Write` doc says no function returns it (src/error.rs); tests/sverif.rs::f2_error_write_is_documented_as_unreachable. Before: no function of src/ returns `Error::Write`; `grep -rn "Error::Write\/Self::Write" src` -> only src/error.rs:44; tests/sverif.rs::f2_error_write_is_reachable |
 | D3.8 | yes | Recheck: taper::invalid_inputs_name_the_argument_and_preserve_outputs, multitaper::invalid_inputs_name_arguments_and_leave_power_unchanged, uneven::errors_name_the_argument and lightcurve::structure_function_errors_leave_outputs pass; each compares sentinel outputs. |
 | D3.9 | yes | `r2_neighbouring_lengths_have_oracles` requires lengths 127, 128 and 129 for STFT and analytic_signal. `fresh_stft_and_analytic_signal_f64/f32` replay independent high-precision sums and NumPy/SciPy results at those lengths. |
 | D3.10 | yes | tests/sverif.rs::d3_10_one_point_windows_are_one_and_symmetric_halves_match (6 kinds, both symmetries; halves equal bits for n 2, 7, 64, 129) |
-| D3.11 | SKIPPED | Recheck: cross::one_segment_and_short_inputs_give_errors confirms the x error; fresh_cross_family_f64/f32 pass. A zero-Pxx/Pyy bin assertion is still absent. F4. |
+| D3.11 | SKIPPED | Recheck 2: cross::one_segment_and_short_inputs_give_errors and f4_d3_11_zero_spectral_bins_give_zero_coherence_and_zero_transfer_free_cross pass. The latter proves zero Pxx, but does not swap the inputs to prove zero Pyy. F4, grade B. |
 | D3.12 | yes | tests/sverif.rs::d3_12_polar_of_zero_and_negative_variance |
 | D3.13 | yes | tests/sverif.rs::d3_13_false_alarm_limits_and_samples (limits 1 and 0; samples <= 2 terms + fit_mean gives Length naming samples, not InvalidInput; terms 0 and 5 name options) |
 | D3.14 | yes | Recheck: tests/uneven.rs::errors_name_the_argument asserts frequencies for unequal steps, singleton, descending and zero-step grids; passes. |
@@ -74,14 +76,14 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D4.2 | yes | tests/sverif.rs::d4_2_kaiser_properties |
 | D4.3 | yes | tests/sverif.rs::d4_3_dpss_tapers_are_orthonormal_and_ratios_fall |
 | D4.4 | yes | tests/sverif.rs::d4_4_to_d4_8_welch_and_cross_properties (Parseval, one rectangular segment) |
-| D4.5 | SKIPPED | Recheck: welch::density_obeys_parseval_and_spectrum_has_the_window_gain passes for six sizes. No white-noise interior-bin density test for Welch; the multitaper noise test does not prove this statement. F4. |
-| D4.6 | SKIPPED | Recheck: d4_4_to_d4_8_welch_and_cross_properties and cross::scaled_copy_has_unit_coherence_and_the_gain pass. No comparison of coherence before and after two independent scalings. F4. |
-| D4.7 | SKIPPED | Recheck: the cross module tests pass for scaled copies and delayed transfer_h1. No delayed-copy coherence and H1/H2 equality assertion together. F4. |
-| D4.8 | SKIPPED | Recheck: cross::delay_gives_negative_linear_phase and self_cross_spectrum_is_welch pass. The delay test calls transfer_h1 only; delayed cross_spectrum phase is not asserted. F4. |
+| D4.5 | yes | Recheck 2: f4_d4_5_welch_white_noise_density_is_two_variance_over_rate passes at 5% for fixed-seed noise; welch::density_obeys_parseval_and_spectrum_has_the_window_gain proves density integration. |
+| D4.6 | yes | Recheck 2: f4_d4_6_coherence_is_unchanged_by_independent_scalings passes at 1e-12 for factors 7.5 and 0.125; d4_4_to_d4_8_welch_and_cross_properties proves quadratic power scaling. |
+| D4.7 | yes | Recheck 2: f4_d4_7_d4_8_delayed_copy_has_unit_coherence_equal_h1_h2_and_linear_phase passes: coherence > 0.95 and H1/H2 within 5% for windowed delayed noise. cross::scaled_copy_has_unit_coherence_and_the_gain checks unit coherence for an exact scaled copy. These are finite-window bounds, not bit equality. |
+| D4.8 | yes | Recheck 2: f4_d4_7_d4_8_delayed_copy_has_unit_coherence_equal_h1_h2_and_linear_phase passes: cross phase agrees with H1 within 1e-9 rad and delay phase within 0.15 rad. cross::self_cross_spectrum_is_welch proves self-cross closure. |
 | D4.9 | yes | `r2_analytic_spectrum_and_frame_closure_f64/f32` use an even periodic zero-DC signal at 127, 128 and 129. They check orthogonality, exact real bits, equal real/imaginary energy, nonzero positive power and bounded negative-frequency power. |
 | D4.10 | yes | `r2_analytic_spectrum_and_frame_closure_f64/f32` prove STFT/ISTFT closure at lengths 7, 8 and 16. Periodic Hamming at half overlap has a tested constant sum at the even lengths and nonzero edge weights. |
-| D4.11 | SKIPPED | Recheck: fresh_multitaper_family_f64/f32 and multitaper noise tests pass. No one-taper closure and adaptive-weight bound assertions. F4. |
-| D4.12 | SKIPPED | Recheck: multitaper::f_test_is_large_at_a_line_and_scale_free passes. It does not test zero at an absent line or monotonicity at a fixed residual. F4. |
+| D4.11 | SKIPPED | Recheck 2: f4_d4_11_one_taper_equals_periodogram_and_adaptive_stays_bounded proves one-taper closure and finite nonnegative adaptive power below 4 sum(x^2). It does not assert the per-bin single-taper minimum and maximum or the stated weight bounds. F4, grade B. |
+| D4.12 | yes | Recheck 2: f4_d4_12_f_test_is_zero_without_line_and_rises_with_amplitude passes: zero record gives zero F; increasing line amplitude at fixed residual increases F. |
 | D4.13 | yes | Fix 3: d4_13_pure_sinusoid_has_unit_peak_and_f32_large_offset_is_accurate passes: peak power 1 within 1e-9 for a pure uneven sinusoid. |
 | D4.14 | yes | tests/sverif.rs::d4_13_and_d4_14_lomb_scargle_properties (non-increasing in power and samples, in [0, 1]) |
 | D4.15 | yes | Fix 3: d4_15_tone_modulation_and_conjugation_f64/f32 pass: conjugation negates the frequency and modulation shifts it (wrapped), including near the edges, at the spec limits. |
@@ -94,19 +96,19 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D5.1 | yes | capi/include header names: analytic_signal, stft, welch*, multitaper*, lomb_scargle*, tone, naff, drw_*, excess_variance, correlation_interval, structure_function, cross_* and the others; 104 `rm_spectralest_` names incl. `_f32` twins |
 | D5.2 | yes | Recheck: capi/src/boundary.rs maps input=1, length=2, overflow=3, internal=5 and validates null buffers as 4. Detail has argument[64], reason[256]. capi/tests/boundary.rs checks status, kind and nonempty detail text. |
 | D5.3 | yes | Recheck: capi/tests/boundary.rs::null_lengths_alignment_aliases_and_enums_are_checked checks null data/staging with nonzero length, returns status 4 and does not crash. |
-| D5.4 | SKIPPED | Recheck: capi cross/lightcurve fixture tests, Python C replays and gate C smoke run. New: capi/tests/fixture_functions.rs::every_fixture_function_has_both_c_precisions_and_the_counts_are_reported checks that all 317 fixture lines of values, cross and drw name a C export in both precisions. Replay of every row value through C is still partial (capi/tests/replay.rs, cross.rs, lightcurve.rs); no per-row count report exists. F4 stays open for this item. |
+| D5.4 | SKIPPED | Recheck 2: capi/tests/replay.rs passes 58 adapter tests, including core fixtures in both precisions. capi/tests/cross.rs and lightcurve.rs add f64 cross/DRW replays. The 317-line header audit makes no calls. Full f32 cross/DRW fixture replay remains unproved. F4, grade B. |
 | D5.5 | yes | `grep -n "^export function" wasm/js/index.d.ts` lists every name of the statement, and periodogram, crossSpectrum, coherence, transferH1, transferH2, crossSpectrumScratchLen |
-| D5.6 | SKIPPED | Recheck: wasm lightcurve/cross Node tests exercise input errors. New: wasm/tests/binding_points.rs::node_agrees_on_fresh_points_errors_and_drw_uncertainty (runs wasm/tests/binding.mjs) triggers 8 errors of kinds input and length and compares kind, argument and reason with the Rust error. The overflow kind has no reachable wasm trigger proven yet. F4 stays open for this item. |
-| D5.7 | SKIPPED | Recheck: wasm/tests/cross.mjs and lightcurve.mjs replay cross and DRW rows. package.mjs checks packaging. No complete core fixture replay is shown by those scripts; wasm/tests/binding.mjs adds only shared fresh points, not fixture rows. F4 stays open for this item. |
+| D5.6 | SKIPPED | Recheck 2: wasm/tests/binding_points.rs::node_agrees_on_fresh_points_errors_and_drw_uncertainty tests eight input/length errors. wasm/tests/binding.mjs has no overflow, null, internal or init assertion and no reachability audit for those kinds. F4, grade B. |
+| D5.7 | SKIPPED | Recheck 2: node_replays_fixtures_and_uncertainties passes; replay.mjs covers all 160 core rows. cross.mjs and lightcurve.mjs add cross/DRW rows. cross.mjs skips assertions at zero reference bins. The JavaScript Kaiser bound is 128 eps, versus the core 8 eps route bound. Complete route-bound replay is still unproved. F4, grade B. |
 | D5.8 | yes | go/*.go define window, cross, drw, frames, lightcurve, multitaper, taper, tone, uncertainty, uneven, welch functions; go/go.mod has no `require` |
 | D5.9 | yes | Recheck: go/spectralest_test.go::TestErrors checks all four concrete types, errors.As, errors.Is through wrapping, and text. The gate runs Go tests. |
 | D5.10 | yes | F3 closed: `f3_cgo_binds_the_functions_of_pure_go` passes for every listed function and F32 twin. Error parity is tested by `TestCgoCrossDrwLightErrorsF64/F32`. |
 | D5.11 | yes | Recheck: go/cgo TestCgoAgreesWithPureGoOnTheFixturesF64/F32, TestCgoAgreesWithPureGoOnOtherInputsF64/F32 and TestCgoCrossAndDrwFixturesF64/F32 compare cgo, pure Go and fixture values; the gate runs them. |
 | D5.12 | yes | `grep -ho "^def [a-z]"` over python/pyrmathspectralest/*.py lists every name of the statement incl. drw_* |
 | D5.13 | yes | Recheck: Python test_error_fields and test_overflow_is_overflow_error pass. A direct make_error probe for input, length, overflow, null and internal reports: make_error: 5 kinds pass. All preserve kind/name/reason; overflow also inherits OverflowError. |
-| D5.14 | SKIPPED | Recheck: python/tests/test_package.py::test_uncertainty_bits checks all six transform wrappers against Rust bits. New: wasm/tests/binding.mjs compares drwCovarianceU, drwStructureFunctionU and drwPowerU with Rust to 1e-14 (these are plain JavaScript, so exp may differ by an ulp; bits are not equal). The stdDev paths of Welch, STFT, analytic signal, multitaper, Lomb-Scargle and tone were already bit-compared. F4 stays open for this item. |
-| D5.15 | SKIPPED | Recheck: cgo synthetic comparisons, Python Rust-bit comparisons and C/wasm module replays run. New shared fresh points (first row of fresh_points.tsv per function) for kaiser, polar, false_alarm_probability and drw_power, at 1e-12 relative to scale (f32: 2e-5): Rust tests/sverif.rs; C capi/tests/fresh_points.rs::shared_fresh_points_f64 and _f32; wasm wasm/tests/binding.mjs; Go go/cgo/fresh_points_test.go::TestSharedFreshPointsPureGoAndCgo; Python python/tests/test_fresh_points.py. The other public functions have no shared point in the bindings yet. F4 stays open for this item. |
-| D5.16 | yes | task text: absent bindings are not findings; F3 is open for the owner to drop if a row adds the cgo functions |
+| D5.14 | SKIPPED | Recheck 2: node_replays_fixtures_and_uncertainties proves Welch, STFT, analytic, adaptive-weight multitaper, Lomb and tone moments against Rust bits; binding_points adds three DRW pairs. The equal-weight multitaper and multitaperAdaptive optional paths lack explicit comparisons. F4, grade B. |
+| D5.15 | SKIPPED | Recheck 2: capi/tests/fresh_points.rs and wasm/tests/binding.mjs replay kaiser, polar, false_alarm_probability and drw_power only. Passing those comparisons does not prove one shared point for every public function through Rust, C, wasm, Go and Python. F4, grade B. |
+| D5.16 | yes | Absent bindings are outside the stated finding scope. F3 is closed by the active cgo name audit and the binding tests. |
 | D6.1 | yes | R2-6 per-function matrix and contract snapshots record units, range, source/gap and errors. Public type/field/trait table records their contracts. |
 | D6.2 | yes | Each public function comment now states its f32 rule. Primitive trait rules and work-buffer element types are explicit. |
 | D6.3 | yes | Enabled F6 constructor check, full per-function example audit and cargo doctests. Complex::new example was already in the starting checkout. |
@@ -119,12 +121,12 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D7.1 | yes | `grep -n 'ricemath' tools/oracle/*.py` -> no output |
 | D7.2 | yes | tests/fixtures/ holds cross.tsv, drw.tsv, values.tsv, MANIFEST; the gate checks the MANIFEST |
 | D7.3 | yes | All validation clauses are listed below. Kaiser, polar and fast f64 bounds were tightened to the existing spec. No spec numeric accuracy limit was relaxed. |
-| D7.4 | yes | `grep -rn '#\[ignore' tests/ src/ capi/ wasm/` -> one hit with a reason (tests/bench_welch.rs:8); the ignored tests of tests/sverif.rs have reasons |
+| D7.4 | yes | Recheck 2: tests/sverif.rs has no ignore attribute. All 93 tests pass. tests/bench_welch.rs retains its reasoned benchmark ignore. |
 | D7.5 | yes | `grep -rn '#\[allow' src tests capi` -> no output |
 | D7.6 | yes | Recheck: script resolves every spec validation.test path and fn name; zero unresolved targets. Focused module tests and gate execute the named suites. |
 | D7.7 | yes | Recheck: fixture column counts match every explicit spec count: windows 60, kaiser/tone 15, Welch 32, DPSS 3+3, cross/coherence/H1/H2 each 24, STFT 2, analytic 4, multitaper variants each 2, Lomb 8, polar 12. |
 | D7.8 | yes | Per-function oracle column and new O entries in window_figures, periodogram, false_alarm_probability, lomb_scargle_fast, drw, lightcurve and stft. NAFF separated-tone oracle is explicit. |
-| D7.9 | yes | Recheck: tools/gate.sh exits 0; last line GATE GREEN. Run-local temporary and cache folders were used, with the temporary package workspace and npm cache setup in the gate section. |
+| D7.9 | yes | Recheck 2: tools/gate.sh retry exits 0 and ends with GATE GREEN. The required local-TMPDIR attempt hit Cargo workspace discovery; isolated mktemp storage and local cache overrides let the complete gate pass. No gate or manifest changed. |
 
 ## Findings
 
@@ -133,7 +135,7 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | F1 | closed (was C) | D2.2, D2.21 | f1_kaiser_large_beta_meets_the_route_tolerance passes at the original 8 eps bound after the Kaiser fix. No tolerance changed. D2.21 still has separate coverage gaps under F4. |
 | F2 | closed (was B) | D3.7 | f2_error_write_is_documented_as_unreachable passes. src/error.rs says no function returns this reserved variant. |
 | F3 | closed (was C) | D5.10 | f3_cgo_binds_the_functions_of_pure_go passes for the complete name list and F32 twins. The cgo fixture, value and error-parity tests also run in the gate. |
-| F4 | B (open) | all SKIPPED | Rechecked the available tools, regenerated fresh oracle points, read the module tests and ran them. The remaining gaps are explicit in each SKIPPED row. These are missing proofs, without a known failing numerical test. No ignored test is assigned to F4. |
+| F4 | B (open) | D3.1, D3.4, D3.11, D4.11, D5.4, D5.6, D5.7, D5.14, D5.15 | Recheck 2: all 93 active SVERIF tests pass. Missing proofs remain in the named SKIPPED rows. No known failing numerical reproducer exists, so there is no ignored failing test to enable. R3 follow-ups name the tests to add. |
 | F5 | closed (was B) | D1.9 | PLAN.md Functions lists correlation_interval as implemented and says C, wasm, Go and Python bind drw/lightcurve. The stale wording is gone on the assigned base. |
 | F6 | closed (was B) | D6.3, D6.7 | Both original F6 tests are active. The full name audit and constructor doctest pass; the complete audit is below. |
 
@@ -1771,12 +1773,12 @@ All tests below pass in about 1 s for the whole suite. Measured values come from
 
 | Entry | Test | Result |
 |---|---|---|
-| D4.5 | f4_d4_5_welch_white_noise_density_is_two_variance_over_rate | Mean interior density within 5% of 2 var / rate (8192 fixed-seed samples). |
-| D4.6 | f4_d4_6_coherence_is_unchanged_by_independent_scalings | Coherence after scalings 7.5 and 0.125 differs by less than 1e-12. |
+| D4.5 | yes | Recheck 2: f4_d4_5_welch_white_noise_density_is_two_variance_over_rate passes at 5% for fixed-seed noise; welch::density_obeys_parseval_and_spectrum_has_the_window_gain proves density integration. |
+| D4.6 | yes | Recheck 2: f4_d4_6_coherence_is_unchanged_by_independent_scalings passes at 1e-12 for factors 7.5 and 0.125; d4_4_to_d4_8_welch_and_cross_properties proves quadratic power scaling. |
 | D4.7, D4.8 | f4_d4_7_d4_8_delayed_copy_has_unit_coherence_equal_h1_h2_and_linear_phase | Delay of 2 samples: coherence above 0.95, H1 and H2 within 5%, cross phase equals H1 phase and is within 0.15 rad of -2 pi f d. |
-| D3.11 | f4_d3_11_zero_spectral_bins_give_zero_coherence_and_zero_transfer_free_cross | Zero Pxx gives coherence 0 and cross spectrum 0. |
-| D4.11 | f4_d4_11_one_taper_equals_periodogram_and_adaptive_stays_bounded | One taper equals the periodogram of the tapered record within 1e-9 (two-sided versus one-sided factor stated); adaptive power is finite, non-negative and below 4 sum(x^2). |
-| D4.12 | f4_d4_12_f_test_is_zero_without_line_and_rises_with_amplitude | F is 0 for a zero record and rises with line amplitude at fixed residual. |
+| D3.11 | SKIPPED | Recheck 2: cross::one_segment_and_short_inputs_give_errors and f4_d3_11_zero_spectral_bins_give_zero_coherence_and_zero_transfer_free_cross pass. The latter proves zero Pxx, but does not swap the inputs to prove zero Pyy. F4, grade B. |
+| D4.11 | SKIPPED | Recheck 2: f4_d4_11_one_taper_equals_periodogram_and_adaptive_stays_bounded proves one-taper closure and finite nonnegative adaptive power below 4 sum(x^2). It does not assert the per-bin single-taper minimum and maximum or the stated weight bounds. F4, grade B. |
+| D4.12 | yes | Recheck 2: f4_d4_12_f_test_is_zero_without_line_and_rises_with_amplitude passes: zero record gives zero F; increasing line amplitude at fixed residual increases F. |
 | D3.17 | f4_d3_17_broadcast_uncertainty_equals_array_and_zero_gives_zero_std | Broadcast and array std_dev give identical bits; zero std_dev gives zero std and bias. |
 | D1.13, D3.3, D3.4, D3.15 | f4_d3_3_d1_13_both_types_and_extreme_inputs_return_results_or_named_errors | f32 and f64 Welch with f32::MAX and 1.5e-38 inputs: a result or Overflow, never NaN or panic. |
 
@@ -1888,3 +1890,53 @@ The continuation gate exits 0. Its final line is `GATE GREEN`.
 Command: `TMPDIR=/tmp/spectralest-r2-tmp XDG_CACHE_HOME=/tmp/spectralest-r2-cache npm_config_cache=/tmp/spectralest-r2-cache/npm bash tools/gate.sh`.
 These temporary folders keep unpacked package tests outside the repository workspace.
 No gate configuration was changed. D3.4 remains open for the DPSS norm proof.
+
+## Recheck 2 result
+
+The comparison base is 0a90b0a2c15df86aa18d2d8eec98825a02b6bd42.
+The current statement table supersedes earlier no and SKIPPED claims.
+F1, F2, F3 and F6 reproducer tests are active and pass. F5 stays closed.
+F4 stays at B. Passing a partial test does not close an untested clause.
+No implementation was changed. No numerical failure was found or hidden.
+There were no ignored tests in tests/sverif.rs on the base or after this check.
+The missing proofs have no failing reproducer. No artificial failure was added.
+
+`cargo test --offline --test sverif`: 93 passed, 0 failed, 0 ignored; 1.38 s.
+The focused command also selected taper, frames, welch, cross, multitaper, uneven,
+tone, drw and lightcurve with `--test` options. All 188 tests passed.
+The longest suite was multitaper at 14.35 s. No test was added in this row.
+`python3 -I tools/sverif/fresh_points.py` exits 0. The generated table is unchanged.
+The generator imports tools/oracle modules and does not call the crate.
+The installed versions are mpmath 1.3.0, NumPy 2.3.5 and SciPy 1.16.3.
+`python3 -I -c 'import mpmath'` succeeds; no alternate interpreter is needed.
+Astropy is still absent. `cargo public-api --version` still has no such command.
+The registered arXiv PDF files are still absent from docs/sources.
+Those source reads remain SKIPPED. The spec and public-name audits are available.
+No new source was fetched. Existing independent oracle routes were run again.
+These tool limits do not replace the explicit F4 missing-proof reasons.
+
+Binding checks in the gate passed: 58 C adapter tests, 8 shared C-point tests,
+11 C light-curve tests, the Node fixture replay and the Node binding check.
+The core table has 160 rows, cross has 96, and DRW has 58 including SplitMix.
+The header audit counts 317 lines because it also counts the three headers.
+These counts do not establish every precision or every zero-bin comparison.
+
+The required gate command used TMPDIR under target/sverif-tmp and local caches.
+It stopped at the unpacked-crate test. Cargo treated that crate as a member of
+the outer workspace. This is the same setup failure recorded in Recheck 1.
+The retry uses `SVERIF_PACKAGE_TMP=$(mktemp -d -t spectralest-sverif-recheck-XXXXXXXX)`
+and `TMPDIR="$SVERIF_PACKAGE_TMP" XDG_CACHE_HOME="$PWD/target/sverif-cache" npm_config_cache="$PWD/target/sverif-cache/npm" bash tools/gate.sh`.
+This changes only process environment and temporary build output.
+No workspace manifest or repository configuration was changed.
+The full retry exited 0. Its last line was `GATE GREEN`.
+The unpacked-crate check passed with the isolated temporary directory.
+The gate also passed Python, C and wasm replays, Go race tests and five cross
+builds, the remaining language checks, and Ada proof and AUnit checks.
+
+Final structural checks pass: all six findings have a closure or open grade;
+the report ends with the required grade, date and base commit; the follow-up
+file has three R3 blocks; and every protected path has an empty diff to base.
+The fresh-point generator, tests and fixture values remain unchanged.
+F4 needs the three R3 proof groups. The overall grade therefore remains B.
+
+SVERIF: B 2026-12-27 0a90b0a2c15df86aa18d2d8eec98825a02b6bd42
