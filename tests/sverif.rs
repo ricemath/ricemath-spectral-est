@@ -1115,3 +1115,22 @@ fn d4_16_drw_properties() {
     let far = drw_structure_function(200.0, w).unwrap();
     assert!((far - 2.0_f64.sqrt() * 1.5).abs() < 1e-9);
 }
+
+#[cfg(test)]
+fn window_figures<T: Float>() {
+    for p in points("window_figures") {
+        let w = floats::<T>(p.args[0]);
+        let got = [coherent_gain(&w).unwrap(), noise_bandwidth(&w).unwrap()];
+        compare(&p, &got, 32.0 * eps::<T>());
+    }
+}
+
+#[test]
+fn fresh_window_figures_f64() {
+    window_figures::<f64>();
+}
+
+#[test]
+fn fresh_window_figures_f32() {
+    window_figures::<f32>();
+}
