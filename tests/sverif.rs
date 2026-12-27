@@ -13,7 +13,7 @@ use ricemath_spectral_est::drw::{
 use ricemath_spectral_est::lightcurve::{StructureEstimator, structure_function};
 use ricemath_spectral_est::{
     Complex, ComplexVariance, CosineWindow, Detrend, Error, Float, LombScargle, Scaling, Symmetry,
-    Tapers, WelchOptions, WelchUncertainty, analytic_signal, coherent_gain, cosine_window, dpss,
+    Tapers, WelchOptions, WelchUncertainty, analytic_signal, analytic_signal_u, istft, stft_u, coherent_gain, cosine_window, dpss,
     false_alarm_probability, fast_scratch_len, kaiser, lomb_scargle, lomb_scargle_fast, multitaper,
     multitaper_adaptive, multitaper_f_test, noise_bandwidth, polar, stft, tone_frequency, welch,
     welch_u,
@@ -1256,4 +1256,113 @@ fn r2_taper_boundaries_f64() {
 fn r2_taper_boundaries_f32() {
     r2_taper_limits(f32::from_bits(1), f32::MAX);
     r2_dpss_limits(f32::from_bits(1));
+}
+
+#[cfg(test)]
+fn r2_analytic_properties<T: Float>() {
+    for n in [127, 128, 129] {
+        let size = f64::from(u32::try_from(n).unwrap());
+        // Even periodic input, exactly zero DC (and zero Nyquist for even n).
+        let mut x = vec![T::ZERO; n];
+        x[0] = T::from_f64(2.0);
+        x[2] = -T::ONE;
+        x[n - 2] = -T::ONE;
+        let mut out = vec![Complex::ZERO; n];
+        analytic_signal(&x, &mut out, &mut vec![Complex::ZERO; 2 * n]).unwrap();
+        let dot: f64 = out.iter().map(|z| z.re.to_f64() * z.im.to_f64()).sum();
+        assert!(dot.abs() <= 128.0 * eps::<T>());
+        for (z, value) in out.iter().zip(&x) {
+            assert_eq!(z.re.to_f64().to_bits(), value.to_f64().to_bits());
+        }
+        let re_energy: f64 = out.iter().map(|z| z.re.to_f64().powi(2)).sum();
+        let im_energy: f64 = out.iter().map(|z| z.im.to_f64().powi(2)).sum();
+        assert!((re_energy - im_energy).abs() <= 128.0 * eps::<T>() * re_energy);
+        // Independent full complex DFT, accumulated in f64 for either output type.
+        let mut negative_power = 0.0;
+        let mut positive_power = 0.0;
+        for k in 0..n {
+            let frequency = f64::from(u32::try_from(k).unwrap());
+            let (mut re, mut im) = (0.0, 0.0);
+            for (j, z) in out.iter().enumerate() {
+                let angle = core::f64::consts::TAU * frequency * f64::from(u32::try_from(j).unwrap()) / size;
+                let (sin, cos) = angle.sin_cos();
+                re += z.re.to_f64() * cos + z.im.to_f64() * sin;
+                im += z.im.to_f64() * cos - z.re.to_f64() * sin;
+            }
+            let power = re * re + im * im;
+            if k > n / 2 { negative_power += power; }
+            else if k > 0 { positive_power += power; }
+        }
+        assert!(positive_power > 1.0);
+        assert!(negative_power / positive_power <= (128.0 * eps::<T>()).powi(2));
+    }
+}
+
+#[cfg(test)]
+fn r2_same_bits<T: Float>(a: &[Complex<T>], b: &[Complex<T>]) {
+    assert_eq!(a.len(), b.len());
+    for (a, b) in a.iter().zip(b) {
+        assert_eq!(a.re.to_f64().to_bits(), b.re.to_f64().to_bits());
+        assert_eq!(a.im.to_f64().to_bits(), b.im.to_f64().to_bits());
+    }
+}
+
+#[cfg(test)]
+fn r2_frame_closure<T: Float>() {
+    for n in [7, 8, 16] {
+        let hop = n / 2;
+        let length = n + 3 * hop;
+        let x: Vec<T> = (0..length).map(|i| T::from_f64(f64::from(u32::try_from(i % 9).unwrap()) / 8.0)).collect();
+        let mut window = vec![T::ZERO; n];
+        // Hamming at half overlap is constant for even lengths, with nonzero edges.
+        cosine_window(CosineWindow::Hamming, Symmetry::Periodic, &mut window).unwrap();
+        if n % 2 == 0 {
+            for i in 0..hop {
+                assert!((window[i].to_f64() + window[i + hop].to_f64() - 1.08).abs() <= 8.0 * eps::<T>());
+            }
+        }
+        let bins = 4 * (n / 2 + 1);
+        let mut plain = vec![Complex::ZERO; bins];
+        let mut scratch = vec![Complex::ZERO; 3 * length];
+        assert_eq!(stft(&x, &window, hop, &mut plain, &mut scratch).unwrap(), 4);
+        let mut recovered = vec![T::ZERO; length];
+        assert_eq!(istft(&plain, &window, hop, &mut recovered, &mut scratch).unwrap(), length);
+        for (a, b) in recovered.iter().zip(&x) {
+            assert!((a.to_f64() - b.to_f64()).abs() <= 128.0 * eps::<T>());
+        }
+        let mut analytic = vec![Complex::ZERO; length];
+        analytic_signal(&x, &mut analytic, &mut scratch).unwrap();
+        for sigma in [T::ZERO, T::from_f64(0.25)] {
+            let mut values = vec![Complex::ZERO; bins];
+            let mut broadcast = vec![ComplexVariance::ZERO; bins];
+            let mut array = vec![ComplexVariance::ZERO; bins];
+            assert_eq!(stft_u(&x, &[sigma], &window, hop, &mut values, &mut broadcast, &mut scratch).unwrap(), 4);
+            r2_same_bits(&values, &plain);
+            stft_u(&x, &vec![sigma; length], &window, hop, &mut values, &mut array, &mut scratch).unwrap();
+            r2_same_bits(&values, &plain);
+            assert_eq!(broadcast, array);
+            if sigma == T::ZERO { assert_eq!(broadcast, vec![ComplexVariance::ZERO; bins]); }
+            let mut values = vec![Complex::ZERO; length];
+            let mut broadcast = vec![ComplexVariance::ZERO; length];
+            let mut array = vec![ComplexVariance::ZERO; length];
+            analytic_signal_u(&x, &[sigma], &mut values, &mut broadcast, &mut scratch).unwrap();
+            r2_same_bits(&values, &analytic);
+            analytic_signal_u(&x, &vec![sigma; length], &mut values, &mut array, &mut scratch).unwrap();
+            r2_same_bits(&values, &analytic);
+            assert_eq!(broadcast, array);
+            if sigma == T::ZERO { assert_eq!(broadcast, vec![ComplexVariance::ZERO; length]); }
+        }
+    }
+}
+
+#[test]
+fn r2_analytic_spectrum_and_frame_closure_f64() {
+    r2_analytic_properties::<f64>();
+    r2_frame_closure::<f64>();
+}
+
+#[test]
+fn r2_analytic_spectrum_and_frame_closure_f32() {
+    r2_analytic_properties::<f32>();
+    r2_frame_closure::<f32>();
 }
