@@ -70,7 +70,7 @@ private fun replay(oracle: String, header: String) {
     for (line in Files.readAllLines(Path.of(oracle))) {
         val part = line.split("\t")
         if (part.size < 3) continue
-        expected[part[0] + "/" + part[1]] = part[2].split(",").map { it.toDouble() }.toDoubleArray()
+        expected[part[0] + "/" + part[1]] = part[2].split(",").filter { it.isNotEmpty() }.map { it.toDouble() }.toDoubleArray()
     }
     val x = fill("x", 16); val xf = narrow(x)
     val ones8 = fill("window", 8); val ones8f = narrow(ones8)
