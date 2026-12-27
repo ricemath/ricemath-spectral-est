@@ -22,7 +22,6 @@ from types import ModuleType
 from typing import Any
 
 import mpmath as mp
-from mpmath import mpf
 import numpy as np
 from numpy.typing import ArrayLike
 
@@ -284,7 +283,7 @@ def rows_tone() -> None:
         add("tone", [n, 0.75, 0.37], f)
 
 
-def cov(x: float, s: float, tau: float) -> mpf:
+def cov(x: float, s: float, tau: float) -> mp.mpf:  # pyright: ignore[reportInvalidTypeForm]
     """Give the DRW covariance in mpmath."""
     return mp.mpf(s) ** 2 * mp.exp(-abs(mp.mpf(x)) / tau)
 
