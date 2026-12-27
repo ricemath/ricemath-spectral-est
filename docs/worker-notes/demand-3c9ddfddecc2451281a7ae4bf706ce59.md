@@ -32,3 +32,4 @@ Staticcheck passes with the writable cache. Started the full gate with npm, XDG 
 Final gate run passed early language packages and is through the Rust workspace tests. Cache permissions are now set for all Go check tools.
 Final gate has passed Rust, unpacked crate, no_std and Excel checks. It is repeating the remaining package checks before Go and Ada.
 - 2026-12-27T00:14:29Z launcher: no commit for 60 s; 1375 s elapsed. Files changed so far: docs/language-coverage.md, docs/worker-notes/demand-3c9ddfddecc2451281a7ae4bf706ce59.md, go/cgo/doc.go, go/cgo/spectralestcgo.go, go/cgo/spectralestcgo_test.go, tests/sverif.rs.
+Final gate passed C#, MATLAB and JavaScript, including npm pack. It has reached Go build and vet with the writable check caches.
