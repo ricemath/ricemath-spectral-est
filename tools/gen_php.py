@@ -342,7 +342,7 @@ def result_class(func: Func) -> str:
     return pascal(func.base) + "Result"
 
 
-def shaped(func: Func, fname: str, ctype: str) -> str:
+def shaped(func: Func, fname: str) -> str:
     """Return the PHP expression of one output."""
     spec = spec_for(func)
     size = spec.sizes[fname]
@@ -353,7 +353,7 @@ def shaped(func: Func, fname: str, ctype: str) -> str:
         return f"array_slice({code}, 0, $r['{spec.truncate[fname]}'][0])"
     if size == "1":
         return code + "[0]"
-    return code if ctype else code
+    return code
 
 
 def return_type(func: Func) -> str:
@@ -374,6 +374,7 @@ def doc_block(func: Func) -> list[str]:
     for ctype, _fname, var in inputs(func):
         shown = php_type(ctype, _fname)
         lines.append(f"     * @param {shown} ${var}")
+    lines += [f"     * @param int ${name}" for name in spec_for(func).extra]
     lines.append("     * @throws SpectralEstException when the library gives an error")
     lines.append("     */")
     return lines
@@ -398,10 +399,10 @@ def method(func: Func) -> list[str]:
     out.append("        ]);")
     outs = outputs(func)
     if len(outs) == 1:
-        out.append(f"        return {shaped(func, *outs[0])};")
+        out.append(f"        return {shaped(func, outs[0][0])};")
     else:
         out.append(f"        return new {result_class(func)}(")
-        out += [f"            {camel(f)}: {shaped(func, f, c)}," for f, c in outs]
+        out += [f"            {camel(f)}: {shaped(func, f)}," for f, _c in outs]
         out.append("        );")
     out += ["    }", ""]
     return out
@@ -485,6 +486,17 @@ def plain(text: str) -> str:
     return re.sub(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b", lambda m: camel(m.group(0)), text)
 
 
+STREAM_ROWS = {
+    "welch_new": ("`WelchStream::__construct` (class `WelchStream`)", "rate, window, overlap, "
+                  "detrend, scaling", "A stream object. It starts an empty spectrum."),
+    "welch_push": ("`WelchStream::push`", "a block of samples in the unit of the signal",
+                   "Nothing. The stream adds the block to its sums."),
+    "welch_finish": ("`WelchStream::finish`", "none",
+                     "One-sided power in the unit of the first stream, and the segment count."),
+}
+U_NOTE = " The `U` forms add the standard uncertainty of the inputs."
+
+
 def table(funcs: list[Func]) -> str:
     """Return the function table of the page: one line for each C function family."""
     rows = c_rows()
@@ -494,13 +506,14 @@ def table(funcs: list[Func]) -> str:
         seen.setdefault(key, []).append(func)
     out = ["| PHP methods | Inputs and units | Result and unit |", "| --- | --- | --- |"]
     for key, group in seen.items():
-        names = ", ".join(f"`{php_name(f)}`" for f in group if not f.base.startswith("welch_n"))
-        if key == "welch_new" or key in ("welch_push", "welch_finish"):
-            names = ", ".join(
-                f"`WelchStream::{n}`" for n in ({"welch_new": "new", "welch_push": "push"}.get(key, "finish"),)
-            )
-        found = rows.get(key) or rows.get(key.replace("_u", "")) or ("see the C page", "see the C page")
-        out.append(f"| {names} | {plain(found[0])} | {plain(found[1])} |")
+        if key in STREAM_ROWS:
+            names, ins, res = STREAM_ROWS[key]
+            out.append(f"| {names} | {ins} | {res} |")
+            continue
+        names = ", ".join(f"`{php_name(f)}`" for f in group)
+        ins, res = rows.get(key) or rows.get(key + "_u") or ("see the C page", "see the C page")
+        note = U_NOTE if any(f.base.endswith("_u") for f in group) else ""
+        out.append(f"| {names} | {plain(ins)}{note} | {plain(res)} |")
     return "\n".join(out)
 
 
