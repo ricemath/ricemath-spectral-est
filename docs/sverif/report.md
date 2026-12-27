@@ -1946,6 +1946,7 @@ SVERIF: B 2026-12-27 0a90b0a2c15df86aa18d2d8eec98825a02b6bd42
 This section updates D3.1 and D3.4. Earlier R2 notes describe the earlier checks.
 Product code, spec bounds, oracle rows and fixtures are unchanged.
 All test names below refer to `tests/sverif.rs`, unless a path is given.
+`r3_range_matrix_names_each_spec_and_active_test` checks the spec set and paired test names.
 A suffix `f64/f32` means the two active tests with those suffixes.
 Each row names the accepted side and the rejected side of a clause.
 Rules inherited from another spec use that spec's rows below.
@@ -1969,7 +1970,7 @@ Rules inherited from another spec use that spec's rows below.
 | `spec/welch.yaml`: finite window, positive finite normalization | Singleton and two-sample nonzero windows pass. | Empty, all-zero and infinite windows name window. Large lengths: L1. | `r3_spectral_ranges_f64/f32` |
 | `spec/welch.yaml`: overlap < n; at least n finite x | overlap=0 and n-1, exactly n samples and several segments pass. | overlap=n, n-1 samples and NaN x fail. Segment upper limit: L2. | `r3_spectral_ranges_f64/f32` |
 | `spec/welch.yaml`: power n/2+1; scratch n+table | Exact buffers pass for both table widths. | One-short power and scratch fail without changing power. | `r3_spectral_ranges_f64/f32` |
-| `spec/welch.yaml`: uncertainty scratch x.len()+2*n+table and output rules | Broadcast and full arrays pass; zero noise gives zero uncertainty and bias. | Short buffers and invalid std_dev fail. Shared input checks apply before the uncertainty calculation. | `tests/welch.rs::uncertainty_rejects_invalid_std_dev_and_short_buffers`; `f4_d3_17_broadcast_uncertainty_equals_array_and_zero_gives_zero_std`; `tests/welch.rs::uncertainty_values_have_batch_bits_and_zero_noise_is_zero` |
+| `spec/welch.yaml`: uncertainty scratch x.len()+2*n+table and output rules | Broadcast and full arrays pass; zero noise gives zero uncertainty and bias. | Short buffers and invalid std_dev fail. Shared input checks apply before the uncertainty calculation. | `r3_welch_uncertainty_ranges_f64/f32`; `tests/welch.rs::uncertainty_rejects_invalid_std_dev_and_short_buffers` |
 | `spec/welch.yaml`: Overflow may leave partial output | Ordinary finite outputs pass. | Extreme finite input gives Overflow. No preservation promise applies to Overflow. | `f4_d3_3_d1_13_both_types_and_extreme_inputs_return_results_or_named_errors`; `tests/welch.rs::extreme_finite_inputs_return_overflow_without_panics` |
 | `spec/cross_spectrum.yaml`: inherited Welch inputs | See the Welch rows. | These functions share the Welch normalization and input checks. | `r3_spectral_ranges_f64/f32`; `tests/cross.rs::invalid_inputs_give_errors` |
 | `spec/cross_spectrum.yaml`: equal x/y length and finite y | Equal lengths pass. | One-short y and infinite y name y and preserve output. | `r3_spectral_ranges_f64/f32` |

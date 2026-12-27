@@ -4612,3 +4612,112 @@ fn r3_correlation_ranges_f64() {
 fn r3_correlation_ranges_f32() {
     r3_correlation_ranges::<f32>();
 }
+
+#[cfg(test)]
+fn r3_welch_uncertainty_ranges<T: Float>() {
+    let x = [T::ONE, -T::ONE, T::ONE, -T::ONE];
+    let window = [T::ONE; 2];
+    let marker = T::from_f64(7.0);
+    let options = WelchOptions {
+        overlap: 1,
+        scaling: Scaling::Density,
+        detrend: Detrend::None,
+    };
+    let length = x.len() + 4 + cross_spectrum_scratch_len::<T>(2).unwrap();
+    for noise in [
+        vec![T::ZERO],
+        vec![T::ZERO; 4],
+        vec![],
+        vec![T::ONE; 2],
+        vec![-T::EPSILON],
+        vec![T::from_f64(f64::NAN)],
+        vec![T::from_f64(f64::INFINITY)],
+    ] {
+        let (mut power, mut std, mut bias, mut dof) =
+            ([marker; 2], [marker; 2], [marker; 2], [marker; 2]);
+        let mut scratch = vec![T::ZERO; length];
+        let result = welch_u(
+            &x,
+            &noise,
+            T::ONE,
+            &window,
+            options,
+            &mut power,
+            WelchUncertainty {
+                std_dev: &mut std,
+                bias: &mut bias,
+                degrees_of_freedom: &mut dof,
+            },
+            &mut scratch,
+        );
+        if noise == vec![T::ZERO] || noise == vec![T::ZERO; 4] {
+            result.unwrap();
+            assert_eq!(std, [T::ZERO; 2]);
+            assert_eq!(bias, [T::ZERO; 2]);
+        } else {
+            r2_named(result, "std_dev");
+            assert_eq!(
+                (power, std, bias, dof),
+                ([marker; 2], [marker; 2], [marker; 2], [marker; 2])
+            );
+        }
+    }
+    let (mut power, mut std, mut bias, mut dof) =
+        ([marker; 2], [marker; 2], [marker; 2], [marker; 2]);
+    r2_named(
+        welch_u(
+            &x,
+            &[T::ZERO],
+            T::ONE,
+            &window,
+            options,
+            &mut power,
+            WelchUncertainty {
+                std_dev: &mut std,
+                bias: &mut bias,
+                degrees_of_freedom: &mut dof,
+            },
+            &mut vec![T::ZERO; length - 1],
+        ),
+        "scratch",
+    );
+    assert_eq!(
+        (power, std, bias, dof),
+        ([marker; 2], [marker; 2], [marker; 2], [marker; 2])
+    );
+}
+#[test]
+fn r3_welch_uncertainty_ranges_f64() {
+    r3_welch_uncertainty_ranges::<f64>();
+}
+#[test]
+fn r3_welch_uncertainty_ranges_f32() {
+    r3_welch_uncertainty_ranges::<f32>();
+}
+
+// Keep the matrix tied to the spec set and to active test names.
+#[test]
+fn r3_range_matrix_names_each_spec_and_active_test() {
+    let report = include_str!("../docs/sverif/report.md");
+    let matrix = report
+        .split_once("### Range-note matrix")
+        .unwrap()
+        .1
+        .split_once("### Public-call overflow proofs")
+        .unwrap()
+        .0;
+    for (path, _) in audit_specs() {
+        assert!(matrix.contains(&format!("| `{path}`:")), "missing {path}");
+    }
+    let tests = include_str!("sverif.rs");
+    for token in matrix.split('`').skip(1).step_by(2) {
+        if let Some(stem) = token.strip_suffix("f64/f32") {
+            for suffix in ["f64", "f32"] {
+                assert!(
+                    tests.contains(&format!("fn {stem}{suffix}()")),
+                    "missing {token}"
+                );
+            }
+        }
+    }
+}
