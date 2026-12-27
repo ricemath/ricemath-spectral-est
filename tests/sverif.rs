@@ -1404,20 +1404,110 @@ fn audit_lightcurve_definitions() {
     assert!((interval.upper_error - sz.tanh()).abs() <= 8.0 * f64::EPSILON);
 }
 
+/// Embedded inputs also work when the package harness relocates test binaries.
+#[cfg(test)]
+fn audit_specs() -> [(&'static str, &'static str); 23] {
+    [
+        (
+            "spec/analytic_signal.yaml",
+            include_str!("../spec/analytic_signal.yaml"),
+        ),
+        (
+            "spec/coherence.yaml",
+            include_str!("../spec/coherence.yaml"),
+        ),
+        ("spec/complex.yaml", include_str!("../spec/complex.yaml")),
+        (
+            "spec/cosine_window.yaml",
+            include_str!("../spec/cosine_window.yaml"),
+        ),
+        (
+            "spec/cross_spectrum.yaml",
+            include_str!("../spec/cross_spectrum.yaml"),
+        ),
+        ("spec/dpss.yaml", include_str!("../spec/dpss.yaml")),
+        ("spec/drw.yaml", include_str!("../spec/drw.yaml")),
+        (
+            "spec/false_alarm_probability.yaml",
+            include_str!("../spec/false_alarm_probability.yaml"),
+        ),
+        ("spec/kaiser.yaml", include_str!("../spec/kaiser.yaml")),
+        (
+            "spec/lightcurve.yaml",
+            include_str!("../spec/lightcurve.yaml"),
+        ),
+        (
+            "spec/lomb_scargle.yaml",
+            include_str!("../spec/lomb_scargle.yaml"),
+        ),
+        (
+            "spec/lomb_scargle_fast.yaml",
+            include_str!("../spec/lomb_scargle_fast.yaml"),
+        ),
+        (
+            "spec/multitaper.yaml",
+            include_str!("../spec/multitaper.yaml"),
+        ),
+        (
+            "spec/multitaper_adaptive.yaml",
+            include_str!("../spec/multitaper_adaptive.yaml"),
+        ),
+        (
+            "spec/multitaper_f_test.yaml",
+            include_str!("../spec/multitaper_f_test.yaml"),
+        ),
+        ("spec/naff.yaml", include_str!("../spec/naff.yaml")),
+        (
+            "spec/periodogram.yaml",
+            include_str!("../spec/periodogram.yaml"),
+        ),
+        ("spec/polar.yaml", include_str!("../spec/polar.yaml")),
+        ("spec/stft.yaml", include_str!("../spec/stft.yaml")),
+        (
+            "spec/tone_frequency.yaml",
+            include_str!("../spec/tone_frequency.yaml"),
+        ),
+        (
+            "spec/transfer_function.yaml",
+            include_str!("../spec/transfer_function.yaml"),
+        ),
+        ("spec/welch.yaml", include_str!("../spec/welch.yaml")),
+        (
+            "spec/window_figures.yaml",
+            include_str!("../spec/window_figures.yaml"),
+        ),
+    ]
+}
+
+#[cfg(test)]
+fn validation_test_sources() -> [(&'static str, &'static str); 12] {
+    [
+        ("tests/window.rs", include_str!("window.rs")),
+        ("tests/taper.rs", include_str!("taper.rs")),
+        ("tests/polar.rs", include_str!("polar.rs")),
+        ("tests/welch.rs", include_str!("welch.rs")),
+        ("tests/cross.rs", include_str!("cross.rs")),
+        ("tests/frames.rs", include_str!("frames.rs")),
+        ("tests/multitaper.rs", include_str!("multitaper.rs")),
+        ("tests/uneven.rs", include_str!("uneven.rs")),
+        ("tests/tone.rs", include_str!("tone.rs")),
+        ("tests/drw.rs", include_str!("drw.rs")),
+        ("tests/lightcurve.rs", include_str!("lightcurve.rs")),
+        ("tests/sverif.rs", include_str!("sverif.rs")),
+    ]
+}
+
 #[test]
 fn validation_clauses_have_tests_and_audited_bounds() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let report = include_str!("../docs/sverif/report.md");
-    for entry in std::fs::read_dir(root.join("spec")).unwrap() {
-        let path = entry.unwrap().path();
-        if path.extension().is_none_or(|v| v != "yaml") {
-            continue;
-        }
-        let source = std::fs::read_to_string(&path).unwrap();
+    for (_, source) in audit_specs() {
         for line in source.lines() {
             if let Some(target) = line.strip_prefix("    test: ") {
                 let (file, name) = target.split_once("::").unwrap();
-                let test = std::fs::read_to_string(root.join(file)).unwrap();
+                let (_, test) = validation_test_sources()
+                    .into_iter()
+                    .find(|(path, _)| *path == file)
+                    .unwrap();
                 assert!(
                     test.contains(&format!("fn {name}(")),
                     "F4: missing {target}"
@@ -1510,10 +1600,11 @@ fn upstream_exclusions_and_oracle_routes_are_recorded() {
         "false_alarm_probability",
         "lomb_scargle_fast",
     ] {
-        let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("spec")
-            .join(format!("{path}.yaml"));
-        let spec = std::fs::read_to_string(file).unwrap();
+        let name = format!("spec/{path}.yaml");
+        let (_, spec) = audit_specs()
+            .into_iter()
+            .find(|(file, _)| *file == name)
+            .unwrap();
         assert!(
             spec.contains("route: O"),
             "F4: no independent route for {path}"
