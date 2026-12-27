@@ -3584,12 +3584,22 @@ fn r3_dpss_finite_norm_overflow_f64() {
     r3_dpss_finite_norm_overflow(2048.0_f64.next_down());
 }
 #[test]
-fn r3_dpss_finite_norm_overflow_f32() {
-    for n in [4095, 4097, 4112, 4352, 12288, 16384] {
-        let half = (n as f32 / 2.0).next_down();
-        let r = dpss(half,1,&mut vec![0.0_f32;n],&mut [0.0_f32],&mut vec![0.0;3*n]);
-        eprintln!("f32 n={n} {r:?}");
-    }
+fn r3_dpss_overflow_witness_rounding_f32() {
+    let n = 4096;
+    let mut out = vec![7.0_f32; n];
+    let mut ratios = [7.0_f32];
+    let mut work = vec![7.0; 3 * n];
+    let rounded = <f32 as Float>::from_f64(2048.0_f64.next_down());
+    assert_eq!(rounded, 2048.0_f32);
+    r2_named(
+        dpss(rounded, 1, &mut out, &mut ratios, &mut work),
+        "half_bandwidth",
+    );
+    assert_eq!(out, vec![7.0_f32; n]);
+    assert_eq!(ratios, [7.0_f32]);
+    assert_eq!(work, vec![7.0; 3 * n]);
+    dpss(2048.0_f32.next_down(), 1, &mut out, &mut ratios, &mut work).unwrap();
+    assert!(out.iter().all(|x| x.is_finite()));
 }
 
 // Given exact and one-short buffers, check the Welch and cross-family range ends.
@@ -4471,4 +4481,134 @@ fn r3_drw_lightcurve_ranges_f64() {
 #[test]
 fn r3_drw_lightcurve_ranges_f32() {
     r3_drw_lightcurve_ranges(f32::from_bits(1), f32::MAX);
+}
+
+#[cfg(test)]
+fn r3_correlation_ranges<T: Float>() {
+    let t = [T::ZERO, T::ONE, T::from_f64(2.0)];
+    let y = [T::ZERO, T::ONE, -T::ONE];
+    let marker = T::from_f64(7.0);
+    for (times, values, name) in [
+        ([T::ZERO, T::from_f64(f64::INFINITY), T::ONE], y, "t_a"),
+        (t, [T::ZERO, T::from_f64(f64::NAN), T::ONE], "a"),
+    ] {
+        let mut c = [marker];
+        let mut p = [7];
+        r2_named(
+            interpolated_cross_correlation(
+                &times,
+                &values,
+                &t,
+                &y,
+                &[T::ZERO],
+                Interpolate::Both,
+                3,
+                &mut c,
+                &mut p,
+            ),
+            name,
+        );
+        assert_eq!(c, [marker]);
+        assert_eq!(p, [7]);
+    }
+    for times in [
+        [T::ZERO, T::ZERO, T::ONE],
+        [T::ONE, T::ZERO, T::from_f64(2.0)],
+    ] {
+        let mut c = [marker];
+        let mut p = [7];
+        r2_named(
+            interpolated_cross_correlation(
+                &times,
+                &y,
+                &t,
+                &y,
+                &[T::ZERO],
+                Interpolate::Both,
+                3,
+                &mut c,
+                &mut p,
+            ),
+            "t_a",
+        );
+        assert_eq!(c, [marker]);
+        assert_eq!(p, [7]);
+    }
+    for (noise, edges, name) in [
+        (vec![-T::EPSILON], vec![-T::ONE, T::ONE], "std_dev_a"),
+        (
+            vec![T::from_f64(f64::NAN)],
+            vec![-T::ONE, T::ONE],
+            "std_dev_a",
+        ),
+        (
+            vec![T::from_f64(f64::INFINITY)],
+            vec![-T::ONE, T::ONE],
+            "std_dev_a",
+        ),
+        (vec![T::ZERO], vec![T::ONE, T::ONE], "lag_edges"),
+        (vec![T::ZERO], vec![T::ONE, T::ZERO], "lag_edges"),
+        (
+            vec![T::ZERO],
+            vec![T::ZERO, T::from_f64(f64::INFINITY)],
+            "lag_edges",
+        ),
+    ] {
+        let mut c = [marker];
+        let mut e = [marker];
+        let mut p = [7];
+        r2_named(
+            discrete_correlation(
+                &t,
+                &y,
+                &noise,
+                &t,
+                &y,
+                &[T::ZERO],
+                &edges,
+                &mut c,
+                &mut e,
+                &mut p,
+                &mut [0.0; 2],
+            ),
+            name,
+        );
+        assert_eq!(c, [marker]);
+        assert_eq!(e, [marker]);
+        assert_eq!(p, [7]);
+    }
+    discrete_correlation(
+        &t,
+        &y,
+        &[T::ZERO],
+        &t,
+        &y,
+        &[T::ZERO],
+        &[-T::ONE, T::ONE],
+        &mut [T::ZERO],
+        &mut [T::ZERO],
+        &mut [0],
+        &mut [0.0; 2],
+    )
+    .unwrap();
+    interpolated_cross_correlation(
+        &t,
+        &y,
+        &t,
+        &y,
+        &[T::ZERO],
+        Interpolate::Both,
+        3,
+        &mut [T::ZERO],
+        &mut [0],
+    )
+    .unwrap();
+}
+#[test]
+fn r3_correlation_ranges_f64() {
+    r3_correlation_ranges::<f64>();
+}
+#[test]
+fn r3_correlation_ranges_f32() {
+    r3_correlation_ranges::<f32>();
 }
