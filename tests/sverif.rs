@@ -1213,6 +1213,52 @@ fn f6_complete_public_names_are_listed() {
             );
         }
     }
+    for source in public_sources()
+        .map(|(_, source)| source)
+        .into_iter()
+        .chain([
+            include_str!("../src/error.rs"),
+            include_str!("../src/float.rs"),
+        ])
+    {
+        for line in source.lines() {
+            if let Some(rest) = line
+                .strip_prefix("pub struct ")
+                .or_else(|| line.strip_prefix("pub enum "))
+                .or_else(|| line.strip_prefix("pub trait "))
+            {
+                let name = rest.split(['<', ':', ' ', '{']).next().unwrap();
+                for text in [
+                    include_str!("../README.md"),
+                    include_str!("../CHANGELOG.md"),
+                ] {
+                    assert!(
+                        text.contains(&format!("`{name}`")),
+                        "F6: missing public type {name}"
+                    );
+                }
+            }
+        }
+    }
+    let primitive = include_str!("../src/float.rs")
+        .split("macro_rules!")
+        .next()
+        .unwrap();
+    for line in primitive.lines() {
+        if let Some(rest) = line.trim_start().strip_prefix("fn ") {
+            let name = rest.split('(').next().unwrap();
+            for text in [
+                include_str!("../README.md"),
+                include_str!("../CHANGELOG.md"),
+                include_str!("../docs/sverif/report.md"),
+            ] {
+                assert!(
+                    text.contains(&format!("`Float::{name}`")),
+                    "F6: missing primitive method {name}"
+                );
+            }
+        }
+    }
 }
 
 #[test]
