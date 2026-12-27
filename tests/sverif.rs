@@ -1730,3 +1730,72 @@ fn r2_f32_large_offset_and_small_variation() {
         assert!((a.im - b.im).abs() <= 128.0 * f32::EPSILON);
     }
 }
+
+// Given representable bandwidth endpoints, both output types must accept the
+// interior neighbour, reject the exterior neighbour, and ignore old work data.
+#[cfg(test)]
+fn r2_dpss_adjacent_bandwidths<T: Float>(lower: T, upper: T, outside: T) {
+    let n = 8;
+    let marker = T::from_f64(7.0);
+    for half in [lower, upper] {
+        let mut out = [marker; 64];
+        let mut ratios = [marker; 9];
+        let mut work = [f64::NAN; 25];
+        dpss(half, n, &mut out, &mut ratios, &mut work).unwrap();
+        assert!(out.iter().all(|v| v.is_finite()));
+        assert!(
+            ratios[..n]
+                .iter()
+                .all(|r| r.is_finite() && *r >= T::ZERO && *r <= T::ONE)
+        );
+        assert_eq!(ratios[n], marker);
+        assert!(work[24].is_nan());
+        for (i, a) in out.chunks_exact(n).enumerate() {
+            for (j, b) in out.chunks_exact(n).enumerate() {
+                let dot: f64 = a.iter().zip(b).map(|(x, y)| x.to_f64() * y.to_f64()).sum();
+                assert!((dot - f64::from(i == j)).abs() <= 64.0 * eps::<T>());
+            }
+        }
+    }
+    for half in [-lower, T::ZERO, T::from_f64(4.0), outside] {
+        let mut out = [marker; 64];
+        let mut ratios = [marker; 8];
+        let mut work = [7.0; 24];
+        r2_named(
+            dpss(half, n, &mut out, &mut ratios, &mut work),
+            "half_bandwidth",
+        );
+        assert_eq!(out, [marker; 64]);
+        assert_eq!(ratios, [marker; 8]);
+        assert_eq!(work, [7.0; 24]);
+    }
+    // A huge count must fail before any length arithmetic or buffer mutation.
+    let mut out = [marker; 8];
+    let mut ratios = [marker; 8];
+    let mut work = [7.0; 24];
+    r2_named(
+        dpss(T::ONE, usize::MAX, &mut out, &mut ratios, &mut work),
+        "out",
+    );
+    assert_eq!(out, [marker; 8]);
+    assert_eq!(ratios, [marker; 8]);
+    assert_eq!(work, [7.0; 24]);
+}
+
+#[test]
+fn r2_dpss_adjacent_bandwidths_f64() {
+    r2_dpss_adjacent_bandwidths(
+        f64::from_bits(1),
+        f64::from_bits(4.0_f64.to_bits() - 1),
+        f64::from_bits(4.0_f64.to_bits() + 1),
+    );
+}
+
+#[test]
+fn r2_dpss_adjacent_bandwidths_f32() {
+    r2_dpss_adjacent_bandwidths(
+        f32::from_bits(1),
+        f32::from_bits(4.0_f32.to_bits() - 1),
+        f32::from_bits(4.0_f32.to_bits() + 1),
+    );
+}
