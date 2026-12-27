@@ -119,7 +119,9 @@ final class Native
                 default:
                     $init = $spec[3] ?? [];
                     $buffers[$name] = [$spec[1], $spec[2]];
-                    $keep[$name] = self::fillBuffer($ffi, $arg->$name, $spec[1], (int) $spec[2], $init);
+                    $pair = self::fillBuffer($ffi, $arg->$name, $spec[1], (int) $spec[2], $init);
+                    $keep[$name] = $pair[0];
+                    $keep[] = $pair[1];
             }
         }
         $detail = $ffi->new('rm_detail');
@@ -200,20 +202,24 @@ final class Native
         return $array;
     }
 
-    /** @param list<mixed> $start */
+    /**
+     * @param list<mixed> $start
+     * @return array{0: \FFI\CData, 1: \FFI\CData} the data array and the staging array: keep both
+     */
     private static function fillBuffer(
         \FFI $ffi,
         \FFI\CData $buffer,
         string $element,
         int $size,
         array $start,
-    ): \FFI\CData {
+    ): array {
         $array = self::newArray($ffi, $element, $size);
+        $staging = self::newArray($ffi, $element, $size);
         self::store($array, $element, $start);
         $buffer->data = self::pointer($ffi, $element, $array);
-        $buffer->staging = self::pointer($ffi, $element, self::newArray($ffi, $element, $size));
+        $buffer->staging = self::pointer($ffi, $element, $staging);
         $buffer->len = $size;
-        return $array;
+        return [$array, $staging];
     }
 
     /** Copy the fields of a PHP value object into a C struct. */
