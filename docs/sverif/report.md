@@ -96,17 +96,17 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D5.1 | yes | capi/include header names: analytic_signal, stft, welch*, multitaper*, lomb_scargle*, tone, naff, drw_*, excess_variance, correlation_interval, structure_function, cross_* and the others; 104 `rm_spectralest_` names incl. `_f32` twins |
 | D5.2 | yes | Recheck: capi/src/boundary.rs maps input=1, length=2, overflow=3, internal=5 and validates null buffers as 4. Detail has argument[64], reason[256]. capi/tests/boundary.rs checks status, kind and nonempty detail text. |
 | D5.3 | yes | Recheck: capi/tests/boundary.rs::null_lengths_alignment_aliases_and_enums_are_checked checks null data/staging with nonzero length, returns status 4 and does not crash. |
-| D5.4 | SKIPPED | Recheck 2: capi/tests/fixture_functions.rs::every_fixture_function_has_both_c_precisions_and_the_counts_are_reported checks header names for 317 non-comment lines, including headers. It makes no C calls. Existing cross and DRW replays pass, but a complete core fixture replay in both C precisions is absent. F4, grade B. |
+| D5.4 | SKIPPED | Recheck 2: capi/tests/replay.rs passes 58 adapter tests, including core fixtures in both precisions. capi/tests/cross.rs and lightcurve.rs add f64 cross/DRW replays. The 317-line header audit makes no calls. Full f32 cross/DRW fixture replay remains unproved. F4, grade B. |
 | D5.5 | yes | `grep -n "^export function" wasm/js/index.d.ts` lists every name of the statement, and periodogram, crossSpectrum, coherence, transferH1, transferH2, crossSpectrumScratchLen |
 | D5.6 | SKIPPED | Recheck 2: wasm/tests/binding_points.rs::node_agrees_on_fresh_points_errors_and_drw_uncertainty tests eight input/length errors. wasm/tests/binding.mjs has no overflow, null, internal or init assertion and no reachability audit for those kinds. F4, grade B. |
-| D5.7 | SKIPPED | Recheck 2: wasm/tests/node_replay.rs and cross/lightcurve scripts provide partial fixture replay. binding.mjs adds four fresh functions. A complete fixture-to-JavaScript-call count and numeric replay is still absent. F4, grade B. |
+| D5.7 | SKIPPED | Recheck 2: node_replays_fixtures_and_uncertainties passes; replay.mjs covers all 160 core rows. cross.mjs and lightcurve.mjs add cross/DRW rows. cross.mjs skips assertions at zero reference bins. The JavaScript Kaiser bound is 128 eps, versus the core 8 eps route bound. Complete route-bound replay is still unproved. F4, grade B. |
 | D5.8 | yes | go/*.go define window, cross, drw, frames, lightcurve, multitaper, taper, tone, uncertainty, uneven, welch functions; go/go.mod has no `require` |
 | D5.9 | yes | Recheck: go/spectralest_test.go::TestErrors checks all four concrete types, errors.As, errors.Is through wrapping, and text. The gate runs Go tests. |
 | D5.10 | yes | F3 closed: `f3_cgo_binds_the_functions_of_pure_go` passes for every listed function and F32 twin. Error parity is tested by `TestCgoCrossDrwLightErrorsF64/F32`. |
 | D5.11 | yes | Recheck: go/cgo TestCgoAgreesWithPureGoOnTheFixturesF64/F32, TestCgoAgreesWithPureGoOnOtherInputsF64/F32 and TestCgoCrossAndDrwFixturesF64/F32 compare cgo, pure Go and fixture values; the gate runs them. |
 | D5.12 | yes | `grep -ho "^def [a-z]"` over python/pyrmathspectralest/*.py lists every name of the statement incl. drw_* |
 | D5.13 | yes | Recheck: Python test_error_fields and test_overflow_is_overflow_error pass. A direct make_error probe for input, length, overflow, null and internal reports: make_error: 5 kinds pass. All preserve kind/name/reason; overflow also inherits OverflowError. |
-| D5.14 | SKIPPED | Recheck 2: Python transform uncertainty tests and the three DRW uncertainty checks in wasm/tests/binding.mjs pass. No complete optional-stdDev-to-test matrix proves every JavaScript path. F4, grade B. |
+| D5.14 | SKIPPED | Recheck 2: node_replays_fixtures_and_uncertainties proves Welch, STFT, analytic, adaptive-weight multitaper, Lomb and tone moments against Rust bits; binding_points adds three DRW pairs. The equal-weight multitaper and multitaperAdaptive optional paths lack explicit comparisons. F4, grade B. |
 | D5.15 | SKIPPED | Recheck 2: capi/tests/fresh_points.rs and wasm/tests/binding.mjs replay kaiser, polar, false_alarm_probability and drw_power only. Passing those comparisons does not prove one shared point for every public function through Rust, C, wasm, Go and Python. F4, grade B. |
 | D5.16 | yes | Absent bindings are outside the stated finding scope. F3 is closed by the active cgo name audit and the binding tests. |
 | D6.1 | yes | R2-6 per-function matrix and contract snapshots record units, range, source/gap and errors. Public type/field/trait table records their contracts. |
@@ -1914,6 +1914,12 @@ The registered arXiv PDF files are still absent from docs/sources.
 Those source reads remain SKIPPED. The spec and public-name audits are available.
 No new source was fetched. Existing independent oracle routes were run again.
 These tool limits do not replace the explicit F4 missing-proof reasons.
+
+Binding checks in the gate passed: 58 C adapter tests, 8 shared C-point tests,
+11 C light-curve tests, the Node fixture replay and the Node binding check.
+The core table has 160 rows, cross has 96, and DRW has 58 including SplitMix.
+The header audit counts 317 lines because it also counts the three headers.
+These counts do not establish every precision or every zero-bin comparison.
 
 The full gate result will be recorded after the current run completes.
 
