@@ -32,7 +32,9 @@ FIXTURES = ROOT / "tests" / "fixtures"
 
 def load(name: str) -> ModuleType:
     """Import one oracle module of tools/oracle/ by its path."""
-    spec = importlib.util.spec_from_file_location(name, ROOT / "tools" / "oracle" / f"{name}.py")
+    spec = importlib.util.spec_from_file_location(
+        name, ROOT / "tools" / "oracle" / f"{name}.py"
+    )
     assert spec is not None
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
@@ -43,7 +45,9 @@ def load(name: str) -> ModuleType:
 def args_of() -> argparse.Namespace:
     """Read the command line."""
     p = argparse.ArgumentParser()
-    p.add_argument("--upstream-src", default=None, help="source tree of scipy (route X)")
+    p.add_argument(
+        "--upstream-src", default=None, help="source tree of scipy (route X)"
+    )
     return p.parse_args()
 
 
@@ -103,7 +107,9 @@ def fixture_keys() -> set:
 KNOWN = fixture_keys()
 
 
-def add(name: str, args: list[Any], oracle: ArrayLike, upstream: ArrayLike | None = None) -> None:
+def add(
+    name: str, args: list[Any], oracle: ArrayLike, upstream: ArrayLike | None = None
+) -> None:
     """Add a row unless its inputs are in the fixtures."""
     texts = [text(a) for a in args]
     if (name, key_of(texts)) in KNOWN:
@@ -133,7 +139,8 @@ def rows_kaiser() -> None:
     for beta, n in ((0.5, 3), (2.5, 10), (8.6, 31), (20.0, 64)):
         m = n - 1
         o = [
-            mp.besseli(0, beta * mp.sqrt(1 - (2 * mp.mpf(i) / m - 1) ** 2)) / mp.besseli(0, beta)
+            mp.besseli(0, beta * mp.sqrt(1 - (2 * mp.mpf(i) / m - 1) ** 2))
+            / mp.besseli(0, beta)
             for i in range(n)
         ]
         add("kaiser", [beta, n], [float(v) for v in o], windows.kaiser(n, beta))
@@ -190,10 +197,17 @@ def rows_welch() -> None:
                 mean = sum(part) / seg
                 part = [v - mean for v in part]
             for k in range(seg // 2 + 1):
-                z = sum(w[i] * part[i] * mp.expjpi(-2 * mp.mpf(k * i) / seg) for i in range(seg))
+                z = sum(
+                    w[i] * part[i] * mp.expjpi(-2 * mp.mpf(k * i) / seg)
+                    for i in range(seg)
+                )
                 total[k] += abs(z) ** 2
             count += 1
-        norm = 1 / (rate * sum(v * v for v in w)) if scaling == "density" else 1 / sum(w) ** 2
+        norm = (
+            1 / (rate * sum(v * v for v in w))
+            if scaling == "density"
+            else 1 / sum(w) ** 2
+        )
         p = [t * norm / count for t in total]
         for k in range(1, (seg + 1) // 2):
             p[k] *= 2
@@ -357,7 +371,11 @@ def rows_cross() -> None:
         c = cross.Setup(mp.mpf(rate), n, overlap, kind, detrend, scaling)
         r = cross.spectra(x, y, c)
         args = [rate, n, overlap, kind, detrend, scaling, x, y]
-        add("cross_spectrum", args, [float(v[2].real) for v in r] + [float(v[2].imag) for v in r])
+        add(
+            "cross_spectrum",
+            args,
+            [float(v[2].real) for v in r] + [float(v[2].imag) for v in r],
+        )
         tiny = mp.mpf(10) ** -25 * max(*(v[3] for v in r), *(v[4] for v in r))
         ok = [v[3] > tiny and v[4] > tiny for v in r]
         add(
@@ -369,12 +387,28 @@ def rows_cross() -> None:
             ],
         )
         h1 = [v[5] / v[3] if o else mp.mpc(0) for v, o in zip(r, ok, strict=True)]
-        h2 = [v[4] / mp.conj(v[5]) if o else mp.mpc(0) for v, o in zip(r, ok, strict=True)]
-        add("transfer_h1", args, [float(v.real) for v in h1] + [float(v.imag) for v in h1])
-        add("transfer_h2", args, [float(v.real) for v in h2] + [float(v.imag) for v in h2])
+        h2 = [
+            v[4] / mp.conj(v[5]) if o else mp.mpc(0) for v, o in zip(r, ok, strict=True)
+        ]
+        add(
+            "transfer_h1",
+            args,
+            [float(v.real) for v in h1] + [float(v.imag) for v in h1],
+        )
+        add(
+            "transfer_h2",
+            args,
+            [float(v.real) for v in h2] + [float(v.imag) for v in h2],
+        )
         # periodogram: one segment of the whole input.
-        one = cross.spectra(x[:n], y[:n], cross.Setup(mp.mpf(rate), n, 0, kind, detrend, scaling))
-        add("periodogram", [rate, n, kind, detrend, scaling, x[:n]], [float(v[0]) for v in one])
+        one = cross.spectra(
+            x[:n], y[:n], cross.Setup(mp.mpf(rate), n, 0, kind, detrend, scaling)
+        )
+        add(
+            "periodogram",
+            [rate, n, kind, detrend, scaling, x[:n]],
+            [float(v[0]) for v in one],
+        )
 
 
 def rows_multitaper() -> None:
@@ -405,7 +439,10 @@ def rows_multitaper() -> None:
 def rows_lomb_scargle_fast() -> None:
     """Add the rows of lomb_scargle_fast."""
     # Route O: the weighted least-squares fit of lomb_scargle (the fast form is an approximation).
-    t = sorted(float(v) for v in np.round(np.random.default_rng(7).uniform(0, 30, 60) * 64) / 64)
+    t = sorted(
+        float(v)
+        for v in np.round(np.random.default_rng(7).uniform(0, 30, 60) * 64) / 64
+    )
     y = [round(64 * (1.5 + math.sin(1.1 * v))) / 64 for v in t]
     for terms, mean, step in ((1, 1, 0.01), (2, 0, 0.0125), (3, 1, 0.015625)):
         errors = [0.25] * len(t)
@@ -429,7 +466,10 @@ def rows_structure_function() -> None:
     # Route O: the definition (Kozlowski 2016, Eq. 7 and 9) in mpmath.
     for seed, n, est in ((11, 18, "rms"), (12, 25, "abs"), (13, 14, "rms")):
         t = sorted(
-            {float(v) for v in np.round(np.random.default_rng(seed).uniform(0, 20, n) * 4) / 4}
+            {
+                float(v)
+                for v in np.round(np.random.default_rng(seed).uniform(0, 20, n) * 4) / 4
+            }
         )
         y = chance_list(seed + 50, len(t), -2, 2)
         s = [0.125 + (i % 3) / 8 for i in range(len(t))]
@@ -461,12 +501,193 @@ def rows_drw_log_likelihood() -> None:
         (23, 12, 0.5, 8.0, 1.0),
     ):
         t = sorted(
-            {float(v) for v in np.round(np.random.default_rng(seed).uniform(0, 15, n) * 8) / 8}
+            {
+                float(v)
+                for v in np.round(np.random.default_rng(seed).uniform(0, 15, n) * 8) / 8
+            }
         )
         y = chance_list(seed + 50, len(t), -2, 2)
         s = [0.125 + (i % 4) / 16 for i in range(len(t))]
         case = drwgen.Case(t, y, s, mp.mpf(mean), sigma, tau)
-        add("drw_log_likelihood", [t, y, s, mean, sigma, tau], float(drwgen.dense_ll(case)))
+        add(
+            "drw_log_likelihood",
+            [t, y, s, mean, sigma, tau],
+            float(drwgen.dense_ll(case)),
+        )
+
+
+def grid_times(seed: int, n: int, high: float, step: int) -> list[float]:
+    """Give sorted distinct times, multiples of 1/step, exact in f32."""
+    r = np.random.default_rng(seed)
+    return sorted({float(v) for v in np.round(r.uniform(0, high, n) * step) / step})
+
+
+def rows_drw_fit_mean() -> None:
+    """Add the rows of drw_fit_mean."""
+    # Route O: the dense generalized least-squares mean of tools/oracle/gen_drw.py in mpmath.
+    for seed, n, sigma, tau in (
+        (31, 7, 0.75, 2.5),
+        (32, 10, 1.25, 0.5),
+        (33, 13, 0.5, 8.0),
+    ):
+        t = grid_times(seed, n, 15, 8)
+        y = chance_list(seed + 50, len(t), -2, 2)
+        s = [0.125 + (i % 4) / 16 for i in range(len(t))]
+        case = drwgen.Case(t, y, s, mp.mpf(0), sigma, tau)
+        mean, err = drwgen.dense_mean(case)
+        case.mean = mean
+        add(
+            "drw_fit_mean",
+            [t, y, s, sigma, tau],
+            [float(mean), float(err), float(drwgen.dense_ll(case))],
+        )
+
+
+def rows_drw_simulate() -> None:
+    """Add the rows of drw_simulate."""
+    # Route O: SplitMix64 and Box-Muller written again in tools/oracle/gen_drw.py.
+    for seed, n, mean, sigma, tau, rng_seed in (
+        (41, 5, 1.5, 0.75, 2.5, 7),
+        (42, 8, -0.5, 1.25, 0.5, 99),
+        (43, 6, 0.25, 0.5, 8.0, 2026),
+    ):
+        t = grid_times(seed, n, 12, 8)
+        s = [0.125 * (i % 3) for i in range(len(t))]
+        case = drwgen.Case(t, [], s, mean, sigma, tau)
+        add(
+            "drw_simulate",
+            [t, s, mean, sigma, tau, rng_seed],
+            [float(v) for v in drwgen.simulate(case, rng_seed)],
+        )
+
+
+def rows_power_laws() -> None:
+    """Add the rows of bending_power_law and broken_power_law."""
+    # Route O: the closed forms of the spec in mpmath.
+    for f, a, fb, lo, hi in (
+        (0.25, 2.0, 0.5, 0.5, 2.5),
+        (3.0, 0.75, 1.0, 1.0, 3.0),
+        (0.0625, 1.5, 0.25, 0.0, 2.0),
+    ):
+        x = mp.mpf(f) / fb
+        add(
+            "bending_power_law",
+            [f, a, fb, lo, hi],
+            float(a * x ** (-lo) / (1 + x ** (hi - lo))),
+        )
+    for f, a, fb, lo, hi in (
+        (0.25, 2.0, 0.5, 0.5, 2.5),
+        (3.0, 0.75, 1.0, 1.0, 3.0),
+        (0.5, 1.5, 0.5, 0.0, 2.0),
+    ):
+        x = mp.mpf(f) / fb
+        add(
+            "broken_power_law",
+            [f, a, fb, lo, hi],
+            float(a * x ** (-(lo if x <= 1 else hi))),
+        )
+
+
+def interp(t: list[float], y: list[float], x: mp.mpf) -> mp.mpf | None:  # pyright: ignore[reportInvalidTypeForm]
+    """Give the linear interpolation of a series at x, or None outside its range."""
+    if x < t[0] or x > t[-1]:
+        return None
+    if x == t[-1]:
+        return mp.mpf(y[-1])
+    k = max(i for i in range(len(t)) if t[i] <= x)
+    w = (x - t[k]) / (mp.mpf(t[k + 1]) - t[k])
+    return mp.mpf(y[k]) + (mp.mpf(y[k + 1]) - y[k]) * w
+
+
+def pearson_pass(
+    source: tuple[list[float], list[float]],
+    query: tuple[list[float], list[float]],
+    shift: float,
+    min_pairs: int,
+) -> tuple[mp.mpf, int] | None:  # pyright: ignore[reportInvalidTypeForm]
+    """Give the Pearson coefficient and the pair count of one pass."""
+    ts, ys = source
+    pairs = []
+    for tk, vk in zip(*query, strict=True):
+        u = interp(ts, ys, mp.mpf(tk) + shift)
+        if u is not None:
+            pairs.append((u, mp.mpf(vk)))
+    n = len(pairs)
+    if n < min_pairs:
+        return None
+    mu = sum(u for u, _ in pairs) / n
+    mv = sum(v for _, v in pairs) / n
+    suu = sum((u - mu) ** 2 for u, _ in pairs)
+    svv = sum((v - mv) ** 2 for _, v in pairs)
+    suv = sum((u - mu) * (v - mv) for u, v in pairs)
+    if suu <= 0 or svv <= 0:
+        return None
+    return suv / mp.sqrt(suu * svv), n
+
+
+def rows_interpolated_cross_correlation() -> None:
+    """Add the rows of interpolated_cross_correlation."""
+    # Route O: the definition of docs/methods/lightcurve.md in mpmath.
+    for seed, mode in ((51, "first"), (52, "second"), (53, "both")):
+        ta = grid_times(seed, 14, 20, 4)
+        tb = grid_times(seed + 10, 12, 20, 4)
+        a = chance_list(seed + 20, len(ta), -2, 2)
+        b = chance_list(seed + 30, len(tb), -2, 2)
+        lags = [-2.0, 0.0, 1.25, 3.5, 40.0]
+        rs, ns = [], []
+        for lag in lags:
+            p1 = pearson_pass((ta, a), (tb, b), -lag, 3)
+            p2 = pearson_pass((tb, b), (ta, a), lag, 3)
+            res = p1 if mode == "first" else p2
+            if mode == "both":
+                res = ((p1[0] + p2[0]) / 2, min(p1[1], p2[1])) if p1 and p2 else None
+            rs.append(float(res[0]) if res else 0.0)
+            ns.append(float(res[1]) if res else 0.0)
+        add("interpolated_cross_correlation", [mode, ta, a, tb, b, lags, 3], rs + ns)
+
+
+def rows_discrete_correlation() -> None:
+    """Add the rows of discrete_correlation."""
+    # Route O: the definition of docs/methods/lightcurve.md in mpmath.
+    for seed in (61, 62, 63):
+        ta = grid_times(seed, 12, 20, 4)
+        tb = grid_times(seed + 10, 11, 20, 4)
+        a = chance_list(seed + 20, len(ta), -2, 2)
+        b = chance_list(seed + 30, len(tb), -2, 2)
+        sa = [0.125 + (i % 3) / 16 for i in range(len(ta))]
+        sb = [0.125 + (i % 2) / 8 for i in range(len(tb))]
+        edges = [-25.0, -5.0, -1.0, 0.0, 2.0, 6.0, 25.0]
+
+        def net(y: list[float], s: list[float]) -> tuple[mp.mpf, mp.mpf]:  # pyright: ignore[reportInvalidTypeForm]
+            n = len(y)
+            m = sum(mp.mpf(v) for v in y) / n
+            var = sum((mp.mpf(v) - m) ** 2 for v in y) / n
+            return m, mp.sqrt(var - sum(mp.mpf(v) ** 2 for v in s) / n)
+
+        (abar, da), (bbar, db) = net(a, sa), net(b, sb)
+        bins: list[list[mp.mpf]] = [[] for _ in range(len(edges) - 1)]  # pyright: ignore[reportInvalidTypeForm]
+        for ti, ai in zip(ta, a, strict=True):
+            for tj, bj in zip(tb, b, strict=True):
+                lag = tj - ti
+                for k in range(len(edges) - 1):
+                    if edges[k] <= lag < edges[k + 1]:
+                        bins[k].append(
+                            (mp.mpf(ai) - abar) * (mp.mpf(bj) - bbar) / (da * db)
+                        )
+        cs, es, ns = [], [], []
+        for u in bins:
+            m = len(u)
+            if m < 2:
+                cs.append(0.0)
+                es.append(0.0)
+            else:
+                mean = sum(u) / m
+                cs.append(float(mean))
+                es.append(
+                    float(mp.sqrt(sum((v - mean) ** 2 for v in u) / (m * (m - 1))))
+                )
+            ns.append(float(m))
+        add("discrete_correlation", [ta, a, sa, tb, b, sb, edges], cs + es + ns)
 
 
 def rows_window_figures() -> None:
@@ -498,6 +719,11 @@ def main() -> None:
     rows_lomb_scargle_fast()
     rows_structure_function()
     rows_drw_log_likelihood()
+    rows_drw_fit_mean()
+    rows_drw_simulate()
+    rows_power_laws()
+    rows_interpolated_cross_correlation()
+    rows_discrete_correlation()
     rows_window_figures()
     version = f"{mp.__version__} upstream scipy {scipy.__version__}"
     today = dt.datetime.now(tz=dt.UTC).date()
