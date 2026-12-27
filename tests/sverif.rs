@@ -1799,3 +1799,104 @@ fn r2_dpss_adjacent_bandwidths_f32() {
         f32::from_bits(4.0_f32.to_bits() + 1),
     );
 }
+
+// Given unequal independent noise, compare both Fourier routes with the
+// coefficient-square definition in spec/stft.yaml and spec/analytic_signal.yaml.
+#[cfg(test)]
+fn r2_frame_direct_moments<T: Float>() {
+    for n in [127, 128, 129] {
+        let size = f64::from(u32::try_from(n).unwrap());
+        let hop = n / 2;
+        let length = n + hop;
+        let x: Vec<T> = (0..length)
+            .map(|j| T::from_f64(f64::from(u32::try_from(j % 7).unwrap()) / 8.0))
+            .collect();
+        let noise: Vec<T> = (0..length)
+            .map(|j| T::from_f64(f64::from(u32::try_from(1 + j % 11).unwrap()) / 64.0))
+            .collect();
+        let window: Vec<T> = (0..n)
+            .map(|j| T::from_f64(f64::from(u32::try_from(1 + j % 3).unwrap()) / 4.0))
+            .collect();
+        let bins = n / 2 + 1;
+        let mut values = vec![Complex::ZERO; 2 * bins];
+        let mut moments = vec![ComplexVariance::ZERO; 2 * bins];
+        let mut scratch = vec![Complex::ZERO; 3 * n];
+        assert_eq!(
+            stft_u(
+                &x,
+                &noise,
+                &window,
+                hop,
+                &mut values,
+                &mut moments,
+                &mut scratch
+            )
+            .unwrap(),
+            2
+        );
+        for (frame, row) in moments.chunks_exact(bins).enumerate() {
+            for (k, got) in row.iter().enumerate() {
+                let mut want = ComplexVariance::<f64>::ZERO;
+                for (j, w) in window.iter().enumerate() {
+                    let phase =
+                        core::f64::consts::TAU * f64::from(u32::try_from(k * j).unwrap()) / size;
+                    let (sin, cos) = phase.sin_cos();
+                    let sigma = w.to_f64() * noise[frame * hop + j].to_f64();
+                    want.re += (sigma * cos).powi(2);
+                    want.im += (sigma * sin).powi(2);
+                    want.covariance -= sigma.powi(2) * sin * cos;
+                }
+                for (actual, expected) in [
+                    (got.re, want.re),
+                    (got.im, want.im),
+                    (got.covariance, want.covariance),
+                ] {
+                    assert!((actual.to_f64() - expected).abs() <= 128.0 * eps::<T>() * size);
+                }
+            }
+        }
+        let mut values = vec![Complex::ZERO; n];
+        let mut moments = vec![ComplexVariance::ZERO; n];
+        analytic_signal_u(
+            &x[..n],
+            &noise[..n],
+            &mut values,
+            &mut moments,
+            &mut scratch,
+        )
+        .unwrap();
+        // Finite sine sums are independent of the implementation's closed-form kernel.
+        let kernel: Vec<f64> = (0..n)
+            .map(|lag| {
+                2.0 / size
+                    * (1..n.div_ceil(2))
+                        .map(|k| {
+                            (core::f64::consts::TAU * f64::from(u32::try_from(k * lag).unwrap())
+                                / size)
+                                .sin()
+                        })
+                        .sum::<f64>()
+            })
+            .collect();
+        for (i, got) in moments.iter().enumerate() {
+            let imaginary: f64 = noise[..n]
+                .iter()
+                .enumerate()
+                .map(|(j, s)| (s.to_f64() * kernel[(i + n - j) % n]).powi(2))
+                .sum();
+            assert!((got.re.to_f64() - noise[i].to_f64().powi(2)).abs() <= eps::<T>());
+            assert!((got.im.to_f64() - imaginary).abs() <= 128.0 * eps::<T>() * size);
+            assert_eq!(got.covariance, T::ZERO);
+        }
+    }
+}
+
+#[test]
+fn r2_frame_direct_moments_f64() {
+    r2_frame_direct_moments::<f64>();
+}
+
+#[test]
+fn r2_frame_direct_moments_f32() {
+    r2_frame_direct_moments::<f32>();
+}
