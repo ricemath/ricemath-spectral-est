@@ -1496,3 +1496,220 @@ Window weights have no unit.
 
 For f32, input rounding is retained and outputs are rounded to f32.
 The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Public types, fields, constants and primitive trait
+
+These items store settings or results. Their fields do not run an algorithm.
+Their range is checked by the consuming function, except that `Complex` stores any bits.
+They return no error when constructed as a struct. Units and f32 storage follow the corresponding function row.
+Their source is the API definition. The tested examples below construct or consume each item.
+Enum variants select only the cases printed in their declaration. They accept no arbitrary numeric code in Rust.
+
+| Item | Units and range | Errors and output | Example |
+|---|---|---|---|
+| `Complex` | Declaration and `Complex::new` contract above; all fields and variants are documented in rustdoc. | Settings have no construction error; function contracts govern result fields. | `Complex::new` doctest |
+| `ComplexVariance` | Declaration and `polar` contract above; all fields and variants are documented in rustdoc. | Settings have no construction error; function contracts govern result fields. | `polar` doctest |
+| `Polar` | Declaration and `polar` contract above; all fields and variants are documented in rustdoc. | Settings have no construction error; function contracts govern result fields. | `polar` doctest |
+| `CosineWindow` | Declaration and `cosine_window` contract above; all fields and variants are documented in rustdoc. | Settings have no construction error; function contracts govern result fields. | `cosine_window` doctest |
+| `Symmetry` | Declaration and `cosine_window` contract above; all fields and variants are documented in rustdoc. | Settings have no construction error; function contracts govern result fields. | `cosine_window` doctest |
+| `Error` | Declaration and `kaiser` contract above; all fields and variants are documented in rustdoc. | Settings have no construction error; function contracts govern result fields. | `kaiser` doctest |
+| `Float` | Declaration and `Float` contract above; all fields and variants are documented in rustdoc. | Settings have no construction error; function contracts govern result fields. | `Float` doctest |
+| `Scaling` | Declaration and `periodogram` contract above; all fields and variants are documented in rustdoc. | Settings have no construction error; function contracts govern result fields. | `periodogram` doctest |
+| `Detrend` | Declaration and `welch` contract above; all fields and variants are documented in rustdoc. | Settings have no construction error; function contracts govern result fields. | `welch` doctest |
+| `WelchOptions` | Declaration and `welch` contract above; all fields and variants are documented in rustdoc. | Settings have no construction error; function contracts govern result fields. | `welch` doctest |
+| `Welch` | Declaration and `Welch::new` contract above; all fields and variants are documented in rustdoc. | Settings have no construction error; function contracts govern result fields. | `Welch::new` doctest |
+| `WelchUncertainty` | Declaration and `welch_u` contract above; all fields and variants are documented in rustdoc. | Settings have no construction error; function contracts govern result fields. | `welch_u` doctest |
+| `Tapers` | Declaration and `multitaper` contract above; all fields and variants are documented in rustdoc. | Settings have no construction error; function contracts govern result fields. | `multitaper` doctest |
+| `Weighting` | Declaration and `multitaper_u` contract above; all fields and variants are documented in rustdoc. | Settings have no construction error; function contracts govern result fields. | `multitaper_u` doctest |
+| `MultitaperUncertainty` | Declaration and `multitaper_u` contract above; all fields and variants are documented in rustdoc. | Settings have no construction error; function contracts govern result fields. | `multitaper_u` doctest |
+| `LombScargle` | Declaration and `lomb_scargle` contract above; all fields and variants are documented in rustdoc. | Settings have no construction error; function contracts govern result fields. | `lomb_scargle` doctest |
+| `LombScargleUncertainty` | Declaration and `lomb_scargle_u` contract above; all fields and variants are documented in rustdoc. | Settings have no construction error; function contracts govern result fields. | `lomb_scargle_u` doctest |
+| `DampedRandomWalk` | Declaration and `drw_covariance` contract above; all fields and variants are documented in rustdoc. | Settings have no construction error; function contracts govern result fields. | `drw_covariance` doctest |
+| `DrwMean` | Declaration and `drw_fit_mean` contract above; all fields and variants are documented in rustdoc. | Settings have no construction error; function contracts govern result fields. | `drw_fit_mean` doctest |
+| `StructureEstimator` | Declaration and `structure_function` contract above; all fields and variants are documented in rustdoc. | Settings have no construction error; function contracts govern result fields. | `structure_function` doctest |
+| `Interpolate` | Declaration and `interpolated_cross_correlation` contract above; all fields and variants are documented in rustdoc. | Settings have no construction error; function contracts govern result fields. | `interpolated_cross_correlation` doctest |
+| `ExcessVariance` | Declaration and `excess_variance` contract above; all fields and variants are documented in rustdoc. | Settings have no construction error; function contracts govern result fields. | `excess_variance` doctest |
+| `CorrelationInterval` | Declaration and `correlation_interval` contract above; all fields and variants are documented in rustdoc. | Settings have no construction error; function contracts govern result fields. | `correlation_interval` doctest |
+
+`Complex::ZERO` stores two exact zeros. `Float::ZERO`, `Float::ONE` and `Float::EPSILON` are primitive constants.
+The sealed trait exposes `Float::from_f64`, `Float::to_f64`, `Float::is_finite`, `Float::round`, `Float::sqrt`, `Float::cos`, `Float::ln`, `Float::exp`, `Float::sin_cos`, `Float::atan2` and `Float::hypot`.
+The trait doctest calls each method. Conversion and elementary operations follow their primitive or libm definitions.
+All floating-point inputs are accepted; a domain error can return NaN, and overflow can return infinity.
+These low-level operations return no `Error`. They write no caller buffer.
+Angles use radians. Logarithms and exponentials take numbers without a unit.
+Square root changes the unit to its square root; hypot retains the common unit of its inputs.
+Rounding retains the numeric unit; finiteness has no unit. f32 operations round to f32; f64 operations round to f64.
+This primitive contract differs from the finite-result checks of the estimation functions.
+
+### Upstream exclusions (D1.17)
+
+This inventory uses the upstream names in D1.17 and the public window names returned by the installed scipy module.
+It does not expand the project to all scipy signal processing. No upstream implementation text was read.
+The astropy package is absent. Its `LombScargle` name is in the original spec; no current method inventory is inferred.
+
+| Upstream name | Route or scope reason |
+|---|---|
+| `scipy.signal.welch`, `periodogram`, `csd`, `coherence` | `welch`, `periodogram`, `cross_spectrum`, `coherence`; direct-sum and fixture routes. |
+| `scipy.signal.stft`, `istft`, `hilbert` | `stft`, `istft`, `analytic_signal`; raw whole frames and periodic analytic signal. Padding and upstream normalization options are outside the declared API. |
+| `scipy.signal.spectrogram` | Compose stft and squared amplitudes. No distinct spectrogram API is in PLAN.md. |
+| `scipy.signal.get_window`, `scipy.signal.windows.get_window` | String dispatch is excluded. Rust uses CosineWindow and explicit kaiser/dpss parameters. |
+| `scipy.signal.detrend` | Constant removal is Detrend::Constant. Linear or polynomial detrending is outside PLAN.md. |
+| `scipy.signal.check_COLA` | No standalone checker is planned. istft validates nonzero squared overlap weights directly. |
+| `boxcar`, `hann`, `hamming`, `blackman`, `blackmanharris`, `flattop` | The six CosineWindow variants. |
+| `kaiser`, `dpss` | Explicit taper functions with the independent upstream routes above. |
+| `barthann`, `bartlett`, `bohman`, `cosine`, `lanczos`, `nuttall`, `parzen`, `triang` | Other fixed window shapes. PLAN.md and spec/cosine_window.yaml select six shapes. These shapes are outside that list. |
+| `chebwin`, `exponential`, `gaussian`, `general_cosine`, `general_gaussian`, `general_hamming`, `kaiser_bessel_derived`, `taylor`, `tukey` | Additional parameterized shapes. PLAN.md selects kaiser and dpss only. General coefficient and other parameter APIs are outside that list. |
+| `windows` | Module alias in the installed windows namespace; not a function. |
+| `astropy.timeseries.LombScargle` | Weighted multi-term power is covered by lomb_scargle and its fast form. Object fitting, plotting, grid selection and band-search significance APIs are not in PLAN.md. false_alarm_probability is explicitly a single-frequency probability. No astropy numerical comparison is claimed. |
+
+### Validation bounds (D7.3)
+
+The following table accounts for every validation clause in every spec file.
+Each named target is checked by `validation_clauses_have_tests_and_audited_bounds`.
+No numeric spec limit was raised. Most validation clauses state an identity or a route, with no numeric limit.
+For such clauses, a test tolerance is an observed regression threshold, not a new accuracy promise.
+Finite-difference step sizes, integration truncation, asymptotic comparisons and Monte Carlo scatter limits are method checks.
+They do not replace a stricter fixture or oracle bound for the underlying function.
+
+The explicit limits and their comparisons are:
+
+| Spec limit | Test comparison | Result |
+|---|---|---|
+| kaiser: 8 eps for every beta | tests/taper.rs fixture replay tightened from 128 eps times scale to 8; fixture scale is one. Fresh windows_and_kaiser and the large-beta reproducer use 8 eps. | Within spec. |
+| polar: 1e-14 times (1+abs(expected)) in f64 | tests/polar.rs uses that componentwise bound. fresh_polar_f64 now uses the same componentwise bound, replacing a global 8e-14 bound. f32 has no spec numeric limit. | Within spec. |
+| tone_frequency fixture: 1e-10 f64, 64 eps times scale f32 | tests/tone.rs::fixtures_f64/f32 and fresh_tone_f64/f32 use these bounds. | Within spec. |
+| tone_frequency random-size property: 1e-9 | tests/tone.rs::property_sizes_and_frequencies uses 1e-9. This is a separate validation clause from the fixture limit. | Equal to clause. |
+| fast Lomb-Scargle: about 1e-10 for well-posed input | tests/uneven.rs::fast_agrees_with_direct tightened from 1e-8 to 1e-10. fresh_lomb_scargle_fast_f64 tightened from 1e-5 to 1e-10. f32 fresh bound is 5e-3; no f32 numeric spec limit was previously stated. | f64 within spec; f32 bound now explicit in validation. |
+| fast frequency-grid spacing: 16 eps relative to the larger step | This is an input rule, not an output tolerance. tests/uneven.rs::errors_name_the_argument tests unequal grids. | No output bound substituted. |
+| adaptive iteration: 1e-13 change, at most 2000 steps | This is a stopping rule, not a bound on oracle error. Fixture comparisons use 64 eps times fixture scale. | Distinct quantities. |
+| naff separated tones | No numeric spec accuracy limit. tests/tone.rs uses 1e-3 for separated frequencies; it does not claim the single-tone fixture limit for later residual tones. | No spec limit exceeded. |
+
+Other fixture bounds are 8 eps times scale for cosine windows, 256 eps times scale for DPSS,
+64 eps times scale for Welch, multitaper and direct Lomb-Scargle, and 128 eps times scale for frame transforms.
+Cross-family fixtures use 1e-10 times scale. DRW scalar fixtures use 1e-14 times scale;
+likelihood uses 1e-11 times max(scale,1), fitted mean uses 1e-10 times max(scale,1), and simulation uses 1e-12 times scale.
+These specs state no tighter numeric limit. Fresh SVERIF cross, multitaper, structure-function and likelihood bounds are likewise regression thresholds.
+Uncertainty checks use exact bit equality for values, impulse sums for linear moments, finite differences for derivatives and fixed-seed scatter for nonlinear statistics.
+The bounds in these checks measure different quantities. No empirical scatter tolerance is presented as a deterministic value bound.
+
+| Spec | Route | Validation clause | Test | Bound comparison |
+|---|---|---|---|---|
+| `spec/analytic_signal.yaml` | O | 4 fixture rows against scipy.signal.hilbert values, in f64 | `tests/frames.rs::fixtures_f64` | No numeric bound in this clause; regression/property check. |
+| `spec/analytic_signal.yaml` | O | the same rows in f32 | `tests/frames.rs::fixtures_f32` | No numeric bound in this clause; regression/property check. |
+| `spec/analytic_signal.yaml` | P | harmonics at odd and even lengths | `tests/frames.rs::analytic_harmonics_at_other_odd_and_even_lengths` | No numeric bound in this clause; regression/property check. |
+| `spec/analytic_signal.yaml` | P | exact variances match impulse sums and the values have the bits of analytic_signal | `tests/frames.rs::exact_uncertainties_match_impulse_sums_and_values_have_identical_bits` | No numeric bound in this clause; regression/property check. |
+| `spec/analytic_signal.yaml` | P | invalid input names its argument and keeps the output | `tests/frames.rs::input_errors_name_arguments_and_preserve_output` | No numeric bound in this clause; regression/property check. |
+| `spec/coherence.yaml` | O | 24 fixture rows against a direct sum in the generator | `tests/cross.rs::coherence_matches_the_direct_sum` | No numeric bound in this clause; regression/property check. |
+| `spec/coherence.yaml` | P | a scaled copy has coherence 1 and a known gain | `tests/cross.rs::scaled_copy_has_unit_coherence_and_the_gain` | No numeric bound in this clause; regression/property check. |
+| `spec/coherence.yaml` | P | one segment and short inputs give errors | `tests/cross.rs::one_segment_and_short_inputs_give_errors` | No numeric bound in this clause; regression/property check. |
+| `spec/complex.yaml` | P | the tone tests build every complex sample with Complex::new and check the result | `tests/tone.rs::property_sizes_and_frequencies` | No numeric bound in this clause; regression/property check. |
+| `spec/cosine_window.yaml` | O | 60 fixture rows against scipy.signal.windows values, for f64 and f32 | `tests/window.rs::cosine_window_replays_the_fixtures` | No numeric bound in this clause; regression/property check. |
+| `spec/cosine_window.yaml` | P | an empty buffer is an error | `tests/window.rs::an_empty_window_is_an_error` | No numeric bound in this clause; regression/property check. |
+| `spec/cross_spectrum.yaml` | O | 24 fixture rows of the cross spectrum against a direct sum in the generator | `tests/cross.rs::cross_spectrum_matches_the_direct_sum` | No numeric bound in this clause; regression/property check. |
+| `spec/cross_spectrum.yaml` | P | with y equal to x the result is the welch power | `tests/cross.rs::self_cross_spectrum_is_welch` | No numeric bound in this clause; regression/property check. |
+| `spec/cross_spectrum.yaml` | P | a delay gives a negative linear phase | `tests/cross.rs::delay_gives_negative_linear_phase` | No numeric bound in this clause; regression/property check. |
+| `spec/cross_spectrum.yaml` | P | the f32 form runs | `tests/cross.rs::f32_runs` | No numeric bound in this clause; regression/property check. |
+| `spec/cross_spectrum.yaml` | P | invalid input and short buffers give errors | `tests/cross.rs::invalid_inputs_give_errors` | No numeric bound in this clause; regression/property check. |
+| `spec/dpss.yaml` | O | 3 fixture rows of tapers and 3 of ratios, scipy.signal.windows.dpss values | `tests/taper.rs::fixtures_f64` | No numeric bound in this clause; regression/property check. |
+| `spec/dpss.yaml` | O | the same rows in f32 | `tests/taper.rs::fixtures_f32` | No numeric bound in this clause; regression/property check. |
+| `spec/dpss.yaml` | P | orthonormality, symmetry and sign rules at 7 sizes | `tests/taper.rs::orthonormal_tapers_at_other_sizes` | No numeric bound in this clause; regression/property check. |
+| `spec/dpss.yaml` | P | eigen-residual of the tridiagonal problem at the bandwidth limits, and the ratio sum 2W | `tests/taper.rs::bandwidth_boundaries_and_singleton` | No numeric bound in this clause; regression/property check. |
+| `spec/dpss.yaml` | P | invalid arguments are named and outputs stay unchanged | `tests/taper.rs::invalid_inputs_name_the_argument_and_preserve_outputs` | No numeric bound in this clause; regression/property check. |
+| `spec/drw.yaml` | O | analytic constructor and power-law definitions at independent selected points | `tests/sverif.rs::audit_definition_oracles` | No numeric bound in this clause; regression/property check. |
+| `spec/drw.yaml` | O | covariance, structure function and power equal the oracle | `tests/drw.rs::covariance_structure_function_and_power_equal_the_oracle` | No numeric bound in this clause; regression/property check. |
+| `spec/drw.yaml` | O | the likelihood equals the dense form | `tests/drw.rs::log_likelihood_equals_the_dense_form` | No numeric bound in this clause; regression/property check. |
+| `spec/drw.yaml` | O | the fitted mean equals the dense least squares mean | `tests/drw.rs::fit_mean_equals_the_dense_least_squares_mean` | No numeric bound in this clause; regression/property check. |
+| `spec/drw.yaml` | O | the first simulated values match the oracle | `tests/drw.rs::splitmix_and_first_simulated_values_match_the_oracle` | No numeric bound in this clause; regression/property check. |
+| `spec/drw.yaml` | P | the power integrates to the variance | `tests/drw.rs::power_integrates_to_the_variance` | No numeric bound in this clause; regression/property check. |
+| `spec/drw.yaml` | P | the uncertainty forms match finite differences | `tests/drw.rs::uncertainty_forms_match_finite_differences` | No numeric bound in this clause; regression/property check. |
+| `spec/drw.yaml` | P | every limited argument has an error | `tests/drw.rs::every_limited_argument_has_an_error` | No numeric bound in this clause; regression/property check. |
+| `spec/false_alarm_probability.yaml` | O | independent mpmath beta-tail integral at fresh inputs | `tests/sverif.rs::fresh_uneven_f64` | No numeric bound in this clause; regression/property check. |
+| `spec/false_alarm_probability.yaml` | P | closed forms of the beta tail | `tests/uneven.rs::false_alarm_closed_forms` | No numeric bound in this clause; regression/property check. |
+| `spec/false_alarm_probability.yaml` | P | invalid arguments are errors | `tests/uneven.rs::false_alarm_errors` | No numeric bound in this clause; regression/property check. |
+| `spec/kaiser.yaml` | O | 15 fixture rows, for f64 and f32 | `tests/taper.rs::fixtures_f64` | No numeric bound in this clause; regression/property check. |
+| `spec/kaiser.yaml` | O | the same 15 rows in f32 | `tests/taper.rs::fixtures_f32` | No numeric bound in this clause; regression/property check. |
+| `spec/kaiser.yaml` | P | the window is finite, in 0 to 1 and symmetric for betas up to 1e300 | `tests/taper.rs::window_figures_and_kaiser_properties` | No numeric bound in this clause; regression/property check. |
+| `spec/kaiser.yaml` | P | an invalid beta or length names its argument | `tests/taper.rs::invalid_inputs_name_the_argument_and_preserve_outputs` | No numeric bound in this clause; regression/property check. |
+| `spec/lightcurve.yaml` | O | independent Pearson sums, pair scatter, sample variance and zero-correlation Fisher series | `tests/sverif.rs::audit_definition_oracles` | No numeric bound in this clause; regression/property check. |
+| `spec/lightcurve.yaml` | S | a constant series gives minus two noise variance | `tests/lightcurve.rs::constant_series_gives_minus_two_noise_variance` | No numeric bound in this clause; regression/property check. |
+| `spec/lightcurve.yaml` | S | a ramp on an even grid gives lag squared | `tests/lightcurve.rs::ramp_on_even_grid_gives_lag_squared` | No numeric bound in this clause; regression/property check. |
+| `spec/lightcurve.yaml` | P | errors leave the outputs unchanged | `tests/lightcurve.rs::structure_function_errors_leave_outputs` | No numeric bound in this clause; regression/property check. |
+| `spec/lightcurve.yaml` | S | the interpolated self correlation and the shift | `tests/lightcurve.rs::interpolated_self_correlation_and_shift` | No numeric bound in this clause; regression/property check. |
+| `spec/lightcurve.yaml` | P | the discrete form is mirrored by a swap | `tests/lightcurve.rs::discrete_self_correlation_is_mirrored_by_swap` | No numeric bound in this clause; regression/property check. |
+| `spec/lomb_scargle.yaml` | O | 8 fixture rows against the generator, in f64 | `tests/uneven.rs::fixtures_f64` | No numeric bound in this clause; regression/property check. |
+| `spec/lomb_scargle.yaml` | O | the same rows in f32 | `tests/uneven.rs::fixtures_f32` | No numeric bound in this clause; regression/property check. |
+| `spec/lomb_scargle.yaml` | P | errors name the argument | `tests/uneven.rs::errors_name_the_argument` | No numeric bound in this clause; regression/property check. |
+| `spec/lomb_scargle.yaml` | P | a bad std_dev is named | `tests/uneven.rs::std_dev_errors_name_std_dev` | No numeric bound in this clause; regression/property check. |
+| `spec/lomb_scargle.yaml` | P | no input makes the function panic | `tests/uneven.rs::no_input_panics` | No numeric bound in this clause; regression/property check. |
+| `spec/lomb_scargle.yaml` | P | the value has the bits of lomb_scargle and the scatter matches | `tests/uneven.rs::uncertainty_value_bits_and_scatter` | No numeric bound in this clause; regression/property check. |
+| `spec/lomb_scargle.yaml` | P | the uncertainty is exact for small errors | `tests/uneven.rs::uncertainty_is_exact_for_small_errors` | No numeric bound in this clause; regression/property check. |
+| `spec/lomb_scargle_fast.yaml` | O | independent weighted least-squares oracle; f64 absolute bound 1e-10 | `tests/sverif.rs::fresh_lomb_scargle_fast_f64` | Explicit bound; comparison recorded above. |
+| `spec/lomb_scargle_fast.yaml` | O | independent weighted least-squares oracle; f32 absolute bound 5e-3 | `tests/sverif.rs::fresh_lomb_scargle_fast_f32` | Explicit bound; comparison recorded above. |
+| `spec/lomb_scargle_fast.yaml` | S | the fast result agrees with the direct method lomb_scargle | `tests/uneven.rs::fast_agrees_with_direct` | No numeric bound in this clause; regression/property check. |
+| `spec/lomb_scargle_fast.yaml` | P | the f32 form runs | `tests/uneven.rs::fast_f32_runs` | No numeric bound in this clause; regression/property check. |
+| `spec/lomb_scargle_fast.yaml` | P | errors name the argument | `tests/uneven.rs::errors_name_the_argument` | No numeric bound in this clause; regression/property check. |
+| `spec/multitaper.yaml` | O | 2 fixture rows against the generator, in f64 | `tests/multitaper.rs::fixtures_f64` | No numeric bound in this clause; regression/property check. |
+| `spec/multitaper.yaml` | O | the same rows in f32 | `tests/multitaper.rs::fixtures_f32` | No numeric bound in this clause; regression/property check. |
+| `spec/multitaper.yaml` | P | white noise has a mean density of variance over rate | `tests/multitaper.rs::white_noise_has_mean_density_of_variance_over_rate` | No numeric bound in this clause; regression/property check. |
+| `spec/multitaper.yaml` | P | invalid input is named and power stays unchanged | `tests/multitaper.rs::invalid_inputs_name_arguments_and_leave_power_unchanged` | No numeric bound in this clause; regression/property check. |
+| `spec/multitaper.yaml` | P | uncertainty values have the bits of the plain functions and zero noise gives zero | `tests/multitaper.rs::uncertainty_values_have_the_bits_of_the_plain_functions_and_zero_gives_zero` | No numeric bound in this clause; regression/property check. |
+| `spec/multitaper.yaml` | P | a Monte Carlo with a fixed seed matches the scatter and the bias | `tests/multitaper.rs::monte_carlo_scatter_and_bias_match_the_uncertainty` | No numeric bound in this clause; regression/property check. |
+| `spec/multitaper.yaml` | P | a bad std_dev is named | `tests/multitaper.rs::invalid_std_dev_names_std_dev` | No numeric bound in this clause; regression/property check. |
+| `spec/multitaper.yaml` | P | other sizes give finite nonnegative results without panics | `tests/multitaper.rs::sizes_without_fixtures_give_finite_nonnegative_results_without_panics` | No numeric bound in this clause; regression/property check. |
+| `spec/multitaper_adaptive.yaml` | O | 2 fixture rows against the generator, in f64 | `tests/multitaper.rs::fixtures_f64` | No numeric bound in this clause; regression/property check. |
+| `spec/multitaper_adaptive.yaml` | O | the same rows in f32 | `tests/multitaper.rs::fixtures_f32` | No numeric bound in this clause; regression/property check. |
+| `spec/multitaper_adaptive.yaml` | P | invalid input is named and power stays unchanged | `tests/multitaper.rs::invalid_inputs_name_arguments_and_leave_power_unchanged` | No numeric bound in this clause; regression/property check. |
+| `spec/multitaper_f_test.yaml` | O | 2 fixture rows against the generator, in f64 | `tests/multitaper.rs::fixtures_f64` | No numeric bound in this clause; regression/property check. |
+| `spec/multitaper_f_test.yaml` | O | the same rows in f32 | `tests/multitaper.rs::fixtures_f32` | No numeric bound in this clause; regression/property check. |
+| `spec/multitaper_f_test.yaml` | P | the value is large at a line and does not depend on the scale | `tests/multitaper.rs::f_test_is_large_at_a_line_and_scale_free` | No numeric bound in this clause; regression/property check. |
+| `spec/multitaper_f_test.yaml` | P | invalid input is named and the output stays unchanged | `tests/multitaper.rs::invalid_inputs_name_arguments_and_leave_power_unchanged` | No numeric bound in this clause; regression/property check. |
+| `spec/naff.yaml` | O | for the 15 fixture rows of tone, the first tone has the bits of tone_frequency | `tests/tone.rs::fixtures_f64` | No numeric bound in this clause; regression/property check. |
+| `spec/naff.yaml` | P | two tones ten bins apart are found at four sizes | `tests/tone.rs::naff_finds_two_tones_ten_bins_apart` | No numeric bound in this clause; regression/property check. |
+| `spec/naff.yaml` | P | out and count errors are named | `tests/tone.rs::errors_name_the_argument` | No numeric bound in this clause; regression/property check. |
+| `spec/periodogram.yaml` | O | independent direct Fourier sums at fresh inputs in f64 and f32 | `tests/sverif.rs::fresh_cross_family_f64` | No numeric bound in this clause; regression/property check. |
+| `spec/periodogram.yaml` | P | the periodogram is a one-segment welch result | `tests/cross.rs::periodogram_is_one_segment_welch` | No numeric bound in this clause; regression/property check. |
+| `spec/periodogram.yaml` | P | invalid input gives errors | `tests/cross.rs::invalid_inputs_give_errors` | No numeric bound in this clause; regression/property check. |
+| `spec/polar.yaml` | O | 12 fixture rows, error limit 1e-14 times (1 + abs(expected)), in f64 | `tests/polar.rs::polar_replays_the_fixtures` | Explicit bound; comparison recorded above. |
+| `spec/polar.yaml` | P | a value that is zero within its uncertainty is an error | `tests/polar.rs::a_value_that_is_zero_within_its_uncertainty_is_an_error` | No numeric bound in this clause; regression/property check. |
+| `spec/stft.yaml` | O | inverse DC-only frame equals the constant from the inverse DFT definition | `tests/sverif.rs::audit_definition_oracles` | No numeric bound in this clause; regression/property check. |
+| `spec/stft.yaml` | O | 2 fixture rows of stft, in f64 | `tests/frames.rs::fixtures_f64` | No numeric bound in this clause; regression/property check. |
+| `spec/stft.yaml` | O | the same rows in f32 | `tests/frames.rs::fixtures_f32` | No numeric bound in this clause; regression/property check. |
+| `spec/stft.yaml` | P | istft recovers the covered samples at other sizes | `tests/frames.rs::inverse_recovers_covered_samples_at_other_sizes` | No numeric bound in this clause; regression/property check. |
+| `spec/stft.yaml` | P | invalid input names its argument and keeps the output | `tests/frames.rs::input_errors_name_arguments_and_preserve_output` | No numeric bound in this clause; regression/property check. |
+| `spec/stft.yaml` | P | exact variances match impulse sums and the values have the bits of stft | `tests/frames.rs::exact_uncertainties_match_impulse_sums_and_values_have_identical_bits` | No numeric bound in this clause; regression/property check. |
+| `spec/stft.yaml` | P | a bad std_dev or a short variance buffer is named | `tests/frames.rs::uncertainty_errors_name_std_dev_and_short_buffers` | No numeric bound in this clause; regression/property check. |
+| `spec/stft.yaml` | P | all-zero windows, gaps and extreme values give errors and no panic | `tests/frames.rs::all_zero_windows_gaps_and_extreme_values_return_errors_without_panics` | No numeric bound in this clause; regression/property check. |
+| `spec/tone_frequency.yaml` | O | 15 fixture rows, error limit 1e-10 in f64 | `tests/tone.rs::fixtures_f64` | Explicit bound; comparison recorded above. |
+| `spec/tone_frequency.yaml` | O | the same rows in f32, error limit 64 epsilon times the scale | `tests/tone.rs::fixtures_f32` | Explicit bound; comparison recorded above. |
+| `spec/tone_frequency.yaml` | P | random frequencies at 7 sizes are found to 1e-9 | `tests/tone.rs::property_sizes_and_frequencies` | Explicit bound; comparison recorded above. |
+| `spec/tone_frequency.yaml` | P | invalid input names its argument | `tests/tone.rs::errors_name_the_argument` | No numeric bound in this clause; regression/property check. |
+| `spec/tone_frequency.yaml` | P | a bad std_dev is named | `tests/tone.rs::std_dev_errors_name_std_dev` | No numeric bound in this clause; regression/property check. |
+| `spec/tone_frequency.yaml` | P | bits, zero noise, a Monte Carlo of the scatter and a lower bound for the uncertainty | `tests/tone.rs::uncertainty_bits_zero_monte_carlo_and_bound` | No numeric bound in this clause; regression/property check. |
+| `spec/transfer_function.yaml` | O | 24 fixture rows each of H1 and H2 against a direct sum in the generator | `tests/cross.rs::transfer_functions_match_the_direct_sum` | No numeric bound in this clause; regression/property check. |
+| `spec/transfer_function.yaml` | P | a delay gives a negative linear phase | `tests/cross.rs::delay_gives_negative_linear_phase` | No numeric bound in this clause; regression/property check. |
+| `spec/transfer_function.yaml` | P | a scaled copy gives the gain | `tests/cross.rs::scaled_copy_has_unit_coherence_and_the_gain` | No numeric bound in this clause; regression/property check. |
+| `spec/transfer_function.yaml` | P | invalid input gives errors | `tests/cross.rs::invalid_inputs_give_errors` | No numeric bound in this clause; regression/property check. |
+| `spec/welch.yaml` | O | 32 fixture rows against scipy.signal.welch values, for f64 | `tests/welch.rs::fixtures_f64` | No numeric bound in this clause; regression/property check. |
+| `spec/welch.yaml` | O | the same 32 rows in f32 | `tests/welch.rs::fixtures_f32` | No numeric bound in this clause; regression/property check. |
+| `spec/welch.yaml` | P | block input has the bits of the batch function at 6 sizes | `tests/welch.rs::blocks_have_the_same_bits_as_batch_at_other_sizes` | No numeric bound in this clause; regression/property check. |
+| `spec/welch.yaml` | P | invalid input names its argument and leaves power unchanged | `tests/welch.rs::invalid_inputs_name_arguments_and_leave_power_unchanged` | No numeric bound in this clause; regression/property check. |
+| `spec/welch.yaml` | P | uncertainty values have the bits of the batch power; zero noise gives zero | `tests/welch.rs::uncertainty_values_have_batch_bits_and_zero_noise_is_zero` | No numeric bound in this clause; regression/property check. |
+| `spec/welch.yaml` | P | derivatives match finite differences and the bias is quadratic | `tests/welch.rs::overlap_derivatives_match_finite_differences_and_bias_is_quadratic` | No numeric bound in this clause; regression/property check. |
+| `spec/welch.yaml` | P | a fixed-seed Monte Carlo checks scatter, bias and degrees of freedom | `tests/welch.rs::fixed_seed_monte_carlo_checks_scatter_bias_and_degrees_of_freedom` | No numeric bound in this clause; regression/property check. |
+| `spec/welch.yaml` | P | density obeys Parseval and the spectrum has the window gain | `tests/welch.rs::density_obeys_parseval_and_spectrum_has_the_window_gain` | No numeric bound in this clause; regression/property check. |
+| `spec/welch.yaml` | P | an invalid block does not change the stream and an incomplete stream is an error | `tests/welch.rs::invalid_stream_blocks_are_atomic_and_incomplete_streams_return_an_error` | No numeric bound in this clause; regression/property check. |
+| `spec/window_figures.yaml` | O | independent mpmath sums for coherent gain and noise bandwidth at fresh exact inputs | `tests/sverif.rs::fresh_window_figures_f64` | No numeric bound in this clause; regression/property check. |
+| `spec/window_figures.yaml` | O | the same independent window-figure sums in f32 | `tests/sverif.rs::fresh_window_figures_f32` | No numeric bound in this clause; regression/property check. |
+| `spec/window_figures.yaml` | P | exact values for a rectangular window, a triangle and large samples | `tests/taper.rs::window_figures_and_kaiser_properties` | No numeric bound in this clause; regression/property check. |
+| `spec/window_figures.yaml` | P | an empty, nonfinite or zero-sum window names window | `tests/taper.rs::invalid_inputs_name_the_argument_and_preserve_outputs` | No numeric bound in this clause; regression/property check. |
+
+### Audit outcomes and limits
+
+F6 is closed. The complete function lists include constructors, stream methods, workspace helpers and primitive trait methods.
+D1.17, D6.1-D6.4, D6.6, D6.7, D7.3 and D7.8 have an explicit audit here.
+D6.6 records source availability and missing reasons. It does not claim the absent paper text was read again.
+The bibliography still has 26 gaps; none was hidden or replaced with an unsupported citation.
+Independent routes are now recorded for window figures, the fast method, single-frequency probability, inverse frames and definition models.
+The NAFF analytic two-tone test is an oracle, not merely a closure with tone_frequency.
+Original F4 range, precision, uncertainty and fresh-point coverage gaps outside this documentation audit remain open.
+No failing numerical test was suppressed. New audit tests are short and use no network or external process.
