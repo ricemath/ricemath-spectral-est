@@ -102,3 +102,6 @@ typealias DrwMean = com.ricemath.spectralest.Types.DrwMean
 
 /** The error of a library call. It carries the error kind and the detail of the C library. */
 typealias SpectralEstException = com.ricemath.spectralest.SpectralEstException
+
+/** The kind of an error. */
+typealias ErrorKind = com.ricemath.spectralest.SpectralEstException.Kind

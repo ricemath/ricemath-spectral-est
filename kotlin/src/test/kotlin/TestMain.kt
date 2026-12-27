@@ -268,11 +268,11 @@ private fun errors() {
     val e2 = expectError("overlap too large") {
         welch(doubleArrayOf(1.0, 2.0, 3.0, 4.0), 1.0, doubleArrayOf(1.0, 1.0, 1.0, 1.0), overlap = 9)
     }
-    if (e2.kind() != SpectralEstException.Kind.INVALID_INPUT) fail("wrong kind ${e2.kind()}")
+    if (e2.kind() != ErrorKind.INVALID_INPUT) fail("wrong kind ${e2.kind()}")
     val e3 = expectError("different lengths") {
         crossSpectrum(doubleArrayOf(1.0, 2.0, 3.0, 4.0), doubleArrayOf(1.0, 2.0), 1.0, doubleArrayOf(1.0, 1.0))
     }
-    if (e3.kind() != SpectralEstException.Kind.LENGTH) fail("wrong kind ${e3.kind()}")
+    if (e3.kind() != ErrorKind.LENGTH) fail("wrong kind ${e3.kind()}")
     val e4 = expectError("r above 1") { correlationInterval(1.5, 10) }
     if (e4.reason().isEmpty()) fail("reason is empty")
     // The process is alive and a good call works.
