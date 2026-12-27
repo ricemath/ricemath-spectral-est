@@ -1,8 +1,8 @@
 # SVERIF report: check of release 0.1 against docs/sverif/dod.md
 
-Base commit 5c8a15dd4d73a61189f5981c537026aee5f9ce75. Date 2026-12-26. Grade: **C**. The grade is the lowest grade of the findings (F1 and F3 are C).
+Base commit 07b975e914e103e9768aa061925dc36ca84acf4c. Date 2026-12-26. Recheck 1. Grade: **B**. F1, F2, F3 and F5 are closed. F4 and F6 remain open at B.
 
-Scope of this run: the run had a limit of 40 minutes, so many statements were not checked. They are marked SKIPPED, with the reason, and grouped in finding F4. No statement marked SKIPPED is counted as yes.
+Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generator, focused tests and gate. Existing module tests give more evidence below. SKIPPED means that the stated proof is still incomplete; it does not mean that a test failed. F4 tracks these gaps. No SKIPPED entry counts as yes.
 
 ## Statements
 
@@ -20,17 +20,17 @@ Scope of this run: the run had a limit of 40 minutes, so many statements were no
 | D1.10 | yes | all names found as `pub fn/struct/enum/trait` in src/; every `pub fn` of src/*.rs is in a spec `functions` list (script over spec/*.yaml) |
 | D1.11 | yes | src/lib.rs `pub use` lines hold Complex, ComplexVariance, Polar, CosineWindow, Symmetry, Error, Float |
 | D1.12 | yes | src/lib.rs:20-25: `pub mod cross`, `pub mod drw`, `pub mod lightcurve`; the rest are `mod` with `pub use` |
-| D1.13 | SKIPPED | scratch crate with both types not built in this run; tests/sverif.rs runs f32 and f64 for window, kaiser, dpss, polar, welch, welch_u, stft, analytic_signal, lomb_scargle, false_alarm_probability, tone_frequency |
+| D1.13 | SKIPPED | Recheck: the module suite runs both types for windows, tapers, Welch, frames, uneven and tone. No complete per-function f32/f64 call matrix exists for DRW and lightcurve. F4. |
 | D1.14 | yes | `grep -rnE 'todo!/unimplemented!/panic!' src/` -> no output |
 | D1.15 | yes | `grep -L 'status: implemented' spec/*.yaml` -> no output |
 | D1.16 | yes | script: set of `pub fn` names of src/*.rs minus union of spec `functions` is empty |
-| D1.17 | SKIPPED | upstream module lists not compared (no upstream dir() run in this run) |
+| D1.17 | SKIPPED | Recheck: installed scipy.signal exposes all 11 named functions; dir(scipy.signal.windows) has 26 public names. PLAN.md and spec/cosine_window.yaml select six kinds. Astropy import fails; the complete exclusion audit remains absent. F4. |
 | D1.18 | yes | PLAN.md rows 1-8: tests/taper.rs, welch.rs, frames.rs, multitaper.rs, uneven.rs, tone.rs, capi/ wasm/ python/ exist; tools/check_exact_numbers.py exists |
 | D1.19 | yes | src/window.rs:10-20 variants Rectangular, Hann, Hamming, Blackman, BlackmanHarris, FlatTop; 6 kinds, each tested against scipy in `fresh_windows_and_kaiser_*` |
 | D2.1 | yes | tests/sverif.rs::fresh_windows_and_kaiser_f64 and _f32 (24 fresh points; oracle and scipy) |
-| D2.2 | no | F1: kaiser beta 20, n 64 is 13 eps from mpmath I0; `f1_kaiser_large_beta_meets_the_route_tolerance`; other 3 points pass at 8 eps |
+| D2.2 | yes | F1 closed: `f1_kaiser_large_beta_meets_the_route_tolerance` and `fresh_windows_and_kaiser_f64/f32` pass at the unchanged 8 eps bound. |
 | D2.3 | yes | tests/sverif.rs::fresh_dpss_f64, fresh_dpss_f32 (4 points vs scipy, sum of squares 1) |
-| D2.4 | SKIPPED | coherent_gain and noise_bandwidth on fresh windows: only hand-sized checks in d3_2_window_figures_error_paths |
+| D2.4 | yes | fresh_window_figures_f64/f32: three new exact-input windows, lengths 7, 19 and 41. Generator uses mpmath sums from spec/window_figures.yaml; all six replays pass. |
 | D2.5 | yes | tests/sverif.rs::fresh_polar_f64, fresh_polar_f32 (8 fresh points, mpmath first derivative) |
 | D2.6 | yes | tests/sverif.rs::fresh_welch_f64, fresh_welch_f32 (4 points: mpmath direct sum and scipy; welch_u value bits equal welch) |
 | D2.7 | yes | tests/sverif.rs::fresh_cross_family_f64, fresh_cross_family_f32: 3 fresh points (tests/sverif/generated/fresh_points.tsv, route O gen_cross.py) |
@@ -41,123 +41,124 @@ Scope of this run: the run had a limit of 40 minutes, so many statements were no
 | D2.12 | yes | tests/sverif.rs::fresh_uneven_f64, _f32 (terms 3 and 4, fit_mean 1 and 0, weighted) |
 | D2.13 | yes | tests/sverif.rs::fresh_lomb_scargle_fast_f64, fresh_lomb_scargle_fast_f32: 3 fresh points against the weighted least-squares oracle; bound 1e-5 (f64), 5e-3 (f32) as the fast form is an approximation |
 | D2.14 | yes | tests/sverif.rs::fresh_uneven_f64, _f32 (4 points vs mpmath betainc) |
-| D2.15 | SKIPPED | tone_frequency part holds: fresh_tone_f64, fresh_tone_f32 (4 points incl. -0.4999 and 0.5-2^-12); naff not checked |
+| D2.15 | yes | fresh_tone_f64/f32 pass; tests/tone.rs::naff_finds_two_tones_ten_bins_apart recovers two tones in strength order at 16 fresh setups within the naff spec bound (1e-3). |
 | D2.16 | yes | tests/sverif.rs::fresh_drw_formulas (12 points, mpmath) |
-| D2.17 | SKIPPED | drw_log_likelihood has 3 fresh points (fresh_structure_function_and_drw_likelihood_f64/f32, dense matrix oracle of gen_drw.py); drw_fit_mean and drw_simulate not checked |
-| D2.18 | SKIPPED | not checked in this run (time limit) |
-| D2.19 | SKIPPED | structure_function has 3 fresh points (fresh_structure_function_and_drw_likelihood_f64/f32); the constant-series -2v check, interpolated_cross_correlation and discrete_correlation not checked |
-| D2.20 | SKIPPED | not checked in this run (time limit) |
-| D2.21 | SKIPPED | not checked in this run (time limit) |
-| D3.1 | SKIPPED | range ends called in d3_1_range_ends_of_the_scratch_and_option_limits: terms 0, 1, 4, 5, count 1 and 2 of fast_scratch_len, welch overlap n-1 and n; the other range_note limits not called |
+| D2.17 | SKIPPED | Recheck: fresh_structure_function_and_drw_likelihood_f64/f32 pass. tests/drw.rs::fit_mean_equals_the_dense_least_squares_mean and splitmix_and_first_simulated_values_match_the_oracle pass on fixtures. Fresh fit_mean and simulate oracle rows are still absent. F4. |
+| D2.18 | SKIPPED | Recheck: tests/drw.rs::power_is_a_bending_power_law_and_laws_agree_far_from_the_bend passes. It checks closure, bend and asymptotes; independent fresh oracle rows for both laws remain absent. F4. |
+| D2.19 | SKIPPED | Recheck: fresh structure_function tests and tests/lightcurve.rs::constant_series_gives_minus_two_noise_variance pass. Interpolated and discrete correlation identity tests pass, but fresh direct-sum oracle rows remain absent. F4. |
+| D2.20 | SKIPPED | Recheck: frames::exact_uncertainties_match_impulse_sums_and_values_have_identical_bits and the Welch, multitaper, uneven and tone Monte Carlo tests pass. DRW tests use finite differences; no Monte Carlo audit for every nonlinear _u form. F4. |
+| D2.21 | SKIPPED | Recheck: the generator and 46 active SVERIF tests pass, including F1 at 8 eps. No complete per-function measured-error table exists for both types. F4. |
+| D3.1 | SKIPPED | Recheck: d3_1_range_ends_of_the_scratch_and_option_limits and taper::bandwidth_boundaries_and_singleton pass. No complete limit-to-test matrix for all range_note clauses. F4. |
 | D3.2 | yes | tests/sverif.rs::d3_2_nonfinite_floats_name_the_argument: NaN, +inf, -inf for kaiser, dpss, polar, false_alarm_probability, drw_covariance, drw_power (6 of 12+ functions) |
-| D3.3 | SKIPPED | not checked in this run (time limit) |
-| D3.4 | SKIPPED | multitaper with x = 1e200 gives Overflow (d3_4_overflow_is_returned_for_a_result_that_does_not_fit); noise_bandwidth zero sum gives InvalidInput (spec says nonzero sum); multitaper_f_test and dpss Overflow calls not made |
+| D3.3 | SKIPPED | Recheck: uneven::no_input_panics, welch::extreme_finite_inputs_return_overflow_without_panics and frames::all_zero_windows_gaps_and_extreme_values_return_errors_without_panics pass. Subnormal/MAX cases for every float argument remain absent. F4. |
+| D3.4 | SKIPPED | Recheck: d3_4_overflow_is_returned_for_a_result_that_does_not_fit and drw::overflow_when_the_variance_underflows_to_zero pass. Zero-sum bandwidth is an input error per spec. No public-call proof of dpss and multitaper_f_test overflow. F4. |
 | D3.5 | yes | tests/sverif.rs::d3_5_and_d3_6_length_and_input_errors |
 | D3.6 | yes | tests/sverif.rs::d3_5_and_d3_6_length_and_input_errors (kaiser(-1) names beta) |
 | D3.7 | yes | F2 closed: `Error::Write` doc says no function returns it (src/error.rs); tests/sverif.rs::f2_error_write_is_documented_as_unreachable. Before: no function of src/ returns `Error::Write`; `grep -rn "Error::Write\/Self::Write" src` -> only src/error.rs:44; tests/sverif.rs::f2_error_write_is_reachable |
-| D3.8 | SKIPPED | kaiser out unchanged is checked in d3_2_nonfinite_floats_name_the_argument; dpss, multitaper, lomb_scargle, structure_function not checked |
-| D3.9 | SKIPPED | not checked in this run (time limit) |
+| D3.8 | yes | Recheck: taper::invalid_inputs_name_the_argument_and_preserve_outputs, multitaper::invalid_inputs_name_arguments_and_leave_power_unchanged, uneven::errors_name_the_argument and lightcurve::structure_function_errors_leave_outputs pass; each compares sentinel outputs. |
+| D3.9 | SKIPPED | Recheck: frames::analytic_harmonics_at_other_odd_and_even_lengths passes for 3, 5, 7, 12, 31, 64. The fresh generator covers 3, 10, 31, 64; no oracle replay of neighbouring 127, 128, 129 lengths for both functions. F4. |
 | D3.10 | yes | tests/sverif.rs::d3_10_one_point_windows_are_one_and_symmetric_halves_match (6 kinds, both symmetries; halves equal bits for n 2, 7, 64, 129) |
-| D3.11 | SKIPPED | not checked in this run (time limit) |
+| D3.11 | SKIPPED | Recheck: cross::one_segment_and_short_inputs_give_errors confirms the x error; fresh_cross_family_f64/f32 pass. A zero-Pxx/Pyy bin assertion is still absent. F4. |
 | D3.12 | yes | tests/sverif.rs::d3_12_polar_of_zero_and_negative_variance |
 | D3.13 | yes | tests/sverif.rs::d3_13_false_alarm_limits_and_samples (limits 1 and 0; samples <= 2 terms + fit_mean gives Length naming samples, not InvalidInput; terms 0 and 5 name options) |
-| D3.14 | SKIPPED | not checked in this run (time limit) |
-| D3.15 | SKIPPED | not checked in this run (time limit) |
-| D3.16 | SKIPPED | not checked in this run (time limit) |
-| D3.17 | SKIPPED | not checked in this run (time limit) |
-| D3.18 | SKIPPED | not checked in this run (time limit) |
-| D3.19 | SKIPPED | drw tau and std_dev of 0 or negative give an error (d3_19_drw_rejects_bad_parameters); the name of the argument and the time order are not checked |
-| D3.20 | SKIPPED | not checked in this run (time limit) |
+| D3.14 | yes | Recheck: tests/uneven.rs::errors_name_the_argument asserts frequencies for unequal steps, singleton, descending and zero-step grids; passes. |
+| D3.15 | SKIPPED | Recheck: existing f32 fixture replays and fast_f32_runs pass. Extreme finite Welch/frame tests use f64; the requested f32::MAX and large-offset accuracy cases remain absent. F4. |
+| D3.16 | SKIPPED | Recheck: fresh_tone_f64/f32 pass at -0.4999, zero and 0.5-2^-12. tests/tone.rs tests separated tones only. The close-tone documentation check remains absent. F4. |
+| D3.17 | SKIPPED | Recheck: std_dev error tests in frames, Welch, multitaper, uneven and tone pass. A single broadcast-versus-array comparison for every applicable function remains absent. F4. |
+| D3.18 | yes | Recheck: frames::inverse_recovers_covered_samples_at_other_sizes passes for both types and three hops; input_errors_name_arguments_and_preserve_output and all_zero_windows_gaps_and_extreme_values_return_errors_without_panics check invalid hops and uncovered samples. |
+| D3.19 | SKIPPED | Recheck: drw::every_limited_argument_has_an_error and likelihood_fit_and_simulation_reject_invalid_arguments pass, including repeated/descending times. These assertions do not check each argument name. F4. |
+| D3.20 | SKIPPED | Recheck: lightcurve::structure_function_errors_leave_outputs checks repeated/negative edges, negative std_dev and unchanged outputs; passes. It does not assert each error argument name. F4. |
 | D4.1 | yes | tests/sverif.rs::d4_1_rectangular_is_one_and_hann_overlap_adds_to_a_constant |
 | D4.2 | yes | tests/sverif.rs::d4_2_kaiser_properties |
 | D4.3 | yes | tests/sverif.rs::d4_3_dpss_tapers_are_orthonormal_and_ratios_fall |
 | D4.4 | yes | tests/sverif.rs::d4_4_to_d4_8_welch_and_cross_properties (Parseval, one rectangular segment) |
-| D4.5 | SKIPPED | not checked in this run (time limit) |
-| D4.6 | SKIPPED | welch power times 4 for a scale of 2 and coherence of a scaled copy is 1 (d4_4_to_d4_8_welch_and_cross_properties); coherence of two different scalings not compared |
-| D4.7 | SKIPPED | coherence in [0, 1], 1 for a scaled copy and transfer_h1 equals transfer_h2 (d4_4_to_d4_8_welch_and_cross_properties); a delayed copy not checked |
-| D4.8 | SKIPPED | cross_spectrum(x, x) is real and equals welch (d4_4_to_d4_8_welch_and_cross_properties); the phase of a delay not checked |
-| D4.9 | SKIPPED | real part equals input (d4_9_analytic_real_part_is_input, n 3 to 100); orthogonality and spectrum not checked |
-| D4.10 | SKIPPED | not checked in this run (time limit) |
-| D4.11 | SKIPPED | not checked in this run (time limit) |
-| D4.12 | SKIPPED | not checked in this run (time limit) |
-| D4.13 | SKIPPED | range [0, 1], shift of t, constant added, order of frequencies (d4_13_and_d4_14_lomb_scargle_properties); the pure sinusoid peak not checked |
+| D4.5 | SKIPPED | Recheck: welch::density_obeys_parseval_and_spectrum_has_the_window_gain passes for six sizes. No white-noise interior-bin density test for Welch; the multitaper noise test does not prove this statement. F4. |
+| D4.6 | SKIPPED | Recheck: d4_4_to_d4_8_welch_and_cross_properties and cross::scaled_copy_has_unit_coherence_and_the_gain pass. No comparison of coherence before and after two independent scalings. F4. |
+| D4.7 | SKIPPED | Recheck: the cross module tests pass for scaled copies and delayed transfer_h1. No delayed-copy coherence and H1/H2 equality assertion together. F4. |
+| D4.8 | SKIPPED | Recheck: cross::delay_gives_negative_linear_phase and self_cross_spectrum_is_welch pass. The delay test calls transfer_h1 only; delayed cross_spectrum phase is not asserted. F4. |
+| D4.9 | SKIPPED | Recheck: d4_9_analytic_real_part_is_input and frames::analytic_harmonics_at_other_odd_and_even_lengths pass. No general orthogonality and negative-frequency spectrum assertions. F4. |
+| D4.10 | SKIPPED | Recheck: frames::inverse_recovers_covered_samples_at_other_sizes passes with positive windows. A constant overlap-add window case is not in that test. F4. |
+| D4.11 | SKIPPED | Recheck: fresh_multitaper_family_f64/f32 and multitaper noise tests pass. No one-taper closure and adaptive-weight bound assertions. F4. |
+| D4.12 | SKIPPED | Recheck: multitaper::f_test_is_large_at_a_line_and_scale_free passes. It does not test zero at an absent line or monotonicity at a fixed residual. F4. |
+| D4.13 | SKIPPED | Recheck: d4_13_and_d4_14_lomb_scargle_properties passes for range, shifts and frequency order. A pure-sinusoid unit-peak assertion is still absent. F4. |
 | D4.14 | yes | tests/sverif.rs::d4_13_and_d4_14_lomb_scargle_properties (non-increasing in power and samples, in [0, 1]) |
-| D4.15 | SKIPPED | not checked in this run (time limit) |
+| D4.15 | SKIPPED | Recheck: tone::property_sizes_and_frequencies and fresh_tone_f64/f32 pass. Modulation/conjugation metamorphic comparisons are absent. F4. |
 | D4.16 | yes | tests/sverif.rs::d4_16_drw_properties |
-| D4.17 | SKIPPED | not checked in this run (time limit) |
-| D4.18 | SKIPPED | not checked in this run (time limit) |
-| D4.19 | SKIPPED | not checked in this run (time limit) |
-| D4.20 | SKIPPED | welch_u only: fresh_welch_* compare value bits and zero std_dev; other _u functions not checked |
+| D4.17 | yes | Recheck: tests/drw.rs::power_integrates_to_the_variance passes. The one-sided power is integrated on its nonnegative domain with an arctangent grid and a closed-form tail check, within 1e-6. |
+| D4.18 | SKIPPED | Recheck: drw::simulation_is_repeatable_and_a_prefix_of_a_longer_one checks bits; simulated_moments_agree_with_the_model checks 4000 seeds. Long-series empirical moments remain unchecked. F4. |
+| D4.19 | SKIPPED | Recheck: drw likelihood fixtures, dense fresh oracle tests and simulated moments pass. None compares likelihood over tau/std_dev around the true model on average. F4. |
+| D4.20 | SKIPPED | Recheck: Welch, frames, multitaper, uneven and tone uncertainty bit/zero tests pass. No complete zero-and-bit audit of the DRW _u forms. F4. |
 | D4.21 | yes | `cargo tree --offline -e normal` -> one dependency, libm v0.2.16 (other platforms not checked) |
 | D5.1 | yes | capi/include header names: analytic_signal, stft, welch*, multitaper*, lomb_scargle*, tone, naff, drw_*, excess_variance, correlation_interval, structure_function, cross_* and the others; 104 `rm_spectralest_` names incl. `_f32` twins |
-| D5.2 | SKIPPED | not checked in this run (replay tests not read; binding scripts not run) |
-| D5.3 | SKIPPED | not checked in this run (replay tests not read; binding scripts not run) |
-| D5.4 | SKIPPED | not checked in this run (replay tests not read; binding scripts not run) |
+| D5.2 | yes | Recheck: capi/src/boundary.rs maps input=1, length=2, overflow=3, internal=5 and validates null buffers as 4. Detail has argument[64], reason[256]. capi/tests/boundary.rs checks status, kind and nonempty detail text. |
+| D5.3 | yes | Recheck: capi/tests/boundary.rs::null_lengths_alignment_aliases_and_enums_are_checked checks null data/staging with nonzero length, returns status 4 and does not crash. |
+| D5.4 | SKIPPED | Recheck: capi cross/lightcurve fixture tests, Python C replays and gate C smoke run. They do not establish replay of every fixture in both precisions for every C export. F4. |
 | D5.5 | yes | `grep -n "^export function" wasm/js/index.d.ts` lists every name of the statement, and periodogram, crossSpectrum, coherence, transferH1, transferH2, crossSpectrumScratchLen |
-| D5.6 | SKIPPED | not checked in this run (replay tests not read; binding scripts not run) |
-| D5.7 | SKIPPED | not checked in this run (replay tests not read; binding scripts not run) |
+| D5.6 | SKIPPED | Recheck: wasm lightcurve/cross Node tests exercise input errors. No test triggers every reachable error kind and checks argument/reason. F4. |
+| D5.7 | SKIPPED | Recheck: wasm/tests/cross.mjs and lightcurve.mjs replay cross and DRW rows. package.mjs checks packaging. No complete core fixture replay is shown by those scripts. F4. |
 | D5.8 | yes | go/*.go define window, cross, drw, frames, lightcurve, multitaper, taper, tone, uncertainty, uneven, welch functions; go/go.mod has no `require` |
-| D5.9 | SKIPPED | not checked in this run (replay tests not read; binding scripts not run) |
-| D5.10 | no | F3: go/cgo/spectralestcgo.go has no Periodogram, CrossSpectrum, Coherence, TransferH1, TransferH2, CrossSpectrumScratchLen, Drw*, BendingPowerLaw, BrokenPowerLaw, StructureFunction, InterpolatedCrossCorrelation, DiscreteCorrelation, ExcessVarianceOf, CorrelationIntervalOf; tests/sverif.rs::f3_cgo_binds_the_functions_of_pure_go |
-| D5.11 | SKIPPED | not checked in this run (replay tests not read; binding scripts not run) |
+| D5.9 | yes | Recheck: go/spectralest_test.go::TestErrors checks all four concrete types, errors.As, errors.Is through wrapping, and text. The gate runs Go tests. |
+| D5.10 | yes | F3 closed: `f3_cgo_binds_the_functions_of_pure_go` passes for every listed function and F32 twin. Error parity is tested by `TestCgoCrossDrwLightErrorsF64/F32`. |
+| D5.11 | yes | Recheck: go/cgo TestCgoAgreesWithPureGoOnTheFixturesF64/F32, TestCgoAgreesWithPureGoOnOtherInputsF64/F32 and TestCgoCrossAndDrwFixturesF64/F32 compare cgo, pure Go and fixture values; the gate runs them. |
 | D5.12 | yes | `grep -ho "^def [a-z]"` over python/pyrmathspectralest/*.py lists every name of the statement incl. drw_* |
-| D5.13 | SKIPPED | not checked in this run (replay tests not read; binding scripts not run) |
-| D5.14 | SKIPPED | not checked in this run (replay tests not read; binding scripts not run) |
-| D5.15 | SKIPPED | not checked in this run (replay tests not read; binding scripts not run) |
+| D5.13 | yes | Recheck: Python test_error_fields and test_overflow_is_overflow_error pass. A direct make_error probe for input, length, overflow, null and internal reports: make_error: 5 kinds pass. All preserve kind/name/reason; overflow also inherits OverflowError. |
+| D5.14 | SKIPPED | Recheck: python/tests/test_package.py::test_uncertainty_bits checks all six transform wrappers against Rust bits. The current Node replay scripts do not cover every optional stdDev path. F4. |
+| D5.15 | SKIPPED | Recheck: cgo synthetic comparisons, Python Rust-bit comparisons and C/wasm module replays run. No shared fresh point per function across all five interfaces. F4. |
 | D5.16 | yes | task text: absent bindings are not findings; F3 is open for the owner to drop if a row adds the cgo functions |
-| D6.1 | SKIPPED | doc read of each public item not done in this run |
-| D6.2 | SKIPPED | doc read of each public item not done in this run |
-| D6.3 | SKIPPED | doc read of each public item not done in this run |
-| D6.4 | SKIPPED | doc read of each public item not done in this run |
+| D6.1 | SKIPPED | Recheck: RUSTDOCFLAGS="-D missing_docs -D warnings" cargo doc --offline --no-deps passes. This proves doc presence, not units/ranges/citations/f32 rules on every public item. F4. |
+| D6.2 | SKIPPED | Recheck: cargo doc passes and the module f32 tests pass. Neither command proves the text of every per-function f32 rule. That item audit remains incomplete. F4. |
+| D6.3 | no | F6: cargo test --offline --doc passes 52 examples, but src/complex.rs::Complex::new has no example. f6_complex_constructor_has_a_doc_example fails with that reason and remains ignored. Passing doctests alone do not prove per-function coverage. |
+| D6.4 | SKIPPED | Recheck: cargo doc and error-preservation tests pass. A per-item comparison of errors and output guarantees in every doc comment remains incomplete. F4. |
 | D6.5 | yes | `python3 -I tools/bibliography.py --check` -> bibliography: ok |
-| D6.6 | SKIPPED | doc read of each public item not done in this run |
-| D6.7 | SKIPPED | doc read of each public item not done in this run |
+| D6.6 | SKIPPED | Recheck: bibliography --check passes; docs/sources has only the CI template files. The registered papers are not retained, so the per-formula source-text audit remains unavailable offline. F4. |
+| D6.7 | no | F6: public-name scan finds drw_covariance absent from both README.md and CHANGELOG.md, among other names. f6_readme_and_changelog_list_the_public_drw_covariance fails with F6: missing drw_covariance; ignored pending repair. |
 | D6.8 | yes | `grep -rIn '/home/\//Users/' src capi wasm go python spec docs README.md CHANGELOG.md tools tests` -> only the pattern text in docs/sverif/dod.md and tools/check_pages.py |
-| D6.9 | SKIPPED | doc read of each public item not done in this run |
+| D6.9 | yes | Recheck: sampled the short error doc, PLAN.md Design sentences and this report. The report uses short sentences. Style remains advisory. |
 | D7.1 | yes | `grep -n 'ricemath' tools/oracle/*.py` -> no output |
 | D7.2 | yes | tests/fixtures/ holds cross.tsv, drw.tsv, values.tsv, MANIFEST; the gate checks the MANIFEST |
-| D7.3 | SKIPPED | not checked in this run (time limit) |
+| D7.3 | SKIPPED | Recheck: existing module tests and the fresh-point suite pass unchanged route tolerances. No complete comparison of each test constant to its spec validation clause. F4. |
 | D7.4 | yes | `grep -rn '#\[ignore' tests/ src/ capi/ wasm/` -> one hit with a reason (tests/bench_welch.rs:8); the ignored tests of tests/sverif.rs have reasons |
 | D7.5 | yes | `grep -rn '#\[allow' src tests capi` -> no output |
-| D7.6 | SKIPPED | not checked in this run (time limit) |
-| D7.7 | SKIPPED | not checked in this run (time limit) |
-| D7.8 | SKIPPED | not checked in this run (time limit) |
-| D7.9 | yes | `TMPDIR=<folder outside the work tree> tools/gate.sh` -> exit 0, last line GATE GREEN (the gate failed once with TMPDIR inside the work tree: the package test finds the unpacked crate in the workspace; with the temporary folder outside the repository it is green) |
+| D7.6 | yes | Recheck: script resolves every spec validation.test path and fn name; zero unresolved targets. Focused module tests and gate execute the named suites. |
+| D7.7 | yes | Recheck: fixture column counts match every explicit spec count: windows 60, kaiser/tone 15, Welch 32, DPSS 3+3, cross/coherence/H1/H2 each 24, STFT 2, analytic 4, multitaper variants each 2, Lomb 8, polar 12. |
+| D7.8 | SKIPPED | Recheck: new window_figures rows add route O. spec/window_figures.yaml and naff.yaml still list only P routes; independent oracle availability and route classification need an explicit function audit. F4. |
+| D7.9 | yes | Recheck: tools/gate.sh exits 0; last line GATE GREEN. Run-local temporary and cache folders were used, with the temporary package workspace and npm cache setup in the gate section. |
 
 ## Findings
 
 | Id | Grade | Statement | Proof |
 |---|---|---|---|
-| F1 | C | D2.2, D2.21 | `kaiser(20.0, out of 64)`: at one point of the window the oracle (mpmath I0 ratio, exact r) gives 0.8188040362574369 and the crate gives 0.818804036257434 (2.9e-15, 13 eps; the fixture route allows 8 eps). scipy is 1.6e-15 from the oracle at the worst point. Test `f1_kaiser_large_beta_meets_the_route_tolerance`. Other points (beta 0.5, 2.5, 8.6) pass at 8 eps; f32 passes. |
-| F2 | B | D3.7 | `grep -rn "Error::Write\|Self::Write" src` returns only src/error.rs:44 (the Display line). No public function returns the variant, and its doc says "The writer that the caller gave reported an error" with no writer in the API. Fixed in SVERIF-FIX-3: the doc now says so; test `f2_error_write_is_documented_as_unreachable`. |
-| F3 | C | D5.10 | go/cgo/spectralestcgo.go defines no Periodogram, CrossSpectrum, Coherence, TransferH1, TransferH2, CrossSpectrumScratchLen, Drw*, BendingPowerLaw, BrokenPowerLaw, StructureFunction, InterpolatedCrossCorrelation, DiscreteCorrelation, ExcessVarianceOf or CorrelationIntervalOf; Go pure and the C header have them. Not known whether an open row adds them (D5.16): the owner can drop this finding. Test `f3_cgo_binds_the_functions_of_pure_go`. |
-| F4 | B | all SKIPPED | The statements still marked SKIPPED in the table: not checked. SVERIF-FIX-3 closed D2.7, D2.8, D2.11, D2.13, D4.1, D4.3, D4.4, D4.14 and D4.16, and part of D2.17, D2.19, D3.1, D3.4, D4.6, D4.7, D4.8 and D4.13. Group finding. |
-| F5 | B | D1.9 | PLAN.md says `correlation_interval` is still to do and `drw` is "Rust only for now"; the C header, wasm, Go and Python bind them and `correlation_interval` is in src/lightcurve.rs and in spec. Doc drift. |
+| F1 | closed (was C) | D2.2, D2.21 | f1_kaiser_large_beta_meets_the_route_tolerance passes at the original 8 eps bound after the Kaiser fix. No tolerance changed. D2.21 still has separate coverage gaps under F4. |
+| F2 | closed (was B) | D3.7 | f2_error_write_is_documented_as_unreachable passes. src/error.rs says no function returns this reserved variant. |
+| F3 | closed (was C) | D5.10 | f3_cgo_binds_the_functions_of_pure_go passes for the complete name list and F32 twins. The cgo fixture, value and error-parity tests also run in the gate. |
+| F4 | B (open) | all SKIPPED | Rechecked the available tools, regenerated fresh oracle points, read the module tests and ran them. The remaining gaps are explicit in each SKIPPED row. These are missing proofs, without a known failing numerical test. No ignored test is assigned to F4. |
+| F5 | closed (was B) | D1.9 | PLAN.md Functions lists correlation_interval as implemented and says C, wasm, Go and Python bind drw/lightcurve. The stale wording is gone on the assigned base. |
+| F6 | B (open) | D6.3, D6.7 | README.md and CHANGELOG.md omit drw_covariance, among other public names. Complex::new has no doc example. Both f6_ reproducers fail in less than 0.01 seconds and remain ignored with reason F6. No product code or public lists were repaired. |
 
-Not findings (checked, hold): `welch_u` value bits equal `welch`, and a zero `std_dev` gives zero uncertainty, at 4 fresh points in f64 and f32. `false_alarm_probability` with `samples` not above `2 terms + fit_mean` gives `Error::Length` naming `samples` (the dod text says an error naming `samples`, so it holds).
+## Commands and fresh points
 
-## Ignored tests
+The assigned base is 07b975e914e103e9768aa061925dc36ca84acf4c. The focused command is `cargo test --offline --test sverif`.
+Before the new checks: 44 passed, 0 failed, 0 ignored. After generation: 46 active tests pass. The two F6 reproducers are the only ignored tests.
+The module command adds `--test drw --test frames --test lightcurve --test cross --test uneven --test tone --test taper --test welch --test multitaper`: 141 tests pass in total, including the 46 SVERIF tests.
+`cargo test --offline --test sverif f6_readme_and_changelog_list_the_public_drw_covariance -- --ignored` fails with `F6: missing drw_covariance`. This is the open documentation finding, not a numerical failure.
 
-`cargo test --offline --test sverif`: 26 passed, 0 failed, 3 ignored. Each ignored test names its finding.
+`python3 -I -c 'import mpmath'` succeeds. `python3 -I tools/sverif/fresh_points.py` completes using mpmath 1.3.0, numpy 2.3.5 and scipy 1.16.3. The generator imports gen_fixtures, gen_cross and gen_drw from tools/oracle and never calls the crate.
+The generated table now has 112 rows. Three new window_figures rows use exact binary inputs and mpmath sums. The original fresh inputs and all bounds are unchanged. fresh_points_are_not_fixtures passes.
+`cargo llvm-cov --offline --test sverif --summary-only` succeeds: 88.55% line coverage for that suite. Coverage is not correctness evidence.
+`RUSTDOCFLAGS="-D missing_docs -D warnings" cargo doc --offline --no-deps` succeeds. `cargo test --offline --doc`: 52 passed.
 
-`cargo test --offline --test sverif -- --ignored`:
-```
-test f3_cgo_binds_the_functions_of_pure_go ... FAILED   (go/cgo lacks Periodogram)
-test f1_kaiser_large_beta_meets_the_route_tolerance ... FAILED   (kaiser ["20.0", "64"]: 0.818804036257434 != 0.8188040362574369)
-test f2_error_write_is_reachable ... FAILED   (no function returns Error::Write)
-test result: FAILED. 0 passed; 3 failed; 0 ignored
-```
+## Tools and source limits
 
-## Fresh points
+- `cargo public-api --version` still fails: no such command. The spec/public-name audit is used instead.
+- Installed scipy was called again. Import of astropy.timeseries fails: no module named astropy. No outside source was fetched.
+- The registered paper files are still absent from docs/sources. No paper text or unsupported oracle digits were invented.
+- The gate runs C, wasm, Go and Python checks. Their passing results do not close the per-function gaps listed under D5.
 
-`tools/sverif/fresh_points.py` (route O: mpmath, numpy least squares; route X: scipy 1.16.3 installed, mpmath 1.3.0) wrote 76 rows in tests/sverif/generated/fresh_points.tsv for cosine_window, kaiser, dpss, polar, welch, stft, analytic_signal, lomb_scargle, false_alarm_probability, tone and three drw formulas. The script drops each point that is in tests/fixtures/ after rounding to f32. For cosine_window, dpss and analytic_signal the oracle value is the scipy value (the same route as the fixtures), so route O and route X are the same there. The f32 run uses only points whose numbers are exact in f32. No network was used.
+## Gate
 
-## Tools that were missing
+The first run used the required local TMPDIR and cache and stopped at crate packaging. Cargo treated the unpacked crate as a member of the outer workspace.
+The retry uses a temporary `target/sverif-tmp/Cargo.toml` with `[workspace]`, `members = ["pkg-test-*/unpacked/ricemath-spectral-est-*"]` and `resolver = "3"`. This isolates package tests from the outer workspace. It changes no repository configuration. The metadata probe passes.
+The retry command is `mkdir -p target/sverif-tmp target/sverif-cache && TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh`.
+The next retry reached wasm packaging, where npm used an unwritable default cache. Export `npm_config_cache="$PWD/target/sverif-cache/npm"` before the command above. The Node package probe then passes both tests. Final result: exit 0. Last line: `GATE GREEN`. All active SVERIF tests pass; the two F6 reproducers remain ignored with reasons.
 
-- SKIPPED: `cargo public-api` is not installed; the API list was the `pub` items of src/ against the spec `functions` lists.
-- SKIPPED: coverage. `cargo llvm-cov` is installed, but it was not run (time); coverage is not correctness evidence.
-- SKIPPED: upstream source tree (`--upstream-src`) not used; the installed scipy was used for route X. astropy was not used.
-- SKIPPED: papers of PROVENANCE.md (not kept in docs/sources/), as in dod.md.
-- SKIPPED: the replay tests of the bindings (capi/tests, go/*_test.go, python/tests) were listed, not read for coverage of each function and error variant (D5).
-
-SVERIF: C 2026-12-26 5c8a15dd4d73a61189f5981c537026aee5f9ce75
+SVERIF: B 2026-12-26 07b975e914e103e9768aa061925dc36ca84acf4c

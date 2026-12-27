@@ -1,30 +1,76 @@
-KEY_TAIL: SVERIF-FIX-1-KAISER-LARGE-BETA
-TITLE: Spectralest SVERIF fix 1: kaiser accuracy for beta above 14
+KEY_TAIL: SVERIF-FIX-R2-1-TAPER-AND-FRAMES
+TITLE: Spectralest SVERIF recheck fix 1: complete taper and frame checks
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F1 of docs/sverif/report.md. `kaiser(20.0, 64 points)` is 13 eps from the mpmath I0 oracle (2.9e-15 at one point); the fixture route allows 8 eps. The cause to check: the large-argument branch of `log_i0` in src/taper.rs gives a log of absolute error about eps times the log, and `exp` of the difference keeps that error. Turn on the ignored test `f1_kaiser_large_beta_meets_the_route_tolerance` in tests/sverif.rs (remove its `#[ignore]` and set the bound of `windows_and_kaiser` back to 8 eps for every beta). Files it may change: src/taper.rs, tests/taper.rs, tests/sverif.rs, spec/kaiser.yaml (state the tolerance for beta above 14), docs/methods/taper.md. Do not change tests/fixtures/. Pass when: `tools/gate.sh` exits 0, its last line is `GATE GREEN`, and `cargo test --offline --test sverif` passes with F1 not ignored.
+TEXT: Finding F4. Close D1.13, D2.20, D2.21, D3.1, D3.3, D3.4, D3.9, D3.15, D3.17, D4.9, D4.10, D4.20 (taper and frames parts). Test each missing taper range and overflow path. Add direct/FFT neighbouring-size oracle cases, analytic orthogonality and spectrum checks, constant overlap-add closure and broadcast checks. Ignored tests to turn on: none; add the missing proofs. Keep any failing test ignored with its finding id. Each new test runs in under 5 seconds; each suite in under 1 minute.
+Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md.
+Limits: tests only.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given beta 20 and 64 points, when `kaiser` runs in f64, then each value is within 8 eps of the mpmath I0 ratio (test: tests/sverif.rs, `f1_kaiser_large_beta_meets_the_route_tolerance`).
-2. Given the 15 kaiser fixture rows, when tests/taper.rs runs in f64 and f32, then all rows still pass.
-3. Given beta 14, 20, 50 and 700 and a length of 2 to 65, when `kaiser` runs, then each value is finite, in 0 to 1, symmetric by bits and 1 at the centre (test: tests/taper.rs).
+1. Given the taper and frame spec limits, when tests/sverif.rs calls both types at boundary and extreme inputs, then each call meets the spec bound or returns the named error without panic or silent NaN.
+2. Given fresh lengths 127, 128 and 129 and an even zero-DC signal, when tests/sverif.rs compares the oracle and spectrum, then direct/FFT values meet the route bounds, the analytic parts are orthogonal and no negative-frequency power remains.
+3. Given constant overlap-add windows and zero or broadcast uncertainties, when tests/sverif.rs runs, then inverse closure, value bits, zero spreads and broadcast-array equality hold; the report records the per-function error bounds.
 
-KEY_TAIL: SVERIF-FIX-2-CGO-CROSS-DRW-LIGHT
-TITLE: Spectralest SVERIF fix 2: bind the cross-spectrum, drw and light-curve functions in go/cgo
+KEY_TAIL: SVERIF-FIX-R2-2-WELCH-CROSS-MULTITAPER
+TITLE: Spectralest SVERIF recheck fix 2: complete Welch, cross and multitaper checks
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F3 of docs/sverif/report.md. go/cgo/spectralestcgo.go binds none of Periodogram, CrossSpectrum, Coherence, TransferH1, TransferH2, CrossSpectrumScratchLen, the Drw* functions, BendingPowerLaw, BrokenPowerLaw, StructureFunction, InterpolatedCrossCorrelation, DiscreteCorrelation, ExcessVarianceOf and CorrelationIntervalOf, which Go pure and the C library have. If an open row already adds them, close this row as done. Turn on the ignored test `f3_cgo_binds_the_functions_of_pure_go` in tests/sverif.rs. Files it may change: go/cgo/, tests/sverif.rs. Keep the Go steps of tools/gate.sh green and the module free of `require`. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: Finding F4. Close D1.13, D2.20, D2.21, D3.1, D3.3, D3.4, D3.11, D3.15, D3.17, D4.5-D4.8, D4.11, D4.12, D4.20 (these modules). Add the missing Welch noise-density, independent scaling, delayed coherence/cross phase, zero-bin, one-taper and adaptive-bound tests. Check the F-test at zero and rising line amplitude with fixed residual. Ignored tests to turn on: none; add the missing proofs. Keep any failing test ignored with its finding id. Each new test runs in under 5 seconds; each suite in under 1 minute.
+Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md.
+Limits: tests only.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given go/cgo/spectralestcgo.go, when it is read, then it defines each function name listed in the TEXT, with an F32 twin where the file has F32 twins (test: tests/sverif.rs, `f3_cgo_binds_the_functions_of_pure_go`).
-2. Given the fixtures of cross.tsv and drw.tsv, when the cgo test replays them, then cgo and Go pure agree within the spec tolerance (test: go/cgo/spectralestcgo_test.go).
-3. Given a bad argument, when a cgo function of this row is called, then it gives the same error type and argument name as Go pure.
+1. Given fixed-seed noise, independent scalings and delayed copies, when tests/sverif.rs runs, then Welch density, coherence, H1/H2 equality and cross-spectrum phase meet their spec bounds.
+2. Given one taper, adaptive tapers and a line with fixed residual, when tests/sverif.rs runs, then the periodogram closure, adaptive spectrum bounds and F-test zero/monotonicity properties hold.
+3. Given both types, spec range ends, extreme inputs, zero spectral bins and broadcast or zero uncertainties, when tests/sverif.rs runs, then results, named errors, uncertainty values and bits meet each spec; the report lists measured errors.
 
-KEY_TAIL: SVERIF-FIX-3-ERROR-WRITE-AND-DOCS
-TITLE: Spectralest SVERIF fix 3: Error::Write path, PLAN.md drift and the SKIPPED statements
+KEY_TAIL: SVERIF-FIX-R2-3-UNEVEN-AND-TONE
+TITLE: Spectralest SVERIF recheck fix 3: complete uneven and tone checks
 SIZE: m
 DEPENDS_ON: none
-TEXT: Findings F2, F4 and F5 of docs/sverif/report.md. F2: `Error::Write` is returned by no function of src/; either document it as unreachable in its doc comment (src/error.rs) and in spec, or add the path. Turn on the ignored test `f2_error_write_is_reachable` in tests/sverif.rs only if a path is added; else replace it by a test that reads the doc line. F5: PLAN.md says `drw` and `lightcurve` are not re-exported, `drw` is "Rust only for now" and `correlation_interval` is still to do; fix PLAN.md. F4: write tests in tests/sverif.rs for the SKIPPED statements of the report: fresh points for periodogram, cross_spectrum, coherence, transfer_h1, transfer_h2, multitaper, multitaper_adaptive, multitaper_f_test, lomb_scargle_fast, structure_function, drw_log_likelihood (route O from tools/oracle/gen_cross.py and gen_drw.py by `tools/sverif/fresh_points.py`), the range ends of D3.1, Overflow calls of D3.4 and the properties of D4. Files it may change: src/error.rs, spec/, PLAN.md, tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md. Each new test runs in under 5 seconds. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: Finding F4. Close D1.13, D2.20, D2.21, D3.1, D3.3, D3.15-D3.17, D4.13, D4.15, D4.20 (uneven and tone parts). Check f32 large-offset Lomb accuracy, a pure-sinusoid unit peak, modulation and conjugation of tones, close-tone documentation and broadcast uncertainties. Complete the type and range matrix for these modules. Ignored tests to turn on: none; add the missing proofs. Keep any failing test ignored with its finding id. Each new test runs in under 5 seconds; each suite in under 1 minute.
+Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md.
+Limits: tests only.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given src/error.rs and spec/, when `Error::Write` is read, then its doc says that no function returns it, or a test shows a call that returns it.
-2. Given PLAN.md, when "Functions" is read, then it lists `correlation_interval` as done and says that C, wasm, Go and Python bind `drw` and `lightcurve`.
-3. Given tests/sverif/generated/fresh_points.tsv, when it is read, then it has at least 3 fresh points for each function of the list in the TEXT, and tests/sverif.rs replays them in f64 and f32 within the route tolerances.
-4. Given the SKIPPED statements of the report, when the report is made again, then each is yes or no with evidence.
+1. Given a pure uneven sinusoid and large-offset f32 samples, when tests/sverif.rs runs, then peak power and accuracy meet the Lomb spec bounds.
+2. Given near-edge, modulated and conjugated tones, when tests/sverif.rs runs, then frequencies meet the spec limit and the report cites the documented limit for close-tone separation.
+3. Given both types, range ends, extreme arguments and each uncertainty form, when tests/sverif.rs runs, then results or named errors are correct, broadcast arrays agree, zero uncertainties preserve value bits and measured errors are reported.
+
+KEY_TAIL: SVERIF-FIX-R2-4-DRW-AND-LIGHTCURVE
+TITLE: Spectralest SVERIF recheck fix 4: complete DRW and light-curve oracle checks
+SIZE: m
+DEPENDS_ON: none
+TEXT: Finding F4. Close D1.13, D2.17-D2.21, D3.1, D3.3, D3.17, D3.19, D3.20, D4.18-D4.20, D7.8 (these modules). Add three fresh oracle points each for fit_mean, simulate, both power laws and both correlations. Complete named-error, uncertainty and stochastic-property proofs for these modules. Ignored tests to turn on: none; add the missing proofs. Keep any failing test ignored with its finding id. Each new test runs in under 5 seconds; each suite in under 1 minute.
+Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md.
+Limits: tests only.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given at least three fresh points per missing function, when the generator and tests/sverif.rs run, then f32 and f64 match the permitted oracle within the route tolerances without fixture changes.
+2. Given invalid DRW parameters, time order or lag edges and broadcast uncertainties, when tests/sverif.rs runs, then each error names its argument, promised outputs stay unchanged and broadcast arrays agree.
+3. Given fixed-seed DRW series and every DRW uncertainty form, when tests/sverif.rs runs, then long-series moments, average likelihood ordering, uncertainty scatter, zero spreads and value bits satisfy the report statements and measured errors are listed.
+
+KEY_TAIL: SVERIF-FIX-R2-5-BINDING-COVERAGE
+TITLE: Spectralest SVERIF recheck fix 5: complete binding replay and error proofs
+SIZE: m
+DEPENDS_ON: none
+TEXT: Finding F4. Close D5.4, D5.6, D5.7, D5.14, D5.15. Complete C and wasm fixture replays, reachable wasm error kinds and optional JavaScript uncertainties. Drive one fresh point per function through Rust, C, wasm, Go and Python. Do not change binding implementations. Ignored tests to turn on: none; add the missing proofs. Keep any failing test ignored with its finding id. Each new test runs in under 5 seconds; each suite in under 1 minute.
+Files it may change: tests/sverif.rs, capi/tests/, wasm/tests/, go/cgo/spectralestcgo_test.go, python/tests/, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md.
+Limits: tests only.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given every applicable fixture row, when the C and wasm replay tests run, then both C precisions and wasm meet the route tolerances and report their replay counts.
+2. Given reachable wasm errors and every optional stdDev path, when wasm/tests runs, then each error preserves its kind, argument and reason and each uncertainty agrees with Rust.
+3. Given one shared fresh point per public function, when the binding replay tests run, then all five interfaces agree within the larger route tolerance and docs/sverif/report.md names each proof.
+
+KEY_TAIL: SVERIF-FIX-R2-6-DOCS-AND-SPEC-AUDIT
+TITLE: Spectralest SVERIF recheck fix 6: complete public lists and documentation audit
+SIZE: m
+DEPENDS_ON: none
+TEXT: Findings F4 and F6. Close D1.17, D6.1-D6.4, D6.6, D6.7, D7.3, D7.8. List every public function in README.md and CHANGELOG.md. Audit units, ranges, f32 rules, errors and output guarantees. Compare every test tolerance with its spec. Record upstream exclusions and oracle-route coverage. Read only permitted sources and retain explicit missing-source reasons. Change no algorithm or fixture. Turn on f6_readme_and_changelog_list_the_public_drw_covariance and f6_complex_constructor_has_a_doc_example in tests/sverif.rs. Add the missing constructor example. Keep any failing test ignored with its finding id. Each new test runs in under 5 seconds; each suite in under 1 minute.
+Files it may change: README.md, CHANGELOG.md, src/*.rs (doc comments only), spec/, tests/sverif.rs, docs/sverif/report.md, docs/bibliography/, docs/methods/, docs/missing-citations.txt, PROVENANCE.md.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given every public function name, when the enabled F6 test and the complete public-name audit run, then README.md and CHANGELOG.md list each name.
+2. Given each public item, when the doc audit and doctests run, then its tested example, units, valid range, f32 rule, errors, output guarantee and permitted source or explicit missing-citation reason are recorded in docs/sverif/report.md.
+3. Given each validation clause, upstream name and available oracle, when the audit in tests/sverif.rs runs, then test bounds do not exceed the spec, each exclusion has a scope reason and each applicable function has an independent oracle route.

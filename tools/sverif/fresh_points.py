@@ -444,6 +444,17 @@ def rows_drw_log_likelihood() -> None:
         add("drw_log_likelihood", [t, y, s, mean, sigma, tau], float(drwgen.dense_ll(case)))
 
 
+def rows_window_figures() -> None:
+    """Add fresh windows and their exact-sum figures (spec/window_figures.yaml)."""
+    for n, seed in ((7, 901), (19, 902), (41, 903)):
+        w = chance_list(seed, n, 0.25, 1.75)
+        values = [mp.mpf(v) for v in w]
+        total = sum(values)
+        gain = total / n
+        bandwidth = n * sum(v * v for v in values) / total**2
+        add("window_figures", [w], [float(gain), float(bandwidth)])
+
+
 def main() -> None:
     """Make every group of rows and write the file."""
     rows_cosine_window()
@@ -462,6 +473,7 @@ def main() -> None:
     rows_lomb_scargle_fast()
     rows_structure_function()
     rows_drw_log_likelihood()
+    rows_window_figures()
     version = f"{mp.__version__} upstream scipy {scipy.__version__}"
     today = dt.datetime.now(tz=dt.UTC).date()
     head = f"# generator: tools/sverif/fresh_points.py {today} mpmath {version}"
