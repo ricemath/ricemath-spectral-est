@@ -1731,3 +1731,5 @@ All 54 SVERIF tests also pass from an isolated working directory.
 The package-test build cache was cleared after it reused a binary with the old filesystem audit.
 The package archive was checked to contain the embedded-input version before this retry.
 Only build output was cleared. The gate command and package checks were not changed.
+The fresh unpacked-crate run passed all 212 tests. The later Go lint check also needs `XDG_CACHE_HOME="$PWD/target/sverif-cache"` because the default cache is read-only.
+The final command sets both XDG_CACHE_HOME and npm_config_cache. These are environment overrides only.
