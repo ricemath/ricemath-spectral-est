@@ -29,3 +29,4 @@ Gate rerun passed packaged-crate, no_std, Excel and Perl stages again. No additi
 C# build, formatting, and 17 binding tests passed on the rerun. Waiting for package replay and the last language checks.
 JavaScript package tests now pass. Gate reached Go and stopped because the staticcheck cache is read-only. Checking staticcheck with XDG_CACHE_HOME under target/ before the final rerun.
 Staticcheck passes with the writable cache. Started the full gate with npm, XDG and golangci-lint caches under target/.
+Final gate run passed early language packages and is through the Rust workspace tests. Cache permissions are now set for all Go check tools.
