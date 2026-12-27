@@ -8,15 +8,21 @@ use ricemath_spectral_est::cross::{
     coherence, cross_spectrum, cross_spectrum_scratch_len, periodogram, transfer_h1, transfer_h2,
 };
 use ricemath_spectral_est::drw::{
-    DampedRandomWalk, drw_covariance, drw_log_likelihood, drw_power, drw_structure_function,
+    DampedRandomWalk, bending_power_law, broken_power_law, drw_covariance, drw_covariance_u,
+    drw_fit_mean, drw_log_likelihood, drw_power, drw_power_u, drw_simulate, drw_structure_function,
+    drw_structure_function_u,
 };
-use ricemath_spectral_est::lightcurve::{StructureEstimator, structure_function};
+use ricemath_spectral_est::lightcurve::{
+    Interpolate, StructureEstimator, discrete_correlation, interpolated_cross_correlation,
+    structure_function,
+};
 use ricemath_spectral_est::{
     Complex, ComplexVariance, CosineWindow, Detrend, Error, Float, LombScargle,
-    MultitaperUncertainty, Scaling, Symmetry, Tapers, Weighting, WelchOptions, WelchUncertainty,
-    analytic_signal, coherent_gain, cosine_window, dpss, false_alarm_probability, fast_scratch_len,
-    kaiser, lomb_scargle, lomb_scargle_fast, multitaper, multitaper_adaptive, multitaper_f_test,
-    multitaper_u, noise_bandwidth, polar, stft, tone_frequency, welch, welch_u,
+    LombScargleUncertainty, MultitaperUncertainty, Scaling, Symmetry, Tapers, Weighting,
+    WelchOptions, WelchUncertainty, analytic_signal, coherent_gain, cosine_window, dpss,
+    false_alarm_probability, fast_scratch_len, kaiser, lomb_scargle, lomb_scargle_fast,
+    lomb_scargle_u, multitaper, multitaper_adaptive, multitaper_f_test, multitaper_u, naff,
+    noise_bandwidth, polar, stft, tone_frequency, tone_frequency_u, welch, welch_u,
 };
 
 /// One fresh point: the function, its inputs, the oracle values and the upstream values.
@@ -1155,6 +1161,800 @@ fn f6_complex_constructor_has_a_doc_example() {
     assert!(
         include_str!("../src/complex.rs").contains("```"),
         "F6: Complex::new has no doc example"
+    );
+}
+
+// ----- F4 recheck fix 3: uneven and tone checks -----
+
+#[cfg(test)]
+fn idx(i: usize) -> f64 {
+    f64::from(u32::try_from(i).unwrap())
+}
+
+#[cfg(test)]
+fn uneven_times(n: usize, offset: f64) -> Vec<f64> {
+    (0..n)
+        .map(|i| offset + 0.5 * idx(i) + 0.125 * idx(i % 3))
+        .collect()
+}
+
+#[test]
+fn d4_13_pure_sinusoid_has_unit_peak_and_f32_large_offset_is_accurate() {
+    let o = LombScargle {
+        terms: 1,
+        fit_mean: true,
+    };
+    let f0 = 0.0625;
+    let t = uneven_times(64, 0.0);
+    let y: Vec<f64> = t
+        .iter()
+        .map(|v| (core::f64::consts::TAU * f0 * v).sin())
+        .collect();
+    let f = [0.03, f0, 0.11];
+    let mut p = [0.0; 3];
+    lomb_scargle(&t, &y, &[1.0], &f, o, &mut p).unwrap();
+    assert!((p[1] - 1.0).abs() < 1e-9, "peak {}", p[1]);
+    assert!(p[0] < p[1] && p[2] < p[1]);
+    // f32 with a large time offset: the inputs are the same f32 values in both types.
+    let t32: Vec<f32> = uneven_times(64, 8192.0)
+        .iter()
+        .map(|v| <f32 as Float>::from_f64(*v))
+        .collect();
+    let y32: Vec<f32> = y.iter().map(|v| <f32 as Float>::from_f64(*v)).collect();
+    let tw: Vec<f64> = t32.iter().map(|v| f64::from(*v)).collect();
+    let yw: Vec<f64> = y32.iter().map(|v| f64::from(*v)).collect();
+    let f32s = [0.03_f32, 0.0625, 0.11];
+    let fw = [0.03_f64, 0.0625, 0.11].map(|v| f64::from(<f32 as Float>::from_f64(v)));
+    let (mut a, mut b) = ([0.0_f32; 3], [0.0_f64; 3]);
+    lomb_scargle(&t32, &y32, &[1.0], &f32s, o, &mut a).unwrap();
+    lomb_scargle(&tw, &yw, &[1.0], &fw, o, &mut b).unwrap();
+    for (x, z) in a.iter().zip(&b) {
+        assert!(x.is_finite() && (f64::from(*x) - z).abs() < 1e-3, "{x} {z}");
+    }
+}
+
+// ----- SVERIF F4: DRW and light-curve fresh points, error names, broadcast, stochastic -----
+
+#[cfg(test)]
+fn scalar<T: Float>(text: &str) -> T {
+    T::from_f64(text.parse().unwrap())
+}
+
+#[cfg(test)]
+fn walk_of<T: Float>(std_dev: &str, tau: &str) -> DampedRandomWalk<T> {
+    DampedRandomWalk {
+        std_dev: scalar(std_dev),
+        tau: scalar(tau),
+    }
+}
+
+#[cfg(test)]
+fn shifted_tone<T: Float>(f: f64, n: usize, conj: bool, shift: f64) -> Vec<Complex<T>> {
+    (0..n)
+        .map(|j| {
+            let a = core::f64::consts::TAU * (f + shift) * idx(j);
+            let s = if conj { -a.sin() } else { a.sin() };
+            Complex::new(T::from_f64(a.cos()), T::from_f64(s))
+        })
+        .collect()
+}
+
+#[cfg(test)]
+fn tone_metamorphic<T: Float>(limit: f64) {
+    let n = 128;
+    let ask = |x: &[Complex<T>]| {
+        tone_frequency(x, &mut vec![Complex::ZERO; n])
+            .unwrap()
+            .to_f64()
+    };
+    for f in [0.3, -0.2, 0.0123, 0.5 - 1.0 / 4096.0, -0.5 + 1.0 / 4096.0] {
+        let base = ask(&shifted_tone::<T>(f, n, false, 0.0));
+        assert!((base - f).abs() < limit, "{f} {base}");
+        // Conjugation negates the frequency.
+        let c = ask(&shifted_tone::<T>(f, n, true, 0.0));
+        assert!((c + f).abs() < limit, "conj {f} {c}");
+        // Modulation by a tone of 0.125 cycles per sample moves it, wrapped to [-0.5, 0.5].
+        let m = ask(&shifted_tone::<T>(f, n, false, 0.125));
+        let mut want = f + 0.125;
+        if want > 0.5 {
+            want -= 1.0;
+        }
+        let d = (m - want).abs();
+        assert!(d.min((1.0 - d).abs()) < limit, "mod {f} {m} {want}");
+    }
+}
+
+#[cfg(test)]
+fn drw_family<T: Float>() {
+    let single = eps::<T>() > 1e-10;
+    for p in points("drw_fit_mean") {
+        let (t, y, s) = (
+            floats::<T>(p.args[0]),
+            floats::<T>(p.args[1]),
+            floats::<T>(p.args[2]),
+        );
+        let m = drw_fit_mean(&t, &y, &s, walk_of(p.args[3], p.args[4])).unwrap();
+        let got = [m.mean, m.std_err, m.log_likelihood];
+        compare(&p, &got, bound_of(&p, 1e-9, 1e-4, single));
+    }
+    for p in points("drw_simulate") {
+        let (t, s) = (floats::<T>(p.args[0]), floats::<T>(p.args[1]));
+        let mut out = vec![T::ZERO; t.len()];
+        let seed: u64 = p.args[5].parse().unwrap();
+        let walk = walk_of(p.args[3], p.args[4]);
+        drw_simulate(&t, &s, scalar(p.args[2]), walk, seed, &mut out).unwrap();
+        compare(&p, &out, bound_of(&p, 1e-10, 1e-5, single));
+    }
+    for p in points("bending_power_law") {
+        let a = &p.args;
+        let got = bending_power_law(
+            scalar::<T>(a[0]),
+            scalar(a[1]),
+            scalar(a[2]),
+            scalar(a[3]),
+            scalar(a[4]),
+        )
+        .unwrap();
+        compare(&p, &[got], bound_of(&p, 1e-12, 1e-6, single));
+    }
+    for p in points("broken_power_law") {
+        let a = &p.args;
+        let got = broken_power_law(
+            scalar::<T>(a[0]),
+            scalar(a[1]),
+            scalar(a[2]),
+            scalar(a[3]),
+            scalar(a[4]),
+        )
+        .unwrap();
+        compare(&p, &[got], bound_of(&p, 1e-12, 1e-6, single));
+    }
+}
+
+#[test]
+fn d4_15_tone_modulation_and_conjugation_f64() {
+    tone_metamorphic::<f64>(1e-9);
+}
+
+#[test]
+fn d4_15_tone_modulation_and_conjugation_f32() {
+    tone_metamorphic::<f32>(64.0 * f64::from(f32::EPSILON));
+}
+
+#[test]
+fn d3_16_close_tones_follow_the_documented_limit() {
+    let report = include_str!("../docs/sverif/report.md");
+    assert!(report.contains("10 bins") && report.contains("1e-3"));
+    let n = 256;
+    let (f1, f2) = (0.1, 0.1 + 10.0 / 256.0);
+    let x: Vec<Complex<f64>> = (0..n)
+        .map(|j| {
+            let (a, b) = (
+                core::f64::consts::TAU * f1 * idx(j),
+                core::f64::consts::TAU * f2 * idx(j),
+            );
+            Complex::new(a.cos() + b.cos(), a.sin() + b.sin())
+        })
+        .collect();
+    let mut out = [0.0; 2];
+    naff(&x, 2, &mut out, &mut vec![Complex::ZERO; n]).unwrap();
+    let mut got = out;
+    got.sort_by(f64::total_cmp);
+    assert!(
+        (got[0] - f1).abs() < 1e-3 && (got[1] - f2).abs() < 1e-3,
+        "{got:?}"
+    );
+}
+
+#[test]
+fn fresh_drw_fit_simulate_and_power_laws_f64() {
+    drw_family::<f64>();
+}
+
+#[test]
+fn fresh_drw_fit_simulate_and_power_laws_f32() {
+    drw_family::<f32>();
+}
+
+#[cfg(test)]
+fn correlations<T: Float>() {
+    let single = eps::<T>() > 1e-10;
+    for p in points("interpolated_cross_correlation") {
+        let mode = match p.args[0] {
+            "first" => Interpolate::First,
+            "second" => Interpolate::Second,
+            _ => Interpolate::Both,
+        };
+        let (ta, a) = (floats::<T>(p.args[1]), floats::<T>(p.args[2]));
+        let (tb, b) = (floats::<T>(p.args[3]), floats::<T>(p.args[4]));
+        let lags = floats::<T>(p.args[5]);
+        let (mut r, mut n) = (vec![T::ZERO; lags.len()], vec![0_usize; lags.len()]);
+        let min_pairs = p.args[6].parse().unwrap();
+        interpolated_cross_correlation(&ta, &a, &tb, &b, &lags, mode, min_pairs, &mut r, &mut n)
+            .unwrap();
+        let mut got = r.clone();
+        got.extend(
+            n.iter()
+                .map(|v| T::from_f64(f64::from(u32::try_from(*v).unwrap()))),
+        );
+        compare(&p, &got, bound_of(&p, 1e-9, 1e-5, single));
+    }
+    for p in points("discrete_correlation") {
+        let (ta, a, sa) = (
+            floats::<T>(p.args[0]),
+            floats::<T>(p.args[1]),
+            floats::<T>(p.args[2]),
+        );
+        let (tb, b, sb) = (
+            floats::<T>(p.args[3]),
+            floats::<T>(p.args[4]),
+            floats::<T>(p.args[5]),
+        );
+        let edges = floats::<T>(p.args[6]);
+        let m = edges.len() - 1;
+        let (mut r, mut e) = (vec![T::ZERO; m], vec![T::ZERO; m]);
+        let (mut n, mut work) = (vec![0_u64; m], vec![0.0; 2 * m]);
+        discrete_correlation(
+            &ta, &a, &sa, &tb, &b, &sb, &edges, &mut r, &mut e, &mut n, &mut work,
+        )
+        .unwrap();
+        let mut got = r.clone();
+        got.extend(e.iter().copied());
+        got.extend(
+            n.iter()
+                .map(|v| T::from_f64(f64::from(u32::try_from(*v).unwrap()))),
+        );
+        compare(&p, &got, bound_of(&p, 1e-9, 1e-5, single));
+    }
+}
+
+#[test]
+fn fresh_correlations_f64() {
+    correlations::<f64>();
+}
+
+#[test]
+fn fresh_correlations_f32() {
+    correlations::<f32>();
+}
+
+#[cfg(test)]
+fn length_named<R: core::fmt::Debug>(r: Result<R, Error>, argument: &str) {
+    match r {
+        Err(Error::Length { name, .. }) => assert_eq!(name, argument),
+        other => panic!("expected Length {argument}, got {other:?}"),
+    }
+}
+
+#[cfg(test)]
+const WALK: DampedRandomWalk<f64> = DampedRandomWalk {
+    std_dev: 1.0,
+    tau: 2.0,
+};
+
+#[test]
+fn d3_19_drw_errors_name_each_argument_and_keep_outputs() {
+    let (t, y, s) = ([0.0, 1.0, 2.5], [0.5, -0.5, 0.25], [0.1, 0.1, 0.1]);
+    let ll = |t: &[f64], y: &[f64], s: &[f64], m: f64, w| drw_log_likelihood(t, y, s, m, w);
+    named(ll(&[0.0, 1.0, 1.0], &y, &s, 0.0, WALK), "t");
+    named(ll(&[0.0, 2.0, 1.0], &y, &s, 0.0, WALK), "t");
+    named(ll(&[0.0, f64::NAN, 1.0], &y, &s, 0.0, WALK), "t");
+    named(ll(&[], &[], &s, 0.0, WALK), "t");
+    named(ll(&t, &[0.0, f64::INFINITY, 0.0], &s, 0.0, WALK), "y");
+    named(ll(&t, &y, &[0.1, -0.1, 0.1], 0.0, WALK), "std_dev");
+    named(ll(&t, &y, &[0.1, f64::NAN, 0.1], 0.0, WALK), "std_dev");
+    named(ll(&t, &y, &s, f64::NAN, WALK), "mean");
+    length_named(ll(&t, &y[..2], &s, 0.0, WALK), "y");
+    length_named(ll(&t, &y, &s[..2], 0.0, WALK), "std_dev");
+    for (sd, tau, name) in [
+        (0.0, 2.0, "walk.std_dev"),
+        (f64::NAN, 2.0, "walk.std_dev"),
+        (1.0, 0.0, "walk.tau"),
+        (1.0, -1.0, "walk.tau"),
+        (1.0, f64::INFINITY, "walk.tau"),
+    ] {
+        let w = DampedRandomWalk { std_dev: sd, tau };
+        named(ll(&t, &y, &s, 0.0, w), name);
+        named(drw_fit_mean(&t, &y, &s, w), name);
+        named(drw_covariance(1.0, w), name);
+        named(drw_structure_function(1.0, w), name);
+        named(drw_power(0.1, w), name);
+        let mut out = [7.0; 3];
+        named(drw_simulate(&t, &s, 0.0, w, 1, &mut out), name);
+        assert_eq!(out, [7.0; 3], "out unchanged");
+    }
+    named(drw_fit_mean(&[0.0, 0.0, 1.0], &y, &s, WALK), "t");
+    named(drw_fit_mean(&[1.0, 0.5, 2.0], &y, &s, WALK), "t");
+    named(drw_fit_mean(&t, &[f64::NAN, 0.0, 0.0], &s, WALK), "y");
+    named(drw_fit_mean(&t, &y, &[-1.0, 0.0, 0.0], WALK), "std_dev");
+    let mut out = [7.0; 3];
+    named(
+        drw_simulate(&[1.0, 1.0, 2.0], &s, 0.0, WALK, 1, &mut out),
+        "t",
+    );
+    named(
+        drw_simulate(&[2.0, 1.0, 3.0], &s, 0.0, WALK, 1, &mut out),
+        "t",
+    );
+    named(drw_simulate(&t, &[-0.1], 0.0, WALK, 1, &mut out), "std_dev");
+    named(drw_simulate(&t, &s, f64::NAN, WALK, 1, &mut out), "mean");
+    length_named(drw_simulate(&t, &s[..2], 0.0, WALK, 1, &mut out), "std_dev");
+    assert_eq!(out, [7.0; 3], "out unchanged");
+    let mut short = [7.0; 2];
+    length_named(drw_simulate(&t, &s, 0.0, WALK, 1, &mut short), "out");
+    assert_eq!(short, [7.0; 2], "out unchanged");
+    named(drw_covariance(f64::NAN, WALK), "lag");
+    named(drw_structure_function(f64::INFINITY, WALK), "lag");
+    named(drw_power(f64::NAN, WALK), "frequency");
+    named(drw_power(-0.5, WALK), "frequency");
+    for bad in [-1.0, f64::NAN] {
+        named(drw_covariance_u(1.0, WALK, bad, 0.1), "std_dev_u");
+        named(drw_covariance_u(1.0, WALK, 0.1, bad), "tau_u");
+        named(drw_structure_function_u(1.0, WALK, bad, 0.1), "std_dev_u");
+        named(drw_structure_function_u(1.0, WALK, 0.1, bad), "tau_u");
+        named(drw_power_u(0.1, WALK, bad, 0.1), "std_dev_u");
+        named(drw_power_u(0.1, WALK, 0.1, bad), "tau_u");
+    }
+    named(bending_power_law(0.0, 1.0, 1.0, 0.0, 2.0), "frequency");
+    named(bending_power_law(1.0, -1.0, 1.0, 0.0, 2.0), "amplitude");
+    named(bending_power_law(1.0, 1.0, 0.0, 0.0, 2.0), "bend_frequency");
+    named(bending_power_law(1.0, 1.0, 1.0, f64::NAN, 2.0), "slope");
+    named(bending_power_law(1.0, 1.0, 1.0, 2.0, 2.0), "slope_high");
+    named(bending_power_law(1.0, 1.0, 1.0, 3.0, 2.0), "slope_high");
+    named(broken_power_law(f64::NAN, 1.0, 1.0, 0.0, 2.0), "frequency");
+    named(broken_power_law(1.0, 0.0, 1.0, 0.0, 2.0), "amplitude");
+    named(broken_power_law(1.0, 1.0, -1.0, 0.0, 2.0), "bend_frequency");
+    named(broken_power_law(1.0, 1.0, 1.0, 0.0, f64::INFINITY), "slope");
+}
+
+#[test]
+fn d3_20_lightcurve_errors_name_each_argument_and_keep_outputs() {
+    let (t, y, s) = ([0.0, 1.0, 2.0, 3.5], [0.5, -0.5, 0.25, 1.0], [0.1; 4]);
+    let sf = |t: &[f64], std: &[f64], edges: &[f64]| {
+        let m = edges.len().saturating_sub(1);
+        let (mut sq, mut n, mut w) = (vec![7.0; m], vec![7_u64; m], vec![7.0; 3 * m]);
+        let r = structure_function(
+            t,
+            &y,
+            std,
+            edges,
+            StructureEstimator::RootMeanSquare,
+            &mut sq,
+            &mut n,
+            &mut w,
+        );
+        assert!(sq.iter().all(|v| v.to_bits() == 7.0_f64.to_bits()) || r.is_ok());
+        assert!(n.iter().all(|v| *v == 7) || r.is_ok());
+        r
+    };
+    named(sf(&t, &s, &[1.0, 1.0]), "lag_edges");
+    named(sf(&t, &s, &[2.0, 1.0]), "lag_edges");
+    named(sf(&t, &s, &[-1.0, 1.0]), "lag_edges");
+    named(sf(&t, &s, &[f64::NAN, 1.0]), "lag_edges");
+    named(sf(&t, &s, &[1.0]), "lag_edges");
+    named(sf(&t, &[0.1, -0.1, 0.1, 0.1], &[0.0, 1.0]), "std_dev");
+    named(sf(&t, &[f64::NAN; 4], &[0.0, 1.0]), "std_dev");
+    named(sf(&[0.0, f64::NAN, 2.0, 3.0], &s, &[0.0, 1.0]), "t");
+    length_named(sf(&t, &s[..3], &[0.0, 1.0]), "std_dev");
+    let (mut sq, mut n, mut w) = ([7.0; 2], [7_u64; 1], [0.0; 6]);
+    let r = structure_function(
+        &t,
+        &y,
+        &s,
+        &[0.0, 1.0],
+        StructureEstimator::MeanAbsolute,
+        &mut sq,
+        &mut n,
+        &mut w,
+    );
+    length_named(r, "squared");
+    assert_eq!((sq, n), ([7.0; 2], [7_u64; 1]));
+    let icc = |ta: &[f64], lags: &[f64], mp: usize| {
+        let (mut r, mut n) = ([7.0; 2], [7_usize; 2]);
+        let out = interpolated_cross_correlation(
+            ta,
+            &y,
+            &t,
+            &y,
+            lags,
+            Interpolate::Both,
+            mp,
+            &mut r,
+            &mut n,
+        );
+        assert_eq!((r, n), ([7.0; 2], [7; 2]), "outputs unchanged");
+        out
+    };
+    named(icc(&[0.0, 0.0, 1.0, 2.0], &[0.0, 1.0], 3), "t_a");
+    named(icc(&[0.0, 2.0, 1.0, 3.0], &[0.0, 1.0], 3), "t_a");
+    named(icc(&t, &[0.0, f64::NAN], 3), "lags");
+    named(icc(&t, &[0.0, 1.0], 2), "min_pairs");
+    length_named(icc(&t[..3], &[0.0, 1.0], 3), "a");
+    let mut r1 = [7.0; 1];
+    let mut n2 = [7_usize; 2];
+    let r = interpolated_cross_correlation(
+        &t,
+        &y,
+        &t,
+        &y,
+        &[0.0, 1.0],
+        Interpolate::First,
+        3,
+        &mut r1,
+        &mut n2,
+    );
+    length_named(r, "correlation");
+    assert_eq!((r1, n2), ([7.0], [7; 2]));
+}
+
+#[test]
+fn d3_20_discrete_correlation_errors_name_each_argument() {
+    let (t, y, s) = ([0.0, 1.0, 2.0, 3.5], [0.5, -0.5, 0.25, 1.0], [0.1; 4]);
+    let dc = |sa: &[f64], edges: &[f64], ya: &[f64]| {
+        let m = edges.len().saturating_sub(1);
+        let (mut r, mut e, mut n, mut w) =
+            (vec![7.0; m], vec![7.0; m], vec![7_u64; m], vec![0.0; 2 * m]);
+        let out = discrete_correlation(
+            &t, ya, sa, &t, &y, &s, edges, &mut r, &mut e, &mut n, &mut w,
+        );
+        assert!(
+            out.is_ok()
+                || (r.iter().all(|v| v.to_bits() == 7.0_f64.to_bits())
+                    && n.iter().all(|v| *v == 7))
+        );
+        out
+    };
+    named(dc(&[0.1, -0.1, 0.1, 0.1], &[0.0, 1.0], &y), "std_dev_a");
+    named(dc(&s, &[1.0, 1.0], &y), "lag_edges");
+    named(dc(&s, &[0.0], &y), "lag_edges");
+    named(dc(&s, &[0.0, 1.0], &[1.0; 4]), "a");
+    named(dc(&s, &[0.0, 1.0], &[f64::NAN, 0.0, 0.0, 0.0]), "a");
+    length_named(dc(&s[..2], &[0.0, 1.0], &y), "std_dev_a");
+}
+
+#[test]
+fn d3_17_scalar_std_dev_equals_the_broadcast_array_bit_for_bit() {
+    let t: Vec<f64> = (0..20)
+        .map(|i| f64::from(i) * 0.75 + 0.1 * f64::from(i % 3))
+        .collect();
+    let y = wave(20);
+    let one = [0.3];
+    let all = [0.3; 20];
+    let a = drw_log_likelihood(&t, &y, &one, 0.1, WALK).unwrap();
+    let b = drw_log_likelihood(&t, &y, &all, 0.1, WALK).unwrap();
+    assert_eq!(a.to_bits(), b.to_bits());
+    let (m, n) = (
+        drw_fit_mean(&t, &y, &one, WALK).unwrap(),
+        drw_fit_mean(&t, &y, &all, WALK).unwrap(),
+    );
+    assert_eq!(m.mean.to_bits(), n.mean.to_bits());
+    assert_eq!(m.std_err.to_bits(), n.std_err.to_bits());
+    assert_eq!(m.log_likelihood.to_bits(), n.log_likelihood.to_bits());
+    let (mut p, mut q) = ([0.0; 20], [0.0; 20]);
+    drw_simulate(&t, &one, 1.0, WALK, 5, &mut p).unwrap();
+    drw_simulate(&t, &all, 1.0, WALK, 5, &mut q).unwrap();
+    assert!(p.iter().zip(&q).all(|(u, v)| u.to_bits() == v.to_bits()));
+    let edges = [0.0, 1.0, 3.0, 9.0];
+    let run = |std: &[f64]| {
+        let (mut sq, mut c, mut w) = ([0.0; 3], [0_u64; 3], [0.0; 9]);
+        structure_function(
+            &t,
+            &y,
+            std,
+            &edges,
+            StructureEstimator::RootMeanSquare,
+            &mut sq,
+            &mut c,
+            &mut w,
+        )
+        .unwrap();
+        (sq, c)
+    };
+    let (x, z) = (run(&one), run(&all));
+    assert!(
+        x.0.iter()
+            .zip(&z.0)
+            .all(|(u, v)| u.to_bits() == v.to_bits())
+            && x.1 == z.1
+    );
+    let lag_edges = [-9.0, -1.0, 1.0, 9.0];
+    let dc = |std: &[f64]| {
+        let (mut r, mut e, mut c, mut w) = ([0.0; 3], [0.0; 3], [0_u64; 3], [0.0; 6]);
+        discrete_correlation(
+            &t, &y, std, &t, &y, std, &lag_edges, &mut r, &mut e, &mut c, &mut w,
+        )
+        .unwrap();
+        (r, e, c)
+    };
+    let (x, z) = (dc(&one), dc(&all));
+    assert!(
+        x.0.iter()
+            .zip(&z.0)
+            .all(|(u, v)| u.to_bits() == v.to_bits())
+    );
+    assert!(
+        x.1.iter()
+            .zip(&z.1)
+            .all(|(u, v)| u.to_bits() == v.to_bits())
+            && x.2 == z.2
+    );
+}
+
+#[cfg(test)]
+fn uncertainty_forms<T: Float>() {
+    let n = 64;
+    let x = shifted_tone::<T>(0.2, n, false, 0.0);
+    let mut work = vec![Complex::ZERO; n];
+    let f = tone_frequency(&x, &mut work).unwrap();
+    let zero = Complex::new(T::ZERO, T::ZERO);
+    let (g, u) = tone_frequency_u(&x, &[zero], &mut work).unwrap();
+    assert_eq!(g.to_f64().to_bits(), f.to_f64().to_bits());
+    assert_eq!(u.to_f64(), 0.0);
+    let s = Complex::new(T::from_f64(0.01), T::from_f64(0.02));
+    let (g1, u1) = tone_frequency_u(&x, &[s], &mut work).unwrap();
+    let (g2, u2) = tone_frequency_u(&x, &vec![s; n], &mut work).unwrap();
+    assert_eq!(g1.to_f64().to_bits(), g2.to_f64().to_bits());
+    assert_eq!(u1.to_f64().to_bits(), u2.to_f64().to_bits());
+    assert!(u1.to_f64() > 0.0);
+    let neg = Complex::new(T::from_f64(-1.0), T::ZERO);
+    named(tone_frequency_u(&x, &[neg], &mut work), "std_dev");
+    assert!(matches!(
+        tone_frequency_u(&x, &[s, s], &mut work),
+        Err(Error::Length {
+            name: "std_dev",
+            ..
+        })
+    ));
+
+    let o = LombScargle {
+        terms: 1,
+        fit_mean: true,
+    };
+    let t: Vec<T> = uneven_times(32, 0.0)
+        .iter()
+        .map(|v| T::from_f64(*v))
+        .collect();
+    let y: Vec<T> = t
+        .iter()
+        .map(|v| T::from_f64((0.7 * v.to_f64()).sin()))
+        .collect();
+    let fr = [T::from_f64(0.05), T::from_f64(0.11)];
+    let mut base = [T::ZERO; 2];
+    lomb_scargle(&t, &y, &[T::from_f64(0.5)], &fr, o, &mut base).unwrap();
+    let run = |sd: &[T]| {
+        let (mut p, mut s, mut b) = ([T::ZERO; 2], [T::ZERO; 2], [T::ZERO; 2]);
+        let r = lomb_scargle_u(
+            &t,
+            &y,
+            sd,
+            &fr,
+            o,
+            &mut p,
+            LombScargleUncertainty {
+                std_dev: &mut s,
+                bias: &mut b,
+            },
+        );
+        (r, p, s)
+    };
+    let (r, p, s) = run(&[T::from_f64(0.5)]);
+    r.unwrap();
+    let (r, p2, s2) = run(&[T::from_f64(0.5); 32]);
+    r.unwrap();
+    for k in 0..2 {
+        assert_eq!(p[k].to_f64().to_bits(), base[k].to_f64().to_bits());
+        assert_eq!(p[k].to_f64().to_bits(), p2[k].to_f64().to_bits());
+        assert_eq!(s[k].to_f64().to_bits(), s2[k].to_f64().to_bits());
+        assert!(s[k].to_f64() > 0.0);
+    }
+    let (r, _, _) = run(&[T::from_f64(-0.5)]);
+    named(r, "std_dev");
+    let (r, _, _) = run(&[T::from_f64(0.5); 3]);
+    assert!(matches!(r, Err(Error::Length { .. })));
+}
+
+#[test]
+fn d3_17_uncertainty_forms_f64() {
+    uncertainty_forms::<f64>();
+}
+
+#[test]
+fn d3_17_uncertainty_forms_f32() {
+    uncertainty_forms::<f32>();
+}
+
+#[test]
+fn d3_3_extreme_uneven_arguments_return_results_or_named_errors() {
+    let o = LombScargle {
+        terms: 1,
+        fit_mean: true,
+    };
+    let t = [0.0_f32, 1.0, 2.5, 4.0, 5.0];
+    let y = [1.0_f32, -1.0, 0.5, 2.0, -0.5];
+    let mut p = [0.0_f32; 1];
+    for bad in [f32::NAN, f32::INFINITY] {
+        let mut tb = t;
+        tb[2] = bad;
+        assert!(matches!(
+            lomb_scargle(&tb, &y, &[1.0], &[0.1], o, &mut p),
+            Err(Error::InvalidInput { name: "t", .. })
+        ));
+    }
+    for big in [f32::MAX, f32::MIN_POSITIVE / 4.0] {
+        let r = lomb_scargle(&t, &y.map(|v| v * big), &[1.0], &[0.1], o, &mut p);
+        match r {
+            Ok(()) => assert!(p[0].is_finite()),
+            Err(Error::Overflow { .. } | Error::InvalidInput { .. }) => {}
+            Err(e) => panic!("{e:?}"),
+        }
+    }
+}
+
+#[cfg(test)]
+fn series(seed: u64, n: usize, step: f64, noise: f64, walk: DampedRandomWalk<f64>) -> Vec<f64> {
+    let t: Vec<f64> = (0..n)
+        .map(|i| step * f64::from(u32::try_from(i).unwrap()))
+        .collect();
+    let mut out = vec![0.0; n];
+    drw_simulate(&t, &[noise], 2.0, walk, seed, &mut out).unwrap();
+    out
+}
+
+#[test]
+fn d4_18_long_series_moments_agree_with_the_model() {
+    let walk = DampedRandomWalk {
+        std_dev: 1.5,
+        tau: 4.0,
+    };
+    let n = 20_000;
+    let x = series(77, n, 1.0, 0.5, walk);
+    let nf = f64::from(u32::try_from(n).unwrap());
+    let mean = x.iter().sum::<f64>() / nf;
+    let var = x.iter().map(|v| (v - mean) * (v - mean)).sum::<f64>() / nf;
+    let lag1 = x
+        .windows(2)
+        .map(|w| (w[0] - mean) * (w[1] - mean))
+        .sum::<f64>()
+        / nf;
+    // The standard error of the mean is about sigma sqrt(2 tau / n) = 0.03.
+    assert!((mean - 2.0).abs() < 0.15, "mean {mean}");
+    let want_var = 1.5 * 1.5 + 0.25;
+    assert!((var / want_var - 1.0).abs() < 0.08, "variance {var}");
+    let want_lag1 = 1.5 * 1.5 * (-0.25_f64).exp();
+    assert!((lag1 / want_lag1 - 1.0).abs() < 0.08, "lag 1 {lag1}");
+}
+
+#[test]
+fn d4_19_average_likelihood_is_highest_near_the_true_model() {
+    let truth = DampedRandomWalk {
+        std_dev: 1.0,
+        tau: 5.0,
+    };
+    let n = 150;
+    let t: Vec<f64> = (0..n).map(f64::from).collect();
+    let runs = 40_u64;
+    let at = |std_dev: f64, tau: f64| {
+        let mut total = 0.0;
+        for seed in 0..runs {
+            let y = series(1000 + seed, usize::try_from(n).unwrap(), 1.0, 0.2, truth);
+            let w = DampedRandomWalk { std_dev, tau };
+            total += drw_log_likelihood(&t, &y, &[0.2], 2.0, w).unwrap();
+        }
+        total / 40.0
+    };
+    let best = at(1.0, 5.0);
+    for (sd, tau) in [(1.0, 1.5), (1.0, 20.0), (0.5, 5.0), (2.0, 5.0)] {
+        let other = at(sd, tau);
+        assert!(best > other, "({sd}, {tau}): {other} >= {best}");
+    }
+}
+
+#[cfg(test)]
+fn normal(state: &mut u64) -> f64 {
+    let mut next = || {
+        *state = state
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        (f64::from(u32::try_from(*state >> 40).unwrap()) + 0.5) / 16_777_216.0
+    };
+    let (u, v) = (next(), next());
+    (-2.0 * u.ln()).sqrt() * (core::f64::consts::TAU * v).cos()
+}
+
+#[cfg(test)]
+type Form = (
+    &'static str,
+    fn(f64, DampedRandomWalk<f64>) -> Result<f64, Error>,
+    f64,
+);
+
+#[test]
+fn d2_20_drw_uncertainties_match_the_scatter_of_perturbed_inputs() {
+    let (s, tau, us, ut) = (1.5, 4.0, 0.03, 0.08);
+    let base = DampedRandomWalk { std_dev: s, tau };
+    let forms: [Form; 3] = [
+        ("covariance", drw_covariance::<f64>, 3.0),
+        ("structure_function", drw_structure_function::<f64>, 3.0),
+        ("power", drw_power::<f64>, 0.05),
+    ];
+    let got = [
+        drw_covariance_u(3.0, base, us, ut).unwrap(),
+        drw_structure_function_u(3.0, base, us, ut).unwrap(),
+        drw_power_u(0.05, base, us, ut).unwrap(),
+    ];
+    let mut state = 12_345_u64;
+    let n = 4000_u32;
+    let draws: Vec<(f64, f64)> = (0..n)
+        .map(|_| (s + us * normal(&mut state), tau + ut * normal(&mut state)))
+        .collect();
+    for ((name, f, x), (value, u)) in forms.iter().zip(got) {
+        let vals: Vec<f64> = draws
+            .iter()
+            .map(|(a, b)| {
+                f(
+                    *x,
+                    DampedRandomWalk {
+                        std_dev: *a,
+                        tau: *b,
+                    },
+                )
+                .unwrap()
+            })
+            .collect();
+        let m = vals.iter().sum::<f64>() / f64::from(n);
+        let sd = (vals.iter().map(|v| (v - m) * (v - m)).sum::<f64>() / f64::from(n - 1)).sqrt();
+        assert_eq!(
+            value.to_bits(),
+            f(*x, base).unwrap().to_bits(),
+            "{name} value"
+        );
+        assert!(
+            (sd / u - 1.0).abs() < 0.06,
+            "{name}: scatter {sd}, reported {u}"
+        );
+    }
+}
+
+#[test]
+fn d4_20_drw_uncertainty_forms_have_zero_spreads_and_the_value_bits() {
+    let walk: DampedRandomWalk<f64> = DampedRandomWalk {
+        std_dev: 1.25,
+        tau: 3.5,
+    };
+    for x in [0.0, 0.3, 2.0, 40.0] {
+        let f = x / 8.0;
+        let forms = [
+            (
+                drw_covariance(x, walk).unwrap(),
+                drw_covariance_u(x, walk, 0.0, 0.0).unwrap(),
+            ),
+            (
+                drw_structure_function(x, walk).unwrap(),
+                drw_structure_function_u(x, walk, 0.0, 0.0).unwrap(),
+            ),
+            (
+                drw_power(f, walk).unwrap(),
+                drw_power_u(f, walk, 0.0, 0.0).unwrap(),
+            ),
+        ];
+        for (plain, (value, u)) in forms {
+            assert_eq!(value.to_bits(), plain.to_bits());
+            assert_eq!(u, 0.0);
+        }
+        // The value does not depend on the uncertainties.
+        let a = drw_covariance_u(x, walk, 0.5, 0.25).unwrap().0;
+        assert_eq!(a.to_bits(), drw_covariance(x, walk).unwrap().to_bits());
+        let b = drw_power_u(f, walk, 0.5, 0.25).unwrap().0;
+        assert_eq!(b.to_bits(), drw_power(f, walk).unwrap().to_bits());
+    }
+    // A zero spread of one input removes its term, and a zero lag has a zero structure error.
+    let both = drw_power_u(0.1, walk, 0.1, 0.1).unwrap().1;
+    let only_s = drw_power_u(0.1, walk, 0.1, 0.0).unwrap().1;
+    let only_t = drw_power_u(0.1, walk, 0.0, 0.1).unwrap().1;
+    assert!((both - only_s.hypot(only_t)).abs() <= 1e-15 * both);
+    assert_eq!(
+        drw_structure_function_u(0.0, walk, 0.1, 0.1).unwrap().0,
+        0.0
     );
 }
 
