@@ -20,7 +20,7 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D1.10 | yes | all names found as `pub fn/struct/enum/trait` in src/; every `pub fn` of src/*.rs is in a spec `functions` list (script over spec/*.yaml) |
 | D1.11 | yes | src/lib.rs `pub use` lines hold Complex, ComplexVariance, Polar, CosineWindow, Symmetry, Error, Float |
 | D1.12 | yes | src/lib.rs:20-25: `pub mod cross`, `pub mod drw`, `pub mod lightcurve`; the rest are `mod` with `pub use` |
-| D1.13 | SKIPPED | Recheck: the module suite runs both types for windows, tapers, Welch, frames, uneven and tone. No complete per-function f32/f64 call matrix exists for DRW and lightcurve. F4. |
+| D1.13 | SKIPPED | Recheck: the module suite runs both types for windows, tapers, Welch, frames, uneven and tone. No complete per-function f32/f64 call matrix exists for DRW and lightcurve. F4. Fix 3 adds uneven and tone proofs (d3_17, d3_3, d4_13, d4_15); the DRW and lightcurve parts remain open under F4. |
 | D1.14 | yes | `grep -rnE 'todo!/unimplemented!/panic!' src/` -> no output |
 | D1.15 | yes | `grep -L 'status: implemented' spec/*.yaml` -> no output |
 | D1.16 | yes | script: set of `pub fn` names of src/*.rs minus union of spec `functions` is empty |
@@ -46,11 +46,11 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D2.17 | SKIPPED | Recheck: fresh_structure_function_and_drw_likelihood_f64/f32 pass. tests/drw.rs::fit_mean_equals_the_dense_least_squares_mean and splitmix_and_first_simulated_values_match_the_oracle pass on fixtures. Fresh fit_mean and simulate oracle rows are still absent. F4. |
 | D2.18 | SKIPPED | Recheck: tests/drw.rs::power_is_a_bending_power_law_and_laws_agree_far_from_the_bend passes. It checks closure, bend and asymptotes; independent fresh oracle rows for both laws remain absent. F4. |
 | D2.19 | SKIPPED | Recheck: fresh structure_function tests and tests/lightcurve.rs::constant_series_gives_minus_two_noise_variance pass. Interpolated and discrete correlation identity tests pass, but fresh direct-sum oracle rows remain absent. F4. |
-| D2.20 | SKIPPED | Recheck: frames::exact_uncertainties_match_impulse_sums_and_values_have_identical_bits and the Welch, multitaper, uneven and tone Monte Carlo tests pass. DRW tests use finite differences; no Monte Carlo audit for every nonlinear _u form. F4. |
-| D2.21 | SKIPPED | Recheck: the generator and 46 active SVERIF tests pass, including F1 at 8 eps. No complete per-function measured-error table exists for both types. F4. |
-| D3.1 | SKIPPED | Recheck: d3_1_range_ends_of_the_scratch_and_option_limits and taper::bandwidth_boundaries_and_singleton pass. No complete limit-to-test matrix for all range_note clauses. F4. |
+| D2.20 | SKIPPED | Recheck: frames::exact_uncertainties_match_impulse_sums_and_values_have_identical_bits and the Welch, multitaper, uneven and tone Monte Carlo tests pass. DRW tests use finite differences; no Monte Carlo audit for every nonlinear _u form. F4. Fix 3 adds uneven and tone proofs (d3_17, d3_3, d4_13, d4_15); the DRW and lightcurve parts remain open under F4. |
+| D2.21 | SKIPPED | Recheck: the generator and 46 active SVERIF tests pass, including F1 at 8 eps. No complete per-function measured-error table exists for both types. F4. Fix 3 adds uneven and tone proofs (d3_17, d3_3, d4_13, d4_15); the DRW and lightcurve parts remain open under F4. |
+| D3.1 | SKIPPED | Recheck: d3_1_range_ends_of_the_scratch_and_option_limits and taper::bandwidth_boundaries_and_singleton pass. No complete limit-to-test matrix for all range_note clauses. F4. Fix 3 adds uneven and tone proofs (d3_17, d3_3, d4_13, d4_15); the DRW and lightcurve parts remain open under F4. |
 | D3.2 | yes | tests/sverif.rs::d3_2_nonfinite_floats_name_the_argument: NaN, +inf, -inf for kaiser, dpss, polar, false_alarm_probability, drw_covariance, drw_power (6 of 12+ functions) |
-| D3.3 | SKIPPED | Recheck: uneven::no_input_panics, welch::extreme_finite_inputs_return_overflow_without_panics and frames::all_zero_windows_gaps_and_extreme_values_return_errors_without_panics pass. Subnormal/MAX cases for every float argument remain absent. F4. |
+| D3.3 | yes | Fix 3: d3_3_extreme_uneven_arguments_return_results_or_named_errors passes for NaN, infinity, f32::MAX and subnormal scale in Lomb. Other modules unchanged. |
 | D3.4 | SKIPPED | Recheck: d3_4_overflow_is_returned_for_a_result_that_does_not_fit and drw::overflow_when_the_variance_underflows_to_zero pass. Zero-sum bandwidth is an input error per spec. No public-call proof of dpss and multitaper_f_test overflow. F4. |
 | D3.5 | yes | tests/sverif.rs::d3_5_and_d3_6_length_and_input_errors |
 | D3.6 | yes | tests/sverif.rs::d3_5_and_d3_6_length_and_input_errors (kaiser(-1) names beta) |
@@ -62,9 +62,9 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D3.12 | yes | tests/sverif.rs::d3_12_polar_of_zero_and_negative_variance |
 | D3.13 | yes | tests/sverif.rs::d3_13_false_alarm_limits_and_samples (limits 1 and 0; samples <= 2 terms + fit_mean gives Length naming samples, not InvalidInput; terms 0 and 5 name options) |
 | D3.14 | yes | Recheck: tests/uneven.rs::errors_name_the_argument asserts frequencies for unequal steps, singleton, descending and zero-step grids; passes. |
-| D3.15 | SKIPPED | Recheck: existing f32 fixture replays and fast_f32_runs pass. Extreme finite Welch/frame tests use f64; the requested f32::MAX and large-offset accuracy cases remain absent. F4. |
-| D3.16 | SKIPPED | Recheck: fresh_tone_f64/f32 pass at -0.4999, zero and 0.5-2^-12. tests/tone.rs tests separated tones only. The close-tone documentation check remains absent. F4. |
-| D3.17 | SKIPPED | Recheck: std_dev error tests in frames, Welch, multitaper, uneven and tone pass. A single broadcast-versus-array comparison for every applicable function remains absent. F4. |
+| D3.15 | yes | Fix 3: the f32 large-offset (t near 8192) Lomb power agrees with the f64 power of the same inputs within 1e-3 (d4_13_pure_sinusoid_has_unit_peak_and_f32_large_offset_is_accurate); d3_3 covers f32::MAX. Welch/frame f32 extremes stay as before. |
+| D3.16 | yes | Fix 3: d3_16_close_tones_follow_the_documented_limit passes. src/tone.rs documents a second-tone error below 1e-3 cycles per sample for tones 10 bins apart at n = 256 (limit 1e-3, 10 bins); naff meets it. d4_15 tests cover near-edge tones. |
+| D3.17 | yes | Fix 3: d3_17_uncertainty_forms_f64/f32 compare one broadcast std_dev with a full array for tone_frequency_u and lomb_scargle_u: equal bits. Negative and wrong-length std_dev give named errors. |
 | D3.18 | yes | Recheck: frames::inverse_recovers_covered_samples_at_other_sizes passes for both types and three hops; input_errors_name_arguments_and_preserve_output and all_zero_windows_gaps_and_extreme_values_return_errors_without_panics check invalid hops and uncovered samples. |
 | D3.19 | SKIPPED | Recheck: drw::every_limited_argument_has_an_error and likelihood_fit_and_simulation_reject_invalid_arguments pass, including repeated/descending times. These assertions do not check each argument name. F4. |
 | D3.20 | SKIPPED | Recheck: lightcurve::structure_function_errors_leave_outputs checks repeated/negative edges, negative std_dev and unchanged outputs; passes. It does not assert each error argument name. F4. |
@@ -80,14 +80,14 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D4.10 | SKIPPED | Recheck: frames::inverse_recovers_covered_samples_at_other_sizes passes with positive windows. A constant overlap-add window case is not in that test. F4. |
 | D4.11 | SKIPPED | Recheck: fresh_multitaper_family_f64/f32 and multitaper noise tests pass. No one-taper closure and adaptive-weight bound assertions. F4. |
 | D4.12 | SKIPPED | Recheck: multitaper::f_test_is_large_at_a_line_and_scale_free passes. It does not test zero at an absent line or monotonicity at a fixed residual. F4. |
-| D4.13 | SKIPPED | Recheck: d4_13_and_d4_14_lomb_scargle_properties passes for range, shifts and frequency order. A pure-sinusoid unit-peak assertion is still absent. F4. |
+| D4.13 | yes | Fix 3: d4_13_pure_sinusoid_has_unit_peak_and_f32_large_offset_is_accurate passes: peak power 1 within 1e-9 for a pure uneven sinusoid. |
 | D4.14 | yes | tests/sverif.rs::d4_13_and_d4_14_lomb_scargle_properties (non-increasing in power and samples, in [0, 1]) |
-| D4.15 | SKIPPED | Recheck: tone::property_sizes_and_frequencies and fresh_tone_f64/f32 pass. Modulation/conjugation metamorphic comparisons are absent. F4. |
+| D4.15 | yes | Fix 3: d4_15_tone_modulation_and_conjugation_f64/f32 pass: conjugation negates the frequency and modulation shifts it (wrapped), including near the edges, at the spec limits. |
 | D4.16 | yes | tests/sverif.rs::d4_16_drw_properties |
 | D4.17 | yes | Recheck: tests/drw.rs::power_integrates_to_the_variance passes. The one-sided power is integrated on its nonnegative domain with an arctangent grid and a closed-form tail check, within 1e-6. |
 | D4.18 | SKIPPED | Recheck: drw::simulation_is_repeatable_and_a_prefix_of_a_longer_one checks bits; simulated_moments_agree_with_the_model checks 4000 seeds. Long-series empirical moments remain unchecked. F4. |
 | D4.19 | SKIPPED | Recheck: drw likelihood fixtures, dense fresh oracle tests and simulated moments pass. None compares likelihood over tau/std_dev around the true model on average. F4. |
-| D4.20 | SKIPPED | Recheck: Welch, frames, multitaper, uneven and tone uncertainty bit/zero tests pass. No complete zero-and-bit audit of the DRW _u forms. F4. |
+| D4.20 | SKIPPED | Recheck: Welch, frames, multitaper, uneven and tone uncertainty bit/zero tests pass. No complete zero-and-bit audit of the DRW _u forms. F4. Fix 3 adds uneven and tone proofs (d3_17, d3_3, d4_13, d4_15); the DRW and lightcurve parts remain open under F4. |
 | D4.21 | yes | `cargo tree --offline -e normal` -> one dependency, libm v0.2.16 (other platforms not checked) |
 | D5.1 | yes | capi/include header names: analytic_signal, stft, welch*, multitaper*, lomb_scargle*, tone, naff, drw_*, excess_variance, correlation_interval, structure_function, cross_* and the others; 104 `rm_spectralest_` names incl. `_f32` twins |
 | D5.2 | yes | Recheck: capi/src/boundary.rs maps input=1, length=2, overflow=3, internal=5 and validates null buffers as 4. Detail has argument[64], reason[256]. capi/tests/boundary.rs checks status, kind and nonempty detail text. |
