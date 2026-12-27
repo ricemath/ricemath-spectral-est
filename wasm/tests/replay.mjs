@@ -15,8 +15,11 @@ const rows = (name) => {
   return found;
 };
 const list = (text) => text.split(',').filter((t) => t !== '').map(Number);
+const counts = {};
 const close = (got, want, limit, label) => {
   assert.equal(got.length, want.length, `${label}: length`);
+  assert.ok(want.length > 0 && limit > 0, `${label}: a replay needs values and a route bound`);
+  counts[label] = (counts[label] ?? 0) + want.length;
   want.forEach((w, k) => assert.ok(Math.abs(got[k] - w) <= limit, `${label}[${k}]: ${got[k]} != ${w}`));
 };
 const camel = (s) => s.replace(/_(.)/g, (_, c) => c.toUpperCase());
@@ -166,3 +169,6 @@ for (let i = 0; i < 300; i += 1) {
 }
 assert.equal(lib.memoryBytes(), before);
 process.stdout.write('node replay ok\n');
+// Given the fixture replay, then the actual value comparisons are reported per function. Rows of
+// text, error and stream kinds are not numeric replays and are not counted.
+process.stdout.write(`value comparisons: ${JSON.stringify(counts)}; total ${Object.values(counts).reduce((a, b) => a + b, 0)}\n`);
