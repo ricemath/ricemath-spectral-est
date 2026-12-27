@@ -16,3 +16,4 @@ The language coverage self-test now passes after the stale Go F32 exception was 
 Gate passed coverage, bibliography, formatting, Rust lint and C checks. It has reached the language-package checks.
 Gate passed Python and R package checks and continues. No fixture, dependency or gate-script change was needed.
 Fortran and COBOL replay passed for all C exports in both precisions. The full gate is building the Java package next.
+Java replay and coverage passed. Rust workspace tests now run; cross, DRW and light-curve tests have passed.
