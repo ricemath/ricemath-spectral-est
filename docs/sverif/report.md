@@ -1902,6 +1902,9 @@ There were no ignored tests in tests/sverif.rs on the base or after this check.
 The missing proofs have no failing reproducer. No artificial failure was added.
 
 `cargo test --offline --test sverif`: 93 passed, 0 failed, 0 ignored; 1.38 s.
+The focused command also selected taper, frames, welch, cross, multitaper, uneven,
+tone, drw and lightcurve with `--test` options. All 188 tests passed.
+The longest suite was multitaper at 14.35 s. No test was added in this row.
 `python3 -I tools/sverif/fresh_points.py` exits 0. The generated table is unchanged.
 The generator imports tools/oracle modules and does not call the crate.
 The installed versions are mpmath 1.3.0, NumPy 2.3.5 and SciPy 1.16.3.
