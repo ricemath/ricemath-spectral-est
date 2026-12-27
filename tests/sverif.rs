@@ -3655,7 +3655,6 @@ fn r3_spectral_ranges_welch_inputs<T: Float>() {
             "window",
         );
     }
-
 }
 
 #[cfg(test)]
@@ -3725,7 +3724,6 @@ fn r3_spectral_ranges_welch_buffers<T: Float>() {
         &mut scratch,
     )
     .unwrap();
-
 }
 
 #[cfg(test)]
@@ -3782,7 +3780,6 @@ fn r3_spectral_ranges_cross<T: Float>() {
         &mut scratch[..table],
     )
     .unwrap();
-
 }
 
 #[cfg(test)]
@@ -3857,7 +3854,6 @@ fn r3_spectral_ranges_coherence<T: Float>() {
         ),
         "x",
     );
-
 }
 
 #[cfg(test)]
@@ -3866,11 +3862,6 @@ fn r3_spectral_ranges_periodogram<T: Float>() {
     let window = [T::ONE; 2];
     let x = [T::ONE, -T::ONE, T::ONE, -T::ONE];
     let table = cross_spectrum_scratch_len::<T>(2).unwrap();
-    let options = WelchOptions {
-        overlap: 1,
-        detrend: Detrend::None,
-        scaling: Scaling::Density,
-    };
     let mut power = [marker; 2];
     let mut scratch = vec![T::ZERO; 2 + table];
     let short = scratch.len() - 1;
@@ -3927,7 +3918,6 @@ fn r3_spectral_ranges_periodogram<T: Float>() {
     assert_eq!(cross_spectrum_scratch_len::<T>(last + 1), None);
 }
 
-
 #[test]
 fn r3_spectral_ranges_f64() {
     r3_spectral_ranges::<f64>();
@@ -3940,27 +3930,20 @@ fn r3_spectral_ranges_f32() {
 // Given the minimum sample count for each model, check both sides of each limit.
 #[cfg(test)]
 fn r3_uneven_ranges<T: Float>() {
-    r3_uneven_ranges_samples::<T>();
-    r3_uneven_ranges_inputs::<T>();
-    r3_uneven_ranges_grid::<T>();
+    r3_uneven_samples::<T>();
+    r3_uneven_inputs::<T>();
+    r3_uneven_grid::<T>();
 }
 
 #[cfg(test)]
-fn r3_uneven_ranges_samples<T: Float>() {
-    let marker = T::from_f64(7.0);
+fn r3_uneven_samples<T: Float>() {
     for terms in [1, 4] {
         for fit_mean in [false, true] {
-        
-}
-
-#[cfg(test)]
-fn r3_uneven_ranges_inputs<T: Float>() {
-    let marker = T::from_f64(7.0);
-    let options = LombScargle { terms, fit_mean };
+            let options = LombScargle { terms, fit_mean };
             let n = 2 * terms + usize::from(fit_mean) + 1;
             let t: Vec<T> = (0..n).map(|i| T::from_f64(idx(i))).collect();
             let y: Vec<T> = (0..n).map(|i| T::from_f64(idx(i * i))).collect();
-            let mut power = [marker; 2];
+            let mut power = [T::from_f64(7.0)];
             lomb_scargle(
                 &t,
                 &y,
@@ -3992,6 +3975,11 @@ fn r3_uneven_ranges_inputs<T: Float>() {
             );
         }
     }
+}
+
+#[cfg(test)]
+fn r3_uneven_inputs<T: Float>() {
+    let marker = T::from_f64(7.0);
     let options = LombScargle {
         terms: 1,
         fit_mean: true,
@@ -4045,7 +4033,6 @@ fn r3_uneven_ranges_inputs<T: Float>() {
         "power",
     );
     assert_eq!(power, [marker; 3]);
-    // Zero frequency is allowed, but the fitted mean already spans its constant column.
     lomb_scargle(
         &t,
         &y,
@@ -4055,55 +4042,17 @@ fn r3_uneven_ranges_inputs<T: Float>() {
         &mut power[..2],
     )
     .unwrap();
-
 }
 
 #[cfg(test)]
-fn r3_uneven_ranges_grid<T: Float>() {
-    let marker = T::from_f64(7.0);
-    let options = LombScargle { terms, fit_mean };
-            let n = 2 * terms + usize::from(fit_mean) + 1;
-            let t: Vec<T> = (0..n).map(|i| T::from_f64(idx(i))).collect();
-            let y: Vec<T> = (0..n).map(|i| T::from_f64(idx(i * i))).collect();
-            let mut power = [marker; 2];
-            lomb_scargle(
-                &t,
-                &y,
-                &[T::ONE],
-                &[T::from_f64(0.125)],
-                options,
-                &mut power,
-            )
-            .unwrap();
-            r2_named(
-                lomb_scargle(
-                    &t[..n - 1],
-                    &y[..n - 1],
-                    &[T::ONE],
-                    &[T::from_f64(0.125)],
-                    options,
-                    &mut power,
-                ),
-                "t",
-            );
-            r2_named(false_alarm_probability(T::ZERO, n - 1, options), "samples");
-            assert_eq!(
-                false_alarm_probability(T::ZERO, n, options).unwrap(),
-                T::ONE
-            );
-            assert_eq!(
-                false_alarm_probability(T::ONE, n, options).unwrap(),
-                T::ZERO
-            );
-        }
-    }
+fn r3_uneven_grid<T: Float>() {
     let options = LombScargle {
         terms: 1,
         fit_mean: true,
     };
     let t: Vec<T> = (0..16).map(|i| T::from_f64(idx(i))).collect();
     let y: Vec<T> = wave(16).into_iter().map(T::from_f64).collect();
-    let mut power = [marker; 3];
+    let mut power = [T::ZERO; 3];
     let length = fast_scratch_len(3, options).unwrap();
     let mut scratch = vec![0.0; length];
     let exact = [T::ZERO, T::from_f64(0.125), T::from_f64(0.25)];
@@ -4131,7 +4080,7 @@ fn r3_uneven_ranges_grid<T: Float>() {
             "frequencies",
         );
     }
-    // With step 1/8 and last 1/4, the grid limit is exactly 4 eps.
+    // Step 1/8 and last 1/4 give the exact grid tolerance 4 eps.
     for (offset, valid) in [(4.0, true), (5.0, false)] {
         let f = [
             T::ZERO,
@@ -4152,7 +4101,6 @@ fn r3_uneven_ranges_grid<T: Float>() {
         Err(Error::Overflow { .. })
     ));
 }
-
 
 #[test]
 fn r3_uneven_ranges_f64() {
@@ -4234,7 +4182,6 @@ fn r3_multitaper_ranges_power<T: Float>() {
         }
         power.fill(marker);
     }
-
 }
 
 #[cfg(test)]
@@ -4266,7 +4213,6 @@ fn r3_multitaper_ranges_f_test<T: Float>() {
         "scratch",
     );
     assert_eq!(power, [marker; 3]);
-
 }
 
 #[cfg(test)]
@@ -4419,7 +4365,6 @@ fn r3_tone_polar_complex_ranges_tone_polar<T: Float>() {
             "variance",
         );
     }
-
 }
 
 #[cfg(test)]
@@ -4533,7 +4478,6 @@ fn r3_drw_lightcurve_ranges_parameters<T: Float>(tiny: T, largest: T) {
         r2_named(drw_structure_function(bad, walk), "lag");
         r2_named(drw_power(bad, walk), "frequency");
     }
-
 }
 
 #[cfg(test)]
@@ -4571,11 +4515,10 @@ fn r3_drw_lightcurve_ranges_uncertainty_time<T: Float>(tiny: T, largest: T) {
         );
         r2_named(drw_fit_mean(&times, &y, &[T::ZERO], walk), "t");
     }
-
 }
 
 #[cfg(test)]
-fn r3_drw_lightcurve_ranges_lightcurve_errors<T: Float>(tiny: T, largest: T) {
+fn r3_drw_lightcurve_ranges_lightcurve_errors<T: Float>(tiny: T, _largest: T) {
     let t = [T::ZERO, T::ONE, T::from_f64(2.0)];
     let y = [T::ONE, -T::ONE, T::ZERO];
     let marker = T::from_f64(7.0);
@@ -4656,7 +4599,6 @@ fn r3_drw_lightcurve_ranges_lightcurve_errors<T: Float>(tiny: T, largest: T) {
         assert_eq!(squared, [marker]);
         assert_eq!(pairs, [7]);
     }
-
 }
 
 #[cfg(test)]
@@ -4757,7 +4699,6 @@ fn r3_correlation_ranges_interpolated<T: Float>() {
         assert_eq!(c, [marker]);
         assert_eq!(p, [7]);
     }
-
 }
 
 #[cfg(test)]
@@ -4808,7 +4749,6 @@ fn r3_correlation_ranges_discrete<T: Float>() {
         assert_eq!(e, [marker]);
         assert_eq!(p, [7]);
     }
-
 }
 
 #[cfg(test)]
