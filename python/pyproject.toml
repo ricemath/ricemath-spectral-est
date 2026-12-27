@@ -10,7 +10,7 @@ description = "Spectrum estimation for Python: windows, Welch, short-time Fourie
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
 dependencies = []
 keywords = ["spectrum", "welch", "lomb-scargle", "multitaper"]
 classifiers = ["Typing :: Typed"]
