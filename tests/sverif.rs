@@ -4,14 +4,19 @@
 #[cfg(test)]
 mod common;
 
-use ricemath_spectral_est::drw::{
-    DampedRandomWalk, drw_covariance, drw_power, drw_structure_function,
+use ricemath_spectral_est::cross::{
+    coherence, cross_spectrum, cross_spectrum_scratch_len, periodogram, transfer_h1, transfer_h2,
 };
+use ricemath_spectral_est::drw::{
+    DampedRandomWalk, drw_covariance, drw_log_likelihood, drw_power, drw_structure_function,
+};
+use ricemath_spectral_est::lightcurve::{StructureEstimator, structure_function};
 use ricemath_spectral_est::{
     Complex, ComplexVariance, CosineWindow, Detrend, Error, Float, LombScargle, Scaling, Symmetry,
-    WelchOptions, WelchUncertainty, analytic_signal, coherent_gain, cosine_window, dpss,
-    false_alarm_probability, kaiser, lomb_scargle, noise_bandwidth, polar, stft, tone_frequency,
-    welch, welch_u,
+    Tapers, WelchOptions, WelchUncertainty, analytic_signal, coherent_gain, cosine_window, dpss,
+    false_alarm_probability, fast_scratch_len, kaiser, lomb_scargle, lomb_scargle_fast, multitaper,
+    multitaper_adaptive, multitaper_f_test, noise_bandwidth, polar, stft, tone_frequency, welch,
+    welch_u,
 };
 
 /// One fresh point: the function, its inputs, the oracle values and the upstream values.
@@ -594,14 +599,18 @@ fn d3_7_error_write_has_no_path_in_the_public_api() {
 }
 
 #[test]
-#[ignore = "SVERIF F2: Error::Write is returned by no function of src/"]
-fn f2_error_write_is_reachable() {
-    let found = include_str!("../src/welch.rs").contains("Error::Write")
-        || include_str!("../src/frames.rs").contains("Error::Write")
-        || include_str!("../src/multitaper.rs").contains("Error::Write")
-        || include_str!("../src/uneven.rs").contains("Error::Write")
-        || include_str!("../src/taper.rs").contains("Error::Write");
-    assert!(found, "no function returns Error::Write");
+fn f2_error_write_is_documented_as_unreachable() {
+    let doc = include_str!("../src/error.rs");
+    assert!(doc.contains("No function of this crate returns this variant today"));
+    for file in [
+        include_str!("../src/welch.rs"),
+        include_str!("../src/frames.rs"),
+        include_str!("../src/multitaper.rs"),
+        include_str!("../src/uneven.rs"),
+        include_str!("../src/taper.rs"),
+    ] {
+        assert!(!file.contains("Error::Write"));
+    }
 }
 
 #[test]
@@ -685,4 +694,424 @@ fn f3_cgo_binds_the_functions_of_pure_go() {
             );
         }
     }
+}
+
+/// The bound of a fresh point: `rel` times the largest oracle value, and at least `rel`.
+#[cfg(test)]
+fn bound_of(p: &Point, rel64: f64, rel32: f64, single: bool) -> f64 {
+    let top = p.oracle.iter().fold(1.0_f64, |m, v| m.max(v.abs()));
+    (if single { rel32 } else { rel64 }) * top
+}
+
+#[cfg(test)]
+fn cross_setup<T: Float>(p: &Point) -> (T, Vec<T>, WelchOptions, Vec<T>, Vec<T>) {
+    let n: usize = p.args[1].parse().unwrap();
+    let mut window = vec![T::ZERO; n];
+    cosine_window(kind(p.args[3]), Symmetry::Periodic, &mut window).unwrap();
+    let options = WelchOptions {
+        overlap: p.args[2].parse().unwrap(),
+        detrend: if p.args[4] == "none" {
+            Detrend::None
+        } else {
+            Detrend::Constant
+        },
+        scaling: if p.args[5] == "density" {
+            Scaling::Density
+        } else {
+            Scaling::Spectrum
+        },
+    };
+    let rate = T::from_f64(p.args[0].parse().unwrap());
+    (rate, window, options, floats(p.args[6]), floats(p.args[7]))
+}
+
+#[cfg(test)]
+fn cross_family<T: Float>() {
+    let single = eps::<T>() > 1e-10;
+    for p in points("cross_spectrum") {
+        let (rate, w, o, x, y) = cross_setup::<T>(&p);
+        let bins = w.len() / 2 + 1;
+        let mut out = vec![Complex::ZERO; bins];
+        let mut scratch = vec![T::ZERO; cross_spectrum_scratch_len::<T>(w.len()).unwrap()];
+        cross_spectrum(&x, &y, rate, &w, o, &mut out, &mut scratch).unwrap();
+        let flat: Vec<T> = out
+            .iter()
+            .map(|v| v.re)
+            .chain(out.iter().map(|v| v.im))
+            .collect();
+        compare(&p, &flat, bound_of(&p, 1e-10, 2e-4, single));
+    }
+    for p in points("coherence") {
+        let (rate, w, o, x, y) = cross_setup::<T>(&p);
+        let mut out = vec![T::ZERO; w.len() / 2 + 1];
+        let mut scratch = vec![T::ZERO; cross_spectrum_scratch_len::<T>(w.len()).unwrap()];
+        coherence(&x, &y, rate, &w, o, &mut out, &mut scratch).unwrap();
+        compare(&p, &out, if single { 2e-3 } else { 1e-9 });
+    }
+    for (name, h2) in [("transfer_h1", false), ("transfer_h2", true)] {
+        for p in points(name) {
+            let (rate, w, o, x, y) = cross_setup::<T>(&p);
+            let mut out = vec![Complex::ZERO; w.len() / 2 + 1];
+            let mut scratch = vec![T::ZERO; cross_spectrum_scratch_len::<T>(w.len()).unwrap()];
+            if h2 {
+                transfer_h2(&x, &y, rate, &w, o, &mut out, &mut scratch).unwrap();
+            } else {
+                transfer_h1(&x, &y, rate, &w, o, &mut out, &mut scratch).unwrap();
+            }
+            let flat: Vec<T> = out
+                .iter()
+                .map(|v| v.re)
+                .chain(out.iter().map(|v| v.im))
+                .collect();
+            compare(&p, &flat, bound_of(&p, 1e-9, 5e-3, single));
+        }
+    }
+    for p in points("periodogram") {
+        let n: usize = p.args[1].parse().unwrap();
+        let mut w = vec![T::ZERO; n];
+        cosine_window(kind(p.args[2]), Symmetry::Periodic, &mut w).unwrap();
+        let detrend = if p.args[3] == "none" {
+            Detrend::None
+        } else {
+            Detrend::Constant
+        };
+        let scaling = if p.args[4] == "density" {
+            Scaling::Density
+        } else {
+            Scaling::Spectrum
+        };
+        let x = floats::<T>(p.args[5]);
+        let mut out = vec![T::ZERO; n / 2 + 1];
+        let mut scratch = vec![T::ZERO; 8 * n + 16];
+        let rate = T::from_f64(p.args[0].parse().unwrap());
+        periodogram(&x, rate, &w, scaling, detrend, &mut out, &mut scratch).unwrap();
+        compare(&p, &out, bound_of(&p, 1e-10, 2e-4, single));
+    }
+}
+
+#[test]
+fn fresh_cross_family_f64() {
+    cross_family::<f64>();
+}
+
+#[test]
+fn fresh_cross_family_f32() {
+    cross_family::<f32>();
+}
+
+#[cfg(test)]
+fn multitapers<T: Float>() {
+    let single = eps::<T>() > 1e-10;
+    for name in ["multitaper", "multitaper_adaptive", "multitaper_f_test"] {
+        for p in points(name) {
+            let x = floats::<T>(p.args[3]);
+            let n = x.len();
+            let t = Tapers {
+                half_bandwidth: T::from_f64(p.args[1].parse().unwrap()),
+                count: p.args[2].parse().unwrap(),
+            };
+            let rate = T::from_f64(p.args[0].parse().unwrap());
+            let mut out = vec![T::ZERO; n / 2 + 1];
+            let mut scratch = vec![0.0; t.count * (n + 4) + 5 * n];
+            match name {
+                "multitaper" => multitaper(&x, rate, t, &mut out, &mut scratch),
+                "multitaper_adaptive" => multitaper_adaptive(&x, rate, t, &mut out, &mut scratch),
+                _ => multitaper_f_test(&x, rate, t, &mut out, &mut scratch),
+            }
+            .unwrap();
+            let rel = if name == "multitaper_f_test" {
+                1e-7
+            } else {
+                1e-9
+            };
+            compare(&p, &out, bound_of(&p, rel, 2e-3, single));
+        }
+    }
+}
+
+#[test]
+fn fresh_multitaper_family_f64() {
+    multitapers::<f64>();
+}
+
+#[test]
+fn fresh_multitaper_family_f32() {
+    multitapers::<f32>();
+}
+
+#[cfg(test)]
+fn fast_lomb<T: Float>() {
+    for p in points("lomb_scargle_fast") {
+        let o = LombScargle {
+            terms: p.args[0].parse().unwrap(),
+            fit_mean: p.args[1] == "1",
+        };
+        let (t, y, s, f) = (
+            floats::<T>(p.args[2]),
+            floats::<T>(p.args[3]),
+            floats::<T>(p.args[4]),
+            floats::<T>(p.args[5]),
+        );
+        let mut out = vec![T::ZERO; f.len()];
+        let mut scratch = vec![0.0; fast_scratch_len(f.len(), o).unwrap()];
+        lomb_scargle_fast(&t, &y, &s, &f, o, &mut out, &mut scratch).unwrap();
+        // The fast form is an approximation of the fit: the bound is that of the approximation.
+        compare(&p, &out, if eps::<T>() > 1e-10 { 5e-3 } else { 1e-5 });
+    }
+}
+
+#[test]
+fn fresh_lomb_scargle_fast_f64() {
+    fast_lomb::<f64>();
+}
+
+#[test]
+fn fresh_lomb_scargle_fast_f32() {
+    fast_lomb::<f32>();
+}
+
+#[cfg(test)]
+fn structure_and_likelihood<T: Float>() {
+    let single = eps::<T>() > 1e-10;
+    for p in points("structure_function") {
+        let est = if p.args[0] == "rms" {
+            StructureEstimator::RootMeanSquare
+        } else {
+            StructureEstimator::MeanAbsolute
+        };
+        let (t, y, s, e) = (
+            floats::<T>(p.args[1]),
+            floats::<T>(p.args[2]),
+            floats::<T>(p.args[3]),
+            floats::<T>(p.args[4]),
+        );
+        let m = e.len() - 1;
+        let (mut sq, mut pairs, mut work) = (vec![T::ZERO; m], vec![0_u64; m], vec![0.0; 3 * m]);
+        structure_function(&t, &y, &s, &e, est, &mut sq, &mut pairs, &mut work).unwrap();
+        compare(&p, &sq, bound_of(&p, 1e-10, 1e-4, single));
+    }
+    for p in points("drw_log_likelihood") {
+        let (t, y, s) = (
+            floats::<T>(p.args[0]),
+            floats::<T>(p.args[1]),
+            floats::<T>(p.args[2]),
+        );
+        let walk = DampedRandomWalk {
+            std_dev: T::from_f64(p.args[4].parse().unwrap()),
+            tau: T::from_f64(p.args[5].parse().unwrap()),
+        };
+        let mean = T::from_f64(p.args[3].parse().unwrap());
+        let got = drw_log_likelihood(&t, &y, &s, mean, walk).unwrap();
+        compare(&p, &[got], bound_of(&p, 1e-9, 1e-4, single));
+    }
+}
+
+#[test]
+fn fresh_structure_function_and_drw_likelihood_f64() {
+    structure_and_likelihood::<f64>();
+}
+
+#[test]
+fn fresh_structure_function_and_drw_likelihood_f32() {
+    structure_and_likelihood::<f32>();
+}
+
+#[cfg(test)]
+fn wave(n: usize) -> Vec<f64> {
+    (0..n)
+        .map(|i| {
+            let t = f64::from(u32::try_from(i).unwrap());
+            (0.9 * t).sin() + 0.5 * (2.3 * t + 0.4).cos() + 0.25 * (t * t).sin()
+        })
+        .collect()
+}
+
+#[test]
+fn d3_4_overflow_is_returned_for_a_result_that_does_not_fit() {
+    let x = vec![1e200; 16];
+    let t = Tapers {
+        half_bandwidth: 2.0,
+        count: 3,
+    };
+    let mut p = vec![7.0; 9];
+    let r = multitaper(&x, 1.0, t, &mut p, &mut vec![0.0; 3 * 20 + 80]);
+    assert!(matches!(r, Err(Error::Overflow { .. })), "{r:?}");
+}
+
+#[test]
+fn d3_1_range_ends_of_the_scratch_and_option_limits() {
+    let o = |terms| LombScargle {
+        terms,
+        fit_mean: true,
+    };
+    assert!(fast_scratch_len(2, o(0)).is_err());
+    assert!(fast_scratch_len(2, o(1)).is_ok());
+    assert!(fast_scratch_len(2, o(4)).is_ok());
+    assert!(fast_scratch_len(2, o(5)).is_err());
+    assert!(fast_scratch_len(1, o(1)).is_err());
+    let w = vec![1.0; 8];
+    let x = wave(8);
+    let (mut out, mut scratch) = (vec![0.0; 5], vec![0.0; 64]);
+    let run = |overlap, out: &mut [f64], scratch: &mut [f64]| {
+        let options = WelchOptions {
+            overlap,
+            ..WelchOptions::default()
+        };
+        welch(&x, 1.0, &w, options, out, scratch)
+    };
+    assert!(run(7, &mut out, &mut scratch).is_ok());
+    assert!(run(8, &mut out, &mut scratch).is_err());
+}
+
+#[test]
+fn d4_1_rectangular_is_one_and_hann_overlap_adds_to_a_constant() {
+    let mut w = vec![0.0_f64; 16];
+    cosine_window(CosineWindow::Rectangular, Symmetry::Periodic, &mut w).unwrap();
+    assert!(w.iter().all(|v| (*v - 1.0).abs() < 1e-15));
+    cosine_window(CosineWindow::Hann, Symmetry::Periodic, &mut w).unwrap();
+    for i in 0..8 {
+        assert!((w[i] + w[i + 8] - 1.0).abs() < 1e-14);
+    }
+}
+
+#[test]
+fn d4_3_dpss_tapers_are_orthonormal_and_ratios_fall() {
+    let (n, count) = (40, 4);
+    let (mut out, mut ratios) = (vec![0.0; n * count], vec![0.0; count]);
+    dpss(3.0, count, &mut out, &mut ratios, &mut vec![0.0; 3 * n]).unwrap();
+    for a in 0..count {
+        for b in 0..count {
+            let dot: f64 = (0..n).map(|i| out[a * n + i] * out[b * n + i]).sum();
+            let want = if a == b { 1.0 } else { 0.0 };
+            assert!((dot - want).abs() < 1e-9, "{a} {b} {dot}");
+        }
+    }
+    assert!(ratios.iter().all(|r| *r > 0.0 && *r <= 1.0));
+    assert!(ratios.windows(2).all(|p| p[0] > p[1]));
+}
+
+#[test]
+fn d4_4_to_d4_8_welch_and_cross_properties() {
+    let n = 32;
+    let x = wave(n);
+    let y: Vec<f64> = x.iter().map(|v| 2.0 * v).collect();
+    let mut rect = vec![0.0; n];
+    cosine_window(CosineWindow::Rectangular, Symmetry::Periodic, &mut rect).unwrap();
+    let spectrum = WelchOptions {
+        overlap: 0,
+        detrend: Detrend::None,
+        scaling: Scaling::Spectrum,
+    };
+    // D4.4: Parseval for one rectangular segment.
+    let mut p = vec![0.0; n / 2 + 1];
+    welch(&x, 1.0, &rect, spectrum, &mut p, &mut vec![0.0; 8 * n]).unwrap();
+    let mean_square = x.iter().map(|v| v * v).sum::<f64>() / 32.0;
+    assert!((p.iter().sum::<f64>() - mean_square).abs() < 1e-12);
+    // D4.6: a scale of 2 gives power times 4 and the same coherence.
+    let mut q = vec![0.0; n / 2 + 1];
+    welch(&y, 1.0, &rect, spectrum, &mut q, &mut vec![0.0; 8 * n]).unwrap();
+    assert!(p.iter().zip(&q).all(|(a, b)| (4.0 * a - b).abs() < 1e-12));
+    // D4.7 and D4.8 on a long input with Hann segments.
+    let long = wave(128);
+    let scaled: Vec<f64> = long.iter().map(|v| 3.0 * v).collect();
+    let mut hann = vec![0.0; 16];
+    cosine_window(CosineWindow::Hann, Symmetry::Periodic, &mut hann).unwrap();
+    let o = WelchOptions {
+        overlap: 8,
+        ..WelchOptions::default()
+    };
+    let mut scratch = vec![0.0; 8 * 16 + 16];
+    let (mut c1, mut c2) = (vec![0.0; 9], vec![0.0; 9]);
+    coherence(&long, &scaled, 1.0, &hann, o, &mut c1, &mut scratch).unwrap();
+    let noisy: Vec<f64> = long
+        .iter()
+        .zip(wave(128).iter().rev())
+        .map(|(a, b)| a + b)
+        .collect();
+    coherence(&long, &noisy, 1.0, &hann, o, &mut c2, &mut scratch).unwrap();
+    assert!(c1.iter().all(|v| (v - 1.0).abs() < 1e-9));
+    assert!(c2.iter().all(|v| (0.0..=1.0).contains(v)));
+    let (mut h1, mut h2) = (vec![Complex::ZERO; 9], vec![Complex::ZERO; 9]);
+    transfer_h1(&long, &scaled, 1.0, &hann, o, &mut h1, &mut scratch).unwrap();
+    transfer_h2(&long, &scaled, 1.0, &hann, o, &mut h2, &mut scratch).unwrap();
+    for (a, b) in h1.iter().zip(&h2) {
+        assert!((a.re - b.re).abs() < 1e-9 && (a.im - b.im).abs() < 1e-9);
+    }
+    // D4.8: the cross spectrum of x with itself is real and equals the periodogram.
+    let mut cs = vec![Complex::ZERO; 9];
+    cross_spectrum(&long, &long, 1.0, &hann, o, &mut cs, &mut scratch).unwrap();
+    let mut wl = vec![0.0; 9];
+    welch(&long, 1.0, &hann, o, &mut wl, &mut scratch).unwrap();
+    for (c, w) in cs.iter().zip(&wl) {
+        assert!(c.im.abs() < 1e-12 && (c.re - w).abs() < 1e-12 * (1.0 + w.abs()));
+    }
+    let mut per = vec![0.0; 9];
+    let (d, s) = (Detrend::None, Scaling::Density);
+    periodogram(&long[..16], 1.0, &hann, s, d, &mut per, &mut scratch).unwrap();
+    assert!(per.iter().all(|v| *v >= 0.0));
+}
+
+#[test]
+fn d4_13_and_d4_14_lomb_scargle_properties() {
+    let t: Vec<f64> = (0..40)
+        .map(|i| f64::from(i) * 0.5 + f64::from(i % 3) * 0.125)
+        .collect();
+    let y: Vec<f64> = t.iter().map(|v| 2.0 + (0.7 * v).sin()).collect();
+    let o = LombScargle {
+        terms: 1,
+        fit_mean: true,
+    };
+    let f = [0.05, 0.11, 0.2, 0.31];
+    let mut base = [0.0; 4];
+    lomb_scargle(&t, &y, &[0.5], &f, o, &mut base).unwrap();
+    assert!(base.iter().all(|v| (0.0..=1.0).contains(v)));
+    let shifted: Vec<f64> = t.iter().map(|v| v + 100.0).collect();
+    let up: Vec<f64> = y.iter().map(|v| v + 9.0).collect();
+    let mut a = [0.0; 4];
+    lomb_scargle(&shifted, &y, &[0.5], &f, o, &mut a).unwrap();
+    assert!(a.iter().zip(&base).all(|(p, q)| (p - q).abs() < 1e-9));
+    lomb_scargle(&t, &up, &[0.5], &f, o, &mut a).unwrap();
+    assert!(a.iter().zip(&base).all(|(p, q)| (p - q).abs() < 1e-9));
+    let rev = [f[3], f[2], f[1], f[0]];
+    lomb_scargle(&t, &y, &[0.5], &rev, o, &mut a).unwrap();
+    assert!(
+        a.iter()
+            .rev()
+            .zip(&base)
+            .all(|(p, q)| (p - q).abs() < 1e-12)
+    );
+    let (mut last, mut last_n) = (1.0, 1.0);
+    for k in 1..10_u8 {
+        let p = f64::from(k) / 10.0;
+        let v = false_alarm_probability(p, 30, o).unwrap();
+        assert!((0.0..=1.0).contains(&v) && v <= last);
+        last = v;
+        let w = false_alarm_probability(0.3, 10 + 5 * usize::from(k), o).unwrap();
+        assert!(w <= last_n);
+        last_n = w;
+    }
+}
+
+#[test]
+fn d4_16_drw_properties() {
+    let w = DampedRandomWalk {
+        std_dev: 1.5,
+        tau: 2.0,
+    };
+    assert_eq!(drw_covariance(0.0, w).unwrap(), 2.25);
+    let mut last_c = 3.0_f64;
+    let mut last_p = 100.0_f64;
+    for k in 1..30 {
+        let l = f64::from(k) * 0.4;
+        let c = drw_covariance(l, w).unwrap();
+        assert!(c < last_c);
+        last_c = c;
+        let p = drw_power(l / 10.0, w).unwrap();
+        assert!(p < last_p);
+        last_p = p;
+        let sf = drw_structure_function(l, w).unwrap();
+        assert!((sf * sf - 2.0 * (2.25 - c)).abs() < 1e-12);
+    }
+    let far = drw_structure_function(200.0, w).unwrap();
+    assert!((far - 2.0_f64.sqrt() * 1.5).abs() < 1e-9);
 }
