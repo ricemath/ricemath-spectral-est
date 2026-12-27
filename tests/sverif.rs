@@ -1464,7 +1464,6 @@ fn d3_20_lightcurve_errors_name_each_argument_and_keep_outputs() {
     );
     length_named(r, "correlation");
     assert_eq!((r1, n2), ([7.0], [7; 2]));
-    let _ = (&t, &y, &s);
 }
 
 #[test]
