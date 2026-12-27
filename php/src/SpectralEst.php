@@ -98,7 +98,7 @@ final class SpectralEst
             'work' => ['b', 'f64', 3 * $length],
         ]);
         return new DpssResult(
-            out: Native::rows($r['out'], $length, $r['result'][0]),
+            out: Native::rows($r['out'], $length, intdiv(count($r['out']), $length)),
             ratios: $r['ratios'],
         );
     }
@@ -848,7 +848,7 @@ final class SpectralEst
             'work' => ['b', 'f64', 3 * $length],
         ]);
         return new DpssResult(
-            out: Native::rows($r['out'], $length, $r['result'][0]),
+            out: Native::rows($r['out'], $length, intdiv(count($r['out']), $length)),
             ratios: $r['ratios'],
         );
     }

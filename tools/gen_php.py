@@ -349,7 +349,9 @@ def shaped(func: Func, fname: str) -> str:
     size = spec.sizes[fname]
     code = f"$r['{fname}']"
     if fname in spec.rows:
-        return f"Native::rows({code}, {spec.rows[fname]}, $r['result'][0])"
+        width = spec.rows[fname]
+        frames = "$r['result'][0]" if "result" in spec.sizes else f"intdiv(count({code}), {width})"
+        return f"Native::rows({code}, {width}, {frames})"
     if fname in spec.truncate:
         return f"array_slice({code}, 0, $r['{spec.truncate[fname]}'][0])"
     if size == "1":

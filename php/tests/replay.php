@@ -107,7 +107,7 @@ $lines = file($argv[1] ?? fail('usage: replay.php oracle.tsv'), FILE_IGNORE_NEW_
 foreach ($lines as $line) {
     $part = explode("\t", $line);
     if (count($part) >= 3) {
-        $expected[$part[0] . '/' . $part[1]] = array_map('floatval', explode(',', $part[2]));
+        $expected[$part[0] . '/' . $part[1]] = array_map('floatval', array_filter(explode(',', $part[2]), static fn (string $v) => $v !== ''));
     }
 }
 check($expected !== [], 'the oracle file has no data');
@@ -173,14 +173,14 @@ foreach (['power' => 'power', 'uncertaintyStdDev' => 'uncertainty_std_dev', 'bia
     both('multitaper_u', $name, $mu->$prop, $muf->$prop);
 }
 
-both('lomb_scargle', 'power', S::lombScargle($t, $x, [], $fr, 1, true), S::lombScargleF32($t, $x, [], $fr, 1, true));
+both('lomb_scargle', 'power', S::lombScargle($t, $x, $sd, $fr, 1, true), S::lombScargleF32($t, $x, $sd, $fr, 1, true));
 $lu = S::lombScargleU($t, $x, $sd, $fr, 1, true);
 $luf = S::lombScargleUF32($t, $x, $sd, $fr, 1, true);
 both('lomb_scargle_u', 'power', $lu->power, $luf->power);
 both('lomb_scargle_u', 'uncertainty_std_dev', $lu->uncertaintyStdDev, $luf->uncertaintyStdDev);
 both('lomb_scargle_u', 'bias', $lu->bias, $luf->bias);
 both('fast_scratch_len', 'result', S::fastScratchLen(3, 1, true), S::fastScratchLenF32(3, 1, true));
-both('lomb_scargle_fast', 'power', S::lombScargleFast($t, $x, [], $fr, 1, true), S::lombScargleFastF32($t, $x, [], $fr, 1, true));
+both('lomb_scargle_fast', 'power', S::lombScargleFast($t, $x, $sd, $fr, 1, true), S::lombScargleFastF32($t, $x, $sd, $fr, 1, true));
 both('false_alarm_probability', 'result', S::falseAlarmProbability(0.5, 16, 1, true), S::falseAlarmProbabilityF32(0.5, 16, 1, true));
 both('tone_frequency', 'result', S::toneFrequency($z), S::toneFrequencyF32($z));
 $tr = S::toneFrequencyU($z, $zs);
