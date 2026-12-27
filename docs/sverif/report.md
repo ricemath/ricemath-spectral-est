@@ -1757,3 +1757,11 @@ The bound checks cover Kaiser, polar, fast Lomb-Scargle, and tone fixture compar
 
 These results supersede the earlier session-limit status for the focused checks.
 The existing source gaps remain explicit. No new outside source was needed or read.
+
+Full gate result for this continuation:
+`XDG_CACHE_HOME="$PWD/target/sverif-cache" npm_config_cache="$PWD/target/sverif-cache/npm" bash tools/gate.sh`
+exited 0. Its last line was `GATE GREEN`.
+The unpacked crate passed 231 tests. Go race tests and all five cross builds passed.
+Ada proved all 20 checks and passed all 75 tests.
+This result supersedes the earlier session-limit status for the full gate.
+The gate script was not changed.
