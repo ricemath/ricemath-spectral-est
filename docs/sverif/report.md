@@ -1981,8 +1981,9 @@ These are formula inputs, not a claim about a measured DPSS concentration.
 The normalized weights are `alpha_k = d_k^2 / sum_j(d_j^2)`.
 When the sum is positive, `0 <= alpha_k <= 1` and `sum_k(alpha_k) = 1`.
 Therefore `min_k(S_k) <= sum_k(alpha_k S_k) <= max_k(S_k)`.
-If all weights vanish, `src/multitaper.rs::adapt` retains its initial mean
-of the first one or two taper spectra. That mean also lies within the extrema.
+If the weight sum vanishes, `src/multitaper.rs::adapt` keeps its current estimate.
+The initial estimate is the mean of the first one or two taper spectra.
+Each later estimate is a weighted mean. These estimates lie within the extrema.
 The all-zero record gives zero for the same reason.
 
 D3.11 is closed. The power-bound part of D4.11 is proved.
