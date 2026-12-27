@@ -62,7 +62,7 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D3.8 | yes | Recheck: taper::invalid_inputs_name_the_argument_and_preserve_outputs, multitaper::invalid_inputs_name_arguments_and_leave_power_unchanged, uneven::errors_name_the_argument and lightcurve::structure_function_errors_leave_outputs pass; each compares sentinel outputs. |
 | D3.9 | yes | `r2_neighbouring_lengths_have_oracles` requires lengths 127, 128 and 129 for STFT and analytic_signal. `fresh_stft_and_analytic_signal_f64/f32` replay independent high-precision sums and NumPy/SciPy results at those lengths. |
 | D3.10 | yes | tests/sverif.rs::d3_10_one_point_windows_are_one_and_symmetric_halves_match (6 kinds, both symmetries; halves equal bits for n 2, 7, 64, 129) |
-| D3.11 | SKIPPED | Recheck 2: cross::one_segment_and_short_inputs_give_errors and f4_d3_11_zero_spectral_bins_give_zero_coherence_and_zero_transfer_free_cross pass. The latter proves zero Pxx, but does not swap the inputs to prove zero Pyy. F4, grade B. |
+| D3.11 | yes | R3: `f4_d3_11_zero_spectral_bins_give_zero_coherence_and_zero_transfer_free_cross` checks zero Pxx, zero Pyy and both, for f32 and f64. All nine bins give zero coherence and cross power. One segment gives InvalidInput naming x and preserves output. |
 | D3.12 | yes | tests/sverif.rs::d3_12_polar_of_zero_and_negative_variance |
 | D3.13 | yes | tests/sverif.rs::d3_13_false_alarm_limits_and_samples (limits 1 and 0; samples <= 2 terms + fit_mean gives Length naming samples, not InvalidInput; terms 0 and 5 name options) |
 | D3.14 | yes | Recheck: tests/uneven.rs::errors_name_the_argument asserts frequencies for unequal steps, singleton, descending and zero-step grids; passes. |
@@ -82,7 +82,7 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D4.8 | yes | Recheck 2: f4_d4_7_d4_8_delayed_copy_has_unit_coherence_equal_h1_h2_and_linear_phase passes: cross phase agrees with H1 within 1e-9 rad and delay phase within 0.15 rad. cross::self_cross_spectrum_is_welch proves self-cross closure. |
 | D4.9 | yes | `r2_analytic_spectrum_and_frame_closure_f64/f32` use an even periodic zero-DC signal at 127, 128 and 129. They check orthogonality, exact real bits, equal real/imaginary energy, nonzero positive power and bounded negative-frequency power. |
 | D4.10 | yes | `r2_analytic_spectrum_and_frame_closure_f64/f32` prove STFT/ISTFT closure at lengths 7, 8 and 16. Periodic Hamming at half overlap has a tested constant sum at the even lengths and nonzero edge weights. |
-| D4.11 | SKIPPED | Recheck 2: f4_d4_11_one_taper_equals_periodogram_and_adaptive_stays_bounded proves one-taper closure and finite nonnegative adaptive power below 4 sum(x^2). It does not assert the per-bin single-taper minimum and maximum or the stated weight bounds. F4, grade B. |
+| D4.11 | PARTIAL | R3: `f4_d4_11_one_taper_equals_periodogram_and_adaptive_stays_bounded` proves one-taper closure and per-bin bounds from independent single-taper DFTs, for f32 and f64. The raw-weight interval [0, 1] is incompatible with the documented formula and stays open. See the R3 weight audit below. |
 | D4.12 | yes | Recheck 2: f4_d4_12_f_test_is_zero_without_line_and_rises_with_amplitude passes: zero record gives zero F; increasing line amplitude at fixed residual increases F. |
 | D4.13 | yes | Fix 3: d4_13_pure_sinusoid_has_unit_peak_and_f32_large_offset_is_accurate passes: peak power 1 within 1e-9 for a pure uneven sinusoid. |
 | D4.14 | yes | tests/sverif.rs::d4_13_and_d4_14_lomb_scargle_properties (non-increasing in power and samples, in [0, 1]) |
@@ -135,7 +135,7 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | F1 | closed (was C) | D2.2, D2.21 | f1_kaiser_large_beta_meets_the_route_tolerance passes at the original 8 eps bound after the Kaiser fix. No tolerance changed. D2.21 still has separate coverage gaps under F4. |
 | F2 | closed (was B) | D3.7 | f2_error_write_is_documented_as_unreachable passes. src/error.rs says no function returns this reserved variant. |
 | F3 | closed (was C) | D5.10 | f3_cgo_binds_the_functions_of_pure_go passes for the complete name list and F32 twins. The cgo fixture, value and error-parity tests also run in the gate. |
-| F4 | B (open) | D3.1, D3.4, D3.11, D4.11, D5.4, D5.6, D5.7, D5.14, D5.15 | Recheck 2: all 93 active SVERIF tests pass. Missing proofs remain in the named SKIPPED rows. No known failing numerical reproducer exists, so there is no ignored failing test to enable. R3 follow-ups name the tests to add. |
+| F4 | B (open) | D3.1, D3.4, D4.11, D5.4, D5.6, D5.7, D5.14, D5.15 | R3: D3.11 is proved. D4.11 has a raw-weight interval conflict; other missing proofs remain in the named SKIPPED rows. No known failing numerical reproducer exists, so there is no ignored failing test to enable. R3 follow-ups name the tests to add. |
 | F5 | closed (was B) | D1.9 | PLAN.md Functions lists correlation_interval as implemented and says C, wasm, Go and Python bind drw/lightcurve. The stale wording is gone on the assigned base. |
 | F6 | closed (was B) | D6.3, D6.7 | Both original F6 tests are active. The full name audit and constructor doctest pass; the complete audit is below. |
 
@@ -1776,8 +1776,8 @@ All tests below pass in about 1 s for the whole suite. Measured values come from
 | D4.5 | yes | Recheck 2: f4_d4_5_welch_white_noise_density_is_two_variance_over_rate passes at 5% for fixed-seed noise; welch::density_obeys_parseval_and_spectrum_has_the_window_gain proves density integration. |
 | D4.6 | yes | Recheck 2: f4_d4_6_coherence_is_unchanged_by_independent_scalings passes at 1e-12 for factors 7.5 and 0.125; d4_4_to_d4_8_welch_and_cross_properties proves quadratic power scaling. |
 | D4.7, D4.8 | f4_d4_7_d4_8_delayed_copy_has_unit_coherence_equal_h1_h2_and_linear_phase | Delay of 2 samples: coherence above 0.95, H1 and H2 within 5%, cross phase equals H1 phase and is within 0.15 rad of -2 pi f d. |
-| D3.11 | SKIPPED | Recheck 2: cross::one_segment_and_short_inputs_give_errors and f4_d3_11_zero_spectral_bins_give_zero_coherence_and_zero_transfer_free_cross pass. The latter proves zero Pxx, but does not swap the inputs to prove zero Pyy. F4, grade B. |
-| D4.11 | SKIPPED | Recheck 2: f4_d4_11_one_taper_equals_periodogram_and_adaptive_stays_bounded proves one-taper closure and finite nonnegative adaptive power below 4 sum(x^2). It does not assert the per-bin single-taper minimum and maximum or the stated weight bounds. F4, grade B. |
+| D3.11 | yes | R3: `f4_d3_11_zero_spectral_bins_give_zero_coherence_and_zero_transfer_free_cross` checks zero Pxx, zero Pyy and both, for f32 and f64. All nine bins give zero coherence and cross power. One segment gives InvalidInput naming x and preserves output. |
+| D4.11 | PARTIAL | R3: `f4_d4_11_one_taper_equals_periodogram_and_adaptive_stays_bounded` proves one-taper closure and per-bin bounds from independent single-taper DFTs, for f32 and f64. The raw-weight interval [0, 1] is incompatible with the documented formula and stays open. See the R3 weight audit below. |
 | D4.12 | yes | Recheck 2: f4_d4_12_f_test_is_zero_without_line_and_rises_with_amplitude passes: zero record gives zero F; increasing line amplitude at fixed residual increases F. |
 | D3.17 | f4_d3_17_broadcast_uncertainty_equals_array_and_zero_gives_zero_std | Broadcast and array std_dev give identical bits; zero std_dev gives zero std and bias. |
 | D1.13, D3.3, D3.4, D3.15 | f4_d3_3_d1_13_both_types_and_extreme_inputs_return_results_or_named_errors | f32 and f64 Welch with f32::MAX and 1.5e-38 inputs: a result or Overflow, never NaN or panic. |
@@ -1938,5 +1938,56 @@ the report ends with the required grade, date and base commit; the follow-up
 file has three R3 blocks; and every protected path has an empty diff to base.
 The fresh-point generator, tests and fixture values remain unchanged.
 F4 needs the three R3 proof groups. The overall grade therefore remains B.
+
+## R3 cross and adaptive proofs
+
+This section supersedes the earlier D3.11 and D4.11 proof gaps.
+Only tests and this report change. No oracle row or product code changes.
+
+Given zero Pxx and zero Pyy separately, when
+`tests/sverif.rs::f4_d3_11_zero_spectral_bins_give_zero_coherence_and_zero_transfer_free_cross`
+runs, then each bin has zero coherence and cross power. The test uses f32 and f64.
+It also checks both powers zero and a nonzero self-coherence control.
+Each zero case rejects one segment with `InvalidInput` naming `x`.
+The error reason is checked and the sentinel output stays unchanged.
+
+Given three fixed-seed white-noise records, when
+`tests/sverif.rs::f4_d4_11_one_taper_equals_periodogram_and_adaptive_stays_bounded`
+runs, then each adaptive bin is between the single-taper extrema.
+The test uses four DPSS tapers, lengths 31 and 32, rates 1 and 4, and both types.
+It checks every returned bin, including DC and even-length Nyquist.
+The reference uses separate `dpss` output and direct sine and cosine sums.
+It does not read estimator scratch or call an estimator to form the extrema.
+Each single-taper power is `|DFT(h_k x)|^2 / rate`, without one-sided doubling.
+The bound margin is `64 * epsilon(T) * max_k(S_k)` for that bin.
+This follows the existing multitaper regression tolerance. The spec gives no
+stricter numerical bound. The original one-taper periodogram check is retained.
+The adaptive one-taper output is also checked against the equal-weight output.
+
+### R3 adaptive-weight interval audit
+
+Given the equation in `spec/multitaper_adaptive.yaml` and
+`docs/methods/multitaper.md#multitaper_adaptive`, take
+`d_k = sqrt(r_k) S / (r_k S + (1 - r_k) V)`.
+This is an algebra check of the local formula. No external source was read.
+For `0 < r_k <= 1`, `S >= 0`, `V >= 0` and positive denominator,
+`0 <= d_k <= 1 / sqrt(r_k)`. Thus `0 <= d_k^2 <= 1 / r_k`.
+Neither raw interval is in general `[0, 1]`.
+For example, `r_k = 1/4`, `S = 4`, `V = 1` gives denominator `7/4`,
+`d_k = 8/7` and `d_k^2 = 64/49`. Both exceed one.
+The named adaptive test checks this calculation as well as the bin bounds.
+These are formula inputs, not a claim about a measured DPSS concentration.
+
+The normalized weights are `alpha_k = d_k^2 / sum_j(d_j^2)`.
+When the sum is positive, `0 <= alpha_k <= 1` and `sum_k(alpha_k) = 1`.
+Therefore `min_k(S_k) <= sum_k(alpha_k S_k) <= max_k(S_k)`.
+If all weights vanish, `src/multitaper.rs::adapt` retains its initial mean
+of the first one or two taper spectra. That mean also lies within the extrema.
+The all-zero record gives zero for the same reason.
+
+D3.11 is closed. The power-bound part of D4.11 is proved.
+The raw-weight `[0, 1]` statement in `docs/sverif/dod.md` remains open.
+Changing the product formula or the statement is outside this tests-only row.
+F4 and the overall grade stay B. The other F4 proof gaps are unchanged.
 
 SVERIF: B 2026-12-27 0a90b0a2c15df86aa18d2d8eec98825a02b6bd42

@@ -3452,6 +3452,11 @@ fn f4_d4_11_one_taper_equals_periodogram_and_adaptive_stays_bounded() {
     }
     f4_adaptive_bounds::<f64>();
     f4_adaptive_bounds::<f32>();
+    // Audit the documented formula: raw coefficients (and their squares) can exceed 1.
+    let (ratio, spectrum, noise) = (1.0_f64 / 4.0, 4.0, 1.0);
+    let d = ratio.sqrt() * spectrum / (ratio * spectrum + (1.0 - ratio) * noise);
+    assert!((d - 8.0 / 7.0).abs() <= 64.0 * f64::EPSILON);
+    assert!(d > 1.0 && d * d > 1.0);
 }
 
 #[test]
