@@ -258,3 +258,12 @@ above are unchanged. Relative errors at zero do not give a useful bound.
 The finite-norm DPSS overflow path remains unproved. Valid-input probes are
 not a proof of an error path. No error, tolerance, or product code was changed.
 D3.4 and the complete taper-and-frame finding therefore remain open.
+
+Final focused command: `cargo test --offline --test sverif --test taper --test frames`.
+Result: 72 active tests pass. The two existing F6 tests remain ignored.
+SVERIF takes 1.03 s; frames and taper each take 0.12 s.
+Final `cargo clippy --offline --locked --workspace --all-targets -- -D warnings`,
+`cargo fmt --all --check`, and the lint-standard check pass.
+Additional full-count DPSS probes used lengths 33, 47, 63, 65, 97, 127, 128,
+129, 191, 255, 256, 257, 511, 512, 513 and 1023, both types, and seven
+small or interior bandwidths. None reached the finite-norm error.
