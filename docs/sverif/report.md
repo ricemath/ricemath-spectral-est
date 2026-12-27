@@ -1940,3 +1940,33 @@ The fresh-point generator, tests and fixture values remain unchanged.
 F4 needs the three R3 proof groups. The overall grade therefore remains B.
 
 SVERIF: B 2026-12-27 0a90b0a2c15df86aa18d2d8eec98825a02b6bd42
+
+## Fix R3-3: binding replay counts, wasm error kinds and optional stdDev paths
+
+### JavaScript value comparisons (wasm/tests/replay.mjs)
+The Node replay prints the real number of compared values for each fixture function. A run gave 2246 values in 13 functions (window 588, kaiser 147, dpss 615, dpss_ratios 16, polar 48, welch 304, stft 202, istft 72, analytic 56, multitaper 50, multitaper_adaptive 50, multitaper_f_test 50, lomb 48). Each comparison needs a positive route bound and at least one value. Tone rows compare one frequency each and are not in the counts. Cross and DRW fixture rows have no JavaScript replay in this file; the JavaScript cross and DRW checks are in `wasm/tests/cross.mjs` and `wasm/tests/lightcurve.mjs`.
+
+### wasm error kinds (wasm/tests/binding_points.rs, binding.mjs)
+| Kind | Status | Proof or reason |
+|---|---|---|
+| input | reachable | `kaiserBeta`, `polarValue`, `falseAlarmPower`, `drwPowerWalk`, `drwPowerUStdDev`, `welchOverlap` |
+| length | reachable | `kaiserLength`, `welchLength` |
+| overflow | reachable | `drwLikelihoodOverflow`: sigma 1e200 makes F infinite in `drw_log_likelihood`; kind and argument equal the Rust ones |
+| null | unreachable | The JavaScript wrapper passes a pointer from its own allocator and never a null pointer. Only a direct C caller can reach it. The C tests cover it. |
+| internal | unreachable | The kind is for a status code that the C layer does not define. No Rust path returns such a code. |
+| init | unreachable under test | It needs a call before `initSync`. Each test file calls `initSync` first, as the package requires. |
+| write (Rust `Error::Write`) | unreachable | No public function takes a writer (see F2 above). |
+
+### Optional stdDev paths (node_replays_fixtures_and_uncertainties)
+| JavaScript path | Rust function | Assertion in replay.mjs |
+|---|---|---|
+| `multitaper(..., {weighting:'adaptive', stdDev})` | `multitaper_u` Adaptive | `multitaper power/stdDev/bias/dof` |
+| `multitaperAdaptive(..., {stdDev})` | `multitaper_u` Adaptive | `multitaperAdaptive stdDev power/stdDev/bias/dof` |
+| `multitaper(..., {weighting:'equal', stdDev})` | `multitaper_u` Equal | `multitaper equal power/stdDev/bias/dof` |
+All three compare bit by bit with the Rust result.
+
+### Shared fresh points
+`wasm/tests/binding.mjs` checks the first fresh point of kaiser, polar, false_alarm_probability and drw_power against the oracle table. The C tests are in `capi/tests/fresh_points.rs`; Rust is in `tests/sverif.rs`.
+
+### Open items
+Not done in this row: f32 cross and DRW replay through C with zero-bin assertions, per-call counts in `capi/tests/fixture_functions.rs`, and a shared fresh point per function in Go and Python.
