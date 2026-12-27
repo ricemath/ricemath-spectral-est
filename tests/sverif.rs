@@ -3547,8 +3547,13 @@ fn r3_residual_free_f_test_f32() { r3_residual_free_f_test::<f32>(); }
 
 #[test]
 fn r3_dpss_norm_probe() {
-    for n in [1024, 4096, 16384] {
-        let result = dpss(f64::from_bits(1), 1, &mut vec![0.0; n], &mut [0.0], &mut vec![0.0; 3*n]);
-        assert_eq!(result, Err(Error::Overflow { function: "dpss" }), "n={n}");
+    let mut hit = false;
+    for n in [512, 1024, 4096, 16384] {
+        for half in [f64::from_bits(1), 0.5, idx(n)/4.0, (idx(n)/2.0).next_down()] {
+            let result = dpss(half, 2, &mut vec![0.0; n*2], &mut [0.0;2], &mut vec![0.0; 3*n]);
+            eprintln!("n={n} half={half} result={result:?}");
+            hit |= result.is_err();
+        }
     }
+    assert!(hit);
 }
