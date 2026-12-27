@@ -14,3 +14,4 @@ Go lint passes with zero issues. Full gate stopped in the language-function chec
 The gate found the old Go F32 coverage exception is now unnecessary. The first removal missed its backticks. Removed the matching row and will rerun both checks.
 The language coverage self-test now passes after the stale Go F32 exception was removed. Full gate rerun is in progress.
 Gate passed coverage, bibliography, formatting, Rust lint and C checks. It has reached the language-package checks.
+Gate passed Python and R package checks and continues. No fixture, dependency or gate-script change was needed.
