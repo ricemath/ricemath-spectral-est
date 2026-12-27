@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+Public data types: `Complex`, `ComplexVariance`, `CorrelationInterval`, `CosineWindow`, `DampedRandomWalk`, `Detrend`, `DrwMean`, `Error`, `ExcessVariance`, `Float`, `Interpolate`, `LombScargle`, `LombScargleUncertainty`, `MultitaperUncertainty`, `Polar`, `Scaling`, `StructureEstimator`, `Symmetry`, `Tapers`, `Weighting`, `Welch`, `WelchOptions`, `WelchUncertainty`.
+
+The sealed primitive trait also provides `Float::from_f64`, `Float::to_f64`, `Float::is_finite`, `Float::round`, `Float::sqrt`, `Float::cos`, `Float::ln`, `Float::exp`, `Float::sin_cos`, `Float::atan2`, `Float::hypot`.
+
+
+Public function inventory for this audit:
+
+- `Complex::new`, `cross_spectrum_scratch_len`, `periodogram`, `cross_spectrum`, `coherence`
+- `transfer_h1`, `transfer_h2`, `DampedRandomWalk::from_driving_amplitude`, `DampedRandomWalk::from_sf_infinity`, `drw_covariance`
+- `drw_covariance_u`, `drw_structure_function`, `drw_structure_function_u`, `drw_power`, `drw_power_u`
+- `bending_power_law`, `broken_power_law`, `drw_log_likelihood`, `drw_fit_mean`, `drw_simulate`
+- `stft`, `istft`, `analytic_signal`, `stft_u`, `analytic_signal_u`
+- `structure_function`, `interpolated_cross_correlation`, `discrete_correlation`, `excess_variance`, `correlation_interval`
+- `multitaper`, `multitaper_adaptive`, `multitaper_f_test`, `multitaper_u`, `kaiser`
+- `coherent_gain`, `noise_bandwidth`, `dpss`, `tone_frequency`, `tone_frequency_u`
+- `naff`, `polar`, `lomb_scargle`, `fast_scratch_len`, `lomb_scargle_fast`
+- `lomb_scargle_u`, `false_alarm_probability`, `Welch::new`, `Welch::push`, `Welch::finish`
+- `welch`, `welch_u`, `cosine_window`
+
+- Documentation audit: README and this file list every public function, including `drw_covariance`, `drw_covariance_u`, `drw_structure_function`, `drw_structure_function_u`, `drw_power`, `drw_power_u`, `bending_power_law`, `broken_power_law`, `drw_log_likelihood`, `drw_fit_mean` and `drw_simulate`. `Complex::new` has a doc example. The two F6 tests in `tests/sverif.rs` are enabled.
+
 - NOTICE holds the licence texts of the crates that the compiled packages contain (libm, MIT only). `tools/third_party_notices.py --write` writes it and `tools/gate.sh` runs it with `--check`. The wheel, the npm package, the C archive and go/ carry NOTICE with LICENSE-MIT and LICENSE-APACHE; the copies in python/ and wasm/js/ are kept out of git. `tests/third_party_notice_files.rs` checks these. The built wheel itself was not built here.
 - The platform workflow runs all tests of the C package (`cargo test -p ricemath-spectral-est-capi`) in the native and Alpine jobs, instead of a list of five files that left out `coverage` and `package_workflow`. The emulated jobs run the C package tests under cross and QEMU. A marked list in the workflow names any file that a job must leave out, with its reason; it is empty now. `tests/capi_test_coverage.rs` (in the gate) reads the workflow and `capi/tests/`, and fails when a test file is in neither place. Run here offline: the workflow itself was not started.
 

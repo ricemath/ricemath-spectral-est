@@ -53,8 +53,16 @@ It prints:
 
 ## Functions
 
+Public data types: `Complex`, `ComplexVariance`, `CorrelationInterval`, `CosineWindow`, `DampedRandomWalk`, `Detrend`, `DrwMean`, `Error`, `ExcessVariance`, `Float`, `Interpolate`, `LombScargle`, `LombScargleUncertainty`, `MultitaperUncertainty`, `Polar`, `Scaling`, `StructureEstimator`, `Symmetry`, `Tapers`, `Weighting`, `Welch`, `WelchOptions`, `WelchUncertainty`.
+
+The sealed primitive trait also provides `Float::from_f64`, `Float::to_f64`, `Float::is_finite`, `Float::round`, `Float::sqrt`, `Float::cos`, `Float::ln`, `Float::exp`, `Float::sin_cos`, `Float::atan2`, `Float::hypot`.
+
+
 The guide [docs/pages/functions.md](docs/pages/functions.md) has a section for each function. The public functions and types are:
 
+- `Complex::new`, `DampedRandomWalk::from_driving_amplitude`, `DampedRandomWalk::from_sf_infinity`
+- `Welch::new`, `Welch::push`, `Welch::finish`
+- `periodogram`, `cross_spectrum`, `coherence`, `transfer_h1`, `transfer_h2`, `cross_spectrum_scratch_len`
 - `stft`, `istft`, `stft_u`, `analytic_signal`, `analytic_signal_u`
 
 - `welch`, `welch_u`, `Welch`, `WelchOptions`, `WelchUncertainty`, `Scaling`, `Detrend`
@@ -63,6 +71,8 @@ The guide [docs/pages/functions.md](docs/pages/functions.md) has a section for e
 - `tone_frequency`, `tone_frequency_u`, `naff`
 
 - `kaiser`, `dpss`, `noise_bandwidth`, `coherent_gain`
+- `drw_covariance`, `drw_covariance_u`, `drw_structure_function`, `drw_structure_function_u`, `drw_power`, `drw_power_u`, `bending_power_law`, `broken_power_law`, `drw_log_likelihood`, `drw_fit_mean`, `drw_simulate`, `DampedRandomWalk`
+- `structure_function`, `interpolated_cross_correlation`, `discrete_correlation`, `excess_variance`, `correlation_interval`
 - `cosine_window`, `polar`, types `Complex`, `ComplexVariance`, `CosineWindow` and `Symmetry`
 
 ## Release notes

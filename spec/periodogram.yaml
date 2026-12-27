@@ -27,6 +27,9 @@ citations:
     locator: "missing"
     read: none
 validation:
+  - route: O
+    what: independent direct Fourier sums at fresh inputs in f64 and f32
+    test: tests/sverif.rs::fresh_cross_family_f64
   - route: P
     what: the periodogram is a one-segment welch result
     test: tests/cross.rs::periodogram_is_one_segment_welch

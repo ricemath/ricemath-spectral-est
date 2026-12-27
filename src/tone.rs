@@ -200,6 +200,11 @@ fn peak<T: Float>(work: &[Complex<T>]) -> Result<f64, Error> {
 /// too short. [`Error::InvalidInput`] naming `x` when a sample is not finite or all samples are
 /// zero.
 ///
+/// Frequency and its standard uncertainty are in cycles per sample.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
+///
 /// # Examples
 /// ```
 /// use ricemath_spectral_est::{Complex, tone_frequency};
@@ -249,6 +254,11 @@ fn sigma<T: Float>(std_dev: &[Complex<T>], j: usize) -> (f64, f64) {
 /// # Errors
 /// The errors of [`tone_frequency`], and [`Error::Length`] or [`Error::InvalidInput`] naming
 /// `std_dev` when its length is not 1 and not `x.len()`, or a value is negative or not finite.
+///
+/// Frequency and its standard uncertainty are in cycles per sample.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
 ///
 /// # Examples
 /// ```
@@ -331,6 +341,11 @@ pub fn tone_frequency_u<T: Float>(
 /// # Errors
 /// The errors of [`tone_frequency`], and [`Error::Length`] naming `out` when it has fewer than
 /// `count` places. [`Error::InvalidInput`] naming `count` when it is zero.
+///
+/// Frequency and its standard uncertainty are in cycles per sample.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
 ///
 /// # Examples
 /// ```

@@ -137,6 +137,11 @@ fn bin_of<T: Float>(edges: &[T], lag: f64) -> Option<usize> {
 ///
 /// On an error the outputs do not change.
 ///
+/// Times and lags use one time unit. Samples and their standard uncertainties use one sample unit.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
+///
 /// # Examples
 /// ```
 /// use ricemath_spectral_est::lightcurve::{StructureEstimator, structure_function};
@@ -261,6 +266,11 @@ fn check_series<T: Float>(
 /// - `correlation` or `pairs` has not the length of `lags`.
 ///
 /// On an error the outputs do not change.
+///
+/// Times and lags use one time unit. Samples and their standard uncertainties use one sample unit.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
 ///
 /// # Examples
 /// ```
@@ -432,6 +442,11 @@ fn series_moments<T: Float>(name: &'static str, y: &[T], s: &[T]) -> Result<(f64
 ///
 /// On an error the outputs do not change.
 ///
+/// Times and lags use one time unit. Samples and their standard uncertainties use one sample unit.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
+///
 /// # Examples
 /// ```
 /// use ricemath_spectral_est::lightcurve::discrete_correlation;
@@ -564,6 +579,11 @@ pub struct ExcessVariance<T: Float> {
 /// - `y`: fewer than 2 samples, a value not finite, or a mean equal to 0.
 /// - `std_dev`: it has neither 1 nor `y.len()` values, or a value is negative or not finite.
 ///
+/// Times and lags use one time unit. Samples and their standard uncertainties use one sample unit.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
+///
 /// # Examples
 /// ```
 /// use ricemath_spectral_est::lightcurve::excess_variance;
@@ -649,6 +669,11 @@ pub struct CorrelationInterval<T: Float> {
 /// # Errors
 /// - `r`: not finite or `|r| >= 1`.
 /// - `pairs`: below 4.
+///
+/// Times and lags use one time unit. Samples and their standard uncertainties use one sample unit.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
 ///
 /// # Examples
 /// ```

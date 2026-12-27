@@ -108,6 +108,9 @@ citations:
     read: none
 validation:
   - route: O
+    what: analytic constructor and power-law definitions at independent selected points
+    test: tests/sverif.rs::audit_definition_oracles
+  - route: O
     what: covariance, structure function and power equal the oracle
     test: tests/drw.rs::covariance_structure_function_and_power_equal_the_oracle
   - route: O

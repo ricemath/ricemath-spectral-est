@@ -28,6 +28,9 @@ citations:
     locator: "missing"
     read: none
 validation:
+  - route: O
+    what: independent mpmath beta-tail integral at fresh inputs
+    test: tests/sverif.rs::fresh_uneven_f64
   - route: P
     what: closed forms of the beta tail
     test: tests/uneven.rs::false_alarm_closed_forms

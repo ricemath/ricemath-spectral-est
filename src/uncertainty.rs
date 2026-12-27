@@ -50,6 +50,11 @@ pub struct Polar<T> {
 /// negative, and when `value` is zero within its uncertainty: its squared amplitude is not above
 /// the largest variance in any direction, so the phase has no meaning.
 ///
+/// Amplitude and its standard uncertainty have the sample unit. Phase and its standard uncertainty are in radians.
+///
+/// For f32, input rounding is retained and outputs are rounded to f32.
+/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
+///
 /// # Examples
 /// ```
 /// use ricemath_spectral_est::{Complex, ComplexVariance, polar};

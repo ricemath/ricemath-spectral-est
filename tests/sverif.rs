@@ -211,12 +211,13 @@ fn polars<T: Float>() {
         };
         let r = polar(Complex::new(a[0], a[1]), v).unwrap();
         let got = [r.amplitude, r.amplitude_std_dev, r.phase, r.phase_std_dev];
-        let bound = if eps::<T>() < 1e-10 {
-            1e-14 * 8.0
+        if eps::<T>() < 1e-10 {
+            for (value, expected) in got.iter().zip(&p.oracle) {
+                assert!((value.to_f64() - expected).abs() <= 1e-14 * (1.0 + expected.abs()));
+            }
         } else {
-            64.0 * eps::<T>() * 8.0
-        };
-        compare(&p, &got, bound);
+            compare(&p, &got, 64.0 * eps::<T>() * 8.0);
+        }
     }
 }
 
@@ -863,7 +864,7 @@ fn fast_lomb<T: Float>() {
         let mut scratch = vec![0.0; fast_scratch_len(f.len(), o).unwrap()];
         lomb_scargle_fast(&t, &y, &s, &f, o, &mut out, &mut scratch).unwrap();
         // The fast form is an approximation of the fit: the bound is that of the approximation.
-        compare(&p, &out, if eps::<T>() > 1e-10 { 5e-3 } else { 1e-5 });
+        compare(&p, &out, if eps::<T>() > 1e-10 { 5e-3 } else { 1e-10 });
     }
 }
 
@@ -1143,7 +1144,6 @@ fn fresh_window_figures_f32() {
 }
 
 #[test]
-#[ignore = "F6: README and CHANGELOG omit the public drw_covariance function"]
 fn f6_readme_and_changelog_list_the_public_drw_covariance() {
     for text in [
         include_str!("../README.md"),
@@ -1157,12 +1157,137 @@ fn f6_readme_and_changelog_list_the_public_drw_covariance() {
 }
 
 #[test]
-#[ignore = "F6: Complex::new has no doc example"]
 fn f6_complex_constructor_has_a_doc_example() {
     assert!(
         include_str!("../src/complex.rs").contains("```"),
         "F6: Complex::new has no doc example"
     );
+}
+
+/// Read the public declarations, not a second hand-maintained name list.
+#[cfg(test)]
+fn public_sources() -> [(&'static str, &'static str); 12] {
+    [
+        ("Complex", include_str!("../src/complex.rs")),
+        ("cross", include_str!("../src/cross.rs")),
+        ("DampedRandomWalk", include_str!("../src/drw.rs")),
+        ("frames", include_str!("../src/frames.rs")),
+        ("lightcurve", include_str!("../src/lightcurve.rs")),
+        ("multitaper", include_str!("../src/multitaper.rs")),
+        ("taper", include_str!("../src/taper.rs")),
+        ("tone", include_str!("../src/tone.rs")),
+        ("uncertainty", include_str!("../src/uncertainty.rs")),
+        ("uneven", include_str!("../src/uneven.rs")),
+        ("Welch", include_str!("../src/welch.rs")),
+        ("window", include_str!("../src/window.rs")),
+    ]
+}
+
+/// Public methods need the type name to distinguish the two constructors.
+#[cfg(test)]
+fn public_functions() -> Vec<String> {
+    let mut names = Vec::new();
+    for (owner, source) in public_sources() {
+        for line in source.lines() {
+            let text = line.trim_start();
+            let Some(rest) = text
+                .strip_prefix("pub fn ")
+                .or_else(|| text.strip_prefix("pub const fn "))
+            else {
+                continue;
+            };
+            let name = rest.split(['<', '(']).next().unwrap();
+            names.push(if line.starts_with(' ') {
+                format!("{owner}::{name}")
+            } else {
+                name.to_owned()
+            });
+        }
+    }
+    names
+}
+
+#[test]
+fn f6_complete_public_names_are_listed() {
+    for name in public_functions() {
+        for (path, text) in [
+            ("README.md", include_str!("../README.md")),
+            ("CHANGELOG.md", include_str!("../CHANGELOG.md")),
+        ] {
+            assert!(
+                text.contains(&format!("`{name}`")),
+                "F6: {path} lacks {name}"
+            );
+        }
+    }
+    for source in public_sources()
+        .map(|(_, source)| source)
+        .into_iter()
+        .chain([
+            include_str!("../src/error.rs"),
+            include_str!("../src/float.rs"),
+        ])
+    {
+        for line in source.lines() {
+            if let Some(rest) = line
+                .strip_prefix("pub struct ")
+                .or_else(|| line.strip_prefix("pub enum "))
+                .or_else(|| line.strip_prefix("pub trait "))
+            {
+                let name = rest.split(['<', ':', ' ', '{']).next().unwrap();
+                for text in [
+                    include_str!("../README.md"),
+                    include_str!("../CHANGELOG.md"),
+                ] {
+                    assert!(
+                        text.contains(&format!("`{name}`")),
+                        "F6: missing public type {name}"
+                    );
+                }
+            }
+        }
+    }
+    let primitive = include_str!("../src/float.rs")
+        .split("macro_rules!")
+        .next()
+        .unwrap();
+    for line in primitive.lines() {
+        if let Some(rest) = line.trim_start().strip_prefix("fn ") {
+            let name = rest.split('(').next().unwrap();
+            for text in [
+                include_str!("../README.md"),
+                include_str!("../CHANGELOG.md"),
+                include_str!("../docs/sverif/report.md"),
+            ] {
+                assert!(
+                    text.contains(&format!("`Float::{name}`")),
+                    "F6: missing primitive method {name}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn documentation_audit_covers_every_public_function() {
+    let report = include_str!("../docs/sverif/report.md");
+    for name in public_functions() {
+        let prefix = format!("| `{name}` |");
+        let row = report
+            .lines()
+            .find(|line| line.starts_with(&prefix))
+            .unwrap_or_else(|| panic!("F4: no contract and oracle audit for {name}"));
+        let cells: Vec<&str> = row.split('|').filter(|v| !v.trim().is_empty()).collect();
+        assert_eq!(cells.len(), 9, "F4: incomplete audit row for {name}");
+    }
+    for heading in [
+        "Units", "Range", "f32", "Errors", "Output", "Example", "Source", "Oracle",
+    ] {
+        assert!(
+            report.contains(heading),
+            "F4: missing audit field {heading}"
+        );
+    }
 }
 
 // Given neighbouring lengths, both transform routes must have fresh oracle inputs.
@@ -1178,6 +1303,389 @@ fn r2_neighbouring_lengths_have_oracles() {
     }
 }
 
+/// Independent closed forms fill routes that formerly had only closure tests.
+#[test]
+fn audit_definition_oracles() {
+    audit_model_definitions();
+    audit_inverse_definition();
+    audit_lightcurve_definitions();
+}
+
+#[cfg(test)]
+fn audit_model_definitions() {
+    use ricemath_spectral_est::drw::{bending_power_law, broken_power_law};
+    // The two definitions in docs/methods/drw.md, evaluated without the crate's helpers.
+    for frequency in [0.5_f64, 1.0, 2.0, 4.0] {
+        let ratio = frequency / 2.0;
+        let bend = 3.0 / (1.0 + ratio * ratio);
+        let broken = if ratio <= 1.0 {
+            3.0
+        } else {
+            3.0 / (ratio * ratio)
+        };
+        assert_eq!(
+            bending_power_law(frequency, 3.0, 2.0, 0.0, 2.0).unwrap(),
+            bend
+        );
+        assert_eq!(
+            broken_power_law(frequency, 3.0, 2.0, 0.0, 2.0).unwrap(),
+            broken
+        );
+    }
+    let from_drive = DampedRandomWalk::from_driving_amplitude(2.0_f64, 8.0).unwrap();
+    assert_eq!(from_drive.std_dev, 2.0 * (8.0_f64 / 2.0).sqrt());
+    let from_sf = DampedRandomWalk::from_sf_infinity(2.0_f64, 8.0).unwrap();
+    assert_eq!(from_sf.std_dev, 2.0 / 2.0_f64.sqrt());
+}
+
+#[cfg(test)]
+fn audit_inverse_definition() {
+    use ricemath_spectral_est::istft;
+    // Inverse DFT of a DC-only spectrum, from the normalization in spec/stft.yaml.
+    let mut out = [0.0; 4];
+    istft(
+        &[Complex::new(8.0, 0.0), Complex::ZERO, Complex::ZERO],
+        &[1.0; 4],
+        4,
+        &mut out,
+        &mut [Complex::ZERO; 8],
+    )
+    .unwrap();
+    assert_eq!(out, [8.0 / 4.0; 4]);
+}
+
+#[cfg(test)]
+fn audit_lightcurve_definitions() {
+    use ricemath_spectral_est::lightcurve::{
+        Interpolate, correlation_interval, discrete_correlation, excess_variance,
+        interpolated_cross_correlation,
+    };
+    let t = [0.0, 1.0, 2.0, 3.0];
+    let a = [1.0_f64, 3.0, 2.0, 6.0];
+    let b = [2.0_f64, 1.0, 5.0, 4.0];
+    let mean_a = a.iter().sum::<f64>() / 4.0;
+    let mean_b = b.iter().sum::<f64>() / 4.0;
+    let sum_a = a.iter().map(|v| (v - mean_a).powi(2)).sum::<f64>();
+    let sum_b = b.iter().map(|v| (v - mean_b).powi(2)).sum::<f64>();
+    let products: Vec<f64> = a
+        .iter()
+        .zip(b)
+        .map(|(x, y)| (x - mean_a) * (y - mean_b) / (sum_a * sum_b).sqrt())
+        .collect();
+    let pearson = products.iter().sum::<f64>();
+    let (mut r, mut pairs) = ([0.0], [0_usize]);
+    interpolated_cross_correlation(
+        &t,
+        &a,
+        &t,
+        &b,
+        &[0.0],
+        Interpolate::Both,
+        3,
+        &mut r,
+        &mut pairs,
+    )
+    .unwrap();
+    assert!((r[0] - pearson).abs() <= 8.0 * f64::EPSILON);
+    assert_eq!(pairs[0], a.len());
+    let (mut err, mut counts) = ([0.0], [0_u64]);
+    discrete_correlation(
+        &t,
+        &a,
+        &[0.0],
+        &t,
+        &b,
+        &[0.0],
+        &[-0.5, 0.5],
+        &mut r,
+        &mut err,
+        &mut counts,
+        &mut [0.0; 2],
+    )
+    .unwrap();
+    let error = (products
+        .iter()
+        .map(|v| (4.0 * v - pearson).powi(2))
+        .sum::<f64>()
+        / (4.0 * 3.0))
+        .sqrt();
+    assert!((r[0] - pearson).abs() <= 8.0 * f64::EPSILON);
+    assert!((err[0] - error).abs() <= 8.0 * f64::EPSILON);
+    assert_eq!(counts[0], 4);
+    let excess = excess_variance(&a, &[0.0]).unwrap();
+    assert!((excess.variance - sum_a / 3.0).abs() <= 8.0 * f64::EPSILON);
+    assert!((excess.normalized - sum_a / (3.0 * mean_a * mean_a)).abs() <= 8.0 * f64::EPSILON);
+    // At r=0 the Alexander series in spec/lightcurve.yaml has zbar=0.
+    let n = 10.0_f64;
+    let sz =
+        ((1.0 + 4.0 / (2.0 * (n - 1.0)) + 22.0 / (6.0 * (n - 1.0).powi(2))) / (n - 1.0)).sqrt();
+    let interval = correlation_interval(0.0_f64, 10).unwrap();
+    assert!((interval.lower_error - sz.tanh()).abs() <= 8.0 * f64::EPSILON);
+    assert!((interval.upper_error - sz.tanh()).abs() <= 8.0 * f64::EPSILON);
+}
+
+/// Embedded inputs also work when the package harness relocates test binaries.
+#[cfg(test)]
+fn audit_specs() -> [(&'static str, &'static str); 23] {
+    [
+        (
+            "spec/analytic_signal.yaml",
+            include_str!("../spec/analytic_signal.yaml"),
+        ),
+        (
+            "spec/coherence.yaml",
+            include_str!("../spec/coherence.yaml"),
+        ),
+        ("spec/complex.yaml", include_str!("../spec/complex.yaml")),
+        (
+            "spec/cosine_window.yaml",
+            include_str!("../spec/cosine_window.yaml"),
+        ),
+        (
+            "spec/cross_spectrum.yaml",
+            include_str!("../spec/cross_spectrum.yaml"),
+        ),
+        ("spec/dpss.yaml", include_str!("../spec/dpss.yaml")),
+        ("spec/drw.yaml", include_str!("../spec/drw.yaml")),
+        (
+            "spec/false_alarm_probability.yaml",
+            include_str!("../spec/false_alarm_probability.yaml"),
+        ),
+        ("spec/kaiser.yaml", include_str!("../spec/kaiser.yaml")),
+        (
+            "spec/lightcurve.yaml",
+            include_str!("../spec/lightcurve.yaml"),
+        ),
+        (
+            "spec/lomb_scargle.yaml",
+            include_str!("../spec/lomb_scargle.yaml"),
+        ),
+        (
+            "spec/lomb_scargle_fast.yaml",
+            include_str!("../spec/lomb_scargle_fast.yaml"),
+        ),
+        (
+            "spec/multitaper.yaml",
+            include_str!("../spec/multitaper.yaml"),
+        ),
+        (
+            "spec/multitaper_adaptive.yaml",
+            include_str!("../spec/multitaper_adaptive.yaml"),
+        ),
+        (
+            "spec/multitaper_f_test.yaml",
+            include_str!("../spec/multitaper_f_test.yaml"),
+        ),
+        ("spec/naff.yaml", include_str!("../spec/naff.yaml")),
+        (
+            "spec/periodogram.yaml",
+            include_str!("../spec/periodogram.yaml"),
+        ),
+        ("spec/polar.yaml", include_str!("../spec/polar.yaml")),
+        ("spec/stft.yaml", include_str!("../spec/stft.yaml")),
+        (
+            "spec/tone_frequency.yaml",
+            include_str!("../spec/tone_frequency.yaml"),
+        ),
+        (
+            "spec/transfer_function.yaml",
+            include_str!("../spec/transfer_function.yaml"),
+        ),
+        ("spec/welch.yaml", include_str!("../spec/welch.yaml")),
+        (
+            "spec/window_figures.yaml",
+            include_str!("../spec/window_figures.yaml"),
+        ),
+    ]
+}
+
+#[cfg(test)]
+fn validation_test_sources() -> [(&'static str, &'static str); 12] {
+    [
+        ("tests/window.rs", include_str!("window.rs")),
+        ("tests/taper.rs", include_str!("taper.rs")),
+        ("tests/polar.rs", include_str!("polar.rs")),
+        ("tests/welch.rs", include_str!("welch.rs")),
+        ("tests/cross.rs", include_str!("cross.rs")),
+        ("tests/frames.rs", include_str!("frames.rs")),
+        ("tests/multitaper.rs", include_str!("multitaper.rs")),
+        ("tests/uneven.rs", include_str!("uneven.rs")),
+        ("tests/tone.rs", include_str!("tone.rs")),
+        ("tests/drw.rs", include_str!("drw.rs")),
+        ("tests/lightcurve.rs", include_str!("lightcurve.rs")),
+        ("tests/sverif.rs", include_str!("sverif.rs")),
+    ]
+}
+
+#[test]
+fn validation_clauses_have_tests_and_audited_bounds() {
+    let report = include_str!("../docs/sverif/report.md");
+    for (path, source) in audit_specs() {
+        let mut route = "";
+        let mut clause = "";
+        for line in source.lines() {
+            if let Some(value) = line.strip_prefix("  - route: ") {
+                route = value;
+            }
+            if let Some(value) = line.strip_prefix("    what: ") {
+                clause = value;
+            }
+            if let Some(target) = line.strip_prefix("    test: ") {
+                let (file, name) = target.split_once("::").unwrap();
+                let (_, test) = validation_test_sources()
+                    .into_iter()
+                    .find(|(path, _)| *path == file)
+                    .unwrap();
+                assert!(
+                    test.contains(&format!("fn {name}(")),
+                    "F4: missing {target}"
+                );
+                assert!(
+                    report.contains(&format!("| `{path}` | {route} | {clause} | `{target}` |")),
+                    "F4: unaudited clause {path}: {clause} ({target})"
+                );
+            }
+        }
+    }
+    // Inspect the tested function, so audit assertion text cannot satisfy itself.
+    for (source, name, comparison) in [
+        (
+            include_str!("taper.rs"),
+            "replay",
+            "row.scale.parse().unwrap(), 8.0",
+        ),
+        (
+            include_str!("uneven.rs"),
+            "fast_agrees_with_direct",
+            "(a - b).abs() < 1e-10",
+        ),
+        (
+            include_str!("polar.rs"),
+            "polar_replays_the_fixtures",
+            "1e-14 * (1.0 + e.abs())",
+        ),
+        (
+            include_str!("sverif.rs"),
+            "polars",
+            "1e-14 * (1.0 + expected.abs())",
+        ),
+        (
+            include_str!("sverif.rs"),
+            "fast_lomb",
+            "{ 5e-3 } else { 1e-10 }",
+        ),
+        (
+            include_str!("sverif.rs"),
+            "windows_and_kaiser",
+            "8.0 * eps::<T>()",
+        ),
+        (
+            include_str!("tone.rs"),
+            "fixtures_f64",
+            "replay::<f64>(|_| 1e-10)",
+        ),
+        (
+            include_str!("tone.rs"),
+            "fixtures_f32",
+            "64.0 * f64::from(f32::EPSILON) * scale",
+        ),
+    ] {
+        let declaration = format!("\nfn {name}");
+        let body = source
+            .split_once(&declaration)
+            .unwrap()
+            .1
+            .split_once("\n}")
+            .unwrap()
+            .0;
+        assert!(body.contains(comparison), "F4: unaudited bound in {name}");
+    }
+}
+
+#[test]
+fn public_function_examples_and_precision_rules_are_explicit() {
+    for (owner, source) in public_sources() {
+        let mut offset = 0;
+        for line in source.split_inclusive('\n') {
+            let text = line.trim_start();
+            if text.starts_with("pub fn ") || text.starts_with("pub const fn ") {
+                let doc = source[..offset].rsplit("\n\n").next().unwrap();
+                assert!(
+                    doc.contains("/// ```"),
+                    "F6: no example for {owner}: {text}"
+                );
+                assert!(
+                    doc.contains("f32"),
+                    "F4: no precision rule for {owner}: {text}"
+                );
+                assert!(
+                    doc.contains("# Errors")
+                        || owner == "Complex"
+                        || text.contains("cross_spectrum_scratch_len"),
+                    "F4: no error rule for {owner}: {text}"
+                );
+            }
+            offset += line.len();
+        }
+    }
+}
+
+#[test]
+fn upstream_exclusions_and_oracle_routes_are_recorded() {
+    let report = include_str!("../docs/sverif/report.md");
+    for name in [
+        "barthann",
+        "bartlett",
+        "blackman",
+        "blackmanharris",
+        "bohman",
+        "boxcar",
+        "chebwin",
+        "cosine",
+        "dpss",
+        "exponential",
+        "flattop",
+        "gaussian",
+        "general_cosine",
+        "general_gaussian",
+        "general_hamming",
+        "hamming",
+        "hann",
+        "kaiser",
+        "kaiser_bessel_derived",
+        "lanczos",
+        "nuttall",
+        "parzen",
+        "taylor",
+        "triang",
+        "tukey",
+        "scipy.signal.spectrogram",
+        "scipy.signal.detrend",
+        "scipy.signal.check_COLA",
+        "astropy.timeseries.LombScargle",
+    ] {
+        assert!(
+            report.contains(&format!("`{name}`")),
+            "F4: no upstream scope reason for {name}"
+        );
+    }
+    for path in [
+        "window_figures",
+        "periodogram",
+        "false_alarm_probability",
+        "lomb_scargle_fast",
+    ] {
+        let name = format!("spec/{path}.yaml");
+        let (_, spec) = audit_specs()
+            .into_iter()
+            .find(|(file, _)| *file == name)
+            .unwrap();
+        assert!(
+            spec.contains("route: O"),
+            "F4: no independent route for {path}"
+        );
+    }
+}
 // ----- F4 recheck fix 3: uneven and tone checks -----
 
 #[cfg(test)]

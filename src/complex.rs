@@ -23,6 +23,18 @@ impl<T: Float> Complex<T> {
 
     /// The number `re + i im`.
     ///
+    /// Both parts have the same unit. Every `f32` or `f64` value is accepted,
+    /// including NaN and infinity. The fields keep the input bits.
+    /// This constructor does no arithmetic and returns no error.
+    ///
+    /// # Example
+    /// ```
+    /// use ricemath_spectral_est::Complex;
+    /// let z = Complex::new(1.0_f64, -2.0);
+    /// assert_eq!(z.re, 1.0);
+    /// assert_eq!(z.im, -2.0);
+    /// ```
+    ///
     /// # References
     /// - The definition is written in the method section.
     /// - Method: `docs/methods/complex.md#complexnew`

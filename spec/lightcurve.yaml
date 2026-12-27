@@ -71,6 +71,9 @@ citations:
     locator: "missing"
     read: none
 validation:
+  - route: O
+    what: independent Pearson sums, pair scatter, sample variance and zero-correlation Fisher series
+    test: tests/sverif.rs::audit_definition_oracles
   - route: S
     what: a constant series gives minus two noise variance
     test: tests/lightcurve.rs::constant_series_gives_minus_two_noise_variance
