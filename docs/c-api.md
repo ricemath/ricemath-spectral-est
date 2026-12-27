@@ -141,7 +141,7 @@ All three operations use the same staging and error rules as the other exports.
 
 Compile the following with
 `cc -std=c99 -I capi/include example.c target/release/libricemath_spectral_est_capi.a -ldl -lpthread -lm`.
-The gate compiles this block and compares its output with the text block below.
+The program prints the text block below.
 
 ```c
 #include "ricemath_spectral_est.h"
@@ -183,6 +183,10 @@ A manual start of the workflow builds and tests the archives. It does not publis
 ## Release notes
 
 Version 0.1.0.
+
+## Technical notes
+
+- The gate compiles the complete example and compares its output with the text block of that section.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
