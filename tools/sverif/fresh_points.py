@@ -231,22 +231,47 @@ def rows_welch() -> None:
 def rows_stft() -> None:
     """Add the rows of stft."""
     # stft: raw one-sided DFT of periodic Hann frames, as numpy.
-    for n, size, hop in ((37, 9, 5), (64, 16, 16)):
+    for n, size, hop in ((37, 9, 5), (64, 16, 16), (255, 127, 64), (256, 128, 64), (257, 129, 64)):
         x = gen.signal_of(n, 3 * n + 2)
         w = windows.hann(size, sym=False)
         out = [np.fft.rfft(w * x[s : s + size]) for s in range(0, n - size + 1, hop)]
         flat = [p for f in out for v in f for p in (v.real, v.imag)]
-        add("stft", [size, hop, x], flat)
+        if size in (127, 128, 129):
+            # Route O: direct high precision DFT, independent of numpy FFT.
+            weights = [(1 - mp.cos(2 * mp.pi * j / size)) / 2 for j in range(size)]
+            oracle = []
+            for start in range(0, n - size + 1, hop):
+                for k in range(size // 2 + 1):
+                    z = sum(
+                        weights[j] * x[start + j] * mp.expjpi(-2 * mp.mpf(k * j) / size)
+                        for j in range(size)
+                    )
+                    oracle.extend((float(z.real), float(z.imag)))
+            add("stft", [size, hop, x], oracle, flat)
+        else:
+            add("stft", [size, hop, x], flat)
 
 
 def rows_analytic_signal() -> None:
     """Add the rows of analytic_signal."""
     # analytic_signal: scipy.signal.hilbert at even, odd, power of two and other lengths.
-    for n in (3, 10, 31, 64):
+    for n in (3, 10, 31, 64, 127, 128, 129):
         x = gen.signal_of(n, 9 * n + 1)
         h = signal.hilbert(np.array(x))
         flat = [p for v in h for p in (v.real, v.imag)]
-        add("analytic_signal", [x], flat, flat)
+        if n in (127, 128, 129):
+            # Route O: the finite sine sum for the periodic Hilbert kernel.
+            kernel = [
+                2 * sum(mp.sin(2 * mp.pi * k * j / n) for k in range(1, (n + 1) // 2)) / n
+                for j in range(n)
+            ]
+            oracle = []
+            for i in range(n):
+                imaginary = sum(mp.mpf(x[j]) * kernel[(i - j) % n] for j in range(n))
+                oracle.extend((x[i], float(imaginary)))
+            add("analytic_signal", [x], oracle, flat)
+        else:
+            add("analytic_signal", [x], flat, flat)
 
 
 def rows_lomb_scargle() -> None:
