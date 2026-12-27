@@ -1,0 +1,19 @@
+{
+    "name": "ricemath/spectral-est",
+    "description": "Spectrum estimation with stated statistics: PHP package over the ricemath-spectral-est C library, with FFI.",
+    "type": "library",
+    "license": ["MIT", "Apache-2.0"],
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "RiceMath\\SpectralEst\\": "src/"
+        },
+        "files": [
+            "src/Enums.php",
+            "src/Results.php"
+        ]
+    }
+}
