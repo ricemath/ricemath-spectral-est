@@ -179,6 +179,8 @@ preservation are checked. DPSS uses count 1 and count n, and the nearest selecte
 interior bandwidths at zero and n/2. All output norms and ratios are finite.
 Integer bounds that require huge allocations are not claimed as tested.
 The DPSS finite-norm error has no public input reproducer in this row.
+A full-count sweep at lengths 2, 3, 7, 16, 31, 64, 127, 128, 129 and 256
+used subnormal, tiny and interior bandwidths. It found no norm error.
 D3.4 remains open for that path. No error or tolerance was changed to hide it.
 
 Given the neighbouring lengths, the fresh replays test both transform routes.
