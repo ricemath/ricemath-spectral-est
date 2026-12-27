@@ -1402,7 +1402,7 @@ fn d3_20_lightcurve_errors_name_each_argument_and_keep_outputs() {
             &mut n,
             &mut w,
         );
-        assert!(sq.iter().all(|v| *v == 7.0) || r.is_ok());
+        assert!(sq.iter().all(|v| v.to_bits() == 7.0_f64.to_bits()) || r.is_ok());
         assert!(n.iter().all(|v| *v == 7) || r.is_ok());
         r
     };
@@ -1464,6 +1464,12 @@ fn d3_20_lightcurve_errors_name_each_argument_and_keep_outputs() {
     );
     length_named(r, "correlation");
     assert_eq!((r1, n2), ([7.0], [7; 2]));
+    let _ = (&t, &y, &s);
+}
+
+#[test]
+fn d3_20_discrete_correlation_errors_name_each_argument() {
+    let (t, y, s) = ([0.0, 1.0, 2.0, 3.5], [0.5, -0.5, 0.25, 1.0], [0.1; 4]);
     let dc = |sa: &[f64], edges: &[f64], ya: &[f64]| {
         let m = edges.len().saturating_sub(1);
         let (mut r, mut e, mut n, mut w) =
@@ -1471,7 +1477,11 @@ fn d3_20_lightcurve_errors_name_each_argument_and_keep_outputs() {
         let out = discrete_correlation(
             &t, ya, sa, &t, &y, &s, edges, &mut r, &mut e, &mut n, &mut w,
         );
-        assert!(out.is_ok() || (r.iter().all(|v| *v == 7.0) && n.iter().all(|v| *v == 7)));
+        assert!(
+            out.is_ok()
+                || (r.iter().all(|v| v.to_bits() == 7.0_f64.to_bits())
+                    && n.iter().all(|v| *v == 7))
+        );
         out
     };
     named(dc(&[0.1, -0.1, 0.1, 0.1], &[0.0, 1.0], &y), "std_dev_a");
@@ -1591,7 +1601,7 @@ fn d4_19_average_likelihood_is_highest_near_the_true_model() {
         tau: 5.0,
     };
     let n = 150;
-    let t: Vec<f64> = (0..n).map(|i| f64::from(i)).collect();
+    let t: Vec<f64> = (0..n).map(f64::from).collect();
     let runs = 40_u64;
     let at = |std_dev: f64, tau: f64| {
         let mut total = 0.0;
@@ -1621,15 +1631,18 @@ fn normal(state: &mut u64) -> f64 {
     (-2.0 * u.ln()).sqrt() * (core::f64::consts::TAU * v).cos()
 }
 
+#[cfg(test)]
+type Form = (
+    &'static str,
+    fn(f64, DampedRandomWalk<f64>) -> Result<f64, Error>,
+    f64,
+);
+
 #[test]
 fn d2_20_drw_uncertainties_match_the_scatter_of_perturbed_inputs() {
     let (s, tau, us, ut) = (1.5, 4.0, 0.03, 0.08);
     let base = DampedRandomWalk { std_dev: s, tau };
-    let forms: [(
-        &str,
-        fn(f64, DampedRandomWalk<f64>) -> Result<f64, Error>,
-        f64,
-    ); 3] = [
+    let forms: [Form; 3] = [
         ("covariance", drw_covariance::<f64>, 3.0),
         ("structure_function", drw_structure_function::<f64>, 3.0),
         ("power", drw_power::<f64>, 0.05),
