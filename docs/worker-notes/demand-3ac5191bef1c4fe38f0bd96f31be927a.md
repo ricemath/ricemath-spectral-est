@@ -11,3 +11,4 @@ Both new moment tests pass in 0.12 s. Recorded fresh-row measured error maxima a
 Clippy found one test helper above the 80-line limit. Split the independent analytic-moment calculation into its own test helper and reran lint and focused checks. Gate reached unpacked-package tests.
 Final focused rerun: 72 active tests pass; only the two existing F6 tests are ignored. Clippy passes after the helper split. The full gate passed 214 unpacked-package tests and continues through binding checks.
 Gate continues through no_std and binding checks. All focused tests and final Rust lint checks passed. No product source or tolerance changed.
+Gate passed no_std, docs, microcontroller build, and Excel checks. It is running the remaining language checks. The only unresolved scope item is the DPSS finite-norm overflow proof.
