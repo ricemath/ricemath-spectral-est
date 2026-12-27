@@ -498,7 +498,7 @@ STREAM_ROWS = {
     "welch_finish": ("`WelchStream::finish`", "none",
                      "One-sided power in the unit of the first stream, and the segment count."),
 }
-U_NOTE = " The `U` forms add the standard uncertainty of the inputs."
+U_NOTE = "; the `U` forms add `stdDev`, the standard uncertainty of each input"
 
 
 def table(funcs: list[Func]) -> str:
