@@ -10,6 +10,7 @@ package spectralestcgo
 import "C"
 
 import (
+	"math"
 	"unsafe"
 
 	se "ricemath.com/spectral-est"
@@ -616,3 +617,432 @@ func (w *WelchF32) Push(x []float32) error {
 // Finish normalizes the power and gives the number of complete segments
 // (Rust Welch::finish).
 func (w *WelchF32) Finish() (int, error) { return w.step(streamFinish, nil) }
+
+// bufU64 gives a staged buffer of pair counts.
+func bufU64(s []uint64) C.rm_buffer_u64 {
+	return C.rm_buffer_u64{data: at[C.uint64_t](s), len: sz(len(s)), staging: at[C.uint64_t](make([]uint64, len(s)))}
+}
+
+// Periodogram calls the C library; see spectralest.Periodogram for the rule and errors.
+func Periodogram(x []float64, rate float64, window []float64, scaling se.Scaling, detrend se.Detrend, power, scratch []float64) error {
+	var d C.rm_detail
+	err := status(C.rm_spectralest_periodogram(C.rm_periodogramargs{x: viewF64(x), rate: C.double(rate), window: viewF64(window), scaling: enum(int(scaling)), detrend: detrendOf(detrend), out: bufF64(power), scratch: bufF64(scratch)}, &d), &d)
+	return err
+}
+
+// CrossSpectrum calls the C library; see spectralest.CrossSpectrum for the rule and errors.
+func CrossSpectrum(x, y []float64, rate float64, window []float64, options se.WelchOptions, out []se.Complex[float64], scratch []float64) (int, error) {
+	n := make([]C.size_t, 1)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_cross_spectrum(C.rm_crossargs{x: viewF64(x), y: viewF64(y), rate: C.double(rate), window: viewF64(window), overlap: sz(options.Overlap), detrend: detrendOf(options.Detrend), scaling: enum(int(options.Scaling)), out: bufCF64(out), scratch: bufF64(scratch), result: bufU(n)}, &d), &d)
+	return int(n[0]), err
+}
+
+// TransferH1 calls the C library; see spectralest.TransferH1 for the rule and errors.
+func TransferH1(x, y []float64, rate float64, window []float64, options se.WelchOptions, out []se.Complex[float64], scratch []float64) (int, error) {
+	n := make([]C.size_t, 1)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_transfer_h1(C.rm_crossargs{x: viewF64(x), y: viewF64(y), rate: C.double(rate), window: viewF64(window), overlap: sz(options.Overlap), detrend: detrendOf(options.Detrend), scaling: enum(int(options.Scaling)), out: bufCF64(out), scratch: bufF64(scratch), result: bufU(n)}, &d), &d)
+	return int(n[0]), err
+}
+
+// TransferH2 calls the C library; see spectralest.TransferH2 for the rule and errors.
+func TransferH2(x, y []float64, rate float64, window []float64, options se.WelchOptions, out []se.Complex[float64], scratch []float64) (int, error) {
+	n := make([]C.size_t, 1)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_transfer_h2(C.rm_crossargs{x: viewF64(x), y: viewF64(y), rate: C.double(rate), window: viewF64(window), overlap: sz(options.Overlap), detrend: detrendOf(options.Detrend), scaling: enum(int(options.Scaling)), out: bufCF64(out), scratch: bufF64(scratch), result: bufU(n)}, &d), &d)
+	return int(n[0]), err
+}
+
+// Coherence calls the C library; see spectralest.Coherence for the rule and errors.
+func Coherence(x, y []float64, rate float64, window []float64, options se.WelchOptions, out []float64, scratch []float64) (int, error) {
+	n := make([]C.size_t, 1)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_coherence(C.rm_coherenceargs{x: viewF64(x), y: viewF64(y), rate: C.double(rate), window: viewF64(window), overlap: sz(options.Overlap), detrend: detrendOf(options.Detrend), scaling: enum(int(options.Scaling)), out: bufF64(out), scratch: bufF64(scratch), result: bufU(n)}, &d), &d)
+	return int(n[0]), err
+}
+
+// CrossSpectrumScratchLen calls the C library; see spectralest.CrossSpectrumScratchLen for the rule and errors.
+func CrossSpectrumScratchLen(n int) (int, bool) {
+	if n < 0 {
+		return 0, false
+	}
+	r := make([]C.size_t, 1)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_cross_spectrum_scratch_len(C.rm_crossscratchlenargs{n: sz(n), result: bufU(r)}, &d), &d)
+	if err != nil || uint64(r[0]) > uint64(^uint(0)>>1) {
+		return 0, false
+	}
+	return int(r[0]), true
+}
+
+// DrwCovariance calls the C library; see spectralest.DrwCovariance for the rule and errors.
+func DrwCovariance(x float64, walk se.DampedRandomWalk[float64]) (float64, error) {
+	r := make([]float64, 1)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_drw_covariance(C.rm_drwmodelargs{x: C.double(x), std_dev: C.double(walk.StdDev), tau: C.double(walk.Tau), out: bufF64(r)}, &d), &d)
+	return r[0], err
+}
+
+// DrwCovarianceU calls the C library; see spectralest.DrwCovarianceU for the rule and errors.
+func DrwCovarianceU(x float64, walk se.DampedRandomWalk[float64], stdDevU, tauU float64) (float64, float64, error) {
+	r := make([]float64, 2)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_drw_covariance_u(C.rm_drwmodeluargs{x: C.double(x), std_dev: C.double(walk.StdDev), tau: C.double(walk.Tau), out: bufF64(r), std_dev_u: C.double(stdDevU), tau_u: C.double(tauU)}, &d), &d)
+	return r[0], r[1], err
+}
+
+// DrwStructureFunction calls the C library; see spectralest.DrwStructureFunction for the rule and errors.
+func DrwStructureFunction(x float64, walk se.DampedRandomWalk[float64]) (float64, error) {
+	r := make([]float64, 1)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_drw_structure_function(C.rm_drwmodelargs{x: C.double(x), std_dev: C.double(walk.StdDev), tau: C.double(walk.Tau), out: bufF64(r)}, &d), &d)
+	return r[0], err
+}
+
+// DrwStructureFunctionU calls the C library; see spectralest.DrwStructureFunctionU for the rule and errors.
+func DrwStructureFunctionU(x float64, walk se.DampedRandomWalk[float64], stdDevU, tauU float64) (float64, float64, error) {
+	r := make([]float64, 2)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_drw_structure_function_u(C.rm_drwmodeluargs{x: C.double(x), std_dev: C.double(walk.StdDev), tau: C.double(walk.Tau), out: bufF64(r), std_dev_u: C.double(stdDevU), tau_u: C.double(tauU)}, &d), &d)
+	return r[0], r[1], err
+}
+
+// DrwPower calls the C library; see spectralest.DrwPower for the rule and errors.
+func DrwPower(x float64, walk se.DampedRandomWalk[float64]) (float64, error) {
+	r := make([]float64, 1)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_drw_power(C.rm_drwmodelargs{x: C.double(x), std_dev: C.double(walk.StdDev), tau: C.double(walk.Tau), out: bufF64(r)}, &d), &d)
+	return r[0], err
+}
+
+// DrwPowerU calls the C library; see spectralest.DrwPowerU for the rule and errors.
+func DrwPowerU(x float64, walk se.DampedRandomWalk[float64], stdDevU, tauU float64) (float64, float64, error) {
+	r := make([]float64, 2)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_drw_power_u(C.rm_drwmodeluargs{x: C.double(x), std_dev: C.double(walk.StdDev), tau: C.double(walk.Tau), out: bufF64(r), std_dev_u: C.double(stdDevU), tau_u: C.double(tauU)}, &d), &d)
+	return r[0], r[1], err
+}
+
+// BendingPowerLaw calls the C library; see spectralest.BendingPowerLaw for the rule and errors.
+func BendingPowerLaw(frequency, amplitude, kneeFrequency, slopeLow, slopeHigh float64) (float64, error) {
+	r := make([]float64, 1)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_bending_power_law(C.rm_powerlawargs{frequency: C.double(frequency), amplitude: C.double(amplitude), knee_frequency: C.double(kneeFrequency), slope_low: C.double(slopeLow), slope_high: C.double(slopeHigh), out: bufF64(r)}, &d), &d)
+	return r[0], err
+}
+
+// BrokenPowerLaw calls the C library; see spectralest.BrokenPowerLaw for the rule and errors.
+func BrokenPowerLaw(frequency, amplitude, kneeFrequency, slopeLow, slopeHigh float64) (float64, error) {
+	r := make([]float64, 1)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_broken_power_law(C.rm_powerlawargs{frequency: C.double(frequency), amplitude: C.double(amplitude), knee_frequency: C.double(kneeFrequency), slope_low: C.double(slopeLow), slope_high: C.double(slopeHigh), out: bufF64(r)}, &d), &d)
+	return r[0], err
+}
+
+// DrwFromDrivingAmplitude calls the C library; see spectralest.DrwFromDrivingAmplitude for the rule and errors.
+func DrwFromDrivingAmplitude(amplitude, tau float64) (se.DampedRandomWalk[float64], error) {
+	r := make([]float64, 2)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_drw_from_driving_amplitude(C.rm_drwwalkargs{amplitude: C.double(amplitude), tau: C.double(tau), out: bufF64(r)}, &d), &d)
+	return se.DampedRandomWalk[float64]{StdDev: r[0], Tau: r[1]}, err
+}
+
+// DrwFromSfInfinity calls the C library; see spectralest.DrwFromSfInfinity for the rule and errors.
+func DrwFromSfInfinity(amplitude, tau float64) (se.DampedRandomWalk[float64], error) {
+	r := make([]float64, 2)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_drw_from_sf_infinity(C.rm_drwwalkargs{amplitude: C.double(amplitude), tau: C.double(tau), out: bufF64(r)}, &d), &d)
+	return se.DampedRandomWalk[float64]{StdDev: r[0], Tau: r[1]}, err
+}
+
+// DrwLogLikelihood calls the C library; see spectralest.DrwLogLikelihood for the rule and errors.
+func DrwLogLikelihood(t, y, stdDev []float64, mean float64, walk se.DampedRandomWalk[float64]) (float64, error) {
+	r := make([]float64, 1)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_drw_log_likelihood(C.rm_drwlikelihoodargs{t: viewF64(t), y: viewF64(y), std_dev: viewF64(stdDev), mean: C.double(mean), walk_std_dev: C.double(walk.StdDev), tau: C.double(walk.Tau), out: bufF64(r)}, &d), &d)
+	return r[0], err
+}
+
+// DrwFitMean calls the C library; see spectralest.DrwFitMean for the rule and errors.
+func DrwFitMean(t, y, stdDev []float64, walk se.DampedRandomWalk[float64]) (se.DrwMean[float64], error) {
+	r := make([]float64, 3)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_drw_fit_mean(C.rm_drwfitmeanargs{t: viewF64(t), y: viewF64(y), std_dev: viewF64(stdDev), walk_std_dev: C.double(walk.StdDev), tau: C.double(walk.Tau), out: bufF64(r)}, &d), &d)
+	return se.DrwMean[float64]{Mean: r[0], StdErr: r[1], LogLikelihood: r[2]}, err
+}
+
+// DrwSimulate calls the C library; see spectralest.DrwSimulate for the rule and errors.
+func DrwSimulate(t, stdDev []float64, mean float64, walk se.DampedRandomWalk[float64], seed uint64, out []float64) error {
+	var d C.rm_detail
+	err := status(C.rm_spectralest_drw_simulate(C.rm_drwsimulateargs{t: viewF64(t), std_dev: viewF64(stdDev), mean: C.double(mean), walk_std_dev: C.double(walk.StdDev), tau: C.double(walk.Tau), seed: C.uint64_t(seed), out: bufF64(out)}, &d), &d)
+	return err
+}
+
+// StructureFunction calls the C library; see spectralest.StructureFunction for the rule and errors.
+func StructureFunction(t, y, stdDev, lagEdges []float64, estimator se.StructureEstimator, squared []float64, pairs []uint64, work []float64) error {
+	var d C.rm_detail
+	err := status(C.rm_spectralest_structure_function(C.rm_structurefunctionargs{t: viewF64(t), y: viewF64(y), std_dev: viewF64(stdDev), lag_edges: viewF64(lagEdges), estimator: enum(int(estimator)), squared: bufF64(squared), pairs: bufU64(pairs), work: bufF64(work)}, &d), &d)
+	return err
+}
+
+// InterpolatedCrossCorrelation calls the C library; see spectralest.InterpolatedCrossCorrelation for the rule and errors.
+func InterpolatedCrossCorrelation(tA, a, tB, b, lags []float64, mode se.Interpolate, minPairs int, correlation []float64, pairs []int) error {
+	if minPairs < 0 {
+		minPairs = 0
+	}
+	p := make([]C.size_t, len(pairs))
+	var d C.rm_detail
+	err := status(C.rm_spectralest_interpolated_cross_correlation(C.rm_interpolatedcorrelationargs{t_a: viewF64(tA), a: viewF64(a), t_b: viewF64(tB), b: viewF64(b), lags: viewF64(lags), mode: enum(int(mode)), min_pairs: sz(minPairs), correlation: bufF64(correlation), pairs: bufU(p)}, &d), &d)
+	if err == nil {
+		for i, v := range p {
+			pairs[i] = int(v)
+		}
+	}
+	return err
+}
+
+// DiscreteCorrelation calls the C library; see spectralest.DiscreteCorrelation for the rule and errors.
+func DiscreteCorrelation(tA, a, stdDevA, tB, b, stdDevB, lagEdges []float64, correlation, stdErr []float64, pairs []uint64, work []float64) error {
+	var d C.rm_detail
+	err := status(C.rm_spectralest_discrete_correlation(C.rm_discretecorrelationargs{t_a: viewF64(tA), a: viewF64(a), std_dev_a: viewF64(stdDevA), t_b: viewF64(tB), b: viewF64(b), std_dev_b: viewF64(stdDevB), lag_edges: viewF64(lagEdges), correlation: bufF64(correlation), std_err: bufF64(stdErr), pairs: bufU64(pairs), work: bufF64(work)}, &d), &d)
+	return err
+}
+
+// ExcessVarianceOf calls the C library; see spectralest.ExcessVarianceOf for the rule and errors.
+func ExcessVarianceOf(y, stdDev []float64) (se.ExcessVariance[float64], error) {
+	r := make([]float64, 8)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_excess_variance(C.rm_excessvarianceargs{y: viewF64(y), std_dev: viewF64(stdDev), out: bufF64(r)}, &d), &d)
+	if err != nil {
+		return se.ExcessVariance[float64]{}, err
+	}
+	hasFractional := !math.IsNaN(float64(r[6]))
+	if !hasFractional {
+		r[6], r[7] = 0, 0
+	}
+	return se.ExcessVariance[float64]{Mean: r[0], Variance: r[1], NoiseVariance: r[2], ExcessVariance: r[3], Normalized: r[4], NormalizedStdErr: r[5], FractionalVariability: r[6], FractionalVariabilityStdErr: r[7], HasFractional: hasFractional}, nil
+}
+
+// CorrelationIntervalOf calls the C library; see spectralest.CorrelationIntervalOf for the rule and errors.
+func CorrelationIntervalOf(r float64, pairs int) (se.CorrelationInterval[float64], error) {
+	if pairs < 0 {
+		pairs = 0
+	}
+	out := make([]float64, 2)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_correlation_interval(C.rm_correlationintervalargs{r: C.double(r), pairs: sz(pairs), out: bufF64(out)}, &d), &d)
+	return se.CorrelationInterval[float64]{LowerError: out[0], UpperError: out[1]}, err
+}
+
+// PeriodogramF32 calls the C library; see spectralest.Periodogram for the rule and errors.
+func PeriodogramF32(x []float32, rate float32, window []float32, scaling se.Scaling, detrend se.Detrend, power, scratch []float32) error {
+	var d C.rm_detail
+	err := status(C.rm_spectralest_periodogram_f32(C.rm_periodogramargsf32{x: viewF32(x), rate: C.float(rate), window: viewF32(window), scaling: enum(int(scaling)), detrend: detrendOf(detrend), out: bufF32(power), scratch: bufF32(scratch)}, &d), &d)
+	return err
+}
+
+// CrossSpectrumF32 calls the C library; see spectralest.CrossSpectrum for the rule and errors.
+func CrossSpectrumF32(x, y []float32, rate float32, window []float32, options se.WelchOptions, out []se.Complex[float32], scratch []float32) (int, error) {
+	n := make([]C.size_t, 1)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_cross_spectrum_f32(C.rm_crossargsf32{x: viewF32(x), y: viewF32(y), rate: C.float(rate), window: viewF32(window), overlap: sz(options.Overlap), detrend: detrendOf(options.Detrend), scaling: enum(int(options.Scaling)), out: bufCF32(out), scratch: bufF32(scratch), result: bufU(n)}, &d), &d)
+	return int(n[0]), err
+}
+
+// TransferH1F32 calls the C library; see spectralest.TransferH1 for the rule and errors.
+func TransferH1F32(x, y []float32, rate float32, window []float32, options se.WelchOptions, out []se.Complex[float32], scratch []float32) (int, error) {
+	n := make([]C.size_t, 1)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_transfer_h1_f32(C.rm_crossargsf32{x: viewF32(x), y: viewF32(y), rate: C.float(rate), window: viewF32(window), overlap: sz(options.Overlap), detrend: detrendOf(options.Detrend), scaling: enum(int(options.Scaling)), out: bufCF32(out), scratch: bufF32(scratch), result: bufU(n)}, &d), &d)
+	return int(n[0]), err
+}
+
+// TransferH2F32 calls the C library; see spectralest.TransferH2 for the rule and errors.
+func TransferH2F32(x, y []float32, rate float32, window []float32, options se.WelchOptions, out []se.Complex[float32], scratch []float32) (int, error) {
+	n := make([]C.size_t, 1)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_transfer_h2_f32(C.rm_crossargsf32{x: viewF32(x), y: viewF32(y), rate: C.float(rate), window: viewF32(window), overlap: sz(options.Overlap), detrend: detrendOf(options.Detrend), scaling: enum(int(options.Scaling)), out: bufCF32(out), scratch: bufF32(scratch), result: bufU(n)}, &d), &d)
+	return int(n[0]), err
+}
+
+// CoherenceF32 calls the C library; see spectralest.Coherence for the rule and errors.
+func CoherenceF32(x, y []float32, rate float32, window []float32, options se.WelchOptions, out []float32, scratch []float32) (int, error) {
+	n := make([]C.size_t, 1)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_coherence_f32(C.rm_coherenceargsf32{x: viewF32(x), y: viewF32(y), rate: C.float(rate), window: viewF32(window), overlap: sz(options.Overlap), detrend: detrendOf(options.Detrend), scaling: enum(int(options.Scaling)), out: bufF32(out), scratch: bufF32(scratch), result: bufU(n)}, &d), &d)
+	return int(n[0]), err
+}
+
+// CrossSpectrumScratchLenF32 calls the C library; see spectralest.CrossSpectrumScratchLen for the rule and errors.
+func CrossSpectrumScratchLenF32(n int) (int, bool) {
+	if n < 0 {
+		return 0, false
+	}
+	r := make([]C.size_t, 1)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_cross_spectrum_scratch_len_f32(C.rm_crossscratchlenargsf32{n: sz(n), result: bufU(r)}, &d), &d)
+	if err != nil || uint64(r[0]) > uint64(^uint(0)>>1) {
+		return 0, false
+	}
+	return int(r[0]), true
+}
+
+// DrwCovarianceF32 calls the C library; see spectralest.DrwCovariance for the rule and errors.
+func DrwCovarianceF32(x float32, walk se.DampedRandomWalk[float32]) (float32, error) {
+	r := make([]float32, 1)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_drw_covariance_f32(C.rm_drwmodelargsf32{x: C.float(x), std_dev: C.float(walk.StdDev), tau: C.float(walk.Tau), out: bufF32(r)}, &d), &d)
+	return r[0], err
+}
+
+// DrwCovarianceUF32 calls the C library; see spectralest.DrwCovarianceU for the rule and errors.
+func DrwCovarianceUF32(x float32, walk se.DampedRandomWalk[float32], stdDevU, tauU float32) (float32, float32, error) {
+	r := make([]float32, 2)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_drw_covariance_u_f32(C.rm_drwmodeluargsf32{x: C.float(x), std_dev: C.float(walk.StdDev), tau: C.float(walk.Tau), out: bufF32(r), std_dev_u: C.float(stdDevU), tau_u: C.float(tauU)}, &d), &d)
+	return r[0], r[1], err
+}
+
+// DrwStructureFunctionF32 calls the C library; see spectralest.DrwStructureFunction for the rule and errors.
+func DrwStructureFunctionF32(x float32, walk se.DampedRandomWalk[float32]) (float32, error) {
+	r := make([]float32, 1)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_drw_structure_function_f32(C.rm_drwmodelargsf32{x: C.float(x), std_dev: C.float(walk.StdDev), tau: C.float(walk.Tau), out: bufF32(r)}, &d), &d)
+	return r[0], err
+}
+
+// DrwStructureFunctionUF32 calls the C library; see spectralest.DrwStructureFunctionU for the rule and errors.
+func DrwStructureFunctionUF32(x float32, walk se.DampedRandomWalk[float32], stdDevU, tauU float32) (float32, float32, error) {
+	r := make([]float32, 2)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_drw_structure_function_u_f32(C.rm_drwmodeluargsf32{x: C.float(x), std_dev: C.float(walk.StdDev), tau: C.float(walk.Tau), out: bufF32(r), std_dev_u: C.float(stdDevU), tau_u: C.float(tauU)}, &d), &d)
+	return r[0], r[1], err
+}
+
+// DrwPowerF32 calls the C library; see spectralest.DrwPower for the rule and errors.
+func DrwPowerF32(x float32, walk se.DampedRandomWalk[float32]) (float32, error) {
+	r := make([]float32, 1)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_drw_power_f32(C.rm_drwmodelargsf32{x: C.float(x), std_dev: C.float(walk.StdDev), tau: C.float(walk.Tau), out: bufF32(r)}, &d), &d)
+	return r[0], err
+}
+
+// DrwPowerUF32 calls the C library; see spectralest.DrwPowerU for the rule and errors.
+func DrwPowerUF32(x float32, walk se.DampedRandomWalk[float32], stdDevU, tauU float32) (float32, float32, error) {
+	r := make([]float32, 2)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_drw_power_u_f32(C.rm_drwmodeluargsf32{x: C.float(x), std_dev: C.float(walk.StdDev), tau: C.float(walk.Tau), out: bufF32(r), std_dev_u: C.float(stdDevU), tau_u: C.float(tauU)}, &d), &d)
+	return r[0], r[1], err
+}
+
+// BendingPowerLawF32 calls the C library; see spectralest.BendingPowerLaw for the rule and errors.
+func BendingPowerLawF32(frequency, amplitude, kneeFrequency, slopeLow, slopeHigh float32) (float32, error) {
+	r := make([]float32, 1)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_bending_power_law_f32(C.rm_powerlawargsf32{frequency: C.float(frequency), amplitude: C.float(amplitude), knee_frequency: C.float(kneeFrequency), slope_low: C.float(slopeLow), slope_high: C.float(slopeHigh), out: bufF32(r)}, &d), &d)
+	return r[0], err
+}
+
+// BrokenPowerLawF32 calls the C library; see spectralest.BrokenPowerLaw for the rule and errors.
+func BrokenPowerLawF32(frequency, amplitude, kneeFrequency, slopeLow, slopeHigh float32) (float32, error) {
+	r := make([]float32, 1)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_broken_power_law_f32(C.rm_powerlawargsf32{frequency: C.float(frequency), amplitude: C.float(amplitude), knee_frequency: C.float(kneeFrequency), slope_low: C.float(slopeLow), slope_high: C.float(slopeHigh), out: bufF32(r)}, &d), &d)
+	return r[0], err
+}
+
+// DrwFromDrivingAmplitudeF32 calls the C library; see spectralest.DrwFromDrivingAmplitude for the rule and errors.
+func DrwFromDrivingAmplitudeF32(amplitude, tau float32) (se.DampedRandomWalk[float32], error) {
+	r := make([]float32, 2)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_drw_from_driving_amplitude_f32(C.rm_drwwalkargsf32{amplitude: C.float(amplitude), tau: C.float(tau), out: bufF32(r)}, &d), &d)
+	return se.DampedRandomWalk[float32]{StdDev: r[0], Tau: r[1]}, err
+}
+
+// DrwFromSfInfinityF32 calls the C library; see spectralest.DrwFromSfInfinity for the rule and errors.
+func DrwFromSfInfinityF32(amplitude, tau float32) (se.DampedRandomWalk[float32], error) {
+	r := make([]float32, 2)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_drw_from_sf_infinity_f32(C.rm_drwwalkargsf32{amplitude: C.float(amplitude), tau: C.float(tau), out: bufF32(r)}, &d), &d)
+	return se.DampedRandomWalk[float32]{StdDev: r[0], Tau: r[1]}, err
+}
+
+// DrwLogLikelihoodF32 calls the C library; see spectralest.DrwLogLikelihood for the rule and errors.
+func DrwLogLikelihoodF32(t, y, stdDev []float32, mean float32, walk se.DampedRandomWalk[float32]) (float32, error) {
+	r := make([]float32, 1)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_drw_log_likelihood_f32(C.rm_drwlikelihoodargsf32{t: viewF32(t), y: viewF32(y), std_dev: viewF32(stdDev), mean: C.float(mean), walk_std_dev: C.float(walk.StdDev), tau: C.float(walk.Tau), out: bufF32(r)}, &d), &d)
+	return r[0], err
+}
+
+// DrwFitMeanF32 calls the C library; see spectralest.DrwFitMean for the rule and errors.
+func DrwFitMeanF32(t, y, stdDev []float32, walk se.DampedRandomWalk[float32]) (se.DrwMean[float32], error) {
+	r := make([]float32, 3)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_drw_fit_mean_f32(C.rm_drwfitmeanargsf32{t: viewF32(t), y: viewF32(y), std_dev: viewF32(stdDev), walk_std_dev: C.float(walk.StdDev), tau: C.float(walk.Tau), out: bufF32(r)}, &d), &d)
+	return se.DrwMean[float32]{Mean: r[0], StdErr: r[1], LogLikelihood: r[2]}, err
+}
+
+// DrwSimulateF32 calls the C library; see spectralest.DrwSimulate for the rule and errors.
+func DrwSimulateF32(t, stdDev []float32, mean float32, walk se.DampedRandomWalk[float32], seed uint64, out []float32) error {
+	var d C.rm_detail
+	err := status(C.rm_spectralest_drw_simulate_f32(C.rm_drwsimulateargsf32{t: viewF32(t), std_dev: viewF32(stdDev), mean: C.float(mean), walk_std_dev: C.float(walk.StdDev), tau: C.float(walk.Tau), seed: C.uint64_t(seed), out: bufF32(out)}, &d), &d)
+	return err
+}
+
+// StructureFunctionF32 calls the C library; see spectralest.StructureFunction for the rule and errors.
+func StructureFunctionF32(t, y, stdDev, lagEdges []float32, estimator se.StructureEstimator, squared []float32, pairs []uint64, work []float64) error {
+	var d C.rm_detail
+	err := status(C.rm_spectralest_structure_function_f32(C.rm_structurefunctionargsf32{t: viewF32(t), y: viewF32(y), std_dev: viewF32(stdDev), lag_edges: viewF32(lagEdges), estimator: enum(int(estimator)), squared: bufF32(squared), pairs: bufU64(pairs), work: bufF64(work)}, &d), &d)
+	return err
+}
+
+// InterpolatedCrossCorrelationF32 calls the C library; see spectralest.InterpolatedCrossCorrelation for the rule and errors.
+func InterpolatedCrossCorrelationF32(tA, a, tB, b, lags []float32, mode se.Interpolate, minPairs int, correlation []float32, pairs []int) error {
+	if minPairs < 0 {
+		minPairs = 0
+	}
+	p := make([]C.size_t, len(pairs))
+	var d C.rm_detail
+	err := status(C.rm_spectralest_interpolated_cross_correlation_f32(C.rm_interpolatedcorrelationargsf32{t_a: viewF32(tA), a: viewF32(a), t_b: viewF32(tB), b: viewF32(b), lags: viewF32(lags), mode: enum(int(mode)), min_pairs: sz(minPairs), correlation: bufF32(correlation), pairs: bufU(p)}, &d), &d)
+	if err == nil {
+		for i, v := range p {
+			pairs[i] = int(v)
+		}
+	}
+	return err
+}
+
+// DiscreteCorrelationF32 calls the C library; see spectralest.DiscreteCorrelation for the rule and errors.
+func DiscreteCorrelationF32(tA, a, stdDevA, tB, b, stdDevB, lagEdges []float32, correlation, stdErr []float32, pairs []uint64, work []float64) error {
+	var d C.rm_detail
+	err := status(C.rm_spectralest_discrete_correlation_f32(C.rm_discretecorrelationargsf32{t_a: viewF32(tA), a: viewF32(a), std_dev_a: viewF32(stdDevA), t_b: viewF32(tB), b: viewF32(b), std_dev_b: viewF32(stdDevB), lag_edges: viewF32(lagEdges), correlation: bufF32(correlation), std_err: bufF32(stdErr), pairs: bufU64(pairs), work: bufF64(work)}, &d), &d)
+	return err
+}
+
+// ExcessVarianceOfF32 calls the C library; see spectralest.ExcessVarianceOf for the rule and errors.
+func ExcessVarianceOfF32(y, stdDev []float32) (se.ExcessVariance[float32], error) {
+	r := make([]float32, 8)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_excess_variance_f32(C.rm_excessvarianceargsf32{y: viewF32(y), std_dev: viewF32(stdDev), out: bufF32(r)}, &d), &d)
+	if err != nil {
+		return se.ExcessVariance[float32]{}, err
+	}
+	hasFractional := !math.IsNaN(float64(r[6]))
+	if !hasFractional {
+		r[6], r[7] = 0, 0
+	}
+	return se.ExcessVariance[float32]{Mean: r[0], Variance: r[1], NoiseVariance: r[2], ExcessVariance: r[3], Normalized: r[4], NormalizedStdErr: r[5], FractionalVariability: r[6], FractionalVariabilityStdErr: r[7], HasFractional: hasFractional}, nil
+}
+
+// CorrelationIntervalOfF32 calls the C library; see spectralest.CorrelationIntervalOf for the rule and errors.
+func CorrelationIntervalOfF32(r float32, pairs int) (se.CorrelationInterval[float32], error) {
+	if pairs < 0 {
+		pairs = 0
+	}
+	out := make([]float32, 2)
+	var d C.rm_detail
+	err := status(C.rm_spectralest_correlation_interval_f32(C.rm_correlationintervalargsf32{r: C.float(r), pairs: sz(pairs), out: bufF32(out)}, &d), &d)
+	return se.CorrelationInterval[float32]{LowerError: out[0], UpperError: out[1]}, err
+}

@@ -25,6 +25,13 @@
 // (NewLombScargle), fast_scratch_len, lomb_scargle_fast, lomb_scargle_u,
 // false_alarm_probability, tone_frequency, tone_frequency_u, naff and polar
 // (NewPolar), and the streaming Welch type with NewWelch, Push and Finish.
+// It also covers periodogram, cross_spectrum, coherence, transfer_h1,
+// transfer_h2, cross_spectrum_scratch_len, every drw function, both power
+// laws, structure_function, interpolated_cross_correlation,
+// discrete_correlation, excess_variance (ExcessVarianceOf), and
+// correlation_interval (CorrelationIntervalOf). Pair counts and result
+// structures use the types of package spectralest. A missing fractional
+// variability result has HasFractional false and zero fractional fields.
 // The C library has no function for the Rust Complex methods, the Float
 // trait, the Weighting, Scaling, Detrend and window enumerations or the
 // option structures: these stay in package spectralest, which also gives the

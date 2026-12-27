@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -870,4 +871,497 @@ func join[T se.Float](parts ...[]T) []T {
 		out = append(out, p...)
 	}
 	return out
+}
+
+// extendedAPI holds the cross, DRW and light-curve calls for one precision.
+type extendedAPI[T se.Float] struct {
+	periodogram                     func([]T, T, []T, se.Scaling, se.Detrend, []T, []T) error
+	cross, h1, h2                   func([]T, []T, T, []T, se.WelchOptions, []se.Complex[T], []T) (int, error)
+	coherence                       func([]T, []T, T, []T, se.WelchOptions, []T, []T) (int, error)
+	scratch                         func(int) (int, bool)
+	covariance, structure, power    func(T, se.DampedRandomWalk[T]) (T, error)
+	covarianceU, structureU, powerU func(T, se.DampedRandomWalk[T], T, T) (T, T, error)
+	driving, infinity               func(T, T) (se.DampedRandomWalk[T], error)
+	bending, broken                 func(T, T, T, T, T) (T, error)
+	likelihood                      func([]T, []T, []T, T, se.DampedRandomWalk[T]) (T, error)
+	fit                             func([]T, []T, []T, se.DampedRandomWalk[T]) (se.DrwMean[T], error)
+	simulate                        func([]T, []T, T, se.DampedRandomWalk[T], uint64, []T) error
+	sf                              func([]T, []T, []T, []T, se.StructureEstimator, []T, []uint64, []float64) error
+	iccf                            func([]T, []T, []T, []T, []T, se.Interpolate, int, []T, []int) error
+	dcf                             func([]T, []T, []T, []T, []T, []T, []T, []T, []T, []uint64, []float64) error
+	excess                          func([]T, []T) (se.ExcessVariance[T], error)
+	interval                        func(T, int) (se.CorrelationInterval[T], error)
+}
+
+func extendedGo[T se.Float]() extendedAPI[T] {
+	return extendedAPI[T]{
+		periodogram: se.Periodogram[T],
+		cross:       se.CrossSpectrum[T],
+		h1:          se.TransferH1[T],
+		h2:          se.TransferH2[T],
+		coherence:   se.Coherence[T],
+		scratch:     se.CrossSpectrumScratchLen[T],
+		covariance:  se.DrwCovariance[T],
+		structure:   se.DrwStructureFunction[T],
+		power:       se.DrwPower[T],
+		covarianceU: se.DrwCovarianceU[T],
+		structureU:  se.DrwStructureFunctionU[T],
+		powerU:      se.DrwPowerU[T],
+		driving:     se.DrwFromDrivingAmplitude[T],
+		infinity:    se.DrwFromSfInfinity[T],
+		bending:     se.BendingPowerLaw[T],
+		broken:      se.BrokenPowerLaw[T],
+		likelihood:  se.DrwLogLikelihood[T],
+		fit:         se.DrwFitMean[T],
+		simulate:    se.DrwSimulate[T],
+		sf:          se.StructureFunction[T],
+		iccf:        se.InterpolatedCrossCorrelation[T],
+		dcf:         se.DiscreteCorrelation[T],
+		excess:      se.ExcessVarianceOf[T],
+		interval:    se.CorrelationIntervalOf[T],
+	}
+}
+
+func extended64() extendedAPI[float64] {
+	return extendedAPI[float64]{
+		periodogram: Periodogram,
+		cross:       CrossSpectrum,
+		h1:          TransferH1,
+		h2:          TransferH2,
+		coherence:   Coherence,
+		scratch:     CrossSpectrumScratchLen,
+		covariance:  DrwCovariance,
+		structure:   DrwStructureFunction,
+		power:       DrwPower,
+		covarianceU: DrwCovarianceU,
+		structureU:  DrwStructureFunctionU,
+		powerU:      DrwPowerU,
+		driving:     DrwFromDrivingAmplitude,
+		infinity:    DrwFromSfInfinity,
+		bending:     BendingPowerLaw,
+		broken:      BrokenPowerLaw,
+		likelihood:  DrwLogLikelihood,
+		fit:         DrwFitMean,
+		simulate:    DrwSimulate,
+		sf:          StructureFunction,
+		iccf:        InterpolatedCrossCorrelation,
+		dcf:         DiscreteCorrelation,
+		excess:      ExcessVarianceOf,
+		interval:    CorrelationIntervalOf,
+	}
+}
+
+func extended32() extendedAPI[float32] {
+	return extendedAPI[float32]{
+		periodogram: PeriodogramF32,
+		cross:       CrossSpectrumF32,
+		h1:          TransferH1F32,
+		h2:          TransferH2F32,
+		coherence:   CoherenceF32,
+		scratch:     CrossSpectrumScratchLenF32,
+		covariance:  DrwCovarianceF32,
+		structure:   DrwStructureFunctionF32,
+		power:       DrwPowerF32,
+		covarianceU: DrwCovarianceUF32,
+		structureU:  DrwStructureFunctionUF32,
+		powerU:      DrwPowerUF32,
+		driving:     DrwFromDrivingAmplitudeF32,
+		infinity:    DrwFromSfInfinityF32,
+		bending:     BendingPowerLawF32,
+		broken:      BrokenPowerLawF32,
+		likelihood:  DrwLogLikelihoodF32,
+		fit:         DrwFitMeanF32,
+		simulate:    DrwSimulateF32,
+		sf:          StructureFunctionF32,
+		iccf:        InterpolatedCrossCorrelationF32,
+		dcf:         DiscreteCorrelationF32,
+		excess:      ExcessVarianceOfF32,
+		interval:    CorrelationIntervalOfF32,
+	}
+}
+
+func extendedRows(t *testing.T, name string) [][]string {
+	t.Helper()
+	table, err := fixture.Read("../../tests/fixtures/" + name + ".tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(table.Rows) == 0 {
+		t.Fatal("empty fixture table")
+	}
+	return table.Rows
+}
+
+func crossReplay[T se.Float](t *testing.T, a extendedAPI[T], r fixtureRow, name string) ([]T, error) {
+	t.Helper()
+	n := argInt(t, r, 1)
+	window := make([]T, n)
+	if err := se.NewCosineWindow(windowKinds[r.Args[3]], se.SymmetryPeriodic, window); err != nil {
+		t.Fatal(err)
+	}
+	options := se.WelchOptions{Overlap: argInt(t, r, 2), Detrend: se.DetrendConstant, Scaling: se.ScalingSpectrum}
+	if r.Args[4] == "none" {
+		options.Detrend = se.DetrendNone
+	}
+	if r.Args[5] == "density" {
+		options.Scaling = se.ScalingDensity
+	}
+	size, ok := a.scratch(n)
+	if !ok {
+		t.Fatal("scratch size overflow")
+	}
+	x, y, rate := argList[T](t, r, 6), argList[T](t, r, 7), argF[T](t, r, 0)
+	if name == "coherence" {
+		out := make([]T, n/2+1, n/2+2)
+		count, err := a.coherence(x, y, rate, window, options, out, make([]T, size))
+		return append(out, T(count)), err
+	}
+	out := make([]se.Complex[T], n/2+1)
+	call := a.cross
+	if name == "h1" {
+		call = a.h1
+	}
+	if name == "h2" {
+		call = a.h2
+	}
+	count, err := call(x, y, rate, window, options, out, make([]T, size))
+	return append(flatten(out), T(count)), err
+}
+
+func drwReplay[T se.Float](t *testing.T, a extendedAPI[T], r fixtureRow, name string) ([]T, error) {
+	t.Helper()
+	switch name {
+	case "covariance", "structure_function", "power":
+		walk := se.DampedRandomWalk[T]{StdDev: argF[T](t, r, 1), Tau: argF[T](t, r, 2)}
+		call := a.covariance
+		if name == "structure_function" {
+			call = a.structure
+		}
+		if name == "power" {
+			call = a.power
+		}
+		v, err := call(argF[T](t, r, 0), walk)
+		return []T{v}, err
+	case "log_likelihood":
+		walk := se.DampedRandomWalk[T]{StdDev: argF[T](t, r, 4), Tau: argF[T](t, r, 5)}
+		v, err := a.likelihood(argList[T](t, r, 0), argList[T](t, r, 1), argList[T](t, r, 2), argF[T](t, r, 3), walk)
+		return []T{v}, err
+	case "fit_mean":
+		walk := se.DampedRandomWalk[T]{StdDev: argF[T](t, r, 3), Tau: argF[T](t, r, 4)}
+		v, err := a.fit(argList[T](t, r, 0), argList[T](t, r, 1), argList[T](t, r, 2), walk)
+		return []T{v.Mean, v.StdErr, v.LogLikelihood}, err
+	case "simulate":
+		seed, err := strconv.ParseUint(r.Args[5], 10, 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+		walk := se.DampedRandomWalk[T]{StdDev: argF[T](t, r, 3), Tau: argF[T](t, r, 4)}
+		tt := argList[T](t, r, 0)
+		out := make([]T, len(tt))
+		err = a.simulate(tt, argList[T](t, r, 1), argF[T](t, r, 2), walk, seed, out)
+		return out, err
+	default:
+		t.Fatalf("unknown DRW fixture %s", name)
+		return nil, nil
+	}
+}
+
+func extendedFixtures[T se.Float](t *testing.T, a extendedAPI[T]) {
+	t.Helper()
+	for _, file := range []string{"cross", "drw"} {
+		for i, row := range extendedRows(t, file) {
+			// splitmix tests the private generator, which has no public binding.
+			if file == "drw" && row[0] == "splitmix" {
+				continue
+			}
+			t.Run(fmt.Sprintf("%s/%s/%d", file, row[0], i), func(t *testing.T) {
+				r := fixtureRow{Args: strings.Split(row[1], ";"), Error: row[2], Value: row[3], Scale: row[4]}
+				call := drwReplay[T]
+				if file == "cross" {
+					call = crossReplay[T]
+				}
+				got, err := call(t, a, r, row[0])
+				want, goErr := call(t, extendedGo[T](), r, row[0])
+				if err != nil || goErr != nil {
+					t.Fatalf("cgo %v, pure Go %v", err, goErr)
+				}
+				// Compare both ports at twice the existing spectral replay bound.
+				ulps := 128.0
+				if file == "cross" {
+					ulps = 64
+				}
+				if err := near(got, want, 2*ulps*epsilon[T]()); err != nil {
+					t.Fatal(err)
+				}
+			})
+		}
+	}
+}
+
+func TestCgoCrossAndDrwFixturesF64(t *testing.T) { extendedFixtures(t, extended64()) }
+func TestCgoCrossAndDrwFixturesF32(t *testing.T) { extendedFixtures(t, extended32()) }
+
+// extendedCall runs the same input with either implementation.
+type extendedCall[T se.Float] struct {
+	name string
+	call func(extendedAPI[T]) ([]T, error)
+}
+
+func extendedCrossCalls[T se.Float](bad bool) []extendedCall[T] {
+	x, window := signal[T](16), []T{1, 1, 1, 1}
+	rate := T(2)
+	if bad {
+		rate = -1
+	}
+	opts := se.WelchOptions{Detrend: se.DetrendNone, Scaling: se.ScalingDensity}
+	complexCall := func(pick func(extendedAPI[T]) func([]T, []T, T, []T, se.WelchOptions, []se.Complex[T], []T) (int, error)) func(extendedAPI[T]) ([]T, error) {
+		return func(a extendedAPI[T]) ([]T, error) {
+			n, _ := a.scratch(len(window))
+			out := make([]se.Complex[T], 3)
+			count, err := pick(a)(x, x, rate, window, opts, out, make([]T, n))
+			return append(flatten(out), T(count)), err
+		}
+	}
+	return []extendedCall[T]{
+		{"periodogram", func(a extendedAPI[T]) ([]T, error) {
+			out := make([]T, 3)
+			err := a.periodogram(x[:4], rate, window, opts.Scaling, opts.Detrend, out, make([]T, 7*len(window)))
+			return out, err
+		}},
+		{"cross", complexCall(func(a extendedAPI[T]) func([]T, []T, T, []T, se.WelchOptions, []se.Complex[T], []T) (int, error) {
+			return a.cross
+		})},
+		{"h1", complexCall(func(a extendedAPI[T]) func([]T, []T, T, []T, se.WelchOptions, []se.Complex[T], []T) (int, error) {
+			return a.h1
+		})},
+		{"h2", complexCall(func(a extendedAPI[T]) func([]T, []T, T, []T, se.WelchOptions, []se.Complex[T], []T) (int, error) {
+			return a.h2
+		})},
+		{"coherence", func(a extendedAPI[T]) ([]T, error) {
+			n, _ := a.scratch(len(window))
+			out := make([]T, 3, 4)
+			count, err := a.coherence(x, x, rate, window, opts, out, make([]T, n))
+			return append(out, T(count)), err
+		}},
+	}
+}
+
+func extendedModelCalls[T se.Float](bad bool) []extendedCall[T] {
+	walk := se.DampedRandomWalk[T]{StdDev: 2, Tau: 3}
+	if bad {
+		walk.Tau = -1
+	}
+	calls := make([]extendedCall[T], 0, 6)
+	models := []func(extendedAPI[T]) func(T, se.DampedRandomWalk[T]) (T, error){
+		func(a extendedAPI[T]) func(T, se.DampedRandomWalk[T]) (T, error) { return a.covariance },
+		func(a extendedAPI[T]) func(T, se.DampedRandomWalk[T]) (T, error) { return a.structure },
+		func(a extendedAPI[T]) func(T, se.DampedRandomWalk[T]) (T, error) { return a.power },
+	}
+	uncertainties := []func(extendedAPI[T]) func(T, se.DampedRandomWalk[T], T, T) (T, T, error){
+		func(a extendedAPI[T]) func(T, se.DampedRandomWalk[T], T, T) (T, T, error) { return a.covarianceU },
+		func(a extendedAPI[T]) func(T, se.DampedRandomWalk[T], T, T) (T, T, error) { return a.structureU },
+		func(a extendedAPI[T]) func(T, se.DampedRandomWalk[T], T, T) (T, T, error) { return a.powerU },
+	}
+	for i, name := range []string{"covariance", "structure", "power"} {
+		calls = append(calls, extendedCall[T]{name, func(a extendedAPI[T]) ([]T, error) {
+			v, err := models[i](a)(1, walk)
+			return []T{v}, err
+		}}, extendedCall[T]{name + "_u", func(a extendedAPI[T]) ([]T, error) {
+			v, u, err := uncertainties[i](a)(1, walk, T(1)/10, T(1)/5)
+			return []T{v, u}, err
+		}})
+	}
+	return calls
+}
+
+func extendedDrwCalls[T se.Float](bad bool) []extendedCall[T] {
+	tau, knee := T(3), T(1)
+	if bad {
+		tau, knee = -1, -1
+	}
+	walk := se.DampedRandomWalk[T]{StdDev: 2, Tau: tau}
+	times, y, sd := []T{0, 1, 3}, []T{1, 3, 2}, []T{T(1) / 10}
+	return []extendedCall[T]{
+		{"driving", func(a extendedAPI[T]) ([]T, error) { v, err := a.driving(2, tau); return []T{v.StdDev, v.Tau}, err }},
+		{"infinity", func(a extendedAPI[T]) ([]T, error) { v, err := a.infinity(2, tau); return []T{v.StdDev, v.Tau}, err }},
+		{"bending", func(a extendedAPI[T]) ([]T, error) { v, err := a.bending(2, 3, knee, 0, 2); return []T{v}, err }},
+		{"broken", func(a extendedAPI[T]) ([]T, error) { v, err := a.broken(2, 3, knee, 0, 2); return []T{v}, err }},
+		{"likelihood", func(a extendedAPI[T]) ([]T, error) { v, err := a.likelihood(times, y, sd, 1, walk); return []T{v}, err }},
+		{"fit", func(a extendedAPI[T]) ([]T, error) {
+			v, err := a.fit(times, y, sd, walk)
+			return []T{v.Mean, v.StdErr, v.LogLikelihood}, err
+		}},
+		{"simulate", func(a extendedAPI[T]) ([]T, error) {
+			out := make([]T, len(times))
+			err := a.simulate(times, sd, 1, walk, 42, out)
+			return out, err
+		}},
+	}
+}
+
+func extendedLightCalls[T se.Float](bad bool) []extendedCall[T] {
+	times, y, sd := []T{0, 1, 2, 3, 4}, []T{1, 3, 2, 5, 4}, []T{0}
+	r := T(1) / 2
+	if bad {
+		sd[0], r = -1, 1
+	}
+	return []extendedCall[T]{
+		{"structure_rms", func(a extendedAPI[T]) ([]T, error) { return extendedSF(a, times, y, sd, se.RootMeanSquare) }},
+		{"structure_absolute", func(a extendedAPI[T]) ([]T, error) { return extendedSF(a, times, y, sd, se.MeanAbsolute) }},
+		{"iccf_first", func(a extendedAPI[T]) ([]T, error) { return extendedICCF(a, times, y, bad, se.InterpolateFirst) }},
+		{"iccf_second", func(a extendedAPI[T]) ([]T, error) { return extendedICCF(a, times, y, bad, se.InterpolateSecond) }},
+		{"iccf_both", func(a extendedAPI[T]) ([]T, error) { return extendedICCF(a, times, y, bad, se.InterpolateBoth) }},
+		{"dcf", func(a extendedAPI[T]) ([]T, error) {
+			c, e, p := make([]T, 1), make([]T, 1), make([]uint64, 1)
+			err := a.dcf(times, y, sd, times, y, sd, []T{-T(1) / 2, T(1) / 2}, c, e, p, make([]float64, 2))
+			return []T{c[0], e[0], T(p[0])}, err
+		}},
+		{"excess", func(a extendedAPI[T]) ([]T, error) {
+			v, err := a.excess(y, sd)
+			flag := T(0)
+			if v.HasFractional {
+				flag = 1
+			}
+			return []T{v.Mean, v.Variance, v.NoiseVariance, v.ExcessVariance, v.Normalized, v.NormalizedStdErr, v.FractionalVariability, v.FractionalVariabilityStdErr, flag}, err
+		}},
+		{"interval", func(a extendedAPI[T]) ([]T, error) {
+			v, err := a.interval(r, 20)
+			return []T{v.LowerError, v.UpperError}, err
+		}},
+	}
+}
+
+func extendedSF[T se.Float](a extendedAPI[T], times, y, sd []T, estimator se.StructureEstimator) ([]T, error) {
+	out, pairs := make([]T, 2, 4), make([]uint64, 2)
+	err := a.sf(times, y, sd, []T{T(1) / 2, T(3) / 2, T(9) / 2}, estimator, out, pairs, make([]float64, 6))
+	return append(out, T(pairs[0]), T(pairs[1])), err
+}
+
+func extendedICCF[T se.Float](a extendedAPI[T], times, y []T, bad bool, mode se.Interpolate) ([]T, error) {
+	minPairs := 3
+	if bad {
+		minPairs = -1
+	}
+	out, pairs := make([]T, 1, 2), make([]int, 1)
+	err := a.iccf(times, y, times, y, []T{0}, mode, minPairs, out, pairs)
+	return append(out, T(pairs[0])), err
+}
+
+func checkExtendedCalls[T se.Float](t *testing.T, a extendedAPI[T], bad bool) {
+	t.Helper()
+	calls := append(extendedCrossCalls[T](bad), extendedModelCalls[T](bad)...)
+	calls = append(calls, extendedDrwCalls[T](bad)...)
+	calls = append(calls, extendedLightCalls[T](bad)...)
+	for _, c := range calls {
+		t.Run(c.name, func(t *testing.T) {
+			got, err := c.call(a)
+			want, goErr := c.call(extendedGo[T]())
+			if bad {
+				assertErrorParity(t, err, goErr)
+				return
+			}
+			if err != nil || goErr != nil {
+				t.Fatalf("cgo %v, Go %v", err, goErr)
+			}
+			if err := near(got, want, 256*epsilon[T]()); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+func assertErrorParity(t *testing.T, got, want error) {
+	t.Helper()
+	if got == nil || want == nil {
+		t.Fatalf("cgo %v, Go %v", got, want)
+	}
+	gk, gn := kindOf(got)
+	wk, wn := kindOf(want)
+	if gk == "other" || gk != wk || gn != wn {
+		t.Fatalf("cgo %v (%s %s), Go %v (%s %s)", got, gk, gn, want, wk, wn)
+	}
+}
+
+func TestCgoCrossDrwLightValuesF64(t *testing.T) { checkExtendedCalls(t, extended64(), false) }
+func TestCgoCrossDrwLightValuesF32(t *testing.T) { checkExtendedCalls(t, extended32(), false) }
+func TestCgoCrossDrwLightErrorsF64(t *testing.T) { checkExtendedCalls(t, extended64(), true) }
+func TestCgoCrossDrwLightErrorsF32(t *testing.T) { checkExtendedCalls(t, extended32(), true) }
+
+func extendedLengthCalls[T se.Float]() []extendedCall[T] {
+	x, w := []T{1, 2, 3, 4}, []T{1, 1}
+	times, sd := []T{0, 1, 2, 3}, []T{0}
+	opts := se.WelchOptions{Detrend: se.DetrendNone}
+	walk := se.DampedRandomWalk[T]{StdDev: 1, Tau: 2}
+	return []extendedCall[T]{
+		{"cross_y", func(a extendedAPI[T]) ([]T, error) {
+			_, err := a.cross(x, x[:3], 1, w, opts, make([]se.Complex[T], 2), make([]T, 12))
+			return nil, err
+		}},
+		{"h1_scratch", func(a extendedAPI[T]) ([]T, error) {
+			_, err := a.h1(x, x, 1, w, opts, make([]se.Complex[T], 2), nil)
+			return nil, err
+		}},
+		{"h2_out", func(a extendedAPI[T]) ([]T, error) {
+			_, err := a.h2(x, x, 1, w, opts, nil, make([]T, 12))
+			return nil, err
+		}},
+		{"coherence_segments", func(a extendedAPI[T]) ([]T, error) {
+			_, err := a.coherence(x[:2], x[:2], 1, w, opts, make([]T, 2), make([]T, 12))
+			return nil, err
+		}},
+		{"simulate_out", func(a extendedAPI[T]) ([]T, error) { return nil, a.simulate(times, sd, 0, walk, 0, nil) }},
+		{"likelihood_y", func(a extendedAPI[T]) ([]T, error) {
+			_, err := a.likelihood(times, x[:3], sd, 0, walk)
+			return nil, err
+		}},
+		{"structure_pairs", func(a extendedAPI[T]) ([]T, error) {
+			return nil, a.sf(times, x, sd, []T{0, 2}, se.RootMeanSquare, make([]T, 1), nil, make([]float64, 3))
+		}},
+		{"iccf_pairs", func(a extendedAPI[T]) ([]T, error) {
+			return nil, a.iccf(times, x, times, x, []T{0}, se.InterpolateBoth, 3, make([]T, 1), nil)
+		}},
+		{"dcf_work", func(a extendedAPI[T]) ([]T, error) {
+			return nil, a.dcf(times, x, sd, times, x, sd, []T{-1, 1}, make([]T, 1), make([]T, 1), make([]uint64, 1), nil)
+		}},
+		{"interval_pairs", func(a extendedAPI[T]) ([]T, error) { _, err := a.interval(T(1)/2, -1); return nil, err }},
+	}
+}
+
+func extendedEdges[T se.Float](t *testing.T, a extendedAPI[T]) {
+	t.Helper()
+	for _, c := range extendedLengthCalls[T]() {
+		t.Run(c.name, func(t *testing.T) {
+			_, err := c.call(a)
+			_, goErr := c.call(extendedGo[T]())
+			assertErrorParity(t, err, goErr)
+		})
+	}
+	for _, n := range []int{0, 1, 8, math.MaxInt / 6, math.MaxInt / 2, math.MaxInt} {
+		got, ok := a.scratch(n)
+		want, goOK := se.CrossSpectrumScratchLen[T](n)
+		if got != want || ok != goOK {
+			t.Fatalf("scratch %d: (%d,%t) != (%d,%t)", n, got, ok, want, goOK)
+		}
+	}
+	// Noise above the sample variance makes fractional variability absent.
+	got, err := a.excess([]T{1, 3}, []T{3})
+	want, goErr := se.ExcessVarianceOf([]T{1, 3}, []T{3})
+	if err != nil || goErr != nil || got.HasFractional || got != want {
+		t.Fatalf("excess: %+v %+v %v %v", got, want, err, goErr)
+	}
+	// A failed ICCF call must preserve both output buffers.
+	corr, pairs := []T{7}, []int{9}
+	err = a.iccf([]T{0, 1, 2}, []T{1, 3, 2}, []T{0, 1, 2}, []T{1, 3, 2}, []T{0}, se.InterpolateBoth, -1, corr, pairs)
+	if err == nil || corr[0] != 7 || pairs[0] != 9 {
+		t.Fatalf("ICCF: %v %v %v", corr, pairs, err)
+	}
+}
+
+func TestCgoCrossDrwLightEdgesF64(t *testing.T) { extendedEdges(t, extended64()) }
+func TestCgoCrossDrwLightEdgesF32(t *testing.T) { extendedEdges(t, extended32()) }
+
+func ExampleDrwCovariance() {
+	value, err := DrwCovariance(0, se.DampedRandomWalk[float64]{StdDev: 2, Tau: 3})
+	fmt.Println(value, err)
+	// Output: 4 <nil>
 }
