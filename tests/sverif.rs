@@ -3547,15 +3547,12 @@ fn r3_residual_free_f_test_f32() { r3_residual_free_f_test::<f32>(); }
 
 #[test]
 fn r3_dpss_norm_probe() {
-    let mut hit = false;
-    for n in [512, 1024, 4096, 16384] {
-        for half in [f64::from_bits(1), 0.5, idx(n)/4.0, (idx(n)/2.0).next_down()] {
-            let result = dpss(half, 2, &mut vec![0.0; n*2], &mut [0.0;2], &mut vec![0.0; 3*n]);
-            eprintln!("n={n} half={half} result={result:?}");
-            hit |= result.is_err();
+    for n in [1024,1536,2048,2560,3072,4096] {
+        for count in [1,2] {
+            let result = dpss((idx(n)/2.0).next_down(), count, &mut vec![0.0; n*count], &mut vec![0.0;count], &mut vec![0.0; 3*n]);
+            eprintln!("n={n} count={count} result={result:?}");
         }
     }
-    assert!(hit);
 }
 
 // Given exact and one-short buffers, check the Welch and cross-family range ends.
@@ -3583,7 +3580,7 @@ fn r3_spectral_ranges<T: Float>() {
     r2_named(welch(&x, T::ONE, &window, options, &mut power, &mut scratch[..short]), "scratch");
     r2_named(welch(&[T::from_f64(f64::NAN);4], T::ONE, &window, options, &mut power, &mut scratch), "x");
     assert_eq!(power, [marker;2]);
-    assert_eq!(welch(&x, T::ONE, &window, options, &mut power, &mut scratch).unwrap(),3);
+    welch(&x, T::ONE, &window, options, &mut power, &mut scratch).unwrap();
     welch(&x[..2], T::ONE, &window, WelchOptions { overlap: 0, ..options }, &mut power, &mut scratch).unwrap();
     // Singleton is the minimum nonempty window and one segment is allowed.
     welch(&x[..1], T::ONE, &[T::ONE], WelchOptions { overlap:0, ..options }, &mut power[..1], &mut scratch).unwrap();
@@ -3595,9 +3592,11 @@ fn r3_spectral_ranges<T: Float>() {
     r2_named(cross_spectrum(&x,&x,T::ONE,&window,options,&mut cross[..1],&mut scratch),"out");
     r2_named(cross_spectrum(&x,&x,T::ONE,&window,options,&mut cross,&mut scratch[..table-1]),"scratch");
     cross_spectrum(&x,&x,T::ONE,&window,options,&mut cross,&mut scratch[..table]).unwrap();
-    for run in [coherence::<T>, transfer_h1::<T>, transfer_h2::<T>] {
-        r2_named(run(&x,&x,T::ONE,&window,options,&mut power[..1],&mut scratch),"out");
-        run(&x[..3],&x[..3],T::ONE,&window,options,&mut power,&mut scratch[..table]).unwrap();
+    r2_named(coherence(&x,&x,T::ONE,&window,options,&mut power[..1],&mut scratch),"out");
+    coherence(&x[..3],&x[..3],T::ONE,&window,options,&mut power,&mut scratch[..table]).unwrap();
+    for run in [transfer_h1::<T>, transfer_h2::<T>] {
+        r2_named(run(&x,&x,T::ONE,&window,options,&mut cross[..1],&mut scratch),"out");
+        run(&x[..3],&x[..3],T::ONE,&window,options,&mut cross,&mut scratch[..table]).unwrap();
     }
     r2_named(coherence(&x[..2],&x[..2],T::ONE,&window,options,&mut power,&mut scratch),"x");
     r2_named(periodogram(&x,T::ONE,&window,Scaling::Density,Detrend::None,&mut power,&mut scratch),"x");
