@@ -856,7 +856,7 @@ fn fast_lomb<T: Float>() {
         let mut scratch = vec![0.0; fast_scratch_len(f.len(), o).unwrap()];
         lomb_scargle_fast(&t, &y, &s, &f, o, &mut out, &mut scratch).unwrap();
         // The fast form is an approximation of the fit: the bound is that of the approximation.
-        compare(&p, &out, if eps::<T>() > 1e-10 { 5e-3 } else { 1e-5 });
+        compare(&p, &out, if eps::<T>() > 1e-10 { 5e-3 } else { 1e-10 });
     }
 }
 
