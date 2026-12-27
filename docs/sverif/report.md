@@ -1,6 +1,6 @@
 # SVERIF report: check of release 0.1 against docs/sverif/dod.md
 
-Base commit 5c8a15dd4d73a61189f5981c537026aee5f9ce75. Date 2026-12-26. Grade: **C**. The grade is the lowest grade of the findings (F1 and F3 are C).
+Base commit 07b975e914e103e9768aa061925dc36ca84acf4c. Date 2026-12-26. Recheck 1. Grade: **B**. F1, F2, F3 and F5 are closed. F4 remains open at B until the checks below are complete.
 
 Scope of this run: the run had a limit of 40 minutes, so many statements were not checked. They are marked SKIPPED, with the reason, and grouped in finding F4. No statement marked SKIPPED is counted as yes.
 
@@ -28,7 +28,7 @@ Scope of this run: the run had a limit of 40 minutes, so many statements were no
 | D1.18 | yes | PLAN.md rows 1-8: tests/taper.rs, welch.rs, frames.rs, multitaper.rs, uneven.rs, tone.rs, capi/ wasm/ python/ exist; tools/check_exact_numbers.py exists |
 | D1.19 | yes | src/window.rs:10-20 variants Rectangular, Hann, Hamming, Blackman, BlackmanHarris, FlatTop; 6 kinds, each tested against scipy in `fresh_windows_and_kaiser_*` |
 | D2.1 | yes | tests/sverif.rs::fresh_windows_and_kaiser_f64 and _f32 (24 fresh points; oracle and scipy) |
-| D2.2 | no | F1: kaiser beta 20, n 64 is 13 eps from mpmath I0; `f1_kaiser_large_beta_meets_the_route_tolerance`; other 3 points pass at 8 eps |
+| D2.2 | yes | F1 closed: `f1_kaiser_large_beta_meets_the_route_tolerance` and `fresh_windows_and_kaiser_f64/f32` pass at the unchanged 8 eps bound. |
 | D2.3 | yes | tests/sverif.rs::fresh_dpss_f64, fresh_dpss_f32 (4 points vs scipy, sum of squares 1) |
 | D2.4 | SKIPPED | coherent_gain and noise_bandwidth on fresh windows: only hand-sized checks in d3_2_window_figures_error_paths |
 | D2.5 | yes | tests/sverif.rs::fresh_polar_f64, fresh_polar_f32 (8 fresh points, mpmath first derivative) |
@@ -98,7 +98,7 @@ Scope of this run: the run had a limit of 40 minutes, so many statements were no
 | D5.7 | SKIPPED | not checked in this run (replay tests not read; binding scripts not run) |
 | D5.8 | yes | go/*.go define window, cross, drw, frames, lightcurve, multitaper, taper, tone, uncertainty, uneven, welch functions; go/go.mod has no `require` |
 | D5.9 | SKIPPED | not checked in this run (replay tests not read; binding scripts not run) |
-| D5.10 | no | F3: go/cgo/spectralestcgo.go has no Periodogram, CrossSpectrum, Coherence, TransferH1, TransferH2, CrossSpectrumScratchLen, Drw*, BendingPowerLaw, BrokenPowerLaw, StructureFunction, InterpolatedCrossCorrelation, DiscreteCorrelation, ExcessVarianceOf, CorrelationIntervalOf; tests/sverif.rs::f3_cgo_binds_the_functions_of_pure_go |
+| D5.10 | yes | F3 closed: `f3_cgo_binds_the_functions_of_pure_go` passes for every listed function and F32 twin. Error parity is tested by `TestCgoCrossDrwLightErrorsF64/F32`. |
 | D5.11 | SKIPPED | not checked in this run (replay tests not read; binding scripts not run) |
 | D5.12 | yes | `grep -ho "^def [a-z]"` over python/pyrmathspectralest/*.py lists every name of the statement incl. drw_* |
 | D5.13 | SKIPPED | not checked in this run (replay tests not read; binding scripts not run) |
