@@ -17,3 +17,4 @@ Gate passed coverage, bibliography, formatting, Rust lint and C checks. It has r
 Gate passed Python and R package checks and continues. No fixture, dependency or gate-script change was needed.
 Fortran and COBOL replay passed for all C exports in both precisions. The full gate is building the Java package next.
 Java replay and coverage passed. Rust workspace tests now run; cross, DRW and light-curve tests have passed.
+Rust workspace and documentation tests passed, including enabled F3. The gate is testing the unpacked crate next.
