@@ -3679,3 +3679,108 @@ fn r3_uneven_ranges<T: Float>() {
 fn r3_uneven_ranges_f64() { r3_uneven_ranges::<f64>(); }
 #[test]
 fn r3_uneven_ranges_f32() { r3_uneven_ranges::<f32>(); }
+
+#[cfg(test)]
+fn r3_multitaper_ranges<T: Float>() {
+    let marker = T::from_f64(7.0);
+    let x = [T::ONE,-T::ONE,T::ONE,-T::ONE];
+    let tapers = Tapers { half_bandwidth:T::ONE,count:2 };
+    let mut scratch = [0.0;36];
+    let mut power = [marker;3];
+    for run in [multitaper::<T>,multitaper_adaptive::<T>] {
+        for (input,rate,t) in [
+            (&x[..],T::ZERO,tapers),(&[][..],T::ONE,tapers),
+            (&x[..],T::ONE,Tapers { count:0,..tapers }),
+            (&x[..],T::ONE,Tapers { count:5,..tapers }),
+            (&x[..],T::ONE,Tapers { half_bandwidth:T::ZERO,..tapers }),
+            (&x[..],T::ONE,Tapers { half_bandwidth:T::from_f64(2.0),..tapers }),
+        ] {
+            let name = if rate==T::ZERO { "rate" } else if input.is_empty() { "x" } else { "tapers" };
+            r2_named(run(input,rate,t,&mut power,&mut scratch),name);
+            assert_eq!(power,[marker;3]);
+        }
+        r2_named(run(&x,T::ONE,tapers,&mut power[..2],&mut scratch),"power");
+        r2_named(run(&x,T::ONE,tapers,&mut power,&mut scratch[..35]),"scratch");
+        run(&x,T::ONE,tapers,&mut power,&mut scratch).unwrap();
+        for count in [1,4] {
+            run(&x,T::ONE,Tapers { count,..tapers },&mut power,&mut [0.0;52]).unwrap();
+        }
+        power.fill(marker);
+    }
+    r2_named(multitaper_f_test(&x,T::ONE,Tapers { count:1,..tapers },&mut power,&mut scratch),"tapers");
+    r2_named(multitaper_f_test(&x,T::ONE,tapers,&mut power[..2],&mut scratch),"f");
+    r2_named(multitaper_f_test(&x,T::ONE,tapers,&mut power,&mut scratch[..35]),"scratch");
+    assert_eq!(power,[marker;3]);
+    for noise in [vec![],vec![T::ONE;2],vec![-T::EPSILON],vec![T::from_f64(f64::NAN)],vec![T::from_f64(f64::INFINITY)]] {
+        let (mut std,mut bias,mut dof) = ([marker;3],[marker;3],[marker;3]);
+        r2_named(multitaper_u(&x,&noise,T::ONE,tapers,Weighting::Equal,&mut power,MultitaperUncertainty {std_dev:&mut std,bias:&mut bias,degrees_of_freedom:&mut dof},&mut scratch),"std_dev");
+        assert_eq!((power,std,bias,dof),([marker;3],[marker;3],[marker;3],[marker;3]));
+    }
+    for noise in [vec![T::ZERO],vec![T::ZERO;4]] {
+        let (mut std,mut bias,mut dof) = ([marker;3],[marker;3],[marker;3]);
+        multitaper_u(&x,&noise,T::ONE,tapers,Weighting::Equal,&mut power,MultitaperUncertainty {std_dev:&mut std,bias:&mut bias,degrees_of_freedom:&mut dof},&mut scratch).unwrap();
+        assert_eq!(std,[T::ZERO;3]); assert_eq!(bias,[T::ZERO;3]);
+    }
+}
+#[test]
+fn r3_multitaper_ranges_f64() { r3_multitaper_ranges::<f64>(); }
+#[test]
+fn r3_multitaper_ranges_f32() { r3_multitaper_ranges::<f32>(); }
+
+#[cfg(test)]
+fn r3_tone_polar_complex_ranges<T: Float>() {
+    let mut work = [Complex::ZERO;4];
+    let x = [Complex::new(T::ONE,T::ZERO),Complex::new(-T::ONE,T::ZERO),Complex::new(T::ONE,T::ZERO),Complex::new(-T::ONE,T::ZERO)];
+    let f = tone_frequency(&x,&mut work).unwrap().to_f64();
+    assert!((-0.5..=0.5).contains(&f));
+    assert!((f.abs()-0.5).abs() <= 64.0*eps::<T>());
+    r2_named(tone_frequency(&x[..3],&mut work),"x");
+    r2_named(tone_frequency(&x,&mut work[..3]),"work");
+    r2_named(tone_frequency(&[Complex::ZERO;4],&mut work),"x");
+    let mut out = [T::ZERO];
+    r2_named(naff(&x,0,&mut out,&mut work),"count");
+    r2_named(naff(&x,1,&mut [],&mut work),"out");
+    naff(&x,1,&mut out,&mut work).unwrap();
+    for v in [-T::EPSILON,T::from_f64(f64::NAN),T::from_f64(f64::INFINITY)] {
+        for noise in [Complex::new(v,T::ZERO),Complex::new(T::ZERO,v)] {
+            r2_named(tone_frequency_u(&x,&[noise],&mut work),"std_dev");
+        }
+    }
+    let variance = ComplexVariance { re:T::ONE,im:T::ONE,covariance:T::ZERO };
+    r2_named(polar(Complex::new(T::ONE,T::ZERO),variance),"value");
+    polar(Complex::new(T::ONE+T::EPSILON,T::ZERO),variance).unwrap();
+    for v in [T::from_f64(f64::NAN),T::from_f64(f64::INFINITY),T::from_f64(f64::NEG_INFINITY)] {
+        for z in [Complex::new(v,T::ZERO),Complex::new(T::ZERO,v)] {
+            r2_named(polar(z,variance),"value");
+            r2_named(tone_frequency(&[z;4],&mut work),"x");
+        }
+        for variance in [ComplexVariance { re:v,..variance },ComplexVariance { im:v,..variance },ComplexVariance { covariance:v,..variance }] {
+            r2_named(polar(Complex::new(T::from_f64(2.0),T::ZERO),variance),"variance");
+        }
+    }
+    for variance in [ComplexVariance { re:-T::EPSILON,..variance },ComplexVariance { im:-T::EPSILON,..variance }] {
+        r2_named(polar(Complex::new(T::from_f64(2.0),T::ZERO),variance),"variance");
+    }
+    for v in [T::ZERO,-T::ZERO,T::from_f64(f64::MAX),T::from_f64(f64::NEG_INFINITY),T::from_f64(f64::NAN)] {
+        let z = Complex::new(v,v);
+        assert_eq!(z.re.to_f64().to_bits(),v.to_f64().to_bits());
+        assert_eq!(z.im.to_f64().to_bits(),v.to_f64().to_bits());
+    }
+    for kind in [CosineWindow::Rectangular,CosineWindow::Hann,CosineWindow::Hamming,CosineWindow::Blackman,CosineWindow::BlackmanHarris,CosineWindow::FlatTop] {
+        for symmetry in [Symmetry::Symmetric,Symmetry::Periodic] {
+            r2_named(cosine_window::<T>(kind,symmetry,&mut []),"out");
+            let mut single = [T::ZERO];
+            cosine_window(kind,symmetry,&mut single).unwrap();
+            assert_eq!(single,[T::ONE]);
+            let mut window = [T::ZERO;8];
+            cosine_window(kind,Symmetry::Symmetric,&mut window).unwrap();
+            for (a,b) in window.iter().zip(window.iter().rev()) {
+                assert_eq!(a.to_f64().to_bits(),b.to_f64().to_bits());
+            }
+        }
+    }
+}
+#[test]
+fn r3_tone_polar_complex_ranges_f64() { r3_tone_polar_complex_ranges::<f64>(); }
+#[test]
+fn r3_tone_polar_complex_ranges_f32() { r3_tone_polar_complex_ranges::<f32>(); }
