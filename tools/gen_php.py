@@ -252,7 +252,8 @@ def declarations(text: str) -> str:
                 message = f"type declared twice: {match.group(1)}"
                 raise SystemExit(message)
             seen.add(match.group(1))
-    return "\n".join(out) + "\n"
+    note = "/* DO NOT EDIT. Made by tools/gen_php.py from the C header. */"
+    return note + "\n" + "\n".join(out) + "\n"
 
 
 def php_type(ctype: str, fname: str) -> str:

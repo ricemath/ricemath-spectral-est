@@ -1,3 +1,4 @@
+/* DO NOT EDIT. Made by tools/gen_php.py from the C header. */
 enum { RM_OK=0, RM_INVALID_INPUT=1, RM_LENGTH=2, RM_OVERFLOW=3,
        RM_NULL_POINTER=4, RM_INTERNAL=5 };
 typedef struct { int32_t kind; uint8_t argument[64]; uint8_t reason[256]; } rm_detail;
