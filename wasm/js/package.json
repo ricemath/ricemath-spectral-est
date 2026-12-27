@@ -18,7 +18,10 @@
     "index.d.ts",
     "lightcurve.js",
     "ricemath_spectral_est.wasm",
-    "README.md"
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
   ],
   "sideEffects": false,
   "repository": "https://github.com/ricemath/ricemath-spectral-est"

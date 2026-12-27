@@ -33,6 +33,9 @@ python3 -I tools/check_language_functions.py
 step "bibliography: every public function shows its sources and its method"
 python3 -I tools/bibliography.py --check
 
+step "third-party notices: NOTICE has the licence texts of the compiled crates"
+python3 -I tools/third_party_notices.py
+
 step "generated C header"
 python3 -I tools/gen_capi.py --check
 
@@ -75,6 +78,7 @@ else
 fi
 
 step "Python package: version, lint, types, tests (the C library is built above)"
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 CARGO_VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
 grep -qx "version = \"$CARGO_VERSION\"" python/pyproject.toml
 if have ruff; then ruff check --config python/ruff.toml python; fi

@@ -12,3 +12,11 @@ python/build/
 python/dist/
 python/*.egg-info/
 python/*/_lib/
+
+# Licence copies made by the gate and the workflows; not in git.
+python/LICENSE-MIT
+python/LICENSE-APACHE
+python/NOTICE
+wasm/js/LICENSE-MIT
+wasm/js/LICENSE-APACHE
+wasm/js/NOTICE
