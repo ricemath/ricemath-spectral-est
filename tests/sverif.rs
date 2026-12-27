@@ -1219,10 +1219,13 @@ fn f6_complete_public_names_are_listed() {
 fn documentation_audit_covers_every_public_function() {
     let report = include_str!("../docs/sverif/report.md");
     for name in public_functions() {
-        assert!(
-            report.contains(&format!("| `{name}` |")),
-            "F4: no contract and oracle audit for {name}"
-        );
+        let prefix = format!("| `{name}` |");
+        let row = report
+            .lines()
+            .find(|line| line.starts_with(&prefix))
+            .unwrap_or_else(|| panic!("F4: no contract and oracle audit for {name}"));
+        let cells: Vec<&str> = row.split('|').filter(|v| !v.trim().is_empty()).collect();
+        assert_eq!(cells.len(), 9, "F4: incomplete audit row for {name}");
     }
     for heading in [
         "Units", "Range", "f32", "Errors", "Output", "Example", "Source", "Oracle",
@@ -1386,4 +1389,88 @@ fn validation_clauses_have_tests_and_audited_bounds() {
     assert!(uneven.contains("(a - b).abs() < 1e-10"));
     let current = include_str!("sverif.rs");
     assert!(current.contains("1e-14 * (1.0 + expected.abs())"));
+}
+
+#[test]
+fn public_function_examples_and_precision_rules_are_explicit() {
+    for (owner, source) in public_sources() {
+        let mut offset = 0;
+        for line in source.split_inclusive('\n') {
+            let text = line.trim_start();
+            if text.starts_with("pub fn ") || text.starts_with("pub const fn ") {
+                let doc = source[..offset].rsplit("\n\n").next().unwrap();
+                assert!(
+                    doc.contains("/// ```"),
+                    "F6: no example for {owner}: {text}"
+                );
+                assert!(
+                    doc.contains("f32"),
+                    "F4: no precision rule for {owner}: {text}"
+                );
+                assert!(
+                    doc.contains("# Errors")
+                        || owner == "Complex"
+                        || text.contains("cross_spectrum_scratch_len"),
+                    "F4: no error rule for {owner}: {text}"
+                );
+            }
+            offset += line.len();
+        }
+    }
+}
+
+#[test]
+fn upstream_exclusions_and_oracle_routes_are_recorded() {
+    let report = include_str!("../docs/sverif/report.md");
+    for name in [
+        "barthann",
+        "bartlett",
+        "blackman",
+        "blackmanharris",
+        "bohman",
+        "boxcar",
+        "chebwin",
+        "cosine",
+        "dpss",
+        "exponential",
+        "flattop",
+        "gaussian",
+        "general_cosine",
+        "general_gaussian",
+        "general_hamming",
+        "hamming",
+        "hann",
+        "kaiser",
+        "kaiser_bessel_derived",
+        "lanczos",
+        "nuttall",
+        "parzen",
+        "taylor",
+        "triang",
+        "tukey",
+        "scipy.signal.spectrogram",
+        "scipy.signal.detrend",
+        "scipy.signal.check_COLA",
+        "astropy.timeseries.LombScargle",
+    ] {
+        assert!(
+            report.contains(&format!("`{name}`")),
+            "F4: no upstream scope reason for {name}"
+        );
+    }
+    for path in [
+        "window_figures",
+        "periodogram",
+        "false_alarm_probability",
+        "lomb_scargle_fast",
+    ] {
+        let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("spec")
+            .join(format!("{path}.yaml"));
+        let spec = std::fs::read_to_string(file).unwrap();
+        assert!(
+            spec.contains("route: O"),
+            "F4: no independent route for {path}"
+        );
+    }
 }
