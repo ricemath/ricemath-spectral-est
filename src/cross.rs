@@ -37,7 +37,7 @@ struct Setup<'a, T> {
 ///
 /// `None` when the size does not fit in `usize`.
 ///
-/// The result counts T entries, not bytes: 2*n for f64 and 6*n for f32. Any usize n is accepted; arithmetic overflow returns None.
+/// The result counts `T` entries, not bytes: `2*n` for `f64` and `6*n` for `f32`. Any `usize` `n` is accepted; arithmetic overflow returns `None`.
 ///
 /// For f32, input rounding is retained and outputs are rounded to f32.
 /// The f64 form retains f64 precision. Buffer sizes follow the rules above.

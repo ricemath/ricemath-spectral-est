@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+The sealed primitive trait also provides `Float::from_f64`, `Float::to_f64`, `Float::is_finite`, `Float::round`, `Float::sqrt`, `Float::cos`, `Float::ln`, `Float::exp`, `Float::sin_cos`, `Float::atan2`, `Float::hypot`.
+
+
 Public function inventory for this audit:
 
 - `Complex::new`, `cross_spectrum_scratch_len`, `periodogram`, `cross_spectrum`, `coherence`

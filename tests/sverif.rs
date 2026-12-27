@@ -1357,8 +1357,14 @@ fn validation_clauses_have_tests_and_audited_bounds() {
             if let Some(target) = line.strip_prefix("    test: ") {
                 let (file, name) = target.split_once("::").unwrap();
                 let test = std::fs::read_to_string(root.join(file)).unwrap();
-                assert!(test.contains(&format!("fn {name}(")), "F4: missing {target}");
-                assert!(report.contains(&format!("`{target}`")), "F4: unaudited {target}");
+                assert!(
+                    test.contains(&format!("fn {name}(")),
+                    "F4: missing {target}"
+                );
+                assert!(
+                    report.contains(&format!("`{target}`")),
+                    "F4: unaudited {target}"
+                );
             }
         }
     }

@@ -53,6 +53,9 @@ It prints:
 
 ## Functions
 
+The sealed primitive trait also provides `Float::from_f64`, `Float::to_f64`, `Float::is_finite`, `Float::round`, `Float::sqrt`, `Float::cos`, `Float::ln`, `Float::exp`, `Float::sin_cos`, `Float::atan2`, `Float::hypot`.
+
+
 The guide [docs/pages/functions.md](docs/pages/functions.md) has a section for each function. The public functions and types are:
 
 - `Complex::new`, `DampedRandomWalk::from_driving_amplitude`, `DampedRandomWalk::from_sf_infinity`

@@ -269,7 +269,7 @@ The number of `T` values of `scratch` that `cross_spectrum` and its relatives ne
 
 `None` when the size does not fit in `usize`.
 
-The result counts T entries, not bytes: 2*n for f64 and 6*n for f32. Any usize n is accepted; arithmetic overflow returns None.
+The result counts `T` entries, not bytes: `2*n` for `f64` and `6*n` for `f32`. Any `usize` `n` is accepted; arithmetic overflow returns `None`.
 
 For f32, input rounding is retained and outputs are rounded to f32.
 The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -399,7 +399,7 @@ sqrt(tau / 2)`.
 **Errors and range**
 `Error::InvalidInput` when `sigma_hat` or `tau` is not finite and above 0.
 
-Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
 
 For f32, input rounding is retained and outputs are rounded to f32.
 The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -413,7 +413,7 @@ The walk from the structure function at infinity: `std_dev = sf_infinity / sqrt(
 **Errors and range**
 `Error::InvalidInput` when `sf_infinity` or `tau` is not finite and above 0.
 
-Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
 
 For f32, input rounding is retained and outputs are rounded to f32.
 The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -429,7 +429,7 @@ Unit: the square of the unit of `y`. `lag` is in the unit of the sample times.
 **Errors and range**
 `Error::InvalidInput` when `lag` is not finite, or the walk is not valid.
 
-Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
 
 For f32, input rounding is retained and outputs are rounded to f32.
 The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -444,7 +444,7 @@ Location: `src/drw.rs:209`. Example: `drw_covariance_u` doctest.
 **Errors and range**
 As `drw_covariance`; also when an uncertainty is negative or not finite.
 
-Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
 
 For f32, input rounding is retained and outputs are rounded to f32.
 The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -462,7 +462,7 @@ It is the root of the noise-free result of
 **Errors and range**
 `Error::InvalidInput` when `lag` is not finite, or the walk is not valid.
 
-Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
 
 For f32, input rounding is retained and outputs are rounded to f32.
 The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -477,7 +477,7 @@ and `tau` (independent, 0 or more). At lag 0 the value and the uncertainty are 0
 **Errors and range**
 As `drw_structure_function`; also when an uncertainty is negative or not finite.
 
-Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
 
 For f32, input rounding is retained and outputs are rounded to f32.
 The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -496,7 +496,7 @@ all positive frequencies is `sigma^2`.
 **Errors and range**
 `Error::InvalidInput` when `frequency` is negative or not finite, or the walk is not valid.
 
-Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
 
 For f32, input rounding is retained and outputs are rounded to f32.
 The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -511,7 +511,7 @@ Location: `src/drw.rs:372`. Example: `drw_power_u` doctest.
 **Errors and range**
 As `drw_power`; also when an uncertainty is negative or not finite.
 
-Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
 
 For f32, input rounding is retained and outputs are rounded to f32.
 The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -530,7 +530,7 @@ At the bend the value is `amplitude / 2`. A positive slope is a falling spectrum
 `Error::InvalidInput` when `frequency`, `amplitude` or `bend_frequency` is not finite and
 above 0, a slope is not finite, or `slope_high` is not above `slope_low`.
 
-Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
 
 For f32, input rounding is retained and outputs are rounded to f32.
 The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -549,7 +549,7 @@ unit of `amplitude`.
 `Error::InvalidInput` when `frequency`, `amplitude` or `break_frequency` is not finite and
 above 0, or a slope is not finite.
 
-Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
 
 For f32, input rounding is retained and outputs are rounded to f32.
 The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -575,7 +575,7 @@ is empty, not finite or not strictly increasing, `y` or `mean` is not finite, a 
 negative or not finite, or the walk is not valid. `Error::Overflow` when `F` is 0 or not
 finite.
 
-Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
 
 For f32, input rounding is retained and outputs are rounded to f32.
 The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -594,7 +594,7 @@ with the same `P` and `F`. With the innovations `v` and `w`, `A = sum w^2 / F`,
 **Errors and range**
 As `drw_log_likelihood`, without the `mean` argument.
 
-Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
 
 For f32, input rounding is retained and outputs are rounded to f32.
 The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -618,7 +618,7 @@ not for security. The same seed gives the same bits on every platform.
 `t` is empty, not finite or not strictly increasing, `mean` is not finite, a `std_dev` is
 negative or not finite, or the walk is not valid.
 
-Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
 
 For f32, input rounding is retained and outputs are rounded to f32.
 The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -1254,7 +1254,7 @@ Call it before `lomb_scargle_fast`(fn@crate::lomb_scargle_fast) and give a buffe
 **Errors and range**
 `frequencies` when `count` is below 2; `Overflow` when the length does not fit.
 
-The result counts f64 entries for either output type. This function does integer size arithmetic only.
+The result counts `f64` entries for either output type. This function does integer size arithmetic only.
 
 For f32, input rounding is retained and outputs are rounded to f32.
 The f64 form retains f64 precision. Buffer sizes follow the rules above.

@@ -74,7 +74,7 @@ impl<T: Float> DampedRandomWalk<T> {
     /// # Errors
     /// [`Error::InvalidInput`] when `sigma_hat` or `tau` is not finite and above 0.
     ///
-    /// Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+    /// Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
     ///
     /// For f32, input rounding is retained and outputs are rounded to f32.
     /// The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -105,7 +105,7 @@ impl<T: Float> DampedRandomWalk<T> {
     /// # Errors
     /// [`Error::InvalidInput`] when `sf_infinity` or `tau` is not finite and above 0.
     ///
-    /// Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+    /// Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
     ///
     /// For f32, input rounding is retained and outputs are rounded to f32.
     /// The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -159,7 +159,7 @@ fn freq_of<T: Float>(frequency: T) -> Result<f64, Error> {
 /// # Errors
 /// [`Error::InvalidInput`] when `lag` is not finite, or the walk is not valid.
 ///
-/// Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+/// Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
 ///
 /// For f32, input rounding is retained and outputs are rounded to f32.
 /// The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -189,7 +189,7 @@ pub fn drw_covariance<T: Float>(lag: T, walk: DampedRandomWalk<T>) -> Result<T, 
 /// # Errors
 /// As [`drw_covariance`]; also when an uncertainty is negative or not finite.
 ///
-/// Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+/// Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
 ///
 /// For f32, input rounding is retained and outputs are rounded to f32.
 /// The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -240,7 +240,7 @@ fn uncertainties<T: Float>(std_dev_u: T, tau_u: T) -> Result<(f64, f64), Error> 
 /// # Errors
 /// [`Error::InvalidInput`] when `lag` is not finite, or the walk is not valid.
 ///
-/// Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+/// Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
 ///
 /// For f32, input rounding is retained and outputs are rounded to f32.
 /// The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -272,7 +272,7 @@ pub fn drw_structure_function<T: Float>(lag: T, walk: DampedRandomWalk<T>) -> Re
 /// # Errors
 /// As [`drw_structure_function`]; also when an uncertainty is negative or not finite.
 ///
-/// Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+/// Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
 ///
 /// For f32, input rounding is retained and outputs are rounded to f32.
 /// The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -322,7 +322,7 @@ pub fn drw_structure_function_u<T: Float>(
 /// # Errors
 /// [`Error::InvalidInput`] when `frequency` is negative or not finite, or the walk is not valid.
 ///
-/// Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+/// Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
 ///
 /// For f32, input rounding is retained and outputs are rounded to f32.
 /// The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -352,7 +352,7 @@ pub fn drw_power<T: Float>(frequency: T, walk: DampedRandomWalk<T>) -> Result<T,
 /// # Errors
 /// As [`drw_power`]; also when an uncertainty is negative or not finite.
 ///
-/// Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+/// Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
 ///
 /// For f32, input rounding is retained and outputs are rounded to f32.
 /// The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -413,7 +413,7 @@ fn power_law_args(
 /// [`Error::InvalidInput`] when `frequency`, `amplitude` or `bend_frequency` is not finite and
 /// above 0, a slope is not finite, or `slope_high` is not above `slope_low`.
 ///
-/// Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+/// Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
 ///
 /// For f32, input rounding is retained and outputs are rounded to f32.
 /// The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -461,7 +461,7 @@ pub fn bending_power_law<T: Float>(
 /// [`Error::InvalidInput`] when `frequency`, `amplitude` or `break_frequency` is not finite and
 /// above 0, or a slope is not finite.
 ///
-/// Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+/// Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
 ///
 /// For f32, input rounding is retained and outputs are rounded to f32.
 /// The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -623,7 +623,7 @@ fn mean_arg<T: Float>(mean: T) -> Result<f64, Error> {
 /// negative or not finite, or the walk is not valid. [`Error::Overflow`] when `F` is 0 or not
 /// finite.
 ///
-/// Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+/// Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
 ///
 /// For f32, input rounding is retained and outputs are rounded to f32.
 /// The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -664,7 +664,7 @@ pub fn drw_log_likelihood<T: Float>(
 /// # Errors
 /// As [`drw_log_likelihood`], without the `mean` argument.
 ///
-/// Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+/// Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
 ///
 /// For f32, input rounding is retained and outputs are rounded to f32.
 /// The f64 form retains f64 precision. Buffer sizes follow the rules above.
@@ -761,7 +761,7 @@ impl Generator {
 /// `t` is empty, not finite or not strictly increasing, `mean` is not finite, a `std_dev` is
 /// negative or not finite, or the walk is not valid.
 ///
-/// Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+/// Times, lags and tau use one time unit. Samples and `std_dev` use one sample unit.
 ///
 /// For f32, input rounding is retained and outputs are rounded to f32.
 /// The f64 form retains f64 precision. Buffer sizes follow the rules above.

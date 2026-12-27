@@ -13,6 +13,27 @@ mod private {
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
 ///
 /// The trait is sealed: other crates cannot implement it.
+///
+/// The methods accept all primitive values. They return primitive floating-point
+/// results, including NaN or infinity for a domain error or overflow. They do not
+/// return [`crate::Error`]. Conversions round to the destination type; conversion
+/// from `f32` to `f64` is exact. Angles use radians; logarithms use no unit.
+///
+/// # Examples
+/// ```
+/// use ricemath_spectral_est::Float;
+/// assert_eq!(<f32 as Float>::from_f64(2.0), 2.0_f32);
+/// assert_eq!(<f32 as Float>::to_f64(2.0), 2.0_f64);
+/// assert!(!<f64 as Float>::is_finite(f64::INFINITY));
+/// assert_eq!(<f64 as Float>::round(-1.5), -2.0);
+/// assert_eq!(<f64 as Float>::sqrt(4.0), 2.0);
+/// assert_eq!(<f64 as Float>::cos(0.0), 1.0);
+/// assert_eq!(<f64 as Float>::ln(1.0), 0.0);
+/// assert_eq!(<f64 as Float>::exp(0.0), 1.0);
+/// assert_eq!(<f64 as Float>::sin_cos(0.0), (0.0, 1.0));
+/// assert_eq!(<f64 as Float>::atan2(0.0, 1.0), 0.0);
+/// assert_eq!(<f64 as Float>::hypot(3.0, 4.0), 5.0);
+/// ```
 pub trait Float:
     Copy
     + Debug
