@@ -23,6 +23,10 @@ impl<T: Float> Complex<T> {
 
     /// The number `re + i im`.
     ///
+    /// Both parts have the same unit. Every `f32` or `f64` value is accepted,
+    /// including NaN and infinity. The fields keep the input bits.
+    /// This constructor does no arithmetic and returns no error.
+    ///
     /// # Example
     /// ```
     /// use ricemath_spectral_est::Complex;

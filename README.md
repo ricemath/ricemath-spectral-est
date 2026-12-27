@@ -55,6 +55,9 @@ It prints:
 
 The guide [docs/pages/functions.md](docs/pages/functions.md) has a section for each function. The public functions and types are:
 
+- `Complex::new`, `DampedRandomWalk::from_driving_amplitude`, `DampedRandomWalk::from_sf_infinity`
+- `Welch::new`, `Welch::push`, `Welch::finish`
+- `periodogram`, `cross_spectrum`, `coherence`, `transfer_h1`, `transfer_h2`, `cross_spectrum_scratch_len`
 - `stft`, `istft`, `stft_u`, `analytic_signal`, `analytic_signal_u`
 
 - `welch`, `welch_u`, `Welch`, `WelchOptions`, `WelchUncertainty`, `Scaling`, `Detrend`
