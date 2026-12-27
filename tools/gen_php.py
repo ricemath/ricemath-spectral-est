@@ -17,7 +17,6 @@ README = ROOT / "php/README.md"
 BEGIN = "<!-- functions:begin -->"
 END = "<!-- functions:end -->"
 NOTICE = "// DO NOT EDIT. Made by tools/gen_php.py from the C header."
-PREFIX = "rm_spectralest_"
 HIDDEN = ("scratch", "work", "archive", "used")
 ENUMS = {
     "window": "Window",
@@ -36,7 +35,6 @@ OBJECTS = {
 }
 SCALARS = {"double": "float", "float": "float", "size_t": "int", "uint64_t": "int"}
 ELEMENT_TYPES = {"f64": "float", "f32": "float", "usize": "int", "u64": "int"}
-SIZE_NOTE = {"1": "one value"}
 BINS = "intdiv(count($window), 2) + 1"
 TAPER_BINS = "intdiv(count($x), 2) + 1"
 WELCH_SCRATCH = "count($x) + 2 * count($window) + {k26} * count($window)"
@@ -220,7 +218,7 @@ def parse(text: str) -> list[Func]:
     structs: dict[str, list[tuple[str, str]]] = {}
     for match in re.finditer(r"typedef struct \{\n(.*?)\} (rm_\w+);", text, re.DOTALL):
         rows = [line.strip().rstrip(";") for line in match.group(1).strip().splitlines()]
-        structs[match.group(2)] = [tuple(row.rsplit(None, 1)) for row in rows]
+        structs[match.group(2)] = [(r[0], r[1]) for r in (row.rsplit(None, 1) for row in rows)]
     funcs = []
     pattern = r"int32_t (rm_spectralest_(\w+))\((rm_\w+) a, rm_detail \*detail\);"
     for match in re.finditer(pattern, text):
@@ -291,11 +289,11 @@ def spec_for(func: Func) -> Spec:
 def inputs(func: Func) -> list[tuple[str, str, str]]:
     """Return (ctype, c name, php name) for each non-buffer field."""
     spec = spec_for(func)
-    found = []
-    for ctype, fname in func.fields:
-        if not ctype.startswith("rm_buffer_"):
-            found.append((ctype, fname, camel(spec.rename.get(fname, fname))))
-    return found
+    return [
+        (ctype, fname, camel(spec.rename.get(fname, fname)))
+        for ctype, fname in func.fields
+        if not ctype.startswith("rm_buffer_")
+    ]
 
 
 def outputs(func: Func) -> list[tuple[str, str]]:
@@ -379,8 +377,7 @@ def doc_block(func: Func) -> list[str]:
         shown = php_type(ctype, _fname)
         lines.append(f"     * @param {shown} ${var}")
     lines += [f"     * @param int ${name}" for name in spec_for(func).extra]
-    lines.append("     * @throws SpectralEstException when the library gives an error")
-    lines.append("     */")
+    lines.extend(("     * @throws SpectralEstException when the library gives an error", "     */"))
     return lines
 
 
