@@ -1300,8 +1300,10 @@ fn f4_d4_11_one_taper_equals_periodogram_and_adaptive_stays_bounded() {
     let rect = vec![1.0; n];
     let (d, s) = (Detrend::None, Scaling::Density);
     periodogram(&tapered, 1.0, &rect, s, d, &mut per, &mut vec![0.0; 8 * n]).unwrap();
-    for (a, b) in p.iter().zip(&per) {
-        assert!((a - b).abs() < 1e-9 * (1.0 + b.abs()), "{a} {b}");
+    for (k, (a, v)) in p.iter().zip(&per).enumerate() {
+        // The periodogram is one-sided (interior doubled); the multitaper power is not.
+        let b = v * if k == 0 || k == n / 2 { 32.0 } else { 16.0 };
+        assert!((a - b).abs() < 1e-9 * (1.0 + b.abs()), "{k} {a} {b}");
     }
     // Adaptive: finite, non-negative, and between the smallest and largest taper spectra.
     let t4 = Tapers {
