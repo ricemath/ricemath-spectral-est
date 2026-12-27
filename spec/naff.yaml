@@ -29,8 +29,8 @@ validation:
   - route: O
     what: for the 15 fixture rows of tone, the first tone has the bits of tone_frequency
     test: tests/tone.rs::fixtures_f64
-  - route: P
-    what: two tones ten bins apart are found at four sizes
+  - route: O
+    what: two independent analytic tones ten bins apart are found at four sizes
     test: tests/tone.rs::naff_finds_two_tones_ten_bins_apart
   - route: P
     what: out and count errors are named

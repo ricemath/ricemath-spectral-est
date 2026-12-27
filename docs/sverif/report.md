@@ -1664,7 +1664,7 @@ The bounds in these checks measure different quantities. No empirical scatter to
 | `spec/multitaper_f_test.yaml` | P | the value is large at a line and does not depend on the scale | `tests/multitaper.rs::f_test_is_large_at_a_line_and_scale_free` | No numeric bound in this clause; regression/property check. |
 | `spec/multitaper_f_test.yaml` | P | invalid input is named and the output stays unchanged | `tests/multitaper.rs::invalid_inputs_name_arguments_and_leave_power_unchanged` | No numeric bound in this clause; regression/property check. |
 | `spec/naff.yaml` | O | for the 15 fixture rows of tone, the first tone has the bits of tone_frequency | `tests/tone.rs::fixtures_f64` | No numeric bound in this clause; regression/property check. |
-| `spec/naff.yaml` | P | two tones ten bins apart are found at four sizes | `tests/tone.rs::naff_finds_two_tones_ten_bins_apart` | No numeric bound in this clause; regression/property check. |
+| `spec/naff.yaml` | O | two independent analytic tones ten bins apart are found at four sizes | `tests/tone.rs::naff_finds_two_tones_ten_bins_apart` | No numeric bound in this clause; regression/property check. |
 | `spec/naff.yaml` | P | out and count errors are named | `tests/tone.rs::errors_name_the_argument` | No numeric bound in this clause; regression/property check. |
 | `spec/periodogram.yaml` | O | independent direct Fourier sums at fresh inputs in f64 and f32 | `tests/sverif.rs::fresh_cross_family_f64` | No numeric bound in this clause; regression/property check. |
 | `spec/periodogram.yaml` | P | the periodogram is a one-segment welch result | `tests/cross.rs::periodogram_is_one_segment_welch` | No numeric bound in this clause; regression/property check. |
