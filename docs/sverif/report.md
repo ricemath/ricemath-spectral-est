@@ -213,3 +213,10 @@ Here eps is the output type epsilon; n is the transform length.
 Validation: `cargo test --offline --test sverif --test taper --test frames` passes
 68 active tests, with the two existing F6 tests ignored. The SVERIF suite takes
 less than one second in this run. No new test is ignored.
+
+The R2 gate retry exits 0. Its last line is `GATE GREEN`.
+It uses the temporary workspace isolation and cache setup in the Gate section.
+The first R2 gate attempt stopped at a test-helper lint. The next stopped at
+unpacked-package workspace isolation. Both setup issues were corrected before
+this successful run. No gate or library source file was changed.
+R2 remains partial for the DPSS finite-norm overflow proof in D3.4.
