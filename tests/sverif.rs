@@ -1237,13 +1237,14 @@ fn documentation_audit_covers_every_public_function() {
 /// Independent closed forms fill routes that formerly had only closure tests.
 #[test]
 fn audit_definition_oracles() {
-    use ricemath_spectral_est::drw::{bending_power_law, broken_power_law};
-    use ricemath_spectral_est::istft;
-    use ricemath_spectral_est::lightcurve::{
-        Interpolate, correlation_interval, discrete_correlation, excess_variance,
-        interpolated_cross_correlation,
-    };
+    audit_model_definitions();
+    audit_inverse_definition();
+    audit_lightcurve_definitions();
+}
 
+#[cfg(test)]
+fn audit_model_definitions() {
+    use ricemath_spectral_est::drw::{bending_power_law, broken_power_law};
     // The two model definitions in spec/drw.yaml, evaluated without the crate's helpers.
     for frequency in [0.5_f64, 1.0, 2.0, 4.0] {
         let ratio = frequency / 2.0;
@@ -1266,7 +1267,11 @@ fn audit_definition_oracles() {
     assert_eq!(from_drive.std_dev, 2.0 * (8.0_f64 / 2.0).sqrt());
     let from_sf = DampedRandomWalk::from_sf_infinity(2.0_f64, 8.0).unwrap();
     assert_eq!(from_sf.std_dev, 2.0 / 2.0_f64.sqrt());
+}
 
+#[cfg(test)]
+fn audit_inverse_definition() {
+    use ricemath_spectral_est::istft;
     // Inverse DFT of a DC-only spectrum, from the normalization in spec/stft.yaml.
     let mut out = [0.0; 4];
     istft(
@@ -1278,7 +1283,14 @@ fn audit_definition_oracles() {
     )
     .unwrap();
     assert_eq!(out, [8.0 / 4.0; 4]);
+}
 
+#[cfg(test)]
+fn audit_lightcurve_definitions() {
+    use ricemath_spectral_est::lightcurve::{
+        Interpolate, correlation_interval, discrete_correlation, excess_variance,
+        interpolated_cross_correlation,
+    };
     let t = [0.0, 1.0, 2.0, 3.0];
     let a = [1.0_f64, 3.0, 2.0, 6.0];
     let b = [2.0_f64, 1.0, 5.0, 4.0];

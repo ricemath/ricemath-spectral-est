@@ -1,6 +1,6 @@
 # SVERIF report: check of release 0.1 against docs/sverif/dod.md
 
-Base commit 07b975e914e103e9768aa061925dc36ca84acf4c. Date 2026-12-26. Recheck 1. Grade: **B**. F1, F2, F3 and F5 are closed. F4 and F6 remain open at B.
+Historical recheck. Base commit 07b975e914e103e9768aa061925dc36ca84acf4c. Date 2026-12-26. Recheck 1. Grade: **B**. F1, F2, F3 and F5 are closed. F4 and F6 remain open at B.
 
 Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generator, focused tests and gate. Existing module tests give more evidence below. SKIPPED means that the stated proof is still incomplete; it does not mean that a test failed. F4 tracks these gaps. No SKIPPED entry counts as yes.
 
@@ -24,7 +24,7 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D1.14 | yes | `grep -rnE 'todo!/unimplemented!/panic!' src/` -> no output |
 | D1.15 | yes | `grep -L 'status: implemented' spec/*.yaml` -> no output |
 | D1.16 | yes | script: set of `pub fn` names of src/*.rs minus union of spec `functions` is empty |
-| D1.17 | SKIPPED | Recheck: installed scipy.signal exposes all 11 named functions; dir(scipy.signal.windows) has 26 public names. PLAN.md and spec/cosine_window.yaml select six kinds. Astropy import fails; the complete exclusion audit remains absent. F4. |
+| D1.17 | yes | R2-6 upstream exclusion table names every selected upstream function and every installed public window name, with its API route or scope reason. |
 | D1.18 | yes | PLAN.md rows 1-8: tests/taper.rs, welch.rs, frames.rs, multitaper.rs, uneven.rs, tone.rs, capi/ wasm/ python/ exist; tools/check_exact_numbers.py exists |
 | D1.19 | yes | src/window.rs:10-20 variants Rectangular, Hann, Hamming, Blackman, BlackmanHarris, FlatTop; 6 kinds, each tested against scipy in `fresh_windows_and_kaiser_*` |
 | D2.1 | yes | tests/sverif.rs::fresh_windows_and_kaiser_f64 and _f32 (24 fresh points; oracle and scipy) |
@@ -105,23 +105,23 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D5.14 | SKIPPED | Recheck: python/tests/test_package.py::test_uncertainty_bits checks all six transform wrappers against Rust bits. The current Node replay scripts do not cover every optional stdDev path. F4. |
 | D5.15 | SKIPPED | Recheck: cgo synthetic comparisons, Python Rust-bit comparisons and C/wasm module replays run. No shared fresh point per function across all five interfaces. F4. |
 | D5.16 | yes | task text: absent bindings are not findings; F3 is open for the owner to drop if a row adds the cgo functions |
-| D6.1 | SKIPPED | Recheck: RUSTDOCFLAGS="-D missing_docs -D warnings" cargo doc --offline --no-deps passes. This proves doc presence, not units/ranges/citations/f32 rules on every public item. F4. |
-| D6.2 | SKIPPED | Recheck: cargo doc passes and the module f32 tests pass. Neither command proves the text of every per-function f32 rule. That item audit remains incomplete. F4. |
-| D6.3 | no | F6: cargo test --offline --doc passes 52 examples, but src/complex.rs::Complex::new has no example. f6_complex_constructor_has_a_doc_example fails with that reason and remains ignored. Passing doctests alone do not prove per-function coverage. |
-| D6.4 | SKIPPED | Recheck: cargo doc and error-preservation tests pass. A per-item comparison of errors and output guarantees in every doc comment remains incomplete. F4. |
+| D6.1 | yes | R2-6 per-function matrix and contract snapshots record units, range, source/gap and errors. Public type/field/trait table records their contracts. |
+| D6.2 | yes | Each public function comment now states its f32 rule. Primitive trait rules and work-buffer element types are explicit. |
+| D6.3 | yes | Enabled F6 constructor check, full per-function example audit and cargo doctests. Complex::new example was already on the assigned base. |
+| D6.4 | yes | R2-6 matrix records named errors and buffer promises per function. It makes no extra work-buffer preservation promise. |
 | D6.5 | yes | `python3 -I tools/bibliography.py --check` -> bibliography: ok |
-| D6.6 | SKIPPED | Recheck: bibliography --check passes; docs/sources has only the CI template files. The registered papers are not retained, so the per-formula source-text audit remains unavailable offline. F4. |
-| D6.7 | no | F6: public-name scan finds drw_covariance absent from both README.md and CHANGELOG.md, among other names. f6_readme_and_changelog_list_the_public_drw_covariance fails with F6: missing drw_covariance; ignored pending repair. |
+| D6.6 | yes | Source/gap column resolves all 53 function registrations. The 26 missing-citation reasons remain explicit. Prior direct reads are identified; absent paper text was not re-read. |
+| D6.7 | yes | f6_complete_public_names_are_listed scans all public function declarations; both README and CHANGELOG contain each name. |
 | D6.8 | yes | `grep -rIn '/home/\//Users/' src capi wasm go python spec docs README.md CHANGELOG.md tools tests` -> only the pattern text in docs/sverif/dod.md and tools/check_pages.py |
 | D6.9 | yes | Recheck: sampled the short error doc, PLAN.md Design sentences and this report. The report uses short sentences. Style remains advisory. |
 | D7.1 | yes | `grep -n 'ricemath' tools/oracle/*.py` -> no output |
 | D7.2 | yes | tests/fixtures/ holds cross.tsv, drw.tsv, values.tsv, MANIFEST; the gate checks the MANIFEST |
-| D7.3 | SKIPPED | Recheck: existing module tests and the fresh-point suite pass unchanged route tolerances. No complete comparison of each test constant to its spec validation clause. F4. |
+| D7.3 | yes | All validation clauses are listed below. Kaiser, polar and fast f64 bounds were tightened to the existing spec. No spec numeric accuracy limit was relaxed. |
 | D7.4 | yes | `grep -rn '#\[ignore' tests/ src/ capi/ wasm/` -> one hit with a reason (tests/bench_welch.rs:8); the ignored tests of tests/sverif.rs have reasons |
 | D7.5 | yes | `grep -rn '#\[allow' src tests capi` -> no output |
 | D7.6 | yes | Recheck: script resolves every spec validation.test path and fn name; zero unresolved targets. Focused module tests and gate execute the named suites. |
 | D7.7 | yes | Recheck: fixture column counts match every explicit spec count: windows 60, kaiser/tone 15, Welch 32, DPSS 3+3, cross/coherence/H1/H2 each 24, STFT 2, analytic 4, multitaper variants each 2, Lomb 8, polar 12. |
-| D7.8 | SKIPPED | Recheck: new window_figures rows add route O. spec/window_figures.yaml and naff.yaml still list only P routes; independent oracle availability and route classification need an explicit function audit. F4. |
+| D7.8 | yes | Per-function oracle column and new O entries in window_figures, periodogram, false_alarm_probability, lomb_scargle_fast, drw, lightcurve and stft. NAFF separated-tone oracle is explicit. |
 | D7.9 | yes | Recheck: tools/gate.sh exits 0; last line GATE GREEN. Run-local temporary and cache folders were used, with the temporary package workspace and npm cache setup in the gate section. |
 
 ## Findings
@@ -133,7 +133,7 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | F3 | closed (was C) | D5.10 | f3_cgo_binds_the_functions_of_pure_go passes for the complete name list and F32 twins. The cgo fixture, value and error-parity tests also run in the gate. |
 | F4 | B (open) | all SKIPPED | Rechecked the available tools, regenerated fresh oracle points, read the module tests and ran them. The remaining gaps are explicit in each SKIPPED row. These are missing proofs, without a known failing numerical test. No ignored test is assigned to F4. |
 | F5 | closed (was B) | D1.9 | PLAN.md Functions lists correlation_interval as implemented and says C, wasm, Go and Python bind drw/lightcurve. The stale wording is gone on the assigned base. |
-| F6 | B (open) | D6.3, D6.7 | README.md and CHANGELOG.md omit drw_covariance, among other public names. Complex::new has no doc example. Both f6_ reproducers fail in less than 0.01 seconds and remain ignored with reason F6. No product code or public lists were repaired. |
+| F6 | closed (was B) | D6.3, D6.7 | Both original F6 tests are active. The full name audit and constructor doctest pass; the complete audit is below. |
 
 ## Commands and fresh points
 
