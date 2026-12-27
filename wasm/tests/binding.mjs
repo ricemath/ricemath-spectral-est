@@ -53,12 +53,13 @@ for (const [name, call] of Object.entries(calls)) {
   });
 }
 
-// Given the stdDev paths of the damped random walk, when wasm runs them, then the bits are Rust bits.
+// Given the stdDev paths of the damped random walk, when wasm runs them, then the results agree with Rust to 1e-14.
 const walk = { stdDev: 1.5, tau: 2 };
 for (const [name, fn] of [['covariance', lib.drwCovarianceU], ['structure', lib.drwStructureFunctionU], ['power', lib.drwPowerU]]) {
   const got = fn(0.75, walk, 0.125, 0.25);
   const [v, u] = expected.drw[name].map(unbits);
-  assert.equal(Object.is(got.value, v), true, `${name} value`);
-  assert.equal(Object.is(got.stdDev, u), true, `${name} stdDev`);
+  // The light-curve functions are plain JavaScript, so Math.exp may differ from libm by an ulp.
+  assert.ok(Math.abs(got.value - v) <= 1e-14 * Math.abs(v), `${name} value`);
+  assert.ok(Math.abs(got.stdDev - u) <= 1e-14 * Math.abs(u), `${name} stdDev`);
 }
 console.log('binding checks ok');
