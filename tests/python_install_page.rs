@@ -1,4 +1,4 @@
-//! Checks the install section of `python/README.md`: the PyPI install line comes first,
+//! Checks the install section of `python/README.md`: the `PyPI` install line comes first,
 //! the source build is a second part, and the page does not say the package is unpublished.
 
 use std::path::Path;
@@ -20,7 +20,7 @@ fn install_section(text: &str) -> &str {
     }
 }
 
-/// True when a fenced block of the section holds the PyPI install line as its own line.
+/// True when a fenced block of the section holds the `PyPI` install line as its own line.
 fn has_pypi_install_line(section: &str) -> bool {
     section
         .lines()
