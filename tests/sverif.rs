@@ -3519,3 +3519,36 @@ fn f4_d3_3_d1_13_both_types_and_extreme_inputs_return_results_or_named_errors() 
     run::<f64>();
     run::<f32>();
 }
+
+// Given a constant nonzero signal, the DC line has no residual in either taper.
+#[cfg(test)]
+fn r3_residual_free_f_test<T: Float>() {
+    let tapers = Tapers { half_bandwidth: T::from_f64(0.5), count: 2 };
+    let mut out = [T::ZERO; 2];
+    let mut scratch = [0.0; 22];
+    assert_eq!(multitaper_f_test(&[T::ONE; 2], T::ONE, tapers, &mut out, &mut scratch), Err(Error::Overflow { function: "multitaper" }));
+    // prepare stores the two generated tapers first. At DC, a constant input
+    // has transform equal to the taper sum, so the fitted amplitude is one.
+    let sums = [scratch[..2].iter().sum::<f64>(), scratch[2..4].iter().sum::<f64>()];
+    let flats: f64 = sums.iter().map(|s| s * s).sum();
+    let amplitude: f64 = sums.iter().map(|s| s * s / flats).sum();
+    assert_eq!(amplitude, 1.0);
+    assert!(flats > 0.0);
+    assert!(sums.iter().all(|s| s - amplitude * s == 0.0));
+    multitaper_f_test(&[T::ZERO; 2], T::ONE, tapers, &mut out, &mut scratch).unwrap();
+    assert_eq!(out, [T::ZERO; 2]);
+}
+
+#[test]
+fn r3_residual_free_f_test_f64() { r3_residual_free_f_test::<f64>(); }
+
+#[test]
+fn r3_residual_free_f_test_f32() { r3_residual_free_f_test::<f32>(); }
+
+#[test]
+fn r3_dpss_norm_probe() {
+    for n in [1024, 4096, 16384] {
+        let result = dpss(f64::from_bits(1), 1, &mut vec![0.0; n], &mut [0.0], &mut vec![0.0; 3*n]);
+        assert_eq!(result, Err(Error::Overflow { function: "dpss" }), "n={n}");
+    }
+}
