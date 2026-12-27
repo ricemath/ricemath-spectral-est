@@ -107,7 +107,7 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D5.16 | yes | task text: absent bindings are not findings; F3 is open for the owner to drop if a row adds the cgo functions |
 | D6.1 | yes | R2-6 per-function matrix and contract snapshots record units, range, source/gap and errors. Public type/field/trait table records their contracts. |
 | D6.2 | yes | Each public function comment now states its f32 rule. Primitive trait rules and work-buffer element types are explicit. |
-| D6.3 | yes | Enabled F6 constructor check, full per-function example audit and cargo doctests. Complex::new example was already on the assigned base. |
+| D6.3 | yes | Enabled F6 constructor check, full per-function example audit and cargo doctests. Complex::new example was already in the starting checkout. |
 | D6.4 | yes | R2-6 matrix records named errors and buffer promises per function. It makes no extra work-buffer preservation promise. |
 | D6.5 | yes | `python3 -I tools/bibliography.py --check` -> bibliography: ok |
 | D6.6 | yes | Source/gap column resolves all 53 function registrations. The 26 missing-citation reasons remain explicit. Prior direct reads are identified; absent paper text was not re-read. |
@@ -165,9 +165,9 @@ SVERIF: B 2026-12-26 07b975e914e103e9768aa061925dc36ca84acf4c
 
 ## Fix R2-6: public lists and documentation audit (F4, F6)
 
-Audit date: 2026-12-27. Assigned source head: a3aec5664447736c906d236224fc5cf2a25e6cd3.
+Audit date: 2026-12-27. Comparison base: a3aec5664447736c906d236224fc5cf2a25e6cd3.
 The historical recheck above describes the earlier state. This section supersedes its documentation claims.
-No algorithm or fixture changes. The two original F6 checks are enabled on this base.
+No algorithm or fixture changes. The two original F6 checks were enabled in the checkout at the start of this run.
 The complete-name check first failed on `Complex::new`. It now checks every public function declaration.
 
 ### Audit rules
