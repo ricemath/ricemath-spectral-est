@@ -32,7 +32,13 @@ DEFAULTS = {
     "terms": "1",
     "fitMean": "true",
 }
-PRIMITIVE = {"double": "Double", "float": "Float", "int": "Int", "long": "Long", "boolean": "Boolean"}
+PRIMITIVE = {
+    "double": "Double",
+    "float": "Float",
+    "int": "Int",
+    "long": "Long",
+    "boolean": "Boolean",
+}
 MEMBER = re.compile(r"/\*\*((?:(?!\*/).)*?)\*/\s*public (static )?([^{;=]*?)\{", re.DOTALL)
 TYPE_DECL = re.compile(r"/\*\*((?:(?!\*/).)*?)\*/\s*public (?:enum|record) (\w+)", re.DOTALL)
 
@@ -104,7 +110,8 @@ def parse_members(src: str, *, static: bool) -> list[Method]:
         if not parts or parts.group(1) in ("record", "enum"):
             continue
         params = [Param(*p.split()[:2]) for p in parts.group(3).split(",") if p.strip()]
-        found.append(Method(parts.group(2), parts.group(1) or "", params, parse_doc(match.group(1))))
+        doc = parse_doc(match.group(1))
+        found.append(Method(parts.group(2), parts.group(1) or "", params, doc))
     return found
 
 
@@ -162,8 +169,13 @@ def functions_file(methods: list[Method]) -> str:
 
 def types_file(types_src: str, exception_src: str) -> str:
     """Return the text of Types.kt: one type alias for each Java type."""
-    items = [(m.group(2), parse_doc(m.group(1)).summary, "Types.") for m in TYPE_DECL.finditer(types_src)]
-    exc = re.search(r"/\*\*(.*?)\*/\s*public final class SpectralEstException", exception_src, re.DOTALL)
+    items = [
+        (m.group(2), parse_doc(m.group(1)).summary, "Types.")
+        for m in TYPE_DECL.finditer(types_src)
+    ]
+    exc = re.search(
+        r"/\*\*(.*?)\*/\s*public final class SpectralEstException", exception_src, re.DOTALL
+    )
     items.append(("SpectralEstException", parse_doc(exc.group(1)).summary if exc else "", ""))
     text = HEADER + PACKAGE + "\n"
     for name, summary, outer in items:
@@ -186,7 +198,8 @@ def stream_file(members: list[Method]) -> str:
             text += f"        this(JavaWelchStream({call_args(item)}))\n\n"
         else:
             text += kdoc(item.doc, "    ")
-            text += f"    fun {item.name}({signature(item)}): {kt(item.ret) if item.ret != 'void' else 'Unit'} =\n"
+            ret = kt(item.ret) if item.ret != "void" else "Unit"
+            text += f"    fun {item.name}({signature(item)}): {ret} =\n"
             text += f"        inner.{item.name}({call_args(item)})\n\n"
     return text.rstrip("\n") + "\n}\n"
 
@@ -214,10 +227,11 @@ def table_row(group: list[Method]) -> str:
     for other in group:
         if other.name.endswith("U") and not other.name.endswith("FU"):
             extra = ", ".join(f"`{p.name}`" for p in other.params if p.name not in base)
-            result += f" `{other.name}` also takes {extra} and gives `{kt(other.ret)}`: {other.doc.returns}"
+            result += f" `{other.name}` also takes {extra} and gives `{kt(other.ret)}`:"
+            result += f" {other.doc.returns}"
             break
     label = ", ".join(f"`{n}`" for n in names if not n.endswith("F") or n[:-1] not in names)
-    return cell(f"| {label} | {inputs} | {result} |")
+    return f"| {label} | {cell(inputs)} | {cell(result)} |"
 
 
 def table(methods: list[Method], stream: list[Method]) -> str:
@@ -233,8 +247,8 @@ def table(methods: list[Method], stream: list[Method]) -> str:
     lines.append(
         "| `WelchStream`, `welch_new`, `welch_push`, `welch_finish` | "
         + cell(inputs + "; `push(block)`: the next samples, in any unit U")
-        + " | `finish()` gives `DoubleArray`: the power of each bin, in the unit U squared per hertz"
-        " (or U squared) |"
+        + " | `finish()` gives `DoubleArray`: the power of each bin,"
+        " in the unit U squared per hertz (or U squared) |"
     )
     return "\n".join(lines)
 
