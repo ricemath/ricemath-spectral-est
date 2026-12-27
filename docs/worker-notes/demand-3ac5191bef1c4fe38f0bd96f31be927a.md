@@ -9,3 +9,4 @@ Regenerated fresh points with the existing generator. Added independent coeffici
 - 2026-12-27T05:57:54Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: docs/worker-notes/demand-3ac5191bef1c4fe38f0bd96f31be927a.md, tests/sverif.rs.
 Both new moment tests pass in 0.12 s. Recorded fresh-row measured error maxima and unchanged bounds in the report. The DPSS finite-norm error remains unproved; the report does not claim closure.
 Clippy found one test helper above the 80-line limit. Split the independent analytic-moment calculation into its own test helper and reran lint and focused checks. Gate reached unpacked-package tests.
+Final focused rerun: 72 active tests pass; only the two existing F6 tests are ignored. Clippy passes after the helper split. The full gate passed 214 unpacked-package tests and continues through binding checks.
