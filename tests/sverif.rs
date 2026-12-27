@@ -3585,7 +3585,7 @@ fn r3_dpss_finite_norm_overflow_f64() {
 }
 #[test]
 fn r3_dpss_finite_norm_overflow_f32() {
-    for n in [4096, 5120, 6144, 8192] {
+    for n in [4095, 4097, 4112, 4352, 12288, 16384] {
         let half = (n as f32 / 2.0).next_down();
         let r = dpss(half,1,&mut vec![0.0_f32;n],&mut [0.0_f32],&mut vec![0.0;3*n]);
         eprintln!("f32 n={n} {r:?}");
