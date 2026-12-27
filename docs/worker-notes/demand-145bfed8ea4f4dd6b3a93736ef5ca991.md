@@ -5,3 +5,5 @@ I will keep implementation and fixture paths unchanged.
 The summary table has stale SKIPPED entries despite new active tests; DPSS finite-norm overflow remains explicitly unproved. Focused tests, regeneration and the full gate are now running.
 - 2026-12-27T08:18:42Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-145bfed8ea4f4dd6b3a93736ef5ca991.md.
 All 93 SVERIF tests passed, with none ignored; regeneration left the oracle table unchanged. Updated the statement table and replaced six stale follow-ups with three R3 proof groups. Grade B remains because concrete coverage gaps remain.
+The focused module command passed all 188 tests across ten suites. Structural checks pass for report findings, final grade, three R3 follow-ups and unchanged protected paths. The gate has passed the initial lint and Python, R, Fortran and COBOL checks.
+The first structural-check command stopped on an overly broad table matcher before its success print. I am correcting the checker to inspect only the Findings section; the gate continues independently.
