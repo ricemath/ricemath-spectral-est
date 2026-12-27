@@ -4519,74 +4519,34 @@ fn r3_drw_lightcurve_ranges_uncertainty_time<T: Float>(tiny: T, largest: T) {
 
 #[cfg(test)]
 fn r3_drw_lightcurve_ranges_lightcurve_errors<T: Float>(tiny: T, _largest: T) {
-    let t = [T::ZERO, T::ONE, T::from_f64(2.0)];
-    let y = [T::ONE, -T::ONE, T::ZERO];
-    let marker = T::from_f64(7.0);
-    for (times, values, noise, edges, name) in [
-        (
-            vec![T::ZERO, T::from_f64(f64::NAN), T::ONE],
-            y.to_vec(),
-            vec![T::ZERO],
-            vec![T::ZERO, T::ONE],
-            "t",
-        ),
-        (
-            t.to_vec(),
-            vec![T::ZERO, T::from_f64(f64::INFINITY), T::ONE],
-            vec![T::ZERO],
-            vec![T::ZERO, T::ONE],
-            "y",
-        ),
-        (
-            t.to_vec(),
-            y.to_vec(),
-            vec![-tiny],
-            vec![T::ZERO, T::ONE],
-            "std_dev",
-        ),
-        (
-            t.to_vec(),
-            y.to_vec(),
-            vec![T::from_f64(f64::INFINITY)],
-            vec![T::ZERO, T::ONE],
-            "std_dev",
-        ),
-        (
-            t.to_vec(),
-            y.to_vec(),
-            vec![T::from_f64(f64::NAN)],
-            vec![T::ZERO, T::ONE],
-            "std_dev",
-        ),
-        (
-            t.to_vec(),
-            y.to_vec(),
-            vec![T::ZERO],
-            vec![T::ZERO, T::ZERO],
-            "lag_edges",
-        ),
-        (
-            t.to_vec(),
-            y.to_vec(),
-            vec![T::ZERO],
-            vec![T::ONE, T::ZERO],
-            "lag_edges",
-        ),
-        (
-            t.to_vec(),
-            y.to_vec(),
-            vec![T::ZERO],
-            vec![T::ZERO, T::from_f64(f64::INFINITY)],
-            "lag_edges",
-        ),
+    for (name, bad) in [
+        ("t", T::from_f64(f64::NAN)),
+        ("y", T::from_f64(f64::INFINITY)),
+        ("std_dev", -tiny),
+        ("std_dev", T::from_f64(f64::NAN)),
+        ("std_dev", T::from_f64(f64::INFINITY)),
+        ("lag_edges", T::ZERO),
+        ("lag_edges", -T::ONE),
+        ("lag_edges", T::from_f64(f64::INFINITY)),
     ] {
+        let mut t = [T::ZERO, T::ONE, T::from_f64(2.0)];
+        let mut y = [T::ONE, -T::ONE, T::ZERO];
+        let mut noise = [T::ZERO];
+        let mut edges = [T::ZERO, T::ONE];
+        match name {
+            "t" => t[1] = bad,
+            "y" => y[1] = bad,
+            "std_dev" => noise[0] = bad,
+            _ => edges[1] = bad,
+        }
+        let marker = T::from_f64(7.0);
         let mut squared = [marker];
         let mut pairs = [7];
         let mut work = [7.0; 3];
         r2_named(
             structure_function(
-                &times,
-                &values,
+                &t,
+                &y,
                 &noise,
                 &edges,
                 StructureEstimator::RootMeanSquare,
