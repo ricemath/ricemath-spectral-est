@@ -575,16 +575,15 @@ def interp(t: list[float], y: list[float], x: mp.mpf) -> mp.mpf | None:  # pyrig
 
 
 def pearson_pass(
-    ts: list[float],
-    ys: list[float],
-    tq: list[float],
-    yq: list[float],
+    source: tuple[list[float], list[float]],
+    query: tuple[list[float], list[float]],
     shift: float,
     min_pairs: int,
 ) -> tuple[mp.mpf, int] | None:  # pyright: ignore[reportInvalidTypeForm]
     """Give the Pearson coefficient and the pair count of one pass."""
+    ts, ys = source
     pairs = []
-    for tk, vk in zip(tq, yq):
+    for tk, vk in zip(*query, strict=True):
         u = interp(ts, ys, mp.mpf(tk) + shift)
         if u is not None:
             pairs.append((u, mp.mpf(vk)))
@@ -612,8 +611,8 @@ def rows_interpolated_cross_correlation() -> None:
         lags = [-2.0, 0.0, 1.25, 3.5, 40.0]
         rs, ns = [], []
         for lag in lags:
-            p1 = pearson_pass(ta, a, tb, b, -lag, 3)
-            p2 = pearson_pass(tb, b, ta, a, lag, 3)
+            p1 = pearson_pass((ta, a), (tb, b), -lag, 3)
+            p2 = pearson_pass((tb, b), (ta, a), lag, 3)
             res = p1 if mode == "first" else p2
             if mode == "both":
                 res = ((p1[0] + p2[0]) / 2, min(p1[1], p2[1])) if p1 and p2 else None
@@ -642,8 +641,8 @@ def rows_discrete_correlation() -> None:
 
         (abar, da), (bbar, db) = net(a, sa), net(b, sb)
         bins: list[list[mp.mpf]] = [[] for _ in range(len(edges) - 1)]  # pyright: ignore[reportInvalidTypeForm]
-        for ti, ai in zip(ta, a):
-            for tj, bj in zip(tb, b):
+        for ti, ai in zip(ta, a, strict=True):
+            for tj, bj in zip(tb, b, strict=True):
                 lag = tj - ti
                 for k in range(len(edges) - 1):
                     if edges[k] <= lag < edges[k + 1]:
