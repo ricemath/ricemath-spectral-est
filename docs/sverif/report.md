@@ -2067,3 +2067,12 @@ The tests check these equalities from the tapers in returned public scratch.
 The public call gives `Error::Overflow { function: "multitaper" }`.
 A control call with zero samples gives exactly zero in both bins.
 This distinguishes residual-free line overflow from large-amplitude overflow.
+
+### R3 validation
+
+`cargo test --offline --test sverif` passes: 112 passed, zero failed and zero ignored.
+There are 19 new active tests. The full suite took 1.26 seconds in the focused run.
+Thus each new test finished below five seconds in that run.
+`cargo clippy --offline --locked -j 2 --workspace --all-targets -- -D warnings` passes.
+No lint exception was added. The report names L1 and L2 as resource limits;
+it does not replace those limits with a claim of global unreachability.
