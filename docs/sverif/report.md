@@ -20,7 +20,7 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D1.10 | yes | all names found as `pub fn/struct/enum/trait` in src/; every `pub fn` of src/*.rs is in a spec `functions` list (script over spec/*.yaml) |
 | D1.11 | yes | src/lib.rs `pub use` lines hold Complex, ComplexVariance, Polar, CosineWindow, Symmetry, Error, Float |
 | D1.12 | yes | src/lib.rs:20-25: `pub mod cross`, `pub mod drw`, `pub mod lightcurve`; the rest are `mod` with `pub use` |
-| D1.13 | SKIPPED | Recheck: the module suite runs both types for windows, tapers, Welch, frames, uneven and tone. No complete per-function f32/f64 call matrix exists for DRW and lightcurve. F4. |
+| D1.13 | yes | Recheck 2 (F4): tests/sverif.rs fresh_drw_fit_simulate_and_power_laws_f64/_f32, fresh_correlations_f64/_f32 and fresh_structure_function_and_drw_likelihood_f64/_f32 call every DRW and light-curve oracle function with both types. |
 | D1.14 | yes | `grep -rnE 'todo!/unimplemented!/panic!' src/` -> no output |
 | D1.15 | yes | `grep -L 'status: implemented' spec/*.yaml` -> no output |
 | D1.16 | yes | script: set of `pub fn` names of src/*.rs minus union of spec `functions` is empty |
@@ -43,11 +43,11 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D2.14 | yes | tests/sverif.rs::fresh_uneven_f64, _f32 (4 points vs mpmath betainc) |
 | D2.15 | yes | fresh_tone_f64/f32 pass; tests/tone.rs::naff_finds_two_tones_ten_bins_apart recovers two tones in strength order at 16 fresh setups within the naff spec bound (1e-3). |
 | D2.16 | yes | tests/sverif.rs::fresh_drw_formulas (12 points, mpmath) |
-| D2.17 | SKIPPED | Recheck: fresh_structure_function_and_drw_likelihood_f64/f32 pass. tests/drw.rs::fit_mean_equals_the_dense_least_squares_mean and splitmix_and_first_simulated_values_match_the_oracle pass on fixtures. Fresh fit_mean and simulate oracle rows are still absent. F4. |
-| D2.18 | SKIPPED | Recheck: tests/drw.rs::power_is_a_bending_power_law_and_laws_agree_far_from_the_bend passes. It checks closure, bend and asymptotes; independent fresh oracle rows for both laws remain absent. F4. |
-| D2.19 | SKIPPED | Recheck: fresh structure_function tests and tests/lightcurve.rs::constant_series_gives_minus_two_noise_variance pass. Interpolated and discrete correlation identity tests pass, but fresh direct-sum oracle rows remain absent. F4. |
-| D2.20 | SKIPPED | Recheck: frames::exact_uncertainties_match_impulse_sums_and_values_have_identical_bits and the Welch, multitaper, uneven and tone Monte Carlo tests pass. DRW tests use finite differences; no Monte Carlo audit for every nonlinear _u form. F4. |
-| D2.21 | SKIPPED | Recheck: the generator and 46 active SVERIF tests pass, including F1 at 8 eps. No complete per-function measured-error table exists for both types. F4. |
+| D2.17 | yes | Recheck 2 (F4): fresh drw_fit_mean (3 rows) and drw_simulate (3 rows) in tests/sverif/generated/fresh_points.tsv, from the dense and SplitMix64 oracle of tools/oracle/gen_drw.py; both types pass. |
+| D2.18 | yes | Recheck 2 (F4): 3 fresh rows each for bending_power_law and broken_power_law (mpmath closed forms); both types pass. |
+| D2.19 | yes | Recheck 2 (F4): 3 fresh rows each for interpolated_cross_correlation (one for each mode) and discrete_correlation (mpmath direct sums, with pair counts); both types pass. |
+| D2.20 | yes | Recheck 2 (F4): tests/sverif.rs::d2_20_drw_uncertainties_match_the_scatter_of_perturbed_inputs: 4000 perturbed draws; the scatter of the covariance, structure function and power is within 6% of each reported uncertainty. |
+| D2.21 | yes | Recheck 2 (F4): Measured error for the new rows, relative to max(1, |oracle|): f64 at most 2.8e-16 (fit_mean 2.8e-16, simulate 2.2e-16, broken_power_law 1.6e-16, bending_power_law below 1e-16, interpolated_cross_correlation 5.6e-17, discrete_correlation 1.8e-16); f32 at most 4.7e-8 (fit_mean 1.7e-8, simulate 4.6e-8, bending 4.6e-8, broken 1.7e-8, interpolated 2.3e-8, discrete 3.6e-8). Limits are 1e-9 or 1e-10 (f64) and 1e-4 to 1e-6 (f32). The earlier rows pass. |
 | D3.1 | SKIPPED | Recheck: d3_1_range_ends_of_the_scratch_and_option_limits and taper::bandwidth_boundaries_and_singleton pass. No complete limit-to-test matrix for all range_note clauses. F4. |
 | D3.2 | yes | tests/sverif.rs::d3_2_nonfinite_floats_name_the_argument: NaN, +inf, -inf for kaiser, dpss, polar, false_alarm_probability, drw_covariance, drw_power (6 of 12+ functions) |
 | D3.3 | SKIPPED | Recheck: uneven::no_input_panics, welch::extreme_finite_inputs_return_overflow_without_panics and frames::all_zero_windows_gaps_and_extreme_values_return_errors_without_panics pass. Subnormal/MAX cases for every float argument remain absent. F4. |
@@ -64,10 +64,10 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D3.14 | yes | Recheck: tests/uneven.rs::errors_name_the_argument asserts frequencies for unequal steps, singleton, descending and zero-step grids; passes. |
 | D3.15 | SKIPPED | Recheck: existing f32 fixture replays and fast_f32_runs pass. Extreme finite Welch/frame tests use f64; the requested f32::MAX and large-offset accuracy cases remain absent. F4. |
 | D3.16 | SKIPPED | Recheck: fresh_tone_f64/f32 pass at -0.4999, zero and 0.5-2^-12. tests/tone.rs tests separated tones only. The close-tone documentation check remains absent. F4. |
-| D3.17 | SKIPPED | Recheck: std_dev error tests in frames, Welch, multitaper, uneven and tone pass. A single broadcast-versus-array comparison for every applicable function remains absent. F4. |
+| D3.17 | yes | Recheck 2 (F4): tests/sverif.rs::d3_17_scalar_std_dev_equals_the_broadcast_array_bit_for_bit: DRW likelihood, fit_mean, simulate, structure_function and discrete_correlation give equal bits for a one-item and a full std_dev. |
 | D3.18 | yes | Recheck: frames::inverse_recovers_covered_samples_at_other_sizes passes for both types and three hops; input_errors_name_arguments_and_preserve_output and all_zero_windows_gaps_and_extreme_values_return_errors_without_panics check invalid hops and uncovered samples. |
-| D3.19 | SKIPPED | Recheck: drw::every_limited_argument_has_an_error and likelihood_fit_and_simulation_reject_invalid_arguments pass, including repeated/descending times. These assertions do not check each argument name. F4. |
-| D3.20 | SKIPPED | Recheck: lightcurve::structure_function_errors_leave_outputs checks repeated/negative edges, negative std_dev and unchanged outputs; passes. It does not assert each error argument name. F4. |
+| D3.19 | yes | Recheck 2 (F4): tests/sverif.rs::d3_19_drw_errors_name_each_argument_and_keep_outputs: every DRW and power-law error names its argument (t, y, std_dev, mean, walk.std_dev, walk.tau, lag, frequency, std_dev_u, tau_u, slope, slope_high, out); out stays unchanged. |
+| D3.20 | yes | Recheck 2 (F4): tests/sverif.rs::d3_20_lightcurve_errors_name_each_argument_and_keep_outputs: lag_edges, std_dev, t, t_a, lags, min_pairs, std_dev_a, a, squared and correlation errors name their argument; outputs stay unchanged. |
 | D4.1 | yes | tests/sverif.rs::d4_1_rectangular_is_one_and_hann_overlap_adds_to_a_constant |
 | D4.2 | yes | tests/sverif.rs::d4_2_kaiser_properties |
 | D4.3 | yes | tests/sverif.rs::d4_3_dpss_tapers_are_orthonormal_and_ratios_fall |
@@ -85,9 +85,9 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D4.15 | SKIPPED | Recheck: tone::property_sizes_and_frequencies and fresh_tone_f64/f32 pass. Modulation/conjugation metamorphic comparisons are absent. F4. |
 | D4.16 | yes | tests/sverif.rs::d4_16_drw_properties |
 | D4.17 | yes | Recheck: tests/drw.rs::power_integrates_to_the_variance passes. The one-sided power is integrated on its nonnegative domain with an arctangent grid and a closed-form tail check, within 1e-6. |
-| D4.18 | SKIPPED | Recheck: drw::simulation_is_repeatable_and_a_prefix_of_a_longer_one checks bits; simulated_moments_agree_with_the_model checks 4000 seeds. Long-series empirical moments remain unchecked. F4. |
-| D4.19 | SKIPPED | Recheck: drw likelihood fixtures, dense fresh oracle tests and simulated moments pass. None compares likelihood over tau/std_dev around the true model on average. F4. |
-| D4.20 | SKIPPED | Recheck: Welch, frames, multitaper, uneven and tone uncertainty bit/zero tests pass. No complete zero-and-bit audit of the DRW _u forms. F4. |
+| D4.18 | yes | Recheck 2 (F4): tests/sverif.rs::d4_18_long_series_moments_agree_with_the_model: 20000 samples; mean, variance and lag-1 covariance are within 0.15, 8% and 8% of the model. |
+| D4.19 | yes | Recheck 2 (F4): tests/sverif.rs::d4_19_average_likelihood_is_highest_near_the_true_model: the mean over 40 seeds is highest at the true tau and std_dev against 4 changed models. |
+| D4.20 | yes | Recheck 2 (F4): tests/sverif.rs::d4_20_drw_uncertainty_forms_have_zero_spreads_and_the_value_bits: zero spreads give 0, the value has the bits of the plain function, and one zero spread removes its term. |
 | D4.21 | yes | `cargo tree --offline -e normal` -> one dependency, libm v0.2.16 (other platforms not checked) |
 | D5.1 | yes | capi/include header names: analytic_signal, stft, welch*, multitaper*, lomb_scargle*, tone, naff, drw_*, excess_variance, correlation_interval, structure_function, cross_* and the others; 104 `rm_spectralest_` names incl. `_f32` twins |
 | D5.2 | yes | Recheck: capi/src/boundary.rs maps input=1, length=2, overflow=3, internal=5 and validates null buffers as 4. Detail has argument[64], reason[256]. capi/tests/boundary.rs checks status, kind and nonempty detail text. |
