@@ -16,6 +16,7 @@ exclude = [
   "tests/bibliography/",
   "tests/binfmt_version.rs",
   "tests/c_release_workflow.rs",
+  "tests/capi_test_coverage.rs",
   "tests/platform_workflow.rs",
   "tests/python_replay.rs",
   "tests/release_files.rs",
