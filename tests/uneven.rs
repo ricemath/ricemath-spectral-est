@@ -114,7 +114,7 @@ fn fast_agrees_with_direct() {
         let mut scratch = vec![0.0; fast_scratch_len(f.len(), o).unwrap()];
         lomb_scargle_fast(&t, &y, &s, &f, o, &mut fast, &mut scratch).unwrap();
         for (k, (a, b)) in direct.iter().zip(&fast).enumerate() {
-            assert!((a - b).abs() < 1e-8, "n {n} terms {terms} k {k}: {a} {b}");
+            assert!((a - b).abs() < 1e-10, "n {n} terms {terms} k {k}: {a} {b}");
         }
     }
 }

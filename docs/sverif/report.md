@@ -165,5 +165,1334 @@ SVERIF: B 2026-12-26 07b975e914e103e9768aa061925dc36ca84acf4c
 
 ## Fix R2-6: public lists and documentation audit (F4, F6)
 
-README.md and CHANGELOG.md now list every public function of the `drw` and `lightcurve` modules, with `drw_covariance`. `Complex::new` has a tested doc example. The two F6 tests in tests/sverif.rs run and pass. No algorithm, fixture or test bound changed.
-Each public item keeps its units, valid range, f32 rule, errors and output guarantee in its doc comment and method section. Where a permitted source file is absent, `docs/missing-citations.txt` holds the reason. Upstream exclusions and oracle routes stay as listed under D5.
+Audit date: 2026-12-27. Assigned source head: a3aec5664447736c906d236224fc5cf2a25e6cd3.
+The historical recheck above describes the earlier state. This section supersedes its documentation claims.
+No algorithm or fixture changes. The two original F6 checks are enabled on this base.
+The complete-name check first failed on `Complex::new`. It now checks every public function declaration.
+
+### Audit rules
+
+Each row below records Units, Range, f32 rules, Errors, Output guarantees, Example, Source and Oracle.
+The linked contract text is copied from this repository's rustdoc, not from an outside source.
+`cargo test --offline --doc` executes the examples. The source declaration scanner checks that no function row is absent.
+Examples for a type or field are the examples of the functions that construct or consume it.
+For f32 the input is already rounded. Internal f64 sums cannot recover lost input bits.
+Output rounding does not imply identical f32 and f64 bits. Workspace types and sizes remain those in each contract.
+An error promise covers only the named result buffers. It gives no extra promise for scratch buffers.
+
+The source column uses the existing bibliography register. `direct` records a previous reading.
+The registered paper files are absent offline. This run does not claim a new reading or a formula-text recheck.
+A definition needs no outside citation. Every incomplete source keeps its explicit reason in `docs/missing-citations.txt`.
+These are source gaps, not evidence that numerical oracle routes are unavailable.
+No paid standard, incompatible licensed code, or new outside source was read.
+
+### Public function contracts and oracle routes
+
+Unless a path is given, Oracle test names refer to `tests/sverif.rs`.
+O means an independent numerical or analytic calculation. X means an upstream comparison.
+P means an identity or property. S means comparison to another crate method, which alone is not independent.
+A closed-form oracle at selected points does not establish fresh coverage across the entire range.
+
+| Function | Units | Range | f32 | Errors | Output | Example | Source | Oracle |
+|---|---|---|---|---|---|---|---|---|
+| `Complex::new` | sample unit for both parts | `spec/complex.yaml` range_note and [contract](#contract-complex-new) | Stored exactly, including nonfinite values. | [Named errors](#contract-complex-new) | Both fields keep the input bits; no arithmetic or error. | `src/complex.rs::Complex::new` doctest | Definition/derivation: docs/methods/complex.md#complexnew | Definition: constructor doctest stores each part exactly. |
+| `cross_spectrum_scratch_len` | T entries | `spec/cross_spectrum.yaml` range_note and [contract](#contract-cross_spectrum_scratch_len) | 6*n entries instead of 2*n for f64; None on size overflow. | [Named errors](#contract-cross_spectrum_scratch_len) | Returned value only; no caller output buffer. | `src/cross.rs::cross_spectrum_scratch_len` doctest | Definition/derivation: docs/methods/cross.md#cross_spectrum_scratch_len | O: fresh_cross_family_f64/f32; independent direct Fourier sums in gen_cross. |
+| `periodogram` | sample squared per rate, or sample squared | `spec/periodogram.yaml` range_note and [contract](#contract-periodogram) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-periodogram) | Input errors preserve result buffers where the contract below says so. Work buffers have no extra promise. Overflow can leave partial results. | `src/cross.rs::periodogram` doctest | Definition/derivation: docs/methods/cross.md#periodogram | O: fresh_cross_family_f64/f32; independent direct Fourier sums in gen_cross. |
+| `cross_spectrum` | x times y per rate, or x times y | `spec/cross_spectrum.yaml` range_note and [contract](#contract-cross_spectrum) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-cross_spectrum) | Input errors preserve result buffers where the contract below says so. Work buffers have no extra promise. Overflow can leave partial results. | `src/cross.rs::cross_spectrum` doctest | Definition/derivation: docs/methods/cross.md#cross_spectrum | O: fresh_cross_family_f64/f32; independent direct Fourier sums in gen_cross. |
+| `coherence` | none | `spec/coherence.yaml` range_note and [contract](#contract-coherence) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-coherence) | Input errors preserve result buffers where the contract below says so. Work buffers have no extra promise. Overflow can leave partial results. | `src/cross.rs::coherence` doctest | Definition/derivation: docs/methods/cross.md#coherence | O: fresh_cross_family_f64/f32; independent direct Fourier sums in gen_cross. |
+| `transfer_h1` | y divided by x | `spec/transfer_function.yaml` range_note and [contract](#contract-transfer_h1) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-transfer_h1) | Input errors preserve result buffers where the contract below says so. Work buffers have no extra promise. Overflow can leave partial results. | `src/cross.rs::transfer_h1` doctest | Definition/derivation: docs/methods/cross.md#transfer_h1 | O: fresh_cross_family_f64/f32; independent direct Fourier sums in gen_cross. |
+| `transfer_h2` | y divided by x | `spec/transfer_function.yaml` range_note and [contract](#contract-transfer_h2) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-transfer_h2) | Input errors preserve result buffers where the contract below says so. Work buffers have no extra promise. Overflow can leave partial results. | `src/cross.rs::transfer_h2` doctest | Definition/derivation: docs/methods/cross.md#transfer_h2 | O: fresh_cross_family_f64/f32; independent direct Fourier sums in gen_cross. |
+| `DampedRandomWalk::from_driving_amplitude` | sigma_hat in sample per square root of time; tau in time | `spec/drw.yaml` range_note and [contract](#contract-dampedrandomwalk-from_driving_amplitude) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-dampedrandomwalk-from_driving_amplitude) | Returned value only; no caller output buffer. | `src/drw.rs::DampedRandomWalk::from_driving_amplitude` doctest | Definition/derivation: docs/methods/drw.md#dampedrandomwalkfrom_driving_amplitude | O: covariance_structure_function_and_power_equal_the_oracle, log_likelihood_equals_the_dense_form, fit_mean_equals_the_dense_least_squares_mean, splitmix_and_first_simulated_values_match_the_oracle in tests/drw.rs. Constructors and laws: audit_definition_oracles. |
+| `DampedRandomWalk::from_sf_infinity` | sf_infinity in sample; tau in time | `spec/drw.yaml` range_note and [contract](#contract-dampedrandomwalk-from_sf_infinity) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-dampedrandomwalk-from_sf_infinity) | Returned value only; no caller output buffer. | `src/drw.rs::DampedRandomWalk::from_sf_infinity` doctest | kozlowski2016 Section 2.6 (direct) | O: covariance_structure_function_and_power_equal_the_oracle, log_likelihood_equals_the_dense_form, fit_mean_equals_the_dense_least_squares_mean, splitmix_and_first_simulated_values_match_the_oracle in tests/drw.rs. Constructors and laws: audit_definition_oracles. |
+| `drw_covariance` | sample squared | `spec/drw.yaml` range_note and [contract](#contract-drw_covariance) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-drw_covariance) | Returned value only; no caller output buffer. | `src/drw.rs::drw_covariance` doctest | kelly2009 Eq. 1 (direct) | O: covariance_structure_function_and_power_equal_the_oracle, log_likelihood_equals_the_dense_form, fit_mean_equals_the_dense_least_squares_mean, splitmix_and_first_simulated_values_match_the_oracle in tests/drw.rs. Constructors and laws: audit_definition_oracles. |
+| `drw_covariance_u` | sample squared | `spec/drw.yaml` range_note and [contract](#contract-drw_covariance_u) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-drw_covariance_u) | Returned value only; no caller output buffer. | `src/drw.rs::drw_covariance_u` doctest | kelly2009 Eq. 1 (direct) | O: covariance_structure_function_and_power_equal_the_oracle, log_likelihood_equals_the_dense_form, fit_mean_equals_the_dense_least_squares_mean, splitmix_and_first_simulated_values_match_the_oracle in tests/drw.rs. Constructors and laws: audit_definition_oracles. |
+| `drw_structure_function` | sample | `spec/drw.yaml` range_note and [contract](#contract-drw_structure_function) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-drw_structure_function) | Returned value only; no caller output buffer. | `src/drw.rs::drw_structure_function` doctest | Definition/derivation: docs/methods/drw.md#drw_structure_function | O: covariance_structure_function_and_power_equal_the_oracle, log_likelihood_equals_the_dense_form, fit_mean_equals_the_dense_least_squares_mean, splitmix_and_first_simulated_values_match_the_oracle in tests/drw.rs. Constructors and laws: audit_definition_oracles. |
+| `drw_structure_function_u` | sample | `spec/drw.yaml` range_note and [contract](#contract-drw_structure_function_u) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-drw_structure_function_u) | Returned value only; no caller output buffer. | `src/drw.rs::drw_structure_function_u` doctest | Definition/derivation: docs/methods/drw.md#drw_structure_function | O: covariance_structure_function_and_power_equal_the_oracle, log_likelihood_equals_the_dense_form, fit_mean_equals_the_dense_least_squares_mean, splitmix_and_first_simulated_values_match_the_oracle in tests/drw.rs. Constructors and laws: audit_definition_oracles. |
+| `drw_power` | sample squared times time | `spec/drw.yaml` range_note and [contract](#contract-drw_power) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-drw_power) | Returned value only; no caller output buffer. | `src/drw.rs::drw_power` doctest | kelly2009 Eq. 2 (direct) | O: covariance_structure_function_and_power_equal_the_oracle, log_likelihood_equals_the_dense_form, fit_mean_equals_the_dense_least_squares_mean, splitmix_and_first_simulated_values_match_the_oracle in tests/drw.rs. Constructors and laws: audit_definition_oracles. |
+| `drw_power_u` | sample squared times time | `spec/drw.yaml` range_note and [contract](#contract-drw_power_u) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-drw_power_u) | Returned value only; no caller output buffer. | `src/drw.rs::drw_power_u` doctest | kelly2009 Eq. 2 (direct) | O: covariance_structure_function_and_power_equal_the_oracle, log_likelihood_equals_the_dense_form, fit_mean_equals_the_dense_least_squares_mean, splitmix_and_first_simulated_values_match_the_oracle in tests/drw.rs. Constructors and laws: audit_definition_oracles. |
+| `bending_power_law` | amplitude unit | `spec/drw.yaml` range_note and [contract](#contract-bending_power_law) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-bending_power_law) | Returned value only; no caller output buffer. | `src/drw.rs::bending_power_law` doctest | Definition/derivation: docs/methods/drw.md#bending_power_law | O: covariance_structure_function_and_power_equal_the_oracle, log_likelihood_equals_the_dense_form, fit_mean_equals_the_dense_least_squares_mean, splitmix_and_first_simulated_values_match_the_oracle in tests/drw.rs. Constructors and laws: audit_definition_oracles. |
+| `broken_power_law` | amplitude unit | `spec/drw.yaml` range_note and [contract](#contract-broken_power_law) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-broken_power_law) | Returned value only; no caller output buffer. | `src/drw.rs::broken_power_law` doctest | Definition/derivation: docs/methods/drw.md#broken_power_law | O: covariance_structure_function_and_power_equal_the_oracle, log_likelihood_equals_the_dense_form, fit_mean_equals_the_dense_least_squares_mean, splitmix_and_first_simulated_values_match_the_oracle in tests/drw.rs. Constructors and laws: audit_definition_oracles. |
+| `drw_log_likelihood` | log density for the chosen sample unit | `spec/drw.yaml` range_note and [contract](#contract-drw_log_likelihood) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-drw_log_likelihood) | Returned value only; no caller output buffer. | `src/drw.rs::drw_log_likelihood` doctest | kelly2009 Eq. 6 to 12 (direct) | O: covariance_structure_function_and_power_equal_the_oracle, log_likelihood_equals_the_dense_form, fit_mean_equals_the_dense_least_squares_mean, splitmix_and_first_simulated_values_match_the_oracle in tests/drw.rs. Constructors and laws: audit_definition_oracles. |
+| `drw_fit_mean` | sample mean and standard error; log density | `spec/drw.yaml` range_note and [contract](#contract-drw_fit_mean) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-drw_fit_mean) | Returned value only; no caller output buffer. | `src/drw.rs::drw_fit_mean` doctest | Gap: no full derivation of the generalized least-squares mean is written, and no source was read | O: covariance_structure_function_and_power_equal_the_oracle, log_likelihood_equals_the_dense_form, fit_mean_equals_the_dense_least_squares_mean, splitmix_and_first_simulated_values_match_the_oracle in tests/drw.rs. Constructors and laws: audit_definition_oracles. |
+| `drw_simulate` | sample | `spec/drw.yaml` range_note and [contract](#contract-drw_simulate) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-drw_simulate) | Same seed gives same bits. No general preservation promise on error. | `src/drw.rs::drw_simulate` doctest | Gap: the `SplitMix64` generator and the Box-Muller step have no source that was read | O: covariance_structure_function_and_power_equal_the_oracle, log_likelihood_equals_the_dense_form, fit_mean_equals_the_dense_least_squares_mean, splitmix_and_first_simulated_values_match_the_oracle in tests/drw.rs. Constructors and laws: audit_definition_oracles. |
+| `stft` | sample | `spec/stft.yaml` range_note and [contract](#contract-stft) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-stft) | Input errors preserve result buffers where the contract below says so. Work buffers have no extra promise. Overflow can leave partial results. | `src/frames.rs::stft` doctest | Definition/derivation: docs/methods/frames.md#stft | O/X: fresh_stft_and_analytic_signal_f64/f32. Inverse: inverse_recovers_covered_samples_at_other_sizes in tests/frames.rs (P). Independent inverse constant oracle: audit_definition_oracles. Moments: exact_uncertainties_match_impulse_sums_and_values_have_identical_bits in tests/frames.rs. |
+| `istft` | sample | `spec/stft.yaml` range_note and [contract](#contract-istft) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-istft) | Input errors preserve result buffers where the contract below says so. Work buffers have no extra promise. Overflow can leave partial results. | `src/frames.rs::istft` doctest | Gap: no source was read; the weighted overlap-add is written in the section only | O/X: fresh_stft_and_analytic_signal_f64/f32. Inverse: inverse_recovers_covered_samples_at_other_sizes in tests/frames.rs (P). Independent inverse constant oracle: audit_definition_oracles. Moments: exact_uncertainties_match_impulse_sums_and_values_have_identical_bits in tests/frames.rs. |
+| `analytic_signal` | sample | `spec/analytic_signal.yaml` range_note and [contract](#contract-analytic_signal) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-analytic_signal) | Input errors preserve result buffers where the contract below says so. Work buffers have no extra promise. Overflow can leave partial results. | `src/frames.rs::analytic_signal` doctest | Gap: no source was read; the construction is written in the section only | O/X: fresh_stft_and_analytic_signal_f64/f32. Inverse: inverse_recovers_covered_samples_at_other_sizes in tests/frames.rs (P). Independent inverse constant oracle: audit_definition_oracles. Moments: exact_uncertainties_match_impulse_sums_and_values_have_identical_bits in tests/frames.rs. |
+| `stft_u` | sample; variance in sample squared | `spec/stft.yaml` range_note and [contract](#contract-stft_u) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-stft_u) | Input errors preserve result buffers where the contract below says so. Work buffers have no extra promise. Overflow can leave partial results. | `src/frames.rs::stft_u` doctest | Definition/derivation: docs/methods/frames.md#stft | O/X: fresh_stft_and_analytic_signal_f64/f32. Inverse: inverse_recovers_covered_samples_at_other_sizes in tests/frames.rs (P). Independent inverse constant oracle: audit_definition_oracles. Moments: exact_uncertainties_match_impulse_sums_and_values_have_identical_bits in tests/frames.rs. |
+| `analytic_signal_u` | sample; variance in sample squared | `spec/analytic_signal.yaml` range_note and [contract](#contract-analytic_signal_u) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-analytic_signal_u) | Input errors preserve result buffers where the contract below says so. Work buffers have no extra promise. Overflow can leave partial results. | `src/frames.rs::analytic_signal_u` doctest | Gap: same as `analytic_signal`, which has a gap | O/X: fresh_stft_and_analytic_signal_f64/f32. Inverse: inverse_recovers_covered_samples_at_other_sizes in tests/frames.rs (P). Independent inverse constant oracle: audit_definition_oracles. Moments: exact_uncertainties_match_impulse_sums_and_values_have_identical_bits in tests/frames.rs. |
+| `structure_function` | sample squared; lag edges in time | `spec/lightcurve.yaml` range_note and [contract](#contract-structure_function) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-structure_function) | Input errors preserve result buffers where the contract below says so. Work buffers have no extra promise. Overflow can leave partial results. | `src/lightcurve.rs::structure_function` doctest | kozlowski2016 Eq. 7 and Eq. 9 (direct) | O: fresh_structure_function_and_drw_likelihood_f64/f32 for structure_function. Direct closed-form routes for correlations, excess variance and Fisher interval: audit_definition_oracles. General fresh correlation coverage remains F4. |
+| `interpolated_cross_correlation` | none; lags in time | `spec/lightcurve.yaml` range_note and [contract](#contract-interpolated_cross_correlation) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-interpolated_cross_correlation) | Input errors preserve result buffers where the contract below says so. Work buffers have no extra promise. Overflow can leave partial results. | `src/lightcurve.rs::interpolated_cross_correlation` doctest | Gap: Gaskell and Peterson 1987 was not read; the procedure is defined in the section only | O: fresh_structure_function_and_drw_likelihood_f64/f32 for structure_function. Direct closed-form routes for correlations, excess variance and Fisher interval: audit_definition_oracles. General fresh correlation coverage remains F4. |
+| `discrete_correlation` | none; lag edges in time | `spec/lightcurve.yaml` range_note and [contract](#contract-discrete_correlation) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-discrete_correlation) | Input errors preserve result buffers where the contract below says so. Work buffers have no extra promise. Overflow can leave partial results. | `src/lightcurve.rs::discrete_correlation` doctest | Gap: Edelson and Krolik 1988 was not read; the procedure is defined in the section only | O: fresh_structure_function_and_drw_likelihood_f64/f32 for structure_function. Direct closed-form routes for correlations, excess variance and Fisher interval: audit_definition_oracles. General fresh correlation coverage remains F4. |
+| `excess_variance` | sample squared variance; normalized fields have no unit | `spec/lightcurve.yaml` range_note and [contract](#contract-excess_variance) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-excess_variance) | Returned value only; no caller output buffer. | `src/lightcurve.rs::excess_variance` doctest | vaughan2003 Eq. 6, 8, 9, 10, 11 and B2 (direct) | O: fresh_structure_function_and_drw_likelihood_f64/f32 for structure_function. Direct closed-form routes for correlations, excess variance and Fisher interval: audit_definition_oracles. General fresh correlation coverage remains F4. |
+| `correlation_interval` | none | `spec/lightcurve.yaml` range_note and [contract](#contract-correlation_interval) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-correlation_interval) | Returned value only; no caller output buffer. | `src/lightcurve.rs::correlation_interval` doctest | alexander2013 Eq. 5 to 8 (direct) | O: fresh_structure_function_and_drw_likelihood_f64/f32 for structure_function. Direct closed-form routes for correlations, excess variance and Fisher interval: audit_definition_oracles. General fresh correlation coverage remains F4. |
+| `multitaper` | sample squared per rate | `spec/multitaper.yaml` range_note and [contract](#contract-multitaper) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-multitaper) | Input errors preserve result buffers where the contract below says so. Work buffers have no extra promise. Overflow can leave partial results. | `src/multitaper.rs::multitaper` doctest | Gap: Thomson 1982 and Percival and Walden 1993 were not read | O: fresh_multitaper_family_f64/f32; independent Thomson sums. Uncertainty: monte_carlo_scatter_and_bias_match_the_uncertainty in tests/multitaper.rs. |
+| `multitaper_adaptive` | sample squared per rate | `spec/multitaper_adaptive.yaml` range_note and [contract](#contract-multitaper_adaptive) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-multitaper_adaptive) | Input errors preserve result buffers where the contract below says so. Work buffers have no extra promise. Overflow can leave partial results. | `src/multitaper.rs::multitaper_adaptive` doctest | Gap: Thomson 1982 was not read | O: fresh_multitaper_family_f64/f32; independent Thomson sums. Uncertainty: monte_carlo_scatter_and_bias_match_the_uncertainty in tests/multitaper.rs. |
+| `multitaper_f_test` | none | `spec/multitaper_f_test.yaml` range_note and [contract](#contract-multitaper_f_test) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-multitaper_f_test) | Input errors preserve result buffers where the contract below says so. Work buffers have no extra promise. Overflow can leave partial results. | `src/multitaper.rs::multitaper_f_test` doctest | Gap: Thomson 1982 was not read | O: fresh_multitaper_family_f64/f32; independent Thomson sums. Uncertainty: monte_carlo_scatter_and_bias_match_the_uncertainty in tests/multitaper.rs. |
+| `multitaper_u` | sample squared per rate; degrees of freedom have no unit | `spec/multitaper.yaml` range_note and [contract](#contract-multitaper_u) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-multitaper_u) | Input errors preserve result buffers where the contract below says so. Work buffers have no extra promise. Overflow can leave partial results. | `src/multitaper.rs::multitaper_u` doctest | Gap: same as `multitaper`, which has a gap | O: fresh_multitaper_family_f64/f32; independent Thomson sums. Uncertainty: monte_carlo_scatter_and_bias_match_the_uncertainty in tests/multitaper.rs. |
+| `kaiser` | none | `spec/kaiser.yaml` range_note and [contract](#contract-kaiser) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-kaiser) | Input errors preserve result buffers where the contract below says so. Work buffers have no extra promise. Overflow can leave partial results. | `src/taper.rs::kaiser` doctest | Gap: Harris 1978 was not read; no source for the Bessel function series was read | O/X: fresh_dpss_f64/f32, fresh_windows_and_kaiser_f64/f32, fresh_window_figures_f64/f32. |
+| `coherent_gain` | none | `spec/window_figures.yaml` range_note and [contract](#contract-coherent_gain) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-coherent_gain) | Returned value only; no caller output buffer. | `src/taper.rs::coherent_gain` doctest | Definition/derivation: docs/methods/taper.md#coherent_gain | O/X: fresh_dpss_f64/f32, fresh_windows_and_kaiser_f64/f32, fresh_window_figures_f64/f32. |
+| `noise_bandwidth` | bins | `spec/window_figures.yaml` range_note and [contract](#contract-noise_bandwidth) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-noise_bandwidth) | Returned value only; no caller output buffer. | `src/taper.rs::noise_bandwidth` doctest | Definition/derivation: docs/methods/taper.md#noise_bandwidth | O/X: fresh_dpss_f64/f32, fresh_windows_and_kaiser_f64/f32, fresh_window_figures_f64/f32. |
+| `dpss` | none; bandwidth in bins | `spec/dpss.yaml` range_note and [contract](#contract-dpss) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-dpss) | Input errors preserve result buffers where the contract below says so. Work buffers have no extra promise. Overflow can leave partial results. | `src/taper.rs::dpss` doctest | Gap: Percival and Walden 1993 and Thomson 1982 were not read | O/X: fresh_dpss_f64/f32, fresh_windows_and_kaiser_f64/f32, fresh_window_figures_f64/f32. |
+| `tone_frequency` | cycles per sample | `spec/tone_frequency.yaml` range_note and [contract](#contract-tone_frequency) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-tone_frequency) | Returned value only; no caller output buffer. | `src/tone.rs::tone_frequency` doctest | Gap: Laskar 1990 was not read | O: fixtures_f64/f32 in tests/tone.rs; known analytic tone frequencies. NAFF: naff_finds_two_tones_ten_bins_apart (analytic two-tone oracle). Uncertainty: uncertainty_bits_zero_monte_carlo_and_bound. |
+| `tone_frequency_u` | cycles per sample | `spec/tone_frequency.yaml` range_note and [contract](#contract-tone_frequency_u) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-tone_frequency_u) | Returned value only; no caller output buffer. | `src/tone.rs::tone_frequency_u` doctest | Gap: same as `tone_frequency`, which has a gap | O: fixtures_f64/f32 in tests/tone.rs; known analytic tone frequencies. NAFF: naff_finds_two_tones_ten_bins_apart (analytic two-tone oracle). Uncertainty: uncertainty_bits_zero_monte_carlo_and_bound. |
+| `naff` | cycles per sample | `spec/naff.yaml` range_note and [contract](#contract-naff) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-naff) | On error, output can hold tones found so far. | `src/tone.rs::naff` doctest | Gap: Laskar 1990 was not read | O: fixtures_f64/f32 in tests/tone.rs; known analytic tone frequencies. NAFF: naff_finds_two_tones_ten_bins_apart (analytic two-tone oracle). Uncertainty: uncertainty_bits_zero_monte_carlo_and_bound. |
+| `polar` | sample amplitude; radians phase | `spec/polar.yaml` range_note and [contract](#contract-polar) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-polar) | Returned value only; no caller output buffer. | `src/uncertainty.rs::polar` doctest | Definition/derivation: docs/methods/uncertainty.md#polar | O: fresh_polar_f64/f32; independent mpmath derivatives. |
+| `lomb_scargle` | none; frequencies in cycles per time | `spec/lomb_scargle.yaml` range_note and [contract](#contract-lomb_scargle) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-lomb_scargle) | Power unchanged on error; scratch unspecified. | `src/uneven.rs::lomb_scargle` doctest | Gap: Lomb 1976, Scargle 1982 and Zechmeister and Kuerster 2009 were not read | O: fresh_uneven_f64/f32 (least squares and beta integral); fresh_lomb_scargle_fast_f64/f32 use independent least squares, not just the direct crate function. Uncertainty: uncertainty_is_exact_for_small_errors in tests/uneven.rs. |
+| `fast_scratch_len` | f64 entries | `spec/lomb_scargle_fast.yaml` range_note and [contract](#contract-fast_scratch_len) | Integer size calculation; same f64 workspace for both types. | [Named errors](#contract-fast_scratch_len) | Returned value only; no caller output buffer. | `src/uneven.rs::fast_scratch_len` doctest | Definition/derivation: docs/methods/uneven.md#fast_scratch_len | O: fresh_uneven_f64/f32 (least squares and beta integral); fresh_lomb_scargle_fast_f64/f32 use independent least squares, not just the direct crate function. Uncertainty: uncertainty_is_exact_for_small_errors in tests/uneven.rs. |
+| `lomb_scargle_fast` | none; frequencies in cycles per time | `spec/lomb_scargle_fast.yaml` range_note and [contract](#contract-lomb_scargle_fast) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-lomb_scargle_fast) | Power unchanged on error; scratch unspecified. | `src/uneven.rs::lomb_scargle_fast` doctest | Gap: Zechmeister and Kuerster 2009 was not read; the spreading method has no source that was read | O: fresh_uneven_f64/f32 (least squares and beta integral); fresh_lomb_scargle_fast_f64/f32 use independent least squares, not just the direct crate function. Uncertainty: uncertainty_is_exact_for_small_errors in tests/uneven.rs. |
+| `lomb_scargle_u` | none; frequencies in cycles per time | `spec/lomb_scargle.yaml` range_note and [contract](#contract-lomb_scargle_u) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-lomb_scargle_u) | Power bits equal plain call; zero-noise rule does not apply to strictly positive weights; overflow outputs undefined. | `src/uneven.rs::lomb_scargle_u` doctest | Gap: same as `lomb_scargle`, which has a gap | O: fresh_uneven_f64/f32 (least squares and beta integral); fresh_lomb_scargle_fast_f64/f32 use independent least squares, not just the direct crate function. Uncertainty: uncertainty_is_exact_for_small_errors in tests/uneven.rs. |
+| `false_alarm_probability` | none | `spec/false_alarm_probability.yaml` range_note and [contract](#contract-false_alarm_probability) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-false_alarm_probability) | Returned value only; no caller output buffer. | `src/uneven.rs::false_alarm_probability` doctest | Gap: no source was read and no full derivation is written | O: fresh_uneven_f64/f32 (least squares and beta integral); fresh_lomb_scargle_fast_f64/f32 use independent least squares, not just the direct crate function. Uncertainty: uncertainty_is_exact_for_small_errors in tests/uneven.rs. |
+| `Welch::new` | same as welch | `spec/welch.yaml` range_note and [contract](#contract-welch-new) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-welch-new) | Clears used power on success; input errors preserve both buffers. | `src/welch.rs::Welch::new` doctest | Gap: Welch 1967 was not read | O/X: fresh_welch_f64/f32; independent direct sums and scipy. Stream: blocks_have_the_same_bits_as_batch_at_other_sizes links to that oracle. Uncertainty: overlap_derivatives_match_finite_differences_and_bias_is_quadratic and fixed_seed_monte_carlo_checks_scatter_bias_and_degrees_of_freedom in tests/welch.rs. |
+| `Welch::push` | sample input | `spec/welch.yaml` range_note and [contract](#contract-welch-push) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-welch-push) | Nonfinite block preserves state; discard state on overflow. | `src/welch.rs::Welch::push` doctest | Gap: Welch 1967 was not read | O/X: fresh_welch_f64/f32; independent direct sums and scipy. Stream: blocks_have_the_same_bits_as_batch_at_other_sizes links to that oracle. Uncertainty: overlap_derivatives_match_finite_differences_and_bias_is_quadratic and fixed_seed_monte_carlo_checks_scatter_bias_and_degrees_of_freedom in tests/welch.rs. |
+| `Welch::finish` | same as welch | `spec/welch.yaml` range_note and [contract](#contract-welch-finish) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-welch-finish) | Writes mean power and returns segment count; unused entries unchanged; partial on overflow. | `src/welch.rs::Welch::finish` doctest | Gap: Welch 1967 was not read | O/X: fresh_welch_f64/f32; independent direct sums and scipy. Stream: blocks_have_the_same_bits_as_batch_at_other_sizes links to that oracle. Uncertainty: overlap_derivatives_match_finite_differences_and_bias_is_quadratic and fixed_seed_monte_carlo_checks_scatter_bias_and_degrees_of_freedom in tests/welch.rs. |
+| `welch` | sample squared per rate, or sample squared | `spec/welch.yaml` range_note and [contract](#contract-welch) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-welch) | Input errors preserve result buffers where the contract below says so. Work buffers have no extra promise. Overflow can leave partial results. | `src/welch.rs::welch` doctest | Gap: Welch 1967 and Harris 1978 were not read | O/X: fresh_welch_f64/f32; independent direct sums and scipy. Stream: blocks_have_the_same_bits_as_batch_at_other_sizes links to that oracle. Uncertainty: overlap_derivatives_match_finite_differences_and_bias_is_quadratic and fixed_seed_monte_carlo_checks_scatter_bias_and_degrees_of_freedom in tests/welch.rs. |
+| `welch_u` | same as welch; degrees of freedom have no unit | `spec/welch.yaml` range_note and [contract](#contract-welch_u) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-welch_u) | Input errors preserve result buffers where the contract below says so. Work buffers have no extra promise. Overflow can leave partial results. | `src/welch.rs::welch_u` doctest | Gap: same as `welch`, which has a gap | O/X: fresh_welch_f64/f32; independent direct sums and scipy. Stream: blocks_have_the_same_bits_as_batch_at_other_sizes links to that oracle. Uncertainty: overlap_derivatives_match_finite_differences_and_bias_is_quadratic and fixed_seed_monte_carlo_checks_scatter_bias_and_degrees_of_freedom in tests/welch.rs. |
+| `cosine_window` | none | `spec/cosine_window.yaml` range_note and [contract](#contract-cosine_window) | Input rounding retained; output rounded to f32; buffers as documented. | [Named errors](#contract-cosine_window) | Input errors preserve result buffers where the contract below says so. Work buffers have no extra promise. Overflow can leave partial results. | `src/window.rs::cosine_window` doctest | Gap: Harris 1978 was not read; the coefficients have no source that was read | X/O: fresh_windows_and_kaiser_f64/f32; scipy windows. |
+
+### Contract text for each function
+
+### Contract Complex-new
+
+Location: `src/complex.rs:42`. Example: `Complex::new` doctest.
+
+The number `re + i im`.
+
+Both parts have the same unit. Every `f32` or `f64` value is accepted,
+including NaN and infinity. The fields keep the input bits.
+This constructor does no arithmetic and returns no error.
+
+### Contract cross_spectrum_scratch_len
+
+Location: `src/cross.rs:55`. Example: `cross_spectrum_scratch_len` doctest.
+
+The number of `T` values of `scratch` that `cross_spectrum` and its relatives need for segments of length `n`.
+
+`None` when the size does not fit in `usize`.
+
+The result counts T entries, not bytes: 2*n for f64 and 6*n for f32. Any usize n is accepted; arithmetic overflow returns None.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract periodogram
+
+Location: `src/cross.rs:190`. Example: `periodogram` doctest.
+
+Gives the power spectrum of one real signal, from one segment. Use it for a short record where no averaging is wanted.
+
+The segment is all of `x`: `x.len()` must equal `window.len()`. The result is
+`welch`(fn@crate::welch) with no overlap on one segment, with the same window,
+detrending and scaling. Units: the square of the unit of `x` per hertz for
+`Scaling::Density` (with `rate` in hertz), or the square of the unit of `x` for
+`Scaling::Spectrum`. `power` needs `n/2 + 1` entries and `scratch` needs `n` entries plus
+`cross_spectrum_scratch_len`(fn@crate::cross::cross_spectrum_scratch_len).
+
+**Use**
+For many segments, use `welch`(fn@crate::welch). A [periodogram](https://en.wikipedia.org/wiki/Periodogram) has no averaging, so its error does not fall with more data.
+
+**Errors and range**
+Names `x` when its length differs from `window.len()`, and every error of `welch`(fn@crate::welch).
+
+Density has sample unit squared per unit rate; spectrum has sample unit squared.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract cross_spectrum
+
+Location: `src/cross.rs:245`. Example: `cross_spectrum` doctest.
+
+Estimates the cross power spectral density of two signals by Welch averaging. Use it to see which frequencies two signals share, and their phase.
+
+`out[k] = mean over segments of conj(X_k) * Y_k`, scaled and made one-sided as in
+`welch`(fn@crate::welch). **`x` is conjugated.** The phase `atan2(im, re)` is the phase of
+`y` minus the phase of `x`; a `y` that is `x` delayed by `d` samples has phase `-2 pi k d / n`.
+With `y == x` the result is the `welch` power with zero imaginary part. Units: unit of `x` times
+unit of `y` per hertz (density) or without "per hertz" (spectrum). `x` and `y` must have the
+same length. Returns the number of segments. `out` needs `n/2 + 1` entries and `scratch` needs
+`cross_spectrum_scratch_len`(fn@crate::cross::cross_spectrum_scratch_len) entries.
+
+**Use**
+`coherence`(fn@crate::cross::coherence) and the transfer functions `transfer_h1`(fn@crate::cross::transfer_h1) and `transfer_h2`(fn@crate::cross::transfer_h2) use the same segments.
+
+**Errors and range**
+The input errors of `welch`(fn@crate::welch) apply to `x`, `rate`, `window` and `overlap`. A different length of `y`, or a non-finite `y`, names `y`. A short `out` or `scratch` names it. A result that does not fit gives `Error::Overflow`.
+
+Frequency bins are in the unit of rate. Density has unit x times unit y per unit rate; spectrum omits per unit rate.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract coherence
+
+Location: `src/cross.rs:297`. Example: `coherence` doctest.
+
+Estimates the magnitude-squared coherence of two signals. It is 0 to 1: 1 means a fixed linear link at that frequency.
+
+`out[k] = |Pxy|^2 / (Pxx * Pyy)` from the Welch sums of `cross_spectrum`(fn@crate::cross::cross_spectrum).
+It has no unit. Two or more segments are needed: with one segment the value is always 1,
+so one segment is an error. A bin where `Pxx` or `Pyy` is zero gives 0. `out` needs `n/2 + 1`
+entries. Returns the number of segments.
+
+**Use**
+The method is [coherence](https://en.wikipedia.org/wiki/Coherence_(signal_processing)). For the gain and phase of the link, use `transfer_h1`(fn@crate::cross::transfer_h1).
+
+**Errors and range**
+The errors of `cross_spectrum`(fn@crate::cross::cross_spectrum), and `x` when fewer than two segments fit.
+
+The output has no unit and is from 0 to 1.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract transfer_h1
+
+Location: `src/cross.rs:359`. Example: `transfer_h1` doctest.
+
+Estimates the transfer function `H1 = Pxy / Pxx` of a system with input `x` and output `y`. Use it when the noise is in the output.
+
+`x` is conjugated in `Pxy` (see `cross_spectrum`(fn@crate::cross::cross_spectrum)), so the phase of
+`H1` is the phase of the output minus that of the input; a pure delay of `d` samples gives
+`-2 pi k d / n`. The result has the unit of `y` over the unit of `x`. A bin where `Pxx` is
+zero gives 0. `out` needs `n/2 + 1` entries. Returns the number of segments.
+
+**Use**
+`transfer_h2`(fn@crate::cross::transfer_h2) is the other usual estimate (noise in the input). They agree when the coherence is 1.
+
+**Errors and range**
+The errors of `cross_spectrum`(fn@crate::cross::cross_spectrum).
+
+The output unit is the unit of y divided by the unit of x.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract transfer_h2
+
+Location: `src/cross.rs:415`. Example: `transfer_h2` doctest.
+
+Estimates the transfer function `H2 = Pyy / Pyx` of a system with input `x` and output `y`. Use it when the noise is in the input.
+
+`Pyx = conj(Pxy)`, so `H2 = Pyy / conj(Pxy)`. The phase has the same sign as in
+`transfer_h1`(fn@crate::cross::transfer_h1): output minus input, `-2 pi k d / n` for a delay of `d`
+samples. The unit is the unit of `y` over the unit of `x`. A bin where `Pxy` is zero gives 0.
+`out` needs `n/2 + 1` entries. Returns the number of segments.
+
+**Use**
+See `transfer_h1`(fn@crate::cross::transfer_h1) for the other estimate.
+
+**Errors and range**
+The errors of `cross_spectrum`(fn@crate::cross::cross_spectrum).
+
+The output unit is the unit of y divided by the unit of x.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract DampedRandomWalk-from_driving_amplitude
+
+Location: `src/drw.rs:94`. Example: `DampedRandomWalk::from_driving_amplitude` doctest.
+
+The walk from the driving amplitude `sigma_hat` (Kelly et al. 2009): `std_dev = sigma_hat
+sqrt(tau / 2)`.
+
+**Errors and range**
+`Error::InvalidInput` when `sigma_hat` or `tau` is not finite and above 0.
+
+Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract DampedRandomWalk-from_sf_infinity
+
+Location: `src/drw.rs:125`. Example: `DampedRandomWalk::from_sf_infinity` doctest.
+
+The walk from the structure function at infinity: `std_dev = sf_infinity / sqrt(2)`.
+
+**Errors and range**
+`Error::InvalidInput` when `sf_infinity` or `tau` is not finite and above 0.
+
+Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract drw_covariance
+
+Location: `src/drw.rs:180`. Example: `drw_covariance` doctest.
+
+The covariance `sigma^2 exp(-|lag| / tau)` of the walk (Kelly et al. 2009, Eq. 1).
+
+Unit: the square of the unit of `y`. `lag` is in the unit of the sample times.
+
+**Errors and range**
+`Error::InvalidInput` when `lag` is not finite, or the walk is not valid.
+
+Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract drw_covariance_u
+
+Location: `src/drw.rs:209`. Example: `drw_covariance_u` doctest.
+
+`drw_covariance` with the first-order standard uncertainty from those of `std_dev` and
+`tau` (independent, 0 or more). Returns `(value, standard uncertainty)`.
+
+**Errors and range**
+As `drw_covariance`; also when an uncertainty is negative or not finite.
+
+Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract drw_structure_function
+
+Location: `src/drw.rs:261`. Example: `drw_structure_function` doctest.
+
+The structure function `sqrt(2) sigma sqrt(1 - exp(-|lag| / tau))` of the walk.
+
+It is the root of the noise-free result of
+`structure_function`(crate::lightcurve::structure_function). The factor `1 - exp(-x)` uses
+`expm1`, so a short lag keeps its accuracy. Unit: the unit of `y`.
+
+**Errors and range**
+`Error::InvalidInput` when `lag` is not finite, or the walk is not valid.
+
+Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract drw_structure_function_u
+
+Location: `src/drw.rs:292`. Example: `drw_structure_function_u` doctest.
+
+`drw_structure_function` with the first-order standard uncertainty from those of `std_dev`
+and `tau` (independent, 0 or more). At lag 0 the value and the uncertainty are 0.
+
+**Errors and range**
+As `drw_structure_function`; also when an uncertainty is negative or not finite.
+
+Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract drw_power
+
+Location: `src/drw.rs:342`. Example: `drw_power` doctest.
+
+The one-sided power density `4 sigma^2 tau / (1 + (2 pi tau f)^2)` of the walk
+(Kelly et al. 2009, Eq. 2).
+
+`frequency` is 0 or more, in cycles for each time unit. The unit is `y^2` times the time
+unit. It has the scaling of `Scaling::Density`(crate::Scaling::Density): its integral over
+all positive frequencies is `sigma^2`.
+
+**Errors and range**
+`Error::InvalidInput` when `frequency` is negative or not finite, or the walk is not valid.
+
+Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract drw_power_u
+
+Location: `src/drw.rs:372`. Example: `drw_power_u` doctest.
+
+`drw_power` with the first-order standard uncertainty from those of `std_dev` and `tau`
+(independent, 0 or more).
+
+**Errors and range**
+As `drw_power`; also when an uncertainty is negative or not finite.
+
+Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract bending_power_law
+
+Location: `src/drw.rs:432`. Example: `bending_power_law` doctest.
+
+The bending power law `amplitude x^(-slope_low) / (1 + x^(slope_high - slope_low))` with
+`x = frequency / bend_frequency`.
+
+At the bend the value is `amplitude / 2`. A positive slope is a falling spectrum.
+`slope_high` must be above `slope_low`. The unit is the unit of `amplitude`.
+
+**Errors and range**
+`Error::InvalidInput` when `frequency`, `amplitude` or `bend_frequency` is not finite and
+above 0, a slope is not finite, or `slope_high` is not above `slope_low`.
+
+Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract broken_power_law
+
+Location: `src/drw.rs:481`. Example: `broken_power_law` doctest.
+
+The broken power law: `amplitude x^(-slope_low)` for `x <= 1` and `amplitude x^(-slope_high)`
+above, with `x = frequency / break_frequency`.
+
+The two slopes can have any order. A positive slope is a falling spectrum. The unit is the
+unit of `amplitude`.
+
+**Errors and range**
+`Error::InvalidInput` when `frequency`, `amplitude` or `break_frequency` is not finite and
+above 0, or a slope is not finite.
+
+Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract drw_log_likelihood
+
+Location: `src/drw.rs:644`. Example: `drw_log_likelihood` doctest.
+
+The exact natural logarithm of the Gaussian likelihood of samples `y` at the strictly
+increasing times `t`, with independent errors `std_dev` (Kelly et al. 2009, Eq. 6 to 12).
+
+It takes O(n) time and constant memory. `std_dev` has one value or one for each sample, each 0
+or more. With `z = y - mean`, the first sample has `h = 0` and `P = sigma^2`; for each sample
+`F = P + s^2` adds `-(ln(2 pi F) + (z - h)^2 / F) / 2`; the step to the next sample uses
+`r = exp(-dt / tau)`, `h = r (h + P (z - h) / F)` and
+`P = sigma^2 (1 - r^2) + r^2 P s^2 / F`, with `1 - r^2` from `expm1`. The result is the dense
+`-(n ln(2 pi) + ln det C + z^T C^-1 z) / 2` with `C_ij = sigma^2 exp(-|t_i - t_j| / tau)`
+plus `s_i^2` on the diagonal.
+
+**Errors and range**
+`Error::Length` when `y` or `std_dev` has the wrong length. `Error::InvalidInput` when `t`
+is empty, not finite or not strictly increasing, `y` or `mean` is not finite, a `std_dev` is
+negative or not finite, or the walk is not valid. `Error::Overflow` when `F` is 0 or not
+finite.
+
+Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract drw_fit_mean
+
+Location: `src/drw.rs:685`. Example: `drw_fit_mean` doctest.
+
+The best constant mean of the light curve for a given walk: the generalized least-squares
+mean `1^T C^-1 y / 1^T C^-1 1`, its standard error and the log-likelihood there.
+
+It takes O(n) time. The recursion of `drw_log_likelihood` runs on `y` and on a series of ones
+with the same `P` and `F`. With the innovations `v` and `w`, `A = sum w^2 / F`,
+`mean = (sum w v / F) / A` and `std_err = 1 / sqrt(A)`.
+
+**Errors and range**
+As `drw_log_likelihood`, without the `mean` argument.
+
+Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract drw_simulate
+
+Location: `src/drw.rs:784`. Example: `drw_simulate` doctest.
+
+One light curve of the walk at the strictly increasing times `t`, by the exact step of
+Kozlowski 2016, Section 2.6: `q_1 = sigma g_1`, `q_i = r q_(i-1) + sigma sqrt(1 - r^2) g_i`,
+`out[i] = mean + q_i + s_i e_i`.
+
+`std_dev` is as in `drw_log_likelihood`; `[0.0]` gives a curve without measurement noise.
+The generator is `SplitMix64` with Box-Muller normal numbers: the state starts at `seed`; each
+sample draws `g_i` and then `e_i` (also when `s_i` is 0), so one seed gives the same process
+with and without noise. The first value for seed 0 is `0xE220A8397B1DCDAF`. The generator is
+not for security. The same seed gives the same bits on every platform.
+
+**Errors and range**
+`Error::Length` when `out` or `std_dev` has the wrong length. `Error::InvalidInput` when
+`t` is empty, not finite or not strictly increasing, `mean` is not finite, a `std_dev` is
+negative or not finite, or the walk is not valid.
+
+Times, lags and tau use one time unit. Samples and std_dev use one sample unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract stft
+
+Location: `src/frames.rs:112`. Example: `stft` doctest.
+
+Cuts a record into frames and gives the Fourier transform of each one. Use it to see how the frequencies in a signal change over time.
+
+Computes raw one-sided DFTs of real, windowed, whole frames.
+
+Frames start at `0, hop, ...`. There is no padding or scale factor.
+Returns the frame count. `out` holds frames in time order, each with
+`window.len()/2 + 1` bins in frequency order. Unused output stays unchanged.
+`scratch` needs `2 * window.len()` complex entries. Powers of two use an FFT;
+other lengths use a direct Fourier sum.
+
+**Use**
+Make the window with `cosine_window`(fn@crate::cosine_window) or `kaiser`(fn@crate::kaiser). Turn the frames back to samples with `istft`(fn@crate::istft). For the variance of each bin, use `stft_u`(fn@crate::stft_u). To read a bin as amplitude and phase, use `polar`(fn@crate::polar). The method is the [short-time Fourier transform](https://en.wikipedia.org/wiki/Short-time_Fourier_transform).
+
+**Errors and range**
+Names `window` for an empty, too large, or non-finite window, `hop` for zero,
+and `x` for non-finite samples or fewer samples than one frame.
+Short buffers name `out` or `scratch`. Input errors leave `out` unchanged.
+An unrepresentable intermediate or result gives `Error::Overflow` and can leave partial output.
+
+Window weights have no unit. Transform values have the sample unit. Variances and covariances have its square.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract istft
+
+Location: `src/frames.rs:238`. Example: `istft` doctest.
+
+Turns the frames of an `stft`(fn@crate::stft) back into a signal. Use it after you change the frames, for example to remove a band.
+
+Inverts one-sided frames with normalized overlap-add.
+
+`x` holds whole frames in the layout of `stft`. The result has
+`(frames - 1) * hop + window.len()` real samples. Returns that length.
+Each inverse frame is divided by the frame length, multiplied by the window,
+then added and divided by the sum of squared windows at each sample.
+DC and Nyquist imaginary parts are ignored. Unused output stays unchanged.
+`scratch` needs `2 * window.len()` complex entries.
+
+**Use**
+It reverses `stft`(fn@crate::stft) when both use the same `window` and `hop`. The method is [overlap-add](https://en.wikipedia.org/wiki/Short-time_Fourier_transform).
+
+**Errors and range**
+Names `x` for empty, incomplete, or non-finite frames, `hop` for zero or gaps,
+and `window` for an invalid window or any sample with zero total weight.
+Short buffers name `out` or `scratch`. Input errors leave `out` unchanged.
+An unrepresentable intermediate or result gives `Error::Overflow` and can leave partial output.
+
+Window weights have no unit. Transform values have the sample unit. Variances and covariances have its square.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract analytic_signal
+
+Location: `src/frames.rs:311`. Example: `analytic_signal` doctest.
+
+Turns a real signal into a complex one. The real part is the signal, and the imaginary part is the signal shifted by a quarter cycle. Use it to get the envelope and the phase.
+
+Computes the periodic analytic signal of real samples.
+
+Keeps DC and even-length Nyquist, doubles positive frequencies, and removes
+negative frequencies. The real part equals `x`; the imaginary part is its
+periodic Hilbert transform. `out` needs `x.len()` entries and `scratch` needs
+`2 * x.len()` complex entries. Unused output stays unchanged.
+Powers of two use an FFT; other lengths use direct Fourier sums.
+
+**Use**
+Read amplitude and phase with `polar`(fn@crate::polar). For the variance of each output, use `analytic_signal_u`(fn@crate::analytic_signal_u). See the [analytic signal](https://en.wikipedia.org/wiki/Analytic_signal) article.
+
+**Errors and range**
+Names `x` for an empty, too large, or non-finite input. Short buffers name
+`out` or `scratch`. Input errors leave `out` unchanged.
+An unrepresentable intermediate or result gives `Error::Overflow` and can leave partial output.
+
+Window weights have no unit. Transform values have the sample unit. Variances and covariances have its square.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract stft_u
+
+Location: `src/frames.rs:429`. Example: `stft_u` doctest.
+
+Gives the same frames as `stft`(fn@crate::stft), and also the variance of each bin when the samples have independent errors.
+
+Computes `stft` with exact variances for independent real input errors.
+
+`std_dev` holds one finite nonnegative value, or one for each input sample.
+`variance` has the same layout and minimum length as `out`. Each entry gives
+the real variance, imaginary variance, and their covariance. Frames that
+overlap can be correlated; this function reports each bin's marginal moments.
+A DFT of `window^2 * std_dev^2` at twice each frequency gives the moments.
+The values have the same bits as `stft`. Zero noise gives zero moments.
+`scratch` needs `2 * window.len()` complex entries.
+
+**Use**
+Pass a bin and its variance to `polar`(fn@crate::polar) to get an amplitude and a phase with their uncertainty. See also `analytic_signal_u`(fn@crate::analytic_signal_u) and `welch_u`(fn@crate::welch_u). The variance is exact for a linear transform: see [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**Errors and range**
+The errors of `stft` apply. Bad noise names `std_dev`; a short moment buffer
+names `variance`. Input errors leave outputs unchanged. Overflow can leave
+partial output.
+
+Window weights have no unit. Transform values have the sample unit. Variances and covariances have its square.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract analytic_signal_u
+
+Location: `src/frames.rs:557`. Example: `analytic_signal_u` doctest.
+
+Gives the same output as `analytic_signal`(fn@crate::analytic_signal), and also the variance of each value when the samples have independent errors.
+
+Computes `analytic_signal` and exact moments for independent real errors.
+
+`std_dev` holds one finite nonnegative value, or one for each input sample.
+`variance` needs `x.len()` entries. Real variance is `std_dev[j]^2`;
+imaginary variance is the circular convolution of input variances with the
+squared periodic Hilbert kernel. Covariance is zero because that kernel is
+zero at lag zero. Convolution uses Fourier transforms. The values have the
+same bits as `analytic_signal`. Zero noise gives zero moments.
+`scratch` needs `3 * x.len()` complex entries. Unused outputs stay unchanged.
+
+**Use**
+Pass an output and its variance to `polar`(fn@crate::polar) to get an envelope and a phase with their uncertainty. See also `stft_u`(fn@crate::stft_u). The variance is exact for a linear transform: see [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**Errors and range**
+The errors of `analytic_signal` apply. Bad noise names `std_dev`; a short
+moment buffer names `variance`. Input errors leave outputs unchanged.
+Overflow can leave partial output.
+
+Window weights have no unit. Transform values have the sample unit. Variances and covariances have its square.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract structure_function
+
+Location: `src/lightcurve.rs:159`. Example: `structure_function` doctest.
+
+The first-order structure function of a light curve, with the noise taken out.
+
+For each pair `i < j` the lag is `|t_j - t_i|`, `d = y_j - y_i` and the noise is
+`n = std_dev_i^2 + std_dev_j^2`. The bin `k` holds the lags with
+`lag_edges[k] <= lag < lag_edges[k+1]`; other pairs are not used. `pairs[k]` is the number of
+pairs of bin `k` and `squared[k]` is the square of the structure function of the bin:
+
+- `StructureEstimator::RootMeanSquare`: `mean(d^2) - mean(n)` (Kozlowski 2016, Eq. 7 and 9).
+- `StructureEstimator::MeanAbsolute`: `(pi/2) mean(|d|)^2 - mean(n)`.
+
+The result is a square and not a root, because noise can make it negative. With
+`std_dev = [0.0]` the function is the observed one. A bin with no pair gets 0 in both outputs.
+No error is given, because the pairs of a bin are not independent.
+
+Units: `t` and `lag_edges` in one unit of time; `y` and `std_dev` in one unit; `squared` in the
+square of the unit of `y`.
+
+**Errors and range**
+- `t`, `y`: the lengths differ, there are fewer than 2 samples, or a value is not finite.
+- `std_dev`: it has neither 1 nor `t.len()` values, or a value is negative or not finite.
+- `lag_edges`: fewer than 2 edges, a negative or not finite edge, or the edges do not increase strictly.
+- `squared`, `pairs`: the length is not `lag_edges.len() - 1`. `work`: shorter than 3 times that.
+
+On an error the outputs do not change.
+
+Times and lags use one time unit. Samples and their standard uncertainties use one sample unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract interpolated_cross_correlation
+
+Location: `src/lightcurve.rs:293`. Example: `interpolated_cross_correlation` doctest.
+
+The correlation of two series with uneven times by linear interpolation.
+
+For each lag, the correlation of `b` with `a` earlier by that lag. A positive lag means that
+`b` follows `a`. Pass 1 pairs `b[j]` with the value of `a` at `t_b[j] - lag`, when that time
+is in `[t_a[0], t_a[last]]`. Pass 2 pairs `a[i]` with the value of `b` at `t_a[i] + lag`, when
+that time is in the range of `t_b`. There is no extrapolation. The value of a pass is the
+Pearson coefficient of its own pairs. `mode` chooses pass 1, pass 2 or the mean of both.
+`pairs[k]` is the number of pairs (the smaller one for `Both`).
+
+When a pass that the mode uses has fewer than `min_pairs` pairs, or one of its sums of squares
+is 0, the lag has no value: `correlation[k]` and `pairs[k]` are 0. The caller finds the peak
+and the centroid. The error of a lag needs repeated runs on changed data.
+
+Units: `t_a`, `t_b` and `lags` in one unit of time; the result has no unit.
+
+**Errors and range**
+- A series has a different length for times and samples, fewer than 2 samples, a value that is not finite, or times that do not increase strictly.
+- `lags`: a value is not finite. `min_pairs` is below 3.
+- `correlation` or `pairs` has not the length of `lags`.
+
+On an error the outputs do not change.
+
+Times and lags use one time unit. Samples and their standard uncertainties use one sample unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract discrete_correlation
+
+Location: `src/lightcurve.rs:468`. Example: `discrete_correlation` doctest.
+
+The discrete correlation function of two series with uneven times, with no interpolation.
+
+For each pair `(i, j)` of a sample of `a` and a sample of `b`, the lag is `t_b[j] - t_a[i]`
+(positive: `b` follows `a`) and
+`u = (a_i - abar)(b_j - bbar) / sqrt((va - ea)(vb - eb))`. `abar` and `va` are the mean and the
+variance (divisor `N`) of the whole series `a`, `ea` is the mean of `std_dev_a^2`; the same for
+`b`. The bin `k` holds the lags with `lag_edges[k] <= lag < lag_edges[k+1]`; the edges can be
+negative. In a bin with `M` pairs, `correlation = mean(u)` and
+`std_err = sqrt(sum (u - mean)^2 / (M (M - 1)))`. A bin with fewer than 2 pairs gets 0 in both
+outputs, and `pairs` holds `M` (0 or 1).
+
+A value can be outside -1 to 1. `std_err` treats the pairs as independent. This is not true:
+the pairs of a bin share samples.
+
+Units: times and lags in one unit of time; the result has no unit.
+
+**Errors and range**
+- A series has different lengths, fewer than 2 samples, or a value that is not finite.
+- `std_dev_a` or `std_dev_b` has neither 1 nor `N` values, or a value that is negative or not finite.
+- `lag_edges` has fewer than 2 values, a value that is not finite, or does not increase strictly.
+- `va - ea` or `vb - eb` is not above 0: the error names the series (`a` or `b`).
+- An output or `work` has the wrong length: `correlation`, `std_err` and `pairs` need
+`lag_edges.len() - 1` values, `work` needs twice that.
+
+On an error the outputs do not change.
+
+Times and lags use one time unit. Samples and their standard uncertainties use one sample unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract excess_variance
+
+Location: `src/lightcurve.rs:598`. Example: `excess_variance` doctest.
+
+The excess variance, the normalised excess variance and the fractional variability amplitude.
+
+Follows Vaughan, Edelson, Warwick & Uttley 2003, arXiv:astro-ph/0307420, Eq. 6, 8, 9, 10
+(the variances and `F_var`) and Eq. 11, B2 (the errors) (`read: direct`). `S^2` has the
+divisor `N - 1`. Where the paper divides by the mean, this function uses `|mean|`.
+
+In Eq. 11, `F_var^2 = max(normalized, 0)` is used. So the error is also given for a negative
+result: its second term is then 0. This is a choice of this library. The errors come from the
+measurement errors only: the random scatter of a red-noise process is not in them.
+
+Units: `y` and `std_dev` in one unit; `normalized` and `fractional_variability` have no unit.
+
+**Errors and range**
+- `y`: fewer than 2 samples, a value not finite, or a mean equal to 0.
+- `std_dev`: it has neither 1 nor `y.len()` values, or a value is negative or not finite.
+
+Times and lags use one time unit. Samples and their standard uncertainties use one sample unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract correlation_interval
+
+Location: `src/lightcurve.rs:688`. Example: `correlation_interval` doctest.
+
+The errors of a correlation coefficient from `pairs` independent pairs, by the Fisher z transform.
+
+Follows Alexander 2013, arXiv:1302.1508 (method of Alexander 1997), Eq. 5 to 8
+(`read: direct`), with `rho = r` and the series cut after the printed terms:
+`zbar = z + r/(2(n-1)) [1 + (5+r^2)/(4(n-1)) + (11+2r^2+3r^4)/(8(n-1)^2)]`,
+`s_z^2 = 1/(n-1) [1 + (4-r^2)/(2(n-1)) + (22-6r^2-3r^4)/(6(n-1)^2)]`, `z = atanh(r)`,
+`lower_error = |tanh(zbar - s_z) - r|`, `upper_error = |tanh(zbar + s_z) - r|`.
+
+Units: `r` has no unit. The bins of `discrete_correlation` in general share samples, so
+their pairs are not independent: the result is then only a guide.
+
+**Errors and range**
+- `r`: not finite or `|r| >= 1`.
+- `pairs`: below 4.
+
+Times and lags use one time unit. Samples and their standard uncertainties use one sample unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract multitaper
+
+Location: `src/multitaper.rs:287`. Example: `multitaper` doctest.
+
+Estimates the power spectrum of one short record with low leakage. Use it when you have too few samples for `welch`(fn@crate::welch) averaging.
+
+The multitaper power with equal weights: the mean of `|FFT(taper*x)|^2 / rate`.
+
+The power is the two-sided density for the `n/2 + 1` frequencies `0..=rate/2`. No mean is
+taken off. The tapers are the Slepian sequences of `dpss`. `scratch` takes
+`count*(n + 4) + 5*n` values.
+
+**Use**
+`multitaper_adaptive`(fn@crate::multitaper_adaptive) weights the tapers by their quality. `multitaper_f_test`(fn@crate::multitaper_f_test) tests for a pure tone. `multitaper_u`(fn@crate::multitaper_u) adds errors. The tapers come from `dpss`(fn@crate::dpss). The method is the [multitaper method](https://en.wikipedia.org/wiki/Multitaper).
+
+**Errors and range**
+Input errors name `rate`, `x`, `tapers`, `power` or `scratch`. Input errors leave `power`
+unchanged. A non-finite result gives `Error::Overflow`.
+
+Power and its standard uncertainty and bias have sample unit squared per unit rate. F values and degrees of freedom have no unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract multitaper_adaptive
+
+Location: `src/multitaper.rs:331`. Example: `multitaper_adaptive` doctest.
+
+Estimates the power spectrum like `multitaper`(fn@crate::multitaper), with a weight for each taper at each frequency. Use it when the spectrum has a large range.
+
+The multitaper power with the adaptive weights of Thomson.
+
+Start from the mean of the first two single-taper spectra. Repeat
+`S = sum(d_k^2 S_k) / sum(d_k^2)` with `d_k = sqrt(r_k) S / (r_k S + (1 - r_k) V)`,
+`r_k` the taper concentration and `V = mean(x^2) / rate`, until the change is below
+`1e-13` of `S`, at most 2000 steps. Units, buffers and errors follow `multitaper`.
+
+**Use**
+It has the same inputs as `multitaper`(fn@crate::multitaper). With `multitaper_u`(fn@crate::multitaper_u), pass `Weighting::Adaptive` to get these weights with an uncertainty. See the [multitaper method](https://en.wikipedia.org/wiki/Multitaper).
+
+**Errors and range**
+The errors of `multitaper`.
+
+Power and its standard uncertainty and bias have sample unit squared per unit rate. F values and degrees of freedom have no unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract multitaper_f_test
+
+Location: `src/multitaper.rs:376`. Example: `multitaper_f_test` doctest.
+
+Tests each frequency for a pure sine wave that is bigger than the noise. A high value means that a line is likely there.
+
+The F value of a line at each frequency, with 2 and `2K - 2` degrees of freedom.
+
+The line amplitude is `mu = sum(s_k X_k) / sum(s_k^2)` with `s_k` the sum of taper `k`.
+The value is `(K - 1) |mu|^2 sum(s_k^2) / sum |X_k - mu s_k|^2`. A bin with no line
+gives 0. A bin with a line and no residual gives `Error::Overflow`.
+At least 2 tapers are needed. `f` has `n/2 + 1` entries; `scratch` follows `multitaper`.
+
+**Use**
+It uses the same tapers as `multitaper`(fn@crate::multitaper). For the frequency of a line in a complex record, see `tone_frequency`(fn@crate::tone_frequency). The test is the [F-test](https://en.wikipedia.org/wiki/F-test).
+
+**Errors and range**
+The errors of `multitaper`, with `f` for the output name, and `tapers` when `count < 2`.
+
+Power and its standard uncertainty and bias have sample unit squared per unit rate. F values and degrees of freedom have no unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract multitaper_u
+
+Location: `src/multitaper.rs:478`. Example: `multitaper_u` doctest.
+
+Gives the multitaper power with its uncertainty, its noise bias and its degrees of freedom. Use it when the samples have a known error.
+
+The multitaper power with its uncertainty, noise bias and degrees of freedom.
+
+`std_dev` has one standard uncertainty per sample, or one for all. Sample errors are
+independent. Power is quadratic, so the standard uncertainty is a first-order result
+from the derivative of `sum(w_k |X_k|^2) / sum(w_k) / rate`, with the weights `w_k` held
+(adaptive weights are not differentiated). The bias is the expected power of the noise
+alone, `sum(w_k sum_j (h_kj s_j)^2) / sum(w_k) / rate`; it is returned, not subtracted.
+The degrees of freedom are `2 (sum w)^2 / sum w^2` for white Gaussian input, and half of
+that at frequency 0 and at the Nyquist frequency of an even `n`.
+The power has the same bits as `multitaper` or `multitaper_adaptive`. Zero `std_dev`
+gives zero uncertainty and bias. `scratch` follows `multitaper`.
+
+**Use**
+It is the error-carrying form of `multitaper`(fn@crate::multitaper) and `multitaper_adaptive`(fn@crate::multitaper_adaptive). For the Welch form, see `welch_u`(fn@crate::welch_u). The error comes by [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**Errors and range**
+The errors of `multitaper`. A `std_dev` of wrong length, or with a negative or
+non-finite value, gives an error that names `std_dev`. A short output names its field.
+
+Power and its standard uncertainty and bias have sample unit squared per unit rate. F values and degrees of freedom have no unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract kaiser
+
+Location: `src/taper.rs:109`. Example: `kaiser` doctest.
+
+Fills a buffer with a Kaiser window, a window that you tune with one number. A larger `beta` gives lower side lobes and a wider main peak.
+
+Writes the symmetric Kaiser window `I0(beta sqrt(1-r*r))/I0(beta)`.
+Here `r = 2*i/(n-1)-1`. A one-point window is 1.
+
+**Use**
+It gives the `window` argument of `welch`(fn@crate::welch) and `stft`(fn@crate::stft), like `cosine_window`(fn@crate::cosine_window). Measure it with `noise_bandwidth`(fn@crate::noise_bandwidth) and `coherent_gain`(fn@crate::coherent_gain). The shape is the [Kaiser window](https://en.wikipedia.org/wiki/Kaiser_window).
+
+**Errors and range**
+Returns an error naming `beta` unless it is finite and nonnegative.
+Returns an error naming `out` unless its length is in `1..=u32::MAX`.
+On an input error, `out` is unchanged.
+
+Window weights, gains and concentration ratios have no unit. Noise bandwidth is in bins.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract coherent_gain
+
+Location: `src/taper.rs:197`. Example: `coherent_gain` doctest.
+
+Gives the mean value of a window. It tells you how much the window lowers the height of a steady wave.
+
+Returns the mean of the window samples, `sum(window)/n`.
+
+**Use**
+Use it with `noise_bandwidth`(fn@crate::noise_bandwidth) when you read a peak from `welch`(fn@crate::welch) or `multitaper`(fn@crate::multitaper). Make the window with `cosine_window`(fn@crate::cosine_window) or `kaiser`(fn@crate::kaiser). See also the [window function](https://en.wikipedia.org/wiki/Window_function) article.
+
+**Errors and range**
+Returns an error naming `window` if it is empty, longer than `u32::MAX`,
+or has a nonfinite sample.
+
+Window weights, gains and concentration ratios have no unit. Noise bandwidth is in bins.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract noise_bandwidth
+
+Location: `src/taper.rs:229`. Example: `noise_bandwidth` doctest.
+
+Gives the width of a window for noise, in bins. Use it to compare windows, or to turn a power in one bin into a power density.
+
+Returns the equivalent noise bandwidth in bins, `n*sum(w*w)/sum(w)^2`.
+
+**Use**
+Use it with `coherent_gain`(fn@crate::coherent_gain). Make the window with `cosine_window`(fn@crate::cosine_window) or `kaiser`(fn@crate::kaiser). The measure is the [equivalent noise bandwidth](https://en.wikipedia.org/wiki/Equivalent_noise_bandwidth).
+
+**Errors and range**
+Returns an error naming `window` if it is empty, longer than `u32::MAX`,
+has a nonfinite sample, or has a zero sum. Returns `Error::Overflow`
+if the result does not fit in `T`.
+
+Window weights, gains and concentration ratios have no unit. Noise bandwidth is in bins.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract dpss
+
+Location: `src/taper.rs:399`. Example: `dpss` doctest.
+
+Makes the special windows (tapers) that the multitaper functions use. Each taper keeps as much of its energy as it can inside a chosen frequency band.
+
+Writes `count` unit-norm discrete prolate spheroidal sequences, in order.
+The length `n` is `out.len()/count`. `half_bandwidth` is the time-bandwidth
+product `n*W`. The tapers occupy consecutive blocks of `n` samples.
+The first `count` entries of `ratios` receive their band concentration.
+Even tapers have a positive sum. Odd tapers have a positive first lobe.
+Uses tridiagonal bisection and inverse iteration. Work takes `3*n` f64 values,
+for both output types. The concentration calculation takes O(count*n*n) time.
+
+**Use**
+`multitaper`(fn@crate::multitaper), `multitaper_adaptive`(fn@crate::multitaper_adaptive), `multitaper_f_test`(fn@crate::multitaper_f_test) and `multitaper_u`(fn@crate::multitaper_u) call this function inside, so you rarely call it yourself. The sequences are the [discrete prolate spheroidal sequences](https://en.wikipedia.org/wiki/Window_function#DPSS_or_Slepian_window).
+
+**Errors and range**
+Returns a named input error unless `1 <= count <= n <= u32::MAX`,
+`out.len()` is divisible by `count`, and `0 < half_bandwidth < n/2` is finite.
+Returns a length error naming `ratios` or `work` if either buffer is short.
+Input errors leave `out`, `ratios`, and `work` unchanged.
+Returns `Error::Overflow` if iteration cannot produce a finite norm;
+in this case the buffers can contain partial results.
+
+Window weights, gains and concentration ratios have no unit. Noise bandwidth is in bins.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract tone_frequency
+
+Location: `src/tone.rs:227`. Example: `tone_frequency` doctest.
+
+Finds the frequency of the strongest tone in a complex record, to better than one bin. Use it when you need a frequency, not a whole spectrum.
+
+The frequency of the strongest tone in `x`, in cycles per sample, from `-0.5` to `0.5`.
+
+The rule: a periodic Hann window, the largest bin of the transform, then Newton steps on the
+squared size of the windowed transform. `work` holds the windowed samples and needs at least
+`x.len()` places. The function reads `x` and changes only `work`.
+
+**Use**
+For the uncertainty of the frequency, use `tone_frequency_u`(fn@crate::tone_frequency_u). For more than one tone, use `naff`(fn@crate::naff). The steps are [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method).
+
+**Errors and range**
+`Error::Length` naming `x` when it has fewer than 4 samples, and naming `work` when it is
+too short. `Error::InvalidInput` naming `x` when a sample is not finite or all samples are
+zero.
+
+Frequency and its standard uncertainty are in cycles per sample.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract tone_frequency_u
+
+Location: `src/tone.rs:281`. Example: `tone_frequency_u` doctest.
+
+Finds the frequency of the strongest tone and gives its standard uncertainty. Use it when the samples have a known error.
+
+The frequency of the strongest tone and its standard uncertainty, by the first derivative.
+
+The frequency has the same bits as `tone_frequency`. `std_dev` has one value for all
+samples or one for each sample: the standard uncertainty of the real part in `re` and of the
+imaginary part in `im`. The errors of two samples are independent. The estimate is not linear
+in the samples, so the result is the first-order value, exact only for small errors. A
+`std_dev` of zeros gives an uncertainty of zero.
+
+**Use**
+It is the error-carrying form of `tone_frequency`(fn@crate::tone_frequency). The error comes by [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**Errors and range**
+The errors of `tone_frequency`, and `Error::Length` or `Error::InvalidInput` naming
+`std_dev` when its length is not 1 and not `x.len()`, or a value is negative or not finite.
+
+Frequency and its standard uncertainty are in cycles per sample.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract naff
+
+Location: `src/tone.rs:371`. Example: `naff` doctest.
+
+Finds the frequencies of the strongest tones in a complex record, strongest first. Use it when a record has several tones.
+
+The frequencies of the `count` strongest tones in `x`, strongest first, in `out`.
+
+Each step finds the strongest tone as `tone_frequency` does, removes it from the samples by
+its windowed projection, and searches again. The first tone has the bits of
+`tone_frequency`. Tones closer than about 4 bins are not separated well. `work` holds the
+windowed residual and needs at least `x.len()` places. After an error the first places of
+`out` can hold the tones found so far.
+
+**Use**
+It repeats the step of `tone_frequency`(fn@crate::tone_frequency). For one tone, call `tone_frequency`(fn@crate::tone_frequency) directly.
+
+**Errors and range**
+The errors of `tone_frequency`, and `Error::Length` naming `out` when it has fewer than
+`count` places. `Error::InvalidInput` naming `count` when it is zero.
+
+Frequency and its standard uncertainty are in cycles per sample.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract polar
+
+Location: `src/uncertainty.rs:71`. Example: `polar` doctest.
+
+Turns a complex value and its variances into an amplitude and a phase, each with a standard uncertainty. Use it to read a bin of a transform that has errors.
+
+The amplitude and the phase of `value` with their standard uncertainties, by the first
+derivative.
+
+**Use**
+Take the value and the variance from `stft_u`(fn@crate::stft_u) or `analytic_signal_u`(fn@crate::analytic_signal_u). The method is [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**Errors and range**
+`Error::InvalidInput` when `value` or `variance` is not finite, when a variance is
+negative, and when `value` is zero within its uncertainty: its squared amplitude is not above
+the largest variance in any direction, so the phase has no meaning.
+
+Amplitude and its standard uncertainty have the sample unit. Phase and its standard uncertainty are in radians.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract lomb_scargle
+
+Location: `src/uneven.rs:434`. Example: `lomb_scargle` doctest.
+
+Gives the Lomb-Scargle power at each frequency that you ask for, for samples at uneven times. Use it to look for a period in irregular data.
+
+The Lomb-Scargle power at each frequency, by weighted least squares.
+
+`t` are the times, `y` the values and `std_dev` the standard uncertainty of each value
+(one per sample, or one for all; each finite and above 0). The weights are `1 / std_dev^2`.
+The model is described in the module text; the power is
+`1 - chi2(waves) / chi2(no waves)`, from 0 to 1. `frequencies` are in cycles per unit of
+`t`, finite and not negative, in any order. `power` has at least one entry for each frequency.
+The sums use `f64` inside, so `f32` input costs no accuracy in the method. A column of the
+model that the data cannot tell from the others (for example `cos` at frequency 0 with a
+fitted mean) adds nothing to the power.
+
+**Use**
+For many evenly spaced frequencies, `lomb_scargle_fast`(fn@crate::lomb_scargle_fast) is faster. Judge a peak with `false_alarm_probability`(fn@crate::false_alarm_probability). For errors, use `lomb_scargle_u`(fn@crate::lomb_scargle_u). The method is [least-squares spectral analysis](https://en.wikipedia.org/wiki/Least-squares_spectral_analysis).
+
+**Errors and range**
+An error names the argument: `options` (terms not from 1 to 4), `t`, `y` or `std_dev`
+(wrong length, or fewer than `2 * terms + fit_mean + 1` samples), `std_dev` (a value that is
+not finite or not above 0), `t`, `y` or `frequencies` (a value that is not finite, or a
+negative frequency), `y` (no variance to explain) and `power` (too short). On an error
+`power` is unchanged. No input makes the function panic.
+
+Times use one time unit; frequencies use cycles per time unit. Power, its uncertainty and bias, and probabilities have no unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract fast_scratch_len
+
+Location: `src/uneven.rs:482`. Example: `fast_scratch_len` doctest.
+
+Tells you how big the `scratch` buffer for `lomb_scargle_fast`(fn@crate::lomb_scargle_fast) must be.
+
+The workspace length, in `f64`, that `lomb_scargle_fast` needs for `count` frequencies.
+
+**Use**
+Call it before `lomb_scargle_fast`(fn@crate::lomb_scargle_fast) and give a buffer of that length.
+
+**Errors and range**
+`frequencies` when `count` is below 2; `Overflow` when the length does not fit.
+
+The result counts f64 entries for either output type. This function does integer size arithmetic only.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract lomb_scargle_fast
+
+Location: `src/uneven.rs:563`. Example: `lomb_scargle_fast` doctest.
+
+Gives the same result as `lomb_scargle`(fn@crate::lomb_scargle), computed quickly, when the frequencies are evenly spaced. Use it for a large number of frequencies.
+
+The Lomb-Scargle power by a fast method for evenly spaced frequencies.
+
+The result agrees with `lomb_scargle` to about `1e-10` for well-posed input. The method
+spreads the weighted samples on a periodic grid with its own private code, applies an FFT,
+and builds the least-squares sums of every harmonic from them. `frequencies` must rise by
+an equal step (to 16 times the machine epsilon of the type, relative to the larger of the step and the last one), at least 2 of them. `scratch` needs
+`fast_scratch_len` entries; its content on return is not defined. The cost is
+`O(samples + frequencies * log frequencies)` for each harmonic, against
+`O(samples * frequencies)` for the direct method.
+
+**Use**
+Get the buffer size from `fast_scratch_len`(fn@crate::fast_scratch_len). The direct method `lomb_scargle`(fn@crate::lomb_scargle) accepts any list of frequencies. The method is a [non-uniform fast Fourier transform](https://en.wikipedia.org/wiki/Non-uniform_discrete_Fourier_transform).
+
+**Errors and range**
+The errors of `lomb_scargle`; `frequencies` when they are not evenly spaced; `scratch`
+when it is too short. On an error `power` is unchanged.
+
+Times use one time unit; frequencies use cycles per time unit. Power, its uncertainty and bias, and probabilities have no unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract lomb_scargle_u
+
+Location: `src/uneven.rs:711`. Example: `lomb_scargle_u` doctest.
+
+Gives the Lomb-Scargle power with its uncertainty and its noise bias. Use it when the samples have a known error.
+
+The Lomb-Scargle power with its uncertainty and its noise bias.
+
+`std_dev` gives both the weights (as in `lomb_scargle`, so each value is above 0) and the
+independent standard uncertainty of each sample. The power is not linear in `y`, so the
+uncertainty is a first-order result: the derivative of `1 - chi2(waves) / chi2(no waves)`
+with respect to each `y`, with the weights and the model columns held, which is exact for
+the least-squares minimum. A power near 0 has no symmetric uncertainty: the power is never
+below 0, so the interval `power +- std_dev` is not valid there. The bias is the mean power
+of pure noise, `rank / (samples - fit_mean)`, where `rank` is the number of wave columns
+that the fit keeps. It is returned and not subtracted. The power has the same bits as
+`lomb_scargle`.
+
+**Use**
+It is the error-carrying form of `lomb_scargle`(fn@crate::lomb_scargle). Test a peak with `false_alarm_probability`(fn@crate::false_alarm_probability). The error comes by [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**Errors and range**
+The errors of `lomb_scargle`; `uncertainty.std_dev` or `uncertainty.bias` when too short.
+After an `Overflow` error the outputs are not defined.
+
+Times use one time unit; frequencies use cycles per time unit. Power, its uncertainty and bias, and probabilities have no unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract false_alarm_probability
+
+Location: `src/uneven.rs:825`. Example: `false_alarm_probability` doctest.
+
+Tells you how likely it is that pure noise gives a Lomb-Scargle power as high as the one you see. A small number means that the peak is probably real.
+
+The probability that noise alone gives a power at one frequency of `power` or more.
+
+For Gaussian noise the power at one fixed frequency follows a beta distribution with
+`terms` and `(samples - fit_mean - 2 * terms) / 2` as its shape numbers. The result is the
+upper tail of that distribution. It is for one frequency chosen before the data are seen.
+To search a band, count the independent frequencies `M`, about the band width times the time
+span `max(t) - min(t)` (at least 1), and use `1 - (1 - p)^M`, which is `M p` for small `p`.
+
+**Use**
+Use it on a peak from `lomb_scargle`(fn@crate::lomb_scargle) or `lomb_scargle_fast`(fn@crate::lomb_scargle_fast). The result is a [p-value](https://en.wikipedia.org/wiki/P-value) from a [beta distribution](https://en.wikipedia.org/wiki/Beta_distribution).
+
+**Errors and range**
+`power` when it is not finite or not in 0 to 1; `options` when `terms` is not from 1 to 4;
+`samples` when it is not above `2 * terms + fit_mean`.
+
+Times use one time unit; frequencies use cycles per time unit. Power, its uncertainty and bias, and probabilities have no unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract Welch-new
+
+Location: `src/welch.rs:222`. Example: `Welch::new` doctest.
+
+Starts a Welch average that takes its samples in blocks. Use it when the whole record does not fit in memory, or when data arrive over time.
+
+Starts a mean with zero complete segments. Clears the used part of `power`.
+`power` needs `window.len()/2 + 1` entries and `scratch` needs `window.len()` entries and the table of sine and cosine values: `2 * window.len()` more for `f64`, `6 * window.len()` more for `f32`.
+Supply a periodic window for the usual Welch convention.
+
+**Use**
+Add samples with `Welch::push`(crate::Welch::push) and end with `Welch::finish`(crate::Welch::finish). `welch`(fn@crate::welch) does the same for one slice.
+
+**Errors and range**
+Names `rate`, `window`, or `overlap` for invalid settings. Names `power` or
+`scratch` for a short buffer. Input errors leave both buffers unchanged.
+
+Density, its standard uncertainty and bias have sample unit squared per unit rate. Spectrum omits per unit rate. Degrees of freedom have no unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract Welch-push
+
+Location: `src/welch.rs:291`. Example: `Welch::push` doctest.
+
+Adds a block of samples, in time order, to a running Welch average.
+
+Adds samples, in time order. An empty block has no effect.
+
+**Use**
+Start with `Welch::new`(crate::Welch::new) and end with `Welch::finish`(crate::Welch::finish).
+
+**Errors and range**
+Non-finite samples name `x` and leave the state unchanged. More than
+`u32::MAX` complete segments, or a power sum that does not fit, gives
+`Error::Overflow`. Discard the state after an overflow.
+
+Density, its standard uncertainty and bias have sample unit squared per unit rate. Spectrum omits per unit rate. Degrees of freedom have no unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract Welch-finish
+
+Location: `src/welch.rs:355`. Example: `Welch::finish` doctest.
+
+Ends a running Welch average and writes the mean power.
+
+Writes the mean into the original `power` buffer and returns the segment count.
+Unused buffer entries are unchanged.
+
+**Use**
+Start with `Welch::new`(crate::Welch::new) and add samples with `Welch::push`(crate::Welch::push). `welch`(fn@crate::welch) does all three steps for one slice.
+
+**Errors and range**
+Names `x` if no complete segment was supplied. A result that does not fit
+gives `Error::Overflow`. On overflow, some outputs may be written.
+
+Density, its standard uncertainty and bias have sample unit squared per unit rate. Spectrum omits per unit rate. Degrees of freedom have no unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract welch
+
+Location: `src/welch.rs:410`. Example: `welch` doctest.
+
+Estimates how the power of a record spreads over frequency, and reduces the noise by averaging. Use it for a long, evenly timed record.
+
+Computes the mean of complete, one-sided real periodograms.
+
+The segment length is `window.len()`, with hop `window.len() - options.overlap`.
+Supply a periodic window. There is no padding. Trailing incomplete samples are
+ignored. One full-length segment is a periodogram. Frequencies are `k*rate/n`.
+Interior bins are doubled; DC and the even-length Nyquist bin are not.
+`power` needs `n/2 + 1` entries; `scratch` needs `n` entries and the table of sine and cosine values: `2 * n` more for `f64`, `6 * n` more for `f32`. Extra entries are unchanged.
+
+**Use**
+Make the window with `cosine_window`(fn@crate::cosine_window) or `kaiser`(fn@crate::kaiser). For data in blocks, use `Welch`(crate::Welch). For the error of each bin, use `welch_u`(fn@crate::welch_u). For a short record, try `multitaper`(fn@crate::multitaper). The method is [Welch's method](https://en.wikipedia.org/wiki/Welch%27s_method).
+
+**Errors and range**
+Names `x` for non-finite samples or fewer than `n` samples. Names `rate` unless
+finite and positive, `window` unless its length is in `1..=u32::MAX` with finite
+entries and positive finite normalization, and `overlap` unless less than `n`.
+A short buffer names `power` or `scratch`. Input errors leave outputs unchanged.
+An unrepresentable power sum or result gives `Error::Overflow` and may leave
+partial output. At most `u32::MAX` segments are supported.
+
+Density, its standard uncertainty and bias have sample unit squared per unit rate. Spectrum omits per unit rate. Degrees of freedom have no unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract welch_u
+
+Location: `src/welch.rs:608`. Example: `welch_u` doctest.
+
+Gives the Welch power, its uncertainty, its noise bias and its degrees of freedom. Use it when the samples have a known error.
+
+Welch power, its first-derivative standard uncertainty, noise bias, and degrees of freedom.
+
+`std_dev` contains one standard uncertainty per sample, or one for all samples.
+Sample errors are independent. Power is quadratic, so the standard uncertainty
+is a first-order approximation. Derivatives of shared samples are added across
+segments before their squares are summed. The bias is the exact expected power
+of the noise alone, including constant detrending. It is returned, not subtracted.
+Degrees of freedom are `tr(A)^2 / tr(A*A)` for the quadratic power matrix `A`.
+They describe independent white Gaussian input samples, including overlap and
+finite-window real/imaginary correlations. A zero filter returns zero degrees.
+They do not estimate the spectrum's uncertainty for arbitrary colored input.
+
+Power has the same bits as `welch`. Zero `std_dev` gives zero uncertainty and
+bias. Each output needs `n/2 + 1` entries. `scratch` needs `x.len() + 2*n` entries and the table of sine and cosine values: `2 * n` more for `f64`, `6 * n` more for `f32`.
+Extra output and scratch entries are unchanged. Frequencies and segments follow
+`welch`. The direct Fourier method uses no allocation.
+
+**Use**
+It is the error-carrying form of `welch`(fn@crate::welch). For the same idea with tapers, see `multitaper_u`(fn@crate::multitaper_u). The error comes by [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**Errors and range**
+The input errors of `welch` apply. Invalid `std_dev` length, negative values,
+or non-finite values name `std_dev`. Short uncertainty buffers name their field.
+A short workspace names `scratch`. Input errors leave outputs unchanged.
+Size arithmetic or a non-finite result gives `Error::Overflow`; outputs may
+then be partial. At most `u32::MAX` complete segments are supported.
+
+Density, its standard uncertainty and bias have sample unit squared per unit rate. Spectrum omits per unit rate. Degrees of freedom have no unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.
+
+### Contract cosine_window
+
+Location: `src/window.rs:83`. Example: `cosine_window` doctest.
+
+Fills a buffer with a window made from a short sum of cosines, such as the Hann or the Hamming window. Use it to get the `window` argument of `welch`(fn@crate::welch) or `stft`(fn@crate::stft).
+
+Writes the window with `out.len()` points: `sum over j of (-1)^j a_j cos(2 pi j i / m)`, where
+`m` is `out.len() - 1` for the symmetric form and `out.len()` for the periodic form.
+
+A window of one point is 1. The two halves have the same bits.
+
+**Use**
+Measure the window with `coherent_gain`(fn@crate::coherent_gain) and `noise_bandwidth`(fn@crate::noise_bandwidth). For a window with a tunable side-lobe level, use `kaiser`(fn@crate::kaiser). See also the [window function](https://en.wikipedia.org/wiki/Window_function) article.
+
+**Errors and range**
+`Error::Length` when `out` is empty or has more than `2^32 - 1` items.
+
+Window weights have no unit.
+
+For f32, input rounding is retained and outputs are rounded to f32.
+The f64 form retains f64 precision. Buffer sizes follow the rules above.

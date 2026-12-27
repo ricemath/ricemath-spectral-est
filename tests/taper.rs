@@ -12,7 +12,7 @@ fn replay<T: Float>() {
         let mut out = vec![T::ZERO; n];
         kaiser(beta, &mut out).unwrap();
         for (got, want) in out.iter().zip(common::list::<f64>(row.value)) {
-            close(*got, want, row.scale.parse().unwrap(), 128.0);
+            close(*got, want, row.scale.parse().unwrap(), 8.0);
         }
     }
     for function in ["dpss", "dpss_ratios"] {

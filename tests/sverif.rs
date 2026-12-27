@@ -204,12 +204,13 @@ fn polars<T: Float>() {
         };
         let r = polar(Complex::new(a[0], a[1]), v).unwrap();
         let got = [r.amplitude, r.amplitude_std_dev, r.phase, r.phase_std_dev];
-        let bound = if eps::<T>() < 1e-10 {
-            1e-14 * 8.0
+        if eps::<T>() < 1e-10 {
+            for (value, expected) in got.iter().zip(&p.oracle) {
+                assert!((value.to_f64() - expected).abs() <= 1e-14 * (1.0 + expected.abs()));
+            }
         } else {
-            64.0 * eps::<T>() * 8.0
-        };
-        compare(&p, &got, bound);
+            compare(&p, &got, 64.0 * eps::<T>() * 8.0);
+        }
     }
 }
 
@@ -1206,7 +1207,10 @@ fn f6_complete_public_names_are_listed() {
             ("README.md", include_str!("../README.md")),
             ("CHANGELOG.md", include_str!("../CHANGELOG.md")),
         ] {
-            assert!(text.contains(&format!("`{name}`")), "F6: {path} lacks {name}");
+            assert!(
+                text.contains(&format!("`{name}`")),
+                "F6: {path} lacks {name}"
+            );
         }
     }
 }
@@ -1220,7 +1224,121 @@ fn documentation_audit_covers_every_public_function() {
             "F4: no contract and oracle audit for {name}"
         );
     }
-    for heading in ["Units", "Range", "f32", "Errors", "Output", "Example", "Source", "Oracle"] {
-        assert!(report.contains(heading), "F4: missing audit field {heading}");
+    for heading in [
+        "Units", "Range", "f32", "Errors", "Output", "Example", "Source", "Oracle",
+    ] {
+        assert!(
+            report.contains(heading),
+            "F4: missing audit field {heading}"
+        );
     }
+}
+
+/// Independent closed forms fill routes that formerly had only closure tests.
+#[test]
+fn audit_definition_oracles() {
+    use ricemath_spectral_est::drw::{bending_power_law, broken_power_law};
+    use ricemath_spectral_est::istft;
+    use ricemath_spectral_est::lightcurve::{
+        Interpolate, correlation_interval, discrete_correlation, excess_variance,
+        interpolated_cross_correlation,
+    };
+
+    // The two model definitions in spec/drw.yaml, evaluated without the crate's helpers.
+    for frequency in [0.5_f64, 1.0, 2.0, 4.0] {
+        let ratio = frequency / 2.0;
+        let bend = 3.0 / (1.0 + ratio * ratio);
+        let broken = if ratio <= 1.0 {
+            3.0
+        } else {
+            3.0 / (ratio * ratio)
+        };
+        assert_eq!(
+            bending_power_law(frequency, 3.0, 2.0, 0.0, 2.0).unwrap(),
+            bend
+        );
+        assert_eq!(
+            broken_power_law(frequency, 3.0, 2.0, 0.0, 2.0).unwrap(),
+            broken
+        );
+    }
+    let from_drive = DampedRandomWalk::from_driving_amplitude(2.0_f64, 8.0).unwrap();
+    assert_eq!(from_drive.std_dev, 2.0 * (8.0_f64 / 2.0).sqrt());
+    let from_sf = DampedRandomWalk::from_sf_infinity(2.0_f64, 8.0).unwrap();
+    assert_eq!(from_sf.std_dev, 2.0 / 2.0_f64.sqrt());
+
+    // Inverse DFT of a DC-only spectrum, from the normalization in spec/stft.yaml.
+    let mut out = [0.0; 4];
+    istft(
+        &[Complex::new(8.0, 0.0), Complex::ZERO, Complex::ZERO],
+        &[1.0; 4],
+        4,
+        &mut out,
+        &mut [Complex::ZERO; 8],
+    )
+    .unwrap();
+    assert_eq!(out, [8.0 / 4.0; 4]);
+
+    let t = [0.0, 1.0, 2.0, 3.0];
+    let a = [1.0_f64, 3.0, 2.0, 6.0];
+    let b = [2.0_f64, 1.0, 5.0, 4.0];
+    let mean_a = a.iter().sum::<f64>() / 4.0;
+    let mean_b = b.iter().sum::<f64>() / 4.0;
+    let sum_a = a.iter().map(|v| (v - mean_a).powi(2)).sum::<f64>();
+    let sum_b = b.iter().map(|v| (v - mean_b).powi(2)).sum::<f64>();
+    let products: Vec<f64> = a
+        .iter()
+        .zip(b)
+        .map(|(x, y)| (x - mean_a) * (y - mean_b) / (sum_a * sum_b).sqrt())
+        .collect();
+    let pearson = products.iter().sum::<f64>();
+    let (mut r, mut pairs) = ([0.0], [0_usize]);
+    interpolated_cross_correlation(
+        &t,
+        &a,
+        &t,
+        &b,
+        &[0.0],
+        Interpolate::Both,
+        3,
+        &mut r,
+        &mut pairs,
+    )
+    .unwrap();
+    assert!((r[0] - pearson).abs() <= 8.0 * f64::EPSILON);
+    assert_eq!(pairs[0], a.len());
+    let (mut err, mut counts) = ([0.0], [0_u64]);
+    discrete_correlation(
+        &t,
+        &a,
+        &[0.0],
+        &t,
+        &b,
+        &[0.0],
+        &[-0.5, 0.5],
+        &mut r,
+        &mut err,
+        &mut counts,
+        &mut [0.0; 2],
+    )
+    .unwrap();
+    let error = (products
+        .iter()
+        .map(|v| (4.0 * v - pearson).powi(2))
+        .sum::<f64>()
+        / (4.0 * 3.0))
+        .sqrt();
+    assert!((r[0] - pearson).abs() <= 8.0 * f64::EPSILON);
+    assert!((err[0] - error).abs() <= 8.0 * f64::EPSILON);
+    assert_eq!(counts[0], 4);
+    let excess = excess_variance(&a, &[0.0]).unwrap();
+    assert!((excess.variance - sum_a / 3.0).abs() <= 8.0 * f64::EPSILON);
+    assert!((excess.normalized - sum_a / (3.0 * mean_a * mean_a)).abs() <= 8.0 * f64::EPSILON);
+    // At r=0 the Alexander series in spec/lightcurve.yaml has zbar=0.
+    let n = 10.0_f64;
+    let sz =
+        ((1.0 + 4.0 / (4.0 * (n - 1.0)) + 22.0 / (6.0 * (n - 1.0).powi(2))) / (n - 1.0)).sqrt();
+    let interval = correlation_interval(0.0_f64, 10).unwrap();
+    assert!((interval.lower_error - sz.tanh()).abs() <= 8.0 * f64::EPSILON);
+    assert!((interval.upper_error - sz.tanh()).abs() <= 8.0 * f64::EPSILON);
 }
