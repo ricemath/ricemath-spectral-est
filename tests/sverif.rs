@@ -1134,3 +1134,11 @@ fn fresh_window_figures_f64() {
 fn fresh_window_figures_f32() {
     window_figures::<f32>();
 }
+
+#[test]
+#[ignore = "F6: README and CHANGELOG omit the public drw_covariance function"]
+fn f6_readme_and_changelog_list_the_public_drw_covariance() {
+    for text in [include_str!("../README.md"), include_str!("../CHANGELOG.md")] {
+        assert!(text.contains("drw_covariance"), "F6: missing drw_covariance");
+    }
+}
