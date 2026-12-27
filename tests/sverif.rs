@@ -1157,3 +1157,103 @@ fn f6_complex_constructor_has_a_doc_example() {
         "F6: Complex::new has no doc example"
     );
 }
+
+// Given neighbouring lengths, both transform routes must have fresh oracle inputs.
+#[test]
+fn r2_neighbouring_lengths_have_oracles() {
+    for n in [127, 128, 129] {
+        assert!(points("stft").iter().any(|p| p.args[0] == n.to_string()));
+        assert!(points("analytic_signal").iter().any(|p| floats::<f64>(p.args[0]).len() == n));
+    }
+}
+
+#[cfg(test)]
+fn r2_named<T: core::fmt::Debug>(result: Result<T, Error>, name: &str) {
+    match result.unwrap_err() {
+        Error::InvalidInput { name: got, .. } | Error::Length { name: got, .. } => assert_eq!(got, name),
+        error => panic!("expected {name}, got {error:?}"),
+    }
+}
+
+#[cfg(test)]
+fn r2_taper_limits<T: Float>(tiny: T, largest: T) {
+    let seven = T::from_f64(7.0);
+    for beta in [T::ZERO, tiny, T::from_f64(600.0), T::from_f64(601.0), largest] {
+        for n in [1, 2, 3, 8, 9] {
+            let mut out = vec![seven; n];
+            kaiser(beta, &mut out).unwrap();
+            assert!(out.iter().all(|v| v.is_finite() && *v >= T::ZERO && *v <= T::ONE));
+            assert_eq!(out, out.iter().copied().rev().collect::<Vec<_>>());
+            if n % 2 == 1 { assert_eq!(out[n / 2], T::ONE); }
+        }
+    }
+    for bad in [-1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let mut out = [seven; 4];
+        r2_named(kaiser(T::from_f64(bad), &mut out), "beta");
+        assert_eq!(out, [seven; 4]);
+    }
+    r2_named(kaiser(T::ZERO, &mut []), "out");
+    for w in [vec![], vec![T::from_f64(f64::NAN)], vec![T::from_f64(f64::INFINITY)], vec![T::from_f64(f64::NEG_INFINITY)]] {
+        r2_named(coherent_gain(&w), "window");
+        r2_named(noise_bandwidth(&w), "window");
+    }
+    for w in [[T::ZERO; 2], [T::ONE, -T::ONE]] {
+        r2_named(noise_bandwidth(&w), "window");
+        assert_eq!(coherent_gain(&w).unwrap(), T::ZERO);
+    }
+    for value in [tiny, largest, -largest] {
+        assert_eq!(coherent_gain(&[value; 3]).unwrap(), value);
+        assert_eq!(noise_bandwidth(&[value; 3]).unwrap(), T::ONE);
+    }
+    // A residual subnormal sum makes the exact bandwidth exceed either output type.
+    assert!(matches!(noise_bandwidth(&[T::ONE, -T::ONE, tiny]), Err(Error::Overflow { function: "noise_bandwidth" })));
+}
+
+#[cfg(test)]
+fn r2_dpss_limits<T: Float>(tiny: T) {
+    let seven = T::from_f64(7.0);
+    for (count, len, half, ratios_len, work_len, name) in [
+        (0, 8, 1.0, 2, 24, "count"), (1, 0, 1.0, 2, 24, "out"),
+        (3, 8, 1.0, 3, 24, "out"), (3, 6, 0.5, 3, 24, "count"),
+        (2, 8, 1.0, 1, 12, "ratios"), (2, 8, 1.0, 2, 11, "work"),
+        (2, 8, 0.0, 2, 12, "half_bandwidth"), (2, 8, -1.0, 2, 12, "half_bandwidth"),
+        (2, 8, 2.0, 2, 12, "half_bandwidth"), (2, 8, f64::MAX, 2, 12, "half_bandwidth"),
+        (2, 8, f64::NAN, 2, 12, "half_bandwidth"), (2, 8, f64::INFINITY, 2, 12, "half_bandwidth"),
+        (2, 8, f64::NEG_INFINITY, 2, 12, "half_bandwidth"),
+    ] {
+        let (mut out, mut ratios, mut work) = (vec![seven; len], vec![seven; ratios_len], vec![7.0; work_len]);
+        r2_named(dpss(T::from_f64(half), count, &mut out, &mut ratios, &mut work), name);
+        assert!(out.iter().chain(&ratios).all(|v| *v == seven));
+        assert!(work.iter().all(|v| *v == 7.0));
+    }
+    for n in [1, 2, 7, 16] {
+        let size = f64::from(u32::try_from(n).unwrap());
+        for half in [tiny, T::from_f64(size * (0.5 - eps::<T>()))] {
+            for count in [1, n] {
+                let (mut out, mut ratios, mut work) = (vec![T::ZERO; n * count], vec![seven; count + 1], vec![7.0; 3 * n + 1]);
+                dpss(half, count, &mut out, &mut ratios, &mut work).unwrap();
+                assert_eq!(ratios[count], seven);
+                assert_eq!(work[3 * n], 7.0);
+                assert!(ratios[..count].iter().all(|r| r.is_finite() && *r >= T::ZERO && *r <= T::ONE));
+                for (i, a) in out.chunks_exact(n).enumerate() {
+                    for (j, b) in out.chunks_exact(n).enumerate() {
+                        let dot: f64 = a.iter().zip(b).map(|(x, y)| x.to_f64() * y.to_f64()).sum();
+                        assert!((dot - f64::from(i == j)).abs() <= 64.0 * eps::<T>());
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn r2_taper_boundaries_f64() {
+    r2_taper_limits(f64::from_bits(1), f64::MAX);
+    r2_dpss_limits(f64::from_bits(1));
+}
+
+#[test]
+fn r2_taper_boundaries_f32() {
+    r2_taper_limits(f32::from_bits(1), f32::MAX);
+    r2_dpss_limits(f32::from_bits(1));
+}
