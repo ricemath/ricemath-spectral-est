@@ -107,7 +107,7 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D5.16 | yes | task text: absent bindings are not findings; F3 is open for the owner to drop if a row adds the cgo functions |
 | D6.1 | SKIPPED | Recheck: RUSTDOCFLAGS="-D missing_docs -D warnings" cargo doc --offline --no-deps passes. This proves doc presence, not units/ranges/citations/f32 rules on every public item. F4. |
 | D6.2 | SKIPPED | Recheck: cargo doc passes and the module f32 tests pass. Neither command proves the text of every per-function f32 rule. That item audit remains incomplete. F4. |
-| D6.3 | yes | Recheck: cargo test --offline --doc passes all 52 examples, including all public function names and stream/DRW constructors. |
+| D6.3 | no | F6: cargo test --offline --doc passes 52 examples, but src/complex.rs::Complex::new has no example. f6_complex_constructor_has_a_doc_example fails with that reason and remains ignored. Passing doctests alone do not prove per-function coverage. |
 | D6.4 | SKIPPED | Recheck: cargo doc and error-preservation tests pass. A per-item comparison of errors and output guarantees in every doc comment remains incomplete. F4. |
 | D6.5 | yes | `python3 -I tools/bibliography.py --check` -> bibliography: ok |
 | D6.6 | SKIPPED | Recheck: bibliography --check passes; docs/sources has only the CI template files. The registered papers are not retained, so the per-formula source-text audit remains unavailable offline. F4. |
@@ -133,12 +133,12 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | F3 | closed (was C) | D5.10 | f3_cgo_binds_the_functions_of_pure_go passes for the complete name list and F32 twins. The cgo fixture, value and error-parity tests also run in the gate. |
 | F4 | B (open) | all SKIPPED | Rechecked the available tools, regenerated fresh oracle points, read the module tests and ran them. The remaining gaps are explicit in each SKIPPED row. These are missing proofs, without a known failing numerical test. No ignored test is assigned to F4. |
 | F5 | closed (was B) | D1.9 | PLAN.md Functions lists correlation_interval as implemented and says C, wasm, Go and Python bind drw/lightcurve. The stale wording is gone on the assigned base. |
-| F6 | B (open) | D6.7 | README.md and CHANGELOG.md omit public names, including drw_covariance. The new reproducer fails in less than 0.01 seconds and remains ignored with reason F6. No product code or document list was repaired in this row. |
+| F6 | B (open) | D6.3, D6.7 | README.md and CHANGELOG.md omit drw_covariance, among other public names. Complex::new has no doc example. Both f6_ reproducers fail in less than 0.01 seconds and remain ignored with reason F6. No product code or public lists were repaired. |
 
 ## Commands and fresh points
 
 The assigned base is 07b975e914e103e9768aa061925dc36ca84acf4c. The focused command is `cargo test --offline --test sverif`.
-Before the new checks: 44 passed, 0 failed, 0 ignored. After generation: 46 active tests pass. F6 is the only ignored test.
+Before the new checks: 44 passed, 0 failed, 0 ignored. After generation: 46 active tests pass. The two F6 reproducers are the only ignored tests.
 The module command adds `--test drw --test frames --test lightcurve --test cross --test uneven --test tone --test taper --test welch --test multitaper`: 141 tests pass in total, including the 46 SVERIF tests.
 `cargo test --offline --test sverif f6_readme_and_changelog_list_the_public_drw_covariance -- --ignored` fails with `F6: missing drw_covariance`. This is the open documentation finding, not a numerical failure.
 
