@@ -19,3 +19,4 @@ Fortran and COBOL replay passed for all C exports in both precisions. The full g
 Java replay and coverage passed. Rust workspace tests now run; cross, DRW and light-curve tests have passed.
 Rust workspace and documentation tests passed, including enabled F3. The gate is testing the unpacked crate next.
 All 183 unpacked-crate tests passed. Validation-report comparison and Python binding replay passed. The no_std host test run is in progress.
+The no_std host run passed. Excel and Perl checks passed. The gate has reached C#.
