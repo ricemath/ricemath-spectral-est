@@ -102,7 +102,7 @@ def fixture_keys() -> set:
 KNOWN = fixture_keys()
 
 
-def add(name: str, args: list[Any], oracle: object, upstream: object = None) -> None:
+def add(name: str, args: list[Any], oracle: Any, upstream: Any = None) -> None:
     """Add a row unless its inputs are in the fixtures."""
     texts = [text(a) for a in args]
     if (name, key_of(texts)) in KNOWN:
