@@ -55,8 +55,9 @@ func agreeWith(t *testing.T, label string, got, want []float64) {
 	for _, w := range want {
 		scale = math.Max(scale, math.Abs(w))
 	}
-	for i, w := range want {
-		g := got[i] //nolint:gosec // the lengths are equal: checked above
+	n := min(len(got), len(want))
+	for i, g := range got[:n] {
+		w := want[:n][i]
 		if math.Abs(g-w) > freshTolerance*scale {
 			t.Errorf("%s[%d]: %v != %v", label, i, g, w)
 		}
