@@ -13,6 +13,7 @@ use std::process::Command;
 mod tool_present;
 use tool_present::tool_present;
 
+#[cfg(test)]
 fn error_json(name: &str, e: Error) -> String {
     match e {
         Error::InvalidInput { name: arg, reason } => {
@@ -27,6 +28,7 @@ fn error_json(name: &str, e: Error) -> String {
     }
 }
 
+#[cfg(test)]
 fn pair_json(name: &str, v: (f64, f64)) -> String {
     format!(
         "\"{name}\":[\"{:016x}\",\"{:016x}\"]",
@@ -35,12 +37,9 @@ fn pair_json(name: &str, v: (f64, f64)) -> String {
     )
 }
 
-#[test]
-fn node_agrees_on_fresh_points_errors_and_drw_uncertainty() {
-    let walk = DampedRandomWalk {
-        std_dev: 1.5,
-        tau: 2.0,
-    };
+/// The Rust errors of the calls that `binding.mjs` repeats, as a JSON object body.
+#[cfg(test)]
+fn errors_json() -> String {
     let bad_walk = DampedRandomWalk {
         std_dev: 0.0,
         tau: 1.0,
@@ -58,22 +57,19 @@ fn node_agrees_on_fresh_points_errors_and_drw_uncertainty() {
         detrend: Detrend::Constant,
         scaling: Scaling::Density,
     };
-    let mut p = [0.0; 4];
-    let mut s = [0.0; 16];
+    let (mut p, mut s) = ([0.0; 4], [0.0; 16]);
+    let nan = ComplexVariance {
+        re: 1.0,
+        im: 1.0,
+        covariance: 0.0,
+    };
+    let x = [1.0, 2.0, 3.0, 4.0];
     let errors = [
         error_json("kaiserBeta", kaiser(-1.0, &mut [0.0; 3]).unwrap_err()),
         error_json("kaiserLength", kaiser(1.0, &mut []).unwrap_err()),
         error_json(
             "polarValue",
-            polar(
-                Complex::new(f64::NAN, 0.0),
-                ComplexVariance {
-                    re: 1.0,
-                    im: 1.0,
-                    covariance: 0.0,
-                },
-            )
-            .unwrap_err(),
+            polar(Complex::new(f64::NAN, 0.0), nan).unwrap_err(),
         ),
         error_json(
             "falseAlarmPower",
@@ -86,12 +82,12 @@ fn node_agrees_on_fresh_points_errors_and_drw_uncertainty() {
         ),
         error_json(
             "welchOverlap",
-            welch(&[1.0, 2.0, 3.0, 4.0], 1.0, &[1.0, 1.0], w, &mut p, &mut s).unwrap_err(),
+            welch(&x, 1.0, &[1.0, 1.0], w, &mut p, &mut s).unwrap_err(),
         ),
         error_json(
             "welchLength",
             welch(
-                &[1.0, 2.0, 3.0, 4.0],
+                &x,
                 1.0,
                 &[1.0; 6],
                 WelchOptions { overlap: 0, ..w },
@@ -101,8 +97,16 @@ fn node_agrees_on_fresh_points_errors_and_drw_uncertainty() {
             .unwrap_err(),
         ),
     ];
-    let mut json = String::from("{\"errors\":{");
-    json.push_str(&errors.join(","));
+    errors.join(",")
+}
+
+#[test]
+fn node_agrees_on_fresh_points_errors_and_drw_uncertainty() {
+    let walk = DampedRandomWalk {
+        std_dev: 1.5,
+        tau: 2.0,
+    };
+    let mut json = format!("{{\"errors\":{{{}", errors_json());
     let _ = write!(
         json,
         "}},\"drw\":{{{},{},{}}}}}",
