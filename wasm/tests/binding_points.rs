@@ -1,13 +1,12 @@
 //! D5.6, D5.14, D5.15: Node checks shared fresh points, error kinds and the damped random walk
 //! uncertainty against the Rust results. The gate builds `wasm/js/ricemath_spectral_est.wasm` first.
 use core::fmt::Write as _;
-use ricemath_spectral_est::{
-    Complex, ComplexVariance, Detrend, Error, LombScargle, Scaling, WelchOptions,
-    false_alarm_probability,
-    kaiser, polar, welch,
-};
 use ricemath_spectral_est::drw::{
     DampedRandomWalk, drw_covariance_u, drw_power, drw_power_u, drw_structure_function_u,
+};
+use ricemath_spectral_est::{
+    Complex, ComplexVariance, Detrend, Error, LombScargle, Scaling, WelchOptions,
+    false_alarm_probability, kaiser, polar, welch,
 };
 use std::process::Command;
 #[path = "../../tests/tool_present/mod.rs"]
@@ -17,7 +16,9 @@ use tool_present::tool_present;
 fn error_json(name: &str, e: Error) -> String {
     match e {
         Error::InvalidInput { name: arg, reason } => {
-            format!("\"{name}\":{{\"kind\":\"input\",\"argument\":\"{arg}\",\"reason\":\"{reason}\"}}")
+            format!(
+                "\"{name}\":{{\"kind\":\"input\",\"argument\":\"{arg}\",\"reason\":\"{reason}\"}}"
+            )
         }
         Error::Length { name: arg, .. } => {
             format!("\"{name}\":{{\"kind\":\"length\",\"argument\":\"{arg}\",\"reason\":null}}")
@@ -27,7 +28,11 @@ fn error_json(name: &str, e: Error) -> String {
 }
 
 fn pair_json(name: &str, v: (f64, f64)) -> String {
-    format!("\"{name}\":[\"{:016x}\",\"{:016x}\"]", v.0.to_bits(), v.1.to_bits())
+    format!(
+        "\"{name}\":[\"{:016x}\",\"{:016x}\"]",
+        v.0.to_bits(),
+        v.1.to_bits()
+    )
 }
 
 #[test]
@@ -70,9 +75,15 @@ fn node_agrees_on_fresh_points_errors_and_drw_uncertainty() {
             )
             .unwrap_err(),
         ),
-        error_json("falseAlarmPower", false_alarm_probability(1.5, 20, o).unwrap_err()),
+        error_json(
+            "falseAlarmPower",
+            false_alarm_probability(1.5, 20, o).unwrap_err(),
+        ),
         error_json("drwPowerWalk", drw_power(0.1, bad_walk).unwrap_err()),
-        error_json("drwPowerUStdDev", drw_power_u(0.1, good, -1.0, 0.1).unwrap_err()),
+        error_json(
+            "drwPowerUStdDev",
+            drw_power_u(0.1, good, -1.0, 0.1).unwrap_err(),
+        ),
         error_json(
             "welchOverlap",
             welch(&[1.0, 2.0, 3.0, 4.0], 1.0, &[1.0, 1.0], w, &mut p, &mut s).unwrap_err(),
@@ -95,7 +106,10 @@ fn node_agrees_on_fresh_points_errors_and_drw_uncertainty() {
     let _ = write!(
         json,
         "}},\"drw\":{{{},{},{}}}}}",
-        pair_json("covariance", drw_covariance_u(0.75, walk, 0.125, 0.25).unwrap()),
+        pair_json(
+            "covariance",
+            drw_covariance_u(0.75, walk, 0.125, 0.25).unwrap()
+        ),
         pair_json(
             "structure",
             drw_structure_function_u(0.75, walk, 0.125, 0.25).unwrap()
