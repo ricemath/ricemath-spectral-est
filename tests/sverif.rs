@@ -1175,7 +1175,7 @@ fn r2_neighbouring_lengths_have_oracles() {
 fn r2_named<T: core::fmt::Debug>(result: Result<T, Error>, name: &str) {
     match result.unwrap_err() {
         Error::InvalidInput { name: got, .. } | Error::Length { name: got, .. } => {
-            assert_eq!(got, name)
+            assert_eq!(got, name);
         }
         error => panic!("expected {name}, got {error:?}"),
     }
@@ -1264,7 +1264,7 @@ fn r2_dpss_limits<T: Float>(tiny: T) {
             name,
         );
         assert!(out.iter().chain(&ratios).all(|v| *v == seven));
-        assert!(work.iter().all(|v| *v == 7.0));
+        assert_eq!(work, vec![7.0; work_len]);
     }
     for n in [1, 2, 7, 16] {
         let size = f64::from(u32::try_from(n).unwrap());
@@ -1393,57 +1393,64 @@ fn r2_frame_closure<T: Float>() {
         }
         let mut analytic = vec![Complex::ZERO; length];
         analytic_signal(&x, &mut analytic, &mut scratch).unwrap();
-        for sigma in [T::ZERO, T::from_f64(0.25)] {
-            let mut values = vec![Complex::ZERO; bins];
-            let mut broadcast = vec![ComplexVariance::ZERO; bins];
-            let mut array = vec![ComplexVariance::ZERO; bins];
-            assert_eq!(
-                stft_u(
-                    &x,
-                    &[sigma],
-                    &window,
-                    hop,
-                    &mut values,
-                    &mut broadcast,
-                    &mut scratch
-                )
-                .unwrap(),
-                4
-            );
-            r2_same_bits(&values, &plain);
+        r2_frame_uncertainties(&x, &window, hop, &plain, &analytic, &mut scratch);
+    }
+}
+
+#[cfg(test)]
+fn r2_frame_uncertainties<T: Float>(
+    x: &[T],
+    window: &[T],
+    hop: usize,
+    plain: &[Complex<T>],
+    analytic: &[Complex<T>],
+    scratch: &mut [Complex<T>],
+) {
+    let bins = plain.len();
+    let length = x.len();
+    for sigma in [T::ZERO, T::from_f64(0.25)] {
+        let mut values = vec![Complex::ZERO; bins];
+        let mut broadcast = vec![ComplexVariance::ZERO; bins];
+        let mut array = vec![ComplexVariance::ZERO; bins];
+        assert_eq!(
             stft_u(
-                &x,
-                &vec![sigma; length],
-                &window,
+                x,
+                &[sigma],
+                window,
                 hop,
                 &mut values,
-                &mut array,
-                &mut scratch,
+                &mut broadcast,
+                scratch
             )
-            .unwrap();
-            r2_same_bits(&values, &plain);
-            assert_eq!(broadcast, array);
-            if sigma == T::ZERO {
-                assert_eq!(broadcast, vec![ComplexVariance::ZERO; bins]);
-            }
-            let mut values = vec![Complex::ZERO; length];
-            let mut broadcast = vec![ComplexVariance::ZERO; length];
-            let mut array = vec![ComplexVariance::ZERO; length];
-            analytic_signal_u(&x, &[sigma], &mut values, &mut broadcast, &mut scratch).unwrap();
-            r2_same_bits(&values, &analytic);
-            analytic_signal_u(
-                &x,
-                &vec![sigma; length],
-                &mut values,
-                &mut array,
-                &mut scratch,
-            )
-            .unwrap();
-            r2_same_bits(&values, &analytic);
-            assert_eq!(broadcast, array);
-            if sigma == T::ZERO {
-                assert_eq!(broadcast, vec![ComplexVariance::ZERO; length]);
-            }
+            .unwrap(),
+            4
+        );
+        r2_same_bits(&values, plain);
+        stft_u(
+            x,
+            &vec![sigma; length],
+            window,
+            hop,
+            &mut values,
+            &mut array,
+            scratch,
+        )
+        .unwrap();
+        r2_same_bits(&values, plain);
+        assert_eq!(broadcast, array);
+        if sigma == T::ZERO {
+            assert_eq!(broadcast, vec![ComplexVariance::ZERO; bins]);
+        }
+        let mut values = vec![Complex::ZERO; length];
+        let mut broadcast = vec![ComplexVariance::ZERO; length];
+        let mut array = vec![ComplexVariance::ZERO; length];
+        analytic_signal_u(x, &[sigma], &mut values, &mut broadcast, scratch).unwrap();
+        r2_same_bits(&values, analytic);
+        analytic_signal_u(x, &vec![sigma; length], &mut values, &mut array, scratch).unwrap();
+        r2_same_bits(&values, analytic);
+        assert_eq!(broadcast, array);
+        if sigma == T::ZERO {
+            assert_eq!(broadcast, vec![ComplexVariance::ZERO; length]);
         }
     }
 }
@@ -1484,52 +1491,7 @@ fn r2_frame_limits<T: Float>(tiny: T, largest: T) {
             "scratch",
         );
         assert_eq!(out, vec![marker; n + 1]);
-        let mut variance = vec![ComplexVariance::ZERO; n + 1];
-        r2_named(
-            stft_u(&x, &[one], &window, 1, &mut out, &mut [], &mut scratch),
-            "variance",
-        );
-        r2_named(
-            analytic_signal_u(&x, &[one], &mut out, &mut [], &mut scratch),
-            "variance",
-        );
-        r2_named(
-            analytic_signal_u(
-                &x,
-                &[one],
-                &mut out,
-                &mut variance,
-                &mut scratch[..3 * n - 1],
-            ),
-            "scratch",
-        );
-        for noise in [
-            vec![],
-            vec![one; n + 1],
-            vec![-one],
-            vec![T::from_f64(f64::NAN)],
-            vec![T::from_f64(f64::INFINITY)],
-            vec![T::from_f64(f64::NEG_INFINITY)],
-        ] {
-            r2_named(
-                stft_u(
-                    &x,
-                    &noise,
-                    &window,
-                    1,
-                    &mut out,
-                    &mut variance,
-                    &mut scratch,
-                ),
-                "std_dev",
-            );
-            r2_named(
-                analytic_signal_u(&x, &noise, &mut out, &mut variance, &mut scratch),
-                "std_dev",
-            );
-        }
-        assert_eq!(out, vec![marker; n + 1]);
-        assert_eq!(variance, vec![ComplexVariance::ZERO; n + 1]);
+        r2_frame_noise_limits(&x, &window, &mut out, &mut scratch, marker);
         // An arbitrarily large hop is valid for a single whole frame.
         assert_eq!(
             stft(&x, &window, usize::MAX, &mut out, &mut scratch).unwrap(),
@@ -1589,6 +1551,50 @@ fn r2_frame_limits<T: Float>(tiny: T, largest: T) {
     }
     r2_frame_nonfinite::<T>();
     r2_frame_overflow(tiny, largest);
+}
+
+#[cfg(test)]
+fn r2_frame_noise_limits<T: Float>(
+    x: &[T],
+    window: &[T],
+    out: &mut [Complex<T>],
+    scratch: &mut [Complex<T>],
+    marker: Complex<T>,
+) {
+    let n = x.len();
+    let one = T::ONE;
+    let mut variance = vec![ComplexVariance::ZERO; n + 1];
+    r2_named(
+        stft_u(x, &[one], window, 1, out, &mut [], scratch),
+        "variance",
+    );
+    r2_named(
+        analytic_signal_u(x, &[one], out, &mut [], scratch),
+        "variance",
+    );
+    r2_named(
+        analytic_signal_u(x, &[one], out, &mut variance, &mut scratch[..3 * n - 1]),
+        "scratch",
+    );
+    for noise in [
+        vec![],
+        vec![one; n + 1],
+        vec![-one],
+        vec![T::from_f64(f64::NAN)],
+        vec![T::from_f64(f64::INFINITY)],
+        vec![T::from_f64(f64::NEG_INFINITY)],
+    ] {
+        r2_named(
+            stft_u(x, &noise, window, 1, out, &mut variance, scratch),
+            "std_dev",
+        );
+        r2_named(
+            analytic_signal_u(x, &noise, out, &mut variance, scratch),
+            "std_dev",
+        );
+    }
+    assert_eq!(out, vec![marker; n + 1]);
+    assert_eq!(variance, vec![ComplexVariance::ZERO; n + 1]);
 }
 
 #[cfg(test)]
