@@ -1733,3 +1733,8 @@ The package archive was checked to contain the embedded-input version before thi
 Only build output was cleared. The gate command and package checks were not changed.
 The fresh unpacked-crate run passed all 212 tests. The later Go lint check also needs `XDG_CACHE_HOME="$PWD/target/sverif-cache"` because the default cache is read-only.
 The final command sets both XDG_CACHE_HOME and npm_config_cache. These are environment overrides only.
+
+Session-limit status: the documentation and test work is complete. The task-specific 54 SVERIF tests, 54 doctests and fresh 212 package tests passed.
+Go build, vet, format, static analysis and race tests passed with the writable cache settings.
+The continuous gate retry was still running at the session limit. A full `tools/gate.sh` exit 0 and final `GATE GREEN` are not claimed for this audit run.
+Run the gate with both cache overrides stated above to complete that verification.
