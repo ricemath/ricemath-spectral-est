@@ -1921,6 +1921,13 @@ The core table has 160 rows, cross has 96, and DRW has 58 including SplitMix.
 The header audit counts 317 lines because it also counts the three headers.
 These counts do not establish every precision or every zero-bin comparison.
 
-The full gate result will be recorded after the current run completes.
+The required gate command used TMPDIR under target/sverif-tmp and local caches.
+It stopped at the unpacked-crate test. Cargo treated that crate as a member of
+the outer workspace. This is the same setup failure recorded in Recheck 1.
+The retry uses `SVERIF_PACKAGE_TMP=$(mktemp -d -t spectralest-sverif-recheck-XXXXXXXX)`
+and `TMPDIR="$SVERIF_PACKAGE_TMP" XDG_CACHE_HOME="$PWD/target/sverif-cache" npm_config_cache="$PWD/target/sverif-cache/npm" bash tools/gate.sh`.
+This changes only process environment and temporary build output.
+No workspace manifest or repository configuration was changed.
+The full gate result will be recorded after the retry completes.
 
 SVERIF: B 2026-12-27 0a90b0a2c15df86aa18d2d8eec98825a02b6bd42
