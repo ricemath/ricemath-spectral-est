@@ -1448,7 +1448,7 @@ fn f4_d3_3_d1_13_both_types_and_extreme_inputs_return_results_or_named_errors() 
             &mut vec![T::ZERO; 8 * n],
         );
         match r {
-            Ok(_) => assert!(q.iter().all(|v| !v.to_f64().is_nan())),
+            Ok(()) => assert!(q.iter().all(|v| !v.to_f64().is_nan())),
             Err(e) => assert!(matches!(e, Error::Overflow { .. }), "{e:?}"),
         }
         // Smallest positive values give finite output.
