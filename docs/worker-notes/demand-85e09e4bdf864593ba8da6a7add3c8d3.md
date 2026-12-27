@@ -9,3 +9,4 @@ Gate passed R, Fortran, and COBOL replay checks; Java checks are running. Final 
 Strict rustdoc passes. Conflict markers are absent, and the fixture/common/oracle diff against the declared base is empty. Workspace gate tests are compiling.
 Workspace tests are passing through numerical modules. No new failure or code change; continue the declared gate through package and language checks.
 Workspace numerical checks and binding replay pass, including the 73-test audit in 0.81 s. Continue package verification and remaining language checks.
+The unpacked crate passes all 231 tests without Python, Node, or Git. Workspace tests and doctests pass; gate continues with replay and no_std checks.
