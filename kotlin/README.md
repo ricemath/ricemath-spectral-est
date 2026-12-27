@@ -91,7 +91,7 @@ Output:
 INVALID_INPUT window length must be in 1..=u32::MAX
 ```
 
-## Results with a standard deviation
+## Uncertainty
 
 A function with `U` at the end gives a record with the value and its uncertainty. For `welchU` the record is `PowerUncertainty`:
 
@@ -119,7 +119,11 @@ fun main() {
 Output:
 
 ```text
-OUTPUT-HERE
+bin 0: power 0.000, stdDev 0.000, bias 0.000
+bin 1: power 1.806, stdDev 0.138, bias 0.010
+bin 2: power 0.044, stdDev 0.020, bias 0.010
+bin 3: power 0.023, stdDev 0.008, bias 0.010
+bin 4: power 0.010, stdDev 0.010, bias 0.005
 ```
 
 ## Threads

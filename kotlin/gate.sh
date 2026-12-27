@@ -42,7 +42,7 @@ run "$CP" TestMainKt page kotlin/README.md "$HEADER" kotlin/not-in-this-package.
 # The examples of the page: compile each one, run it, and compare its output with the page.
 section() { awk -v s="## $1" '$0 == s { f = 1; next } /^## / { f = 0 } f' kotlin/README.md; }
 fence() { awk -v t="$FENCE$1" '$0 == t { f = 1; next } /^```/ { f = 0 } f'; }
-for name in Example Errors; do
+for name in Example Errors Uncertainty; do
   mkdir -p "$OUT/page-$name"
   section "$name" | fence kotlin > "$OUT/page-$name/$name.kt"
   section "$name" | fence text > "$OUT/page-$name/expected.txt"
