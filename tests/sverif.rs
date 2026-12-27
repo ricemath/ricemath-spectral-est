@@ -1674,7 +1674,7 @@ fn d2_20_drw_uncertainties_match_the_scatter_of_perturbed_inputs() {
 
 #[test]
 fn d4_20_drw_uncertainty_forms_have_zero_spreads_and_the_value_bits() {
-    let walk = DampedRandomWalk {
+    let walk: DampedRandomWalk<f64> = DampedRandomWalk {
         std_dev: 1.25,
         tau: 3.5,
     };
