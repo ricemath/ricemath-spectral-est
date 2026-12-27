@@ -1163,7 +1163,6 @@ fn f6_complex_constructor_has_a_doc_example() {
     );
 }
 
-<<<<<<< HEAD
 /// Read the public declarations, not a second hand-maintained name list.
 #[cfg(test)]
 fn public_sources() -> [(&'static str, &'static str); 12] {
@@ -1618,7 +1617,6 @@ fn upstream_exclusions_and_oracle_routes_are_recorded() {
         );
     }
 }
-=======
 // ----- F4 recheck fix 3: uneven and tone checks -----
 
 #[cfg(test)]
@@ -2412,4 +2410,3 @@ fn d4_20_drw_uncertainty_forms_have_zero_spreads_and_the_value_bits() {
         0.0
     );
 }
->>>>>>> 74342a28995cf177502017c3db95d4fd92a10626
