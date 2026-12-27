@@ -282,7 +282,7 @@ def rows_tone() -> None:
         add("tone", [n, 0.75, 0.37], f)
 
 
-def cov(x: float, s: float, tau: float) -> mp.mpf:
+def cov(x: float, s: float, tau: float) -> Any:
     """Give the DRW covariance in mpmath."""
     return mp.mpf(s) ** 2 * mp.exp(-abs(mp.mpf(x)) / tau)
 
