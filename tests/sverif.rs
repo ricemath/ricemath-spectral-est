@@ -13,10 +13,10 @@ use ricemath_spectral_est::drw::{
 use ricemath_spectral_est::lightcurve::{StructureEstimator, structure_function};
 use ricemath_spectral_est::{
     Complex, ComplexVariance, CosineWindow, Detrend, Error, Float, LombScargle, Scaling, Symmetry,
-    Tapers, WelchOptions, WelchUncertainty, analytic_signal, analytic_signal_u, istft, stft_u, coherent_gain, cosine_window, dpss,
-    false_alarm_probability, fast_scratch_len, kaiser, lomb_scargle, lomb_scargle_fast, multitaper,
-    multitaper_adaptive, multitaper_f_test, noise_bandwidth, polar, stft, tone_frequency, welch,
-    welch_u,
+    Tapers, WelchOptions, WelchUncertainty, analytic_signal, analytic_signal_u, coherent_gain,
+    cosine_window, dpss, false_alarm_probability, fast_scratch_len, istft, kaiser, lomb_scargle,
+    lomb_scargle_fast, multitaper, multitaper_adaptive, multitaper_f_test, noise_bandwidth, polar,
+    stft, stft_u, tone_frequency, welch, welch_u,
 };
 
 /// One fresh point: the function, its inputs, the oracle values and the upstream values.
@@ -1163,14 +1163,20 @@ fn f6_complex_constructor_has_a_doc_example() {
 fn r2_neighbouring_lengths_have_oracles() {
     for n in [127, 128, 129] {
         assert!(points("stft").iter().any(|p| p.args[0] == n.to_string()));
-        assert!(points("analytic_signal").iter().any(|p| floats::<f64>(p.args[0]).len() == n));
+        assert!(
+            points("analytic_signal")
+                .iter()
+                .any(|p| floats::<f64>(p.args[0]).len() == n)
+        );
     }
 }
 
 #[cfg(test)]
 fn r2_named<T: core::fmt::Debug>(result: Result<T, Error>, name: &str) {
     match result.unwrap_err() {
-        Error::InvalidInput { name: got, .. } | Error::Length { name: got, .. } => assert_eq!(got, name),
+        Error::InvalidInput { name: got, .. } | Error::Length { name: got, .. } => {
+            assert_eq!(got, name)
+        }
         error => panic!("expected {name}, got {error:?}"),
     }
 }
@@ -1178,13 +1184,24 @@ fn r2_named<T: core::fmt::Debug>(result: Result<T, Error>, name: &str) {
 #[cfg(test)]
 fn r2_taper_limits<T: Float>(tiny: T, largest: T) {
     let seven = T::from_f64(7.0);
-    for beta in [T::ZERO, tiny, T::from_f64(600.0), T::from_f64(601.0), largest] {
+    for beta in [
+        T::ZERO,
+        tiny,
+        T::from_f64(600.0),
+        T::from_f64(601.0),
+        largest,
+    ] {
         for n in [1, 2, 3, 8, 9] {
             let mut out = vec![seven; n];
             kaiser(beta, &mut out).unwrap();
-            assert!(out.iter().all(|v| v.is_finite() && *v >= T::ZERO && *v <= T::ONE));
+            assert!(
+                out.iter()
+                    .all(|v| v.is_finite() && *v >= T::ZERO && *v <= T::ONE)
+            );
             assert_eq!(out, out.iter().copied().rev().collect::<Vec<_>>());
-            if n % 2 == 1 { assert_eq!(out[n / 2], T::ONE); }
+            if n % 2 == 1 {
+                assert_eq!(out[n / 2], T::ONE);
+            }
         }
     }
     for bad in [-1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
@@ -1193,7 +1210,12 @@ fn r2_taper_limits<T: Float>(tiny: T, largest: T) {
         assert_eq!(out, [seven; 4]);
     }
     r2_named(kaiser(T::ZERO, &mut []), "out");
-    for w in [vec![], vec![T::from_f64(f64::NAN)], vec![T::from_f64(f64::INFINITY)], vec![T::from_f64(f64::NEG_INFINITY)]] {
+    for w in [
+        vec![],
+        vec![T::from_f64(f64::NAN)],
+        vec![T::from_f64(f64::INFINITY)],
+        vec![T::from_f64(f64::NEG_INFINITY)],
+    ] {
         r2_named(coherent_gain(&w), "window");
         r2_named(noise_bandwidth(&w), "window");
     }
@@ -1206,23 +1228,41 @@ fn r2_taper_limits<T: Float>(tiny: T, largest: T) {
         assert_eq!(noise_bandwidth(&[value; 3]).unwrap(), T::ONE);
     }
     // A residual subnormal sum makes the exact bandwidth exceed either output type.
-    assert!(matches!(noise_bandwidth(&[T::ONE, -T::ONE, tiny]), Err(Error::Overflow { function: "noise_bandwidth" })));
+    assert!(matches!(
+        noise_bandwidth(&[T::ONE, -T::ONE, tiny]),
+        Err(Error::Overflow {
+            function: "noise_bandwidth"
+        })
+    ));
 }
 
 #[cfg(test)]
 fn r2_dpss_limits<T: Float>(tiny: T) {
     let seven = T::from_f64(7.0);
     for (count, len, half, ratios_len, work_len, name) in [
-        (0, 8, 1.0, 2, 24, "count"), (1, 0, 1.0, 2, 24, "out"),
-        (3, 8, 1.0, 3, 24, "out"), (3, 6, 0.5, 3, 24, "count"),
-        (2, 8, 1.0, 1, 12, "ratios"), (2, 8, 1.0, 2, 11, "work"),
-        (2, 8, 0.0, 2, 12, "half_bandwidth"), (2, 8, -1.0, 2, 12, "half_bandwidth"),
-        (2, 8, 2.0, 2, 12, "half_bandwidth"), (2, 8, f64::MAX, 2, 12, "half_bandwidth"),
-        (2, 8, f64::NAN, 2, 12, "half_bandwidth"), (2, 8, f64::INFINITY, 2, 12, "half_bandwidth"),
+        (0, 8, 1.0, 2, 24, "count"),
+        (1, 0, 1.0, 2, 24, "out"),
+        (3, 8, 1.0, 3, 24, "out"),
+        (3, 6, 0.5, 3, 24, "count"),
+        (2, 8, 1.0, 1, 12, "ratios"),
+        (2, 8, 1.0, 2, 11, "work"),
+        (2, 8, 0.0, 2, 12, "half_bandwidth"),
+        (2, 8, -1.0, 2, 12, "half_bandwidth"),
+        (2, 8, 2.0, 2, 12, "half_bandwidth"),
+        (2, 8, f64::MAX, 2, 12, "half_bandwidth"),
+        (2, 8, f64::NAN, 2, 12, "half_bandwidth"),
+        (2, 8, f64::INFINITY, 2, 12, "half_bandwidth"),
         (2, 8, f64::NEG_INFINITY, 2, 12, "half_bandwidth"),
     ] {
-        let (mut out, mut ratios, mut work) = (vec![seven; len], vec![seven; ratios_len], vec![7.0; work_len]);
-        r2_named(dpss(T::from_f64(half), count, &mut out, &mut ratios, &mut work), name);
+        let (mut out, mut ratios, mut work) = (
+            vec![seven; len],
+            vec![seven; ratios_len],
+            vec![7.0; work_len],
+        );
+        r2_named(
+            dpss(T::from_f64(half), count, &mut out, &mut ratios, &mut work),
+            name,
+        );
         assert!(out.iter().chain(&ratios).all(|v| *v == seven));
         assert!(work.iter().all(|v| *v == 7.0));
     }
@@ -1230,11 +1270,19 @@ fn r2_dpss_limits<T: Float>(tiny: T) {
         let size = f64::from(u32::try_from(n).unwrap());
         for half in [tiny, T::from_f64(size * (0.5 - eps::<T>()))] {
             for count in [1, n] {
-                let (mut out, mut ratios, mut work) = (vec![T::ZERO; n * count], vec![seven; count + 1], vec![7.0; 3 * n + 1]);
+                let (mut out, mut ratios, mut work) = (
+                    vec![T::ZERO; n * count],
+                    vec![seven; count + 1],
+                    vec![7.0; 3 * n + 1],
+                );
                 dpss(half, count, &mut out, &mut ratios, &mut work).unwrap();
                 assert_eq!(ratios[count], seven);
                 assert_eq!(work[3 * n], 7.0);
-                assert!(ratios[..count].iter().all(|r| r.is_finite() && *r >= T::ZERO && *r <= T::ONE));
+                assert!(
+                    ratios[..count]
+                        .iter()
+                        .all(|r| r.is_finite() && *r >= T::ZERO && *r <= T::ONE)
+                );
                 for (i, a) in out.chunks_exact(n).enumerate() {
                     for (j, b) in out.chunks_exact(n).enumerate() {
                         let dot: f64 = a.iter().zip(b).map(|(x, y)| x.to_f64() * y.to_f64()).sum();
@@ -1284,14 +1332,19 @@ fn r2_analytic_properties<T: Float>() {
             let frequency = f64::from(u32::try_from(k).unwrap());
             let (mut re, mut im) = (0.0, 0.0);
             for (j, z) in out.iter().enumerate() {
-                let angle = core::f64::consts::TAU * frequency * f64::from(u32::try_from(j).unwrap()) / size;
+                let angle =
+                    core::f64::consts::TAU * frequency * f64::from(u32::try_from(j).unwrap())
+                        / size;
                 let (sin, cos) = angle.sin_cos();
                 re += z.re.to_f64() * cos + z.im.to_f64() * sin;
                 im += z.im.to_f64() * cos - z.re.to_f64() * sin;
             }
             let power = re * re + im * im;
-            if k > n / 2 { negative_power += power; }
-            else if k > 0 { positive_power += power; }
+            if k > n / 2 {
+                negative_power += power;
+            } else if k > 0 {
+                positive_power += power;
+            }
         }
         assert!(positive_power > 1.0);
         assert!(negative_power / positive_power <= (128.0 * eps::<T>()).powi(2));
@@ -1312,13 +1365,18 @@ fn r2_frame_closure<T: Float>() {
     for n in [7, 8, 16] {
         let hop = n / 2;
         let length = n + 3 * hop;
-        let x: Vec<T> = (0..length).map(|i| T::from_f64(f64::from(u32::try_from(i % 9).unwrap()) / 8.0)).collect();
+        let x: Vec<T> = (0..length)
+            .map(|i| T::from_f64(f64::from(u32::try_from(i % 9).unwrap()) / 8.0))
+            .collect();
         let mut window = vec![T::ZERO; n];
         // Hamming at half overlap is constant for even lengths, with nonzero edges.
         cosine_window(CosineWindow::Hamming, Symmetry::Periodic, &mut window).unwrap();
         if n % 2 == 0 {
             for i in 0..hop {
-                assert!((window[i].to_f64() + window[i + hop].to_f64() - 1.08).abs() <= 8.0 * eps::<T>());
+                assert!(
+                    (window[i].to_f64() + window[i + hop].to_f64() - 1.08).abs()
+                        <= 8.0 * eps::<T>()
+                );
             }
         }
         let bins = 4 * (n / 2 + 1);
@@ -1326,7 +1384,10 @@ fn r2_frame_closure<T: Float>() {
         let mut scratch = vec![Complex::ZERO; 3 * length];
         assert_eq!(stft(&x, &window, hop, &mut plain, &mut scratch).unwrap(), 4);
         let mut recovered = vec![T::ZERO; length];
-        assert_eq!(istft(&plain, &window, hop, &mut recovered, &mut scratch).unwrap(), length);
+        assert_eq!(
+            istft(&plain, &window, hop, &mut recovered, &mut scratch).unwrap(),
+            length
+        );
         for (a, b) in recovered.iter().zip(&x) {
             assert!((a.to_f64() - b.to_f64()).abs() <= 128.0 * eps::<T>());
         }
@@ -1336,21 +1397,53 @@ fn r2_frame_closure<T: Float>() {
             let mut values = vec![Complex::ZERO; bins];
             let mut broadcast = vec![ComplexVariance::ZERO; bins];
             let mut array = vec![ComplexVariance::ZERO; bins];
-            assert_eq!(stft_u(&x, &[sigma], &window, hop, &mut values, &mut broadcast, &mut scratch).unwrap(), 4);
+            assert_eq!(
+                stft_u(
+                    &x,
+                    &[sigma],
+                    &window,
+                    hop,
+                    &mut values,
+                    &mut broadcast,
+                    &mut scratch
+                )
+                .unwrap(),
+                4
+            );
             r2_same_bits(&values, &plain);
-            stft_u(&x, &vec![sigma; length], &window, hop, &mut values, &mut array, &mut scratch).unwrap();
+            stft_u(
+                &x,
+                &vec![sigma; length],
+                &window,
+                hop,
+                &mut values,
+                &mut array,
+                &mut scratch,
+            )
+            .unwrap();
             r2_same_bits(&values, &plain);
             assert_eq!(broadcast, array);
-            if sigma == T::ZERO { assert_eq!(broadcast, vec![ComplexVariance::ZERO; bins]); }
+            if sigma == T::ZERO {
+                assert_eq!(broadcast, vec![ComplexVariance::ZERO; bins]);
+            }
             let mut values = vec![Complex::ZERO; length];
             let mut broadcast = vec![ComplexVariance::ZERO; length];
             let mut array = vec![ComplexVariance::ZERO; length];
             analytic_signal_u(&x, &[sigma], &mut values, &mut broadcast, &mut scratch).unwrap();
             r2_same_bits(&values, &analytic);
-            analytic_signal_u(&x, &vec![sigma; length], &mut values, &mut array, &mut scratch).unwrap();
+            analytic_signal_u(
+                &x,
+                &vec![sigma; length],
+                &mut values,
+                &mut array,
+                &mut scratch,
+            )
+            .unwrap();
             r2_same_bits(&values, &analytic);
             assert_eq!(broadcast, array);
-            if sigma == T::ZERO { assert_eq!(broadcast, vec![ComplexVariance::ZERO; length]); }
+            if sigma == T::ZERO {
+                assert_eq!(broadcast, vec![ComplexVariance::ZERO; length]);
+            }
         }
     }
 }
@@ -1365,4 +1458,234 @@ fn r2_analytic_spectrum_and_frame_closure_f64() {
 fn r2_analytic_spectrum_and_frame_closure_f32() {
     r2_analytic_properties::<f32>();
     r2_frame_closure::<f32>();
+}
+
+#[cfg(test)]
+fn r2_frame_limits<T: Float>(tiny: T, largest: T) {
+    let one = T::ONE;
+    let marker = Complex::new(T::from_f64(7.0), T::from_f64(3.0));
+    for n in [1, 3, 4] {
+        let x = vec![one; n];
+        let window = vec![one; n];
+        let mut out = vec![marker; n + 1];
+        let mut scratch = vec![Complex::ZERO; 3 * n];
+        r2_named(stft(&x, &window, 0, &mut out, &mut scratch), "hop");
+        r2_named(stft(&x, &[], 1, &mut out, &mut scratch), "window");
+        r2_named(stft(&[], &window, 1, &mut out, &mut scratch), "x");
+        r2_named(stft(&x, &window, 1, &mut [], &mut scratch), "out");
+        r2_named(
+            stft(&x, &window, 1, &mut out, &mut scratch[..2 * n - 1]),
+            "scratch",
+        );
+        r2_named(analytic_signal(&[], &mut out, &mut scratch), "x");
+        r2_named(analytic_signal(&x, &mut out[..n - 1], &mut scratch), "out");
+        r2_named(
+            analytic_signal(&x, &mut out, &mut scratch[..2 * n - 1]),
+            "scratch",
+        );
+        assert_eq!(out, vec![marker; n + 1]);
+        let mut variance = vec![ComplexVariance::ZERO; n + 1];
+        r2_named(
+            stft_u(&x, &[one], &window, 1, &mut out, &mut [], &mut scratch),
+            "variance",
+        );
+        r2_named(
+            analytic_signal_u(&x, &[one], &mut out, &mut [], &mut scratch),
+            "variance",
+        );
+        r2_named(
+            analytic_signal_u(
+                &x,
+                &[one],
+                &mut out,
+                &mut variance,
+                &mut scratch[..3 * n - 1],
+            ),
+            "scratch",
+        );
+        for noise in [
+            vec![],
+            vec![one; n + 1],
+            vec![-one],
+            vec![T::from_f64(f64::NAN)],
+            vec![T::from_f64(f64::INFINITY)],
+            vec![T::from_f64(f64::NEG_INFINITY)],
+        ] {
+            r2_named(
+                stft_u(
+                    &x,
+                    &noise,
+                    &window,
+                    1,
+                    &mut out,
+                    &mut variance,
+                    &mut scratch,
+                ),
+                "std_dev",
+            );
+            r2_named(
+                analytic_signal_u(&x, &noise, &mut out, &mut variance, &mut scratch),
+                "std_dev",
+            );
+        }
+        assert_eq!(out, vec![marker; n + 1]);
+        assert_eq!(variance, vec![ComplexVariance::ZERO; n + 1]);
+        // An arbitrarily large hop is valid for a single whole frame.
+        assert_eq!(
+            stft(&x, &window, usize::MAX, &mut out, &mut scratch).unwrap(),
+            1
+        );
+        assert_eq!(out[n], marker);
+        analytic_signal(&vec![tiny; n], &mut out, &mut scratch).unwrap();
+        assert!(
+            out[..n]
+                .iter()
+                .all(|z| z.re.is_finite() && z.im.is_finite())
+        );
+        assert_eq!(out[n], marker);
+        let mut recovered = vec![one; n + 1];
+        r2_named(istft(&[], &window, 1, &mut recovered, &mut scratch), "x");
+        r2_named(
+            istft(
+                &vec![Complex::ZERO; n / 2 + 1],
+                &vec![T::ZERO; n],
+                1,
+                &mut recovered,
+                &mut scratch,
+            ),
+            "window",
+        );
+        r2_named(
+            istft(
+                &vec![Complex::ZERO; n / 2 + 1],
+                &window,
+                1,
+                &mut [],
+                &mut scratch,
+            ),
+            "out",
+        );
+        r2_named(
+            istft(
+                &vec![Complex::ZERO; n / 2 + 1],
+                &window,
+                1,
+                &mut recovered,
+                &mut scratch[..2 * n - 1],
+            ),
+            "scratch",
+        );
+        r2_named(
+            istft(
+                &vec![Complex::ZERO; 2 * (n / 2 + 1)],
+                &window,
+                n + 1,
+                &mut recovered,
+                &mut scratch,
+            ),
+            "hop",
+        );
+        assert_eq!(recovered, vec![one; n + 1]);
+    }
+    r2_frame_nonfinite::<T>();
+    r2_frame_overflow(tiny, largest);
+}
+
+#[cfg(test)]
+fn r2_frame_nonfinite<T: Float>() {
+    let marker = Complex::new(T::from_f64(7.0), T::from_f64(3.0));
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let bad = T::from_f64(bad);
+        let mut out = [marker; 3];
+        let mut scratch = [Complex::ZERO; 12];
+        r2_named(
+            stft(&[bad; 4], &[T::ONE; 4], 1, &mut out, &mut scratch),
+            "x",
+        );
+        r2_named(
+            stft(&[T::ONE; 4], &[bad; 4], 1, &mut out, &mut scratch),
+            "window",
+        );
+        r2_named(analytic_signal(&[bad; 3], &mut out, &mut scratch), "x");
+        assert_eq!(out, [marker; 3]);
+        for bad_frame in [Complex::new(bad, T::ZERO), Complex::new(T::ZERO, bad)] {
+            let mut real = [T::ONE; 4];
+            r2_named(
+                istft(&[bad_frame; 3], &[T::ONE; 4], 1, &mut real, &mut scratch),
+                "x",
+            );
+            assert_eq!(real, [T::ONE; 4]);
+        }
+    }
+}
+
+#[cfg(test)]
+fn r2_frame_overflow<T: Float>(tiny: T, largest: T) {
+    for n in [3, 4] {
+        let mut out = vec![Complex::ZERO; n];
+        let mut scratch = vec![Complex::ZERO; 3 * n];
+        let mut variance = vec![ComplexVariance::ZERO; n];
+        let x = vec![largest; n];
+        assert!(matches!(
+            stft(&x, &vec![T::ONE; n], 1, &mut out, &mut scratch),
+            Err(Error::Overflow { function: "frames" })
+        ));
+        assert!(matches!(
+            analytic_signal(&x, &mut out, &mut scratch),
+            Err(Error::Overflow { function: "frames" })
+        ));
+        assert!(matches!(
+            stft(&x, &vec![largest; n], 1, &mut out, &mut scratch),
+            Err(Error::Overflow { function: "frames" })
+        ));
+        assert!(matches!(
+            stft_u(
+                &vec![T::ZERO; n],
+                &[largest],
+                &vec![T::ONE; n],
+                1,
+                &mut out,
+                &mut variance,
+                &mut scratch
+            ),
+            Err(Error::Overflow { function: "frames" })
+        ));
+        assert!(matches!(
+            analytic_signal_u(
+                &vec![T::ZERO; n],
+                &[largest],
+                &mut out,
+                &mut variance,
+                &mut scratch
+            ),
+            Err(Error::Overflow { function: "frames" })
+        ));
+        let mut real = vec![T::ZERO; n];
+        let frames = vec![Complex::new(largest, T::ZERO); n / 2 + 1];
+        assert!(matches!(
+            istft(&frames, &vec![T::ONE; n], 1, &mut real, &mut scratch),
+            Err(Error::Overflow { function: "frames" })
+        ));
+        // A finite inverse frame divided by a subnormal window cannot fit.
+        let frames = vec![Complex::new(T::ONE, T::ZERO); n / 2 + 1];
+        let result = istft(&frames, &vec![tiny; n], 1, &mut real, &mut scratch);
+        if eps::<T>() < 1e-10 {
+            r2_named(result, "window");
+        } else {
+            assert!(matches!(
+                result,
+                Err(Error::Overflow { function: "frames" })
+            ));
+        }
+    }
+}
+
+#[test]
+fn r2_frame_boundaries_and_overflow_f64() {
+    r2_frame_limits(f64::from_bits(1), f64::MAX);
+}
+
+#[test]
+fn r2_frame_boundaries_and_overflow_f32() {
+    r2_frame_limits(f32::from_bits(1), f32::MAX);
 }
