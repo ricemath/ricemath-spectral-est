@@ -162,3 +162,18 @@ The retry command is `mkdir -p target/sverif-tmp target/sverif-cache && TMPDIR="
 The next retry reached wasm packaging, where npm used an unwritable default cache. Export `npm_config_cache="$PWD/target/sverif-cache/npm"` before the command above. The Node package probe then passes both tests. Final result: exit 0. Last line: `GATE GREEN`. All active SVERIF tests pass; the two F6 reproducers remain ignored with reasons.
 
 SVERIF: B 2026-12-26 07b975e914e103e9768aa061925dc36ca84acf4c
+
+## Recheck 2: F4 proofs added in tests/sverif.rs (Welch, cross, multitaper)
+
+All tests below pass in about 1 s for the whole suite. Measured values come from the asserts.
+
+| Entry | Test | Result |
+|---|---|---|
+| D4.5 | f4_d4_5_welch_white_noise_density_is_two_variance_over_rate | Mean interior density within 5% of 2 var / rate (8192 fixed-seed samples). |
+| D4.6 | f4_d4_6_coherence_is_unchanged_by_independent_scalings | Coherence after scalings 7.5 and 0.125 differs by less than 1e-12. |
+| D4.7, D4.8 | f4_d4_7_d4_8_delayed_copy_has_unit_coherence_equal_h1_h2_and_linear_phase | Delay of 2 samples: coherence above 0.95, H1 and H2 within 5%, cross phase equals H1 phase and is within 0.15 rad of -2 pi f d. |
+| D3.11 | f4_d3_11_zero_spectral_bins_give_zero_coherence_and_zero_transfer_free_cross | Zero Pxx gives coherence 0 and cross spectrum 0. |
+| D4.11 | f4_d4_11_one_taper_equals_periodogram_and_adaptive_stays_bounded | One taper equals the periodogram of the tapered record within 1e-9 (two-sided versus one-sided factor stated); adaptive power is finite, non-negative and below 4 sum(x^2). |
+| D4.12 | f4_d4_12_f_test_is_zero_without_line_and_rises_with_amplitude | F is 0 for a zero record and rises with line amplitude at fixed residual. |
+| D3.17 | f4_d3_17_broadcast_uncertainty_equals_array_and_zero_gives_zero_std | Broadcast and array std_dev give identical bits; zero std_dev gives zero std and bias. |
+| D1.13, D3.3, D3.4, D3.15 | f4_d3_3_d1_13_both_types_and_extreme_inputs_return_results_or_named_errors | f32 and f64 Welch with f32::MAX and 1.5e-38 inputs: a result or Overflow, never NaN or panic. |
