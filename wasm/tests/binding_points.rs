@@ -2,7 +2,7 @@
 //! uncertainty against the Rust results. The gate builds `wasm/js/ricemath_spectral_est.wasm` first.
 use core::fmt::Write as _;
 use ricemath_spectral_est::drw::{
-    DampedRandomWalk, drw_covariance_u, drw_power, drw_power_u, drw_structure_function_u,
+    DampedRandomWalk, drw_covariance_u, drw_log_likelihood, drw_power, drw_power_u, drw_structure_function_u,
 };
 use ricemath_spectral_est::{
     Complex, ComplexVariance, Detrend, Error, LombScargle, Scaling, WelchOptions,
@@ -23,6 +23,9 @@ fn error_json(name: &str, e: Error) -> String {
         }
         Error::Length { name: arg, .. } => {
             format!("\"{name}\":{{\"kind\":\"length\",\"argument\":\"{arg}\",\"reason\":null}}")
+        }
+        Error::Overflow { function } => {
+            format!("\"{name}\":{{\"kind\":\"overflow\",\"argument\":\"{function}\",\"reason\":null}}")
         }
         other => panic!("{name}: unexpected {other:?}"),
     }
@@ -46,6 +49,10 @@ fn errors_json() -> String {
     };
     let good = DampedRandomWalk {
         std_dev: 1.0,
+        tau: 1.0,
+    };
+    let huge = DampedRandomWalk {
+        std_dev: 1e200,
         tau: 1.0,
     };
     let o = LombScargle {
@@ -79,6 +86,10 @@ fn errors_json() -> String {
         error_json(
             "drwPowerUStdDev",
             drw_power_u(0.1, good, -1.0, 0.1).unwrap_err(),
+        ),
+        error_json(
+            "drwLikelihoodOverflow",
+            drw_log_likelihood(&[0.0, 1.0], &[0.0, 0.0], &[0.0, 0.0], 0.0, huge).unwrap_err(),
         ),
         error_json(
             "welchOverlap",

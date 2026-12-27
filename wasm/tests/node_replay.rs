@@ -152,6 +152,36 @@ fn multitaper_part(json: &mut String, x: &[f64], std: &[f64]) -> Result<(), Erro
         bits(&b),
         bits(&d)
     );
+    // Equal weights, with the optional stdDev path.
+    let (mut p, mut u, mut b, mut d) = (
+        vec![0.0; bins],
+        vec![0.0; bins],
+        vec![0.0; bins],
+        vec![0.0; bins],
+    );
+    let uncertainty = MultitaperUncertainty {
+        std_dev: &mut u,
+        bias: &mut b,
+        degrees_of_freedom: &mut d,
+    };
+    multitaper_u(
+        x,
+        std,
+        1.0,
+        tapers,
+        Weighting::Equal,
+        &mut p,
+        uncertainty,
+        &mut vec![0.0; 3 * (n + 4) + 5 * n],
+    )?;
+    let _ = write!(
+        json,
+        "\"multitaperEqual\":[{},{},{},{}],",
+        bits(&p),
+        bits(&u),
+        bits(&b),
+        bits(&d)
+    );
     Ok(())
 }
 
