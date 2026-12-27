@@ -220,9 +220,10 @@ def parse(text: str) -> list[Func]:
     structs: dict[str, list[tuple[str, str]]] = {}
     for match in re.finditer(r"typedef struct \{\n(.*?)\} (rm_\w+);", text, re.DOTALL):
         rows = [line.strip().rstrip(";") for line in match.group(1).strip().splitlines()]
-        structs[match.group(2)] = [tuple(row.rsplit(None, 1)) for row in rows]  # type: ignore[misc]
+        structs[match.group(2)] = [tuple(row.rsplit(None, 1)) for row in rows]
     funcs = []
-    for match in re.finditer(r"int32_t (rm_spectralest_(\w+))\((rm_\w+) a, rm_detail \*detail\);", text):
+    pattern = r"int32_t (rm_spectralest_(\w+))\((rm_\w+) a, rm_detail \*detail\);"
+    for match in re.finditer(pattern, text):
         full, short, struct = match.groups()
         single = short.endswith("_f32")
         base = short[:-4] if single else short
@@ -487,8 +488,11 @@ def plain(text: str) -> str:
 
 
 STREAM_ROWS = {
-    "welch_new": ("`WelchStream::__construct` (class `WelchStream`)", "rate, window, overlap, "
-                  "detrend, scaling", "A stream object. It starts an empty spectrum."),
+    "welch_new": (
+        "`WelchStream::__construct` (class `WelchStream`)",
+        "rate, window, overlap, detrend, scaling",
+        "A stream object. It starts an empty spectrum.",
+    ),
     "welch_push": ("`WelchStream::push`", "a block of samples in the unit of the signal",
                    "Nothing. The stream adds the block to its sums."),
     "welch_finish": ("`WelchStream::finish`", "none",
