@@ -2,7 +2,8 @@
 //! uncertainty against the Rust results. The gate builds `wasm/js/ricemath_spectral_est.wasm` first.
 use core::fmt::Write as _;
 use ricemath_spectral_est::drw::{
-    DampedRandomWalk, drw_covariance_u, drw_log_likelihood, drw_power, drw_power_u, drw_structure_function_u,
+    DampedRandomWalk, drw_covariance_u, drw_log_likelihood, drw_power, drw_power_u,
+    drw_structure_function_u,
 };
 use ricemath_spectral_est::{
     Complex, ComplexVariance, Detrend, Error, LombScargle, Scaling, WelchOptions,
@@ -25,7 +26,9 @@ fn error_json(name: &str, e: Error) -> String {
             format!("\"{name}\":{{\"kind\":\"length\",\"argument\":\"{arg}\",\"reason\":null}}")
         }
         Error::Overflow { function } => {
-            format!("\"{name}\":{{\"kind\":\"overflow\",\"argument\":\"{function}\",\"reason\":null}}")
+            format!(
+                "\"{name}\":{{\"kind\":\"overflow\",\"argument\":\"{function}\",\"reason\":null}}"
+            )
         }
         other => panic!("{name}: unexpected {other:?}"),
     }
