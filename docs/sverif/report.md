@@ -135,7 +135,7 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | F1 | closed (was C) | D2.2, D2.21 | f1_kaiser_large_beta_meets_the_route_tolerance passes at the original 8 eps bound after the Kaiser fix. No tolerance changed. D2.21 still has separate coverage gaps under F4. |
 | F2 | closed (was B) | D3.7 | f2_error_write_is_documented_as_unreachable passes. src/error.rs says no function returns this reserved variant. |
 | F3 | closed (was C) | D5.10 | f3_cgo_binds_the_functions_of_pure_go passes for the complete name list and F32 twins. The cgo fixture, value and error-parity tests also run in the gate. |
-| F4 | B (open) | D3.1, D3.4, D3.11, D4.11, D5.4, D5.6, D5.7, D5.14, D5.15 | Recheck 2: all 93 active SVERIF tests pass. Missing proofs remain in the named SKIPPED rows. No known failing numerical reproducer exists, so there is no ignored failing test to enable. R3 follow-ups name the tests to add. |
+| F4 | B (open) | D3.11, D4.11, D5.4, D5.6, D5.7, D5.14, D5.15 | R3 closes D3.4 with public-call overflow witnesses and adds the D3.1 range matrix with explicit large-slice limits. Other named SKIPPED rows remain open. |
 | F5 | closed (was B) | D1.9 | PLAN.md Functions lists correlation_interval as implemented and says C, wasm, Go and Python bind drw/lightcurve. The stale wording is gone on the assigned base. |
 | F6 | closed (was B) | D6.3, D6.7 | Both original F6 tests are active. The full name audit and constructor doctest pass; the complete audit is below. |
 
