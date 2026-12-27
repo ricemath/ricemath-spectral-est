@@ -1,1 +1,0 @@
-Did: Languages links in 17 files, 4 new pages, check_pages rule+self-test, gate.sh blocks, .gitignore, AGENTS, CHANGELOG. Cargo.toml unchanged (package exclude names no language folders). Checks pass.
