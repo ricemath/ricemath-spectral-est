@@ -3930,6 +3930,7 @@ fn r3_spectral_ranges_f32() {
 // Given the minimum sample count for each model, check both sides of each limit.
 #[cfg(test)]
 fn r3_uneven_ranges<T: Float>() {
+    r3_minimum_fast_grid::<T>();
     r3_uneven_samples::<T>();
     r3_uneven_inputs::<T>();
     r3_uneven_grid::<T>();
@@ -4288,6 +4289,7 @@ fn r3_multitaper_ranges_f32() {
 
 #[cfg(test)]
 fn r3_tone_polar_complex_ranges<T: Float>() {
+    r3_singleton_window_figures::<T>();
     r3_tone_polar_complex_ranges_tone_polar::<T>();
     r3_tone_polar_complex_ranges_constructor_window::<T>();
 }
@@ -4859,4 +4861,36 @@ fn r3_range_matrix_names_each_spec_and_active_test() {
             }
         }
     }
+}
+
+#[cfg(test)]
+fn r3_minimum_fast_grid<T: Float>() {
+    let options = LombScargle {
+        terms: 1,
+        fit_mean: true,
+    };
+    let t: Vec<T> = (0..16).map(|i| T::from_f64(idx(i))).collect();
+    let y: Vec<T> = wave(16).into_iter().map(T::from_f64).collect();
+    let mut power = [T::ZERO; 2];
+    lomb_scargle_fast(
+        &t,
+        &y,
+        &[T::ONE],
+        &[T::ZERO, T::from_f64(0.125)],
+        options,
+        &mut power,
+        &mut vec![0.0; fast_scratch_len(2, options).unwrap()],
+    )
+    .unwrap();
+}
+
+#[cfg(test)]
+fn r3_singleton_window_figures<T: Float>() {
+    assert_eq!(coherent_gain(&[T::ONE]).unwrap(), T::ONE);
+    assert_eq!(noise_bandwidth(&[T::ONE]).unwrap(), T::ONE);
+    r2_named(kaiser(-T::EPSILON, &mut [T::ZERO]), "beta");
+    let finite = T::from_f64(f64::from(f32::MAX));
+    let z = Complex::new(finite, -finite);
+    assert_eq!(z.re.to_f64().to_bits(), finite.to_f64().to_bits());
+    assert_eq!(z.im.to_f64().to_bits(), (-finite).to_f64().to_bits());
 }
