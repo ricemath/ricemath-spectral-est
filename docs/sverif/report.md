@@ -126,7 +126,7 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D7.6 | yes | Recheck: script resolves every spec validation.test path and fn name; zero unresolved targets. Focused module tests and gate execute the named suites. |
 | D7.7 | yes | Recheck: fixture column counts match every explicit spec count: windows 60, kaiser/tone 15, Welch 32, DPSS 3+3, cross/coherence/H1/H2 each 24, STFT 2, analytic 4, multitaper variants each 2, Lomb 8, polar 12. |
 | D7.8 | yes | Per-function oracle column and new O entries in window_figures, periodogram, false_alarm_probability, lomb_scargle_fast, drw, lightcurve and stft. NAFF separated-tone oracle is explicit. |
-| D7.9 | yes | Recheck: tools/gate.sh exits 0; last line GATE GREEN. Run-local temporary and cache folders were used, with the temporary package workspace and npm cache setup in the gate section. |
+| D7.9 | yes | Recheck 2: tools/gate.sh retry exits 0 and ends with GATE GREEN. The required local-TMPDIR attempt hit Cargo workspace discovery; isolated mktemp storage and local cache overrides let the complete gate pass. No gate or manifest changed. |
 
 ## Findings
 
@@ -1928,6 +1928,15 @@ The retry uses `SVERIF_PACKAGE_TMP=$(mktemp -d -t spectralest-sverif-recheck-XXX
 and `TMPDIR="$SVERIF_PACKAGE_TMP" XDG_CACHE_HOME="$PWD/target/sverif-cache" npm_config_cache="$PWD/target/sverif-cache/npm" bash tools/gate.sh`.
 This changes only process environment and temporary build output.
 No workspace manifest or repository configuration was changed.
-The full gate result will be recorded after the retry completes.
+The full retry exited 0. Its last line was `GATE GREEN`.
+The unpacked-crate check passed with the isolated temporary directory.
+The gate also passed Python, C and wasm replays, Go race tests and five cross
+builds, the remaining language checks, and Ada proof and AUnit checks.
+
+Final structural checks pass: all six findings have a closure or open grade;
+the report ends with the required grade, date and base commit; the follow-up
+file has three R3 blocks; and every protected path has an empty diff to base.
+The fresh-point generator, tests and fixture values remain unchanged.
+F4 needs the three R3 proof groups. The overall grade therefore remains B.
 
 SVERIF: B 2026-12-27 0a90b0a2c15df86aa18d2d8eec98825a02b6bd42
