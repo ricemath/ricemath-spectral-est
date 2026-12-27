@@ -27,3 +27,4 @@ The cache-adjusted gate rerun has passed early checks and all Fortran and COBOL 
 All Go race tests passed: pure Go 19.950 s, cgo 9.438 s. CGO-disabled build passed. Gate rerun has again passed Rust workspace tests.
 Gate rerun passed packaged-crate, no_std, Excel and Perl stages again. No additional code changes were made.
 C# build, formatting, and 17 binding tests passed on the rerun. Waiting for package replay and the last language checks.
+JavaScript package tests now pass. Gate reached Go and stopped because the staticcheck cache is read-only. Checking staticcheck with XDG_CACHE_HOME under target/ before the final rerun.
