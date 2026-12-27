@@ -12,10 +12,11 @@ use ricemath_spectral_est::drw::{
 };
 use ricemath_spectral_est::lightcurve::{StructureEstimator, structure_function};
 use ricemath_spectral_est::{
-    Complex, ComplexVariance, CosineWindow, Detrend, Error, Float, LombScargle, Scaling, Symmetry,
-    Tapers, WelchOptions, WelchUncertainty, analytic_signal, coherent_gain, cosine_window, dpss,
-    false_alarm_probability, fast_scratch_len, kaiser, lomb_scargle, lomb_scargle_fast, multitaper,
-    multitaper_adaptive, multitaper_f_test, noise_bandwidth, polar, stft, tone_frequency, welch,
+    Complex, ComplexVariance, CosineWindow, Detrend, Error, Float, LombScargle,
+    LombScargleUncertainty, Scaling, Symmetry, Tapers, WelchOptions, WelchUncertainty,
+    analytic_signal, coherent_gain, cosine_window, dpss, false_alarm_probability, fast_scratch_len,
+    kaiser, lomb_scargle, lomb_scargle_fast, lomb_scargle_u, multitaper, multitaper_adaptive,
+    multitaper_f_test, naff, noise_bandwidth, polar, stft, tone_frequency, tone_frequency_u, welch,
     welch_u,
 };
 
@@ -1156,4 +1157,226 @@ fn f6_complex_constructor_has_a_doc_example() {
         include_str!("../src/complex.rs").contains("```"),
         "F6: Complex::new has no doc example"
     );
+}
+
+// ----- F4 recheck fix 3: uneven and tone checks -----
+
+#[cfg(test)]
+fn uneven_times(n: usize, offset: f64) -> Vec<f64> {
+    (0..n)
+        .map(|i| offset + 0.5 * i as f64 + 0.125 * (i % 3) as f64)
+        .collect()
+}
+
+#[test]
+fn d4_13_pure_sinusoid_has_unit_peak_and_f32_large_offset_is_accurate() {
+    let o = LombScargle {
+        terms: 1,
+        fit_mean: true,
+    };
+    let f0 = 0.0625;
+    let t = uneven_times(64, 0.0);
+    let y: Vec<f64> = t
+        .iter()
+        .map(|v| (core::f64::consts::TAU * f0 * v).sin())
+        .collect();
+    let f = [0.03, f0, 0.11];
+    let mut p = [0.0; 3];
+    lomb_scargle(&t, &y, &[1.0], &f, o, &mut p).unwrap();
+    assert!((p[1] - 1.0).abs() < 1e-9, "peak {}", p[1]);
+    assert!(p[0] < p[1] && p[2] < p[1]);
+    // f32 with a large time offset: the inputs are the same f32 values in both types.
+    let t32: Vec<f32> = uneven_times(64, 8192.0).iter().map(|v| *v as f32).collect();
+    let y32: Vec<f32> = y.iter().map(|v| *v as f32).collect();
+    let tw: Vec<f64> = t32.iter().map(|v| f64::from(*v)).collect();
+    let yw: Vec<f64> = y32.iter().map(|v| f64::from(*v)).collect();
+    let f32s = [0.03_f32, 0.0625, 0.11];
+    let fw = [0.03_f64, 0.0625, 0.11].map(|v| f64::from(v as f32));
+    let (mut a, mut b) = ([0.0_f32; 3], [0.0_f64; 3]);
+    lomb_scargle(&t32, &y32, &[1.0], &f32s, o, &mut a).unwrap();
+    lomb_scargle(&tw, &yw, &[1.0], &fw, o, &mut b).unwrap();
+    for (x, z) in a.iter().zip(&b) {
+        assert!(x.is_finite() && (f64::from(*x) - z).abs() < 1e-3, "{x} {z}");
+    }
+}
+
+#[cfg(test)]
+fn shifted_tone<T: Float>(f: f64, n: usize, conj: bool, shift: f64) -> Vec<Complex<T>> {
+    (0..n)
+        .map(|j| {
+            let a = core::f64::consts::TAU * (f + shift) * j as f64;
+            let s = if conj { -a.sin() } else { a.sin() };
+            Complex::new(T::from_f64(a.cos()), T::from_f64(s))
+        })
+        .collect()
+}
+
+#[cfg(test)]
+fn tone_metamorphic<T: Float>(limit: f64) {
+    let n = 128;
+    let ask = |x: &[Complex<T>]| {
+        tone_frequency(x, &mut vec![Complex::ZERO; n])
+            .unwrap()
+            .to_f64()
+    };
+    for f in [0.3, -0.2, 0.0123, 0.5 - 1.0 / 4096.0, -0.5 + 1.0 / 4096.0] {
+        let base = ask(&shifted_tone::<T>(f, n, false, 0.0));
+        assert!((base - f).abs() < limit, "{f} {base}");
+        // Conjugation negates the frequency.
+        let c = ask(&shifted_tone::<T>(f, n, true, 0.0));
+        assert!((c + f).abs() < limit, "conj {f} {c}");
+        // Modulation by a tone of 0.125 cycles per sample moves it, wrapped to [-0.5, 0.5].
+        let m = ask(&shifted_tone::<T>(f, n, false, 0.125));
+        let mut want = f + 0.125;
+        if want > 0.5 {
+            want -= 1.0;
+        }
+        let d = (m - want).abs();
+        assert!(d.min((1.0 - d).abs()) < limit, "mod {f} {m} {want}");
+    }
+}
+
+#[test]
+fn d4_15_tone_modulation_and_conjugation_f64() {
+    tone_metamorphic::<f64>(1e-9);
+}
+
+#[test]
+fn d4_15_tone_modulation_and_conjugation_f32() {
+    tone_metamorphic::<f32>(64.0 * f64::from(f32::EPSILON));
+}
+
+#[test]
+fn d3_16_close_tones_follow_the_documented_limit() {
+    let report = include_str!("../docs/sverif/report.md");
+    assert!(report.contains("10 bins") && report.contains("1e-3"));
+    let n = 256;
+    let (f1, f2) = (0.1, 0.1 + 10.0 / 256.0);
+    let x: Vec<Complex<f64>> = (0..n)
+        .map(|j| {
+            let (a, b) = (
+                core::f64::consts::TAU * f1 * j as f64,
+                core::f64::consts::TAU * f2 * j as f64,
+            );
+            Complex::new(a.cos() + b.cos(), a.sin() + b.sin())
+        })
+        .collect();
+    let mut out = [0.0; 2];
+    naff(&x, 2, &mut out, &mut vec![Complex::ZERO; n]).unwrap();
+    let mut got = out;
+    got.sort_by(f64::total_cmp);
+    assert!(
+        (got[0] - f1).abs() < 1e-3 && (got[1] - f2).abs() < 1e-3,
+        "{got:?}"
+    );
+}
+
+#[cfg(test)]
+fn uncertainty_forms<T: Float>() {
+    let n = 64;
+    let x = shifted_tone::<T>(0.2, n, false, 0.0);
+    let mut work = vec![Complex::ZERO; n];
+    let f = tone_frequency(&x, &mut work).unwrap();
+    let zero = Complex::new(T::ZERO, T::ZERO);
+    let (g, u) = tone_frequency_u(&x, &[zero], &mut work).unwrap();
+    assert_eq!(g.to_f64().to_bits(), f.to_f64().to_bits());
+    assert_eq!(u.to_f64(), 0.0);
+    let s = Complex::new(T::from_f64(0.01), T::from_f64(0.02));
+    let (g1, u1) = tone_frequency_u(&x, &[s], &mut work).unwrap();
+    let (g2, u2) = tone_frequency_u(&x, &vec![s; n], &mut work).unwrap();
+    assert_eq!(g1.to_f64().to_bits(), g2.to_f64().to_bits());
+    assert_eq!(u1.to_f64().to_bits(), u2.to_f64().to_bits());
+    assert!(u1.to_f64() > 0.0);
+    let neg = Complex::new(T::from_f64(-1.0), T::ZERO);
+    named(tone_frequency_u(&x, &[neg], &mut work), "std_dev");
+    assert!(matches!(
+        tone_frequency_u(&x, &[s, s], &mut work),
+        Err(Error::Length {
+            name: "std_dev",
+            ..
+        })
+    ));
+
+    let o = LombScargle {
+        terms: 1,
+        fit_mean: true,
+    };
+    let t: Vec<T> = uneven_times(32, 0.0)
+        .iter()
+        .map(|v| T::from_f64(*v))
+        .collect();
+    let y: Vec<T> = t
+        .iter()
+        .map(|v| T::from_f64((0.7 * v.to_f64()).sin()))
+        .collect();
+    let fr = [T::from_f64(0.05), T::from_f64(0.11)];
+    let mut base = [T::ZERO; 2];
+    lomb_scargle(&t, &y, &[T::from_f64(0.5)], &fr, o, &mut base).unwrap();
+    let run = |sd: &[T]| {
+        let (mut p, mut s, mut b) = ([T::ZERO; 2], [T::ZERO; 2], [T::ZERO; 2]);
+        let r = lomb_scargle_u(
+            &t,
+            &y,
+            sd,
+            &fr,
+            o,
+            &mut p,
+            LombScargleUncertainty {
+                std_dev: &mut s,
+                bias: &mut b,
+            },
+        );
+        (r, p, s)
+    };
+    let (r, p, s) = run(&[T::from_f64(0.5)]);
+    r.unwrap();
+    let (r, p2, s2) = run(&vec![T::from_f64(0.5); 32]);
+    r.unwrap();
+    for k in 0..2 {
+        assert_eq!(p[k].to_f64().to_bits(), base[k].to_f64().to_bits());
+        assert_eq!(p[k].to_f64().to_bits(), p2[k].to_f64().to_bits());
+        assert_eq!(s[k].to_f64().to_bits(), s2[k].to_f64().to_bits());
+        assert!(s[k].to_f64() > 0.0);
+    }
+    let (r, _, _) = run(&[T::from_f64(-0.5)]);
+    named(r, "std_dev");
+    let (r, _, _) = run(&[T::from_f64(0.5); 3]);
+    assert!(matches!(r, Err(Error::Length { .. })));
+}
+
+#[test]
+fn d3_17_uncertainty_forms_f64() {
+    uncertainty_forms::<f64>();
+}
+
+#[test]
+fn d3_17_uncertainty_forms_f32() {
+    uncertainty_forms::<f32>();
+}
+
+#[test]
+fn d3_3_extreme_uneven_arguments_return_results_or_named_errors() {
+    let o = LombScargle {
+        terms: 1,
+        fit_mean: true,
+    };
+    let t = [0.0_f32, 1.0, 2.5, 4.0, 5.0];
+    let y = [1.0_f32, -1.0, 0.5, 2.0, -0.5];
+    let mut p = [0.0_f32; 1];
+    for bad in [f32::NAN, f32::INFINITY] {
+        let mut tb = t;
+        tb[2] = bad;
+        assert!(matches!(
+            lomb_scargle(&tb, &y, &[1.0], &[0.1], o, &mut p),
+            Err(Error::InvalidInput { name: "t", .. })
+        ));
+    }
+    for big in [f32::MAX, f32::MIN_POSITIVE / 4.0] {
+        let r = lomb_scargle(&t, &y.map(|v| v * big), &[1.0], &[0.1], o, &mut p);
+        match r {
+            Ok(()) => assert!(p[0].is_finite()),
+            Err(Error::Overflow { .. } | Error::InvalidInput { .. }) => {}
+            Err(e) => panic!("{e:?}"),
+        }
+    }
 }
