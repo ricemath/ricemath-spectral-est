@@ -110,10 +110,13 @@ fn the_old_workflow_leaves_out_two_files() {
         "stream",
     ]
     .iter()
-    .map(|s| s.to_string())
+    .map(ToString::to_string)
     .collect();
     let missing = files_not_run(old, &stems);
-    assert_eq!(missing, vec!["coverage".to_string(), "package_workflow".to_string()]);
+    assert_eq!(
+        missing,
+        vec!["coverage".to_string(), "package_workflow".to_string()]
+    );
 }
 
 #[test]
@@ -135,5 +138,8 @@ fn an_exception_needs_a_reason() {
         "{MARKER_BEGIN}\n# alpha: needs the foreign tool\n# beta:\n# (none): nothing\n{MARKER_END}\n"
     );
     let stems = exception_stems(&text);
-    assert_eq!(stems.into_iter().collect::<Vec<_>>(), vec!["alpha".to_string()]);
+    assert_eq!(
+        stems.into_iter().collect::<Vec<_>>(),
+        vec!["alpha".to_string()]
+    );
 }
