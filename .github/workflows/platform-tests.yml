@@ -25,6 +25,11 @@ on:
 permissions:
   contents: read
 
+# C-TEST-EXCEPTIONS-BEGIN
+# (none): every test file of capi/tests/ runs in each job that tests the C package.
+# A file left out of a job needs one line here as "# <file stem>: <reason>".
+# C-TEST-EXCEPTIONS-END
+
 env:
   # Apply LF checkout rules before checkout, without writing repository settings.
   # The attributes file is optional in callers; LF checkout still applies without it.
@@ -62,7 +67,7 @@ jobs:
         run: |
           read -r -a extra <<< "$EXTRA_ARGS"
           cargo test --release --locked -j 2 --workspace --exclude "$CRATE_NAME" --exclude "$WASM_PACKAGE" --lib "${extra[@]}"
-          cargo test --release --locked -j 2 -p "$C_LIBRARY_PACKAGE" --test boundary --test cross --test lightcurve --test replay --test stream "${extra[@]}"
+          cargo test --release --locked -j 2 -p "$C_LIBRARY_PACKAGE" "${extra[@]}"
       - name: Test the unpacked crate package
         run: |
           cargo package --no-verify --allow-dirty --locked
@@ -129,7 +134,7 @@ jobs:
               set -- $EXTRA_ARGS
               set +f
               cargo test --release --locked -j 2 --workspace --exclude "$CRATE_NAME" --exclude "$WASM_PACKAGE" --lib "$@"
-              cargo test --release --locked -j 2 -p "$C_LIBRARY_PACKAGE" --test boundary --test cross --test lightcurve --test replay --test stream "$@"
+              cargo test --release --locked -j 2 -p "$C_LIBRARY_PACKAGE" "$@"
               # Test the crate as a user downloads it: unpack the package and run its tests there.
               cargo package --no-verify --allow-dirty --locked
               package_root="${CARGO_TARGET_DIR:-target}/package"
@@ -195,3 +200,11 @@ jobs:
           tar -xzf "${crates[0]}" -C "$pkg_dir"
           export CROSS_CONFIG="$GITHUB_WORKSPACE/.github/cross.toml"
           (cd "$pkg_dir"/"$CRATE_NAME"-* && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cross test --release --target "$TARGET" "${extra[@]}")
+      - name: Test the C package under cross and QEMU
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          read -r -a extra <<< "$EXTRA_ARGS"
+          export CROSS_CONFIG="$GITHUB_WORKSPACE/.github/cross.toml"
+          cross test --release --locked --target "$TARGET" -p "$C_LIBRARY_PACKAGE" "${extra[@]}"
