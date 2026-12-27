@@ -1162,9 +1162,14 @@ fn f6_complex_constructor_has_a_doc_example() {
 // ----- F4 recheck fix 3: uneven and tone checks -----
 
 #[cfg(test)]
+fn idx(i: usize) -> f64 {
+    f64::from(u32::try_from(i).unwrap())
+}
+
+#[cfg(test)]
 fn uneven_times(n: usize, offset: f64) -> Vec<f64> {
     (0..n)
-        .map(|i| offset + 0.5 * i as f64 + 0.125 * (i % 3) as f64)
+        .map(|i| offset + 0.5 * idx(i) + 0.125 * idx(i % 3))
         .collect()
 }
 
@@ -1186,12 +1191,15 @@ fn d4_13_pure_sinusoid_has_unit_peak_and_f32_large_offset_is_accurate() {
     assert!((p[1] - 1.0).abs() < 1e-9, "peak {}", p[1]);
     assert!(p[0] < p[1] && p[2] < p[1]);
     // f32 with a large time offset: the inputs are the same f32 values in both types.
-    let t32: Vec<f32> = uneven_times(64, 8192.0).iter().map(|v| *v as f32).collect();
-    let y32: Vec<f32> = y.iter().map(|v| *v as f32).collect();
+    let t32: Vec<f32> = uneven_times(64, 8192.0)
+        .iter()
+        .map(|v| <f32 as Float>::from_f64(*v))
+        .collect();
+    let y32: Vec<f32> = y.iter().map(|v| <f32 as Float>::from_f64(*v)).collect();
     let tw: Vec<f64> = t32.iter().map(|v| f64::from(*v)).collect();
     let yw: Vec<f64> = y32.iter().map(|v| f64::from(*v)).collect();
     let f32s = [0.03_f32, 0.0625, 0.11];
-    let fw = [0.03_f64, 0.0625, 0.11].map(|v| f64::from(v as f32));
+    let fw = [0.03_f64, 0.0625, 0.11].map(|v| f64::from(<f32 as Float>::from_f64(v)));
     let (mut a, mut b) = ([0.0_f32; 3], [0.0_f64; 3]);
     lomb_scargle(&t32, &y32, &[1.0], &f32s, o, &mut a).unwrap();
     lomb_scargle(&tw, &yw, &[1.0], &fw, o, &mut b).unwrap();
@@ -1204,7 +1212,7 @@ fn d4_13_pure_sinusoid_has_unit_peak_and_f32_large_offset_is_accurate() {
 fn shifted_tone<T: Float>(f: f64, n: usize, conj: bool, shift: f64) -> Vec<Complex<T>> {
     (0..n)
         .map(|j| {
-            let a = core::f64::consts::TAU * (f + shift) * j as f64;
+            let a = core::f64::consts::TAU * (f + shift) * idx(j);
             let s = if conj { -a.sin() } else { a.sin() };
             Complex::new(T::from_f64(a.cos()), T::from_f64(s))
         })
@@ -1255,8 +1263,8 @@ fn d3_16_close_tones_follow_the_documented_limit() {
     let x: Vec<Complex<f64>> = (0..n)
         .map(|j| {
             let (a, b) = (
-                core::f64::consts::TAU * f1 * j as f64,
-                core::f64::consts::TAU * f2 * j as f64,
+                core::f64::consts::TAU * f1 * idx(j),
+                core::f64::consts::TAU * f2 * idx(j),
             );
             Complex::new(a.cos() + b.cos(), a.sin() + b.sin())
         })
@@ -1330,7 +1338,7 @@ fn uncertainty_forms<T: Float>() {
     };
     let (r, p, s) = run(&[T::from_f64(0.5)]);
     r.unwrap();
-    let (r, p2, s2) = run(&vec![T::from_f64(0.5); 32]);
+    let (r, p2, s2) = run(&[T::from_f64(0.5); 32]);
     r.unwrap();
     for k in 0..2 {
         assert_eq!(p[k].to_f64().to_bits(), base[k].to_f64().to_bits());
