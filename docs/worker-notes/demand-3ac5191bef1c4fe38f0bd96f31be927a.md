@@ -18,3 +18,4 @@ The gate is still running the remaining language checks. Focused tests and Rust 
 The gate is still running the remaining language checks. Focused tests and Rust lint pass. No further source changes are needed for these new proofs.
 The gate is still running the remaining language checks. Focused tests and Rust lint pass. No further source changes are needed for these new proofs.
 The gate is still running the remaining language checks. Focused tests and Rust lint pass. No further source changes are needed for these new proofs.
+Stopped after green gate: exit 0, final line GATE GREEN. Added four active tests and measured error evidence. DPSS norm-overflow proof remains open; no product code or tolerances changed.

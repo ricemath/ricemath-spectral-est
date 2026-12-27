@@ -267,3 +267,7 @@ Final `cargo clippy --offline --locked --workspace --all-targets -- -D warnings`
 Additional full-count DPSS probes used lengths 33, 47, 63, 65, 97, 127, 128,
 129, 191, 255, 256, 257, 511, 512, 513 and 1023, both types, and seven
 small or interior bandwidths. None reached the finite-norm error.
+The continuation gate exits 0. Its final line is `GATE GREEN`.
+Command: `TMPDIR=/tmp/spectralest-r2-tmp XDG_CACHE_HOME=/tmp/spectralest-r2-cache npm_config_cache=/tmp/spectralest-r2-cache/npm bash tools/gate.sh`.
+These temporary folders keep unpacked package tests outside the repository workspace.
+No gate configuration was changed. D3.4 remains open for the DPSS norm proof.
