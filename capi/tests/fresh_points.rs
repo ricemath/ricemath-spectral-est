@@ -1,6 +1,6 @@
 //! D5.15: the C exports answer one shared fresh point per function, in both precisions.
 //! The points are the first rows of `tests/sverif/generated/fresh_points.tsv` whose inputs fit f32.
-use ricemath_spectral_est::{Complex, ComplexVariance};
+use ricemath_spectral_est::{Complex, ComplexVariance, Float, Polar};
 use ricemath_spectral_est_capi::{
     Buffer, Detail, DrwModelArgs, DrwModelArgsF32, FalseAlarmProbabilityArgs,
     FalseAlarmProbabilityArgsF32, KaiserArgs, KaiserArgsF32, PolarArgs, PolarArgsF32,
@@ -31,7 +31,7 @@ fn point(name: &str) -> (Vec<f64>, Vec<f64>) {
             .map(|v| v.parse().unwrap())
             .collect();
         let inputs: Vec<f64> = c[1..c.len() - 2].iter().map(|v| v.parse().unwrap()).collect();
-        if inputs.iter().all(|v| f64::from(*v as f32) == *v) {
+        if inputs.iter().all(|v| <f32 as Float>::from_f64(*v).to_f64() == *v) {
             return (inputs, want);
         }
     }
@@ -53,63 +53,64 @@ macro_rules! precision {
         fn $name() {
             let mut d = detail();
             let (a, want) = point("kaiser");
-            let n = a[1] as usize;
-            let (mut out, mut stage) = (vec![0.0 as $real; n], vec![0.0 as $real; n]);
+            let n = whole(a[1]);
+            let (mut out, mut stage) = (vec![<$real as Float>::from_f64(0.0); n], vec![<$real as Float>::from_f64(0.0); n]);
             let buffer = Buffer {
                 data: out.as_mut_ptr(),
                 len: n,
                 staging: stage.as_mut_ptr(),
             };
             // SAFETY: the buffers outlive the call and do not overlap.
-            let s = unsafe { $kaiser($Kaiser { beta: a[0] as $real, out: buffer }, &mut d) };
+            let s = unsafe { $kaiser($Kaiser { beta: <$real as Float>::from_f64(a[0]), out: buffer }, &mut d) };
             assert_eq!(s, 0);
-            let got: Vec<f64> = out.iter().map(|v| f64::from(*v)).collect();
+            let got: Vec<f64> = out.iter().map(|v| v.to_f64()).collect();
             agree(&got, &want, $tol, "kaiser");
 
             let (a, want) = point("polar");
-            let (mut r, mut stage) = ([Default::default()], [Default::default()]);
+            let zero = Polar::<$real> { amplitude: <$real as Float>::from_f64(0.0), amplitude_std_dev: <$real as Float>::from_f64(0.0), phase: <$real as Float>::from_f64(0.0), phase_std_dev: <$real as Float>::from_f64(0.0) };
+            let (mut r, mut stage) = ([zero], [zero]);
             let buffer = Buffer { data: r.as_mut_ptr(), len: 1, staging: stage.as_mut_ptr() };
             let request = $Polar {
-                value: Complex::new(a[0] as $real, a[1] as $real),
+                value: Complex::new(<$real as Float>::from_f64(a[0]), <$real as Float>::from_f64(a[1])),
                 variance: ComplexVariance {
-                    re: a[2] as $real,
-                    im: a[3] as $real,
-                    covariance: a[4] as $real,
+                    re: <$real as Float>::from_f64(a[2]),
+                    im: <$real as Float>::from_f64(a[3]),
+                    covariance: <$real as Float>::from_f64(a[4]),
                 },
                 result: buffer,
             };
             // SAFETY: the buffers outlive the call and do not overlap.
             assert_eq!(unsafe { $polar(request, &mut d) }, 0);
             let p = r[0];
-            let got = [p.amplitude, p.amplitude_std_dev, p.phase, p.phase_std_dev].map(f64::from);
+            let got = [p.amplitude, p.amplitude_std_dev, p.phase, p.phase_std_dev].map(|v| v.to_f64());
             agree(&got, &want, $tol, "polar");
 
             let (a, want) = point("false_alarm_probability");
-            let (mut r, mut stage) = ([0.0 as $real], [0.0 as $real]);
+            let (mut r, mut stage) = ([<$real as Float>::from_f64(0.0)], [<$real as Float>::from_f64(0.0)]);
             let buffer = Buffer { data: r.as_mut_ptr(), len: 1, staging: stage.as_mut_ptr() };
             let request = $Fap {
-                power: a[0] as $real,
-                samples: a[1] as usize,
-                terms: a[2] as usize,
-                fit_mean: a[3] as u32,
+                power: <$real as Float>::from_f64(a[0]),
+                samples: whole(a[1]),
+                terms: whole(a[2]),
+                fit_mean: u32::try_from(whole(a[3])).unwrap(),
                 result: buffer,
             };
             // SAFETY: the buffers outlive the call and do not overlap.
             assert_eq!(unsafe { $fap(request, &mut d) }, 0);
-            agree(&[f64::from(r[0])], &want, $tol, "false_alarm_probability");
+            agree(&[r[0].to_f64()], &want, $tol, "false_alarm_probability");
 
             let (a, want) = point("drw_power");
-            let (mut r, mut stage) = ([0.0 as $real], [0.0 as $real]);
+            let (mut r, mut stage) = ([<$real as Float>::from_f64(0.0)], [<$real as Float>::from_f64(0.0)]);
             let buffer = Buffer { data: r.as_mut_ptr(), len: 1, staging: stage.as_mut_ptr() };
             let request = $Drw {
-                x: a[0] as $real,
-                std_dev: a[1] as $real,
-                tau: a[2] as $real,
+                x: <$real as Float>::from_f64(a[0]),
+                std_dev: <$real as Float>::from_f64(a[1]),
+                tau: <$real as Float>::from_f64(a[2]),
                 out: buffer,
             };
             // SAFETY: the buffers outlive the call and do not overlap.
             assert_eq!(unsafe { $drw(request, &mut d) }, 0);
-            agree(&[f64::from(r[0])], &want, $tol, "drw_power");
+            agree(&[r[0].to_f64()], &want, $tol, "drw_power");
         }
     };
 }
@@ -125,3 +126,7 @@ precision!(
     rm_spectralest_polar_f32, rm_spectralest_false_alarm_probability_f32,
     rm_spectralest_drw_power_f32
 );
+
+fn whole(v: f64) -> usize {
+    format!("{v}").parse().unwrap()
+}
