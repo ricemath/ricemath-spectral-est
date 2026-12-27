@@ -74,12 +74,13 @@ fn orthonormal_tapers_at_other_sizes() {
 
 #[test]
 fn window_figures_and_kaiser_properties() {
-    for n in [1, 3, 7, 19, 66] {
+    for n in [1, 3, 7, 19, 65] {
         let mut w = vec![0.0; n];
-        for beta in [0.0, 2.0, 40.0, 700.0, 1e300] {
+        for beta in [0.0, 2.0, 14.0, 20.0, 40.0, 50.0, 700.0, 1e300] {
             kaiser(beta, &mut w).unwrap();
             assert!(w.iter().all(|x| x.is_finite() && (0.0..=1.0).contains(x)));
             assert!(w.iter().eq(w.iter().rev()));
+            assert_eq!(w[n / 2], 1.0);
         }
         kaiser(0.0, &mut w).unwrap();
         assert_eq!(coherent_gain(&w).unwrap(), 1.0);

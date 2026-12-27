@@ -18,20 +18,50 @@ fn length(name: &'static str, expected: usize, found: usize) -> Error {
     }
 }
 
-// Log of exp(-x) I0(x). The positive series has no cancellation.
+// Error-free sum of two numbers: the result is (sum, rounding error).
+fn two_sum(a: f64, b: f64) -> (f64, f64) {
+    let s = a + b;
+    let v = s - a;
+    (s, (a - (s - v)) + (b - v))
+}
+
+// Product of two double-double numbers, as (high, low).
+fn dd_mul(a: (f64, f64), b: (f64, f64)) -> (f64, f64) {
+    let p = a.0 * b.0;
+    let e = libm::fma(a.0, b.0, -p) + (a.0 * b.1 + a.1 * b.0);
+    two_sum(p, e)
+}
+
+// Double-double number divided by a float.
+fn dd_div(a: (f64, f64), d: f64) -> (f64, f64) {
+    let q1 = a.0 / d;
+    let r = libm::fma(-q1, d, a.0) + a.1;
+    two_sum(q1, r / d)
+}
+
+// I0(x) for x up to 600 by its positive series. It has no cancellation.
+// Terms and sum are in double-double, so the rounding error does not grow with the term count.
+fn i0_series(x: (f64, f64)) -> f64 {
+    let square = dd_mul(x, x);
+    let quarter = (square.0 * 0.25, square.1 * 0.25);
+    let mut term = (1.0, 0.0);
+    let mut sum = (1.0, 0.0);
+    for k in 1..1024_u32 {
+        let kk = f64::from(k) * f64::from(k);
+        term = dd_div(dd_mul(term, quarter), kk);
+        let (hi, err) = two_sum(sum.0, term.0);
+        sum = two_sum(hi, err + sum.1 + term.1);
+        if term.0 <= f64::EPSILON * sum.0 * 1e-4 {
+            break;
+        }
+    }
+    sum.0 + sum.1
+}
+
+// Log of exp(-x) I0(x) for x above 600.
 fn log_scaled_i0(x: f64) -> f64 {
     if x <= 600.0 {
-        let mut term = 1.0;
-        let mut sum = 1.0;
-        for k in 1..1024_u32 {
-            let factor = x / (2.0 * f64::from(k));
-            term *= factor * factor;
-            sum += term;
-            if term <= f64::EPSILON * sum {
-                break;
-            }
-        }
-        libm::log(sum) - x
+        libm::log(i0_series((x, 0.0))) - x
     } else {
         // The large-argument expansion avoids overflow in the series.
         let mut term = 1.0;
@@ -80,16 +110,31 @@ pub fn kaiser<T: Float>(beta: T, out: &mut [T]) -> Result<(), Error> {
     if n == 0 || u32::try_from(n).is_err() {
         return Err(length("out", 1, n));
     }
-    let denominator = log_scaled_i0(beta);
+    let direct = beta <= 600.0;
+    let denominator = if direct {
+        i0_series((beta, 0.0))
+    } else {
+        log_scaled_i0(beta)
+    };
     for (i, value) in out.iter_mut().enumerate() {
-        let r = real(i.min(n - 1 - i)) * 2.0 / real((n - 1).max(1)) - 1.0;
-        let root = libm::sqrt((1.0 - r) * (1.0 + r));
-        let log_ratio = beta * (root - 1.0) + log_scaled_i0(beta * root) - denominator;
-        *value = T::from_f64(if n == 1 {
-            1.0
+        // 1 - r*r = 4 i (n-1-i) / (n-1)^2 with integers, so r has no rounding error.
+        let span = real((n - 1).max(1));
+        let product = real(i) * real(n - 1 - i);
+        let sqrt_hi = libm::sqrt(product);
+        let sqrt_lo = if sqrt_hi > 0.0 {
+            libm::fma(-sqrt_hi, sqrt_hi, product) / (2.0 * sqrt_hi)
         } else {
-            libm::exp(log_ratio).min(1.0)
-        });
+            0.0
+        };
+        let root_dd = dd_div((2.0 * sqrt_hi, 2.0 * sqrt_lo), span);
+        let root = root_dd.0;
+        // Below 600 the ratio of two series keeps a relative error of a few eps.
+        let ratio = if direct {
+            i0_series(dd_mul((beta, 0.0), root_dd)) / denominator
+        } else {
+            libm::exp(beta * (root - 1.0) + log_scaled_i0(beta * root) - denominator)
+        };
+        *value = T::from_f64(if n == 1 { 1.0 } else { ratio.min(1.0) });
     }
     Ok(())
 }

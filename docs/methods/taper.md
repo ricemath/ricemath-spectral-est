@@ -6,7 +6,7 @@
 
 **Equation:** `w[i] = I0(beta sqrt(1 - r^2)) / I0(beta)`, `r = 2 i / (n - 1) - 1`. A one-point window is 1.
 
-**Steps:** compute `r`, the Bessel function `I0` for the numerator and for `I0(beta)`, and the quotient.
+**Steps:** compute `r`, the Bessel function `I0` for the numerator and for `I0(beta)`, and the quotient. For beta up to 600 the code divides two series sums, so the error stays within 8 eps, also for beta above 14. Above 600 it uses logarithms to avoid overflow.
 
 **Range and errors:** see the rustdoc. Source: Harris 1978 was not read; the function is in the gap list.
 

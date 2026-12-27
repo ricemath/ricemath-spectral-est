@@ -7,7 +7,7 @@
 {"name":"dpss","type":"f32","rows":3,"error_rows":0,"worst":0.12675982294604182},
 {"name":"dpss_ratios","type":"f64","rows":3,"error_rows":0,"worst":3.5},
 {"name":"dpss_ratios","type":"f32","rows":3,"error_rows":0,"worst":0.23769535217434168},
-{"name":"kaiser","type":"f64","rows":15,"error_rows":0,"worst":5.5},
+{"name":"kaiser","type":"f64","rows":15,"error_rows":0,"worst":3},
 {"name":"kaiser","type":"f32","rows":15,"error_rows":0,"worst":0.23224053252488375},
 {"name":"lomb_scargle","type":"f64","rows":8,"error_rows":0,"worst":3.5},
 {"name":"lomb_scargle","type":"f32","rows":8,"error_rows":0,"worst":0.24031926319003105},

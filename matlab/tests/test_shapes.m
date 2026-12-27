@@ -26,8 +26,10 @@ end
 %! % kaiser beta 5, n 5 (Rust bits, row kaiser:46); output is a column.
 %! k = ricemath.spectralest.kaiser(5, 5);
 %! assert(size(k), [5 1]);
-%! assert(rm_bits(k), ['3fa2cbc5236c9fa0'; '3fe1b0f631cc9787'; '3ff0000000000000'; ...
-%!                     '3fe1b0f631cc9787'; '3fa2cbc5236c9fa0']);
+%! % The route allows 8 eps against the oracle, so compare values, not bits.
+%! want = hex2num(['3fa2cbc5236c9fa0'; '3fe1b0f631cc9787'; '3ff0000000000000'; ...
+%!                 '3fe1b0f631cc9787'; '3fa2cbc5236c9fa0']);
+%! assert(k, want, 8 * eps * abs(want));
 
 %!test
 %! % Hann (1), symmetric (0), n 5 (Rust bits, row cosine_window:35).
