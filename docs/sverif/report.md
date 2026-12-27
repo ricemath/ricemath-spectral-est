@@ -1738,3 +1738,22 @@ Session-limit status: the documentation and test work is complete. The task-spec
 Go build, vet, format, static analysis and race tests passed with the writable cache settings.
 The continuous gate retry was still running at the session limit. A full `tools/gate.sh` exit 0 and final `GATE GREEN` are not claimed for this audit run.
 Run the gate with both cache overrides stated above to complete that verification.
+
+### R2-6 retained review verification
+
+The test conflict is resolved. Both additions remain in `tests/sverif.rs`:
+the public documentation audit and the uneven-sampling and tone checks.
+No algorithm, fixture, or source registration changed in this continuation.
+
+The validation audit now matches each spec clause to its full report row.
+The match includes its path, route, description, and test target.
+Bound checks inspect the named test function. They cannot pass by matching their own assertion text.
+The bound checks cover Kaiser, polar, fast Lomb-Scargle, and tone fixture comparisons.
+
+- `cargo test --offline --locked --test sverif`: 73 pass, none ignored, in 1.32 s.
+- `cargo test --offline --locked --doc`: 54 examples pass.
+- `cargo test --offline --locked --test taper --test uneven`: 6 and 11 pass.
+- `python3 -I tools/bibliography.py --write` and `--check`: pass.
+
+These results supersede the earlier session-limit status for the focused checks.
+The existing source gaps remain explicit. No new outside source was needed or read.
