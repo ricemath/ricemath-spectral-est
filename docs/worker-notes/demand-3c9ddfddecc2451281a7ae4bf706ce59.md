@@ -25,3 +25,4 @@ Gate passed C#, package-only replay, and MATLAB. It stopped at npm pack because 
 - 2026-12-27T00:06:53Z launcher: no commit for 60 s; 919 s elapsed. Files changed so far: docs/language-coverage.md, docs/worker-notes/demand-3c9ddfddecc2451281a7ae4bf706ce59.md, go/cgo/doc.go, go/cgo/spectralestcgo.go, go/cgo/spectralestcgo_test.go, tests/sverif.rs.
 The cache-adjusted gate rerun has passed early checks and all Fortran and COBOL replay again. The full Go race test run is also active.
 All Go race tests passed: pure Go 19.950 s, cgo 9.438 s. CGO-disabled build passed. Gate rerun has again passed Rust workspace tests.
+Gate rerun passed packaged-crate, no_std, Excel and Perl stages again. No additional code changes were made.
