@@ -3310,23 +3310,114 @@ fn f4_d4_7_d4_8_delayed_copy_has_unit_coherence_equal_h1_h2_and_linear_phase() {
     }
 }
 
-#[test]
-fn f4_d3_11_zero_spectral_bins_give_zero_coherence_and_zero_transfer_free_cross() {
-    let x = vec![0.0; 64];
+#[cfg(test)]
+fn f4_zero_spectral_bins<T: Float>() {
+    let zero = vec![T::ZERO; 64];
     let (_, y) = mix(64);
+    let y: Vec<T> = y.into_iter().map(T::from_f64).collect();
     let o = WelchOptions {
         overlap: 8,
         detrend: Detrend::None,
         scaling: Scaling::Density,
     };
-    let w = hann(16);
-    let mut scratch = vec![0.0; 8 * 16 + 16];
-    let mut c = vec![9.0; 9];
-    coherence(&x, &y, 1.0, &w, o, &mut c, &mut scratch).unwrap();
-    assert!(c.iter().all(|v| *v == 0.0), "{c:?}");
-    let mut cs = vec![Complex::new(9.0, 9.0); 9];
-    cross_spectrum(&x, &y, 1.0, &w, o, &mut cs, &mut scratch).unwrap();
-    assert!(cs.iter().all(|v| v.re == 0.0 && v.im == 0.0));
+    let w: Vec<T> = hann(16).into_iter().map(T::from_f64).collect();
+    let mut scratch = vec![T::ZERO; 8 * 16 + 16];
+    // Given zero Pxx, zero Pyy, or both, each of the seven segments has zero cross power.
+    for (x, y) in [(&zero, &y), (&y, &zero), (&zero, &zero)] {
+        let mut c = vec![T::from_f64(9.0); 9];
+        assert_eq!(coherence(x, y, T::ONE, &w, o, &mut c, &mut scratch), Ok(7));
+        assert!(c.iter().all(|v| *v == T::ZERO), "{c:?}");
+        let mut cs = vec![Complex::new(T::ONE, T::ONE); 9];
+        assert_eq!(
+            cross_spectrum(x, y, T::ONE, &w, o, &mut cs, &mut scratch),
+            Ok(7)
+        );
+        assert!(cs.iter().all(|v| v.re == T::ZERO && v.im == T::ZERO));
+        // A zero denominator must not bypass the named one-segment error.
+        c.fill(T::from_f64(9.0));
+        assert_eq!(
+            coherence(&x[..16], &y[..16], T::ONE, &w, o, &mut c, &mut scratch),
+            Err(Error::InvalidInput {
+                name: "x",
+                reason: "coherence needs two or more segments; one segment always gives 1",
+            })
+        );
+        assert!(c.iter().all(|v| *v == T::from_f64(9.0)));
+    }
+    // A nonzero control prevents an unconditional zero result from passing.
+    let mut c = vec![T::ZERO; 9];
+    coherence(&y, &y, T::ONE, &w, o, &mut c, &mut scratch).unwrap();
+    assert!(
+        c.iter()
+            .all(|v| (v.to_f64() - 1.0).abs() <= 64.0 * eps::<T>())
+    );
+}
+
+#[test]
+fn f4_d3_11_zero_spectral_bins_give_zero_coherence_and_zero_transfer_free_cross() {
+    f4_zero_spectral_bins::<f64>();
+    f4_zero_spectral_bins::<f32>();
+}
+
+#[cfg(test)]
+fn f4_single_taper_extrema<T: Float>(x: &[T], rate: f64) -> (Vec<f64>, Vec<f64>) {
+    let n = x.len();
+    let mut tapers = vec![0.0; 4 * n];
+    dpss(3.0, 4, &mut tapers, &mut [0.0; 4], &mut vec![0.0; 3 * n]).unwrap();
+    let mut lower = vec![f64::INFINITY; n / 2 + 1];
+    let mut upper = vec![0.0_f64; n / 2 + 1];
+    // Independent direct DFTs: do not read adaptive scratch or call either estimator.
+    for taper in tapers.chunks_exact(n) {
+        for k in 0..=n / 2 {
+            let (mut re, mut im) = (0.0, 0.0);
+            for (j, (v, h)) in x.iter().zip(taper).enumerate() {
+                let angle = core::f64::consts::TAU * f64::from(u32::try_from(k * j).unwrap())
+                    / f64::from(u32::try_from(n).unwrap());
+                let (sin, cos) = angle.sin_cos();
+                re += v.to_f64() * h * cos;
+                im -= v.to_f64() * h * sin;
+            }
+            // S_k = |DFT(h_k x)|^2 / rate, without one-sided doubling.
+            let single = (re * re + im * im) / rate;
+            lower[k] = lower[k].min(single);
+            upper[k] = upper[k].max(single);
+        }
+    }
+    (lower, upper)
+}
+
+#[cfg(test)]
+fn f4_adaptive_bounds<T: Float>() {
+    // Multiple white-noise records, odd/even lengths, and two sample rates.
+    for n in [31, 32] {
+        for seed in [41, 42, 43] {
+            let x: Vec<T> = noise(n, seed).into_iter().map(T::from_f64).collect();
+            for rate in [1.0, 4.0] {
+                let t4 = Tapers {
+                    half_bandwidth: T::from_f64(3.0),
+                    count: 4,
+                };
+                let mut ad = vec![T::ZERO; n / 2 + 1];
+                let mut scratch = vec![0.0; 4 * (n + 4) + 5 * n];
+                multitaper_adaptive(&x, T::from_f64(rate), t4, &mut ad, &mut scratch).unwrap();
+                let (lower, upper) = f4_single_taper_extrema(&x, rate);
+                for (k, a) in ad.iter().enumerate() {
+                    let a = a.to_f64();
+                    let tolerance = 64.0 * eps::<T>() * upper[k];
+                    assert!(
+                        a.is_finite() && a >= 0.0,
+                        "n={n} seed={seed} rate={rate} bin={k}: {a}"
+                    );
+                    assert!(
+                        a >= lower[k] - tolerance && a <= upper[k] + tolerance,
+                        "n={n} seed={seed} rate={rate} bin={k}: {a} outside [{}, {}] +/- {tolerance}",
+                        lower[k],
+                        upper[k]
+                    );
+                }
+            }
+        }
+    }
 }
 
 #[test]
@@ -3356,22 +3447,16 @@ fn f4_d4_11_one_taper_equals_periodogram_and_adaptive_stays_bounded() {
         let b = v * if k == 0 || k == n / 2 { 32.0 } else { 16.0 };
         assert!((a - b).abs() < 1e-9 * (1.0 + b.abs()), "{k} {a} {b}");
     }
-    // Adaptive: finite, non-negative, and between the smallest and largest taper spectra.
-    let t4 = Tapers {
-        half_bandwidth: 3.0,
-        count: 4,
-    };
-    let mut scratch4 = vec![0.0; 4 * (n + 4) + 5 * n];
-    let mut eq = vec![0.0; n / 2 + 1];
-    let mut ad = vec![0.0; n / 2 + 1];
-    multitaper(&x, 1.0, t4, &mut eq, &mut scratch4).unwrap();
-    multitaper_adaptive(&x, 1.0, t4, &mut ad, &mut scratch4).unwrap();
-    let total: f64 = x.iter().map(|v| v * v).sum::<f64>();
-    for (k, a) in ad.iter().enumerate() {
-        assert!(a.is_finite() && *a >= 0.0, "{k} {a}");
-        assert!(*a <= 4.0 * total, "{k} {a}");
+    for (a, b) in pa.iter().zip(&p) {
+        assert!((a - b).abs() <= 64.0 * f64::EPSILON * b.abs());
     }
-    assert!(eq.iter().any(|v| *v > 0.0));
+    f4_adaptive_bounds::<f64>();
+    f4_adaptive_bounds::<f32>();
+    // Audit the documented formula: raw coefficients (and their squares) can exceed 1.
+    let (ratio, spectrum, noise) = (1.0_f64 / 4.0, 4.0, 1.0);
+    let d = ratio.sqrt() * spectrum / (ratio * spectrum + (1.0 - ratio) * noise);
+    assert!((d - 8.0 / 7.0).abs() <= 64.0 * f64::EPSILON);
+    assert!(d > 1.0 && d * d > 1.0);
 }
 
 #[test]
