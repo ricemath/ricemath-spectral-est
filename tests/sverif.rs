@@ -1855,39 +1855,38 @@ fn r2_frame_direct_moments<T: Float>() {
                 }
             }
         }
-        let mut values = vec![Complex::ZERO; n];
-        let mut moments = vec![ComplexVariance::ZERO; n];
-        analytic_signal_u(
-            &x[..n],
-            &noise[..n],
-            &mut values,
-            &mut moments,
-            &mut scratch,
-        )
-        .unwrap();
-        // Finite sine sums are independent of the implementation's closed-form kernel.
-        let kernel: Vec<f64> = (0..n)
-            .map(|lag| {
-                2.0 / size
-                    * (1..n.div_ceil(2))
-                        .map(|k| {
-                            (core::f64::consts::TAU * f64::from(u32::try_from(k * lag).unwrap())
-                                / size)
-                                .sin()
-                        })
-                        .sum::<f64>()
-            })
-            .collect();
-        for (i, got) in moments.iter().enumerate() {
-            let imaginary: f64 = noise[..n]
-                .iter()
-                .enumerate()
-                .map(|(j, s)| (s.to_f64() * kernel[(i + n - j) % n]).powi(2))
-                .sum();
-            assert!((got.re.to_f64() - noise[i].to_f64().powi(2)).abs() <= eps::<T>());
-            assert!((got.im.to_f64() - imaginary).abs() <= 128.0 * eps::<T>() * size);
-            assert_eq!(got.covariance, T::ZERO);
-        }
+        r2_analytic_direct_moments(&x[..n], &noise[..n], &mut scratch);
+    }
+}
+
+#[cfg(test)]
+fn r2_analytic_direct_moments<T: Float>(x: &[T], noise: &[T], scratch: &mut [Complex<T>]) {
+    let n = x.len();
+    let size = f64::from(u32::try_from(n).unwrap());
+    let mut values = vec![Complex::ZERO; n];
+    let mut moments = vec![ComplexVariance::ZERO; n];
+    analytic_signal_u(x, noise, &mut values, &mut moments, scratch).unwrap();
+    // Finite sine sums are independent of the implementation's closed-form kernel.
+    let kernel: Vec<f64> = (0..n)
+        .map(|lag| {
+            2.0 / size
+                * (1..n.div_ceil(2))
+                    .map(|k| {
+                        (core::f64::consts::TAU * f64::from(u32::try_from(k * lag).unwrap()) / size)
+                            .sin()
+                    })
+                    .sum::<f64>()
+        })
+        .collect();
+    for (i, got) in moments.iter().enumerate() {
+        let imaginary: f64 = noise[..n]
+            .iter()
+            .enumerate()
+            .map(|(j, s)| (s.to_f64() * kernel[(i + n - j) % n]).powi(2))
+            .sum();
+        assert!((got.re.to_f64() - noise[i].to_f64().powi(2)).abs() <= eps::<T>());
+        assert!((got.im.to_f64() - imaginary).abs() <= 128.0 * eps::<T>() * size);
+        assert_eq!(got.covariance, T::ZERO);
     }
 }
 

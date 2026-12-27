@@ -7,3 +7,4 @@ Added exact adjacent-bandwidth and huge-count tests in both types. Both pass in 
 - 2026-12-27T05:56:23Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: docs/worker-notes/demand-3ac5191bef1c4fe38f0bd96f31be927a.md, tests/sverif.rs.
 Regenerated fresh points with the existing generator. Added independent coefficient-square uncertainty sums at lengths 127, 128 and 129. Larger DPSS probes through length 511 have not reached norm failure.
 - 2026-12-27T05:57:54Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: docs/worker-notes/demand-3ac5191bef1c4fe38f0bd96f31be927a.md, tests/sverif.rs.
+Both new moment tests pass in 0.12 s. Recorded fresh-row measured error maxima and unchanged bounds in the report. The DPSS finite-norm error remains unproved; the report does not claim closure.

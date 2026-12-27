@@ -220,3 +220,41 @@ The first R2 gate attempt stopped at a test-helper lint. The next stopped at
 unpacked-package workspace isolation. Both setup issues were corrected before
 this successful run. No gate or library source file was changed.
 R2 remains partial for the DPSS finite-norm overflow proof in D3.4.
+
+### R2 retained-finding continuation
+
+`r2_dpss_adjacent_bandwidths_f64/f32` test the minimum positive subnormal
+and the immediate representable neighbour below n/2 at n = count = 8.
+They reject the immediate neighbours outside the interval. Each rejection names
+`half_bandwidth` and preserves all buffers. A `usize::MAX` count names `out`
+and preserves all buffers. NaN-filled work space does not affect valid results.
+The spare ratio and work entries stay unchanged. Orthonormality uses 64 eps.
+
+`r2_frame_direct_moments_f64/f32` check unequal sample uncertainties at
+lengths 127, 128 and 129. They compare two STFT frames with independent sums
+of squared sine and cosine coefficients. They compare analytic moments with
+the finite sine-sum kernel from the analytic-signal definition. This avoids
+using the implementation's Fourier transform as the moment oracle.
+The absolute bound is 128 eps n. The real analytic variance uses eps;
+the covariance is exactly zero. Both new moment tests pass in 0.12 s together.
+The two new bandwidth tests pass in 0.01 s together.
+
+The fresh-point generator was run again. No oracle digits were entered by hand.
+The table below records maximum absolute error across all fresh rows and both
+available routes. The Rust replay uses the same input conversion and output
+flattening as `fresh_*` in tests/sverif.rs. The enforced bounds in the R2 table
+above are unchanged. Relative errors at zero do not give a useful bound.
+
+| Function | Measured f64 maximum absolute error | Measured f32 maximum absolute error |
+|---|---|---|
+| kaiser | 1.55431223e-15 | 2.95012768e-8 |
+| dpss | 1.67921232e-15 | 1.44506657e-8 |
+| dpss ratios | 1.11022302e-15 | 2.63855210e-8 |
+| coherent_gain | 2.22044605e-16 | 4.65206984e-8 |
+| noise_bandwidth | 6.66133815e-16 | 2.52326942e-8 |
+| stft | 1.42108547e-14 | 1.91504339e-6 |
+| analytic_signal | 1.99840144e-15 | 3.07241257e-7 |
+
+The finite-norm DPSS overflow path remains unproved. Valid-input probes are
+not a proof of an error path. No error, tolerance, or product code was changed.
+D3.4 and the complete taper-and-frame finding therefore remain open.
