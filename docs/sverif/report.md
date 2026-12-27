@@ -20,7 +20,7 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D1.10 | yes | all names found as `pub fn/struct/enum/trait` in src/; every `pub fn` of src/*.rs is in a spec `functions` list (script over spec/*.yaml) |
 | D1.11 | yes | src/lib.rs `pub use` lines hold Complex, ComplexVariance, Polar, CosineWindow, Symmetry, Error, Float |
 | D1.12 | yes | src/lib.rs:20-25: `pub mod cross`, `pub mod drw`, `pub mod lightcurve`; the rest are `mod` with `pub use` |
-| D1.13 | SKIPPED | Recheck: the module suite runs both types for windows, tapers, Welch, frames, uneven and tone. No complete per-function f32/f64 call matrix exists for DRW and lightcurve. F4. |
+| D1.13 | SKIPPED | Taper and frame slice: `r2_taper_boundaries_f64/f32`, `r2_frame_boundaries_and_overflow_f64/f32` and `r2_analytic_spectrum_and_frame_closure_f64/f32` call all four taper and all five frame functions in both types. DRW and lightcurve matrix gaps remain. F4. |
 | D1.14 | yes | `grep -rnE 'todo!/unimplemented!/panic!' src/` -> no output |
 | D1.15 | yes | `grep -L 'status: implemented' spec/*.yaml` -> no output |
 | D1.16 | yes | script: set of `pub fn` names of src/*.rs minus union of spec `functions` is empty |
@@ -46,25 +46,25 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D2.17 | SKIPPED | Recheck: fresh_structure_function_and_drw_likelihood_f64/f32 pass. tests/drw.rs::fit_mean_equals_the_dense_least_squares_mean and splitmix_and_first_simulated_values_match_the_oracle pass on fixtures. Fresh fit_mean and simulate oracle rows are still absent. F4. |
 | D2.18 | SKIPPED | Recheck: tests/drw.rs::power_is_a_bending_power_law_and_laws_agree_far_from_the_bend passes. It checks closure, bend and asymptotes; independent fresh oracle rows for both laws remain absent. F4. |
 | D2.19 | SKIPPED | Recheck: fresh structure_function tests and tests/lightcurve.rs::constant_series_gives_minus_two_noise_variance pass. Interpolated and discrete correlation identity tests pass, but fresh direct-sum oracle rows remain absent. F4. |
-| D2.20 | SKIPPED | Recheck: frames::exact_uncertainties_match_impulse_sums_and_values_have_identical_bits and the Welch, multitaper, uneven and tone Monte Carlo tests pass. DRW tests use finite differences; no Monte Carlo audit for every nonlinear _u form. F4. |
-| D2.21 | SKIPPED | Recheck: the generator and 46 active SVERIF tests pass, including F1 at 8 eps. No complete per-function measured-error table exists for both types. F4. |
-| D3.1 | SKIPPED | Recheck: d3_1_range_ends_of_the_scratch_and_option_limits and taper::bandwidth_boundaries_and_singleton pass. No complete limit-to-test matrix for all range_note clauses. F4. |
+| D2.20 | SKIPPED | Frame slice: exact impulse-sum checks in tests/frames.rs pass. New `r2_analytic_spectrum_and_frame_closure_f64/f32` prove zero moments, value bits and broadcast equality for both linear uncertainty functions. Other nonlinear uncertainty audits remain open. F4. |
+| D2.21 | SKIPPED | Taper and frame bounds are recorded in the R2 table below. All fresh replays pass for both types. The complete library error table remains open. F4. |
+| D3.1 | SKIPPED | Taper and frame slice: `r2_taper_boundaries_f64/f32` and `r2_frame_boundaries_and_overflow_f64/f32` check singleton, zero, count endpoints, bandwidth endpoints, short buffers and hops. Allocation-sized upper lengths are not exercised. Other range clauses remain open. F4. |
 | D3.2 | yes | tests/sverif.rs::d3_2_nonfinite_floats_name_the_argument: NaN, +inf, -inf for kaiser, dpss, polar, false_alarm_probability, drw_covariance, drw_power (6 of 12+ functions) |
-| D3.3 | SKIPPED | Recheck: uneven::no_input_panics, welch::extreme_finite_inputs_return_overflow_without_panics and frames::all_zero_windows_gaps_and_extreme_values_return_errors_without_panics pass. Subnormal/MAX cases for every float argument remain absent. F4. |
-| D3.4 | SKIPPED | Recheck: d3_4_overflow_is_returned_for_a_result_that_does_not_fit and drw::overflow_when_the_variance_underflows_to_zero pass. Zero-sum bandwidth is an input error per spec. No public-call proof of dpss and multitaper_f_test overflow. F4. |
+| D3.3 | SKIPPED | Taper and frame slice: the new r2 boundary tests pass with minimum subnormals, maximum finite values and all nonfinite classes in both types. Other modules remain open. F4. |
+| D3.4 | SKIPPED | New r2 tests prove noise_bandwidth overflow and both frame transform routes, window products, inverse output, and uncertainty-square overflow in both types. DPSS norm failure and allocation-sized integer overflow remain unforced. multitaper_f_test remains outside this row. F4. |
 | D3.5 | yes | tests/sverif.rs::d3_5_and_d3_6_length_and_input_errors |
 | D3.6 | yes | tests/sverif.rs::d3_5_and_d3_6_length_and_input_errors (kaiser(-1) names beta) |
 | D3.7 | yes | F2 closed: `Error::Write` doc says no function returns it (src/error.rs); tests/sverif.rs::f2_error_write_is_documented_as_unreachable. Before: no function of src/ returns `Error::Write`; `grep -rn "Error::Write\/Self::Write" src` -> only src/error.rs:44; tests/sverif.rs::f2_error_write_is_reachable |
 | D3.8 | yes | Recheck: taper::invalid_inputs_name_the_argument_and_preserve_outputs, multitaper::invalid_inputs_name_arguments_and_leave_power_unchanged, uneven::errors_name_the_argument and lightcurve::structure_function_errors_leave_outputs pass; each compares sentinel outputs. |
-| D3.9 | SKIPPED | Recheck: frames::analytic_harmonics_at_other_odd_and_even_lengths passes for 3, 5, 7, 12, 31, 64. The fresh generator covers 3, 10, 31, 64; no oracle replay of neighbouring 127, 128, 129 lengths for both functions. F4. |
+| D3.9 | yes | `r2_neighbouring_lengths_have_oracles` requires lengths 127, 128 and 129 for STFT and analytic_signal. `fresh_stft_and_analytic_signal_f64/f32` replay independent high-precision sums and NumPy/SciPy results at those lengths. |
 | D3.10 | yes | tests/sverif.rs::d3_10_one_point_windows_are_one_and_symmetric_halves_match (6 kinds, both symmetries; halves equal bits for n 2, 7, 64, 129) |
 | D3.11 | SKIPPED | Recheck: cross::one_segment_and_short_inputs_give_errors confirms the x error; fresh_cross_family_f64/f32 pass. A zero-Pxx/Pyy bin assertion is still absent. F4. |
 | D3.12 | yes | tests/sverif.rs::d3_12_polar_of_zero_and_negative_variance |
 | D3.13 | yes | tests/sverif.rs::d3_13_false_alarm_limits_and_samples (limits 1 and 0; samples <= 2 terms + fit_mean gives Length naming samples, not InvalidInput; terms 0 and 5 name options) |
 | D3.14 | yes | Recheck: tests/uneven.rs::errors_name_the_argument asserts frequencies for unequal steps, singleton, descending and zero-step grids; passes. |
-| D3.15 | SKIPPED | Recheck: existing f32 fixture replays and fast_f32_runs pass. Extreme finite Welch/frame tests use f64; the requested f32::MAX and large-offset accuracy cases remain absent. F4. |
+| D3.15 | SKIPPED | Taper and frame slice: r2 boundary tests check f32::MAX. `r2_f32_large_offset_and_small_variation` checks gain, bandwidth, exact analytic real bits and Hilbert invariance under an exact large offset. Welch cases remain open. F4. |
 | D3.16 | SKIPPED | Recheck: fresh_tone_f64/f32 pass at -0.4999, zero and 0.5-2^-12. tests/tone.rs tests separated tones only. The close-tone documentation check remains absent. F4. |
-| D3.17 | SKIPPED | Recheck: std_dev error tests in frames, Welch, multitaper, uneven and tone pass. A single broadcast-versus-array comparison for every applicable function remains absent. F4. |
+| D3.17 | SKIPPED | Frame slice: `r2_analytic_spectrum_and_frame_closure_f64/f32` compare scalar and array uncertainties for STFT and analytic_signal, including zero. Other functions remain open. F4. |
 | D3.18 | yes | Recheck: frames::inverse_recovers_covered_samples_at_other_sizes passes for both types and three hops; input_errors_name_arguments_and_preserve_output and all_zero_windows_gaps_and_extreme_values_return_errors_without_panics check invalid hops and uncovered samples. |
 | D3.19 | SKIPPED | Recheck: drw::every_limited_argument_has_an_error and likelihood_fit_and_simulation_reject_invalid_arguments pass, including repeated/descending times. These assertions do not check each argument name. F4. |
 | D3.20 | SKIPPED | Recheck: lightcurve::structure_function_errors_leave_outputs checks repeated/negative edges, negative std_dev and unchanged outputs; passes. It does not assert each error argument name. F4. |
@@ -76,8 +76,8 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D4.6 | SKIPPED | Recheck: d4_4_to_d4_8_welch_and_cross_properties and cross::scaled_copy_has_unit_coherence_and_the_gain pass. No comparison of coherence before and after two independent scalings. F4. |
 | D4.7 | SKIPPED | Recheck: the cross module tests pass for scaled copies and delayed transfer_h1. No delayed-copy coherence and H1/H2 equality assertion together. F4. |
 | D4.8 | SKIPPED | Recheck: cross::delay_gives_negative_linear_phase and self_cross_spectrum_is_welch pass. The delay test calls transfer_h1 only; delayed cross_spectrum phase is not asserted. F4. |
-| D4.9 | SKIPPED | Recheck: d4_9_analytic_real_part_is_input and frames::analytic_harmonics_at_other_odd_and_even_lengths pass. No general orthogonality and negative-frequency spectrum assertions. F4. |
-| D4.10 | SKIPPED | Recheck: frames::inverse_recovers_covered_samples_at_other_sizes passes with positive windows. A constant overlap-add window case is not in that test. F4. |
+| D4.9 | yes | `r2_analytic_spectrum_and_frame_closure_f64/f32` use an even periodic zero-DC signal at 127, 128 and 129. They check orthogonality, exact real bits, equal real/imaginary energy, nonzero positive power and bounded negative-frequency power. |
+| D4.10 | yes | `r2_analytic_spectrum_and_frame_closure_f64/f32` prove STFT/ISTFT closure at lengths 7, 8 and 16. Periodic Hamming at half overlap has a tested constant sum at the even lengths and nonzero edge weights. |
 | D4.11 | SKIPPED | Recheck: fresh_multitaper_family_f64/f32 and multitaper noise tests pass. No one-taper closure and adaptive-weight bound assertions. F4. |
 | D4.12 | SKIPPED | Recheck: multitaper::f_test_is_large_at_a_line_and_scale_free passes. It does not test zero at an absent line or monotonicity at a fixed residual. F4. |
 | D4.13 | SKIPPED | Recheck: d4_13_and_d4_14_lomb_scargle_properties passes for range, shifts and frequency order. A pure-sinusoid unit-peak assertion is still absent. F4. |
@@ -87,7 +87,7 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D4.17 | yes | Recheck: tests/drw.rs::power_integrates_to_the_variance passes. The one-sided power is integrated on its nonnegative domain with an arctangent grid and a closed-form tail check, within 1e-6. |
 | D4.18 | SKIPPED | Recheck: drw::simulation_is_repeatable_and_a_prefix_of_a_longer_one checks bits; simulated_moments_agree_with_the_model checks 4000 seeds. Long-series empirical moments remain unchecked. F4. |
 | D4.19 | SKIPPED | Recheck: drw likelihood fixtures, dense fresh oracle tests and simulated moments pass. None compares likelihood over tau/std_dev around the true model on average. F4. |
-| D4.20 | SKIPPED | Recheck: Welch, frames, multitaper, uneven and tone uncertainty bit/zero tests pass. No complete zero-and-bit audit of the DRW _u forms. F4. |
+| D4.20 | SKIPPED | Frame slice: `r2_analytic_spectrum_and_frame_closure_f64/f32` prove exact value bits and zero spreads for both uncertainty functions. Other uncertainty functions remain open. F4. |
 | D4.21 | yes | `cargo tree --offline -e normal` -> one dependency, libm v0.2.16 (other platforms not checked) |
 | D5.1 | yes | capi/include header names: analytic_signal, stft, welch*, multitaper*, lomb_scargle*, tone, naff, drw_*, excess_variance, correlation_interval, structure_function, cross_* and the others; 104 `rm_spectralest_` names incl. `_f32` twins |
 | D5.2 | yes | Recheck: capi/src/boundary.rs maps input=1, length=2, overflow=3, internal=5 and validates null buffers as 4. Detail has argument[64], reason[256]. capi/tests/boundary.rs checks status, kind and nonempty detail text. |
@@ -162,3 +162,50 @@ The retry command is `mkdir -p target/sverif-tmp target/sverif-cache && TMPDIR="
 The next retry reached wasm packaging, where npm used an unwritable default cache. Export `npm_config_cache="$PWD/target/sverif-cache/npm"` before the command above. The Node package probe then passes both tests. Final result: exit 0. Last line: `GATE GREEN`. All active SVERIF tests pass; the two F6 reproducers remain ignored with reasons.
 
 SVERIF: B 2026-12-26 07b975e914e103e9768aa061925dc36ca84acf4c
+
+## R2 taper and frame checks
+
+The assigned base is a3aec5664447736c906d236224fc5cf2a25e6cd3.
+Changes are tests, generated oracle rows and this report. Product code is unchanged.
+The generator adds three STFT rows and three analytic-signal rows. There are 118 rows.
+STFT route O uses 40-digit direct sums with periodic Hann weights.
+Its second route uses NumPy rfft. Analytic route O uses the finite sine-sum Hilbert kernel.
+Its second route uses SciPy hilbert. No external source was fetched.
+The original fresh rows and route bounds are unchanged.
+
+Given the spec limits, the r2 boundary tests call both types with singleton, empty,
+short-buffer, subnormal, maximum finite and nonfinite inputs. Named errors and buffer
+preservation are checked. DPSS uses count 1 and count n, and the nearest selected
+interior bandwidths at zero and n/2. All output norms and ratios are finite.
+Integer bounds that require huge allocations are not claimed as tested.
+The DPSS finite-norm error has no public input reproducer in this row.
+D3.4 remains open for that path. No error or tolerance was changed to hide it.
+
+Given the neighbouring lengths, the fresh replays test both transform routes.
+The analytic property input is even, with exactly zero DC and no even-length Nyquist.
+An independent full complex DFT checks its negative-frequency power.
+Given constant overlap-add windows, the closure tests recover all covered samples.
+Both uncertainty functions preserve value bits and agree for scalar and array noise.
+Zero noise gives exactly zero real variance, imaginary variance and covariance.
+
+The bounds below are enforced limits, not claims of correctly rounded results.
+Here eps is the output type epsilon; n is the transform length.
+
+| Function or property | f64 and f32 enforced error bound | Evidence in tests/sverif.rs |
+|---|---|---|
+| kaiser | 8 eps absolute on fresh oracle rows; finite [0,1] at extremes | fresh_windows_and_kaiser_f64/f32; r2_taper_boundaries_f64/f32 |
+| dpss and ratios | 64 eps absolute on fresh oracle rows; 64 eps orthonormality at new limits | fresh_dpss_f64/f32; r2_taper_boundaries_f64/f32 |
+| coherent_gain | Existing fresh-window route bound; exact constant-window extremes | fresh_window_figures_f64/f32; r2_taper_boundaries_f64/f32 |
+| noise_bandwidth | Existing fresh-window route bound; exact constant-window extremes; named overflow | fresh_window_figures_f64/f32; r2_taper_boundaries_f64/f32 |
+| stft | 128 eps n absolute against each oracle route | fresh_stft_and_analytic_signal_f64/f32 |
+| analytic_signal | 128 eps n absolute against each oracle route; exact real bits | fresh_stft_and_analytic_signal_f64/f32; r2_analytic_spectrum_and_frame_closure_f64/f32 |
+| istft after stft | 128 eps absolute on every covered sample | r2_analytic_spectrum_and_frame_closure_f64/f32 |
+| stft_u and analytic_signal_u | Zero bit differences from values; zero spread at zero noise; exact broadcast equality | r2_analytic_spectrum_and_frame_closure_f64/f32 |
+| Analytic orthogonality | Absolute inner product <= 128 eps | r2_analytic_spectrum_and_frame_closure_f64/f32 |
+| Analytic energy | Absolute real/imaginary energy difference <= 128 eps times real energy | r2_analytic_spectrum_and_frame_closure_f64/f32 |
+| Negative-frequency power | Negative/positive power <= (128 eps)^2 | r2_analytic_spectrum_and_frame_closure_f64/f32 |
+| f32 large offset | Gain <= eps times 65536; bandwidth <= eps; Hilbert offset difference <= 128 eps | r2_f32_large_offset_and_small_variation |
+
+Validation: `cargo test --offline --test sverif --test taper --test frames` passes
+68 active tests, with the two existing F6 tests ignored. The SVERIF suite takes
+less than one second in this run. No new test is ignored.
