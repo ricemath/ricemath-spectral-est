@@ -228,7 +228,10 @@ def rows_stft() -> None:
             oracle = []
             for start in range(0, n - size + 1, hop):
                 for k in range(size // 2 + 1):
-                    z = sum(weights[j] * x[start + j] * mp.expjpi(-2 * mp.mpf(k * j) / size) for j in range(size))
+                    z = sum(
+                        weights[j] * x[start + j] * mp.expjpi(-2 * mp.mpf(k * j) / size)
+                        for j in range(size)
+                    )
                     oracle.extend((float(z.real), float(z.imag)))
             add("stft", [size, hop, x], oracle, flat)
         else:
@@ -244,7 +247,10 @@ def rows_analytic_signal() -> None:
         flat = [p for v in h for p in (v.real, v.imag)]
         if n in (127, 128, 129):
             # Route O: the finite sine sum for the periodic Hilbert kernel.
-            kernel = [2 * sum(mp.sin(2 * mp.pi * k * j / n) for k in range(1, (n + 1) // 2)) / n for j in range(n)]
+            kernel = [
+                2 * sum(mp.sin(2 * mp.pi * k * j / n) for k in range(1, (n + 1) // 2)) / n
+                for j in range(n)
+            ]
             oracle = []
             for i in range(n):
                 imaginary = sum(mp.mpf(x[j]) * kernel[(i - j) % n] for j in range(n))

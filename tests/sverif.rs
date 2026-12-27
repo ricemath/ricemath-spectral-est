@@ -1549,7 +1549,6 @@ fn r2_frame_limits<T: Float>(tiny: T, largest: T) {
         );
         assert_eq!(recovered, vec![one; n + 1]);
     }
-    r2_frame_nonfinite::<T>();
     r2_frame_overflow(tiny, largest);
 }
 
@@ -1695,9 +1694,39 @@ fn r2_frame_overflow<T: Float>(tiny: T, largest: T) {
 #[test]
 fn r2_frame_boundaries_and_overflow_f64() {
     r2_frame_limits(f64::from_bits(1), f64::MAX);
+    r2_frame_nonfinite::<f64>();
 }
 
 #[test]
 fn r2_frame_boundaries_and_overflow_f32() {
     r2_frame_limits(f32::from_bits(1), f32::MAX);
+    r2_frame_nonfinite::<f32>();
+}
+
+// Given a large exact offset, window sums must retain the small exact variations.
+#[test]
+fn r2_f32_large_offset_and_small_variation() {
+    let x: Vec<f32> = (0..128_u32)
+        .map(|i| 65_536.0 + f32::from(u16::try_from(i % 8).unwrap()) / 64.0)
+        .collect();
+    let sum: f64 = x.iter().map(|v| f64::from(*v)).sum();
+    let squares: f64 = x.iter().map(|v| f64::from(*v).powi(2)).sum();
+    let gain = coherent_gain(&x).unwrap();
+    assert!((f64::from(gain) - sum / 128.0).abs() <= f64::from(f32::EPSILON) * 65_536.0);
+    let bandwidth = noise_bandwidth(&x).unwrap();
+    assert!(
+        (f64::from(bandwidth) - 128.0 * squares / sum.powi(2)).abs() <= f64::from(f32::EPSILON)
+    );
+    let mut out = vec![Complex::ZERO; 128];
+    analytic_signal(&x, &mut out, &mut vec![Complex::ZERO; 256]).unwrap();
+    for (a, b) in out.iter().zip(&x) {
+        assert_eq!(a.re.to_bits(), b.to_bits());
+    }
+    // Remove the offset exactly, then compare Hilbert parts. The offset has no Hilbert part.
+    let centered: Vec<f32> = x.iter().map(|v| *v - 65_536.0).collect();
+    let mut reference = vec![Complex::ZERO; 128];
+    analytic_signal(&centered, &mut reference, &mut vec![Complex::ZERO; 256]).unwrap();
+    for (a, b) in out.iter().zip(&reference) {
+        assert!((a.im - b.im).abs() <= 128.0 * f32::EPSILON);
+    }
 }
