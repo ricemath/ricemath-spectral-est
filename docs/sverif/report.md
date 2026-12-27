@@ -1711,3 +1711,16 @@ Independent routes are now recorded for window figures, the fast method, single-
 The NAFF analytic two-tone test is an oracle, not merely a closure with tone_frequency.
 Original F4 range, precision, uncertainty and fresh-point coverage gaps outside this documentation audit remain open.
 No failing numerical test was suppressed. New audit tests are short and use no network or external process.
+
+### Verification for R2-6
+
+- `cargo test --offline --test sverif --test taper --test uneven`: 54, 6 and 11 tests pass. Suite times are 1.35 s, 0.12 s and 0.50 s.
+- `cargo test --offline --doc`: 54 examples pass. Each function has an example; the Float example calls all eleven primitive methods.
+- `RUSTDOCFLAGS="-D missing_docs -D warnings" cargo doc --offline --no-deps`: passes.
+- `cargo clippy --offline --locked -j 2 --workspace --all-targets -- -D warnings`: passes.
+- `python3 -I tools/check_specs.py`: 23 specs pass. Bibliography `--write` and `--check` pass.
+- The source diff contains comments only. Fixtures, common test helpers and oracle generators are unchanged.
+
+The first full gate reached the final Node packaging tests. Its npm cache was not writable.
+The retry command is `npm_config_cache="$PWD/target/sverif-cache/npm" bash tools/gate.sh`.
+The cache is build output. No repository setting was changed.
