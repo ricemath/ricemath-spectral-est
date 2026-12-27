@@ -7,10 +7,17 @@ The Excel add-in gives the functions of SpectralEst as custom functions.
 It uses Office.js and the WebAssembly module of this library.
 The namespace is `SPECTRALEST`.
 
-## Status
+## Install
 
-Nothing is published. There is no AppSource entry and no npm package.
-The XLL chain (a native add-in file) follows in a later step.
+The add-in is not published. There is no AppSource entry and no npm package. A native XLL add-in file is not available yet.
+
+Do these steps by hand on your computer.
+
+1. Run `node excel/tools/addin.mjs build target/excel/dist`.
+2. Serve the folder `target/excel/dist` over HTTPS on `localhost:3000`.
+3. In Excel, use Insert > Add-ins > Upload My Add-in and choose the manifest.
+
+The URLs in the manifest are placeholders. The online check `office-addin-manifest validate` is a check that you can run.
 
 ## Functions
 
@@ -102,33 +109,6 @@ and the wrapper calls the Rust bits of the library.
 ## Functions that Excel does not have
 
 The stream functions `welch_new`, `welch_push` and `welch_finish` are not in the add-in. They keep a state between calls, and a cell function has no state. Use `SPECTRALEST.WELCH` on the whole range instead. The JavaScript package has them as the class `WelchStream`.
-
-## Build and sideload
-
-These are owner steps. The gate does not run them.
-
-1. Run `node excel/tools/addin.mjs build target/excel/dist`.
-2. Serve the folder `target/excel/dist` over HTTPS on `localhost:3000`.
-3. In Excel, use Insert > Add-ins > Upload My Add-in and choose the manifest.
-
-The URLs in the manifest are placeholders. The online check `office-addin-manifest validate` is an owner check.
-
-## Lint and tests
-
-The gate has these Excel steps: the check of `functions.json`, `tsc --strict --noEmit`,
-eslint (typescript-eslint strict) and `prettier --check`, the manifest check,
-the Node tests (`node --test`, no Excel needed) and the add-in build.
-The gate never runs `npm install`. Install the tools once on the host:
-
-```sh
-npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
-```
-
-A lint exception has this form, with a reason:
-
-```ts
-// eslint-disable-next-line <rule> -- <reason>
-```
 
 ## Example
 
@@ -238,6 +218,25 @@ if (path !== undefined && process.argv[1]?.endsWith('example.ts') === true) {
 ## Release notes
 
 Version 0.1.0.
+
+## Technical notes
+
+### Lint and tests
+
+The gate has these Excel steps: the check of `functions.json`, `tsc --strict --noEmit`,
+eslint (typescript-eslint strict) and `prettier --check`, the manifest check,
+the Node tests (`node --test`, no Excel needed) and the add-in build.
+The gate never runs `npm install`. Install the tools once on the host:
+
+```sh
+npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
+```
+
+A lint exception has this form, with a reason:
+
+```ts
+// eslint-disable-next-line <rule> -- <reason>
+```
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

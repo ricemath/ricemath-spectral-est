@@ -299,8 +299,6 @@ taper(0)(0) = 0.049867
 taper(0)(3) = 0.552241
 ```
 
-The gate runs the program and compares each line of its output with this block.
-
 **Method:** The tapers are the eigenvectors of the Slepian matrix with the largest eigenvalues.
 
 ### `Multitaper`
@@ -338,8 +336,6 @@ power(6) = 0.198498
 power(7) = 0.023738
 power(8) = 0.001051
 ```
-
-The gate runs the program and compares each line of its output with this block.
 
 **Method:** The mean of the tapered periodograms.
 
@@ -379,8 +375,6 @@ power(7) = 0.010372
 power(8) = 0.000068
 ```
 
-The gate runs the program and compares each line of its output with this block.
-
 **Method:** The weights of Thomson (1982), found by iteration.
 
 ### `Multitaper_F_Test`
@@ -419,8 +413,6 @@ f(7) = 0.303574
 f(8) = 1.300408
 ```
 
-The gate runs the program and compares each line of its output with this block.
-
 **Method:** Thomson F statistic of a line: (count - 1) |mu|**2 sum (s) / sum of the residual energies.
 
 ### `Multitaper_U`
@@ -456,8 +448,6 @@ bias(4) = 0.010000
 dof(4) = 6.000000
 ```
 
-The gate runs the program and compares each line of its output with this block.
-
 **Method:** The first derivative of the power gives the uncertainty. `Power` has the bits of the plain function.
 
 ### `Tone_Frequency`
@@ -484,8 +474,6 @@ The gate runs the program and compares each line of its output with this block.
 ```text
 frequency = 0.100002
 ```
-
-The gate runs the program and compares each line of its output with this block.
 
 **Method:** A Hann window, the largest bin of the transform, then Newton steps on the squared size of the windowed transform.
 
@@ -515,8 +503,6 @@ The gate runs the program and compares each line of its output with this block.
 frequency = 0.100002
 uncertainty = 0.000047
 ```
-
-The gate runs the program and compares each line of its output with this block.
 
 **Method:** The first derivative of the frequency.
 
@@ -548,8 +534,6 @@ tone(0) = 0.100002
 tone(1) = 0.300000
 ```
 
-The gate runs the program and compares each line of its output with this block.
-
 **Method:** Each step finds the peak and removes the tone by its windowed projection.
 
 ### `Polar`
@@ -579,8 +563,6 @@ amplitude std dev = 0.200000
 phase = 0.927295
 phase std dev = 0.040000
 ```
-
-The gate runs the program and compares each line of its output with this block.
 
 **Method:** The first derivative of the amplitude and the phase.
 
@@ -613,8 +595,6 @@ frames = 3
 frame(1)(1).re = -4.760000
 frame(1)(1).im = 0.000000
 ```
-
-The gate runs the program and compares each line of its output with this block.
 
 **Method:** Frame f is sum x (f * hop + j) w (j) exp (-2 pi i k j / n).
 
@@ -654,8 +634,6 @@ x(6) = 3.000000
 x(7) = 2.000000
 ```
 
-The gate runs the program and compares each line of its output with this block.
-
 **Method:** The least-squares overlap-add: sum (w * ifft (frame)) / sum (w * w).
 
 ### `Analytic_Signal`
@@ -691,8 +669,6 @@ z(3).re = 0.000000
 z(3).im = -1.000000
 ```
 
-The gate runs the program and compares each line of its output with this block.
-
 **Method:** The spectrum is doubled for 0 < k < n / 2 and zeroed above, then inverted.
 
 ### `Stft_U`
@@ -725,8 +701,6 @@ variance(1)(1).im = 0.011858
 variance(1)(1).covariance = 0.000000
 ```
 
-The gate runs the program and compares each line of its output with this block.
-
 **Method:** The variance follows from the squared window sum.
 
 ### `Analytic_Signal_U`
@@ -758,8 +732,6 @@ variance(0).re = 0.010000
 variance(0).im = 0.007500
 variance(0).covariance = 0.000000
 ```
-
-The gate runs the program and compares each line of its output with this block.
 
 **Method:** The imaginary part has the variance of the circular convolution of s * s with the squared Hilbert kernel.
 
@@ -796,8 +768,6 @@ power(3) = 0.051330
 power(4) = 0.064935
 ```
 
-The gate runs the program and compares each line of its output with this block.
-
 **Method:** Weighted least squares: power = 1 - chi2 (waves) / chi2 (no waves).
 
 ### `Fast_Scratch_Len`
@@ -824,8 +794,6 @@ The gate runs the program and compares each line of its output with this block.
 ```text
 scratch length = 542
 ```
-
-The gate runs the program and compares each line of its output with this block.
 
 **Method:** 2 * grid + 6 * terms * count.
 
@@ -863,8 +831,6 @@ power(3) = 0.051330
 power(4) = 0.064935
 ```
 
-The gate runs the program and compares each line of its output with this block.
-
 **Method:** The samples are spread on a grid and transformed by an FFT.
 
 ### `Lomb_Scargle_U`
@@ -898,8 +864,6 @@ std dev(1) = 0.003941
 bias(1) = 0.181818
 ```
 
-The gate runs the program and compares each line of its output with this block.
-
 **Method:** The first derivative of the power. Bias = rank / (samples - fit_mean).
 
 ### `False_Alarm_Probability`
@@ -927,8 +891,6 @@ The gate runs the program and compares each line of its output with this block.
 ```text
 probability = 0.004437
 ```
-
-The gate runs the program and compares each line of its output with this block.
 
 **Method:** The upper tail of a Beta distribution, as an incomplete beta function.
 
@@ -960,8 +922,6 @@ The gate runs the program and compares each line of its output with this block.
 power(0) = 0.000000
 ```
 
-The gate runs the program and compares each line of its output with this block.
-
 **Method:** The density denominator is rate * sum (w * w). The spectrum denominator is sum (w) ** 2.
 
 ### `Push`
@@ -988,8 +948,6 @@ The gate runs the program and compares each line of its output with this block.
 ```text
 two pushes done
 ```
-
-The gate runs the program and compares each line of its output with this block.
 
 **Method:** A segment is added each time the frame is full.
 
@@ -1021,8 +979,6 @@ power(2) = 3.750000
 power(3) = 1.081301
 power(4) = 2.541667
 ```
-
-The gate runs the program and compares each line of its output with this block.
 
 **Method:** power (k) = sum / segments * side (k) / denominator.
 
@@ -1059,8 +1015,6 @@ power(3) = 1.081301
 power(4) = 2.541667
 ```
 
-The gate runs the program and compares each line of its output with this block.
-
 **Method:** The mean of the windowed periodograms of the segments.
 
 ### `Welch_U`
@@ -1096,8 +1050,6 @@ bias(1) = 0.020000
 dof(1) = 4.500000
 ```
 
-The gate runs the program and compares each line of its output with this block.
-
 **Method:** The first-order standard deviation. Dof = tr (A) ** 2 / tr (A ** 2).
 
 ### `Periodogram`
@@ -1125,8 +1077,6 @@ power(0) = 2.000000
 power(1) = 0.000000
 power(2) = 0.000000
 ```
-
-The gate runs the program and compares each line of its output with this block.
 
 ### `Cross_Spectrum`
 
@@ -1352,8 +1302,6 @@ procedure Drw_Covariance (Lag : Real; W : Walk; Value : out Real; Result : out O
 covariance = 1.000000
 ```
 
-The gate runs the program and compares each line of its output with this block.
-
 ### `Drw_Structure_Function`
 
 **In plain words:** The structure function `sqrt(2) sigma sqrt(1 - exp(-|lag| / tau))`. It uses `expm1`, so a short lag keeps its accuracy. `drw_structure_function_u` adds the uncertainty; at lag 0 both are 0.
@@ -1547,7 +1495,7 @@ power = 128.000000
 
 **Errors:** `Result` is an `Outcome`. A failed outcome names the argument that breaks a rule, the slice of the wrong length, or the likelihood step that is not finite. The outputs do not change on an error.
 
-**Example:** The tests `light curve statistics` and `light curve errors` in `ada/tests/test_lightcurve.adb` give the series `y = 1, 3, 2, 5, 4` at the times 0 to 4: the first bin `[0.5, 1.5)` has 4 pairs and the value 15/4, the mean is 3 and the variance is 5/2. The tests `drw likelihood fixtures` and `drw model and simulation fixtures` replay `tests/fixtures/drw.tsv`; the gate runs them.
+**Example:** The tests `light curve statistics` and `light curve errors` in `ada/tests/test_lightcurve.adb` give the series `y = 1, 3, 2, 5, 4` at the times 0 to 4: the first bin `[0.5, 1.5)` has 4 pairs and the value 15/4, the mean is 3 and the variance is 5/2. The tests `drw likelihood fixtures` and `drw model and simulation fixtures` replay `tests/fixtures/drw.tsv`.
 
 **Method:** The procedures follow the Rust code step by step and compute in `Long_Float`.
 
@@ -1583,6 +1531,7 @@ Open an issue in the repository. Give the call, the error text and your GNAT ver
 ## Technical notes
 
 - Tests: `ada/tests/` has AUnit tests for `Float` and `Long_Float`. They replay the fixture files. `ada/tests/test_docs.adb` checks this page, the example and `ada/alire.toml`.
+- The gate runs each example program and compares each line of its output with the output block of its section.
 - Steps of `tools/gate.sh` for Ada: `gprbuild` with warnings as errors, `gnatformat --check`, `gnatcheck`, `gnatprove` level 2 and the AUnit tests.
 - A lint exception is written as `pragma Annotate (GNATcheck, Exempt_On, "Rule", "reason")` with its closing `Exempt_Off`, or `pragma Warnings (Off, "text", Reason => "reason")`.
 

@@ -12,7 +12,7 @@ There is no wasm-bindgen. The package is not published yet.
 
 Build the wasm file with `cargo build --release --target wasm32-unknown-unknown -p ricemath-spectral-est-wasm`.
 Copy `target/wasm32-unknown-unknown/release/ricemath_spectral_est_wasm.wasm` to
-`wasm/js/ricemath_spectral_est.wasm`. The gate (`tools/gate.sh`) does both steps.
+`wasm/js/ricemath_spectral_est.wasm`.
 Then add the folder `wasm/js` to your project, or pack it with `npm pack`.
 
 ## Example
@@ -114,8 +114,6 @@ The light-curve functions are written in JavaScript and work without `init`. `wa
 
 The streaming Welch state of the Rust crate is not part of this package.
 
-The gate runs `wasm/build-npm.sh`, then `node --test wasm/tests/package.mjs` and `cargo test -p ricemath-spectral-est-wasm`, which replays the fixtures under Node. A missing `node`, `npm` or wasm target fails the gate.
-
 ### periodogram
 
 **In plain words:** The power spectrum of one short record, with no averaging.
@@ -211,6 +209,10 @@ Float64Array(3) [ 2, 0, 0 ]
 ## Release notes
 
 Version 0.1.0.
+
+## Technical notes
+
+- The gate runs `wasm/build-npm.sh`, then `node --test wasm/tests/package.mjs` and `cargo test -p ricemath-spectral-est-wasm`, which replays the fixtures under Node. A missing `node`, `npm` or wasm target fails the gate.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
