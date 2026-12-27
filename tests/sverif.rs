@@ -1164,7 +1164,6 @@ fn f6_complex_constructor_has_a_doc_example() {
     );
 }
 
-<<<<<<< HEAD
 // ----- F4 recheck fix 3: uneven and tone checks -----
 
 #[cfg(test)]
@@ -1211,7 +1210,9 @@ fn d4_13_pure_sinusoid_has_unit_peak_and_f32_large_offset_is_accurate() {
     lomb_scargle(&tw, &yw, &[1.0], &fw, o, &mut b).unwrap();
     for (x, z) in a.iter().zip(&b) {
         assert!(x.is_finite() && (f64::from(*x) - z).abs() < 1e-3, "{x} {z}");
-=======
+    }
+}
+
 // ----- SVERIF F4: DRW and light-curve fresh points, error names, broadcast, stochastic -----
 
 #[cfg(test)]
@@ -1224,12 +1225,10 @@ fn walk_of<T: Float>(std_dev: &str, tau: &str) -> DampedRandomWalk<T> {
     DampedRandomWalk {
         std_dev: scalar(std_dev),
         tau: scalar(tau),
->>>>>>> origin/dev-001
     }
 }
 
 #[cfg(test)]
-<<<<<<< HEAD
 fn shifted_tone<T: Float>(f: f64, n: usize, conj: bool, shift: f64) -> Vec<Complex<T>> {
     (0..n)
         .map(|j| {
@@ -1262,7 +1261,10 @@ fn tone_metamorphic<T: Float>(limit: f64) {
         }
         let d = (m - want).abs();
         assert!(d.min((1.0 - d).abs()) < limit, "mod {f} {m} {want}");
-=======
+    }
+}
+
+#[cfg(test)]
 fn drw_family<T: Float>() {
     let single = eps::<T>() > 1e-10;
     for p in points("drw_fit_mean") {
@@ -1306,12 +1308,10 @@ fn drw_family<T: Float>() {
         )
         .unwrap();
         compare(&p, &[got], bound_of(&p, 1e-12, 1e-6, single));
->>>>>>> origin/dev-001
     }
 }
 
 #[test]
-<<<<<<< HEAD
 fn d4_15_tone_modulation_and_conjugation_f64() {
     tone_metamorphic::<f64>(1e-9);
 }
@@ -1343,7 +1343,10 @@ fn d3_16_close_tones_follow_the_documented_limit() {
     assert!(
         (got[0] - f1).abs() < 1e-3 && (got[1] - f2).abs() < 1e-3,
         "{got:?}"
-=======
+    );
+}
+
+#[test]
 fn fresh_drw_fit_simulate_and_power_laws_f64() {
     drw_family::<f64>();
 }
