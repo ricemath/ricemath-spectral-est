@@ -159,6 +159,6 @@ The generated table now has 112 rows. Three new window_figures rows use exact bi
 The first run used the required local TMPDIR and cache and stopped at crate packaging. Cargo treated the unpacked crate as a member of the outer workspace.
 The retry uses a temporary `target/sverif-tmp/Cargo.toml` with `[workspace]`, `members = ["pkg-test-*/unpacked/ricemath-spectral-est-*"]` and `resolver = "3"`. This isolates package tests from the outer workspace. It changes no repository configuration. The metadata probe passes.
 The retry command is `mkdir -p target/sverif-tmp target/sverif-cache && TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh`.
-The final gate result is pending.
+The next retry reached wasm packaging, where npm used an unwritable default cache. Export `npm_config_cache="$PWD/target/sverif-cache/npm"` before the command above. The Node package probe then passes both tests. The final gate result is pending.
 
 SVERIF: B 2026-12-26 07b975e914e103e9768aa061925dc36ca84acf4c
