@@ -52,10 +52,10 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D2.19 | yes | Recheck 2 (F4): 3 fresh rows each for interpolated_cross_correlation (one for each mode) and discrete_correlation (mpmath direct sums, with pair counts); both types pass. |
 | D2.20 | yes | Recheck 2 (F4): tests/sverif.rs::d2_20_drw_uncertainties_match_the_scatter_of_perturbed_inputs: 4000 perturbed draws; the scatter of the covariance, structure function and power is within 6% of each reported uncertainty. Taper and frame slice (this branch): Frame slice: `r2_frame_direct_moments_f64/f32` check both uncertainty functions against independent coefficient sums at 127, 128 and 129. `r2_analytic_spectrum_and_frame_closure_f64/f32` prove zero moments, value bits and broadcast equality. Other nonlinear uncertainty audits remain open. |
 | D2.21 | yes | Recheck 2 (F4): Measured error for the new rows, relative to max(1, |oracle|): f64 at most 2.8e-16 (fit_mean 2.8e-16, simulate 2.2e-16, broken_power_law 1.6e-16, bending_power_law below 1e-16, interpolated_cross_correlation 5.6e-17, discrete_correlation 1.8e-16); f32 at most 4.7e-8 (fit_mean 1.7e-8, simulate 4.6e-8, bending 4.6e-8, broken 1.7e-8, interpolated 2.3e-8, discrete 3.6e-8). Limits are 1e-9 or 1e-10 (f64) and 1e-4 to 1e-6 (f32). The earlier rows pass. Taper and frame slice (this branch): Taper and frame bounds and measured maximum absolute errors are recorded in the R2 tables below. All fresh replays pass for both types. The complete library error table remains open. |
-| D3.1 | SKIPPED | Recheck 2: d3_1_range_ends_of_the_scratch_and_option_limits, r2_taper_boundaries_f64/f32, r2_dpss_adjacent_bandwidths_f64/f32 and r2_frame_boundaries_and_overflow_f64/f32 pass. DRW/light-curve and uneven error tests also pass. A complete range_note-to-boundary-test matrix is still absent. F4, grade B. |
+| D3.1 | yes (resource limits recorded) | R3 range-note matrix maps all 23 spec files to active tests and reachability limits. Both types run the new boundary checks. Large-array endpoints are subject to L1 and L2; they are not claimed as directly tested. |
 | D3.2 | yes | tests/sverif.rs::d3_2_nonfinite_floats_name_the_argument: NaN, +inf, -inf for kaiser, dpss, polar, false_alarm_probability, drw_covariance, drw_power (6 of 12+ functions) |
 | D3.3 | yes | Fix 3: d3_3_extreme_uneven_arguments_return_results_or_named_errors passes for NaN, infinity, f32::MAX and subnormal scale in Lomb. Other modules unchanged. Taper and frame slice (this branch): Taper and frame slice: the new r2 boundary tests pass with minimum subnormals, maximum finite values and all nonfinite classes in both types. Other modules remain open. |
-| D3.4 | SKIPPED | Recheck 2: d3_4_overflow_is_returned_for_a_result_that_does_not_fit proves multitaper overflow. DRW underflow and frame overflow tests pass. The DPSS finite-norm and residual-free F-test Overflow paths still have no public-call proof. Valid DPSS boundary probes do not prove overflow. F4, grade B. |
+| D3.4 | yes | R3: r3_dpss_finite_norm_overflow_f64 reaches the norm guard through a valid public call. r3_residual_free_f_test_f64/f32 prove exact zero-residual line Overflow. The f32 precision limit of the DPSS witness is tested and stated below. |
 | D3.5 | yes | tests/sverif.rs::d3_5_and_d3_6_length_and_input_errors |
 | D3.6 | yes | tests/sverif.rs::d3_5_and_d3_6_length_and_input_errors (kaiser(-1) names beta) |
 | D3.7 | yes | F2 closed: `Error::Write` doc says no function returns it (src/error.rs); tests/sverif.rs::f2_error_write_is_documented_as_unreachable. Before: no function of src/ returns `Error::Write`; `grep -rn "Error::Write\/Self::Write" src` -> only src/error.rs:44; tests/sverif.rs::f2_error_write_is_reachable |
@@ -135,7 +135,7 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | F1 | closed (was C) | D2.2, D2.21 | f1_kaiser_large_beta_meets_the_route_tolerance passes at the original 8 eps bound after the Kaiser fix. No tolerance changed. D2.21 still has separate coverage gaps under F4. |
 | F2 | closed (was B) | D3.7 | f2_error_write_is_documented_as_unreachable passes. src/error.rs says no function returns this reserved variant. |
 | F3 | closed (was C) | D5.10 | f3_cgo_binds_the_functions_of_pure_go passes for the complete name list and F32 twins. The cgo fixture, value and error-parity tests also run in the gate. |
-| F4 | B (open) | D3.1, D3.4, D4.11, D5.4, D5.6, D5.7, D5.14, D5.15 | R3: D3.11 is proved. D4.11 has a raw-weight interval conflict; other missing proofs remain in the named SKIPPED rows. No known failing numerical reproducer exists, so there is no ignored failing test to enable. R3 follow-ups name the tests to add. |
+| F4 | B (open) | D4.11, D5.4, D5.6, D5.7, D5.14, D5.15 | R3 closes D3.4 with public-call overflow witnesses and adds the D3.1 range matrix with explicit large-slice limits. D3.11 is proved. D4.11 has a raw-weight interval conflict; other missing proofs remain in the named SKIPPED rows. No known failing numerical reproducer exists, so there is no ignored failing test to enable. |
 | F5 | closed (was B) | D1.9 | PLAN.md Functions lists correlation_interval as implemented and says C, wasm, Go and Python bind drw/lightcurve. The stale wording is gone on the assigned base. |
 | F6 | closed (was B) | D6.3, D6.7 | Both original F6 tests are active. The full name audit and constructor doctest pass; the complete audit is below. |
 
@@ -2006,6 +2006,142 @@ Ada proves all 20 checks and passes all 75 AUnit tests.
 No gate configuration is changed.
 
 SVERIF: B 2026-12-27 0a90b0a2c15df86aa18d2d8eec98825a02b6bd42
+
+## R3 range clauses and overflow witnesses
+
+This section updates D3.1 and D3.4. Earlier R2 notes describe the earlier checks.
+Product code, spec bounds, oracle rows and fixtures are unchanged.
+All test names below refer to `tests/sverif.rs`, unless a path is given.
+`r3_range_matrix_names_each_spec_and_active_test` checks the spec set and paired test names.
+A suffix `f64/f32` means the two active tests with those suffixes.
+Each row names the accepted side and the rejected side of a clause.
+Rules inherited from another spec use that spec's rows below.
+
+### Range-note matrix
+
+| Spec and clause | Accepted endpoint or property | Rejected endpoint or reachability limit | Tests |
+|---|---|---|---|
+| `spec/complex.yaml`: any T, no limit | Signed zero, finite values, infinities and NaN keep their bits. | No rejected endpoint exists. The constructor stores the fields. | `r3_tone_polar_complex_ranges_f64/f32` |
+| `spec/cosine_window.yaml`: length 1 through u32::MAX | One sample gives exactly one for each kind and symmetry. | Empty output names out. Large lengths: L1 below. | `r3_tone_polar_complex_ranges_f64/f32` |
+| `spec/cosine_window.yaml`: symmetric halves | Reflected entries have equal bits for all kinds. | Periodic windows do not have this promise. | `r3_tone_polar_complex_ranges_f64/f32`; `d3_10_one_point_windows_are_one_and_symmetric_halves_match` |
+| `spec/kaiser.yaml`: finite beta at least zero | Zero, smallest positive subnormal and largest finite beta pass. | Negative beta, NaN and both infinities name beta. | `r2_taper_boundaries_f64/f32` |
+| `spec/kaiser.yaml`: length and input-error preservation | Singleton passes. | Empty output names out; bad beta preserves output. Large lengths: L1. | `r2_taper_boundaries_f64/f32` |
+| `spec/window_figures.yaml`: 1 through u32::MAX finite samples | Singleton and constant windows at both finite extremes pass. | Empty, NaN and both infinities name window. Large lengths: L1. | `r2_taper_boundaries_f64/f32`; `r3_tone_polar_complex_ranges_f64/f32` |
+| `spec/window_figures.yaml`: nonzero sum and result fits T | Constant windows have bandwidth one, even at subnormal amplitude. | Zero and cancelling sums name window. A subnormal residual sum gives Overflow. | `r2_taper_boundaries_f64/f32` |
+| `spec/dpss.yaml`: 1 <= count <= n, positive u32 n, divisible output | count=1 and count=n; n=1 and n=2 pass. | count=0, count>n, empty and indivisible output name the argument. Large n: L1. | `r2_taper_boundaries_f64/f32` |
+| `spec/dpss.yaml`: finite 0 < half_bandwidth < n/2 | Smallest positive value and the adjacent interior upper value pass. | Zero, negative values, n/2, adjacent exterior upper value and nonfinite values fail. | `r2_dpss_adjacent_bandwidths_f64/f32`; `r2_taper_boundaries_f64/f32` |
+| `spec/dpss.yaml`: 3*n f64 work, ratios, unchanged buffers on input error | Exact work and ratio sizes pass; unused tails keep markers. | One-short work and ratios fail with all buffers unchanged. | `r2_taper_boundaries_f64/f32` |
+| `spec/dpss.yaml`: finite-norm Overflow | A valid input reaches the norm guard in f64. | The same bandwidth cannot enter the f32 API: it rounds to n/2. See the witness below. | `r3_dpss_finite_norm_overflow_f64`; `r3_dpss_overflow_witness_rounding_f32` |
+| `spec/welch.yaml`: rate finite and positive | Rate one passes. | Zero, negative, NaN and infinity name rate. | `r3_spectral_ranges_f64/f32` |
+| `spec/welch.yaml`: finite window, positive finite normalization | Singleton and two-sample nonzero windows pass. | Empty, all-zero and infinite windows name window. Large lengths: L1. | `r3_spectral_ranges_f64/f32` |
+| `spec/welch.yaml`: overlap < n; at least n finite x | overlap=0 and n-1, exactly n samples and several segments pass. | overlap=n, n-1 samples and NaN x fail. Segment upper limit: L2. | `r3_spectral_ranges_f64/f32` |
+| `spec/welch.yaml`: power n/2+1; scratch n+table | Exact buffers pass for both table widths. | One-short power and scratch fail without changing power. | `r3_spectral_ranges_f64/f32` |
+| `spec/welch.yaml`: uncertainty scratch x.len()+2*n+table and output rules | Broadcast and full arrays pass; zero noise gives zero uncertainty and bias. | Short buffers and invalid std_dev fail. Shared input checks apply before the uncertainty calculation. | `r3_welch_uncertainty_ranges_f64/f32`; `tests/welch.rs::uncertainty_rejects_invalid_std_dev_and_short_buffers` |
+| `spec/welch.yaml`: Overflow may leave partial output | Ordinary finite outputs pass. | Extreme finite input gives Overflow. No preservation promise applies to Overflow. | `f4_d3_3_d1_13_both_types_and_extreme_inputs_return_results_or_named_errors`; `tests/welch.rs::extreme_finite_inputs_return_overflow_without_panics` |
+| `spec/cross_spectrum.yaml`: inherited Welch inputs | See the Welch rows. | These functions share the Welch normalization and input checks. | `r3_spectral_ranges_f64/f32`; `tests/cross.rs::invalid_inputs_give_errors` |
+| `spec/cross_spectrum.yaml`: equal x/y length and finite y | Equal lengths pass. | One-short y and infinite y name y and preserve output. | `r3_spectral_ranges_f64/f32` |
+| `spec/cross_spectrum.yaml`: out n/2+1, scratch table length | Exact output and scratch pass. | One-short output and scratch fail. | `r3_spectral_ranges_f64/f32` |
+| `spec/cross_spectrum.yaml`: scratch length overflow | Zero and floor(usize::MAX/factor) return exact lengths. | The next n gives None for factor 2 in f64 and 6 in f32. No signal allocation is needed. | `r3_spectral_ranges_f64/f32` |
+| `spec/coherence.yaml`: at least two segments and output length | Exactly two segments and exact output pass. | One segment names x; one-short output fails. Other errors inherit cross_spectrum. | `r3_spectral_ranges_f64/f32` |
+| `spec/transfer_function.yaml`: cross errors and output length | Exact output passes for H1 and H2. | One-short output fails. Other errors inherit cross_spectrum. | `r3_spectral_ranges_f64/f32` |
+| `spec/transfer_function.yaml`: equal estimates at coherence one | A delayed copy gives equal H1 and H2. | This is a conditional identity, not an input restriction. | `f4_d4_7_d4_8_delayed_copy_has_unit_coherence_equal_h1_h2_and_linear_phase` |
+| `spec/periodogram.yaml`: x.len() equals window.len() | Equal lengths pass. | A different length names x. Welch input rules also apply. | `r3_spectral_ranges_f64/f32` |
+| `spec/periodogram.yaml`: power and n+table scratch | Exact buffers pass. | One-short buffers name power or scratch. | `r3_spectral_ranges_f64/f32` |
+| `spec/stft.yaml`: finite nonempty window, positive hop, at least one frame | Singleton window, hop=1, exactly one frame and a single-frame hop=usize::MAX pass. | Empty/nonfinite window, hop=0 and short x fail. Large lengths: L1. | `r2_frame_boundaries_and_overflow_f64/f32` |
+| `spec/stft.yaml`: frame bins and 2*n scratch | Enough bins and scratch pass for odd, even and singleton sizes. | Short out and one-short scratch fail with output unchanged. | `r2_frame_boundaries_and_overflow_f64/f32` |
+| `spec/stft.yaml`: FFT and direct Fourier routes | Power-of-two and other lengths pass independent oracle checks. | Algorithm choice is not an input restriction. | `fresh_stft_and_analytic_signal_f64/f32`; `r2_neighbouring_lengths_have_oracles` |
+| `spec/stft.yaml`: inverse hop has no gaps, nonzero sample weights | Constant overlap-add reconstruction passes for covered samples. | Hop n+1 with multiple frames and all-zero weights fail. | `r2_frame_boundaries_and_overflow_f64/f32`; `r2_analytic_spectrum_and_frame_closure_f64/f32` |
+| `spec/stft.yaml`: input preservation; partial Overflow allowed | Input errors retain output markers. | Large finite samples and tiny inverse weights give named errors or Overflow as specified by type. | `r2_frame_boundaries_and_overflow_f64/f32` |
+| `spec/analytic_signal.yaml`: finite nonempty x, bounded size | Singleton, subnormal and ordinary inputs pass. | Empty/nonfinite x fails. Large lengths: L1. | `r2_frame_boundaries_and_overflow_f64/f32` |
+| `spec/analytic_signal.yaml`: out n, scratch 2*n or 3*n for _u | Exact-sized uncertainty buffers pass. | One-short output or scratch fails and preserves output. | `r2_frame_boundaries_and_overflow_f64/f32` |
+| `spec/analytic_signal.yaml`: scalar/full finite nonnegative std_dev | Scalar, full and zero arrays pass. | Negative, nonfinite and wrong-length std_dev fail. | `r2_frame_boundaries_and_overflow_f64/f32`; `r2_analytic_spectrum_and_frame_closure_f64/f32` |
+| `spec/analytic_signal.yaml`: Fourier routes and error writes | Both routes replay the oracle; input errors retain output. | Overflow has no atomic-output promise. | `fresh_stft_and_analytic_signal_f64/f32`; `r2_frame_boundaries_and_overflow_f64/f32` |
+| `spec/multitaper.yaml`: named inputs and preserved power | Finite x, positive rate, count=1 and count=n pass. | Empty x, zero rate, count=0 or n+1, bandwidth zero or n/2 fail. | `r3_multitaper_ranges_f64/f32` |
+| `spec/multitaper.yaml`: n/2+1 power, count*(n+4)+5*n scratch | Exact sizes pass. | One-short sizes fail and preserve power. | `r3_multitaper_ranges_f64/f32` |
+| `spec/multitaper.yaml`: nonfinite result gives Overflow | Oracle outputs are finite in both types. | A finite input with squared amplitude too large gives Overflow. | `fresh_multitaper_family_f64/f32`; `d3_4_overflow_is_returned_for_a_result_that_does_not_fit` |
+| `spec/multitaper.yaml`: scalar/full finite nonnegative std_dev | Both zero-noise shapes give zero uncertainty and bias. | Empty, wrong-length, negative, NaN and infinite noise fail without output writes. | `r3_multitaper_ranges_f64/f32` |
+| `spec/multitaper_adaptive.yaml`: inherits multitaper | Both count endpoints and exact buffers pass. | The same one-short buffers and bad arguments fail. | `r3_multitaper_ranges_f64/f32` |
+| `spec/multitaper_f_test.yaml`: at least two tapers, f and scratch | Two tapers, exact f and exact scratch pass on zero input. | One taper, one-short f and one-short scratch fail. | `r3_multitaper_ranges_f64/f32`; `r3_residual_free_f_test_f64/f32` |
+| `spec/multitaper_f_test.yaml`: no line; no residual | Zero input gives exactly zero in every bin. | Nonzero constant input gives Overflow with exact zero residual. | `r3_residual_free_f_test_f64/f32` |
+| `spec/lomb_scargle.yaml`: finite nonnegative frequencies, any order | Zero and a positive frequency in descending order pass. | Negative, NaN and infinite frequencies fail. No finite upper cutoff is specified. | `r3_uneven_ranges_f64/f32` |
+| `spec/lomb_scargle.yaml`: scalar/full positive finite std_dev | Both shapes with positive noise pass. | Zero, negative, NaN, infinity and wrong lengths fail. | `r3_uneven_ranges_f64/f32`; `d3_17_uncertainty_forms_f64/f32` |
+| `spec/lomb_scargle.yaml`: terms 1..4, samples above rank | Both term endpoints, both mean options and exactly rank+1 samples pass. | Terms 0 and 5 and exactly rank samples fail. | `r3_uneven_ranges_f64/f32` |
+| `spec/lomb_scargle.yaml`: power buffer and error preservation | Exact power length passes. | Empty power with a requested frequency fails. Invalid inputs preserve marker values. | `r3_uneven_ranges_f64/f32` |
+| `spec/lomb_scargle.yaml`: near-zero power has no symmetric uncertainty | The _u form reports a first-order quantity, not a symmetric confidence interval at zero. | This is a statistical interpretation, not a rejected input endpoint. | `d3_17_uncertainty_forms_f64/f32`; `tests/uneven.rs::uncertainty_is_exact_for_small_errors` |
+| `spec/lomb_scargle_fast.yaml`: at least two equally spaced rising frequencies, 16 eps tolerance | Two frequencies pass. A three-point grid at the exact tolerance passes. | Empty, singleton, constant, descending and one-epsilon-beyond-tolerance grids fail. | `r3_uneven_ranges_f64/f32` |
+| `spec/lomb_scargle_fast.yaml`: scratch size and unspecified contents | Exact queried length passes. No assertion constrains returned scratch contents. | One-short scratch fails. Inherited Lomb rules apply. | `r3_uneven_ranges_f64/f32` |
+| `spec/lomb_scargle_fast.yaml`: size query errors | Count two passes. | Count one names frequencies; usize::MAX gives Overflow without allocation. | `r3_uneven_ranges_f64/f32` |
+| `spec/false_alarm_probability.yaml`: finite power in [0,1] | Power zero gives one; power one gives zero. | Adjacent values below zero and above one, NaN and infinity fail. | `r3_uneven_ranges_f64/f32` |
+| `spec/false_alarm_probability.yaml`: terms and samples | Terms 1 and 4, both mean options, samples=rank+1 pass. | Terms 0 and 5 and samples=rank fail. | `r3_uneven_ranges_f64/f32` |
+| `spec/false_alarm_probability.yaml`: one preselected frequency | Fresh rows check the one-frequency tail. | Selection after looking at data is not represented by a public argument. It cannot trigger a separate validation branch. | `fresh_uneven_f64/f32` |
+| `spec/tone_frequency.yaml`: frequency [-1/2,1/2] | An alternating real tone reaches the Nyquist boundary in either type. Other fresh tones cover both signs. | The frequency is an output. An out-of-range input frequency parameter does not exist. The two Nyquist signs identify the same sampled tone. | `r3_tone_polar_complex_ranges_f64/f32`; `fresh_tone_f64/f32` |
+| `spec/tone_frequency.yaml`: at least four finite, nonzero samples | Four alternating samples pass. | Three samples, all zeros, nonfinite real or imaginary parts fail. | `r3_tone_polar_complex_ranges_f64/f32` |
+| `spec/tone_frequency.yaml`: work at least n, x unchanged | Exact work passes. x is borrowed immutably; there is no public write access through this call. | One-short work names work. | `r3_tone_polar_complex_ranges_f64/f32` |
+| `spec/tone_frequency.yaml`: scalar/full finite nonnegative complex std_dev; zero and first order | Scalar and full arrays agree; zero noise gives zero uncertainty. | Negative or nonfinite real or imaginary noise parts and wrong lengths fail. First-order accuracy is not an input boundary. | `r3_tone_polar_complex_ranges_f64/f32`; `d3_17_uncertainty_forms_f64/f32`; `tests/tone.rs::uncertainty_bits_zero_monte_carlo_and_bound` |
+| `spec/naff.yaml`: count positive, out at least count, work at least n | count=1, exact output and work pass. | count=0 and one-short output fail. Work and sample errors inherit tone_frequency. | `r3_tone_polar_complex_ranges_f64/f32` |
+| `spec/naff.yaml`: close tones and partial output | Separated tones meet the documented error bound. | About four bins is a resolution warning, not a validation cutoff. Error output may contain earlier tones; no atomic-output claim is made. | `d3_16_close_tones_follow_the_documented_limit`; `tests/tone.rs::naff_finds_two_tones_ten_bins_apart` |
+| `spec/polar.yaml`: finite value and variance; nonnegative variances | Zero variances and a nonzero value pass; isotropic unit variance accepts amplitude just above one. | Nonfinite parts, negative variances and amplitude exactly at the unit-variance boundary fail. | `r3_tone_polar_complex_ranges_f64/f32`; `fresh_polar_f64/f32` |
+| `spec/drw.yaml`: finite positive std_dev and tau | Smallest positive subnormal, one and largest finite values pass validation. | Zero, negative subnormal, NaN and both infinities fail. | `r3_drw_lightcurve_ranges_f64/f32` |
+| `spec/drw.yaml`: finite lags; finite nonnegative frequencies | Both finite lag extremes, zero lag, zero frequency and largest finite frequency pass. | Negative frequency and nonfinite lag/frequency fail. | `r3_drw_lightcurve_ranges_f64/f32` |
+| `spec/drw.yaml`: times strictly rise | Ordered times pass. | Equal and descending times fail. | `r3_drw_lightcurve_ranges_f64/f32`; `d3_19_drw_errors_name_each_argument_and_keep_outputs` |
+| `spec/drw.yaml`: nonnegative finite parameter uncertainties | Zero and largest finite uncertainties pass validation in all three _u forms. | Negative subnormal, NaN and infinity fail for both uncertainty arguments. | `r3_drw_lightcurve_ranges_f64/f32` |
+| `spec/lightcurve.yaml`: finite times and values | Ordinary samples and both finite extremes pass validation. | Nonfinite times or values fail with result markers intact. | `r3_drw_lightcurve_ranges_f64/f32`; `r3_correlation_ranges_f64/f32` |
+| `spec/lightcurve.yaml`: finite std_dev at least zero | Zero noise passes; largest finite noise passes validation. | Negative subnormal, NaN and infinity fail with result markers intact. | `r3_drw_lightcurve_ranges_f64/f32`; `r3_correlation_ranges_f64/f32` |
+| `spec/lightcurve.yaml`: strictly rising finite bin edges | Zero to smallest positive edge, zero to largest finite edge and negative correlation edges pass. | Equal, descending and nonfinite edges fail without output changes. | `r3_drw_lightcurve_ranges_f64/f32`; `r3_correlation_ranges_f64/f32` |
+
+L1 is the large-slice reachability limit. A safe Rust slice must fit in
+`isize::MAX` bytes. On a 32-bit target, even the valid u32::MAX length cannot
+be supplied for f32 or f64. On a 64-bit target the endpoint is reachable in
+principle. An f32 buffer at that length needs `4*(2^32-1)` bytes; an f64
+buffer needs `8*(2^32-1)` bytes. DPSS also needs three f64 work arrays.
+A successful endpoint call must traverse those buffers. It is outside the
+five-second test budget. We do not claim that this 64-bit endpoint is
+unreachable or directly tested. The tests check singleton/empty boundaries;
+scalar scratch queries test integer overflow without a large slice.
+
+L2 is the segment-count limit. With length and hop one, u32::MAX segments
+require u32::MAX samples. More segments require still more samples.
+The same slice and runtime limits in L1 apply. This is a resource limit,
+not a proof that the segment-count error cannot occur on a 64-bit target.
+
+### Public-call overflow proofs
+
+`r3_dpss_finite_norm_overflow_f64` calls dpss with n=4096, count=1,
+and half_bandwidth equal to `2048.0_f64.next_down()`.
+All public shape and bandwidth conditions hold. Work has exactly 3*n entries.
+The result is `Error::Overflow { function: "dpss" }`.
+The test also checks that the returned work vector has zero or nonfinite norm.
+The only earlier Overflow checks 3*n for integer overflow. Here 3*n=12288,
+so that check cannot explain the result. Thus the finite-norm guard is reached.
+The test does not treat valid DPSS output as overflow evidence.
+
+`r3_dpss_overflow_witness_rounding_f32` checks the precision limit of this
+witness. Conversion of that bandwidth to f32 gives exactly 2048, which is
+outside the open interval. The public call rejects it and preserves all buffers.
+The nearest interior f32 bandwidth gives finite output at n=4096.
+This proves why this particular f64 witness cannot pass f32 validation.
+It does not prove that every valid f32 input avoids the norm guard.
+D3.4 has a public-call proof for DPSS; it does not require a claim of global
+unreachability for either type.
+
+`r3_residual_free_f_test_f64/f32` calls the F-test with two constant samples
+of amplitude one, rate one, count two and half_bandwidth one half.
+At DC, each transformed value is its taper sum s_j. The fit has amplitude
+`sum(s_j*s_j/flats)=1`, with `flats=sum(s_j*s_j)>0`.
+Each residual is exactly `s_j-1*s_j=0`. The numerator is positive.
+The tests check these equalities from the tapers in returned public scratch.
+The public call gives `Error::Overflow { function: "multitaper" }`.
+A control call with zero samples gives exactly zero in both bins.
+This distinguishes residual-free line overflow from large-amplitude overflow.
+
+### R3 validation
+
+`cargo test --offline --test sverif` passes: 112 passed, zero failed and zero ignored.
+There are 19 new active tests. The full suite took 1.26 seconds in the focused run.
+Thus each new test finished below five seconds in that run.
+`cargo clippy --offline --locked -j 2 --workspace --all-targets -- -D warnings` passes.
+No lint exception was added. The report names L1 and L2 as resource limits;
+it does not replace those limits with a claim of global unreachability.
 
 ## Fix R3-3: binding replay counts, wasm error kinds and optional stdDev paths
 
