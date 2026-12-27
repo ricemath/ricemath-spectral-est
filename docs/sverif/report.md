@@ -1998,4 +1998,11 @@ and multitaper 12.73 s. The changed tests are below the one-minute limit.
 `cargo clippy --offline --locked --workspace --all-targets -- -D warnings`,
 `cargo fmt --all --check` and the lint-standard check pass.
 
+R3 full gate:
+`TMPDIR=$(mktemp -d -t spectralest-r3-cross-XXXXXXXX) XDG_CACHE_HOME=/tmp/spectralest-r3-cross-cache npm_config_cache=/tmp/spectralest-r3-cross-cache/npm bash tools/gate.sh`
+exits 0. Its last line is `GATE GREEN`.
+The unpacked crate passes 251 tests. Go race tests and all five cross builds pass.
+Ada proves all 20 checks and passes all 75 AUnit tests.
+No gate configuration is changed.
+
 SVERIF: B 2026-12-27 0a90b0a2c15df86aa18d2d8eec98825a02b6bd42
