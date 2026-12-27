@@ -18,11 +18,12 @@ use ricemath_spectral_est::lightcurve::{
 };
 use ricemath_spectral_est::{
     Complex, ComplexVariance, CosineWindow, Detrend, Error, Float, LombScargle,
-    LombScargleUncertainty, Scaling, Symmetry, Tapers, WelchOptions, WelchUncertainty,
-    analytic_signal, analytic_signal_u, coherent_gain, cosine_window, dpss,
-    false_alarm_probability, fast_scratch_len, istft, kaiser, lomb_scargle, lomb_scargle_fast,
-    lomb_scargle_u, multitaper, multitaper_adaptive, multitaper_f_test, naff, noise_bandwidth,
-    polar, stft, stft_u, tone_frequency, tone_frequency_u, welch, welch_u,
+    LombScargleUncertainty, MultitaperUncertainty, Scaling, Symmetry, Tapers, Weighting,
+    WelchOptions, WelchUncertainty, analytic_signal, analytic_signal_u, coherent_gain,
+    cosine_window, dpss, false_alarm_probability, fast_scratch_len, istft, kaiser, lomb_scargle,
+    lomb_scargle_fast, lomb_scargle_u, multitaper, multitaper_adaptive, multitaper_f_test,
+    multitaper_u, naff, noise_bandwidth, polar, stft, stft_u, tone_frequency, tone_frequency_u,
+    welch, welch_u,
 };
 
 /// One fresh point: the function, its inputs, the oracle values and the upstream values.
@@ -2698,4 +2699,315 @@ fn d4_20_drw_uncertainty_forms_have_zero_spreads_and_the_value_bits() {
         drw_structure_function_u(0.0, walk, 0.1, 0.1).unwrap().0,
         0.0
     );
+}
+
+/// Fixed-seed noise with unit variance (sum of 12 uniforms minus 6).
+fn noise(n: usize, mut seed: u64) -> Vec<f64> {
+    let mut next = move || {
+        seed = seed
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        f64::from(u32::try_from(seed >> 40).unwrap()) / 16_777_216.0
+    };
+    (0..n)
+        .map(|_| (0..12).map(|_| next()).sum::<f64>() - 6.0)
+        .collect()
+}
+
+#[test]
+fn f4_d4_5_welch_white_noise_density_is_two_variance_over_rate() {
+    let (n, rate) = (64, 4.0);
+    let x = noise(8192, 11);
+    let mut w = vec![0.0; n];
+    cosine_window(CosineWindow::Hann, Symmetry::Periodic, &mut w).unwrap();
+    let o = WelchOptions {
+        overlap: 32,
+        detrend: Detrend::Constant,
+        scaling: Scaling::Density,
+    };
+    let mut p = vec![0.0; n / 2 + 1];
+    welch(&x, rate, &w, o, &mut p, &mut vec![0.0; 8 * n]).unwrap();
+    let var = x.iter().map(|v| v * v).sum::<f64>() / 8192.0;
+    let mean = p[1..n / 2].iter().sum::<f64>() / 31.0;
+    let want = 2.0 * var / rate;
+    assert!((mean / want - 1.0).abs() < 0.05, "{mean} {want}");
+}
+
+fn mix(n: usize) -> (Vec<f64>, Vec<f64>) {
+    let x = noise(n, 21);
+    let e = noise(n, 22);
+    let y = x.iter().zip(&e).map(|(a, b)| 0.8 * a + 0.6 * b).collect();
+    (x, y)
+}
+
+fn hann(n: usize) -> Vec<f64> {
+    let mut w = vec![0.0; n];
+    cosine_window(CosineWindow::Hann, Symmetry::Periodic, &mut w).unwrap();
+    w
+}
+
+#[test]
+fn f4_d4_6_coherence_is_unchanged_by_independent_scalings() {
+    let (x, y) = mix(2048);
+    let o = WelchOptions {
+        overlap: 16,
+        ..WelchOptions::default()
+    };
+    let w = hann(32);
+    let mut scratch = vec![0.0; 8 * 32 + 32];
+    let (mut a, mut b) = (vec![0.0; 17], vec![0.0; 17]);
+    coherence(&x, &y, 1.0, &w, o, &mut a, &mut scratch).unwrap();
+    let xs: Vec<f64> = x.iter().map(|v| 7.5 * v).collect();
+    let ys: Vec<f64> = y.iter().map(|v| 0.125 * v).collect();
+    coherence(&xs, &ys, 1.0, &w, o, &mut b, &mut scratch).unwrap();
+    assert!(a.iter().any(|v| *v > 0.2 && *v < 0.95));
+    for (u, v) in a.iter().zip(&b) {
+        assert!((u - v).abs() < 1e-12, "{u} {v}");
+    }
+}
+
+#[test]
+fn f4_d4_7_d4_8_delayed_copy_has_unit_coherence_equal_h1_h2_and_linear_phase() {
+    let (n, delay) = (64, 2usize);
+    let all = noise(4096 + delay, 31);
+    let x = all[delay..].to_vec();
+    let y = all[..4096].to_vec();
+    let o = WelchOptions {
+        overlap: 32,
+        detrend: Detrend::None,
+        scaling: Scaling::Density,
+    };
+    let w = hann(n);
+    let mut scratch = vec![0.0; 8 * n + n];
+    let bins = n / 2 + 1;
+    let mut c = vec![0.0; bins];
+    coherence(&x, &y, 1.0, &w, o, &mut c, &mut scratch).unwrap();
+    let (mut h1, mut h2) = (vec![Complex::ZERO; bins], vec![Complex::ZERO; bins]);
+    transfer_h1(&x, &y, 1.0, &w, o, &mut h1, &mut scratch).unwrap();
+    transfer_h2(&x, &y, 1.0, &w, o, &mut h2, &mut scratch).unwrap();
+    let mut cs = vec![Complex::ZERO; bins];
+    cross_spectrum(&x, &y, 1.0, &w, o, &mut cs, &mut scratch).unwrap();
+    for k in 1..bins - 1 {
+        assert!(c[k] > 0.95, "{k} {}", c[k]);
+        let rel = (h1[k].re - h2[k].re).hypot(h1[k].im - h2[k].im) / h1[k].re.hypot(h1[k].im);
+        assert!(rel < 0.05, "{k} {rel}");
+        let f = f64::from(u32::try_from(k).unwrap()) / 64.0;
+        let phase = cs[k].im.atan2(cs[k].re);
+        let sign_of_h1 = h1[k].im.atan2(h1[k].re);
+        assert!((phase - sign_of_h1).abs() < 1e-9, "{k}");
+        let want = -2.0 * core::f64::consts::PI * f * 2.0;
+        let diff = (phase - want).rem_euclid(2.0 * core::f64::consts::PI);
+        let diff = diff.min(2.0 * core::f64::consts::PI - diff);
+        assert!(diff < 0.15, "{k} {phase} {want}");
+    }
+}
+
+#[test]
+fn f4_d3_11_zero_spectral_bins_give_zero_coherence_and_zero_transfer_free_cross() {
+    let x = vec![0.0; 64];
+    let (_, y) = mix(64);
+    let o = WelchOptions {
+        overlap: 8,
+        detrend: Detrend::None,
+        scaling: Scaling::Density,
+    };
+    let w = hann(16);
+    let mut scratch = vec![0.0; 8 * 16 + 16];
+    let mut c = vec![9.0; 9];
+    coherence(&x, &y, 1.0, &w, o, &mut c, &mut scratch).unwrap();
+    assert!(c.iter().all(|v| *v == 0.0), "{c:?}");
+    let mut cs = vec![Complex::new(9.0, 9.0); 9];
+    cross_spectrum(&x, &y, 1.0, &w, o, &mut cs, &mut scratch).unwrap();
+    assert!(cs.iter().all(|v| v.re == 0.0 && v.im == 0.0));
+}
+
+#[test]
+fn f4_d4_11_one_taper_equals_periodogram_and_adaptive_stays_bounded() {
+    let n = 32;
+    let x = noise(n, 41);
+    let t1 = Tapers {
+        half_bandwidth: 2.0,
+        count: 1,
+    };
+    let mut p = vec![0.0; n / 2 + 1];
+    let mut scratch = vec![0.0; (n + 4) + 5 * n];
+    multitaper(&x, 1.0, t1, &mut p, &mut scratch).unwrap();
+    let mut tp = vec![0.0; n];
+    let mut ratios = [0.0];
+    dpss(2.0, 1, &mut tp, &mut ratios, &mut vec![0.0; 3 * n]).unwrap();
+    let mut pa = vec![0.0; n / 2 + 1];
+    multitaper_adaptive(&x, 1.0, t1, &mut pa, &mut scratch).unwrap();
+    // Closure: a one-taper estimate is the periodogram of the tapered record.
+    let mut per = vec![0.0; n / 2 + 1];
+    let tapered: Vec<f64> = x.iter().zip(&tp).map(|(a, b)| a * b).collect();
+    let rect = vec![1.0; n];
+    let (d, s) = (Detrend::None, Scaling::Density);
+    periodogram(&tapered, 1.0, &rect, s, d, &mut per, &mut vec![0.0; 8 * n]).unwrap();
+    for (k, (a, v)) in p.iter().zip(&per).enumerate() {
+        // The periodogram is one-sided (interior doubled); the multitaper power is not.
+        let b = v * if k == 0 || k == n / 2 { 32.0 } else { 16.0 };
+        assert!((a - b).abs() < 1e-9 * (1.0 + b.abs()), "{k} {a} {b}");
+    }
+    // Adaptive: finite, non-negative, and between the smallest and largest taper spectra.
+    let t4 = Tapers {
+        half_bandwidth: 3.0,
+        count: 4,
+    };
+    let mut scratch4 = vec![0.0; 4 * (n + 4) + 5 * n];
+    let mut eq = vec![0.0; n / 2 + 1];
+    let mut ad = vec![0.0; n / 2 + 1];
+    multitaper(&x, 1.0, t4, &mut eq, &mut scratch4).unwrap();
+    multitaper_adaptive(&x, 1.0, t4, &mut ad, &mut scratch4).unwrap();
+    let total: f64 = x.iter().map(|v| v * v).sum::<f64>();
+    for (k, a) in ad.iter().enumerate() {
+        assert!(a.is_finite() && *a >= 0.0, "{k} {a}");
+        assert!(*a <= 4.0 * total, "{k} {a}");
+    }
+    assert!(eq.iter().any(|v| *v > 0.0));
+}
+
+#[test]
+fn f4_d4_12_f_test_is_zero_without_line_and_rises_with_amplitude() {
+    let n = 64;
+    let t = Tapers {
+        half_bandwidth: 3.0,
+        count: 5,
+    };
+    let mut scratch = vec![0.0; 5 * (n + 4) + 5 * n];
+    let res = noise(n, 51);
+    let k0 = 16; // line at bin 16 of 64: frequency 0.25
+    let line = |amp: f64| -> Vec<f64> {
+        (0..n)
+            .map(|i| {
+                let t = f64::from(u32::try_from(i).unwrap());
+                amp * (2.0 * core::f64::consts::PI * 0.25 * t).cos() + 0.01 * res[i]
+            })
+            .collect()
+    };
+    let mut prev = -1.0;
+    for amp in [0.0, 0.5, 1.0, 2.0, 4.0] {
+        let x = line(amp);
+        let mut f = vec![0.0; n / 2 + 1];
+        multitaper_f_test(&x, 1.0, t, &mut f, &mut scratch).unwrap();
+        assert!(f.iter().all(|v| v.is_finite() && *v >= 0.0));
+        assert!(f[k0] > prev, "{amp} {} {prev}", f[k0]);
+        prev = f[k0];
+    }
+    let zero = vec![0.0; n];
+    let mut f = vec![1.0; n / 2 + 1];
+    multitaper_f_test(&zero, 1.0, t, &mut f, &mut scratch).unwrap();
+    assert!(f.iter().all(|v| *v == 0.0), "{f:?}");
+}
+
+#[test]
+fn f4_d3_17_broadcast_uncertainty_equals_array_and_zero_gives_zero_std() {
+    let n = 16;
+    let x = noise(64, 61);
+    let w = hann(n);
+    let o = WelchOptions {
+        overlap: 8,
+        ..WelchOptions::default()
+    };
+    let run = |sd: &[f64]| {
+        let (mut p, mut u, mut b, mut d) = (vec![0.0; 9], vec![0.0; 9], vec![0.0; 9], vec![0.0; 9]);
+        welch_u(
+            &x,
+            sd,
+            1.0,
+            &w,
+            o,
+            &mut p,
+            WelchUncertainty {
+                std_dev: &mut u,
+                bias: &mut b,
+                degrees_of_freedom: &mut d,
+            },
+            &mut vec![0.0; 16 * n],
+        )
+        .unwrap();
+        (p, u, b)
+    };
+    let (p1, u1, b1) = run(&[0.3]);
+    let (p2, u2, b2) = run(&vec![0.3; 64]);
+    assert_eq!((&p1, &u1, &b1), (&p2, &u2, &b2));
+    let (_, uz, bz) = run(&[0.0]);
+    assert!(uz.iter().all(|v| *v == 0.0) && bz.iter().all(|v| *v == 0.0));
+
+    let t = Tapers {
+        half_bandwidth: 2.0,
+        count: 3,
+    };
+    let m = |sd: &[f64]| {
+        let (mut p, mut u, mut b, mut d) =
+            (vec![0.0; 33], vec![0.0; 33], vec![0.0; 33], vec![0.0; 33]);
+        multitaper_u(
+            &noise(64, 62),
+            sd,
+            1.0,
+            t,
+            Weighting::Equal,
+            &mut p,
+            MultitaperUncertainty {
+                std_dev: &mut u,
+                bias: &mut b,
+                degrees_of_freedom: &mut d,
+            },
+            &mut vec![0.0; 3 * 68 + 5 * 64],
+        )
+        .unwrap();
+        (p, u, b)
+    };
+    assert_eq!(m(&[0.2]), m(&vec![0.2; 64]));
+    let (_, uz, bz) = m(&[0.0]);
+    assert!(uz.iter().all(|v| *v == 0.0) && bz.iter().all(|v| *v == 0.0));
+}
+
+#[test]
+fn f4_d3_3_d1_13_both_types_and_extreme_inputs_return_results_or_named_errors() {
+    fn run<T: Float>() {
+        let n = 16;
+        let x: Vec<T> = noise(64, 71).into_iter().map(T::from_f64).collect();
+        let w: Vec<T> = hann(n).into_iter().map(T::from_f64).collect();
+        let mut p = vec![T::ZERO; 9];
+        welch(
+            &x,
+            T::from_f64(1.0),
+            &w,
+            WelchOptions::default(),
+            &mut p,
+            &mut vec![T::ZERO; 8 * n],
+        )
+        .unwrap();
+        assert!(p.iter().all(|v| v.to_f64().is_finite()));
+        // Largest finite values: a result or an overflow error, never a panic or NaN.
+        let big = vec![T::from_f64(f64::from(f32::MAX)); 64];
+        let mut q = vec![T::ZERO; 9];
+        let r = welch(
+            &big,
+            T::from_f64(1.0),
+            &w,
+            WelchOptions::default(),
+            &mut q,
+            &mut vec![T::ZERO; 8 * n],
+        );
+        match r {
+            Ok(()) => assert!(q.iter().all(|v| !v.to_f64().is_nan())),
+            Err(e) => assert!(matches!(e, Error::Overflow { .. }), "{e:?}"),
+        }
+        // Smallest positive values give finite output.
+        let tiny = vec![T::from_f64(1.5e-38); 64];
+        let mut s = vec![T::ZERO; 9];
+        let r = welch(
+            &tiny,
+            T::from_f64(1.0),
+            &w,
+            WelchOptions::default(),
+            &mut s,
+            &mut vec![T::ZERO; 8 * n],
+        );
+        assert!(r.is_ok(), "{r:?}");
+        assert!(s.iter().all(|v| v.to_f64().is_finite()));
+    }
+    run::<f64>();
+    run::<f32>();
 }
