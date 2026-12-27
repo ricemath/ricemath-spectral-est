@@ -2172,3 +2172,24 @@ All three compare bit by bit with the Rust result.
 
 ### Open items
 Not done in this row: f32 cross and DRW replay through C with zero-bin assertions, per-call counts in `capi/tests/fixture_functions.rs`, and a shared fresh point per function in Go and Python.
+
+## Recheck 3
+
+Base commit 18b9ad6cafb7f670ec0d163bdd646eb5ddc9a0b1. Date 2026-12-27. Grade: **B**.
+
+Step 1. `grep -n "#\[ignore" tests/sverif.rs` finds no ignored test. `cargo test --offline --test sverif` passes 112 tests and ignores 0. No finding has an ignored failing test to turn on.
+
+Step 2. `python3 -I -c 'import mpmath'` works, so the oracle table needs no other interpreter. The SKIPPED rows are not missing a tool. They are missing replay tests in capi/, wasm/, go/ and python/. This row may not add them.
+
+Findings after recheck 3:
+
+| Finding | Result | Evidence |
+|---|---|---|
+| F1, F2, F3, F5, F6 | closed | Unchanged since recheck 2. |
+| F4 / D3.1, D3.4, D3.11 | closed | Recheck 3 runs the R3 tests: all 112 pass, 0 ignored. |
+| F4 / D4.11 | open, B | The raw-weight interval [0, 1] still conflicts with the documented formula. No product change in this row. |
+| F4 / D5.4, D5.6, D5.7, D5.14, D5.15 | open, B | The binding test files hold no new replay test since recheck 2. The rows stay SKIPPED with the reasons in the statement table. |
+
+The follow-up rows are in docs/sverif/followups.md.
+
+SVERIF: B 2026-12-27 18b9ad6cafb7f670ec0d163bdd646eb5ddc9a0b1
