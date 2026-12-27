@@ -1148,3 +1148,11 @@ fn f6_readme_and_changelog_list_the_public_drw_covariance() {
         );
     }
 }
+
+#[test]
+fn f6_complex_constructor_has_a_doc_example() {
+    assert!(
+        include_str!("../src/complex.rs").contains("```"),
+        "F6: Complex::new has no doc example"
+    );
+}
