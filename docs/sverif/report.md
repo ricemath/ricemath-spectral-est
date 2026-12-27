@@ -1,5 +1,7 @@
 # SVERIF report: check of release 0.1 against docs/sverif/dod.md
 
+R2-6: F6 is closed. The documentation part of F4 is audited below. Other numerical coverage gaps remain explicit.
+
 Historical recheck. Base commit 07b975e914e103e9768aa061925dc36ca84acf4c. Date 2026-12-26. Recheck 1. Grade: **B**. F1, F2, F3 and F5 are closed. F4 and F6 remain open at B.
 
 Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generator, focused tests and gate. Existing module tests give more evidence below. SKIPPED means that the stated proof is still incomplete; it does not mean that a test failed. F4 tracks these gaps. No SKIPPED entry counts as yes.
@@ -1721,6 +1723,8 @@ No failing numerical test was suppressed. New audit tests are short and use no n
 - `python3 -I tools/check_specs.py`: 23 specs pass. Bibliography `--write` and `--check` pass.
 - The source diff contains comments only. Fixtures, common test helpers and oracle generators are unchanged.
 
-The first full gate reached the final Node packaging tests. Its npm cache was not writable.
-The retry command is `npm_config_cache="$PWD/target/sverif-cache/npm" bash tools/gate.sh`.
+The gate needs a writable npm cache for the Node packaging tests.
+The command is `npm_config_cache="$PWD/target/sverif-cache/npm" bash tools/gate.sh`.
 The cache is build output. No repository setting was changed.
+The audit embeds its spec and test inputs at compile time. It runs without repository paths at runtime.
+All 54 SVERIF tests also pass from an isolated working directory.
