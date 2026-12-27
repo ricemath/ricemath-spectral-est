@@ -122,7 +122,7 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D7.6 | yes | Recheck: script resolves every spec validation.test path and fn name; zero unresolved targets. Focused module tests and gate execute the named suites. |
 | D7.7 | yes | Recheck: fixture column counts match every explicit spec count: windows 60, kaiser/tone 15, Welch 32, DPSS 3+3, cross/coherence/H1/H2 each 24, STFT 2, analytic 4, multitaper variants each 2, Lomb 8, polar 12. |
 | D7.8 | SKIPPED | Recheck: new window_figures rows add route O. spec/window_figures.yaml and naff.yaml still list only P routes; independent oracle availability and route classification need an explicit function audit. F4. |
-| D7.9 | yes | `TMPDIR=<folder outside the work tree> tools/gate.sh` -> exit 0, last line GATE GREEN (the gate failed once with TMPDIR inside the work tree: the package test finds the unpacked crate in the workspace; with the temporary folder outside the repository it is green) |
+| D7.9 | SKIPPED | Recheck in progress with the required run-local TMPDIR and cache. The first attempt failed at the unpacked crate workspace check. See the gate section below. |
 
 ## Findings
 
@@ -153,5 +153,12 @@ The generated table now has 112 rows. Three new window_figures rows use exact bi
 - Installed scipy was called again. Import of astropy.timeseries fails: no module named astropy. No outside source was fetched.
 - The registered paper files are still absent from docs/sources. No paper text or unsupported oracle digits were invented.
 - The gate runs C, wasm, Go and Python checks. Their passing results do not close the per-function gaps listed under D5.
+
+## Gate
+
+The first run used the required local TMPDIR and cache and stopped at crate packaging. Cargo treated the unpacked crate as a member of the outer workspace.
+The retry uses a temporary `target/sverif-tmp/Cargo.toml` with `[workspace]`, `members = ["pkg-test-*/unpacked/ricemath-spectral-est-*"]` and `resolver = "3"`. This isolates package tests from the outer workspace. It changes no repository configuration. The metadata probe passes.
+The retry command is `mkdir -p target/sverif-tmp target/sverif-cache && TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh`.
+The final gate result is pending.
 
 SVERIF: B 2026-12-26 07b975e914e103e9768aa061925dc36ca84acf4c
