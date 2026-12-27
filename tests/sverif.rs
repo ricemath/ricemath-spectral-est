@@ -1337,7 +1337,7 @@ fn audit_definition_oracles() {
     // At r=0 the Alexander series in spec/lightcurve.yaml has zbar=0.
     let n = 10.0_f64;
     let sz =
-        ((1.0 + 4.0 / (4.0 * (n - 1.0)) + 22.0 / (6.0 * (n - 1.0).powi(2))) / (n - 1.0)).sqrt();
+        ((1.0 + 4.0 / (2.0 * (n - 1.0)) + 22.0 / (6.0 * (n - 1.0).powi(2))) / (n - 1.0)).sqrt();
     let interval = correlation_interval(0.0_f64, 10).unwrap();
     assert!((interval.lower_error - sz.tanh()).abs() <= 8.0 * f64::EPSILON);
     assert!((interval.upper_error - sz.tanh()).abs() <= 8.0 * f64::EPSILON);
