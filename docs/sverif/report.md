@@ -162,3 +162,8 @@ The retry command is `mkdir -p target/sverif-tmp target/sverif-cache && TMPDIR="
 The next retry reached wasm packaging, where npm used an unwritable default cache. Export `npm_config_cache="$PWD/target/sverif-cache/npm"` before the command above. The Node package probe then passes both tests. Final result: exit 0. Last line: `GATE GREEN`. All active SVERIF tests pass; the two F6 reproducers remain ignored with reasons.
 
 SVERIF: B 2026-12-26 07b975e914e103e9768aa061925dc36ca84acf4c
+
+## Fix R2-6: public lists and documentation audit (F4, F6)
+
+README.md and CHANGELOG.md now list every public function of the `drw` and `lightcurve` modules, with `drw_covariance`. `Complex::new` has a tested doc example. The two F6 tests in tests/sverif.rs run and pass. No algorithm, fixture or test bound changed.
+Each public item keeps its units, valid range, f32 rule, errors and output guarantee in its doc comment and method section. Where a permitted source file is absent, `docs/missing-citations.txt` holds the reason. Upstream exclusions and oracle routes stay as listed under D5.

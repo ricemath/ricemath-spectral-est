@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Documentation audit: README and this file list every public function, including `drw_covariance`, `drw_covariance_u`, `drw_structure_function`, `drw_structure_function_u`, `drw_power`, `drw_power_u`, `bending_power_law`, `broken_power_law`, `drw_log_likelihood`, `drw_fit_mean` and `drw_simulate`. `Complex::new` has a doc example. The two F6 tests in `tests/sverif.rs` are enabled.
+
 - The platform workflow runs all tests of the C package (`cargo test -p ricemath-spectral-est-capi`) in the native and Alpine jobs, instead of a list of five files that left out `coverage` and `package_workflow`. The emulated jobs run the C package tests under cross and QEMU. A marked list in the workflow names any file that a job must leave out, with its reason; it is empty now. `tests/capi_test_coverage.rs` (in the gate) reads the workflow and `capi/tests/`, and fails when a test file is in neither place. Run here offline: the workflow itself was not started.
 
 - Each user page has the language line, the footer, the user-page mark and `## Release notes`. `README.md` has Install, Quick start, Functions and Release notes. New pages: `go/README.md` and `docs/pages/under-construction.md`. `tools/check_pages.py` checks the form of each user page, with a self-test and `tests/user_pages.rs`; `tools/gate.sh` runs it.

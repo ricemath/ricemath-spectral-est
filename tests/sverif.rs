@@ -1136,7 +1136,6 @@ fn fresh_window_figures_f32() {
 }
 
 #[test]
-#[ignore = "F6: README and CHANGELOG omit the public drw_covariance function"]
 fn f6_readme_and_changelog_list_the_public_drw_covariance() {
     for text in [
         include_str!("../README.md"),
@@ -1150,7 +1149,6 @@ fn f6_readme_and_changelog_list_the_public_drw_covariance() {
 }
 
 #[test]
-#[ignore = "F6: Complex::new has no doc example"]
 fn f6_complex_constructor_has_a_doc_example() {
     assert!(
         include_str!("../src/complex.rs").contains("```"),
