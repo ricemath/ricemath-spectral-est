@@ -16,7 +16,7 @@ formula: |
   out.len() - 1 for the symmetric form and out.len() for the periodic form.
 range_note: |
   out.len() is from 1 to 2^32 - 1; an empty or longer buffer is Error::Length. A window of one
-  point is 1. The two halves of the window have the same bits.
+  point is 1. The two halves of a symmetric window have the same bits.
 citations:
   - source: Harris 1978
     work: harris1978

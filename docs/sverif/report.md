@@ -1255,9 +1255,7 @@ Call it before `lomb_scargle_fast`(fn@crate::lomb_scargle_fast) and give a buffe
 `frequencies` when `count` is below 2; `Overflow` when the length does not fit.
 
 The result counts `f64` entries for either output type. This function does integer size arithmetic only.
-
-For f32, input rounding is retained and outputs are rounded to f32.
-The f64 form retains f64 precision. Buffer sizes follow the rules above.
+The workspace size is the same for f32 and f64; no float result is rounded.
 
 ### Contract lomb_scargle_fast
 
@@ -1484,7 +1482,7 @@ Fills a buffer with a window made from a short sum of cosines, such as the Hann 
 Writes the window with `out.len()` points: `sum over j of (-1)^j a_j cos(2 pi j i / m)`, where
 `m` is `out.len() - 1` for the symmetric form and `out.len()` for the periodic form.
 
-A window of one point is 1. The two halves have the same bits.
+A window of one point is 1. The two halves of a symmetric window have the same bits.
 
 **Use**
 Measure the window with `coherent_gain`(fn@crate::coherent_gain) and `noise_bandwidth`(fn@crate::noise_bandwidth). For a window with a tunable side-lobe level, use `kaiser`(fn@crate::kaiser). See also the [window function](https://en.wikipedia.org/wiki/Window_function) article.

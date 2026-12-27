@@ -54,7 +54,7 @@ impl CosineWindow {
 /// Writes the window with `out.len()` points: `sum over j of (-1)^j a_j cos(2 pi j i / m)`, where
 /// `m` is `out.len() - 1` for the symmetric form and `out.len()` for the periodic form.
 ///
-/// A window of one point is 1. The two halves have the same bits.
+/// A window of one point is 1. The two halves of a symmetric window have the same bits.
 ///
 /// # How it fits
 /// Measure the window with [`coherent_gain`](fn@crate::coherent_gain) and [`noise_bandwidth`](fn@crate::noise_bandwidth). For a window with a tunable side-lobe level, use [`kaiser`](fn@crate::kaiser). See also the [window function](https://en.wikipedia.org/wiki/Window_function) article.

@@ -464,9 +464,7 @@ pub fn lomb_scargle<T: Float>(
 /// `frequencies` when `count` is below 2; `Overflow` when the length does not fit.
 ///
 /// The result counts `f64` entries for either output type. This function does integer size arithmetic only.
-///
-/// For f32, input rounding is retained and outputs are rounded to f32.
-/// The f64 form retains f64 precision. Buffer sizes follow the rules above.
+/// The workspace size is the same for f32 and f64; no float result is rounded.
 ///
 /// # Examples
 /// ```
