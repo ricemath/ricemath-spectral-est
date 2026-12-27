@@ -15,8 +15,11 @@ const rows = (name) => {
   return found;
 };
 const list = (text) => text.split(',').filter((t) => t !== '').map(Number);
+const counts = {};
 const close = (got, want, limit, label) => {
   assert.equal(got.length, want.length, `${label}: length`);
+  assert.ok(want.length > 0 && limit > 0, `${label}: a replay needs values and a route bound`);
+  counts[label] = (counts[label] ?? 0) + want.length;
   want.forEach((w, k) => assert.ok(Math.abs(got[k] - w) <= limit, `${label}[${k}]: ${got[k]} != ${w}`));
 };
 const camel = (s) => s.replace(/_(.)/g, (_, c) => c.toUpperCase());
@@ -123,6 +126,16 @@ same(u.stdDev, expected.multitaper[1], 'multitaper stdDev');
 same(u.bias, expected.multitaper[2], 'multitaper bias');
 same(u.degreesOfFreedom, expected.multitaper[3], 'multitaper dof');
 same(lib.multitaperAdaptive(x, 1, 2.5, 3), expected.multitaper[0], 'multitaper plain');
+const ad = lib.multitaperAdaptive(x, 1, 2.5, 3, { stdDev: std });
+same(ad.power, expected.multitaper[0], 'multitaperAdaptive stdDev power');
+same(ad.stdDev, expected.multitaper[1], 'multitaperAdaptive stdDev stdDev');
+same(ad.bias, expected.multitaper[2], 'multitaperAdaptive stdDev bias');
+same(ad.degreesOfFreedom, expected.multitaper[3], 'multitaperAdaptive stdDev dof');
+const eq = lib.multitaper(x, 1, 2.5, 3, { stdDev: std, weighting: 'equal' });
+same(eq.power, expected.multitaperEqual[0], 'multitaper equal power');
+same(eq.stdDev, expected.multitaperEqual[1], 'multitaper equal stdDev');
+same(eq.bias, expected.multitaperEqual[2], 'multitaper equal bias');
+same(eq.degreesOfFreedom, expected.multitaperEqual[3], 'multitaper equal dof');
 const l = lib.lombScargle(decode(expected.t), x, decode(expected.freqs), { stdDev: std });
 same(l.power, expected.lomb[0], 'lomb power');
 same(l.stdDev, expected.lomb[1], 'lomb stdDev');
@@ -156,3 +169,6 @@ for (let i = 0; i < 300; i += 1) {
 }
 assert.equal(lib.memoryBytes(), before);
 process.stdout.write('node replay ok\n');
+// Given the fixture replay, then the actual value comparisons are reported per function. Rows of
+// text, error and stream kinds are not numeric replays and are not counted.
+process.stdout.write(`value comparisons: ${JSON.stringify(counts)}; total ${Object.values(counts).reduce((a, b) => a + b, 0)}\n`);
