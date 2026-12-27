@@ -143,7 +143,7 @@ The module command adds `--test drw --test frames --test lightcurve --test cross
 `cargo test --offline --test sverif f6_readme_and_changelog_list_the_public_drw_covariance -- --ignored` fails with `F6: missing drw_covariance`. This is the open documentation finding, not a numerical failure.
 
 `python3 -I -c 'import mpmath'` succeeds. `python3 -I tools/sverif/fresh_points.py` completes using mpmath 1.3.0, numpy 2.3.5 and scipy 1.16.3. The generator imports gen_fixtures, gen_cross and gen_drw from tools/oracle and never calls the crate.
-The generated table now has 113 rows. Three new window_figures rows use exact binary inputs and mpmath sums. The original fresh inputs and all bounds are unchanged. fresh_points_are_not_fixtures passes.
+The generated table now has 112 rows. Three new window_figures rows use exact binary inputs and mpmath sums. The original fresh inputs and all bounds are unchanged. fresh_points_are_not_fixtures passes.
 `cargo llvm-cov --offline --test sverif --summary-only` succeeds: 88.55% line coverage for that suite. Coverage is not correctness evidence.
 `RUSTDOCFLAGS="-D missing_docs -D warnings" cargo doc --offline --no-deps` succeeds. `cargo test --offline --doc`: 52 passed.
 
