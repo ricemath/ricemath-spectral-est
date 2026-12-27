@@ -44,7 +44,9 @@ func freshPoint(t *testing.T, name string) (inputs, want []float64) {
 	return nil, nil
 }
 
-func agreeWith(t *testing.T, label string, got, want []float64, tol float64) {
+const freshTolerance = 1e-12
+
+func agreeWith(t *testing.T, label string, got, want []float64) {
 	t.Helper()
 	if len(got) != len(want) {
 		t.Fatalf("%s: length %d, want %d", label, len(got), len(want))
@@ -53,26 +55,26 @@ func agreeWith(t *testing.T, label string, got, want []float64, tol float64) {
 	for _, w := range want {
 		scale = math.Max(scale, math.Abs(w))
 	}
-	for i := range want {
-		if math.Abs(got[i]-want[i]) > tol*scale {
-			t.Errorf("%s[%d]: %v != %v", label, i, got[i], want[i])
+	for i, w := range want {
+		g := got[i] //nolint:gosec // the lengths are equal: checked above
+		if math.Abs(g-w) > freshTolerance*scale {
+			t.Errorf("%s[%d]: %v != %v", label, i, g, w)
 		}
 	}
 }
 
 func TestSharedFreshPointsPureGoAndCgo(t *testing.T) {
-	const tol = 1e-12
 	k, kw := freshPoint(t, "kaiser")
 	pure := make([]float64, int(k[1]))
 	if err := se.Kaiser(k[0], pure); err != nil {
 		t.Fatal(err)
 	}
-	agreeWith(t, "kaiser pure", pure, kw, tol)
+	agreeWith(t, "kaiser pure", pure, kw)
 	viaC := make([]float64, int(k[1]))
 	if err := Kaiser(k[0], viaC); err != nil {
 		t.Fatal(err)
 	}
-	agreeWith(t, "kaiser cgo", viaC, kw, tol)
+	agreeWith(t, "kaiser cgo", viaC, kw)
 
 	p, pw := freshPoint(t, "polar")
 	value := se.Complex[float64]{Re: p[0], Im: p[1]}
@@ -84,7 +86,7 @@ func TestSharedFreshPointsPureGoAndCgo(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		agreeWith(t, "polar "+label, []float64{r.Amplitude, r.AmplitudeStdDev, r.Phase, r.PhaseStdDev}, pw, tol)
+		agreeWith(t, "polar "+label, []float64{r.Amplitude, r.AmplitudeStdDev, r.Phase, r.PhaseStdDev}, pw)
 	}
 
 	f, fw := freshPoint(t, "false_alarm_probability")
@@ -93,12 +95,12 @@ func TestSharedFreshPointsPureGoAndCgo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	agreeWith(t, "false alarm pure", []float64{got}, fw, tol)
+	agreeWith(t, "false alarm pure", []float64{got}, fw)
 	got, err = FalseAlarmProbability(f[0], int(f[1]), options)
 	if err != nil {
 		t.Fatal(err)
 	}
-	agreeWith(t, "false alarm cgo", []float64{got}, fw, tol)
+	agreeWith(t, "false alarm cgo", []float64{got}, fw)
 
 	d, dw := freshPoint(t, "drw_power")
 	walk := se.DampedRandomWalk[float64]{StdDev: d[1], Tau: d[2]}
@@ -106,10 +108,10 @@ func TestSharedFreshPointsPureGoAndCgo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	agreeWith(t, "drw power pure", []float64{got}, dw, tol)
+	agreeWith(t, "drw power pure", []float64{got}, dw)
 	got, err = DrwPower(d[0], walk)
 	if err != nil {
 		t.Fatal(err)
 	}
-	agreeWith(t, "drw power cgo", []float64{got}, dw, tol)
+	agreeWith(t, "drw power cgo", []float64{got}, dw)
 }
