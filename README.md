@@ -29,7 +29,13 @@ Sources: 27 of 53 public functions have a complete source and method; 26 are in 
 cargo add ricemath-spectral-est
 ```
 
-The crate has the version 0.1.0.
+The crate has the version 0.1.0. To build without default features, add this line to `Cargo.toml`:
+
+```toml
+ricemath-spectral-est = { version = "0.1.0", default-features = false }
+```
+
+The `std` feature is an empty compatibility feature; this crate remains `no_std` with or without it. The `python-replay` feature enables the Python replay test.
 
 ## Quick start
 
