@@ -84,7 +84,7 @@ public func noiseBandwidth(window: [Float]) throws -> Float {
 /// - Parameter count: the number of tapers
 /// - Parameter length: the number of samples of each taper
 /// - Returns: the tapers and their energy ratios
-public func dpss(halfBandwidth: Float, count: Int, length: Int) throws -> DpssOutput {
+public func dpss(halfBandwidth: Float, count: Int, length: Int) throws -> DpssOutput<Float> {
     let outD = Storage<Float>(count: size(count * length), zero: 0)
     let outG = Storage<Float>(count: outD.count, zero: 0)
     let ratiosD = Storage<Float>(count: size(count), zero: 0)
@@ -99,7 +99,7 @@ public func dpss(halfBandwidth: Float, count: Int, length: Int) throws -> DpssOu
     a.work = rm_buffer_f64(data: workD.pointer, len: workD.count, staging: workG.pointer)
     var detail = rm_detail()
     try check(rm_spectralest_dpss_f32(a, &detail), detail)
-    return DpssOutput(out: outD.array, ratios: ratiosD.array)
+    return DpssOutput<Float>(out: outD.array, ratios: ratiosD.array)
 }
 
 /// Estimates a Welch power spectrum.
@@ -140,7 +140,7 @@ public func welch(x: [Float], rate: Float, window: [Float], overlap: Int = 0, de
 /// - Parameter detrend: none or constant
 /// - Parameter scaling: density or spectrum
 /// - Returns: the power with its uncertainty
-public func welchU(x: [Float], stdDev: [Float], rate: Float, window: [Float], overlap: Int = 0, detrend: Detrend = .none, scaling: Scaling = .density) throws -> WelchUOutput {
+public func welchU(x: [Float], stdDev: [Float], rate: Float, window: [Float], overlap: Int = 0, detrend: Detrend = .none, scaling: Scaling = .density) throws -> WelchUOutput<Float> {
     let xS = Storage<Float>(x)
     let stdDevS = Storage<Float>(stdDev)
     let windowS = Storage<Float>(window)
@@ -169,7 +169,7 @@ public func welchU(x: [Float], stdDev: [Float], rate: Float, window: [Float], ov
     a.scratch = rm_buffer_f32(data: scratchD.pointer, len: scratchD.count, staging: scratchG.pointer)
     var detail = rm_detail()
     try check(rm_spectralest_welch_u_f32(a, &detail), detail)
-    return WelchUOutput(power: powerD.array, uncertaintyStdDev: uncertaintyStdDevD.array, bias: biasD.array, degreesOfFreedom: degreesOfFreedomD.array)
+    return WelchUOutput<Float>(power: powerD.array, uncertaintyStdDev: uncertaintyStdDevD.array, bias: biasD.array, degreesOfFreedom: degreesOfFreedomD.array)
 }
 
 /// Makes short-time Fourier frames.
@@ -177,7 +177,7 @@ public func welchU(x: [Float], stdDev: [Float], rate: Float, window: [Float], ov
 /// - Parameter window: the frame window
 /// - Parameter hop: the step between frames in samples
 /// - Returns: the frames; each has length/2+1 values in U
-public func stft(x: [Float], window: [Float], hop: Int) throws -> StftOutput {
+public func stft(x: [Float], window: [Float], hop: Int) throws -> StftOutput<Float> {
     let xS = Storage<Float>(x)
     let windowS = Storage<Float>(window)
     let outD = Storage<rm_complex_f32>(count: size(stftFrames(x.count, window.count, hop) * (window.count / 2 + 1)), zero: rm_complex_f32(re: 0, im: 0))
@@ -195,7 +195,7 @@ public func stft(x: [Float], window: [Float], hop: Int) throws -> StftOutput {
     a.result = rm_buffer_usize(data: resultD.pointer, len: resultD.count, staging: resultG.pointer)
     var detail = rm_detail()
     try check(rm_spectralest_stft_f32(a, &detail), detail)
-    return StftOutput(out: outD.array.map { Complex<Float>(re: $0.re, im: $0.im) }, count: (resultD.array)[0])
+    return StftOutput<Float>(out: outD.array.map { Complex<Float>(re: $0.re, im: $0.im) }, count: (resultD.array)[0])
 }
 
 /// Rebuilds samples from Fourier frames.
@@ -203,7 +203,7 @@ public func stft(x: [Float], window: [Float], hop: Int) throws -> StftOutput {
 /// - Parameter window: the frame window
 /// - Parameter hop: the step between frames in samples
 /// - Returns: the samples, in the unit of the values of x
-public func istft(x: [Complex<Float>], window: [Float], hop: Int) throws -> IstftOutput {
+public func istft(x: [Complex<Float>], window: [Float], hop: Int) throws -> IstftOutput<Float> {
     let frames = x.count / (window.count / 2 + 1)
     let xS = Storage<rm_complex_f32>(x.map { rm_complex_f32(re: $0.re, im: $0.im) })
     let windowS = Storage<Float>(window)
@@ -222,7 +222,7 @@ public func istft(x: [Complex<Float>], window: [Float], hop: Int) throws -> Istf
     a.result = rm_buffer_usize(data: resultD.pointer, len: resultD.count, staging: resultG.pointer)
     var detail = rm_detail()
     try check(rm_spectralest_istft_f32(a, &detail), detail)
-    return IstftOutput(out: outD.array, count: (resultD.array)[0])
+    return IstftOutput<Float>(out: outD.array, count: (resultD.array)[0])
 }
 
 /// Gives the analytic signal of real samples.
@@ -249,7 +249,7 @@ public func analyticSignal(x: [Float]) throws -> [Complex<Float>] {
 /// - Parameter window: the frame window
 /// - Parameter hop: the step between frames in samples
 /// - Returns: the frames and their variances
-public func stftU(x: [Float], stdDev: [Float], window: [Float], hop: Int) throws -> StftUOutput {
+public func stftU(x: [Float], stdDev: [Float], window: [Float], hop: Int) throws -> StftUOutput<Float> {
     let xS = Storage<Float>(x)
     let stdDevS = Storage<Float>(stdDev)
     let windowS = Storage<Float>(window)
@@ -272,14 +272,14 @@ public func stftU(x: [Float], stdDev: [Float], window: [Float], hop: Int) throws
     a.result = rm_buffer_usize(data: resultD.pointer, len: resultD.count, staging: resultG.pointer)
     var detail = rm_detail()
     try check(rm_spectralest_stft_u_f32(a, &detail), detail)
-    return StftUOutput(out: outD.array.map { Complex<Float>(re: $0.re, im: $0.im) }, variance: varianceD.array.map { ComplexVariance<Float>(re: $0.re, im: $0.im, covariance: $0.covariance) }, count: (resultD.array)[0])
+    return StftUOutput<Float>(out: outD.array.map { Complex<Float>(re: $0.re, im: $0.im) }, variance: varianceD.array.map { ComplexVariance<Float>(re: $0.re, im: $0.im, covariance: $0.covariance) }, count: (resultD.array)[0])
 }
 
 /// Gives the analytic signal with the exact variance of each sample.
 /// - Parameter x: the samples, in any unit U
 /// - Parameter stdDev: one standard uncertainty, or one for each sample, in U
 /// - Returns: the samples and their variances
-public func analyticSignalU(x: [Float], stdDev: [Float]) throws -> AnalyticSignalUOutput {
+public func analyticSignalU(x: [Float], stdDev: [Float]) throws -> AnalyticSignalUOutput<Float> {
     let xS = Storage<Float>(x)
     let stdDevS = Storage<Float>(stdDev)
     let outD = Storage<rm_complex_f32>(count: size(x.count), zero: rm_complex_f32(re: 0, im: 0))
@@ -296,7 +296,7 @@ public func analyticSignalU(x: [Float], stdDev: [Float]) throws -> AnalyticSigna
     a.scratch = rm_buffer_complex_f32(data: scratchD.pointer, len: scratchD.count, staging: scratchG.pointer)
     var detail = rm_detail()
     try check(rm_spectralest_analytic_signal_u_f32(a, &detail), detail)
-    return AnalyticSignalUOutput(out: outD.array.map { Complex<Float>(re: $0.re, im: $0.im) }, variance: varianceD.array.map { ComplexVariance<Float>(re: $0.re, im: $0.im, covariance: $0.covariance) })
+    return AnalyticSignalUOutput<Float>(out: outD.array.map { Complex<Float>(re: $0.re, im: $0.im) }, variance: varianceD.array.map { ComplexVariance<Float>(re: $0.re, im: $0.im, covariance: $0.covariance) })
 }
 
 /// Estimates a multitaper power spectrum.
@@ -379,7 +379,7 @@ public func multitaperFTest(x: [Float], rate: Float, halfBandwidth: Float, taper
 /// - Parameter taperCount: the number of tapers
 /// - Parameter weighting: equal or adaptive
 /// - Returns: the power with its uncertainty
-public func multitaperU(x: [Float], stdDev: [Float], rate: Float, halfBandwidth: Float, taperCount: Int, weighting: Weighting = .equal) throws -> MultitaperUOutput {
+public func multitaperU(x: [Float], stdDev: [Float], rate: Float, halfBandwidth: Float, taperCount: Int, weighting: Weighting = .equal) throws -> MultitaperUOutput<Float> {
     let xS = Storage<Float>(x)
     let stdDevS = Storage<Float>(stdDev)
     let powerD = Storage<Float>(count: size(x.count / 2 + 1), zero: 0)
@@ -406,7 +406,7 @@ public func multitaperU(x: [Float], stdDev: [Float], rate: Float, halfBandwidth:
     a.scratch = rm_buffer_f64(data: scratchD.pointer, len: scratchD.count, staging: scratchG.pointer)
     var detail = rm_detail()
     try check(rm_spectralest_multitaper_u_f32(a, &detail), detail)
-    return MultitaperUOutput(power: powerD.array, uncertaintyStdDev: uncertaintyStdDevD.array, bias: biasD.array, degreesOfFreedom: degreesOfFreedomD.array)
+    return MultitaperUOutput<Float>(power: powerD.array, uncertaintyStdDev: uncertaintyStdDevD.array, bias: biasD.array, degreesOfFreedom: degreesOfFreedomD.array)
 }
 
 /// Gives the Lomb-Scargle power of uneven samples.
@@ -492,7 +492,7 @@ public func lombScargleFast(t: [Float], y: [Float], stdDev: [Float], frequencies
 /// - Parameter terms: the number of harmonics
 /// - Parameter fitMean: true to fit a mean
 /// - Returns: the power with its uncertainty
-public func lombScargleU(t: [Float], y: [Float], stdDev: [Float], frequencies: [Float], terms: Int = 1, fitMean: Bool = true) throws -> LombScargleUOutput {
+public func lombScargleU(t: [Float], y: [Float], stdDev: [Float], frequencies: [Float], terms: Int = 1, fitMean: Bool = true) throws -> LombScargleUOutput<Float> {
     let tS = Storage<Float>(t)
     let yS = Storage<Float>(y)
     let stdDevS = Storage<Float>(stdDev)
@@ -515,7 +515,7 @@ public func lombScargleU(t: [Float], y: [Float], stdDev: [Float], frequencies: [
     a.bias = rm_buffer_f32(data: biasD.pointer, len: biasD.count, staging: biasG.pointer)
     var detail = rm_detail()
     try check(rm_spectralest_lomb_scargle_u_f32(a, &detail), detail)
-    return LombScargleUOutput(power: powerD.array, uncertaintyStdDev: uncertaintyStdDevD.array, bias: biasD.array)
+    return LombScargleUOutput<Float>(power: powerD.array, uncertaintyStdDev: uncertaintyStdDevD.array, bias: biasD.array)
 }
 
 /// Gives the false alarm probability of a Lomb-Scargle power.
@@ -633,7 +633,7 @@ public func periodogram(x: [Float], rate: Float, window: [Float], detrend: Detre
 /// - Parameter detrend: none or constant
 /// - Parameter scaling: density (U times V per hertz) or spectrum (U times V)
 /// - Returns: the complex cross power of each bin
-public func crossSpectrum(x: [Float], y: [Float], rate: Float, window: [Float], overlap: Int = 0, detrend: Detrend = .none, scaling: Scaling = .density) throws -> CrossSpectrumOutput {
+public func crossSpectrum(x: [Float], y: [Float], rate: Float, window: [Float], overlap: Int = 0, detrend: Detrend = .none, scaling: Scaling = .density) throws -> CrossSpectrumOutput<Float> {
     let xS = Storage<Float>(x)
     let yS = Storage<Float>(y)
     let windowS = Storage<Float>(window)
@@ -656,7 +656,7 @@ public func crossSpectrum(x: [Float], y: [Float], rate: Float, window: [Float], 
     a.result = rm_buffer_usize(data: resultD.pointer, len: resultD.count, staging: resultG.pointer)
     var detail = rm_detail()
     try check(rm_spectralest_cross_spectrum_f32(a, &detail), detail)
-    return CrossSpectrumOutput(out: outD.array.map { Complex<Float>(re: $0.re, im: $0.im) }, count: (resultD.array)[0])
+    return CrossSpectrumOutput<Float>(out: outD.array.map { Complex<Float>(re: $0.re, im: $0.im) }, count: (resultD.array)[0])
 }
 
 /// Estimates the H1 transfer function from x to y (cross power of x and y over power of x).
@@ -668,7 +668,7 @@ public func crossSpectrum(x: [Float], y: [Float], rate: Float, window: [Float], 
 /// - Parameter detrend: none or constant
 /// - Parameter scaling: density or spectrum
 /// - Returns: the complex gain of each bin
-public func transferH1(x: [Float], y: [Float], rate: Float, window: [Float], overlap: Int = 0, detrend: Detrend = .none, scaling: Scaling = .density) throws -> TransferH1Output {
+public func transferH1(x: [Float], y: [Float], rate: Float, window: [Float], overlap: Int = 0, detrend: Detrend = .none, scaling: Scaling = .density) throws -> TransferH1Output<Float> {
     let xS = Storage<Float>(x)
     let yS = Storage<Float>(y)
     let windowS = Storage<Float>(window)
@@ -691,7 +691,7 @@ public func transferH1(x: [Float], y: [Float], rate: Float, window: [Float], ove
     a.result = rm_buffer_usize(data: resultD.pointer, len: resultD.count, staging: resultG.pointer)
     var detail = rm_detail()
     try check(rm_spectralest_transfer_h1_f32(a, &detail), detail)
-    return TransferH1Output(out: outD.array.map { Complex<Float>(re: $0.re, im: $0.im) }, count: (resultD.array)[0])
+    return TransferH1Output<Float>(out: outD.array.map { Complex<Float>(re: $0.re, im: $0.im) }, count: (resultD.array)[0])
 }
 
 /// Estimates the H2 transfer function from x to y (power of y over cross power of y and x).
@@ -703,7 +703,7 @@ public func transferH1(x: [Float], y: [Float], rate: Float, window: [Float], ove
 /// - Parameter detrend: none or constant
 /// - Parameter scaling: density or spectrum
 /// - Returns: the complex gain of each bin
-public func transferH2(x: [Float], y: [Float], rate: Float, window: [Float], overlap: Int = 0, detrend: Detrend = .none, scaling: Scaling = .density) throws -> TransferH2Output {
+public func transferH2(x: [Float], y: [Float], rate: Float, window: [Float], overlap: Int = 0, detrend: Detrend = .none, scaling: Scaling = .density) throws -> TransferH2Output<Float> {
     let xS = Storage<Float>(x)
     let yS = Storage<Float>(y)
     let windowS = Storage<Float>(window)
@@ -726,7 +726,7 @@ public func transferH2(x: [Float], y: [Float], rate: Float, window: [Float], ove
     a.result = rm_buffer_usize(data: resultD.pointer, len: resultD.count, staging: resultG.pointer)
     var detail = rm_detail()
     try check(rm_spectralest_transfer_h2_f32(a, &detail), detail)
-    return TransferH2Output(out: outD.array.map { Complex<Float>(re: $0.re, im: $0.im) }, count: (resultD.array)[0])
+    return TransferH2Output<Float>(out: outD.array.map { Complex<Float>(re: $0.re, im: $0.im) }, count: (resultD.array)[0])
 }
 
 /// Estimates the magnitude-squared coherence of two records. Each value is between 0 and 1.
@@ -738,7 +738,7 @@ public func transferH2(x: [Float], y: [Float], rate: Float, window: [Float], ove
 /// - Parameter detrend: none or constant
 /// - Parameter scaling: density or spectrum
 /// - Returns: the coherence of each bin
-public func coherence(x: [Float], y: [Float], rate: Float, window: [Float], overlap: Int = 0, detrend: Detrend = .none, scaling: Scaling = .density) throws -> CoherenceOutput {
+public func coherence(x: [Float], y: [Float], rate: Float, window: [Float], overlap: Int = 0, detrend: Detrend = .none, scaling: Scaling = .density) throws -> CoherenceOutput<Float> {
     let xS = Storage<Float>(x)
     let yS = Storage<Float>(y)
     let windowS = Storage<Float>(window)
@@ -761,7 +761,7 @@ public func coherence(x: [Float], y: [Float], rate: Float, window: [Float], over
     a.result = rm_buffer_usize(data: resultD.pointer, len: resultD.count, staging: resultG.pointer)
     var detail = rm_detail()
     try check(rm_spectralest_coherence_f32(a, &detail), detail)
-    return CoherenceOutput(out: outD.array, count: (resultD.array)[0])
+    return CoherenceOutput<Float>(out: outD.array, count: (resultD.array)[0])
 }
 
 /// Gives the length of the scratch array that the cross spectrum methods need, in float.
@@ -803,7 +803,7 @@ public func excessVariance(y: [Float], stdDev: [Float]) throws -> [Float] {
 /// - Parameter lagEdges: the edges of the lag bins, at least 2, strictly increasing, 0 or more, in the time unit
 /// - Parameter estimator: the way to sum the pairs
 /// - Returns: the squared structure function of each bin and the pair counts
-public func structureFunction(t: [Float], y: [Float], stdDev: [Float], lagEdges: [Float], estimator: StructureEstimator) throws -> StructureFunctionOutput {
+public func structureFunction(t: [Float], y: [Float], stdDev: [Float], lagEdges: [Float], estimator: StructureEstimator) throws -> StructureFunctionOutput<Float> {
     let tS = Storage<Float>(t)
     let yS = Storage<Float>(y)
     let stdDevS = Storage<Float>(stdDev)
@@ -825,7 +825,7 @@ public func structureFunction(t: [Float], y: [Float], stdDev: [Float], lagEdges:
     a.work = rm_buffer_f64(data: workD.pointer, len: workD.count, staging: workG.pointer)
     var detail = rm_detail()
     try check(rm_spectralest_structure_function_f32(a, &detail), detail)
-    return StructureFunctionOutput(squared: squaredD.array, pairs: pairsD.array)
+    return StructureFunctionOutput<Float>(squared: squaredD.array, pairs: pairsD.array)
 }
 
 /// Finds the correlation of two light curves at each lag with linear interpolation.
@@ -837,7 +837,7 @@ public func structureFunction(t: [Float], y: [Float], stdDev: [Float], lagEdges:
 /// - Parameter mode: which curve to interpolate
 /// - Parameter minPairs: the least number of pairs for a lag, 3 or more
 /// - Returns: the correlation at each lag and the pair counts
-public func interpolatedCrossCorrelation(tA: [Float], a: [Float], tB: [Float], b: [Float], lags: [Float], mode: Interpolate, minPairs: Int) throws -> InterpolatedCrossCorrelationOutput {
+public func interpolatedCrossCorrelation(tA: [Float], a: [Float], tB: [Float], b: [Float], lags: [Float], mode: Interpolate, minPairs: Int) throws -> InterpolatedCrossCorrelationOutput<Float> {
     let tAS = Storage<Float>(tA)
     let aS = Storage<Float>(a)
     let tBS = Storage<Float>(tB)
@@ -859,7 +859,7 @@ public func interpolatedCrossCorrelation(tA: [Float], a: [Float], tB: [Float], b
     a.pairs = rm_buffer_usize(data: pairsD.pointer, len: pairsD.count, staging: pairsG.pointer)
     var detail = rm_detail()
     try check(rm_spectralest_interpolated_cross_correlation_f32(a, &detail), detail)
-    return InterpolatedCrossCorrelationOutput(correlation: correlationD.array, pairs: pairsD.array)
+    return InterpolatedCrossCorrelationOutput<Float>(correlation: correlationD.array, pairs: pairsD.array)
 }
 
 /// Finds the discrete correlation function of two light curves.
@@ -871,7 +871,7 @@ public func interpolatedCrossCorrelation(tA: [Float], a: [Float], tB: [Float], b
 /// - Parameter stdDevB: the error of each sample of the second curve
 /// - Parameter lagEdges: the edges of the lag bins, at least 2, strictly increasing, in the time unit
 /// - Returns: the correlation of each bin, its standard error and the pair counts
-public func discreteCorrelation(tA: [Float], a: [Float], stdDevA: [Float], tB: [Float], b: [Float], stdDevB: [Float], lagEdges: [Float]) throws -> DiscreteCorrelationOutput {
+public func discreteCorrelation(tA: [Float], a: [Float], stdDevA: [Float], tB: [Float], b: [Float], stdDevB: [Float], lagEdges: [Float]) throws -> DiscreteCorrelationOutput<Float> {
     let tAS = Storage<Float>(tA)
     let aS = Storage<Float>(a)
     let stdDevAS = Storage<Float>(stdDevA)
@@ -901,7 +901,7 @@ public func discreteCorrelation(tA: [Float], a: [Float], stdDevA: [Float], tB: [
     a.work = rm_buffer_f64(data: workD.pointer, len: workD.count, staging: workG.pointer)
     var detail = rm_detail()
     try check(rm_spectralest_discrete_correlation_f32(a, &detail), detail)
-    return DiscreteCorrelationOutput(correlation: correlationD.array, stdErr: stdErrD.array, pairs: pairsD.array)
+    return DiscreteCorrelationOutput<Float>(correlation: correlationD.array, stdErr: stdErrD.array, pairs: pairsD.array)
 }
 
 /// Finds the lower and upper error of a correlation coefficient.

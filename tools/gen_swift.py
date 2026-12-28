@@ -455,7 +455,7 @@ def return_type(func: Func) -> str:
         return out_type(func, outs[0])
     generic = "<Float>" if func.single else "<Double>"
     name = pascal(func.base) + "Output"
-    has_generic = any("Double" in o.swift_type for o in outs)
+    has_generic = any(("Double" in o.swift_type) or ("Float" in o.swift_type) for o in outs)
     return name + (generic if has_generic else "")
 
 
