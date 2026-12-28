@@ -62,7 +62,7 @@ final class CoverageTests: XCTestCase {
 
 final class ErrorTests: XCTestCase {
     func testEmptyWindowThrowsWithDetail() {
-        XCTAssertThrowsError(try welch(x: [1, 2, 3, 4], rate: 1, window: [])) { error in
+        XCTAssertThrowsError(try welch(x: [1, 2, 3, 4] as [Double], rate: 1, window: [])) { error in
             guard let e = error as? SpectralEstError else { return XCTFail("wrong error type \(error)") }
             XCTAssertFalse(e.argument.isEmpty)
             XCTAssertFalse(e.reason.isEmpty)
@@ -70,13 +70,13 @@ final class ErrorTests: XCTestCase {
     }
 
     func testOverlapTooLargeIsInvalidInput() {
-        XCTAssertThrowsError(try welch(x: [1, 2, 3, 4], rate: 1, window: [1, 1, 1, 1], overlap: 9)) { error in
+        XCTAssertThrowsError(try welch(x: [1, 2, 3, 4] as [Double], rate: 1, window: [1, 1, 1, 1], overlap: 9)) { error in
             XCTAssertEqual((error as? SpectralEstError)?.kind, .invalidInput)
         }
     }
 
     func testDifferentLengthsAreALengthError() {
-        XCTAssertThrowsError(try crossSpectrum(x: [1, 2, 3, 4], y: [1, 2], rate: 1, window: [1, 1])) { error in
+        XCTAssertThrowsError(try crossSpectrum(x: [1, 2, 3, 4] as [Double], y: [1, 2], rate: 1, window: [1, 1])) { error in
             XCTAssertEqual((error as? SpectralEstError)?.kind, .length)
         }
     }
@@ -85,16 +85,16 @@ final class ErrorTests: XCTestCase {
         XCTAssertThrowsError(try correlationInterval(r: 1.5, pairs: 10)) { error in
             XCTAssertEqual((error as? SpectralEstError)?.argument, "r")
         }
-        XCTAssertThrowsError(try correlationIntervalF(r: 1.5, pairs: 10))
+        XCTAssertThrowsError(try correlationInterval(r: Float(1.5), pairs: 10))
     }
 
     func testAGoodCallWorksAfterAnError() throws {
-        XCTAssertThrowsError(try kaiser(beta: -1, length: -1))
-        XCTAssertEqual(try kaiser(beta: 0, length: 3).count, 3)
+        XCTAssertThrowsError(try kaiser(beta: Double(-1), length: -1))
+        XCTAssertEqual(try kaiser(beta: Double(0), length: 3).count, 3)
     }
 
     func testEmptyInputGivesEmptyOutput() throws {
-        XCTAssertEqual(try kaiser(beta: 1, length: 0), [])
+        XCTAssertEqual(try kaiser(beta: Double(1), length: 0), [])
     }
 }
 
