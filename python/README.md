@@ -12,8 +12,19 @@ The licence is MIT or Apache-2.0. The package goes to PyPI on a `py-v` tag.
 
 ## Install
 
+Install the release from PyPI:
+
+```text
+pip install pyrmathspectralest
+```
+
+The release on PyPI can have fewer functions than this page.
+
+### Build from the source
+
 The wheel holds the C library. The repository gate builds the library and the wheel has it in
-`pyrmathspectralest/_lib/`. To work in the repository without a wheel:
+`pyrmathspectralest/_lib/`. To work in a fresh clone of the repository without a wheel, run these
+commands in this order from the root of the clone:
 
 ```text
 cargo build --release -p ricemath-spectral-est-capi
