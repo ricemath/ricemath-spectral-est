@@ -412,14 +412,21 @@ printfn "%A" window
 Visual Basic:
 
 ```vb
+Imports System
 Imports RiceMath.SpectralEst
 
-Module Demo
+Module Program
     Sub Main()
-        Dim window = SpectralEst.CosineWindow(Window.Hann, Symmetry.Periodic, 4)
-        Console.WriteLine(String.Join(" ", window))
+        Dim weights As Double() = SpectralEst.CosineWindow(Window.Hann, Symmetry.Periodic, 4)
+        Console.WriteLine(String.Join(" ", weights))
     End Sub
 End Module
+```
+
+Output:
+
+```text
+0 0.5 1 0.5
 ```
 
 ## Release notes
