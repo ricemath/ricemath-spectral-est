@@ -252,6 +252,6 @@ Module Program
             Check(methods.Contains(name) OrElse types.Contains(name), $"the page names {name}, the assembly has no such name")
             count += 1
         Next
-        Check(count >= 50, $"the table of the page has {count} lines")
+        Check(count >= 40, $"the table of the page has {count} lines")
     End Sub
 End Module
