@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import gen_kotlin  # noqa: E402
+import gen_kotlin
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_spectral_est.h"
@@ -92,7 +92,9 @@ SIZES: dict[str, dict[str, str]] = {
     "fast_scratch_len": {"result": "1"},
     "lomb_scargle_fast": {
         "power": "frequencies.count",
-        "scratch": "Int(try fastScratchLen{s}(count: frequencies.count, terms: terms, fitMean: fitMean))",
+        "scratch": (
+            "Int(try fastScratchLen{s}(count: frequencies.count, terms: terms, fitMean: fitMean))"
+        ),
     },
     "lomb_scargle_u": {
         "power": "frequencies.count",
@@ -143,6 +145,15 @@ EXTRA = {
     "dpss": ("length", "Int"),
 }
 UNIT_WEIGHT = {("lomb_scargle", "std_dev"), ("lomb_scargle_fast", "std_dev")}
+FALLBACK = {
+    "stdDev": "one standard deviation, or one for each sample, in U",
+    "stdDevA": "the standard deviation of each sample of `a`, in its unit",
+    "stdDevB": "the standard deviation of each sample of `b`, in its unit",
+    "weighting": "equal or adaptive",
+    "estimator": "root mean square or mean absolute",
+    "mode": "the curve to interpolate: first, second or both",
+    "seed": "the seed of the random numbers",
+}
 INTERNAL = {"scratch", "work", "archive", "used", "staging"}
 ENUMS = {
     "window": "Window",
@@ -228,7 +239,8 @@ def parse_header(text: str) -> list[Func]:
     for match in FUNC.finditer(text):
         name = match.group(1)
         single = name.endswith("_f32")
-        funcs.append(Func(name.removesuffix("_f32"), single, structs[match.group(2)], match.group(2)))
+        struct = match.group(2)
+        funcs.append(Func(name.removesuffix("_f32"), single, structs[struct], struct))
     return funcs
 
 
@@ -258,7 +270,7 @@ def from_c(kind: str, var: str) -> str:
     return f"{COMPOUND[base][0]}<{PLAIN[prec]}>({args})"
 
 
-def scalar_type(field: Field, single: bool) -> str:
+def scalar_type(field: Field, *, single: bool) -> str:
     """Return the Swift type of a scalar field."""
     if field.name == "fit_mean":
         return "Bool"
@@ -282,9 +294,8 @@ def inputs(func: Func) -> list[Item]:
         if field.ctype.startswith("rm_view_"):
             items.append(Item(field, field.swift, f"[{elem(field.ctype[8:])[0]}]", field.swift))
         else:
-            items.append(Item(field, field.swift, scalar_type(field, func.single), field.swift))
-    if func.base == "istft":
-        pass
+            kind = scalar_type(field, single=func.single)
+            items.append(Item(field, field.swift, kind, field.swift))
     return items
 
 
@@ -339,22 +350,26 @@ def body(func: Func) -> str:
             conv = to_c(k, "$0")
             data = field.swift if conv == "$0" else f"{field.swift}.map {{ {conv} }}"
             lines.append(f"    let {field.swift}S = Storage<{ctype_of(k)}>({data})")
-            c_inputs[field.name] = f"{kind}(data: {field.swift}S.constant, len: {field.swift}S.count)"
+            name = field.swift
+            c_inputs[field.name] = f"{kind}(data: {name}S.constant, len: {name}S.count)"
         elif kind.startswith("rm_buffer_"):
             k = kind[10:]
             zero = zero_of(k)
             count = f"size({size_text(func, field)})"
-            lines.append(f"    let {field.swift}D = Storage<{ctype_of(k)}>(count: {count}, zero: {zero})")
+            store = f"Storage<{ctype_of(k)}>"
+            lines.append(f"    let {field.swift}D = {store}(count: {count}, zero: {zero})")
             lines.append(
-                f"    let {field.swift}G = Storage<{ctype_of(k)}>(count: {field.swift}D.count, zero: {zero})"
+                f"    let {field.swift}G = {store}(count: {field.swift}D.count, zero: {zero})"
             )
             c_inputs[field.name] = (
                 f"{kind}(data: {field.swift}D.pointer, len: {field.swift}D.count,"
                 f" staging: {field.swift}G.pointer)"
             )
     lines.append(f"    var a = {func.struct}()")
-    for field in func.fields:
-        lines.append(f"    a.{field.name} = {c_inputs.get(field.name) or scalar_value(func, field)}")
+    lines.extend(
+        f"    a.{field.name} = {c_inputs.get(field.name) or scalar_value(field)}"
+        for field in func.fields
+    )
     cname = f"{call_prefix()}{func.base}{'_f32' if func.single else ''}"
     lines.append("    var detail = rm_detail()")
     lines.append(f"    try check({cname}(a, &detail), detail)")
@@ -377,7 +392,7 @@ def zero_of(kind: str) -> str:
     return f"rm_{kind}({fields})"
 
 
-def scalar_value(func: Func, field: Field) -> str:
+def scalar_value(field: Field) -> str:
     """Return the Swift expression of a scalar field of the C struct."""
     name = field.swift
     if field.name == "fit_mean":
@@ -502,7 +517,8 @@ def row(group: list[Func], docs: dict[str, gen_kotlin.Doc]) -> str:
     """Return the table line of one function with its float and uncertain forms."""
     main = group[0]
     doc = docs.get(swift_name(main))
-    labels = list(dict.fromkeys(swift_name(f) for f in group if not f.single or swift_name(f).endswith("F")))
+    names = (swift_name(f) for f in group if not f.single or swift_name(f).endswith("F"))
+    labels = list(dict.fromkeys(names))
     params = {}
     for func in group:
         for item in inputs(func):
@@ -510,14 +526,17 @@ def row(group: list[Func], docs: dict[str, gen_kotlin.Doc]) -> str:
     if main.base in EXTRA:
         params[EXTRA[main.base][0]] = "Int"
     words = doc.params if doc else {}
-    ins = "; ".join(f"`{n}`: {words.get(n, t)}" for n, t in params.items())
+    ins = "; ".join(f"`{n}`: {words.get(n, FALLBACK.get(n, t))}" for n, t in params.items())
     outs = outputs(main)
     ret = return_type(main).replace("<Double>", "")
     text = f"`{ret}`: {doc.returns if doc and doc.returns else 'the result'}"
     if len(group) > 1 and any(f.base.endswith("_u") for f in group):
         text += " The `U` form also gives the standard deviation and the note on each value."
     del outs
-    return f"| {', '.join(f'`{n}`' for n in labels)} | {ins.replace('|', '/')} | {text.replace('|', '/')} |"
+    if any(f.single for f in group):
+        text += " The `Float` form takes and gives `Float`."
+    label = ", ".join(f"`{n}`" for n in labels)
+    return f"| {label} | {ins.replace('|', '/')} | {text.replace('|', '/')} |"
 
 
 def table(funcs: list[Func], docs: dict[str, gen_kotlin.Doc]) -> str:
@@ -587,7 +606,9 @@ def main() -> int:
     """Write the files, or with --check compare them; return the exit code."""
     result = files()
     if "--check" in sys.argv:
-        bad = [p for p, t in result.items() if not p.is_file() or p.read_text(encoding="utf-8") != t]
+        bad = [
+            p for p, t in result.items() if not p.is_file() or p.read_text(encoding="utf-8") != t
+        ]
         for path in bad:
             print(f"gen_swift: {path.relative_to(ROOT)} differs; run python3 tools/gen_swift.py")
         return 1 if bad else 0
