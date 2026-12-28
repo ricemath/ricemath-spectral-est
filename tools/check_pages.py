@@ -24,6 +24,8 @@ PAGES = [
     "cobol/README.md",
     "docs/ada.md",
 ]
+PREPARING = "<!-- package: in preparation -->"
+NEW_PAGES = ("kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md")
 PLAIN = "**In plain words:**"
 NOT_IN = "Not in this language:"
 
@@ -44,6 +46,10 @@ FOLDERS = {
     "matlab": ("matlab/README.md", "docs/matlab.md"),
     "excel": ("excel/README.md", "docs/excel.md"),
     "excel-xll": ("excel-xll/README.md", "docs/excel-xll.md"),
+    "kotlin": ("kotlin/README.md",),
+    "php": ("php/README.md",),
+    "swift": ("swift/README.md",),
+    "vb": ("vb/README.md",),
 }
 PARTS = ("**Languages:**", "justanyone.com", "LICENSE-MIT", "LICENSE-APACHE")
 BANNED = re.compile(r"factory-progress|\bdev-0\d\d\b|PLAN\.md|/home/")
@@ -143,6 +149,13 @@ def check_page(page_text: str, ref: dict[str, tuple[str, str | None]]) -> list[s
     return problems
 
 
+def page_problems(name: str, text: str, ref: dict[str, tuple[str, str | None]]) -> list[str]:
+    """Return the problems of a language page; a page in preparation has no function checks."""
+    if name in NEW_PAGES and PREPARING in text:
+        return []
+    return check_page(text, ref)
+
+
 def self_test() -> None:
     """Check the checker on small pages."""
     ref = reference(
@@ -176,6 +189,9 @@ def self_test() -> None:
     assert found == ["some/README.md: missing: justanyone.com"], found
     assert not faults("some/README.md", page + " justanyone.com")
     assert any("PLAN.md" in f for f in faults("a.md", page + " justanyone.com PLAN.md"))
+    bare = "# T\n\nNo functions here.\n"
+    assert page_problems("kotlin/README.md", bare, ref)
+    assert not page_problems("kotlin/README.md", PREPARING + "\n" + bare, ref)
     print("self-test ok")
 
 
@@ -188,8 +204,8 @@ def main() -> int:
         return 1
     ref = reference((ROOT / "docs/pages/functions.md").read_text())
     bad = 0
-    for page in PAGES:
-        for problem in check_page((ROOT / page).read_text(), ref):
+    for page in PAGES + list(NEW_PAGES):
+        for problem in page_problems(page, (ROOT / page).read_text(), ref):
             print(f"{page}: {problem}")
             bad += 1
     print("pages ok" if not bad else f"{bad} problem(s)")

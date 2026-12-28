@@ -1,0 +1,7 @@
+# A C function that this package has no call for: function, tab, reason.
+rm_spectralest_welch_new	The Welch stream keeps state between calls; welch gives the same power for a whole series.
+rm_spectralest_welch_new_f32	The Welch stream keeps state between calls; welch gives the same power for a whole series.
+rm_spectralest_welch_push	The Welch stream keeps state between calls; welch gives the same power for a whole series.
+rm_spectralest_welch_push_f32	The Welch stream keeps state between calls; welch gives the same power for a whole series.
+rm_spectralest_welch_finish	The Welch stream keeps state between calls; welch gives the same power for a whole series.
+rm_spectralest_welch_finish_f32	The Welch stream keeps state between calls; welch gives the same power for a whole series.
