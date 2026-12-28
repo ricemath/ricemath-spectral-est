@@ -3,6 +3,13 @@
     <RootNamespace>Example</RootNamespace>
     <AssemblyName>Example</AssemblyName>
   </PropertyGroup>
+  <!-- The gate sets PageProgram to build an example that it took from vb/README.md. -->
+  <PropertyGroup Condition="'$(PageProgram)' != ''">
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(PageProgram)' != ''">
+    <Compile Include="$(PageProgram)" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../csharp/src/RiceMath.SpectralEst.csproj" />
   </ItemGroup>
