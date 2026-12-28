@@ -118,7 +118,9 @@ End Module
 Output:
 
 ```text
-PLACEHOLDER
+3
+0.0556
+0.0056
 ```
 
 ## Conventions
