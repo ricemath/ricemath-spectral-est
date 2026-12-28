@@ -36,13 +36,9 @@ SKIPPED = {
     "welch_push": STREAM_REASON,
     "welch_finish": STREAM_REASON,
 }
-WIDTH = "window.count"
 BINS = "window.count / 2 + 1"
 FRAMES = "stftFrames(x.count, window.count, hop)"
-CROSS = (
-    "Int(try crossSpectrumScratchLen{s}(n: window.count))"
-    " + x.count + 8 * window.count + 64"
-)
+CROSS = "Int(try crossSpectrumScratchLen{s}(n: window.count)) + x.count + 8 * window.count + 64"
 TAPER = "taperCount * (x.count + 4) + 5 * x.count"
 # Size of each output buffer, as a Swift expression of the parameters. {s} is "F" for float.
 SIZES: dict[str, dict[str, str]] = {
@@ -215,7 +211,6 @@ class Item:
     field: Field
     label: str
     swift_type: str
-    local: str
 
 
 def camel(name: str) -> str:
@@ -233,7 +228,8 @@ def parse_header(text: str) -> list[Func]:
     """Return the functions of the C header, in header order."""
     structs = {}
     for match in STRUCT.finditer(text):
-        fields = [Field(*FIELD.fullmatch(line).groups()) for line in match.group(1).split(";")[:-1]]
+        parts = [FIELD.fullmatch(line) for line in match.group(1).split(";")[:-1]]
+        fields = [Field(*part.groups()) for part in parts if part is not None]
         structs[match.group(2)] = fields
     funcs = []
     for match in FUNC.finditer(text):
@@ -292,10 +288,10 @@ def inputs(func: Func) -> list[Item]:
         if field.ctype.startswith("rm_buffer_"):
             continue
         if field.ctype.startswith("rm_view_"):
-            items.append(Item(field, field.swift, f"[{elem(field.ctype[8:])[0]}]", field.swift))
+            items.append(Item(field, field.swift, f"[{elem(field.ctype[8:])[0]}]"))
         else:
             kind = scalar_type(field, single=func.single)
-            items.append(Item(field, field.swift, kind, field.swift))
+            items.append(Item(field, field.swift, kind))
     return items
 
 
@@ -306,7 +302,7 @@ def outputs(func: Func) -> list[Item]:
         if field.ctype.startswith("rm_buffer_") and field.name not in INTERNAL:
             kind = field.ctype[10:]
             name = "count" if field.name == "result" and len(visible(func)) > 1 else field.swift
-            out.append(Item(field, name, elem(kind)[0], field.swift))
+            out.append(Item(field, name, elem(kind)[0]))
     return out
 
 
@@ -357,9 +353,11 @@ def body(func: Func) -> str:
             zero = zero_of(k)
             count = f"size({size_text(func, field)})"
             store = f"Storage<{ctype_of(k)}>"
-            lines.append(f"    let {field.swift}D = {store}(count: {count}, zero: {zero})")
-            lines.append(
-                f"    let {field.swift}G = {store}(count: {field.swift}D.count, zero: {zero})"
+            lines.extend(
+                (
+                    f"    let {field.swift}D = {store}(count: {count}, zero: {zero})",
+                    f"    let {field.swift}G = {store}(count: {field.swift}D.count, zero: {zero})",
+                )
             )
             c_inputs[field.name] = (
                 f"{kind}(data: {field.swift}D.pointer, len: {field.swift}D.count,"
@@ -371,8 +369,7 @@ def body(func: Func) -> str:
         for field in func.fields
     )
     cname = f"{call_prefix()}{func.base}{'_f32' if func.single else ''}"
-    lines.append("    var detail = rm_detail()")
-    lines.append(f"    try check({cname}(a, &detail), detail)")
+    lines.extend(("    var detail = rm_detail()", f"    try check({cname}(a, &detail), detail)"))
     return "\n".join(lines)
 
 
@@ -582,8 +579,9 @@ def outputs_file(funcs: list[Func]) -> str:
 
 def page_text(current: str, rows: str) -> str:
     """Return the page with the generated table between the two marker comments."""
-    start = current.index(BEGIN) + len(BEGIN)
-    return current[:start] + "\n\n" + rows + "\n\n" + current[current.index(END) :]
+    head, _, rest = current.partition(BEGIN)
+    tail = rest[rest.index(END) :]
+    return f"{head}{BEGIN}\n\n{rows}\n\n{tail}"
 
 
 def files() -> dict[Path, str]:
@@ -605,17 +603,19 @@ def files() -> dict[Path, str]:
 def main() -> int:
     """Write the files, or with --check compare them; return the exit code."""
     result = files()
-    if "--check" in sys.argv:
-        bad = [
-            p for p, t in result.items() if not p.is_file() or p.read_text(encoding="utf-8") != t
-        ]
-        for path in bad:
-            print(f"gen_swift: {path.relative_to(ROOT)} differs; run python3 tools/gen_swift.py")
-        return 1 if bad else 0
+    check = "--check" in sys.argv
+    stale = 0
     for path, text in result.items():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
-    return 0
+        if check:
+            if not path.is_file() or path.read_text(encoding="utf-8") != text:
+                stale = 1
+                print(
+                    f"gen_swift: {path.relative_to(ROOT)} differs; run python3 tools/gen_swift.py"
+                )
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+    return stale
 
 
 if __name__ == "__main__":
