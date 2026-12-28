@@ -21,12 +21,10 @@
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IncludeBuildOutput>true</IncludeBuildOutput>
-    <NativeStage></NativeStage>
     <NativeDir></NativeDir>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
-    <None Include="$(NativeStage)/runtimes/**/*" Condition="'$(NativeStage)' != ''" Pack="true" PackagePath="runtimes/" />
-    <None Include="$(NativeDir)/*/native/*" Condition="'$(NativeDir)' != ''" Pack="true" PackagePath="runtimes/" />
+    <None Include="$(NativeDir)/**/*" Condition="'$(NativeDir)' != ''" Pack="true" PackagePath="runtimes/%(RecursiveDir)" />
   </ItemGroup>
 </Project>
