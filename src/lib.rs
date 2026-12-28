@@ -13,6 +13,16 @@
 //! - Amplitude and phase with uncertainty: [`polar`](fn@crate::polar).
 //!
 //! The seed has `cosine_window`, `polar`, types `Complex`, `ComplexVariance`, `CosineWindow` and `Symmetry`. `PLAN.md` lists the functions that follow.
+//!
+//! # Cargo features
+//!
+//! To use this crate without default features, add this line to `Cargo.toml`:
+//!
+//! ```toml
+//! ricemath-spectral-est = { version = "0.1.0", default-features = false }
+//! ```
+//!
+//! The `std` feature is an empty compatibility feature; this crate remains `no_std` with or without it. The `python-replay` feature enables the Python replay test.
 #![no_std]
 #![forbid(unsafe_code)]
 
