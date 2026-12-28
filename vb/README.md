@@ -74,7 +74,7 @@ Module Program
         Try
             SpectralEst.Polar(New Complex(0, 0), New ComplexVariance(0, 0, 0))
         Catch e As SpectralEstException
-            Console.WriteLine(e.Kind)
+            Console.WriteLine(e.Kind.ToString())
             Console.WriteLine(e.Argument)
             Console.WriteLine(e.Message)
         End Try
