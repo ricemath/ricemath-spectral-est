@@ -25,6 +25,7 @@ internal static class Program
     private static int Main()
     {
         Run("every function of the header has a method or a named reason", Coverage);
+        Run("page: the Visual Basic program and output of csharp/README.md are the ones that vb/gate.sh runs", PageVisualBasic);
         Run("fixture replay: windows and kaiser", ReplayWindows);
         Run("fixture replay: dpss", ReplayDpss);
         Run("fixture replay: polar", ReplayPolar);
@@ -203,6 +204,50 @@ internal static class Program
 
     private static void Close(double got, double want, double limit, string what) =>
         Check(Math.Abs(got - want) <= limit, $"{what}: {got:R} != {want:R} (limit {limit:E2})");
+
+    // Compares the Visual Basic program of csharp/README.md with the program of vb/README.md that vb/gate.sh compiles and runs.
+    private static void PageVisualBasic()
+    {
+        var page = Section(File.ReadAllText(Path.Combine(Root, "csharp/README.md")), "## F# and Visual Basic");
+        var run = Section(File.ReadAllText(Path.Combine(Root, "vb/README.md")), "## Example");
+        Check(FirstFence(page, "vb") == FirstFence(run, "vb"), "the Visual Basic program differs from the one that is run");
+        Check(OutputAfter(page, "vb") == OutputAfter(run, "vb"), "the Visual Basic output differs from the one that is run");
+        Check(OutputAfter(page, "vb").Length > 0, "the Visual Basic page has no output");
+    }
+
+    // The text of one "## " section, without its heading line. Line endings are made Unix.
+    private static string Section(string text, string heading)
+    {
+        var all = text.Replace("\r\n", "\n");
+        var start = all.IndexOf("\n" + heading + "\n", StringComparison.Ordinal);
+        Check(start >= 0, $"no section {heading}");
+        var body = all[(start + heading.Length + 2)..];
+        var end = body.IndexOf("\n## ", StringComparison.Ordinal);
+        return end >= 0 ? body[..end] : body;
+    }
+
+    // The text of the first fenced block with this language tag.
+    private static string FirstFence(string section, string lang)
+    {
+        var open = "```" + lang + "\n";
+        var start = section.IndexOf(open, StringComparison.Ordinal);
+        Check(start >= 0, $"no {lang} block");
+        var rest = section[(start + open.Length)..];
+        var end = rest.IndexOf("```", StringComparison.Ordinal);
+        Check(end >= 0, $"unclosed {lang} block");
+        return rest[..end];
+    }
+
+    // The text block after "Output:" that follows the fenced block with this language tag.
+    private static string OutputAfter(string section, string lang)
+    {
+        var start = section.IndexOf("```" + lang + "\n", StringComparison.Ordinal);
+        Check(start >= 0, $"no {lang} block");
+        var rest = section[start..];
+        var at = rest.IndexOf("Output:", StringComparison.Ordinal);
+        Check(at >= 0, $"no Output: after the {lang} block");
+        return FirstFence(rest[at..], "text");
+    }
 
     private static string FindRoot()
     {
