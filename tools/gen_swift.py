@@ -416,7 +416,7 @@ def output_struct(func: Func) -> str:
     """Return the text of the output struct of a function with several outputs."""
     outs = outputs(func)
     name = pascal(func.base) + "Output"
-    generic = "<T: Sendable>" if any("Double" in o.swift_type for o in outs) else ""
+    generic = "<T: Sendable & Equatable>" if any("Double" in o.swift_type for o in outs) else ""
     text = f"/// The outputs of `{camel(func.base)}`.\npublic struct {name}{generic}: Sendable {{\n"
     for item in outs:
         kind = out_type(func, item).replace("Double", "T")

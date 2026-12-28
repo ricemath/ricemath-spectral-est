@@ -1,7 +1,7 @@
 // DO NOT EDIT: written by tools/gen_swift.py from the C header.
 
 /// The outputs of `dpss`.
-public struct DpssOutput<T: Sendable>: Sendable {
+public struct DpssOutput<T: Sendable & Equatable>: Sendable {
     /// The output `out`.
     public let out: [T]
     /// The output `ratios`.
@@ -9,7 +9,7 @@ public struct DpssOutput<T: Sendable>: Sendable {
 }
 
 /// The outputs of `welchU`.
-public struct WelchUOutput<T: Sendable>: Sendable {
+public struct WelchUOutput<T: Sendable & Equatable>: Sendable {
     /// The output `power`.
     public let power: [T]
     /// The output `uncertainty_std_dev`.
@@ -21,7 +21,7 @@ public struct WelchUOutput<T: Sendable>: Sendable {
 }
 
 /// The outputs of `stft`.
-public struct StftOutput<T: Sendable>: Sendable {
+public struct StftOutput<T: Sendable & Equatable>: Sendable {
     /// The output `out`.
     public let out: [Complex<T>]
     /// The output `result`.
@@ -29,7 +29,7 @@ public struct StftOutput<T: Sendable>: Sendable {
 }
 
 /// The outputs of `istft`.
-public struct IstftOutput<T: Sendable>: Sendable {
+public struct IstftOutput<T: Sendable & Equatable>: Sendable {
     /// The output `out`.
     public let out: [T]
     /// The output `result`.
@@ -37,7 +37,7 @@ public struct IstftOutput<T: Sendable>: Sendable {
 }
 
 /// The outputs of `stftU`.
-public struct StftUOutput<T: Sendable>: Sendable {
+public struct StftUOutput<T: Sendable & Equatable>: Sendable {
     /// The output `out`.
     public let out: [Complex<T>]
     /// The output `variance`.
@@ -47,7 +47,7 @@ public struct StftUOutput<T: Sendable>: Sendable {
 }
 
 /// The outputs of `analyticSignalU`.
-public struct AnalyticSignalUOutput<T: Sendable>: Sendable {
+public struct AnalyticSignalUOutput<T: Sendable & Equatable>: Sendable {
     /// The output `out`.
     public let out: [Complex<T>]
     /// The output `variance`.
@@ -55,7 +55,7 @@ public struct AnalyticSignalUOutput<T: Sendable>: Sendable {
 }
 
 /// The outputs of `multitaperU`.
-public struct MultitaperUOutput<T: Sendable>: Sendable {
+public struct MultitaperUOutput<T: Sendable & Equatable>: Sendable {
     /// The output `power`.
     public let power: [T]
     /// The output `uncertainty_std_dev`.
@@ -67,7 +67,7 @@ public struct MultitaperUOutput<T: Sendable>: Sendable {
 }
 
 /// The outputs of `lombScargleU`.
-public struct LombScargleUOutput<T: Sendable>: Sendable {
+public struct LombScargleUOutput<T: Sendable & Equatable>: Sendable {
     /// The output `power`.
     public let power: [T]
     /// The output `uncertainty_std_dev`.
@@ -77,7 +77,7 @@ public struct LombScargleUOutput<T: Sendable>: Sendable {
 }
 
 /// The outputs of `crossSpectrum`.
-public struct CrossSpectrumOutput<T: Sendable>: Sendable {
+public struct CrossSpectrumOutput<T: Sendable & Equatable>: Sendable {
     /// The output `out`.
     public let out: [Complex<T>]
     /// The output `result`.
@@ -85,7 +85,7 @@ public struct CrossSpectrumOutput<T: Sendable>: Sendable {
 }
 
 /// The outputs of `transferH1`.
-public struct TransferH1Output<T: Sendable>: Sendable {
+public struct TransferH1Output<T: Sendable & Equatable>: Sendable {
     /// The output `out`.
     public let out: [Complex<T>]
     /// The output `result`.
@@ -93,7 +93,7 @@ public struct TransferH1Output<T: Sendable>: Sendable {
 }
 
 /// The outputs of `transferH2`.
-public struct TransferH2Output<T: Sendable>: Sendable {
+public struct TransferH2Output<T: Sendable & Equatable>: Sendable {
     /// The output `out`.
     public let out: [Complex<T>]
     /// The output `result`.
@@ -101,7 +101,7 @@ public struct TransferH2Output<T: Sendable>: Sendable {
 }
 
 /// The outputs of `coherence`.
-public struct CoherenceOutput<T: Sendable>: Sendable {
+public struct CoherenceOutput<T: Sendable & Equatable>: Sendable {
     /// The output `out`.
     public let out: [T]
     /// The output `result`.
@@ -109,7 +109,7 @@ public struct CoherenceOutput<T: Sendable>: Sendable {
 }
 
 /// The outputs of `structureFunction`.
-public struct StructureFunctionOutput<T: Sendable>: Sendable {
+public struct StructureFunctionOutput<T: Sendable & Equatable>: Sendable {
     /// The output `squared`.
     public let squared: [T]
     /// The output `pairs`.
@@ -117,7 +117,7 @@ public struct StructureFunctionOutput<T: Sendable>: Sendable {
 }
 
 /// The outputs of `interpolatedCrossCorrelation`.
-public struct InterpolatedCrossCorrelationOutput<T: Sendable>: Sendable {
+public struct InterpolatedCrossCorrelationOutput<T: Sendable & Equatable>: Sendable {
     /// The output `correlation`.
     public let correlation: [T]
     /// The output `pairs`.
@@ -125,7 +125,7 @@ public struct InterpolatedCrossCorrelationOutput<T: Sendable>: Sendable {
 }
 
 /// The outputs of `discreteCorrelation`.
-public struct DiscreteCorrelationOutput<T: Sendable>: Sendable {
+public struct DiscreteCorrelationOutput<T: Sendable & Equatable>: Sendable {
     /// The output `correlation`.
     public let correlation: [T]
     /// The output `std_err`.
