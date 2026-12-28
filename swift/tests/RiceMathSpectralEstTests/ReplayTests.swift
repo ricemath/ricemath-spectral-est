@@ -159,31 +159,31 @@ final class ReplayTests: XCTestCase {
         try both("discrete_correlation", "correlation", dc.correlation, dcf.correlation)
         try both("discrete_correlation", "std_err", dc.stdErr, dcf.stdErr)
         try both("discrete_correlation", "pairs", dc.pairs.map { Double($0) }, floats: dcf.pairs.map { Double($0) })
-        try both("correlation_interval", "out", correlationInterval(r: 0.5, pairs: 10),
-            correlationInterval(r: 0.5, pairs: 10))
-        try both("drw_covariance", "out", [drwCovariance(x: 1, stdDev: 1.5, tau: 2)],
-            floats: [Double(drwCovariance(x: 1, stdDev: 1.5, tau: 2))])
-        try both("drw_structure_function", "out", [drwStructureFunction(x: 1, stdDev: 1.5, tau: 2)],
-            floats: [Double(drwStructureFunction(x: 1, stdDev: 1.5, tau: 2))])
-        try both("drw_power", "out", [drwPower(x: 1, stdDev: 1.5, tau: 2)],
-            floats: [Double(drwPower(x: 1, stdDev: 1.5, tau: 2))])
-        try both("drw_covariance_u", "out", drwCovarianceU(x: 1, stdDev: 1.5, tau: 2, stdDevU: 0.1, tauU: 0.1),
-            drwCovarianceU(x: 1, stdDev: 1.5, tau: 2, stdDevU: 0.1, tauU: 0.1))
+        try both("correlation_interval", "out", correlationInterval(r: Double(0.5), pairs: 10),
+            correlationInterval(r: Float(0.5), pairs: 10))
+        try both("drw_covariance", "out", [drwCovariance(x: Double(1), stdDev: 1.5, tau: 2)],
+            floats: [Double(drwCovariance(x: Double(1), stdDev: 1.5, tau: 2))])
+        try both("drw_structure_function", "out", [drwStructureFunction(x: Double(1), stdDev: 1.5, tau: 2)],
+            floats: [Double(drwStructureFunction(x: Double(1), stdDev: 1.5, tau: 2))])
+        try both("drw_power", "out", [drwPower(x: Double(1), stdDev: 1.5, tau: 2)],
+            floats: [Double(drwPower(x: Double(1), stdDev: 1.5, tau: 2))])
+        try both("drw_covariance_u", "out", drwCovarianceU(x: Double(1), stdDev: 1.5, tau: 2, stdDevU: 0.1, tauU: 0.1),
+            drwCovarianceU(x: Double(1), stdDev: 1.5, tau: 2, stdDevU: 0.1, tauU: 0.1))
         try both("drw_structure_function_u", "out",
-            drwStructureFunctionU(x: 1, stdDev: 1.5, tau: 2, stdDevU: 0.1, tauU: 0.1),
-            drwStructureFunctionU(x: 1, stdDev: 1.5, tau: 2, stdDevU: 0.1, tauU: 0.1))
-        try both("drw_power_u", "out", drwPowerU(x: 1, stdDev: 1.5, tau: 2, stdDevU: 0.1, tauU: 0.1),
-            drwPowerU(x: 1, stdDev: 1.5, tau: 2, stdDevU: 0.1, tauU: 0.1))
+            drwStructureFunctionU(x: Double(1), stdDev: 1.5, tau: 2, stdDevU: 0.1, tauU: 0.1),
+            drwStructureFunctionU(x: Double(1), stdDev: 1.5, tau: 2, stdDevU: 0.1, tauU: 0.1))
+        try both("drw_power_u", "out", drwPowerU(x: Double(1), stdDev: 1.5, tau: 2, stdDevU: 0.1, tauU: 0.1),
+            drwPowerU(x: Double(1), stdDev: 1.5, tau: 2, stdDevU: 0.1, tauU: 0.1))
         try both("bending_power_law", "out",
-            [bendingPowerLaw(frequency: 1, amplitude: 3, kneeFrequency: 1, slopeLow: 1, slopeHigh: 2)],
-            floats: [Double(bendingPowerLaw(frequency: 1, amplitude: 3, kneeFrequency: 1, slopeLow: 1, slopeHigh: 2))])
+            [bendingPowerLaw(frequency: Double(1), amplitude: 3, kneeFrequency: 1, slopeLow: 1, slopeHigh: 2)],
+            floats: [Double(bendingPowerLaw(frequency: Double(1), amplitude: 3, kneeFrequency: 1, slopeLow: 1, slopeHigh: 2))])
         try both("broken_power_law", "out",
-            [brokenPowerLaw(frequency: 1, amplitude: 3, kneeFrequency: 1, slopeLow: 1, slopeHigh: 2)],
-            floats: [Double(brokenPowerLaw(frequency: 1, amplitude: 3, kneeFrequency: 1, slopeLow: 1, slopeHigh: 2))])
-        try both("drw_from_driving_amplitude", "out", drwFromDrivingAmplitude(amplitude: 3, tau: 2),
-            drwFromDrivingAmplitude(amplitude: 3, tau: 2))
-        try both("drw_from_sf_infinity", "out", drwFromSfInfinity(amplitude: 3, tau: 2),
-            drwFromSfInfinity(amplitude: 3, tau: 2))
+            [brokenPowerLaw(frequency: Double(1), amplitude: 3, kneeFrequency: 1, slopeLow: 1, slopeHigh: 2)],
+            floats: [Double(brokenPowerLaw(frequency: Double(1), amplitude: 3, kneeFrequency: 1, slopeLow: 1, slopeHigh: 2))])
+        try both("drw_from_driving_amplitude", "out", drwFromDrivingAmplitude(amplitude: Double(3), tau: 2),
+            drwFromDrivingAmplitude(amplitude: Double(3), tau: 2))
+        try both("drw_from_sf_infinity", "out", drwFromSfInfinity(amplitude: Double(3), tau: 2),
+            drwFromSfInfinity(amplitude: Double(3), tau: 2))
         try both("drw_log_likelihood", "out",
             [drwLogLikelihood(t: t, y: y, stdDev: s, mean: 0.5, walkStdDev: 1, tau: 2)],
             floats: [Double(drwLogLikelihood(t: tf, y: yf, stdDev: sf, mean: 0.5, walkStdDev: 1, tau: 2))])
