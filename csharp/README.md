@@ -34,14 +34,14 @@ Until then, build it from the source. The package is not on NuGet yet. These ste
 
 4. Set the environment variable `RICEMATH_SPECTRAL_EST_LIB` to the path of the C library file in `target/release/`.
 
-When the package is on NuGet, this command installs it:
+After the package is on NuGet, this command installs it. It is not there yet; ricemath/ricemath-publish does the upload:
 
 ```text
 dotnet add package RiceMath.SpectralEst
 ```
 
-The package will hold the C library for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64,
-win-x64 and win-arm64. Then you need no other library.
+The package holds the C library for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64
+and win-x64. Then you need no other library, and no setting.
 
 The assembly looks for the C library in this order:
 
