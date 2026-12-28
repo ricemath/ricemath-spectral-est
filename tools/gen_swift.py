@@ -168,7 +168,7 @@ COMPOUND = {
     "toneresult": ("ToneResult", ["frequency", "std_dev"]),
 }
 PLAIN = {"f64": "Double", "f32": "Float", "usize": "Int", "u64": "UInt64"}
-FIELD = re.compile(r"\s*([\w ]+?)\s+(\w+);")
+FIELD = re.compile(r"\s*([\w ]+?)\s+(\w+)\s*")
 STRUCT = re.compile(r"typedef struct \{([^{}]*)\} (rm_\w+args\w*);")
 FUNC = re.compile(r"int32_t rm_spectralest_(\w+)\((rm_\w+) a, rm_detail \*detail\);")
 
