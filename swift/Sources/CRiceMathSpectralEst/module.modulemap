@@ -1,0 +1,5 @@
+module CRiceMathSpectralEst {
+    header "../../../capi/include/ricemath_spectral_est.h"
+    link "ricemath_spectral_est_capi"
+    export *
+}
