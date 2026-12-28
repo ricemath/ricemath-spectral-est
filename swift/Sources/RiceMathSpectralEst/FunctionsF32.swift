@@ -416,7 +416,7 @@ public func multitaperU(x: [Float], stdDev: [Float], rate: Float, halfBandwidth:
 /// - Parameter terms: the number of harmonics
 /// - Parameter fitMean: true to fit a mean
 /// - Returns: the power at each frequency
-public func lombScargle(t: [Float], y: [Float], stdDev: [Float], frequencies: [Float], terms: Int = 1, fitMean: Bool = true) throws -> [Float] {
+public func lombScargle(t: [Float], y: [Float], stdDev: [Float] = [1], frequencies: [Float], terms: Int = 1, fitMean: Bool = true) throws -> [Float] {
     let tS = Storage<Float>(t)
     let yS = Storage<Float>(y)
     let stdDevS = Storage<Float>(stdDev)
@@ -461,7 +461,7 @@ public func fastScratchLenF(count: Int, terms: Int = 1, fitMean: Bool = true) th
 /// - Parameter terms: the number of harmonics
 /// - Parameter fitMean: true to fit a mean
 /// - Returns: the power at each frequency
-public func lombScargleFast(t: [Float], y: [Float], stdDev: [Float], frequencies: [Float], terms: Int = 1, fitMean: Bool = true) throws -> [Float] {
+public func lombScargleFast(t: [Float], y: [Float], stdDev: [Float] = [1], frequencies: [Float], terms: Int = 1, fitMean: Bool = true) throws -> [Float] {
     let tS = Storage<Float>(t)
     let yS = Storage<Float>(y)
     let stdDevS = Storage<Float>(stdDev)

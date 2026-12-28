@@ -105,11 +105,9 @@ final class ReplayTests: XCTestCase {
 
         let t = fill("t", 16)
         let fr = fill("frequencies", 3)
-        let none: [Double] = []
-        let nonef: [Float] = []
         try both("lomb_scargle", "power",
-            lombScargle(t: t, y: x, stdDev: none, frequencies: fr),
-            lombScargle(t: narrow(t), y: xf, stdDev: nonef, frequencies: narrow(fr)))
+            lombScargle(t: t, y: x, frequencies: fr),
+            lombScargle(t: narrow(t), y: xf, frequencies: narrow(fr)))
         let lu = try lombScargleU(t: t, y: x, stdDev: sd, frequencies: fr)
         let luf = try lombScargleU(t: narrow(t), y: xf, stdDev: sdf, frequencies: narrow(fr))
         try both("lomb_scargle_u", "power", lu.power, luf.power)
@@ -119,7 +117,7 @@ final class ReplayTests: XCTestCase {
             [Double(fastScratchLen(count: 3))], floats: [Double(fastScratchLenF(count: 3))])
         try both("lomb_scargle_fast", "power",
             lombScargleFast(t: t, y: x, stdDev: sd, frequencies: fr),
-            lombScargleFast(t: narrow(t), y: xf, stdDev: nonef, frequencies: narrow(fr)))
+            lombScargleFast(t: narrow(t), y: xf, frequencies: narrow(fr)))
         try both("false_alarm_probability", "result",
             [falseAlarmProbability(power: 0.5, samples: 16)],
             floats: [Double(falseAlarmProbability(power: Float(0.5), samples: 16))])

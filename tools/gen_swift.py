@@ -142,6 +142,7 @@ EXTRA = {
     "kaiser": ("length", "Int"),
     "dpss": ("length", "Int"),
 }
+UNIT_WEIGHT = {("lomb_scargle", "std_dev"), ("lomb_scargle_fast", "std_dev")}
 INTERNAL = {"scratch", "work", "archive", "used", "staging"}
 ENUMS = {
     "window": "Window",
@@ -440,7 +441,9 @@ def signature(func: Func) -> str:
     parts = []
     for item in inputs(func):
         text = f"{item.label}: {item.swift_type}"
-        if item.field.name in DEFAULTS:
+        if (func.base, item.field.name) in UNIT_WEIGHT:
+            text += " = [1]"
+        elif item.field.name in DEFAULTS:
             text += f" = {DEFAULTS[item.field.name]}"
         parts.append(text)
     if func.base in EXTRA:

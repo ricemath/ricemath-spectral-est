@@ -93,8 +93,10 @@ final class ErrorTests: XCTestCase {
         XCTAssertEqual(try kaiser(beta: Double(0), length: 3).count, 3)
     }
 
-    func testEmptyInputGivesEmptyOutput() throws {
-        XCTAssertEqual(try kaiser(beta: Double(1), length: 0), [])
+    func testEmptyOutputIsALengthError() {
+        XCTAssertThrowsError(try kaiser(beta: Double(1), length: 0)) { error in
+            XCTAssertEqual((error as? SpectralEstError)?.kind, .length)
+        }
     }
 }
 
