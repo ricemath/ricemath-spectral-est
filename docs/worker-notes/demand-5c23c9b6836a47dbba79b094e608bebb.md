@@ -15,3 +15,5 @@ Captured 57 printed results from exported XLL calls: 49 function examples, four 
 The harness passes 57 printed results. clang-tidy, cppcheck and the page checker pass. The README diff shows exactly the requested added bullet. Running altered-summary and missing-document checks with restoration after each run.
 Negative tests pass: changed summary result gives exit 1 and names line 52; missing page gives exit 1. After restoration the current harness passes 2545 checks with zero failures. Each run takes about one second.
 Verified the README with its git diff: exactly one added bullet and no removed lines. Corrected local links in copied plain-word descriptions to point to the function guide. The complete gate continues through the remaining bindings.
+Expanded result-column descriptions for array functions. Checked damped-random-walk units against src/drw.rs and stated the day-based density units. No numeric example output changed.
+The final page passes its checker and the current Wine harness. Diff whitespace and lint baseline checks pass. The full gate has passed C# build, format and replay and is checking its package.

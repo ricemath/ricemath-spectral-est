@@ -134,7 +134,7 @@ Use the numeric enum values in XLL calls.
 | --- | --- | --- | --- | --- |
 | `x` | Numeric range or cell | signal unit | Real samples as a range (signal unit). | Real samples as a range (signal unit); finite numeric values only. |
 
-**Result:** The analytic signal of real samples. Units: signal unit.
+**Result:** The analytic signal of real samples. Units: signal unit. One row for each sample. Columns: real part, imaginary part.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -149,7 +149,7 @@ Use the numeric enum values in XLL calls.
 
 ### `SPECTRALEST.ANALYTIC_SIGNAL_U`
 
-**In plain words:** Turns a real signal into a complex one. The real part is the signal, and the imaginary part is the signal shifted by a quarter cycle. Use it to get the envelope and the phase.
+**In plain words:** Does what [analytic_signal](pages/functions.md#analytic_signal) does, and also gives the variance of each output when the samples have independent errors.
 
 **Call:** `=SPECTRALEST.ANALYTIC_SIGNAL_U(x,stdDev)`
 
@@ -160,7 +160,7 @@ Use the numeric enum values in XLL calls.
 | `x` | Numeric range or cell | signal unit | Real samples as a range (signal unit). | Real samples as a range (signal unit); finite numeric values only. |
 | `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); finite numeric values only. |
 
-**Result:** The analytic signal with its variances. Units: signal unit.
+**Result:** The analytic signal with its variances. Units: signal unit. One row for each sample. Columns: real part, imaginary part, real variance, imaginary variance, covariance.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -189,7 +189,7 @@ Use the numeric enum values in XLL calls.
 | `slopeLow` | Number | no unit | Slope below the bend (no unit). | Slope below the bend (no unit); finite numeric values only. |
 | `slopeHigh` | Number | no unit | Slope above the bend, more than the slope below (no unit). | Slope above the bend, more than the slope below (no unit); finite numeric values only. |
 
-**Result:** A bending power law. Units: signal unit squared per Hz.
+**Result:** A bending power law. Units: the amplitude unit.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -218,7 +218,7 @@ Use the numeric enum values in XLL calls.
 | `slopeLow` | Number | no unit | Slope up to the break (no unit). | Slope up to the break (no unit); finite numeric values only. |
 | `slopeHigh` | Number | no unit | Slope above the break (no unit). | Slope above the break (no unit); finite numeric values only. |
 
-**Result:** A broken power law. Units: signal unit squared per Hz.
+**Result:** A broken power law. Units: the amplitude unit.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -300,7 +300,7 @@ Use the numeric enum values in XLL calls.
 | `coefficient` | Number | no unit | Correlation coefficient, between -1 and 1, not equal to either (no unit). | Correlation coefficient, between -1 and 1, not equal to either (no unit); finite numeric values only. |
 | `pairs` | Number | samples | Number of pairs, a whole number of 4 or more. | Number of pairs, a whole number of 4 or more; finite numeric values only. |
 
-**Result:** The Fisher z errors of a correlation coefficient. Units: no unit.
+**Result:** The Fisher z errors of a correlation coefficient. Units: no unit. One row. Columns: lower error, upper error.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -358,7 +358,7 @@ Use the numeric enum values in XLL calls.
 | `detrend` | Number | no unit | 0 none, 1 constant. | 0 none, 1 constant; finite numeric values only. |
 | `scaling` | Number | no unit | 0 density, 1 spectrum. | 0 density, 1 spectrum; finite numeric values only. |
 
-**Result:** The cross spectrum of two signals: the mean of conj(X) times Y. The first signal is conjugated. Units: product of input units per Hz for density.
+**Result:** The cross spectrum of two signals: the mean of conj(X) times Y. The first signal is conjugated. Units: product of input units per Hz for density. One row for each frequency bin. Columns: real part, imaginary part.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -414,7 +414,7 @@ Use the numeric enum values in XLL calls.
 | `stdDevB` | Numeric range or cell | signal unit | Standard uncertainty of the second series, one cell or one for each sample (signal unit). | Standard uncertainty of the second series, one cell or one for each sample (signal unit); finite numeric values only. |
 | `lagEdges` | Numeric range or cell | days | Lag bin edges as a range (days), strictly increasing; a lag is time B minus time A. | Lag bin edges as a range (days), strictly increasing; a lag is time B minus time A; finite numeric values only. |
 
-**Result:** The discrete correlation function of two light curves with noise. Units: no unit.
+**Result:** The discrete correlation function of two light curves with noise. Units: no unit. One row for each lag bin. Columns: correlation, standard error, pair count.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -441,7 +441,7 @@ Use the numeric enum values in XLL calls.
 | `count` | Number | samples | Number of tapers, a whole number of 1 or more. | Number of tapers, a whole number of 1 or more; finite numeric values only. |
 | `length` | Number | samples | Number of samples of each taper, a whole number of 1 or more. | Number of samples of each taper, a whole number of 1 or more; finite numeric values only. |
 
-**Result:** Slepian (DPSS) tapers. The result has one row for each taper. Its fields are the samples of the taper, then the concentration ratio in the last column. Units: no unit.
+**Result:** Slepian (DPSS) tapers. The result has one row for each taper. Its fields are the samples of the taper, then the concentration ratio in the last column. Units: no unit. One row for each taper. Columns: taper samples, then the concentration ratio.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -497,7 +497,7 @@ Use the numeric enum values in XLL calls.
 | `stdDevU` | Number | signal unit | Standard uncertainty of the walk standard deviation, 0 or more (signal unit). | Standard uncertainty of the walk standard deviation, 0 or more (signal unit); finite numeric values only. |
 | `tauU` | Number | days | Standard uncertainty of the damping time, 0 or more (days). | Standard uncertainty of the damping time, 0 or more (days); finite numeric values only. |
 
-**Result:** The covariance of a damped random walk with its uncertainty. Units: signal unit squared.
+**Result:** The covariance of a damped random walk with its uncertainty. Units: signal unit squared. One row. Columns: value, standard uncertainty.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -526,7 +526,7 @@ Use the numeric enum values in XLL calls.
 | `walkStdDev` | Number | signal unit | Long-term standard deviation of the walk, more than 0 (signal unit). | Long-term standard deviation of the walk, more than 0 (signal unit); finite numeric values only. |
 | `tau` | Number | days | Damping time of the walk, more than 0 (days). | Damping time of the walk, more than 0 (days); finite numeric values only. |
 
-**Result:** The best mean of a light curve under a damped random walk. Units: signal unit for mean and error; no unit for likelihood.
+**Result:** The best mean of a light curve under a damped random walk. Units: signal unit for mean and error; no unit for likelihood. One row. Columns: best mean, its standard error, log likelihood.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -552,7 +552,7 @@ Use the numeric enum values in XLL calls.
 | `sigmaHat` | Number | signal unit per square root of day | Driving amplitude, more than 0 (signal unit per square root of day). | Driving amplitude, more than 0 (signal unit per square root of day); finite numeric values only. |
 | `tau` | Number | days | Damping time of the walk, more than 0 (days). | Damping time of the walk, more than 0 (days); finite numeric values only. |
 
-**Result:** The damped random walk of a driving amplitude. Units: signal unit for standard deviation; days for tau.
+**Result:** The damped random walk of a driving amplitude. Units: signal unit for standard deviation; days for tau. One row. Columns: long-term standard deviation, damping time in days.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -578,7 +578,7 @@ Use the numeric enum values in XLL calls.
 | `sfInfinity` | Number | signal unit | Structure function at infinite lag, more than 0 (signal unit). | Structure function at infinite lag, more than 0 (signal unit); finite numeric values only. |
 | `tau` | Number | days | Damping time of the walk, more than 0 (days). | Damping time of the walk, more than 0 (days); finite numeric values only. |
 
-**Result:** The damped random walk of a structure function at infinite lag. Units: signal unit for standard deviation; days for tau.
+**Result:** The damped random walk of a structure function at infinite lag. Units: signal unit for standard deviation; days for tau. One row. Columns: long-term standard deviation, damping time in days.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -635,7 +635,7 @@ Use the numeric enum values in XLL calls.
 | `walkStdDev` | Number | signal unit | Long-term standard deviation of the walk, more than 0 (signal unit). | Long-term standard deviation of the walk, more than 0 (signal unit); finite numeric values only. |
 | `tau` | Number | days | Damping time of the walk, more than 0 (days). | Damping time of the walk, more than 0 (days); finite numeric values only. |
 
-**Result:** The one-sided power density of a damped random walk. Units: signal unit squared per Hz.
+**Result:** The one-sided power density of a damped random walk. Units: signal unit squared times days.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -664,7 +664,7 @@ Use the numeric enum values in XLL calls.
 | `stdDevU` | Number | signal unit | Standard uncertainty of the walk standard deviation, 0 or more (signal unit). | Standard uncertainty of the walk standard deviation, 0 or more (signal unit); finite numeric values only. |
 | `tauU` | Number | days | Standard uncertainty of the damping time, 0 or more (days). | Standard uncertainty of the damping time, 0 or more (days); finite numeric values only. |
 
-**Result:** The power density of a damped random walk with its uncertainty. Units: signal unit squared per Hz.
+**Result:** The power density of a damped random walk with its uncertainty. Units: signal unit squared times days. One row. Columns: value, standard uncertainty.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -750,7 +750,7 @@ Use the numeric enum values in XLL calls.
 | `stdDevU` | Number | signal unit | Standard uncertainty of the walk standard deviation, 0 or more (signal unit). | Standard uncertainty of the walk standard deviation, 0 or more (signal unit); finite numeric values only. |
 | `tauU` | Number | days | Standard uncertainty of the damping time, 0 or more (days). | Standard uncertainty of the damping time, 0 or more (days); finite numeric values only. |
 
-**Result:** The structure function of a damped random walk with its uncertainty. Units: signal unit.
+**Result:** The structure function of a damped random walk with its uncertainty. Units: signal unit. One row. Columns: value, standard uncertainty.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -776,7 +776,7 @@ Use the numeric enum values in XLL calls.
 | `y` | Numeric range or cell | signal unit | Sample values as a range (signal unit). | Sample values as a range (signal unit); finite numeric values only. |
 | `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); finite numeric values only. |
 
-**Result:** The excess variance and the fractional variability of a light curve with noise. Units: signal unit for mean; signal unit squared for variances; normalized fields have no unit.
+**Result:** The excess variance and the fractional variability of a light curve with noise. Units: signal unit for mean; signal unit squared for variances; normalized fields have no unit. One row. Columns: mean, variance, noise variance, excess variance, normalized excess variance, its standard error, fractional variability, its standard error. The last two can be NaN when the excess variance is negative.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -862,7 +862,7 @@ Use the numeric enum values in XLL calls.
 | `mode` | Number | no unit | 0 interpolate the first series, 1 the second, 2 both. | 0 interpolate the first series, 1 the second, 2 both; finite numeric values only. |
 | `minPairs` | Number | samples | Fewest pairs for a lag, a whole number of 3 or more. | Fewest pairs for a lag, a whole number of 3 or more; finite numeric values only. |
 
-**Result:** The correlation of two light curves for each lag, after linear interpolation. Units: no unit.
+**Result:** The correlation of two light curves for each lag, after linear interpolation. Units: no unit. One row for each lag. Columns: correlation, pair count.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -990,7 +990,7 @@ Use the numeric enum values in XLL calls.
 
 ### `SPECTRALEST.LOMB_SCARGLE_U`
 
-**In plain words:** Gives the Lomb-Scargle power at each frequency that you ask for, for samples at uneven times. Use it to look for a period in irregular data.
+**In plain words:** Gives the Lomb-Scargle power with its uncertainty and its noise bias. Use it when the samples have a known error.
 
 **Call:** `=SPECTRALEST.LOMB_SCARGLE_U(t,y,stdDev,frequencies,terms,fitMean)`
 
@@ -1005,7 +1005,7 @@ Use the numeric enum values in XLL calls.
 | `terms` | Number | no unit | Number of harmonic terms, a whole number of 1 or more. | Number of harmonic terms, a whole number of 1 or more; finite numeric values only. |
 | `fitMean` | Number | no unit | TRUE to fit the mean. | TRUE to fit the mean; finite numeric values only. |
 
-**Result:** The Lomb-Scargle power with its uncertainty. Units: no unit.
+**Result:** The Lomb-Scargle power with its uncertainty. Units: no unit. One row for each frequency. Columns: power, standard uncertainty, degrees of freedom.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -1104,7 +1104,7 @@ Use the numeric enum values in XLL calls.
 
 ### `SPECTRALEST.MULTITAPER_U`
 
-**In plain words:** Estimates the power spectrum of one short record with low leakage. Use it when you have too few samples for Welch averaging.
+**In plain words:** Gives the multitaper power, its uncertainty, its noise bias and its degrees of freedom. Use it when the samples have a known error.
 
 **Call:** `=SPECTRALEST.MULTITAPER_U(x,stdDev,rate,halfBandwidth,tapers,weighting)`
 
@@ -1119,7 +1119,7 @@ Use the numeric enum values in XLL calls.
 | `tapers` | Number | no unit | Number of tapers, a whole number of 1 or more. | Number of tapers, a whole number of 1 or more; finite numeric values only. |
 | `weighting` | Number | no unit | 0 equal, 1 adaptive. | 0 equal, 1 adaptive; finite numeric values only. |
 
-**Result:** The multitaper power spectrum with its uncertainty. Units: signal unit squared per Hz.
+**Result:** The multitaper power spectrum with its uncertainty. Units: signal unit squared per Hz. One row for each frequency bin. Columns: power, standard uncertainty, noise bias, degrees of freedom.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -1228,7 +1228,7 @@ Use the numeric enum values in XLL calls.
 | `varIm` | Number | signal unit squared | Variance of the imaginary part (signal unit squared). | Variance of the imaginary part (signal unit squared); finite numeric values only. |
 | `covariance` | Number | signal unit squared | Covariance of the two parts (signal unit squared). | Covariance of the two parts (signal unit squared); finite numeric values only. |
 
-**Result:** The amplitude and phase of a complex value, with uncertainties. Units: signal unit for amplitude; radians for phase.
+**Result:** The amplitude and phase of a complex value, with uncertainties. Units: signal unit for amplitude; radians for phase. One row. Columns: amplitude, amplitude standard uncertainty, phase, phase standard uncertainty.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -1255,7 +1255,7 @@ Use the numeric enum values in XLL calls.
 | `window` | Numeric range or cell | no unit | The window samples as a range (no unit). | The window samples as a range (no unit); finite numeric values only. |
 | `hop` | Number | samples | Step between frames in samples, a whole number of 1 or more. | Step between frames in samples, a whole number of 1 or more; finite numeric values only. |
 
-**Result:** The short-time Fourier transform with a hop. Units: signal unit.
+**Result:** The short-time Fourier transform with a hop. Units: signal unit. One row for each frequency bin of each frame, with frames in time order. Columns: real part, imaginary part.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -1270,7 +1270,7 @@ Use the numeric enum values in XLL calls.
 
 ### `SPECTRALEST.STFT_U`
 
-**In plain words:** Cuts a record into frames and gives the Fourier transform of each one. Use it to see how the frequencies in a signal change over time.
+**In plain words:** Does what [stft](pages/functions.md#stft) does, and also gives the variance of each bin when the samples have independent errors.
 
 **Call:** `=SPECTRALEST.STFT_U(x,stdDev,window,hop)`
 
@@ -1283,7 +1283,7 @@ Use the numeric enum values in XLL calls.
 | `window` | Numeric range or cell | no unit | The window samples as a range (no unit). | The window samples as a range (no unit); finite numeric values only. |
 | `hop` | Number | samples | Step between frames in samples, a whole number of 1 or more. | Step between frames in samples, a whole number of 1 or more; finite numeric values only. |
 
-**Result:** The short-time Fourier transform with its variances. Units: signal unit.
+**Result:** The short-time Fourier transform with its variances. Units: signal unit. One row for each frequency bin of each frame, with frames in time order. Columns: real part, imaginary part, real variance, imaginary variance, covariance.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -1312,7 +1312,7 @@ Use the numeric enum values in XLL calls.
 | `lagEdges` | Numeric range or cell | days | Lag bin edges as a range (days), 0 or more, strictly increasing. | Lag bin edges as a range (days), 0 or more, strictly increasing; finite numeric values only. |
 | `estimator` | Number | no unit | 0 root mean square, 1 mean absolute. | 0 root mean square, 1 mean absolute; finite numeric values only. |
 
-**Result:** The first-order structure function of a light curve, with the noise taken out. Units: signal unit squared.
+**Result:** The first-order structure function of a light curve, with the noise taken out. Units: signal unit squared. One row for each lag bin. Columns: squared structure function, pair count.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -1352,7 +1352,7 @@ Use the numeric enum values in XLL calls.
 
 ### `SPECTRALEST.TONE_FREQUENCY_U`
 
-**In plain words:** Finds the frequency of the strongest tone in a complex record, to better than one bin. Use it when you need a frequency, not a whole spectrum.
+**In plain words:** Finds the frequency of the strongest tone, and gives its standard uncertainty. Use it when the samples have a known error.
 
 **Call:** `=SPECTRALEST.TONE_FREQUENCY_U(x,stdDev)`
 
@@ -1363,7 +1363,7 @@ Use the numeric enum values in XLL calls.
 | `x` | Numeric range or cell | signal unit | Complex samples as a range with two columns: real and imaginary part (signal unit). | Complex samples as a range with two columns: real and imaginary part (signal unit); finite numeric values only. |
 | `stdDev` | Numeric range or cell | signal unit | Standard uncertainty: one cell, or two columns for real and imaginary part (signal unit). | Standard uncertainty: one cell, or two columns for real and imaginary part (signal unit); finite numeric values only. |
 
-**Result:** The frequency of the strongest tone with its uncertainty. Units: cycles per sample.
+**Result:** The frequency of the strongest tone with its uncertainty. Units: cycles per sample. One row. Columns: frequency, standard uncertainty.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -1394,7 +1394,7 @@ Use the numeric enum values in XLL calls.
 | `detrend` | Number | no unit | 0 none, 1 constant. | 0 none, 1 constant; finite numeric values only. |
 | `scaling` | Number | no unit | 0 density, 1 spectrum. | 0 density, 1 spectrum; finite numeric values only. |
 
-**Result:** The transfer function H1 of two signals: the cross spectrum divided by the power of x. Units: output signal unit per input signal unit.
+**Result:** The transfer function H1 of two signals: the cross spectrum divided by the power of x. Units: output signal unit per input signal unit. One row for each frequency bin. Columns: real part, imaginary part.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -1425,7 +1425,7 @@ Use the numeric enum values in XLL calls.
 | `detrend` | Number | no unit | 0 none, 1 constant. | 0 none, 1 constant; finite numeric values only. |
 | `scaling` | Number | no unit | 0 density, 1 spectrum. | 0 density, 1 spectrum; finite numeric values only. |
 
-**Result:** The transfer function H2 of two signals: the power of y divided by the cross spectrum. Units: output signal unit per input signal unit.
+**Result:** The transfer function H2 of two signals: the power of y divided by the cross spectrum. Units: output signal unit per input signal unit. One row for each frequency bin. Columns: real part, imaginary part.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -1470,7 +1470,7 @@ Use the numeric enum values in XLL calls.
 
 ### `SPECTRALEST.WELCH_U`
 
-**In plain words:** Estimates how the power of a record spreads over frequency, and reduces the noise by averaging. Use it for a long, evenly timed record.
+**In plain words:** Does what [welch](pages/functions.md#welch) does, and also tells you how uncertain each power value is, how much of it is noise, and how many independent pieces of information stand behind it.
 
 **Call:** `=SPECTRALEST.WELCH_U(x,stdDev,rate,window,overlap,detrend,scaling)`
 
@@ -1486,7 +1486,7 @@ Use the numeric enum values in XLL calls.
 | `detrend` | Number | no unit | 0 none, 1 constant. | 0 none, 1 constant; finite numeric values only. |
 | `scaling` | Number | no unit | 0 density, 1 spectrum. | 0 density, 1 spectrum; finite numeric values only. |
 
-**Result:** The Welch power spectrum with its uncertainty. Units: signal unit squared per Hz for density; signal unit squared for spectrum.
+**Result:** The Welch power spectrum with its uncertainty. Units: signal unit squared per Hz for density; signal unit squared for spectrum. One row for each frequency bin. Columns: power, standard uncertainty, noise bias, degrees of freedom.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -1505,6 +1505,8 @@ Use the numeric enum values in XLL calls.
 | --- | --- | --- |
 | `#NUM!` | Invalid numeric input, enum, length, fractional count or count above 2^53. C status 1 or 2. | Check each input limit and the size of each range. |
 | `#VALUE!` | Text, blank or error cells in a numeric range; failed coercion or allocation; C status 3, 4 or 5. | Supply numeric cells. Reduce the range size. Check the C API limits. |
+
+Keep one time unit in each call. For the light-curve and damped random walk examples, that unit is days. A power density then has the signal unit squared times days.
 
 A range can hold at most 16777216 cells. A result can hold at most 1048576 cells.
 A dimension used to allocate an output cannot exceed 1048576.
