@@ -51,3 +51,4 @@ The shell slice used for the focused XLL run was truncated by the command wrappe
 Go race tests and benchmarks pass. The complete gate is on cross builds and the final bindings. The focused XLL gate steps have compiled the Windows library and add-in and are running lint and harness checks.
 All Go cross builds pass. The complete gate has reached Ada checks. The focused XLL run is checking the same final source and page that the full gate will use.
 The configured XLL steps pass on the final files: cross build, clang-tidy, cppcheck, 160 replay rows with zero differences, and 2547 harness checks with zero failures. The full gate has passed Ada and is finishing language packages.
+Kotlin and PHP pass in the full gate. Swift is building; Visual Basic and the already-passing XLL steps follow. The final diff contains only the requested implementation paths, the authorised lint baseline entry and this required notes file.
