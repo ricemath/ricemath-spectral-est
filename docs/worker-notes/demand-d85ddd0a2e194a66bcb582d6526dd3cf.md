@@ -9,3 +9,4 @@ All 49 wrappers are written. Initial link used incomplete native libraries; use 
 Strict syntax checks pass. The first full gate stops at lint exception counts; preserve existing exception forms and adjust replay integration.
 The focused harness passes 334 checks and registers all 49 UDFs. Fixture replay and independent numeric cases are next.
 - 2026-12-29T18:03:02Z launcher: no commit for 60 s; 519 s elapsed. Files changed so far: docs/worker-notes/demand-d85ddd0a2e194a66bcb582d6526dd3cf.md, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/tests/harness.c, excel-xll/tests/replay.c, tools/lint/baseline.txt.
+Replay now parses the results protocol and calls registered exports through exact typed pointers. Next run checks all fixture bits.

@@ -327,6 +327,7 @@ int main(int argc, char **argv)
             check(open_fn() == 1, "xlAutoOpen returns 1");
             check_registration();
             check_manifest(xll);
+            check_replay(xll, argv[2]);
             check(g_free_total >= 1, "xlFree is called");
             check_slice(xll, "coherent_gain", true);
             check_slice(xll, "noise_bandwidth", false);

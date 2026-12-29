@@ -197,6 +197,7 @@ typedef struct { const void *data; size_t stride; size_t offset; int integer; } 
 static double column_value(const result_column *column, size_t row)
 {
     const unsigned char *at = column->data;
+    if (at == NULL) { return NAN; }
     at += row * column->stride + column->offset;
     if (column->integer == 1) {
         size_t value = 0; memcpy(&value, at, sizeof value); return (double)value;
