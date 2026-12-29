@@ -302,8 +302,7 @@ static void check_manager(HMODULE xll)
 // NOLINTNEXTLINE(bugprone-suspicious-include): the gate compiles the harness as one translation unit
 #include "replay.c"
 
-// NOLINTNEXTLINE(bugprone-suspicious-include): the gate compiles the document tests with the harness
-#include "docs.c"
+#include "docs.c" // NOLINT(bugprone-suspicious-include): the gate compiles the document tests with the harness
 
 int main(int argc, char **argv)
 {
