@@ -1146,7 +1146,7 @@ static void check_protocol_edges(HMODULE xll)
 
 static void check_large_counts(HMODULE xll)
 {
-    double size = 9007199254740992.0;
+    const double size = 9007199254740992.0;
     size_t needed = 0; size_t staging = 0;
     const rm_fastscratchlenargs a = {(size_t)size, 1, 1, {&needed, 1, &staging}};
     const int32_t status = rm_spectralest_fast_scratch_len(a, NULL);

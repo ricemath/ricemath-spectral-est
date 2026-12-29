@@ -625,6 +625,7 @@ static XLOPER12 *invoke_lomb_scargle_fast(XLOPER12 **q, const double *b)
         const int32_t length_status = rm_spectralest_fast_scratch_len(length_args, NULL);
         if (length_status != RM_OK) { call.error = status_error(length_status); }
     }
+    call_shape(&call, a.frequencies.len, 1);
     a.power = buffer_f64(&call, a.frequencies.len); a.uncertainty_std_dev = buffer_f64(&call, a.frequencies.len); a.bias = buffer_f64(&call, a.frequencies.len);
     const result_column columns[] = {
         {a.power.data, sizeof(double), 0, 0},
