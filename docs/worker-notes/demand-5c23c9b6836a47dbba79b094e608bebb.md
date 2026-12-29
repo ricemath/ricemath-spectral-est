@@ -13,3 +13,4 @@ Fixed the analyzer's stream-state finding without an exception. The full gate ha
 The first document run failed on placeholder result lines and printed expected and actual values. The XLL registers 49 functions, so corrected the page and changelog count to 49. No fixture value was changed.
 Captured 57 printed results from exported XLL calls: 49 function examples, four quick-start calls and the four-line summary. Added harness checks for install wording and the absence of TODO text.
 The harness passes 57 printed results. clang-tidy, cppcheck and the page checker pass. The README diff shows exactly the requested added bullet. Running altered-summary and missing-document checks with restoration after each run.
+Negative tests pass: changed summary result gives exit 1 and names line 52; missing page gives exit 1. After restoration the current harness passes 2545 checks with zero failures. Each run takes about one second.

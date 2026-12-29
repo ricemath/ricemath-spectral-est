@@ -315,7 +315,7 @@ Use the numeric enum values in XLL calls.
 
 ### `SPECTRALEST.COSINE_WINDOW`
 
-**In plain words:** Fills a buffer with a window made from a short sum of cosines. Use it to get a Hann, Hamming, Blackman or similar window for [welch](#welch) or [stft](#stft).
+**In plain words:** Fills a buffer with a window made from a short sum of cosines. Use it to get a Hann, Hamming, Blackman or similar window for [welch](pages/functions.md#welch) or [stft](pages/functions.md#stft).
 
 **Call:** `=SPECTRALEST.COSINE_WINDOW(window,symmetry,length)`
 
@@ -429,7 +429,7 @@ Use the numeric enum values in XLL calls.
 
 ### `SPECTRALEST.DPSS`
 
-**In plain words:** Makes the special windows (tapers) that the [multitaper](#multitaper) functions use. Each one keeps as much of its energy as it can inside a chosen frequency band.
+**In plain words:** Makes the special windows (tapers) that the [multitaper](pages/functions.md#multitaper) functions use. Each one keeps as much of its energy as it can inside a chosen frequency band.
 
 **Call:** `=SPECTRALEST.DPSS(halfBandwidth,count,length)`
 
@@ -552,7 +552,7 @@ Use the numeric enum values in XLL calls.
 | `sigmaHat` | Number | signal unit per square root of day | Driving amplitude, more than 0 (signal unit per square root of day). | Driving amplitude, more than 0 (signal unit per square root of day); finite numeric values only. |
 | `tau` | Number | days | Damping time of the walk, more than 0 (days). | Damping time of the walk, more than 0 (days); finite numeric values only. |
 
-**Result:** The damped random walk of a driving amplitude. Units: signal unit for standard deviation; s for tau.
+**Result:** The damped random walk of a driving amplitude. Units: signal unit for standard deviation; days for tau.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -578,7 +578,7 @@ Use the numeric enum values in XLL calls.
 | `sfInfinity` | Number | signal unit | Structure function at infinite lag, more than 0 (signal unit). | Structure function at infinite lag, more than 0 (signal unit); finite numeric values only. |
 | `tau` | Number | days | Damping time of the walk, more than 0 (days). | Damping time of the walk, more than 0 (days); finite numeric values only. |
 
-**Result:** The damped random walk of a structure function at infinite lag. Units: signal unit for standard deviation; s for tau.
+**Result:** The damped random walk of a structure function at infinite lag. Units: signal unit for standard deviation; days for tau.
 
 **Errors:** `#NUM!`: an input value, enum or length is invalid. Use the limits in the input table. `#VALUE!`: a range contains text or the call cannot allocate its buffers. Use numeric cells and a smaller range.
 
@@ -819,7 +819,7 @@ Use the numeric enum values in XLL calls.
 
 ### `SPECTRALEST.FAST_SCRATCH_LEN`
 
-**In plain words:** Tells you how big the `scratch` buffer for [lomb_scargle_fast](#lomb_scargle_fast) must be.
+**In plain words:** Tells you how big the `scratch` buffer for [lomb_scargle_fast](pages/functions.md#lomb_scargle_fast) must be.
 
 **Call:** `=SPECTRALEST.FAST_SCRATCH_LEN(count,terms,fitMean)`
 
@@ -877,7 +877,7 @@ Use the numeric enum values in XLL calls.
 
 ### `SPECTRALEST.ISTFT`
 
-**In plain words:** Turns the frames of an [stft](#stft) back into a signal. Use it after you change the frames, for example to remove a band.
+**In plain words:** Turns the frames of an [stft](pages/functions.md#stft) back into a signal. Use it after you change the frames, for example to remove a band.
 
 **Call:** `=SPECTRALEST.ISTFT(values,window,hop)`
 
@@ -960,7 +960,7 @@ Use the numeric enum values in XLL calls.
 
 ### `SPECTRALEST.LOMB_SCARGLE_FAST`
 
-**In plain words:** The same result as [lomb_scargle](#lomb_scargle), computed quickly, when the frequencies are evenly spaced. Use it for a large number of frequencies.
+**In plain words:** The same result as [lomb_scargle](pages/functions.md#lomb_scargle), computed quickly, when the frequencies are evenly spaced. Use it for a large number of frequencies.
 
 **Call:** `=SPECTRALEST.LOMB_SCARGLE_FAST(t,y,stdDev,frequencies,terms,fitMean)`
 
@@ -1048,7 +1048,7 @@ Use the numeric enum values in XLL calls.
 
 ### `SPECTRALEST.MULTITAPER_ADAPTIVE`
 
-**In plain words:** The same as [multitaper](#multitaper), but each taper gets a weight at each frequency. Use it when the spectrum has a large range, so that leakage in a poor taper does not spoil the quiet bins.
+**In plain words:** The same as [multitaper](pages/functions.md#multitaper), but each taper gets a weight at each frequency. Use it when the spectrum has a large range, so that leakage in a poor taper does not spoil the quiet bins.
 
 **Call:** `=SPECTRALEST.MULTITAPER_ADAPTIVE(x,rate,halfBandwidth,tapers)`
 
