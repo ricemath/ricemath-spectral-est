@@ -514,7 +514,7 @@ $XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $XLL_NATI
 if x86_64-w64-mingw32-objdump -p target/xll/ricemath_spectral_est.xll | grep -qi 'libgcc_s'; then echo "FAILED: the XLL imports libgcc_s"; exit 1; fi
 
 step "XLL: clang-tidy and cppcheck"
-XLL_INC=$(echo | "$XLL_CC" -E -Wp,-v -xc - 2>&1 >/dev/null | sed -n 's/^ //p' | sed 's/^/-isystem /' | tr '\n' ' ')
+XLL_INC=$(echo | "$XLL_CC" -E -Wp,-v -xc - 2>&1 >/dev/null | sed -n 's/^ //p' | grep 'mingw32/include$' | sed 's/^/-isystem /' | tr '\n' ' ')
 for f in excel-xll/src/xll.c excel-xll/tests/harness.c; do
   # shellcheck disable=SC2086
   clang-tidy --config-file=excel-xll/.clang-tidy --quiet "$f" -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src $XLL_INC
