@@ -25,3 +25,4 @@ Final XLL source passes the strict GCC build and all 813 harness checks. Clang-t
 Removed extra limits on scalar scratch counts and hops. Added checked ISTFT coverage and preserved C overflow status in fast Lomb-Scargle sizing. New boundary cases compare them with C.
 A boundary edit crossed a compact function boundary. Strict compilation caught it; both affected Lomb wrappers were replaced with explicit bodies before validation resumed.
 The repaired wrappers compile again. The full gate continues through existing language checks; no source changes outside the authorized exception are needed.
+The final harness passes 822 checks, registers 49 functions, and processes 160 R rows with zero differences; 18 rows name unregistered fixture aliases. Go lint and race tests now pass in the full gate.
