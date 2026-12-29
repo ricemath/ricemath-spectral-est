@@ -1144,9 +1144,37 @@ static void check_protocol_edges(HMODULE xll)
     check(is_number_bits(replay_invoke(xll, "coherent_gain", args), 1.0), "two-dimensional ranges load row by row");
 }
 
+static void check_large_counts(HMODULE xll)
+{
+    double size = 9007199254740992.0;
+    size_t needed = 0; size_t staging = 0;
+    const rm_fastscratchlenargs a = {(size_t)size, 1, 1, {&needed, 1, &staging}};
+    const int32_t status = rm_spectralest_fast_scratch_len(a, NULL);
+    XLOPER12 args[7] = {0};
+    for (size_t i = 0; i < 7; i++) { args[i].xltype = xltypeNum; }
+    args[0].val.num = size; args[1].val.num = 1; args[2].val.num = 1;
+    const XLOPER12 *got = replay_invoke(xll, "fast_scratch_len", args);
+    if (status == RM_OK) { check(is_number_bits(got, (double)needed), "large scratch count has C bits"); }
+    else { check(is_error(got, status == RM_OVERFLOW ? xlerrValue : xlerrNum), "large scratch count has C status"); }
+    XLOPER12 cells[2][8] = {0};
+    reference_range(&args[0], cells[0], g_signal, 8);
+    reference_range(&args[1], cells[1], g_window, 4);
+    args[2].val.num = size;
+    rm_complex_f64 out[3] = {0}; rm_complex_f64 stage[3] = {0};
+    rm_complex_f64 scratch[8] = {0}; rm_complex_f64 scratch_stage[8] = {0};
+    size_t frames = 0; size_t frames_stage = 0;
+    const rm_stftargs request = {{g_signal, 8}, {g_window, 4}, (size_t)size,
+        {out, 3, stage}, {scratch, 8, scratch_stage}, {&frames, 1, &frames_stage}};
+    check(rm_spectralest_stft(request, NULL) == RM_OK, "C: a large hop gives one frame");
+    double want[6] = {0};
+    for (size_t i = 0; i < 3; i++) { want[2 * i] = out[i].re; want[2 * i + 1] = out[i].im; }
+    reference_compare(replay_invoke(xll, "stft", args), want, 3, 2, "large hop has C bits");
+}
+
 static void check_all_cases(HMODULE xll)
 {
     check_protocol_edges(xll);
+    check_large_counts(xll);
 #define XLL_UDF(shape, cname, id, types, names, help, ahelp, ctype) check_case_##cname(xll);
 #include "udf_list.h"
 #undef XLL_UDF

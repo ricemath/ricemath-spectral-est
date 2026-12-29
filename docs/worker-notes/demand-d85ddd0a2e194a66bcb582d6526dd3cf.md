@@ -22,3 +22,4 @@ Negative checks pass: a missing results file, a missing Kaiser registration, and
 The gate reaches Go but its default staticcheck cache is read-only. Rerun with XDG_CACHE_HOME and npm_config_cache in /tmp; no gate edit is needed.
 Final XLL source passes the strict GCC build and all 813 harness checks. Clang-tidy and cppcheck report no XLL findings.
 - 2026-12-29T18:15:46Z launcher: no commit for 60 s; 1282 s elapsed. Files changed so far: docs/worker-notes/demand-d85ddd0a2e194a66bcb582d6526dd3cf.md, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/tests/harness.c, excel-xll/tests/replay.c, tools/lint/baseline.txt.
+Removed extra limits on scalar scratch counts and hops. Added checked ISTFT coverage and preserved C overflow status in fast Lomb-Scargle sizing. New boundary cases compare them with C.

@@ -43,13 +43,14 @@ static XLOPER12 *result_number(double value)
     return &t_result;
 }
 
-/* The C status to the error value: invalid input and no value give #NUM!, the rest #VALUE!. */
+/* Invalid input and no value give #NUM!; other C statuses give #VALUE!. */
+static int status_error(int32_t status)
+{
+    return status == RM_INVALID_INPUT || status == RM_LENGTH ? xlerrNum : xlerrValue;
+}
 static XLOPER12 *result_status(int32_t status)
 {
-    if (status == RM_INVALID_INPUT || status == RM_LENGTH) {
-        return result_error(xlerrNum);
-    }
-    return result_error(xlerrValue);
+    return result_error(status_error(status));
 }
 
 /* ---- arguments ---- */
@@ -168,6 +169,15 @@ static size_t call_dimension(call_storage *call, double value)
 static void call_shape(call_storage *call, size_t rows, size_t columns)
 {
     if (rows == 0 || columns == 0 || rows > RESULT_LIMIT / columns) { call->error = xlerrNum; }
+}
+static size_t frame_coverage(call_storage *call, size_t frames, size_t hop, size_t width)
+{
+    if (frames == 0) { return 0; }
+    if (width > RESULT_LIMIT) { call->error = xlerrNum; return 0; }
+    if (frames > 1 && hop > (RESULT_LIMIT - width) / (frames - 1)) {
+        call->error = xlerrNum; return 0;
+    }
+    return (frames - 1) * hop + width;
 }
 static uint32_t call_enum(call_storage *call, double value)
 {
@@ -555,7 +565,7 @@ static XLOPER12 *invoke_false_alarm_probability(XLOPER12 **q, const double *b)
 
 static XLOPER12 *invoke_fast_scratch_len(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0}; (void)q; rm_fastscratchlenargs a = {0}; a.count = call_dimension(&call, b[0]); a.terms = call_count(&call, b[1]); a.fit_mean = call_enum(&call, b[2]);
+    call_storage call = {0}; (void)q; rm_fastscratchlenargs a = {0}; a.count = call_count(&call, b[0]); a.terms = call_count(&call, b[1]); a.fit_mean = call_enum(&call, b[2]);
     call_shape(&call, 1, 1); a.result = buffer_usize(&call, 1);
     const result_column columns[] = {
         {a.result.data, sizeof(size_t), 0, 1}
@@ -576,13 +586,14 @@ static XLOPER12 *invoke_interpolated_cross_correlation(XLOPER12 **q, const doubl
 
 static XLOPER12 *invoke_istft(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0}; rm_istftargs a = {0}; a.x = call_complex(&call, q[0]); a.window = call_view(&call, q[1]); a.hop = call_dimension(&call, b[0]);
-    const size_t frames = a.window.len != 0 ? a.x.len / (a.window.len / 2 + 1) : 0; call_shape(&call, (frames == 0 ? 0 : (frames - 1) * a.hop + a.window.len), 1);
-    a.out = buffer_f64(&call, (frames == 0 ? 0 : (frames - 1) * a.hop + a.window.len)); a.scratch = buffer_complex_f64(&call, 2 * a.window.len); a.result = buffer_usize(&call, 1);
+    call_storage call = {0}; rm_istftargs a = {0}; a.x = call_complex(&call, q[0]); a.window = call_view(&call, q[1]); a.hop = call_count(&call, b[0]);
+    const size_t frames = a.window.len != 0 ? a.x.len / (a.window.len / 2 + 1) : 0;
+    const size_t covered = frame_coverage(&call, frames, a.hop, a.window.len); call_shape(&call, covered, 1);
+    a.out = buffer_f64(&call, covered); a.scratch = buffer_complex_f64(&call, 2 * a.window.len); a.result = buffer_usize(&call, 1);
     const result_column columns[] = {
         {a.out.data, sizeof(double), 0, 0}
     }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_istft(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, (frames == 0 ? 0 : (frames - 1) * a.hop + a.window.len), 1, columns);
+    return call_finish(&call, status, covered, 1, columns);
 }
 
 static XLOPER12 *invoke_kaiser(XLOPER12 **q, const double *b)
@@ -610,20 +621,10 @@ static XLOPER12 *invoke_lomb_scargle_fast(XLOPER12 **q, const double *b)
     a.frequencies = call_view(&call, q[3]); a.terms = call_count(&call, b[0]); a.fit_mean = call_enum(&call, b[1]); size_t fast_size = 0; size_t fast_staging = 0;
     rm_fastscratchlenargs length_args = {a.frequencies.len, a.terms, a.fit_mean,
         {&fast_size, 1, &fast_staging}};
-    if (call.error == 0 && rm_spectralest_fast_scratch_len(length_args, NULL) != RM_OK) {
-        call.error = xlerrNum;
+    if (call.error == 0) {
+        const int32_t length_status = rm_spectralest_fast_scratch_len(length_args, NULL);
+        if (length_status != RM_OK) { call.error = status_error(length_status); }
     }
-    call_shape(&call, a.frequencies.len, 1); a.power = buffer_f64(&call, a.frequencies.len); a.scratch = buffer_f64(&call, fast_size);
-    const result_column columns[] = {
-        {a.power.data, sizeof(double), 0, 0}
-    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_lomb_scargle_fast(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, a.frequencies.len, 1, columns);
-}
-
-static XLOPER12 *invoke_lomb_scargle_u(XLOPER12 **q, const double *b)
-{
-    call_storage call = {0}; rm_lombscargleuargs a = {0}; a.t = call_view(&call, q[0]); a.y = call_view(&call, q[1]); a.std_dev = call_view(&call, q[2]);
-    a.frequencies = call_view(&call, q[3]); a.terms = call_count(&call, b[0]); a.fit_mean = call_enum(&call, b[1]); call_shape(&call, a.frequencies.len, 3);
     a.power = buffer_f64(&call, a.frequencies.len); a.uncertainty_std_dev = buffer_f64(&call, a.frequencies.len); a.bias = buffer_f64(&call, a.frequencies.len);
     const result_column columns[] = {
         {a.power.data, sizeof(double), 0, 0},
@@ -635,7 +636,7 @@ static XLOPER12 *invoke_lomb_scargle_u(XLOPER12 **q, const double *b)
 
 static XLOPER12 *invoke_multitaper(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0}; rm_multitaperargs a = {0}; a.x = call_view(&call, q[0]); a.rate = b[0]; a.half_bandwidth = b[1]; a.taper_count = call_dimension(&call, b[2]);
+    call_storage call = {0}; rm_multitaperargs a = {0}; a.x = call_view(&call, q[0]); a.rate = b[0]; a.half_bandwidth = b[1]; a.taper_count = call_count(&call, b[2]);
     call_shape(&call, (a.x.len / 2 + 1), 1); a.power = buffer_f64(&call, (a.x.len / 2 + 1)); a.scratch = buffer_f64(&call, a.taper_count * (a.x.len + 4) + 5 * a.x.len);
     const result_column columns[] = {
         {a.power.data, sizeof(double), 0, 0}
@@ -645,7 +646,7 @@ static XLOPER12 *invoke_multitaper(XLOPER12 **q, const double *b)
 
 static XLOPER12 *invoke_multitaper_adaptive(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0}; rm_multitaperadaptiveargs a = {0}; a.x = call_view(&call, q[0]); a.rate = b[0]; a.half_bandwidth = b[1]; a.taper_count = call_dimension(&call, b[2]);
+    call_storage call = {0}; rm_multitaperadaptiveargs a = {0}; a.x = call_view(&call, q[0]); a.rate = b[0]; a.half_bandwidth = b[1]; a.taper_count = call_count(&call, b[2]);
     call_shape(&call, (a.x.len / 2 + 1), 1); a.power = buffer_f64(&call, (a.x.len / 2 + 1)); a.scratch = buffer_f64(&call, a.taper_count * (a.x.len + 4) + 5 * a.x.len);
     const result_column columns[] = {
         {a.power.data, sizeof(double), 0, 0}
@@ -655,7 +656,7 @@ static XLOPER12 *invoke_multitaper_adaptive(XLOPER12 **q, const double *b)
 
 static XLOPER12 *invoke_multitaper_f_test(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0}; rm_multitaperftestargs a = {0}; a.x = call_view(&call, q[0]); a.rate = b[0]; a.half_bandwidth = b[1]; a.taper_count = call_dimension(&call, b[2]);
+    call_storage call = {0}; rm_multitaperftestargs a = {0}; a.x = call_view(&call, q[0]); a.rate = b[0]; a.half_bandwidth = b[1]; a.taper_count = call_count(&call, b[2]);
     call_shape(&call, (a.x.len / 2 + 1), 1); a.f = buffer_f64(&call, (a.x.len / 2 + 1)); a.scratch = buffer_f64(&call, a.taper_count * (a.x.len + 4) + 5 * a.x.len);
     const result_column columns[] = {
         {a.f.data, sizeof(double), 0, 0}
@@ -666,7 +667,8 @@ static XLOPER12 *invoke_multitaper_f_test(XLOPER12 **q, const double *b)
 static XLOPER12 *invoke_multitaper_u(XLOPER12 **q, const double *b)
 {
     call_storage call = {0}; rm_multitaperuargs a = {0}; a.x = call_view(&call, q[0]); a.std_dev = call_view(&call, q[1]); a.rate = b[0]; a.half_bandwidth = b[1];
-    a.taper_count = call_dimension(&call, b[2]); a.weighting = call_enum(&call, b[3]); call_shape(&call, (a.x.len / 2 + 1), 4); a.power = buffer_f64(&call, (a.x.len / 2 + 1));
+    a.taper_count = call_count(&call, b[2]); a.weighting = call_enum(&call, b[3]); call_shape(&call, (a.x.len / 2 + 1), 4); a.power = buffer_f64(&call, (a.x.len / 2 + 1));
+    if (a.taper_count > a.x.len) { call.error = xlerrNum; }
     a.uncertainty_std_dev = buffer_f64(&call, (a.x.len / 2 + 1)); a.bias = buffer_f64(&call, (a.x.len / 2 + 1)); a.degrees_of_freedom = buffer_f64(&call, (a.x.len / 2 + 1));
     a.scratch = buffer_f64(&call, a.taper_count * (a.x.len + 4) + 5 * a.x.len);
     const result_column columns[] = {
@@ -719,7 +721,7 @@ static XLOPER12 *invoke_polar(XLOPER12 **q, const double *b)
 
 static XLOPER12 *invoke_stft(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0}; rm_stftargs a = {0}; a.x = call_view(&call, q[0]); a.window = call_view(&call, q[1]); a.hop = call_dimension(&call, b[0]);
+    call_storage call = {0}; rm_stftargs a = {0}; a.x = call_view(&call, q[0]); a.window = call_view(&call, q[1]); a.hop = call_count(&call, b[0]);
     const size_t frames = a.hop != 0 && a.x.len >= a.window.len
         ? (a.x.len - a.window.len) / a.hop + 1 : 0;
     call_shape(&call, frames * (a.window.len / 2 + 1), 2); a.out = buffer_complex_f64(&call, frames * (a.window.len / 2 + 1)); a.scratch = buffer_complex_f64(&call, 2 * a.window.len);
@@ -733,7 +735,7 @@ static XLOPER12 *invoke_stft(XLOPER12 **q, const double *b)
 
 static XLOPER12 *invoke_stft_u(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0}; rm_stftuargs a = {0}; a.x = call_view(&call, q[0]); a.std_dev = call_view(&call, q[1]); a.window = call_view(&call, q[2]); a.hop = call_dimension(&call, b[0]);
+    call_storage call = {0}; rm_stftuargs a = {0}; a.x = call_view(&call, q[0]); a.std_dev = call_view(&call, q[1]); a.window = call_view(&call, q[2]); a.hop = call_count(&call, b[0]);
     const size_t frames = a.hop != 0 && a.x.len >= a.window.len
         ? (a.x.len - a.window.len) / a.hop + 1 : 0;
     call_shape(&call, frames * (a.window.len / 2 + 1), 5); a.out = buffer_complex_f64(&call, frames * (a.window.len / 2 + 1));
