@@ -57,143 +57,148 @@ static void check_manifest(HMODULE xll)
     }
 }
 
-/* The exact argument types matter on the Windows x64 calling convention. */
-#define REPLAY_B(cname) \
-    if (strcmp(name, #cname) == 0) { \
-        XLOPER12 *(*function)(double) = NULL; \
-        memcpy(&function, &found, sizeof function); \
-        return function(args[0].val.num); \
-    }
-#define REPLAY_BB(cname) \
-    if (strcmp(name, #cname) == 0) { \
-        XLOPER12 *(*function)(double, double) = NULL; \
-        memcpy(&function, &found, sizeof function); \
-        return function(args[0].val.num, args[1].val.num); \
-    }
-#define REPLAY_BBB(cname) \
-    if (strcmp(name, #cname) == 0) { \
-        XLOPER12 *(*function)(double, double, double) = NULL; \
-        memcpy(&function, &found, sizeof function); \
-        return function(args[0].val.num, args[1].val.num, args[2].val.num); \
-    }
-#define REPLAY_BBBB(cname) \
-    if (strcmp(name, #cname) == 0) { \
-        XLOPER12 *(*function)(double, double, double, double) = NULL; \
-        memcpy(&function, &found, sizeof function); \
-        return function(args[0].val.num, args[1].val.num, args[2].val.num, args[3].val.num); \
-    }
-#define REPLAY_BBBBB(cname) \
-    if (strcmp(name, #cname) == 0) { \
-        XLOPER12 *(*function)(double, double, double, double, double) = NULL; \
-        memcpy(&function, &found, sizeof function); \
-        return function(args[0].val.num, args[1].val.num, args[2].val.num, args[3].val.num, args[4].val.num); \
-    }
-#define REPLAY_Q(cname) \
-    if (strcmp(name, #cname) == 0) { \
-        XLOPER12 *(*function)(XLOPER12 *) = NULL; \
-        memcpy(&function, &found, sizeof function); \
-        return function(&args[0]); \
-    }
-#define REPLAY_QB(cname) \
-    if (strcmp(name, #cname) == 0) { \
-        XLOPER12 *(*function)(XLOPER12 *, double) = NULL; \
-        memcpy(&function, &found, sizeof function); \
-        return function(&args[0], args[1].val.num); \
-    }
-#define REPLAY_QBBB(cname) \
-    if (strcmp(name, #cname) == 0) { \
-        XLOPER12 *(*function)(XLOPER12 *, double, double, double) = NULL; \
-        memcpy(&function, &found, sizeof function); \
-        return function(&args[0], args[1].val.num, args[2].val.num, args[3].val.num); \
-    }
-#define REPLAY_QBQBB(cname) \
-    if (strcmp(name, #cname) == 0) { \
-        XLOPER12 *(*function)(XLOPER12 *, double, XLOPER12 *, double, double) = NULL; \
-        memcpy(&function, &found, sizeof function); \
-        return function(&args[0], args[1].val.num, &args[2], args[3].val.num, args[4].val.num); \
-    }
-#define REPLAY_QBQBBB(cname) \
-    if (strcmp(name, #cname) == 0) { \
-        XLOPER12 *(*function)(XLOPER12 *, double, XLOPER12 *, double, double, double) = NULL; \
-        memcpy(&function, &found, sizeof function); \
-        return function(&args[0], args[1].val.num, &args[2], args[3].val.num, args[4].val.num, args[5].val.num); \
-    }
-#define REPLAY_QQ(cname) \
-    if (strcmp(name, #cname) == 0) { \
-        XLOPER12 *(*function)(XLOPER12 *, XLOPER12 *) = NULL; \
-        memcpy(&function, &found, sizeof function); \
-        return function(&args[0], &args[1]); \
-    }
-#define REPLAY_QQB(cname) \
-    if (strcmp(name, #cname) == 0) { \
-        XLOPER12 *(*function)(XLOPER12 *, XLOPER12 *, double) = NULL; \
-        memcpy(&function, &found, sizeof function); \
-        return function(&args[0], &args[1], args[2].val.num); \
-    }
-#define REPLAY_QQBBBB(cname) \
-    if (strcmp(name, #cname) == 0) { \
-        XLOPER12 *(*function)(XLOPER12 *, XLOPER12 *, double, double, double, double) = NULL; \
-        memcpy(&function, &found, sizeof function); \
-        return function(&args[0], &args[1], args[2].val.num, args[3].val.num, args[4].val.num, args[5].val.num); \
-    }
-#define REPLAY_QQBQBBB(cname) \
-    if (strcmp(name, #cname) == 0) { \
-        XLOPER12 *(*function)(XLOPER12 *, XLOPER12 *, double, XLOPER12 *, double, double, double) = NULL; \
-        memcpy(&function, &found, sizeof function); \
-        return function(&args[0], &args[1], args[2].val.num, &args[3], args[4].val.num, args[5].val.num, args[6].val.num); \
-    }
-#define REPLAY_QQQB(cname) \
-    if (strcmp(name, #cname) == 0) { \
-        XLOPER12 *(*function)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double) = NULL; \
-        memcpy(&function, &found, sizeof function); \
-        return function(&args[0], &args[1], &args[2], args[3].val.num); \
-    }
-#define REPLAY_QQQBB(cname) \
-    if (strcmp(name, #cname) == 0) { \
-        XLOPER12 *(*function)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double, double) = NULL; \
-        memcpy(&function, &found, sizeof function); \
-        return function(&args[0], &args[1], &args[2], args[3].val.num, args[4].val.num); \
-    }
-#define REPLAY_QQQBBB(cname) \
-    if (strcmp(name, #cname) == 0) { \
-        XLOPER12 *(*function)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double, double, double) = NULL; \
-        memcpy(&function, &found, sizeof function); \
-        return function(&args[0], &args[1], &args[2], args[3].val.num, args[4].val.num, args[5].val.num); \
-    }
-#define REPLAY_QQQQB(cname) \
-    if (strcmp(name, #cname) == 0) { \
-        XLOPER12 *(*function)(XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, double) = NULL; \
-        memcpy(&function, &found, sizeof function); \
-        return function(&args[0], &args[1], &args[2], &args[3], args[4].val.num); \
-    }
-#define REPLAY_QQQQBB(cname) \
-    if (strcmp(name, #cname) == 0) { \
-        XLOPER12 *(*function)(XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, double, double) = NULL; \
-        memcpy(&function, &found, sizeof function); \
-        return function(&args[0], &args[1], &args[2], &args[3], args[4].val.num, args[5].val.num); \
-    }
-#define REPLAY_QQQQQBB(cname) \
-    if (strcmp(name, #cname) == 0) { \
-        XLOPER12 *(*function)(XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, double, double) = NULL; \
-        memcpy(&function, &found, sizeof function); \
-        return function(&args[0], &args[1], &args[2], &args[3], &args[4], args[5].val.num, args[6].val.num); \
-    }
-#define REPLAY_QQQQQQQ(cname) \
-    if (strcmp(name, #cname) == 0) { \
-        XLOPER12 *(*function)(XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *) = NULL; \
-        memcpy(&function, &found, sizeof function); \
-        return function(&args[0], &args[1], &args[2], &args[3], &args[4], &args[5], &args[6]); \
-    }
-
+/* Exact signatures are necessary on the Windows x64 ABI. */
+static XLOPER12 *dispatch_B(FARPROC found, XLOPER12 *args)
+{
+    XLOPER12 *(*function)(double) = NULL;
+    memcpy((void *)&function, (const void *)&found, sizeof function);
+    return function(args[0].val.num);
+}
+static XLOPER12 *dispatch_BB(FARPROC found, XLOPER12 *args)
+{
+    XLOPER12 *(*function)(double, double) = NULL;
+    memcpy((void *)&function, (const void *)&found, sizeof function);
+    return function(args[0].val.num, args[1].val.num);
+}
+static XLOPER12 *dispatch_BBB(FARPROC found, XLOPER12 *args)
+{
+    XLOPER12 *(*function)(double, double, double) = NULL;
+    memcpy((void *)&function, (const void *)&found, sizeof function);
+    return function(args[0].val.num, args[1].val.num, args[2].val.num);
+}
+static XLOPER12 *dispatch_BBBB(FARPROC found, XLOPER12 *args)
+{
+    XLOPER12 *(*function)(double, double, double, double) = NULL;
+    memcpy((void *)&function, (const void *)&found, sizeof function);
+    return function(args[0].val.num, args[1].val.num, args[2].val.num, args[3].val.num);
+}
+static XLOPER12 *dispatch_BBBBB(FARPROC found, XLOPER12 *args)
+{
+    XLOPER12 *(*function)(double, double, double, double, double) = NULL;
+    memcpy((void *)&function, (const void *)&found, sizeof function);
+    return function(args[0].val.num, args[1].val.num, args[2].val.num, args[3].val.num, args[4].val.num);
+}
+static XLOPER12 *dispatch_Q(FARPROC found, XLOPER12 *args)
+{
+    XLOPER12 *(*function)(XLOPER12 *) = NULL;
+    memcpy((void *)&function, (const void *)&found, sizeof function);
+    return function(&args[0]);
+}
+static XLOPER12 *dispatch_QB(FARPROC found, XLOPER12 *args)
+{
+    XLOPER12 *(*function)(XLOPER12 *, double) = NULL;
+    memcpy((void *)&function, (const void *)&found, sizeof function);
+    return function(&args[0], args[1].val.num);
+}
+static XLOPER12 *dispatch_QBBB(FARPROC found, XLOPER12 *args)
+{
+    XLOPER12 *(*function)(XLOPER12 *, double, double, double) = NULL;
+    memcpy((void *)&function, (const void *)&found, sizeof function);
+    return function(&args[0], args[1].val.num, args[2].val.num, args[3].val.num);
+}
+static XLOPER12 *dispatch_QBQBB(FARPROC found, XLOPER12 *args)
+{
+    XLOPER12 *(*function)(XLOPER12 *, double, XLOPER12 *, double, double) = NULL;
+    memcpy((void *)&function, (const void *)&found, sizeof function);
+    return function(&args[0], args[1].val.num, &args[2], args[3].val.num, args[4].val.num);
+}
+static XLOPER12 *dispatch_QBQBBB(FARPROC found, XLOPER12 *args)
+{
+    XLOPER12 *(*function)(XLOPER12 *, double, XLOPER12 *, double, double, double) = NULL;
+    memcpy((void *)&function, (const void *)&found, sizeof function);
+    return function(&args[0], args[1].val.num, &args[2], args[3].val.num, args[4].val.num, args[5].val.num);
+}
+static XLOPER12 *dispatch_QQ(FARPROC found, XLOPER12 *args)
+{
+    XLOPER12 *(*function)(XLOPER12 *, XLOPER12 *) = NULL;
+    memcpy((void *)&function, (const void *)&found, sizeof function);
+    return function(&args[0], &args[1]);
+}
+static XLOPER12 *dispatch_QQB(FARPROC found, XLOPER12 *args)
+{
+    XLOPER12 *(*function)(XLOPER12 *, XLOPER12 *, double) = NULL;
+    memcpy((void *)&function, (const void *)&found, sizeof function);
+    return function(&args[0], &args[1], args[2].val.num);
+}
+static XLOPER12 *dispatch_QQBBBB(FARPROC found, XLOPER12 *args)
+{
+    XLOPER12 *(*function)(XLOPER12 *, XLOPER12 *, double, double, double, double) = NULL;
+    memcpy((void *)&function, (const void *)&found, sizeof function);
+    return function(&args[0], &args[1], args[2].val.num, args[3].val.num, args[4].val.num, args[5].val.num);
+}
+static XLOPER12 *dispatch_QQBQBBB(FARPROC found, XLOPER12 *args)
+{
+    XLOPER12 *(*function)(XLOPER12 *, XLOPER12 *, double, XLOPER12 *, double, double, double) = NULL;
+    memcpy((void *)&function, (const void *)&found, sizeof function);
+    return function(&args[0], &args[1], args[2].val.num, &args[3], args[4].val.num, args[5].val.num, args[6].val.num);
+}
+static XLOPER12 *dispatch_QQQB(FARPROC found, XLOPER12 *args)
+{
+    XLOPER12 *(*function)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double) = NULL;
+    memcpy((void *)&function, (const void *)&found, sizeof function);
+    return function(&args[0], &args[1], &args[2], args[3].val.num);
+}
+static XLOPER12 *dispatch_QQQBB(FARPROC found, XLOPER12 *args)
+{
+    XLOPER12 *(*function)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double, double) = NULL;
+    memcpy((void *)&function, (const void *)&found, sizeof function);
+    return function(&args[0], &args[1], &args[2], args[3].val.num, args[4].val.num);
+}
+static XLOPER12 *dispatch_QQQBBB(FARPROC found, XLOPER12 *args)
+{
+    XLOPER12 *(*function)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double, double, double) = NULL;
+    memcpy((void *)&function, (const void *)&found, sizeof function);
+    return function(&args[0], &args[1], &args[2], args[3].val.num, args[4].val.num, args[5].val.num);
+}
+static XLOPER12 *dispatch_QQQQB(FARPROC found, XLOPER12 *args)
+{
+    XLOPER12 *(*function)(XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, double) = NULL;
+    memcpy((void *)&function, (const void *)&found, sizeof function);
+    return function(&args[0], &args[1], &args[2], &args[3], args[4].val.num);
+}
+static XLOPER12 *dispatch_QQQQBB(FARPROC found, XLOPER12 *args)
+{
+    XLOPER12 *(*function)(XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, double, double) = NULL;
+    memcpy((void *)&function, (const void *)&found, sizeof function);
+    return function(&args[0], &args[1], &args[2], &args[3], args[4].val.num, args[5].val.num);
+}
+static XLOPER12 *dispatch_QQQQQBB(FARPROC found, XLOPER12 *args)
+{
+    XLOPER12 *(*function)(XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, double, double) = NULL;
+    memcpy((void *)&function, (const void *)&found, sizeof function);
+    return function(&args[0], &args[1], &args[2], &args[3], &args[4], args[5].val.num, args[6].val.num);
+}
+static XLOPER12 *dispatch_QQQQQQQ(FARPROC found, XLOPER12 *args)
+{
+    XLOPER12 *(*function)(XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *) = NULL;
+    memcpy((void *)&function, (const void *)&found, sizeof function);
+    return function(&args[0], &args[1], &args[2], &args[3], &args[4], &args[5], &args[6]);
+}
+typedef XLOPER12 *(*replay_dispatch)(FARPROC, XLOPER12 *);
+static const replay_dispatch g_dispatch[] = {
+#define XLL_UDF(shape, cname, id, types, names, help, ahelp, ctype) dispatch_##shape,
+#include "udf_list.h"
+#undef XLL_UDF
+};
 static XLOPER12 *replay_invoke(HMODULE xll, const char *name, XLOPER12 *args)
 {
     char symbol[MAX_TEXT];
     (void)snprintf(symbol, sizeof symbol, "xll_%s", name);
     FARPROC found = GetProcAddress(xll, symbol);
     if (found == NULL) { return NULL; }
-#define XLL_UDF(shape, cname, id, types, names, help, ahelp, ctype) REPLAY_##shape(cname)
-#include "udf_list.h"
-#undef XLL_UDF
+    for (size_t row = 0; row < ROW_TOTAL; row++) {
+        if (strcmp(name, g_expected[row].cname) == 0) { return g_dispatch[row](found, args); }
+    }
     return NULL;
 }
 
@@ -229,7 +234,7 @@ static int replay_text(const char *text)
     size_t len = strlen(text);
     if (len % 2 != 0 || len / 2 >= sizeof decoded) { return -1; }
     for (size_t i = 0; i < len / 2; i++) {
-        char pair[3] = {text[2 * i], text[2 * i + 1], 0};
+        const char pair[3] = {text[2 * i], text[2 * i + 1], 0};
         char *end = NULL;
         decoded[i] = (char)strtoul(pair, &end, 16);
         if (end == pair || *end != '\0') { return -1; }
@@ -336,7 +341,11 @@ static bool replay_compare(const XLOPER12 *got, char *text, int status, bool dps
             double want = 0.0;
             if (!replay_hex(replay_field(&cursor, ','), &want)) { return false; }
             const XLOPER12 *cell = multi ? &got->val.array.lparray[row * cols + col] : got;
-            if (!is_number_bits(cell, want)) { return false; }
+            if (!is_number_bits(cell, want)) {
+                static size_t shown = 0;
+                if (shown++ < 10) { printf("bits difference row %llu column %llu: %016llx != %016llx\n", (unsigned long long)row, (unsigned long long)col, (unsigned long long)bits(cell->val.num), (unsigned long long)bits(want)); }
+                return false;
+            }
         }
     }
     return cursor == NULL;
@@ -382,7 +391,7 @@ static void check_replay(HMODULE xll, const char *path)
         if (strncmp(line, "R\t", 2) != 0) { differences++; continue; }
         lines++;
         if (!replay_line(xll, line, &skipped, &wide)) {
-            differences++; if (differences <= 10) { printf("replay difference at R line %llu\n", (unsigned long long)lines); }
+            differences++; if (differences <= 10) { printf("replay difference at R line %llu (%s)\n", (unsigned long long)lines, line); }
         }
     }
     check(!ferror(file) && ended && lines != 0, "replay: END count and complete input");
