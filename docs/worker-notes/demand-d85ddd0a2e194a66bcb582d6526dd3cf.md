@@ -7,3 +7,4 @@ The base has four UDFs and no replay. The CodeGraph index is empty; use the name
 - 2026-12-29T17:58:57Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: docs/worker-notes/demand-d85ddd0a2e194a66bcb582d6526dd3cf.md, excel-xll/tests/harness.c, excel-xll/tests/replay.c.
 All 49 wrappers are written. Initial link used incomplete native libraries; use Rust native-static-libs output next.
 Strict syntax checks pass. The first full gate stops at lint exception counts; preserve existing exception forms and adjust replay integration.
+The focused harness passes 334 checks and registers all 49 UDFs. Fixture replay and independent numeric cases are next.
