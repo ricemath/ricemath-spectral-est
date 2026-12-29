@@ -34,7 +34,6 @@ Results below use 12 significant digits. A semicolon separates output rows.
 Enter each formula in a cell. The next line shows its result.
 Leave cells next to an array result empty so that the result can spill.
 
-<!-- expected output of the XLL harness example -->
 ```text
 =SPECTRALEST.COHERENT_GAIN({0.5,1,1,0.5})
 PENDING
@@ -43,6 +42,16 @@ PENDING
 =SPECTRALEST.DRW_COVARIANCE(1,1,3)
 PENDING
 =SPECTRALEST.FALSE_ALARM_PROBABILITY(-1,20,1,1)
+PENDING
+```
+
+The harness prints these four result lines:
+
+<!-- expected output of the XLL harness example -->
+```text
+PENDING
+PENDING
+PENDING
 PENDING
 ```
 

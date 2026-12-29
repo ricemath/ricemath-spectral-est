@@ -8,3 +8,4 @@ The first focused build could not run because no XLL build output exists yet. St
 Wrote the full user page, the single README bullet and the explicitly authorised changelog entry. Examples use the existing C harness inputs; their output will come from exported XLL calls.
 A temporary sandbox directory disappeared during tests and blocked new commands. Restored that temporary directory; command execution works again. No repository workaround was needed.
 Focused Windows compilation and clang-tidy are running. The full gate has passed the C, Python, R, Fortran and COBOL checks so far.
+Split the document parser into small helpers to meet the XLL complexity lint. Added the exact four-line summary block and its exported-call comparison. The focused link now uses Rust's reported native libraries.

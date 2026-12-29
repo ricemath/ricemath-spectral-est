@@ -104,6 +104,30 @@ static void docs_difference(size_t number, const char *expected, const char *act
     check(false, "document example line differs");
 }
 
+static void docs_summary(HMODULE xll, FILE *file, size_t *number)
+{
+    static const char *const formulas[] = {
+        "=SPECTRALEST.COHERENT_GAIN({0.5,1,1,0.5})",
+        "=SPECTRALEST.FALSE_ALARM_PROBABILITY(0.4,20,1,1)",
+        "=SPECTRALEST.DRW_COVARIANCE(1,1,3)",
+        "=SPECTRALEST.FALSE_ALARM_PROBABILITY(-1,20,1,1)"};
+    char expected[DOC_LINE];
+    check(docs_read_line(file, expected) && strcmp(expected, "```text") == 0, "example marker has a text block");
+    (*number)++;
+    for (size_t i = 0; i < sizeof formulas / sizeof formulas[0]; i++) {
+        char formula[DOC_LINE];
+        char actual[DOC_LINE];
+        (void)snprintf(formula, sizeof formula, "%s", formulas[i]);
+        check(docs_example(xll, formula, actual), "summary calls the exported UDF");
+        puts(actual);
+        check(docs_read_line(file, expected), "summary has four result lines");
+        (*number)++;
+        if (strcmp(expected, actual) != 0) { docs_difference(*number, expected, actual); }
+    }
+    check(docs_read_line(file, expected) && strcmp(expected, "```") == 0, "summary text block ends after four lines");
+    (*number)++;
+}
+
 static void check_docs(HMODULE xll)
 {
     FILE *file = fopen("docs/excel-xll.md", "rb");
@@ -112,9 +136,13 @@ static void check_docs(HMODULE xll)
     bool named[MAX_CALLS] = {false};
     size_t number = 0;
     size_t examples = 0;
+    bool summary = false;
     char line[DOC_LINE];
     while (docs_read_line(file, line)) {
         number++;
+        if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
+            docs_summary(xll, file, &number); summary = true; continue;
+        }
         for (int row = 0; row < g_call_total && row < MAX_CALLS; row++) {
             char heading[MAX_TEXT];
             (void)snprintf(heading, sizeof heading, "### `%s`", g_calls[row].name);
@@ -127,6 +155,7 @@ static void check_docs(HMODULE xll)
         number++; examples++;
         if (strcmp(line, actual) != 0) { docs_difference(number, line, actual); }
     }
+    check(summary, "document has the checked summary marker");
     check(!ferror(file), "document reads without an error");
     check(examples >= ROW_TOTAL + 4, "every UDF and quick start have checked examples");
     for (int row = 0; row < g_call_total && row < MAX_CALLS; row++) { check(named[row], g_calls[row].name); }
