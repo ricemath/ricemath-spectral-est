@@ -13,3 +13,4 @@ Replay now parses the results protocol and calls registered exports through exac
 - 2026-12-29T18:06:05Z launcher: no commit for 60 s; 702 s elapsed. Files changed so far: docs/worker-notes/demand-d85ddd0a2e194a66bcb582d6526dd3cf.md, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/tests/harness.c, excel-xll/tests/replay.c, tools/lint/baseline.txt.
 Direct C comparisons expose ISTFT and periodogram input-layout requirements and a Welch uncertainty scratch-size error. Fix these before rerunning.
 Fixed one-sided STFT and ISTFT dimensions and Welch uncertainty scratch allocation. Direct C cases cover all 49 public UDFs.
+All 49 direct cases and 160 replay rows pass. Rerun the gate with npm_config_cache in target because the default cache is read-only.

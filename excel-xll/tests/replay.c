@@ -1092,8 +1092,39 @@ static void check_case_welch_u(HMODULE xll)
     reference_compare(replay_invoke(xll, "welch_u", args), want, 3, 4, "C bits: welch_u");
 }
 
+static void check_protocol_edges(HMODULE xll)
+{
+    double value = 0.0;
+    check(!replay_hex("-", &value), "replay: a dash is none, never hexadecimal");
+    replay_args parsed = {0};
+    char wide[] = "i9007199254740993";
+    check(replay_parse(wide, &parsed) && parsed.wide, "replay: exact integer skip above 2^53");
+    char exact[] = "i9007199254740992"; memset(&parsed, 0, sizeof parsed);
+    check(replay_parse(exact, &parsed) && !parsed.wide, "replay: 2^53 is representable");
+    char error_line[256]; size_t skipped = 0; size_t wide_count = 0;
+    (void)snprintf(error_line, sizeof error_line, "R\tf64\t0\tkaiser:invalid\t%016llx,i0\t-\t2\tlength", (unsigned long long)bits(0.0));
+    check(replay_line(xll, error_line, &skipped, &wide_count), "replay: mapped C length error with no result");
+    XLOPER12 error = {0}; error.xltype = xltypeErr; error.val.err = xlerrValue;
+    char none[] = "-";
+    check(replay_compare(&error, none, RM_OVERFLOW, false), "replay: overflow status maps to VALUE");
+    XLOPER12 args[7] = {0};
+    for (size_t i = 0; i < 7; i++) { args[i].xltype = xltypeNum; }
+    args[0].val.num = 1.5; args[1].val.num = 1024; args[2].val.num = 1024;
+    check(is_error(replay_invoke(xll, "dpss", args), xlerrNum), "result over 1048576 cells gives NUM before work");
+    args[0].val.num = 1; args[1].val.num = 1; args[2].val.num = 1048577;
+    check(is_error(replay_invoke(xll, "cosine_window", args), xlerrNum), "window over cell limit gives NUM");
+    args[0].val.num = 4294967296.0; args[2].val.num = 8;
+    check(is_error(replay_invoke(xll, "cosine_window", args), xlerrNum), "enum conversion never wraps");
+    args[0].val.num = 1; args[2].val.num = 8.5;
+    check(is_error(replay_invoke(xll, "cosine_window", args), xlerrNum), "fractional dimensions give NUM");
+    XLOPER12 cells[4] = {0}; reference_range(&args[0], cells, g_window, 4);
+    args[0].val.array.rows = 2; args[0].val.array.columns = 2;
+    check(is_number_bits(replay_invoke(xll, "coherent_gain", args), 1.0), "two-dimensional ranges load row by row");
+}
+
 static void check_all_cases(HMODULE xll)
 {
+    check_protocol_edges(xll);
 #define XLL_UDF(shape, cname, id, types, names, help, ahelp, ctype) check_case_##cname(xll);
 #include "udf_list.h"
 #undef XLL_UDF
