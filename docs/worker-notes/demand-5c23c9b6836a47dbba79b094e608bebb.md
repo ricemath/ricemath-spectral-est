@@ -31,3 +31,4 @@ The final run is progressing through the cached language checks. All three docum
 Checked function-guide link anchors and used the guide page for names that have no separate anchor. The page checker passes. The final gate run continues through the Rust checks.
 All implementation work remains complete. The full gate is still running; its Rust result and replay tests have shown no failures.
 The full run has passed Rust replay and documentation tests and is testing the packaged crate outside the workspace. No code changes were made during this wait.
+The package isolation check passes all 275 tests with TMPDIR=/tmp. The no_std checks also pass. The full gate has moved to language binding checks.
