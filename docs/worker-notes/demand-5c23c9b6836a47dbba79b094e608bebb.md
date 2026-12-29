@@ -17,3 +17,4 @@ Negative tests pass: changed summary result gives exit 1 and names line 52; miss
 Verified the README with its git diff: exactly one added bullet and no removed lines. Corrected local links in copied plain-word descriptions to point to the function guide. The complete gate continues through the remaining bindings.
 Expanded result-column descriptions for array functions. Checked damped-random-walk units against src/drw.rs and stated the day-based density units. No numeric example output changed.
 The final page passes its checker and the current Wine harness. Diff whitespace and lint baseline checks pass. The full gate has passed C# build, format and replay and is checking its package.
+The complete gate stopped because npm's default cache is read-only in this checkout. Restarted tools/gate.sh with npm_config_cache and TMPDIR under target/. The XLL and document checks pass; no gate source change is needed for the cache path.
