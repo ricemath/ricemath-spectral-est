@@ -3,6 +3,7 @@ enum { DOC_LINE = 16384, DOC_ARGS = 7, DOC_CELLS = 512 };
 
 static bool docs_read_line(FILE *file, char *line)
 {
+    if (ferror(file) || feof(file)) { return false; }
     if (fgets(line, DOC_LINE, file) == NULL) { return false; }
     const size_t end = strcspn(line, "\r\n");
     if (end >= DOC_LINE) { return false; }
