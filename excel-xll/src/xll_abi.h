@@ -3,6 +3,7 @@
  * 64-bit Windows only: the layout below is the 64-bit layout. */
 #ifndef XLL_ABI_H
 #define XLL_ABI_H
+#include <stddef.h>
 #include <stdint.h>
 
 #if !defined(_WIN64)
