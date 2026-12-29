@@ -10,3 +10,4 @@ A temporary sandbox directory disappeared during tests and blocked new commands.
 Focused Windows compilation and clang-tidy are running. The full gate has passed the C, Python, R, Fortran and COBOL checks so far.
 Split the document parser into small helpers to meet the XLL complexity lint. Added the exact four-line summary block and its exported-call comparison. The focused link now uses Rust's reported native libraries.
 Fixed the analyzer's stream-state finding without an exception. The full gate has passed Rust tests, including wrapper tests. Waiting for its Cargo lock before collecting example output.
+The first document run failed on placeholder result lines and printed expected and actual values. The XLL registers 49 functions, so corrected the page and changelog count to 49. No fixture value was changed.
