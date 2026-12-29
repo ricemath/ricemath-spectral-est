@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Document the Excel XLL, its unsigned install steps and all 50 functions. Check the page examples through the exported UDFs in the Wine harness.
+- Document the Excel XLL, its unsigned install steps and all 49 functions. Check the page examples through the exported UDFs in the Wine harness.
 
 - Run `CARGO_NET_OFFLINE=true cargo check --manifest-path /tmp/spectralest-no-default-check/Cargo.toml --target thumbv7em-none-eabihf`; the external path-dependent crate used `default-features = false`.
 

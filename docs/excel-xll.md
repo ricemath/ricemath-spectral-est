@@ -36,23 +36,23 @@ Leave cells next to an array result empty so that the result can spill.
 
 ```text
 =SPECTRALEST.COHERENT_GAIN({0.5,1,1,0.5})
-PENDING
+0.75
 =SPECTRALEST.FALSE_ALARM_PROBABILITY(0.4,20,1,1)
-PENDING
+0.013010249592
 =SPECTRALEST.DRW_COVARIANCE(1,1,3)
-PENDING
+0.716531310574
 =SPECTRALEST.FALSE_ALARM_PROBABILITY(-1,20,1,1)
-PENDING
+#NUM!
 ```
 
 The harness prints these four result lines:
 
 <!-- expected output of the XLL harness example -->
 ```text
-PENDING
-PENDING
-PENDING
-PENDING
+0.75
+0.013010249592
+0.716531310574
+#NUM!
 ```
 
 ## Functions
@@ -142,7 +142,7 @@ Use the numeric enum values in XLL calls.
 
 ```text
 =SPECTRALEST.ANALYTIC_SIGNAL({1,2,4,2,0,1,3,2})
-PENDING
+1, -0.103553390593; 2, -1.5; 4, 0.103553390593; 2, 2.20710678119; 0, 0.603553390593; 1, -1.5; 3, -0.603553390593; 2, 0.792893218813
 ```
 
 **Method:** Calls `rm_spectralest_analytic_signal` in the C library. See the [analytic_signal method](pages/functions.md#analytic_signal) for the rule and its limits.
@@ -168,7 +168,7 @@ PENDING
 
 ```text
 =SPECTRALEST.ANALYTIC_SIGNAL_U({1,2,4,2,0,1,3,2},{.1,.1,.1,.1,.1,.1,.1,.1})
-PENDING
+1, -0.103553390593, 0.01, 0.0075, 0; 2, -1.5, 0.01, 0.0075, 0; 4, 0.103553390593, 0.01, 0.0075, 0; 2, 2.20710678119, 0.01, 0.0075, 0; 0, 0.603553390593, 0.01, 0.0075, 0; 1, -1.5, 0.01, 0.0075, 0; 3, -0.603553390593, 0.01, 0.0075, 0; 2, 0.792893218813, 0.01, 0.0075, 0
 ```
 
 **Method:** Calls `rm_spectralest_analytic_signal_u` in the C library. See the [analytic_signal method](pages/functions.md#analytic_signal) for the rule and its limits.
@@ -197,7 +197,7 @@ PENDING
 
 ```text
 =SPECTRALEST.BENDING_POWER_LAW(0.1,1,0.2,1,2)
-PENDING
+1.33333333333
 ```
 
 **Method:** Calls `rm_spectralest_bending_power_law` in the C library. See the [bending_power_law method](pages/functions.md#bending_power_law) for the rule and its limits.
@@ -226,7 +226,7 @@ PENDING
 
 ```text
 =SPECTRALEST.BROKEN_POWER_LAW(0.1,1,0.2,1,2)
-PENDING
+2
 ```
 
 **Method:** Calls `rm_spectralest_broken_power_law` in the C library. See the [broken_power_law method](pages/functions.md#broken_power_law) for the rule and its limits.
@@ -257,7 +257,7 @@ PENDING
 
 ```text
 =SPECTRALEST.COHERENCE({1,2,4,2,0,1,3,2},{1,2,4,2,0,1,3,2},8,{1,1,1,1},2,0,0)
-PENDING
+1; 1; 1
 ```
 
 **Method:** Calls `rm_spectralest_coherence` in the C library. See the [coherence method](pages/functions.md#coherence) for the rule and its limits.
@@ -282,7 +282,7 @@ PENDING
 
 ```text
 =SPECTRALEST.COHERENT_GAIN({1,1,1,1})
-PENDING
+1
 ```
 
 **Method:** Calls `rm_spectralest_coherent_gain` in the C library. See the [coherent_gain method](pages/functions.md#coherent_gain) for the rule and its limits.
@@ -308,7 +308,7 @@ PENDING
 
 ```text
 =SPECTRALEST.CORRELATION_INTERVAL(0.5,10)
-PENDING
+0.294049572702, 0.24173842125
 ```
 
 **Method:** Calls `rm_spectralest_correlation_interval` in the C library. See the [correlation_interval method](pages/functions.md#correlation_interval) for the rule and its limits.
@@ -335,7 +335,7 @@ PENDING
 
 ```text
 =SPECTRALEST.COSINE_WINDOW(1,1,8)
-PENDING
+0; 0.146446609407; 0.5; 0.853553390593; 1; 0.853553390593; 0.5; 0.146446609407
 ```
 
 **Method:** Calls `rm_spectralest_cosine_window` in the C library. See the [cosine_window method](pages/functions.md#cosine_window) for the rule and its limits.
@@ -366,7 +366,7 @@ PENDING
 
 ```text
 =SPECTRALEST.CROSS_SPECTRUM({1,2,4,2,0,1,3,2},{1,2,4,2,0,1,3,2},8,{1,1,1,1},2,0,0)
-PENDING
+1.72916666667, 0; 0.75, 0; 0.0208333333333, 0
 ```
 
 **Method:** Calls `rm_spectralest_cross_spectrum` in the C library. See the [cross_spectrum method](pages/functions.md#cross_spectrum) for the rule and its limits.
@@ -391,7 +391,7 @@ PENDING
 
 ```text
 =SPECTRALEST.CROSS_SPECTRUM_SCRATCH_LEN(8)
-PENDING
+16
 ```
 
 **Method:** Calls `rm_spectralest_cross_spectrum_scratch_len` in the C library. See the [cross_spectrum_scratch_len method](pages/functions.md#cross_spectrum_scratch_len) for the rule and its limits.
@@ -422,7 +422,7 @@ PENDING
 
 ```text
 =SPECTRALEST.DISCRETE_CORRELATION({0,1,2,3,4,5,6,7},{1,2,4,2,0,1,3,2},{.1,.1,.1,.1,.1,.1,.1,.1},{0,1,2,3,4,5,6,7},{1,2,4,2,0,1,3,2},{.1,.1,.1,.1,.1,.1,.1,.1},{0,2,4,9})
-PENDING
+0.585919407133, 0.28027837112, 15; -0.704240178534, 0.295350169131, 11; 0.298749421028, 0.227098669238, 10
 ```
 
 **Method:** Calls `rm_spectralest_discrete_correlation` in the C library. See the [discrete_correlation method](pages/functions.md#discrete_correlation) for the rule and its limits.
@@ -449,7 +449,7 @@ PENDING
 
 ```text
 =SPECTRALEST.DPSS(1.5,2,8)
-PENDING
+0.0898043864679, 0.23795988941, 0.406490148984, 0.519688389308, 0.519688389308, 0.406490148984, 0.23795988941, 0.0898043864679, 0.999300549216; 0.283114377619, 0.452130381669, 0.429066825778, 0.176991599162, -0.176991599162, -0.429066825778, -0.452130381669, -0.283114377619, 0.974565685216
 ```
 
 **Method:** Calls `rm_spectralest_dpss` in the C library. See the [dpss method](pages/functions.md#dpss) for the rule and its limits.
@@ -476,7 +476,7 @@ PENDING
 
 ```text
 =SPECTRALEST.DRW_COVARIANCE(1,1,3)
-PENDING
+0.716531310574
 ```
 
 **Method:** Calls `rm_spectralest_drw_covariance` in the C library. See the [drw_covariance method](pages/functions.md#drw_covariance) for the rule and its limits.
@@ -505,7 +505,7 @@ PENDING
 
 ```text
 =SPECTRALEST.DRW_COVARIANCE_U(1,1,3,0.1,0.1)
-PENDING
+0.716531310574, 0.143527243375
 ```
 
 **Method:** Calls `rm_spectralest_drw_covariance_u` in the C library. See the [drw_covariance method](pages/functions.md#drw_covariance) for the rule and its limits.
@@ -534,7 +534,7 @@ PENDING
 
 ```text
 =SPECTRALEST.DRW_FIT_MEAN({0,1,2,3,4,5,6,7},{1,2,4,2,0,1,3,2},{.1,.1,.1,.1,.1,.1,.1,.1},1,3)
-PENDING
+1.73581051737, 0.682367365043, -19.5213860413
 ```
 
 **Method:** Calls `rm_spectralest_drw_fit_mean` in the C library. See the [drw_fit_mean method](pages/functions.md#drw_fit_mean) for the rule and its limits.
@@ -560,7 +560,7 @@ PENDING
 
 ```text
 =SPECTRALEST.DRW_FROM_DRIVING_AMPLITUDE(1,3)
-PENDING
+1.22474487139, 3
 ```
 
 **Method:** Calls `rm_spectralest_drw_from_driving_amplitude` in the C library. See the [drw_from_driving_amplitude method](pages/functions.md#drw_from_driving_amplitude) for the rule and its limits.
@@ -586,7 +586,7 @@ PENDING
 
 ```text
 =SPECTRALEST.DRW_FROM_SF_INFINITY(1,3)
-PENDING
+0.707106781187, 3
 ```
 
 **Method:** Calls `rm_spectralest_drw_from_sf_infinity` in the C library. See the [drw_from_sf_infinity method](pages/functions.md#drw_from_sf_infinity) for the rule and its limits.
@@ -616,7 +616,7 @@ PENDING
 
 ```text
 =SPECTRALEST.DRW_LOG_LIKELIHOOD({0,1,2,3,4,5,6,7},{1,2,4,2,0,1,3,2},{.1,.1,.1,.1,.1,.1,.1,.1},0,1,3)
-PENDING
+-22.7568617169
 ```
 
 **Method:** Calls `rm_spectralest_drw_log_likelihood` in the C library. See the [drw_log_likelihood method](pages/functions.md#drw_log_likelihood) for the rule and its limits.
@@ -643,7 +643,7 @@ PENDING
 
 ```text
 =SPECTRALEST.DRW_POWER(0.1,1,3)
-PENDING
+2.6355915289
 ```
 
 **Method:** Calls `rm_spectralest_drw_power` in the C library. See the [drw_power method](pages/functions.md#drw_power) for the rule and its limits.
@@ -672,7 +672,7 @@ PENDING
 
 ```text
 =SPECTRALEST.DRW_POWER_U(0.1,1,3,0.1,0.1)
-PENDING
+2.6355915289, 0.52941522302
 ```
 
 **Method:** Calls `rm_spectralest_drw_power_u` in the C library. See the [drw_power method](pages/functions.md#drw_power) for the rule and its limits.
@@ -702,7 +702,7 @@ PENDING
 
 ```text
 =SPECTRALEST.DRW_SIMULATE({0,1,2,3,4,5,6,7},{.1,.1,.1,.1,.1,.1,.1,.1},0,1,3,42)
-PENDING
+0.325531129069; 1.55820791604; 0.145877154854; -0.541101145795; -1.97274833668; -1.24423528606; -1.09580231293; -0.843340798694
 ```
 
 **Method:** Calls `rm_spectralest_drw_simulate` in the C library. See the [drw_simulate method](pages/functions.md#drw_simulate) for the rule and its limits.
@@ -729,7 +729,7 @@ PENDING
 
 ```text
 =SPECTRALEST.DRW_STRUCTURE_FUNCTION(1,1,3)
-PENDING
+0.752952441295
 ```
 
 **Method:** Calls `rm_spectralest_drw_structure_function` in the C library. See the [drw_structure_function method](pages/functions.md#drw_structure_function) for the rule and its limits.
@@ -758,7 +758,7 @@ PENDING
 
 ```text
 =SPECTRALEST.DRW_STRUCTURE_FUNCTION_U(1,1,3,0.1,0.1)
-PENDING
+0.752952441295, 0.0760340447369
 ```
 
 **Method:** Calls `rm_spectralest_drw_structure_function_u` in the C library. See the [drw_structure_function method](pages/functions.md#drw_structure_function) for the rule and its limits.
@@ -784,7 +784,7 @@ PENDING
 
 ```text
 =SPECTRALEST.EXCESS_VARIANCE({1,2,4,2,0,1,3,2},{.1,.1,.1,.1,.1,.1,.1,.1})
-PENDING
+1.875, 1.55357142857, 0.01, 1.54357142857, 0.43906031746, 0.0250292640011, 0.662616267126, 0.018886695998
 ```
 
 **Method:** Calls `rm_spectralest_excess_variance` in the C library. See the [excess_variance method](pages/functions.md#excess_variance) for the rule and its limits.
@@ -812,7 +812,7 @@ PENDING
 
 ```text
 =SPECTRALEST.FALSE_ALARM_PROBABILITY(0.4,20,1,1)
-PENDING
+0.013010249592
 ```
 
 **Method:** Calls `rm_spectralest_false_alarm_probability` in the C library. See the [false_alarm_probability method](pages/functions.md#false_alarm_probability) for the rule and its limits.
@@ -839,7 +839,7 @@ PENDING
 
 ```text
 =SPECTRALEST.FAST_SCRATCH_LEN(2,1,1)
-PENDING
+140
 ```
 
 **Method:** Calls `rm_spectralest_fast_scratch_len` in the C library. See the [fast_scratch_len method](pages/functions.md#fast_scratch_len) for the rule and its limits.
@@ -870,7 +870,7 @@ PENDING
 
 ```text
 =SPECTRALEST.INTERPOLATED_CROSS_CORRELATION({0,1,2,3,4,5,6,7},{1,2,4,2,0,1,3,2},{0,1,2,3,4,5,6,7},{1,2,4,2,0,1,3,2},{0,1},2,3)
-PENDING
+1, 8; 0.0959714869937, 7
 ```
 
 **Method:** Calls `rm_spectralest_interpolated_cross_correlation` in the C library. See the [interpolated_cross_correlation method](pages/functions.md#interpolated_cross_correlation) for the rule and its limits.
@@ -897,7 +897,7 @@ PENDING
 
 ```text
 =SPECTRALEST.ISTFT({1,0;0,1;-1,0;0,-1;1,0;0,1},{1,1,1,1},2)
-PENDING
+0; 0; 0.25; 0.5; -0.5; 0
 ```
 
 **Method:** Calls `rm_spectralest_istft` in the C library. See the [istft method](pages/functions.md#istft) for the rule and its limits.
@@ -923,7 +923,7 @@ PENDING
 
 ```text
 =SPECTRALEST.KAISER(2,8)
-PENDING
+0.438676279837; 0.681324263016; 0.876839905304; 0.985822506201; 0.985822506201; 0.876839905304; 0.681324263016; 0.438676279837
 ```
 
 **Method:** Calls `rm_spectralest_kaiser` in the C library. See the [kaiser method](pages/functions.md#kaiser) for the rule and its limits.
@@ -953,7 +953,7 @@ PENDING
 
 ```text
 =SPECTRALEST.LOMB_SCARGLE({0,1,2,3,4,5,6,7},{1,2,4,2,0,1,3,2},{.1,.1,.1,.1,.1,.1,.1,.1},{.1,.2,.3},1,1)
-PENDING
+0.0372358632081; 0.746633656144; 0.451842084462
 ```
 
 **Method:** Calls `rm_spectralest_lomb_scargle` in the C library. See the [lomb_scargle method](pages/functions.md#lomb_scargle) for the rule and its limits.
@@ -983,7 +983,7 @@ PENDING
 
 ```text
 =SPECTRALEST.LOMB_SCARGLE_FAST({0,1,2,3,4,5,6,7},{1,2,4,2,0,1,3,2},{.1,.1,.1,.1,.1,.1,.1,.1},{.1,.2,.3},1,1)
-PENDING
+0.0372358632081; 0.746633656144; 0.451842084462
 ```
 
 **Method:** Calls `rm_spectralest_lomb_scargle_fast` in the C library. See the [lomb_scargle_fast method](pages/functions.md#lomb_scargle_fast) for the rule and its limits.
@@ -1013,7 +1013,7 @@ PENDING
 
 ```text
 =SPECTRALEST.LOMB_SCARGLE_U({0,1,2,3,4,5,6,7},{1,2,4,2,0,1,3,2},{.1,.1,.1,.1,.1,.1,.1,.1},{.1,.2,.3},1,1)
-PENDING
+0.0372358632081, 0.0114830175375, 0.285714285714; 0.746633656144, 0.02637810584, 0.285714285714; 0.451842084462, 0.0301829404612, 0.285714285714
 ```
 
 **Method:** Calls `rm_spectralest_lomb_scargle_u` in the C library. See the [lomb_scargle method](pages/functions.md#lomb_scargle) for the rule and its limits.
@@ -1041,7 +1041,7 @@ PENDING
 
 ```text
 =SPECTRALEST.MULTITAPER({1,2,4,2,0,1,3,2},8,1.5,2)
-PENDING
+1.33444062374; 1.54912593588; 0.353400626934; 0.167113330693; 0.01576122238
 ```
 
 **Method:** Calls `rm_spectralest_multitaper` in the C library. See the [multitaper method](pages/functions.md#multitaper) for the rule and its limits.
@@ -1069,7 +1069,7 @@ PENDING
 
 ```text
 =SPECTRALEST.MULTITAPER_ADAPTIVE({1,2,4,2,0,1,3,2},8,1.5,2)
-PENDING
+1.33321666189; 1.5522983911; 0.361996253189; 0.158583242622; 0.0143707092625
 ```
 
 **Method:** Calls `rm_spectralest_multitaper_adaptive` in the C library. See the [multitaper_adaptive method](pages/functions.md#multitaper_adaptive) for the rule and its limits.
@@ -1097,7 +1097,7 @@ PENDING
 
 ```text
 =SPECTRALEST.MULTITAPER_F_TEST({1,2,4,2,0,1,3,2},8,1.5,2)
-PENDING
+25.0148547321; 0.121343224541; 10.8178026713; 0.222029072613; 0.746008425268
 ```
 
 **Method:** Calls `rm_spectralest_multitaper_f_test` in the C library. See the [multitaper_f_test method](pages/functions.md#multitaper_f_test) for the rule and its limits.
@@ -1127,7 +1127,7 @@ PENDING
 
 ```text
 =SPECTRALEST.MULTITAPER_U({1,2,4,2,0,1,3,2},{.1,.1,.1,.1,.1,.1,.1,.1},8,1.5,2,0)
-PENDING
+1.33444062374, 0.0577589954842, 0.00125, 2; 1.54912593588, 0.0519452623621, 0.00125, 4; 0.353400626934, 0.021018670203, 0.00125, 4; 0.167113330693, 0.0156145302224, 0.00125, 4; 0.01576122238, 0.00627718535254, 0.00125, 2
 ```
 
 **Method:** Calls `rm_spectralest_multitaper_u` in the C library. See the [multitaper method](pages/functions.md#multitaper) for the rule and its limits.
@@ -1153,7 +1153,7 @@ PENDING
 
 ```text
 =SPECTRALEST.NAFF({1,0;0,1;-1,0;0,-1;1,0;0,1;-1,0;0,-1},1)
-PENDING
+0.25
 ```
 
 **Method:** Calls `rm_spectralest_naff` in the C library. See the [naff method](pages/functions.md#naff) for the rule and its limits.
@@ -1178,7 +1178,7 @@ PENDING
 
 ```text
 =SPECTRALEST.NOISE_BANDWIDTH({1,1,1,1})
-PENDING
+1
 ```
 
 **Method:** Calls `rm_spectralest_noise_bandwidth` in the C library. See the [noise_bandwidth method](pages/functions.md#noise_bandwidth) for the rule and its limits.
@@ -1207,7 +1207,7 @@ PENDING
 
 ```text
 =SPECTRALEST.PERIODOGRAM({1,2,4,2},8,{1,1,1,1},0,0)
-PENDING
+2.53125; 0.5625; 0.03125
 ```
 
 **Method:** Calls `rm_spectralest_periodogram` in the C library. See the [periodogram method](pages/functions.md#periodogram) for the rule and its limits.
@@ -1236,7 +1236,7 @@ PENDING
 
 ```text
 =SPECTRALEST.POLAR(2,1,0.01,0.01,0)
-PENDING
+2.2360679775, 0.1, 0.463647609001, 0.04472135955
 ```
 
 **Method:** Calls `rm_spectralest_polar` in the C library. See the [polar method](pages/functions.md#polar) for the rule and its limits.
@@ -1263,7 +1263,7 @@ PENDING
 
 ```text
 =SPECTRALEST.STFT({1,2,4,2,0,1,3,2},{1,1,1,1},2)
-PENDING
+9, 0; -3, 0; 1, 0; 7, 0; 4, -1; 1, 0; 6, 0; -3, 1; 0, 0
 ```
 
 **Method:** Calls `rm_spectralest_stft` in the C library. See the [stft method](pages/functions.md#stft) for the rule and its limits.
@@ -1291,7 +1291,7 @@ PENDING
 
 ```text
 =SPECTRALEST.STFT_U({1,2,4,2,0,1,3,2},{.1,.1,.1,.1,.1,.1,.1,.1},{1,1,1,1},2)
-PENDING
+9, 0, 0.04, 0, 0; -3, 0, 0.02, 0.02, 0; 1, 0, 0.04, 0, 0; 7, 0, 0.04, 0, 0; 4, -1, 0.02, 0.02, 0; 1, 0, 0.04, 0, 0; 6, 0, 0.04, 0, 0; -3, 1, 0.02, 0.02, 0; 0, 0, 0.04, 0, 0
 ```
 
 **Method:** Calls `rm_spectralest_stft_u` in the C library. See the [stft method](pages/functions.md#stft) for the rule and its limits.
@@ -1320,7 +1320,7 @@ PENDING
 
 ```text
 =SPECTRALEST.STRUCTURE_FUNCTION({0,1,2,3,4,5,6,7},{1,2,4,2,0,1,3,2},{.1,.1,.1,.1,.1,.1,.1,.1},{0,2,4,9},0)
-PENDING
+2.69428571429, 7; 4.98, 11; 1.28, 10
 ```
 
 **Method:** Calls `rm_spectralest_structure_function` in the C library. See the [structure_function method](pages/functions.md#structure_function) for the rule and its limits.
@@ -1345,7 +1345,7 @@ PENDING
 
 ```text
 =SPECTRALEST.TONE_FREQUENCY({1,0;0,1;-1,0;0,-1;1,0;0,1;-1,0;0,-1})
-PENDING
+0.25
 ```
 
 **Method:** Calls `rm_spectralest_tone_frequency` in the C library. See the [tone_frequency method](pages/functions.md#tone_frequency) for the rule and its limits.
@@ -1371,7 +1371,7 @@ PENDING
 
 ```text
 =SPECTRALEST.TONE_FREQUENCY_U({1,0;0,1;-1,0;0,-1;1,0;0,1;-1,0;0,-1},{.01,.01;.01,.01;.01,.01;.01,.01;.01,.01;.01,.01;.01,.01;.01,.01})
-PENDING
+0.25, 0.000373967386055
 ```
 
 **Method:** Calls `rm_spectralest_tone_frequency_u` in the C library. See the [tone_frequency method](pages/functions.md#tone_frequency) for the rule and its limits.
@@ -1402,7 +1402,7 @@ PENDING
 
 ```text
 =SPECTRALEST.TRANSFER_H1({1,2,4,2,0,1,3,2},{1,2,4,2,0,1,3,2},8,{1,1,1,1},2,0,0)
-PENDING
+1, 0; 1, 0; 1, 0
 ```
 
 **Method:** Calls `rm_spectralest_transfer_h1` in the C library. See the [transfer_h1 method](pages/functions.md#transfer_h1) for the rule and its limits.
@@ -1433,7 +1433,7 @@ PENDING
 
 ```text
 =SPECTRALEST.TRANSFER_H2({1,2,4,2,0,1,3,2},{1,2,4,2,0,1,3,2},8,{1,1,1,1},2,0,0)
-PENDING
+1, 0; 1, 0; 1, 0
 ```
 
 **Method:** Calls `rm_spectralest_transfer_h2` in the C library. See the [transfer_h2 method](pages/functions.md#transfer_h2) for the rule and its limits.
@@ -1463,7 +1463,7 @@ PENDING
 
 ```text
 =SPECTRALEST.WELCH({1,2,4,2,0,1,3,2},8,{1,1,1,1},2,0,0)
-PENDING
+1.72916666667; 0.75; 0.0208333333333
 ```
 
 **Method:** Calls `rm_spectralest_welch` in the C library. See the [welch method](pages/functions.md#welch) for the rule and its limits.
@@ -1494,7 +1494,7 @@ PENDING
 
 ```text
 =SPECTRALEST.WELCH_U({1,2,4,2,0,1,3,2},{.1,.1,.1,.1,.1,.1,.1,.1},8,{1,1,1,1},2,0,0)
-PENDING
+1.72916666667, 0.0685919901381, 0.00125, 2.25; 0.75, 0.0460223375716, 0.0025, 4.5; 0.0208333333333, 0.00721687836487, 0.00125, 2.25
 ```
 
 **Method:** Calls `rm_spectralest_welch_u` in the C library. See the [welch method](pages/functions.md#welch) for the rule and its limits.
@@ -1529,7 +1529,7 @@ Fast Lomb-Scargle uses an approximation. Use the direct function to check a resu
 
 ## Release notes
 
-The XLL is not published. It has 50 registered functions.
+The XLL is not published. It has 49 registered functions.
 This page includes checked calls for all registered functions.
 The add-in is never signed.
 

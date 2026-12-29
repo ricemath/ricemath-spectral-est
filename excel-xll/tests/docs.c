@@ -134,6 +134,8 @@ static void check_docs(HMODULE xll)
     FILE *file = fopen("docs/excel-xll.md", "rb");
     check(file != NULL, "XLL user document opens");
     if (file == NULL) { return; }
+    static const char *const required[] = {"not signed", "never signed", "owner steps", "Properties", "Unblock", "SmartScreen", "public reference", "No Microsoft SDK file"};
+    bool words[sizeof required / sizeof required[0]] = {false};
     bool named[MAX_CALLS] = {false};
     size_t number = 0;
     size_t examples = 0;
@@ -141,6 +143,10 @@ static void check_docs(HMODULE xll)
     char line[DOC_LINE];
     while (docs_read_line(file, line)) {
         number++;
+        check(strstr(line, "TODO") == NULL, "document has no TODO");
+        for (size_t word = 0; word < sizeof required / sizeof required[0]; word++) {
+            words[word] = words[word] || strstr(line, required[word]) != NULL;
+        }
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
             docs_summary(xll, file, &number); summary = true; continue;
         }
@@ -156,6 +162,7 @@ static void check_docs(HMODULE xll)
         number++; examples++;
         if (strcmp(line, actual) != 0) { docs_difference(number, line, actual); }
     }
+    for (size_t word = 0; word < sizeof required / sizeof required[0]; word++) { check(words[word], required[word]); }
     check(summary, "document has the checked summary marker");
     check(!ferror(file), "document reads without an error");
     check(examples >= ROW_TOTAL + 4, "every UDF and quick start have checked examples");
