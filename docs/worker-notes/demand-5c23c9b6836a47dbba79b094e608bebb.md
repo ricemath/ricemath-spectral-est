@@ -25,3 +25,4 @@ No further implementation changes are needed. Waiting for the complete gate reru
 The gate rerun continues with writable cache paths. No new implementation fault has appeared; all focused checks remain green.
 Made malformed or truncated document examples fail with initialized comparison text. This keeps error reporting defined even when a formula cannot be parsed. The final XLL gate step will compile this small robustness fix.
 The full gate rerun is executing the Rust test suite with the writable cache settings. The document parser still passes clang-tidy after the malformed-input fix.
+The rerun stopped at the package test: placing TMPDIR under the workspace makes Cargo find the parent workspace. Restarted with TMPDIR=/tmp and the writable npm cache under target/. This is an execution setting; source files need no workaround.
