@@ -6,9 +6,9 @@ static void check_manifest(HMODULE xll)
     if (file == NULL) { return; }
     char line[4096]; size_t count = 0;
     while (fgets(line, sizeof line, file) != NULL) {
-        char *id = strstr(line, "id");
+        char *id = strstr(line, "\"id\": \"");
         if (id == NULL) { continue; }
-        id += 6; char *end = strchr(id, '\"');
+        id += 7; char *end = strchr(id, '\"');
         if (end == NULL) { check(false, "manifest id closes"); continue; }
         *end = '\0';
         char symbol[MAX_TEXT];
@@ -299,29 +299,35 @@ static bool replay_reorder(const char *name, replay_args *args)
     return true;
 }
 
-static bool replay_compare(const XLOPER12 *got, char *text, int status, bool dpss)
+static bool replay_cell(const XLOPER12 *cell, char **cursor)
 {
-    if (status != RM_OK) { return is_error(got, status == RM_INVALID_INPUT || status == RM_LENGTH ? xlerrNum : xlerrValue); }
-    if (got == NULL) { return false; }
-    const bool multi = got->xltype == xltypeMulti;
-    if (!multi && got->xltype != xltypeNum) { return false; }
-    const size_t rows = multi ? (size_t)got->val.array.rows : 1;
-    const size_t cols = multi ? (size_t)got->val.array.columns : 1;
-    const size_t used = dpss && cols > 0 ? cols - 1 : cols;
+    double want = 0.0;
+    return replay_hex(replay_field(cursor, ','), &want) && is_number_bits(cell, want);
+}
+static bool replay_matrix(const XLOPER12 *got, char *text, bool dpss)
+{
+    const size_t rows = (size_t)got->val.array.rows;
+    const size_t cols = (size_t)got->val.array.columns;
+    if (rows == 0 || cols == 0) { return false; }
+    const size_t used = cols - (dpss ? 1U : 0U);
     char *cursor = text;
     for (size_t row = 0; row < rows; row++) {
         for (size_t col = 0; col < used; col++) {
-            double want = 0.0;
-            if (!replay_hex(replay_field(&cursor, ','), &want)) { return false; }
-            const XLOPER12 *cell = multi ? &got->val.array.lparray[row * cols + col] : got;
-            if (!is_number_bits(cell, want)) {
-                static size_t shown = 0;
-                if (shown++ < 10) { printf("bits difference row %llu column %llu: %016llx != %016llx\n", (unsigned long long)row, (unsigned long long)col, (unsigned long long)bits(cell->val.num), (unsigned long long)bits(want)); }
-                return false;
-            }
+            if (!replay_cell(&got->val.array.lparray[row * cols + col], &cursor)) { return false; }
         }
     }
     return cursor == NULL;
+}
+static bool replay_compare(const XLOPER12 *got, char *text, int status, bool dpss)
+{
+    if (status != RM_OK) {
+        const int code = status == RM_INVALID_INPUT || status == RM_LENGTH ? xlerrNum : xlerrValue;
+        return is_error(got, code);
+    }
+    if (got == NULL) { return false; }
+    if (got->xltype == xltypeMulti) { return replay_matrix(got, text, dpss); }
+    char *cursor = text;
+    return replay_cell(got, &cursor) && cursor == NULL;
 }
 
 static bool replay_registered(const char *name)
@@ -345,7 +351,7 @@ static bool replay_line(HMODULE xll, char *line, size_t *skipped, size_t *wide)
     if (args.wide) { (*wide)++; }
     else if (ok && replay_reorder(name, &args)) {
         const XLOPER12 *got = replay_invoke(xll, name, args.values);
-        ok = replay_compare(got, fields[5], atoi(fields[6]), strcmp(name, "dpss") == 0);
+        ok = replay_compare(got, fields[5], (int)strtol(fields[6], NULL, 10), strcmp(name, "dpss") == 0);
     } else { ok = false; }
     for (size_t i = 0; i < args.used; i++) { free(args.owned[i]); }
     return ok;
@@ -359,7 +365,9 @@ static void check_replay(HMODULE xll, const char *path)
     if (line == NULL) { (void)fclose(file); check(false, "replay allocation"); return; }
     size_t lines = 0; size_t skipped = 0; size_t wide = 0; size_t differences = 0; bool ended = false;
     while (fgets(line, 1048576, file) != NULL) {
-        line[strcspn(line, "\r\n")] = '\0';
+        const size_t end = strcspn(line, "\r\n");
+        if (end >= 1048575) { differences++; break; }
+        line[end] = '\0';
         if (strncmp(line, "END ", 4) == 0) { ended = strtoull(line + 4, NULL, 10) == lines; break; }
         if (strncmp(line, "R\t", 2) != 0) { differences++; continue; }
         lines++;
@@ -412,17 +420,10 @@ static void reference_compare(const XLOPER12 *got, const double *want, size_t ro
 }
 static void check_case_analytic_signal(HMODULE xll)
 {
-    rm_analyticsignalargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.x = (rm_view_f64){g_signal, 8};
-    reference_range(&args[0], cells[0], g_signal, 8);
-    a.out = (rm_buffer_complex_f64){out[0].complex, 8, stage[0].complex};
-    a.scratch = (rm_buffer_complex_f64){out[1].complex, 24, stage[1].complex};
-    const int32_t status = rm_spectralest_analytic_signal(a, NULL);
-    check(status == RM_OK, "C valid: analytic_signal");
-    double want[16] = {0};
+    rm_analyticsignalargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    a.x = (rm_view_f64){g_signal, 8}; reference_range(&args[0], cells[0], g_signal, 8); a.out = (rm_buffer_complex_f64){out[0].complex, 8, stage[0].complex};
+    a.scratch = (rm_buffer_complex_f64){out[1].complex, 24, stage[1].complex}; const int32_t status = rm_spectralest_analytic_signal(a, NULL);
+    check(status == RM_OK, "C valid: analytic_signal"); double want[16] = {0};
     for (size_t i = 0; i < 8; i++) {
         want[i * 2 + 0] = a.out.data[i].re;
         want[i * 2 + 1] = a.out.data[i].im;
@@ -432,20 +433,11 @@ static void check_case_analytic_signal(HMODULE xll)
 
 static void check_case_analytic_signal_u(HMODULE xll)
 {
-    rm_analyticsignaluargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.x = (rm_view_f64){g_signal, 8};
-    reference_range(&args[0], cells[0], g_signal, 8);
-    a.std_dev = (rm_view_f64){g_errors, 8};
-    reference_range(&args[1], cells[1], g_errors, 8);
-    a.out = (rm_buffer_complex_f64){out[0].complex, 8, stage[0].complex};
-    a.variance = (rm_buffer_complexvariance_f64){out[1].variance, 8, stage[1].variance};
-    a.scratch = (rm_buffer_complex_f64){out[2].complex, 24, stage[2].complex};
-    const int32_t status = rm_spectralest_analytic_signal_u(a, NULL);
-    check(status == RM_OK, "C valid: analytic_signal_u");
-    double want[40] = {0};
+    rm_analyticsignaluargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    a.x = (rm_view_f64){g_signal, 8}; reference_range(&args[0], cells[0], g_signal, 8); a.std_dev = (rm_view_f64){g_errors, 8}; reference_range(&args[1], cells[1], g_errors, 8);
+    a.out = (rm_buffer_complex_f64){out[0].complex, 8, stage[0].complex}; a.variance = (rm_buffer_complexvariance_f64){out[1].variance, 8, stage[1].variance};
+    a.scratch = (rm_buffer_complex_f64){out[2].complex, 24, stage[2].complex}; const int32_t status = rm_spectralest_analytic_signal_u(a, NULL);
+    check(status == RM_OK, "C valid: analytic_signal_u"); double want[40] = {0};
     for (size_t i = 0; i < 8; i++) {
         want[i * 5 + 0] = a.out.data[i].re;
         want[i * 5 + 1] = a.out.data[i].im;
@@ -458,23 +450,10 @@ static void check_case_analytic_signal_u(HMODULE xll)
 
 static void check_case_bending_power_law(HMODULE xll)
 {
-    rm_powerlawargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    args[0].xltype = xltypeNum; args[0].val.num = 0.1;
-    a.frequency = 0.1;
-    args[1].xltype = xltypeNum; args[1].val.num = 1;
-    a.amplitude = 1;
-    args[2].xltype = xltypeNum; args[2].val.num = 0.2;
-    a.knee_frequency = 0.2;
-    args[3].xltype = xltypeNum; args[3].val.num = 1;
-    a.slope_low = 1;
-    args[4].xltype = xltypeNum; args[4].val.num = 2;
-    a.slope_high = 2;
-    a.out = (rm_buffer_f64){out[0].real, 1, stage[0].real};
-    const int32_t status = rm_spectralest_bending_power_law(a, NULL);
-    check(status == RM_OK, "C valid: bending_power_law");
+    rm_powerlawargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    args[0].xltype = xltypeNum; args[0].val.num = 0.1; a.frequency = 0.1; args[1].xltype = xltypeNum; args[1].val.num = 1; a.amplitude = 1; args[2].xltype = xltypeNum; args[2].val.num = 0.2;
+    a.knee_frequency = 0.2; args[3].xltype = xltypeNum; args[3].val.num = 1; a.slope_low = 1; args[4].xltype = xltypeNum; args[4].val.num = 2; a.slope_high = 2;
+    a.out = (rm_buffer_f64){out[0].real, 1, stage[0].real}; const int32_t status = rm_spectralest_bending_power_law(a, NULL); check(status == RM_OK, "C valid: bending_power_law");
     double want[1] = {0};
     for (size_t i = 0; i < 1; i++) {
         want[i * 1 + 0] = a.out.data[i];
@@ -484,23 +463,10 @@ static void check_case_bending_power_law(HMODULE xll)
 
 static void check_case_broken_power_law(HMODULE xll)
 {
-    rm_powerlawargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    args[0].xltype = xltypeNum; args[0].val.num = 0.1;
-    a.frequency = 0.1;
-    args[1].xltype = xltypeNum; args[1].val.num = 1;
-    a.amplitude = 1;
-    args[2].xltype = xltypeNum; args[2].val.num = 0.2;
-    a.knee_frequency = 0.2;
-    args[3].xltype = xltypeNum; args[3].val.num = 1;
-    a.slope_low = 1;
-    args[4].xltype = xltypeNum; args[4].val.num = 2;
-    a.slope_high = 2;
-    a.out = (rm_buffer_f64){out[0].real, 1, stage[0].real};
-    const int32_t status = rm_spectralest_broken_power_law(a, NULL);
-    check(status == RM_OK, "C valid: broken_power_law");
+    rm_powerlawargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    args[0].xltype = xltypeNum; args[0].val.num = 0.1; a.frequency = 0.1; args[1].xltype = xltypeNum; args[1].val.num = 1; a.amplitude = 1; args[2].xltype = xltypeNum; args[2].val.num = 0.2;
+    a.knee_frequency = 0.2; args[3].xltype = xltypeNum; args[3].val.num = 1; a.slope_low = 1; args[4].xltype = xltypeNum; args[4].val.num = 2; a.slope_high = 2;
+    a.out = (rm_buffer_f64){out[0].real, 1, stage[0].real}; const int32_t status = rm_spectralest_broken_power_law(a, NULL); check(status == RM_OK, "C valid: broken_power_law");
     double want[1] = {0};
     for (size_t i = 0; i < 1; i++) {
         want[i * 1 + 0] = a.out.data[i];
@@ -510,29 +476,12 @@ static void check_case_broken_power_law(HMODULE xll)
 
 static void check_case_coherence(HMODULE xll)
 {
-    rm_coherenceargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.x = (rm_view_f64){g_signal, 8};
-    reference_range(&args[0], cells[0], g_signal, 8);
-    a.y = (rm_view_f64){g_signal, 8};
-    reference_range(&args[1], cells[1], g_signal, 8);
-    args[2].xltype = xltypeNum; args[2].val.num = 8;
-    a.rate = 8;
-    a.window = (rm_view_f64){g_window, 4};
-    reference_range(&args[3], cells[3], g_window, 4);
-    args[4].xltype = xltypeNum; args[4].val.num = 2;
-    a.overlap = 2;
-    args[5].xltype = xltypeNum; args[5].val.num = 0;
-    a.detrend = 0;
-    args[6].xltype = xltypeNum; args[6].val.num = 0;
-    a.scaling = 0;
-    a.out = (rm_buffer_f64){out[0].real, 3, stage[0].real};
-    a.scratch = (rm_buffer_f64){out[1].real, 64, stage[1].real};
-    a.result = (rm_buffer_usize){out[2].counts, 1, stage[2].counts};
-    const int32_t status = rm_spectralest_coherence(a, NULL);
-    check(status == RM_OK, "C valid: coherence");
+    rm_coherenceargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    a.x = (rm_view_f64){g_signal, 8}; reference_range(&args[0], cells[0], g_signal, 8); a.y = (rm_view_f64){g_signal, 8}; reference_range(&args[1], cells[1], g_signal, 8);
+    args[2].xltype = xltypeNum; args[2].val.num = 8; a.rate = 8; a.window = (rm_view_f64){g_window, 4}; reference_range(&args[3], cells[3], g_window, 4);
+    args[4].xltype = xltypeNum; args[4].val.num = 2; a.overlap = 2; args[5].xltype = xltypeNum; args[5].val.num = 0; a.detrend = 0; args[6].xltype = xltypeNum; args[6].val.num = 0;
+    a.scaling = 0; a.out = (rm_buffer_f64){out[0].real, 3, stage[0].real}; a.scratch = (rm_buffer_f64){out[1].real, 64, stage[1].real};
+    a.result = (rm_buffer_usize){out[2].counts, 1, stage[2].counts}; const int32_t status = rm_spectralest_coherence(a, NULL); check(status == RM_OK, "C valid: coherence");
     double want[3] = {0};
     for (size_t i = 0; i < 3; i++) {
         want[i * 1 + 0] = a.out.data[i];
@@ -542,16 +491,9 @@ static void check_case_coherence(HMODULE xll)
 
 static void check_case_coherent_gain(HMODULE xll)
 {
-    rm_coherentgainargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.window = (rm_view_f64){g_window, 4};
-    reference_range(&args[0], cells[0], g_window, 4);
-    a.result = (rm_buffer_f64){out[0].real, 1, stage[0].real};
-    const int32_t status = rm_spectralest_coherent_gain(a, NULL);
-    check(status == RM_OK, "C valid: coherent_gain");
-    double want[1] = {0};
+    rm_coherentgainargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    a.window = (rm_view_f64){g_window, 4}; reference_range(&args[0], cells[0], g_window, 4); a.result = (rm_buffer_f64){out[0].real, 1, stage[0].real};
+    const int32_t status = rm_spectralest_coherent_gain(a, NULL); check(status == RM_OK, "C valid: coherent_gain"); double want[1] = {0};
     for (size_t i = 0; i < 1; i++) {
         want[i * 1 + 0] = a.result.data[i];
     }
@@ -560,18 +502,9 @@ static void check_case_coherent_gain(HMODULE xll)
 
 static void check_case_correlation_interval(HMODULE xll)
 {
-    rm_correlationintervalargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    args[0].xltype = xltypeNum; args[0].val.num = 0.5;
-    a.r = 0.5;
-    args[1].xltype = xltypeNum; args[1].val.num = 10;
-    a.pairs = 10;
-    a.out = (rm_buffer_f64){out[0].real, 2, stage[0].real};
-    const int32_t status = rm_spectralest_correlation_interval(a, NULL);
-    check(status == RM_OK, "C valid: correlation_interval");
-    double want[2] = {0};
+    rm_correlationintervalargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    args[0].xltype = xltypeNum; args[0].val.num = 0.5; a.r = 0.5; args[1].xltype = xltypeNum; args[1].val.num = 10; a.pairs = 10; a.out = (rm_buffer_f64){out[0].real, 2, stage[0].real};
+    const int32_t status = rm_spectralest_correlation_interval(a, NULL); check(status == RM_OK, "C valid: correlation_interval"); double want[2] = {0};
     for (size_t i = 0; i < 1; i++) {
         want[i * 2 + 0] = a.out.data[0];
         want[i * 2 + 1] = a.out.data[1];
@@ -581,18 +514,9 @@ static void check_case_correlation_interval(HMODULE xll)
 
 static void check_case_cosine_window(HMODULE xll)
 {
-    rm_cosinewindowargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    args[0].xltype = xltypeNum; args[0].val.num = 1;
-    a.window = 1;
-    args[1].xltype = xltypeNum; args[1].val.num = 1;
-    a.symmetry = 1;
-    args[2].xltype = xltypeNum; args[2].val.num = 8;
-    a.out = (rm_buffer_f64){out[0].real, 8, stage[0].real};
-    const int32_t status = rm_spectralest_cosine_window(a, NULL);
-    check(status == RM_OK, "C valid: cosine_window");
+    rm_cosinewindowargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    args[0].xltype = xltypeNum; args[0].val.num = 1; a.window = 1; args[1].xltype = xltypeNum; args[1].val.num = 1; a.symmetry = 1; args[2].xltype = xltypeNum; args[2].val.num = 8;
+    a.out = (rm_buffer_f64){out[0].real, 8, stage[0].real}; const int32_t status = rm_spectralest_cosine_window(a, NULL); check(status == RM_OK, "C valid: cosine_window");
     double want[8] = {0};
     for (size_t i = 0; i < 8; i++) {
         want[i * 1 + 0] = a.out.data[i];
@@ -602,29 +526,12 @@ static void check_case_cosine_window(HMODULE xll)
 
 static void check_case_cross_spectrum(HMODULE xll)
 {
-    rm_crossargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.x = (rm_view_f64){g_signal, 8};
-    reference_range(&args[0], cells[0], g_signal, 8);
-    a.y = (rm_view_f64){g_signal, 8};
-    reference_range(&args[1], cells[1], g_signal, 8);
-    args[2].xltype = xltypeNum; args[2].val.num = 8;
-    a.rate = 8;
-    a.window = (rm_view_f64){g_window, 4};
-    reference_range(&args[3], cells[3], g_window, 4);
-    args[4].xltype = xltypeNum; args[4].val.num = 2;
-    a.overlap = 2;
-    args[5].xltype = xltypeNum; args[5].val.num = 0;
-    a.detrend = 0;
-    args[6].xltype = xltypeNum; args[6].val.num = 0;
-    a.scaling = 0;
-    a.out = (rm_buffer_complex_f64){out[0].complex, 3, stage[0].complex};
-    a.scratch = (rm_buffer_f64){out[1].real, 64, stage[1].real};
-    a.result = (rm_buffer_usize){out[2].counts, 1, stage[2].counts};
-    const int32_t status = rm_spectralest_cross_spectrum(a, NULL);
-    check(status == RM_OK, "C valid: cross_spectrum");
+    rm_crossargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells; a.x = (rm_view_f64){g_signal, 8};
+    reference_range(&args[0], cells[0], g_signal, 8); a.y = (rm_view_f64){g_signal, 8}; reference_range(&args[1], cells[1], g_signal, 8); args[2].xltype = xltypeNum; args[2].val.num = 8;
+    a.rate = 8; a.window = (rm_view_f64){g_window, 4}; reference_range(&args[3], cells[3], g_window, 4); args[4].xltype = xltypeNum; args[4].val.num = 2; a.overlap = 2;
+    args[5].xltype = xltypeNum; args[5].val.num = 0; a.detrend = 0; args[6].xltype = xltypeNum; args[6].val.num = 0; a.scaling = 0;
+    a.out = (rm_buffer_complex_f64){out[0].complex, 3, stage[0].complex}; a.scratch = (rm_buffer_f64){out[1].real, 64, stage[1].real};
+    a.result = (rm_buffer_usize){out[2].counts, 1, stage[2].counts}; const int32_t status = rm_spectralest_cross_spectrum(a, NULL); check(status == RM_OK, "C valid: cross_spectrum");
     double want[6] = {0};
     for (size_t i = 0; i < 3; i++) {
         want[i * 2 + 0] = a.out.data[i].re;
@@ -635,16 +542,9 @@ static void check_case_cross_spectrum(HMODULE xll)
 
 static void check_case_cross_spectrum_scratch_len(HMODULE xll)
 {
-    rm_crossscratchlenargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    args[0].xltype = xltypeNum; args[0].val.num = 8;
-    a.n = 8;
-    a.result = (rm_buffer_usize){out[0].counts, 1, stage[0].counts};
-    const int32_t status = rm_spectralest_cross_spectrum_scratch_len(a, NULL);
-    check(status == RM_OK, "C valid: cross_spectrum_scratch_len");
-    double want[1] = {0};
+    rm_crossscratchlenargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    args[0].xltype = xltypeNum; args[0].val.num = 8; a.n = 8; a.result = (rm_buffer_usize){out[0].counts, 1, stage[0].counts};
+    const int32_t status = rm_spectralest_cross_spectrum_scratch_len(a, NULL); check(status == RM_OK, "C valid: cross_spectrum_scratch_len"); double want[1] = {0};
     for (size_t i = 0; i < 1; i++) {
         want[i * 1 + 0] = (double)a.result.data[i];
     }
@@ -653,31 +553,13 @@ static void check_case_cross_spectrum_scratch_len(HMODULE xll)
 
 static void check_case_discrete_correlation(HMODULE xll)
 {
-    rm_discretecorrelationargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.t_a = (rm_view_f64){g_times, 8};
-    reference_range(&args[0], cells[0], g_times, 8);
-    a.a = (rm_view_f64){g_signal, 8};
-    reference_range(&args[1], cells[1], g_signal, 8);
-    a.std_dev_a = (rm_view_f64){g_errors, 8};
-    reference_range(&args[2], cells[2], g_errors, 8);
-    a.t_b = (rm_view_f64){g_times, 8};
-    reference_range(&args[3], cells[3], g_times, 8);
-    a.b = (rm_view_f64){g_signal, 8};
-    reference_range(&args[4], cells[4], g_signal, 8);
-    a.std_dev_b = (rm_view_f64){g_errors, 8};
-    reference_range(&args[5], cells[5], g_errors, 8);
-    a.lag_edges = (rm_view_f64){g_edges, 4};
-    reference_range(&args[6], cells[6], g_edges, 4);
-    a.correlation = (rm_buffer_f64){out[0].real, 3, stage[0].real};
-    a.std_err = (rm_buffer_f64){out[1].real, 3, stage[1].real};
-    a.pairs = (rm_buffer_u64){out[2].pairs, 3, stage[2].pairs};
-    a.work = (rm_buffer_f64){out[3].real, 6, stage[3].real};
-    const int32_t status = rm_spectralest_discrete_correlation(a, NULL);
-    check(status == RM_OK, "C valid: discrete_correlation");
-    double want[9] = {0};
+    rm_discretecorrelationargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    a.t_a = (rm_view_f64){g_times, 8}; reference_range(&args[0], cells[0], g_times, 8); a.a = (rm_view_f64){g_signal, 8}; reference_range(&args[1], cells[1], g_signal, 8);
+    a.std_dev_a = (rm_view_f64){g_errors, 8}; reference_range(&args[2], cells[2], g_errors, 8); a.t_b = (rm_view_f64){g_times, 8}; reference_range(&args[3], cells[3], g_times, 8);
+    a.b = (rm_view_f64){g_signal, 8}; reference_range(&args[4], cells[4], g_signal, 8); a.std_dev_b = (rm_view_f64){g_errors, 8}; reference_range(&args[5], cells[5], g_errors, 8);
+    a.lag_edges = (rm_view_f64){g_edges, 4}; reference_range(&args[6], cells[6], g_edges, 4); a.correlation = (rm_buffer_f64){out[0].real, 3, stage[0].real};
+    a.std_err = (rm_buffer_f64){out[1].real, 3, stage[1].real}; a.pairs = (rm_buffer_u64){out[2].pairs, 3, stage[2].pairs}; a.work = (rm_buffer_f64){out[3].real, 6, stage[3].real};
+    const int32_t status = rm_spectralest_discrete_correlation(a, NULL); check(status == RM_OK, "C valid: discrete_correlation"); double want[9] = {0};
     for (size_t i = 0; i < 3; i++) {
         want[i * 3 + 0] = a.correlation.data[i];
         want[i * 3 + 1] = a.std_err.data[i];
@@ -688,21 +570,10 @@ static void check_case_discrete_correlation(HMODULE xll)
 
 static void check_case_dpss(HMODULE xll)
 {
-    rm_dpssargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    args[0].xltype = xltypeNum; args[0].val.num = 1.5;
-    a.half_bandwidth = 1.5;
-    args[1].xltype = xltypeNum; args[1].val.num = 2;
-    a.count = 2;
-    args[2].xltype = xltypeNum; args[2].val.num = 8;
-    a.out = (rm_buffer_f64){out[0].real, 16, stage[0].real};
-    a.ratios = (rm_buffer_f64){out[1].real, 2, stage[1].real};
-    a.work = (rm_buffer_f64){out[2].real, 24, stage[2].real};
-    const int32_t status = rm_spectralest_dpss(a, NULL);
-    check(status == RM_OK, "C valid: dpss");
-    double want[18] = {0};
+    rm_dpssargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    args[0].xltype = xltypeNum; args[0].val.num = 1.5; a.half_bandwidth = 1.5; args[1].xltype = xltypeNum; args[1].val.num = 2; a.count = 2; args[2].xltype = xltypeNum; args[2].val.num = 8;
+    a.out = (rm_buffer_f64){out[0].real, 16, stage[0].real}; a.ratios = (rm_buffer_f64){out[1].real, 2, stage[1].real}; a.work = (rm_buffer_f64){out[2].real, 24, stage[2].real};
+    const int32_t status = rm_spectralest_dpss(a, NULL); check(status == RM_OK, "C valid: dpss"); double want[18] = {0};
     for (size_t i = 0; i < 2; i++) {
         for (size_t j = 0; j < 8; j++) { want[i * 9 + j] = a.out.data[i * 8 + j]; }
         want[i * 9 + 8] = a.ratios.data[i];
@@ -712,19 +583,9 @@ static void check_case_dpss(HMODULE xll)
 
 static void check_case_drw_covariance(HMODULE xll)
 {
-    rm_drwmodelargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    args[0].xltype = xltypeNum; args[0].val.num = 1;
-    a.x = 1;
-    args[1].xltype = xltypeNum; args[1].val.num = 1;
-    a.std_dev = 1;
-    args[2].xltype = xltypeNum; args[2].val.num = 3;
-    a.tau = 3;
-    a.out = (rm_buffer_f64){out[0].real, 1, stage[0].real};
-    const int32_t status = rm_spectralest_drw_covariance(a, NULL);
-    check(status == RM_OK, "C valid: drw_covariance");
+    rm_drwmodelargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    args[0].xltype = xltypeNum; args[0].val.num = 1; a.x = 1; args[1].xltype = xltypeNum; args[1].val.num = 1; a.std_dev = 1; args[2].xltype = xltypeNum; args[2].val.num = 3; a.tau = 3;
+    a.out = (rm_buffer_f64){out[0].real, 1, stage[0].real}; const int32_t status = rm_spectralest_drw_covariance(a, NULL); check(status == RM_OK, "C valid: drw_covariance");
     double want[1] = {0};
     for (size_t i = 0; i < 1; i++) {
         want[i * 1 + 0] = a.out.data[i];
@@ -734,23 +595,10 @@ static void check_case_drw_covariance(HMODULE xll)
 
 static void check_case_drw_covariance_u(HMODULE xll)
 {
-    rm_drwmodeluargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    args[0].xltype = xltypeNum; args[0].val.num = 1;
-    a.x = 1;
-    args[1].xltype = xltypeNum; args[1].val.num = 1;
-    a.std_dev = 1;
-    args[2].xltype = xltypeNum; args[2].val.num = 3;
-    a.tau = 3;
-    args[3].xltype = xltypeNum; args[3].val.num = 0.1;
-    a.std_dev_u = 0.1;
-    args[4].xltype = xltypeNum; args[4].val.num = 0.1;
-    a.tau_u = 0.1;
-    a.out = (rm_buffer_f64){out[0].real, 2, stage[0].real};
-    const int32_t status = rm_spectralest_drw_covariance_u(a, NULL);
-    check(status == RM_OK, "C valid: drw_covariance_u");
+    rm_drwmodeluargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    args[0].xltype = xltypeNum; args[0].val.num = 1; a.x = 1; args[1].xltype = xltypeNum; args[1].val.num = 1; a.std_dev = 1; args[2].xltype = xltypeNum; args[2].val.num = 3; a.tau = 3;
+    args[3].xltype = xltypeNum; args[3].val.num = 0.1; a.std_dev_u = 0.1; args[4].xltype = xltypeNum; args[4].val.num = 0.1; a.tau_u = 0.1;
+    a.out = (rm_buffer_f64){out[0].real, 2, stage[0].real}; const int32_t status = rm_spectralest_drw_covariance_u(a, NULL); check(status == RM_OK, "C valid: drw_covariance_u");
     double want[2] = {0};
     for (size_t i = 0; i < 1; i++) {
         want[i * 2 + 0] = a.out.data[0];
@@ -761,24 +609,11 @@ static void check_case_drw_covariance_u(HMODULE xll)
 
 static void check_case_drw_fit_mean(HMODULE xll)
 {
-    rm_drwfitmeanargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.t = (rm_view_f64){g_times, 8};
-    reference_range(&args[0], cells[0], g_times, 8);
-    a.y = (rm_view_f64){g_signal, 8};
-    reference_range(&args[1], cells[1], g_signal, 8);
-    a.std_dev = (rm_view_f64){g_errors, 8};
-    reference_range(&args[2], cells[2], g_errors, 8);
-    args[3].xltype = xltypeNum; args[3].val.num = 1;
-    a.walk_std_dev = 1;
-    args[4].xltype = xltypeNum; args[4].val.num = 3;
-    a.tau = 3;
-    a.out = (rm_buffer_f64){out[0].real, 3, stage[0].real};
-    const int32_t status = rm_spectralest_drw_fit_mean(a, NULL);
-    check(status == RM_OK, "C valid: drw_fit_mean");
-    double want[3] = {0};
+    rm_drwfitmeanargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    a.t = (rm_view_f64){g_times, 8}; reference_range(&args[0], cells[0], g_times, 8); a.y = (rm_view_f64){g_signal, 8}; reference_range(&args[1], cells[1], g_signal, 8);
+    a.std_dev = (rm_view_f64){g_errors, 8}; reference_range(&args[2], cells[2], g_errors, 8); args[3].xltype = xltypeNum; args[3].val.num = 1; a.walk_std_dev = 1;
+    args[4].xltype = xltypeNum; args[4].val.num = 3; a.tau = 3; a.out = (rm_buffer_f64){out[0].real, 3, stage[0].real}; const int32_t status = rm_spectralest_drw_fit_mean(a, NULL);
+    check(status == RM_OK, "C valid: drw_fit_mean"); double want[3] = {0};
     for (size_t i = 0; i < 1; i++) {
         want[i * 3 + 0] = a.out.data[0];
         want[i * 3 + 1] = a.out.data[1];
@@ -789,18 +624,9 @@ static void check_case_drw_fit_mean(HMODULE xll)
 
 static void check_case_drw_from_driving_amplitude(HMODULE xll)
 {
-    rm_drwwalkargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    args[0].xltype = xltypeNum; args[0].val.num = 1;
-    a.amplitude = 1;
-    args[1].xltype = xltypeNum; args[1].val.num = 3;
-    a.tau = 3;
-    a.out = (rm_buffer_f64){out[0].real, 2, stage[0].real};
-    const int32_t status = rm_spectralest_drw_from_driving_amplitude(a, NULL);
-    check(status == RM_OK, "C valid: drw_from_driving_amplitude");
-    double want[2] = {0};
+    rm_drwwalkargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    args[0].xltype = xltypeNum; args[0].val.num = 1; a.amplitude = 1; args[1].xltype = xltypeNum; args[1].val.num = 3; a.tau = 3; a.out = (rm_buffer_f64){out[0].real, 2, stage[0].real};
+    const int32_t status = rm_spectralest_drw_from_driving_amplitude(a, NULL); check(status == RM_OK, "C valid: drw_from_driving_amplitude"); double want[2] = {0};
     for (size_t i = 0; i < 1; i++) {
         want[i * 2 + 0] = a.out.data[0];
         want[i * 2 + 1] = a.out.data[1];
@@ -810,18 +636,9 @@ static void check_case_drw_from_driving_amplitude(HMODULE xll)
 
 static void check_case_drw_from_sf_infinity(HMODULE xll)
 {
-    rm_drwwalkargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    args[0].xltype = xltypeNum; args[0].val.num = 1;
-    a.amplitude = 1;
-    args[1].xltype = xltypeNum; args[1].val.num = 3;
-    a.tau = 3;
-    a.out = (rm_buffer_f64){out[0].real, 2, stage[0].real};
-    const int32_t status = rm_spectralest_drw_from_sf_infinity(a, NULL);
-    check(status == RM_OK, "C valid: drw_from_sf_infinity");
-    double want[2] = {0};
+    rm_drwwalkargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    args[0].xltype = xltypeNum; args[0].val.num = 1; a.amplitude = 1; args[1].xltype = xltypeNum; args[1].val.num = 3; a.tau = 3; a.out = (rm_buffer_f64){out[0].real, 2, stage[0].real};
+    const int32_t status = rm_spectralest_drw_from_sf_infinity(a, NULL); check(status == RM_OK, "C valid: drw_from_sf_infinity"); double want[2] = {0};
     for (size_t i = 0; i < 1; i++) {
         want[i * 2 + 0] = a.out.data[0];
         want[i * 2 + 1] = a.out.data[1];
@@ -831,26 +648,11 @@ static void check_case_drw_from_sf_infinity(HMODULE xll)
 
 static void check_case_drw_log_likelihood(HMODULE xll)
 {
-    rm_drwlikelihoodargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.t = (rm_view_f64){g_times, 8};
-    reference_range(&args[0], cells[0], g_times, 8);
-    a.y = (rm_view_f64){g_signal, 8};
-    reference_range(&args[1], cells[1], g_signal, 8);
-    a.std_dev = (rm_view_f64){g_errors, 8};
-    reference_range(&args[2], cells[2], g_errors, 8);
-    args[3].xltype = xltypeNum; args[3].val.num = 0;
-    a.mean = 0;
-    args[4].xltype = xltypeNum; args[4].val.num = 1;
-    a.walk_std_dev = 1;
-    args[5].xltype = xltypeNum; args[5].val.num = 3;
-    a.tau = 3;
-    a.out = (rm_buffer_f64){out[0].real, 1, stage[0].real};
-    const int32_t status = rm_spectralest_drw_log_likelihood(a, NULL);
-    check(status == RM_OK, "C valid: drw_log_likelihood");
-    double want[1] = {0};
+    rm_drwlikelihoodargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    a.t = (rm_view_f64){g_times, 8}; reference_range(&args[0], cells[0], g_times, 8); a.y = (rm_view_f64){g_signal, 8}; reference_range(&args[1], cells[1], g_signal, 8);
+    a.std_dev = (rm_view_f64){g_errors, 8}; reference_range(&args[2], cells[2], g_errors, 8); args[3].xltype = xltypeNum; args[3].val.num = 0; a.mean = 0;
+    args[4].xltype = xltypeNum; args[4].val.num = 1; a.walk_std_dev = 1; args[5].xltype = xltypeNum; args[5].val.num = 3; a.tau = 3; a.out = (rm_buffer_f64){out[0].real, 1, stage[0].real};
+    const int32_t status = rm_spectralest_drw_log_likelihood(a, NULL); check(status == RM_OK, "C valid: drw_log_likelihood"); double want[1] = {0};
     for (size_t i = 0; i < 1; i++) {
         want[i * 1 + 0] = a.out.data[i];
     }
@@ -859,20 +661,9 @@ static void check_case_drw_log_likelihood(HMODULE xll)
 
 static void check_case_drw_power(HMODULE xll)
 {
-    rm_drwmodelargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    args[0].xltype = xltypeNum; args[0].val.num = 0.1;
-    a.x = 0.1;
-    args[1].xltype = xltypeNum; args[1].val.num = 1;
-    a.std_dev = 1;
-    args[2].xltype = xltypeNum; args[2].val.num = 3;
-    a.tau = 3;
-    a.out = (rm_buffer_f64){out[0].real, 1, stage[0].real};
-    const int32_t status = rm_spectralest_drw_power(a, NULL);
-    check(status == RM_OK, "C valid: drw_power");
-    double want[1] = {0};
+    rm_drwmodelargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    args[0].xltype = xltypeNum; args[0].val.num = 0.1; a.x = 0.1; args[1].xltype = xltypeNum; args[1].val.num = 1; a.std_dev = 1; args[2].xltype = xltypeNum; args[2].val.num = 3; a.tau = 3;
+    a.out = (rm_buffer_f64){out[0].real, 1, stage[0].real}; const int32_t status = rm_spectralest_drw_power(a, NULL); check(status == RM_OK, "C valid: drw_power"); double want[1] = {0};
     for (size_t i = 0; i < 1; i++) {
         want[i * 1 + 0] = a.out.data[i];
     }
@@ -881,24 +672,10 @@ static void check_case_drw_power(HMODULE xll)
 
 static void check_case_drw_power_u(HMODULE xll)
 {
-    rm_drwmodeluargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    args[0].xltype = xltypeNum; args[0].val.num = 0.1;
-    a.x = 0.1;
-    args[1].xltype = xltypeNum; args[1].val.num = 1;
-    a.std_dev = 1;
-    args[2].xltype = xltypeNum; args[2].val.num = 3;
-    a.tau = 3;
-    args[3].xltype = xltypeNum; args[3].val.num = 0.1;
-    a.std_dev_u = 0.1;
-    args[4].xltype = xltypeNum; args[4].val.num = 0.1;
-    a.tau_u = 0.1;
-    a.out = (rm_buffer_f64){out[0].real, 2, stage[0].real};
-    const int32_t status = rm_spectralest_drw_power_u(a, NULL);
-    check(status == RM_OK, "C valid: drw_power_u");
-    double want[2] = {0};
+    rm_drwmodeluargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    args[0].xltype = xltypeNum; args[0].val.num = 0.1; a.x = 0.1; args[1].xltype = xltypeNum; args[1].val.num = 1; a.std_dev = 1; args[2].xltype = xltypeNum; args[2].val.num = 3; a.tau = 3;
+    args[3].xltype = xltypeNum; args[3].val.num = 0.1; a.std_dev_u = 0.1; args[4].xltype = xltypeNum; args[4].val.num = 0.1; a.tau_u = 0.1;
+    a.out = (rm_buffer_f64){out[0].real, 2, stage[0].real}; const int32_t status = rm_spectralest_drw_power_u(a, NULL); check(status == RM_OK, "C valid: drw_power_u"); double want[2] = {0};
     for (size_t i = 0; i < 1; i++) {
         want[i * 2 + 0] = a.out.data[0];
         want[i * 2 + 1] = a.out.data[1];
@@ -908,26 +685,11 @@ static void check_case_drw_power_u(HMODULE xll)
 
 static void check_case_drw_simulate(HMODULE xll)
 {
-    rm_drwsimulateargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.t = (rm_view_f64){g_times, 8};
-    reference_range(&args[0], cells[0], g_times, 8);
-    a.std_dev = (rm_view_f64){g_errors, 8};
-    reference_range(&args[1], cells[1], g_errors, 8);
-    args[2].xltype = xltypeNum; args[2].val.num = 0;
-    a.mean = 0;
-    args[3].xltype = xltypeNum; args[3].val.num = 1;
-    a.walk_std_dev = 1;
-    args[4].xltype = xltypeNum; args[4].val.num = 3;
-    a.tau = 3;
-    args[5].xltype = xltypeNum; args[5].val.num = 42;
-    a.seed = 42;
-    a.out = (rm_buffer_f64){out[0].real, 8, stage[0].real};
-    const int32_t status = rm_spectralest_drw_simulate(a, NULL);
-    check(status == RM_OK, "C valid: drw_simulate");
-    double want[8] = {0};
+    rm_drwsimulateargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    a.t = (rm_view_f64){g_times, 8}; reference_range(&args[0], cells[0], g_times, 8); a.std_dev = (rm_view_f64){g_errors, 8}; reference_range(&args[1], cells[1], g_errors, 8);
+    args[2].xltype = xltypeNum; args[2].val.num = 0; a.mean = 0; args[3].xltype = xltypeNum; args[3].val.num = 1; a.walk_std_dev = 1; args[4].xltype = xltypeNum; args[4].val.num = 3;
+    a.tau = 3; args[5].xltype = xltypeNum; args[5].val.num = 42; a.seed = 42; a.out = (rm_buffer_f64){out[0].real, 8, stage[0].real};
+    const int32_t status = rm_spectralest_drw_simulate(a, NULL); check(status == RM_OK, "C valid: drw_simulate"); double want[8] = {0};
     for (size_t i = 0; i < 8; i++) {
         want[i * 1 + 0] = a.out.data[i];
     }
@@ -936,19 +698,9 @@ static void check_case_drw_simulate(HMODULE xll)
 
 static void check_case_drw_structure_function(HMODULE xll)
 {
-    rm_drwmodelargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    args[0].xltype = xltypeNum; args[0].val.num = 1;
-    a.x = 1;
-    args[1].xltype = xltypeNum; args[1].val.num = 1;
-    a.std_dev = 1;
-    args[2].xltype = xltypeNum; args[2].val.num = 3;
-    a.tau = 3;
-    a.out = (rm_buffer_f64){out[0].real, 1, stage[0].real};
-    const int32_t status = rm_spectralest_drw_structure_function(a, NULL);
-    check(status == RM_OK, "C valid: drw_structure_function");
+    rm_drwmodelargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    args[0].xltype = xltypeNum; args[0].val.num = 1; a.x = 1; args[1].xltype = xltypeNum; args[1].val.num = 1; a.std_dev = 1; args[2].xltype = xltypeNum; args[2].val.num = 3; a.tau = 3;
+    a.out = (rm_buffer_f64){out[0].real, 1, stage[0].real}; const int32_t status = rm_spectralest_drw_structure_function(a, NULL); check(status == RM_OK, "C valid: drw_structure_function");
     double want[1] = {0};
     for (size_t i = 0; i < 1; i++) {
         want[i * 1 + 0] = a.out.data[i];
@@ -958,24 +710,11 @@ static void check_case_drw_structure_function(HMODULE xll)
 
 static void check_case_drw_structure_function_u(HMODULE xll)
 {
-    rm_drwmodeluargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    args[0].xltype = xltypeNum; args[0].val.num = 1;
-    a.x = 1;
-    args[1].xltype = xltypeNum; args[1].val.num = 1;
-    a.std_dev = 1;
-    args[2].xltype = xltypeNum; args[2].val.num = 3;
-    a.tau = 3;
-    args[3].xltype = xltypeNum; args[3].val.num = 0.1;
-    a.std_dev_u = 0.1;
-    args[4].xltype = xltypeNum; args[4].val.num = 0.1;
-    a.tau_u = 0.1;
-    a.out = (rm_buffer_f64){out[0].real, 2, stage[0].real};
-    const int32_t status = rm_spectralest_drw_structure_function_u(a, NULL);
-    check(status == RM_OK, "C valid: drw_structure_function_u");
-    double want[2] = {0};
+    rm_drwmodeluargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    args[0].xltype = xltypeNum; args[0].val.num = 1; a.x = 1; args[1].xltype = xltypeNum; args[1].val.num = 1; a.std_dev = 1; args[2].xltype = xltypeNum; args[2].val.num = 3; a.tau = 3;
+    args[3].xltype = xltypeNum; args[3].val.num = 0.1; a.std_dev_u = 0.1; args[4].xltype = xltypeNum; args[4].val.num = 0.1; a.tau_u = 0.1;
+    a.out = (rm_buffer_f64){out[0].real, 2, stage[0].real}; const int32_t status = rm_spectralest_drw_structure_function_u(a, NULL);
+    check(status == RM_OK, "C valid: drw_structure_function_u"); double want[2] = {0};
     for (size_t i = 0; i < 1; i++) {
         want[i * 2 + 0] = a.out.data[0];
         want[i * 2 + 1] = a.out.data[1];
@@ -985,17 +724,9 @@ static void check_case_drw_structure_function_u(HMODULE xll)
 
 static void check_case_excess_variance(HMODULE xll)
 {
-    rm_excessvarianceargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.y = (rm_view_f64){g_signal, 8};
-    reference_range(&args[0], cells[0], g_signal, 8);
-    a.std_dev = (rm_view_f64){g_errors, 8};
-    reference_range(&args[1], cells[1], g_errors, 8);
-    a.out = (rm_buffer_f64){out[0].real, 8, stage[0].real};
-    const int32_t status = rm_spectralest_excess_variance(a, NULL);
-    check(status == RM_OK, "C valid: excess_variance");
+    rm_excessvarianceargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    a.y = (rm_view_f64){g_signal, 8}; reference_range(&args[0], cells[0], g_signal, 8); a.std_dev = (rm_view_f64){g_errors, 8}; reference_range(&args[1], cells[1], g_errors, 8);
+    a.out = (rm_buffer_f64){out[0].real, 8, stage[0].real}; const int32_t status = rm_spectralest_excess_variance(a, NULL); check(status == RM_OK, "C valid: excess_variance");
     double want[8] = {0};
     for (size_t i = 0; i < 1; i++) {
         want[i * 8 + 0] = a.out.data[0];
@@ -1012,22 +743,10 @@ static void check_case_excess_variance(HMODULE xll)
 
 static void check_case_false_alarm_probability(HMODULE xll)
 {
-    rm_falsealarmprobabilityargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    args[0].xltype = xltypeNum; args[0].val.num = 0.4;
-    a.power = 0.4;
-    args[1].xltype = xltypeNum; args[1].val.num = 20;
-    a.samples = 20;
-    args[2].xltype = xltypeNum; args[2].val.num = 1;
-    a.terms = 1;
-    args[3].xltype = xltypeNum; args[3].val.num = 1;
-    a.fit_mean = 1;
-    a.result = (rm_buffer_f64){out[0].real, 1, stage[0].real};
-    const int32_t status = rm_spectralest_false_alarm_probability(a, NULL);
-    check(status == RM_OK, "C valid: false_alarm_probability");
-    double want[1] = {0};
+    rm_falsealarmprobabilityargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    args[0].xltype = xltypeNum; args[0].val.num = 0.4; a.power = 0.4; args[1].xltype = xltypeNum; args[1].val.num = 20; a.samples = 20; args[2].xltype = xltypeNum; args[2].val.num = 1;
+    a.terms = 1; args[3].xltype = xltypeNum; args[3].val.num = 1; a.fit_mean = 1; a.result = (rm_buffer_f64){out[0].real, 1, stage[0].real};
+    const int32_t status = rm_spectralest_false_alarm_probability(a, NULL); check(status == RM_OK, "C valid: false_alarm_probability"); double want[1] = {0};
     for (size_t i = 0; i < 1; i++) {
         want[i * 1 + 0] = a.result.data[i];
     }
@@ -1036,20 +755,10 @@ static void check_case_false_alarm_probability(HMODULE xll)
 
 static void check_case_fast_scratch_len(HMODULE xll)
 {
-    rm_fastscratchlenargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    args[0].xltype = xltypeNum; args[0].val.num = 2;
-    a.count = 2;
-    args[1].xltype = xltypeNum; args[1].val.num = 1;
-    a.terms = 1;
-    args[2].xltype = xltypeNum; args[2].val.num = 1;
-    a.fit_mean = 1;
-    a.result = (rm_buffer_usize){out[0].counts, 1, stage[0].counts};
-    const int32_t status = rm_spectralest_fast_scratch_len(a, NULL);
-    check(status == RM_OK, "C valid: fast_scratch_len");
-    double want[1] = {0};
+    rm_fastscratchlenargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    args[0].xltype = xltypeNum; args[0].val.num = 2; a.count = 2; args[1].xltype = xltypeNum; args[1].val.num = 1; a.terms = 1; args[2].xltype = xltypeNum; args[2].val.num = 1;
+    a.fit_mean = 1; a.result = (rm_buffer_usize){out[0].counts, 1, stage[0].counts}; const int32_t status = rm_spectralest_fast_scratch_len(a, NULL);
+    check(status == RM_OK, "C valid: fast_scratch_len"); double want[1] = {0};
     for (size_t i = 0; i < 1; i++) {
         want[i * 1 + 0] = (double)a.result.data[i];
     }
@@ -1058,29 +767,13 @@ static void check_case_fast_scratch_len(HMODULE xll)
 
 static void check_case_interpolated_cross_correlation(HMODULE xll)
 {
-    rm_interpolatedcorrelationargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.t_a = (rm_view_f64){g_times, 8};
-    reference_range(&args[0], cells[0], g_times, 8);
-    a.a = (rm_view_f64){g_signal, 8};
-    reference_range(&args[1], cells[1], g_signal, 8);
-    a.t_b = (rm_view_f64){g_times, 8};
-    reference_range(&args[2], cells[2], g_times, 8);
-    a.b = (rm_view_f64){g_signal, 8};
-    reference_range(&args[3], cells[3], g_signal, 8);
-    a.lags = (rm_view_f64){g_lags, 2};
-    reference_range(&args[4], cells[4], g_lags, 2);
-    args[5].xltype = xltypeNum; args[5].val.num = 2;
-    a.mode = 2;
-    args[6].xltype = xltypeNum; args[6].val.num = 3;
-    a.min_pairs = 3;
-    a.correlation = (rm_buffer_f64){out[0].real, 2, stage[0].real};
-    a.pairs = (rm_buffer_usize){out[1].counts, 2, stage[1].counts};
-    const int32_t status = rm_spectralest_interpolated_cross_correlation(a, NULL);
-    check(status == RM_OK, "C valid: interpolated_cross_correlation");
-    double want[4] = {0};
+    rm_interpolatedcorrelationargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    a.t_a = (rm_view_f64){g_times, 8}; reference_range(&args[0], cells[0], g_times, 8); a.a = (rm_view_f64){g_signal, 8}; reference_range(&args[1], cells[1], g_signal, 8);
+    a.t_b = (rm_view_f64){g_times, 8}; reference_range(&args[2], cells[2], g_times, 8); a.b = (rm_view_f64){g_signal, 8}; reference_range(&args[3], cells[3], g_signal, 8);
+    a.lags = (rm_view_f64){g_lags, 2}; reference_range(&args[4], cells[4], g_lags, 2); args[5].xltype = xltypeNum; args[5].val.num = 2; a.mode = 2;
+    args[6].xltype = xltypeNum; args[6].val.num = 3; a.min_pairs = 3; a.correlation = (rm_buffer_f64){out[0].real, 2, stage[0].real};
+    a.pairs = (rm_buffer_usize){out[1].counts, 2, stage[1].counts}; const int32_t status = rm_spectralest_interpolated_cross_correlation(a, NULL);
+    check(status == RM_OK, "C valid: interpolated_cross_correlation"); double want[4] = {0};
     for (size_t i = 0; i < 2; i++) {
         want[i * 2 + 0] = a.correlation.data[i];
         want[i * 2 + 1] = (double)a.pairs.data[i];
@@ -1090,22 +783,11 @@ static void check_case_interpolated_cross_correlation(HMODULE xll)
 
 static void check_case_istft(HMODULE xll)
 {
-    rm_istftargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.x = (rm_view_complex_f64){g_complex, 8};
-    reference_range(&args[0], cells[0], g_complex, 16);
-    a.window = (rm_view_f64){g_window, 4};
-    reference_range(&args[1], cells[1], g_window, 4);
-    args[2].xltype = xltypeNum; args[2].val.num = 2;
-    a.hop = 2;
-    a.out = (rm_buffer_f64){out[0].real, 6, stage[0].real};
-    a.scratch = (rm_buffer_complex_f64){out[1].complex, 8, stage[1].complex};
-    a.result = (rm_buffer_usize){out[2].counts, 1, stage[2].counts};
-    const int32_t status = rm_spectralest_istft(a, NULL);
-    check(status == RM_OK, "C valid: istft");
-    double want[6] = {0};
+    rm_istftargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    a.x = (rm_view_complex_f64){g_complex, 6}; reference_range(&args[0], cells[0], g_complex, 12); a.window = (rm_view_f64){g_window, 4}; reference_range(&args[1], cells[1], g_window, 4);
+    args[2].xltype = xltypeNum; args[2].val.num = 2; a.hop = 2; a.out = (rm_buffer_f64){out[0].real, 6, stage[0].real};
+    a.scratch = (rm_buffer_complex_f64){out[1].complex, 8, stage[1].complex}; a.result = (rm_buffer_usize){out[2].counts, 1, stage[2].counts};
+    const int32_t status = rm_spectralest_istft(a, NULL); check(status == RM_OK, "C valid: istft"); double want[6] = {0};
     for (size_t i = 0; i < 6; i++) {
         want[i * 1 + 0] = a.out.data[i];
     }
@@ -1114,17 +796,9 @@ static void check_case_istft(HMODULE xll)
 
 static void check_case_kaiser(HMODULE xll)
 {
-    rm_kaiserargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    args[0].xltype = xltypeNum; args[0].val.num = 2;
-    a.beta = 2;
-    args[1].xltype = xltypeNum; args[1].val.num = 8;
-    a.out = (rm_buffer_f64){out[0].real, 8, stage[0].real};
-    const int32_t status = rm_spectralest_kaiser(a, NULL);
-    check(status == RM_OK, "C valid: kaiser");
-    double want[8] = {0};
+    rm_kaiserargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    args[0].xltype = xltypeNum; args[0].val.num = 2; a.beta = 2; args[1].xltype = xltypeNum; args[1].val.num = 8; a.out = (rm_buffer_f64){out[0].real, 8, stage[0].real};
+    const int32_t status = rm_spectralest_kaiser(a, NULL); check(status == RM_OK, "C valid: kaiser"); double want[8] = {0};
     for (size_t i = 0; i < 8; i++) {
         want[i * 1 + 0] = a.out.data[i];
     }
@@ -1133,25 +807,11 @@ static void check_case_kaiser(HMODULE xll)
 
 static void check_case_lomb_scargle(HMODULE xll)
 {
-    rm_lombscargleargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.t = (rm_view_f64){g_times, 8};
-    reference_range(&args[0], cells[0], g_times, 8);
-    a.y = (rm_view_f64){g_signal, 8};
-    reference_range(&args[1], cells[1], g_signal, 8);
-    a.std_dev = (rm_view_f64){g_errors, 8};
-    reference_range(&args[2], cells[2], g_errors, 8);
-    a.frequencies = (rm_view_f64){g_frequencies, 3};
-    reference_range(&args[3], cells[3], g_frequencies, 3);
-    args[4].xltype = xltypeNum; args[4].val.num = 1;
-    a.terms = 1;
-    args[5].xltype = xltypeNum; args[5].val.num = 1;
-    a.fit_mean = 1;
-    a.power = (rm_buffer_f64){out[0].real, 3, stage[0].real};
-    const int32_t status = rm_spectralest_lomb_scargle(a, NULL);
-    check(status == RM_OK, "C valid: lomb_scargle");
+    rm_lombscargleargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    a.t = (rm_view_f64){g_times, 8}; reference_range(&args[0], cells[0], g_times, 8); a.y = (rm_view_f64){g_signal, 8}; reference_range(&args[1], cells[1], g_signal, 8);
+    a.std_dev = (rm_view_f64){g_errors, 8}; reference_range(&args[2], cells[2], g_errors, 8); a.frequencies = (rm_view_f64){g_frequencies, 3};
+    reference_range(&args[3], cells[3], g_frequencies, 3); args[4].xltype = xltypeNum; args[4].val.num = 1; a.terms = 1; args[5].xltype = xltypeNum; args[5].val.num = 1; a.fit_mean = 1;
+    a.power = (rm_buffer_f64){out[0].real, 3, stage[0].real}; const int32_t status = rm_spectralest_lomb_scargle(a, NULL); check(status == RM_OK, "C valid: lomb_scargle");
     double want[3] = {0};
     for (size_t i = 0; i < 3; i++) {
         want[i * 1 + 0] = a.power.data[i];
@@ -1161,27 +821,12 @@ static void check_case_lomb_scargle(HMODULE xll)
 
 static void check_case_lomb_scargle_fast(HMODULE xll)
 {
-    rm_lombscarglefastargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.t = (rm_view_f64){g_times, 8};
-    reference_range(&args[0], cells[0], g_times, 8);
-    a.y = (rm_view_f64){g_signal, 8};
-    reference_range(&args[1], cells[1], g_signal, 8);
-    a.std_dev = (rm_view_f64){g_errors, 8};
-    reference_range(&args[2], cells[2], g_errors, 8);
-    a.frequencies = (rm_view_f64){g_frequencies, 3};
-    reference_range(&args[3], cells[3], g_frequencies, 3);
-    args[4].xltype = xltypeNum; args[4].val.num = 1;
-    a.terms = 1;
-    args[5].xltype = xltypeNum; args[5].val.num = 1;
-    a.fit_mean = 1;
-    a.power = (rm_buffer_f64){out[0].real, 3, stage[0].real};
-    a.scratch = (rm_buffer_f64){out[1].real, 512, stage[1].real};
-    const int32_t status = rm_spectralest_lomb_scargle_fast(a, NULL);
-    check(status == RM_OK, "C valid: lomb_scargle_fast");
-    double want[3] = {0};
+    rm_lombscarglefastargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    a.t = (rm_view_f64){g_times, 8}; reference_range(&args[0], cells[0], g_times, 8); a.y = (rm_view_f64){g_signal, 8}; reference_range(&args[1], cells[1], g_signal, 8);
+    a.std_dev = (rm_view_f64){g_errors, 8}; reference_range(&args[2], cells[2], g_errors, 8); a.frequencies = (rm_view_f64){g_frequencies, 3};
+    reference_range(&args[3], cells[3], g_frequencies, 3); args[4].xltype = xltypeNum; args[4].val.num = 1; a.terms = 1; args[5].xltype = xltypeNum; args[5].val.num = 1; a.fit_mean = 1;
+    a.power = (rm_buffer_f64){out[0].real, 3, stage[0].real}; a.scratch = (rm_buffer_f64){out[1].real, 512, stage[1].real}; const int32_t status = rm_spectralest_lomb_scargle_fast(a, NULL);
+    check(status == RM_OK, "C valid: lomb_scargle_fast"); double want[3] = {0};
     for (size_t i = 0; i < 3; i++) {
         want[i * 1 + 0] = a.power.data[i];
     }
@@ -1190,28 +835,12 @@ static void check_case_lomb_scargle_fast(HMODULE xll)
 
 static void check_case_lomb_scargle_u(HMODULE xll)
 {
-    rm_lombscargleuargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.t = (rm_view_f64){g_times, 8};
-    reference_range(&args[0], cells[0], g_times, 8);
-    a.y = (rm_view_f64){g_signal, 8};
-    reference_range(&args[1], cells[1], g_signal, 8);
-    a.std_dev = (rm_view_f64){g_errors, 8};
-    reference_range(&args[2], cells[2], g_errors, 8);
-    a.frequencies = (rm_view_f64){g_frequencies, 3};
-    reference_range(&args[3], cells[3], g_frequencies, 3);
-    args[4].xltype = xltypeNum; args[4].val.num = 1;
-    a.terms = 1;
-    args[5].xltype = xltypeNum; args[5].val.num = 1;
-    a.fit_mean = 1;
-    a.power = (rm_buffer_f64){out[0].real, 3, stage[0].real};
-    a.uncertainty_std_dev = (rm_buffer_f64){out[1].real, 3, stage[1].real};
-    a.bias = (rm_buffer_f64){out[2].real, 3, stage[2].real};
-    const int32_t status = rm_spectralest_lomb_scargle_u(a, NULL);
-    check(status == RM_OK, "C valid: lomb_scargle_u");
-    double want[9] = {0};
+    rm_lombscargleuargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    a.t = (rm_view_f64){g_times, 8}; reference_range(&args[0], cells[0], g_times, 8); a.y = (rm_view_f64){g_signal, 8}; reference_range(&args[1], cells[1], g_signal, 8);
+    a.std_dev = (rm_view_f64){g_errors, 8}; reference_range(&args[2], cells[2], g_errors, 8); a.frequencies = (rm_view_f64){g_frequencies, 3};
+    reference_range(&args[3], cells[3], g_frequencies, 3); args[4].xltype = xltypeNum; args[4].val.num = 1; a.terms = 1; args[5].xltype = xltypeNum; args[5].val.num = 1; a.fit_mean = 1;
+    a.power = (rm_buffer_f64){out[0].real, 3, stage[0].real}; a.uncertainty_std_dev = (rm_buffer_f64){out[1].real, 3, stage[1].real}; a.bias = (rm_buffer_f64){out[2].real, 3, stage[2].real};
+    const int32_t status = rm_spectralest_lomb_scargle_u(a, NULL); check(status == RM_OK, "C valid: lomb_scargle_u"); double want[9] = {0};
     for (size_t i = 0; i < 3; i++) {
         want[i * 3 + 0] = a.power.data[i];
         want[i * 3 + 1] = a.uncertainty_std_dev.data[i];
@@ -1222,23 +851,11 @@ static void check_case_lomb_scargle_u(HMODULE xll)
 
 static void check_case_multitaper(HMODULE xll)
 {
-    rm_multitaperargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.x = (rm_view_f64){g_signal, 8};
-    reference_range(&args[0], cells[0], g_signal, 8);
-    args[1].xltype = xltypeNum; args[1].val.num = 8;
-    a.rate = 8;
-    args[2].xltype = xltypeNum; args[2].val.num = 1.5;
-    a.half_bandwidth = 1.5;
-    args[3].xltype = xltypeNum; args[3].val.num = 2;
-    a.taper_count = 2;
-    a.power = (rm_buffer_f64){out[0].real, 5, stage[0].real};
-    a.scratch = (rm_buffer_f64){out[1].real, 64, stage[1].real};
-    const int32_t status = rm_spectralest_multitaper(a, NULL);
-    check(status == RM_OK, "C valid: multitaper");
-    double want[5] = {0};
+    rm_multitaperargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    a.x = (rm_view_f64){g_signal, 8}; reference_range(&args[0], cells[0], g_signal, 8); args[1].xltype = xltypeNum; args[1].val.num = 8; a.rate = 8;
+    args[2].xltype = xltypeNum; args[2].val.num = 1.5; a.half_bandwidth = 1.5; args[3].xltype = xltypeNum; args[3].val.num = 2; a.taper_count = 2;
+    a.power = (rm_buffer_f64){out[0].real, 5, stage[0].real}; a.scratch = (rm_buffer_f64){out[1].real, 64, stage[1].real}; const int32_t status = rm_spectralest_multitaper(a, NULL);
+    check(status == RM_OK, "C valid: multitaper"); double want[5] = {0};
     for (size_t i = 0; i < 5; i++) {
         want[i * 1 + 0] = a.power.data[i];
     }
@@ -1247,23 +864,11 @@ static void check_case_multitaper(HMODULE xll)
 
 static void check_case_multitaper_adaptive(HMODULE xll)
 {
-    rm_multitaperadaptiveargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.x = (rm_view_f64){g_signal, 8};
-    reference_range(&args[0], cells[0], g_signal, 8);
-    args[1].xltype = xltypeNum; args[1].val.num = 8;
-    a.rate = 8;
-    args[2].xltype = xltypeNum; args[2].val.num = 1.5;
-    a.half_bandwidth = 1.5;
-    args[3].xltype = xltypeNum; args[3].val.num = 2;
-    a.taper_count = 2;
-    a.power = (rm_buffer_f64){out[0].real, 5, stage[0].real};
-    a.scratch = (rm_buffer_f64){out[1].real, 64, stage[1].real};
-    const int32_t status = rm_spectralest_multitaper_adaptive(a, NULL);
-    check(status == RM_OK, "C valid: multitaper_adaptive");
-    double want[5] = {0};
+    rm_multitaperadaptiveargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    a.x = (rm_view_f64){g_signal, 8}; reference_range(&args[0], cells[0], g_signal, 8); args[1].xltype = xltypeNum; args[1].val.num = 8; a.rate = 8;
+    args[2].xltype = xltypeNum; args[2].val.num = 1.5; a.half_bandwidth = 1.5; args[3].xltype = xltypeNum; args[3].val.num = 2; a.taper_count = 2;
+    a.power = (rm_buffer_f64){out[0].real, 5, stage[0].real}; a.scratch = (rm_buffer_f64){out[1].real, 64, stage[1].real}; const int32_t status = rm_spectralest_multitaper_adaptive(a, NULL);
+    check(status == RM_OK, "C valid: multitaper_adaptive"); double want[5] = {0};
     for (size_t i = 0; i < 5; i++) {
         want[i * 1 + 0] = a.power.data[i];
     }
@@ -1272,23 +877,11 @@ static void check_case_multitaper_adaptive(HMODULE xll)
 
 static void check_case_multitaper_f_test(HMODULE xll)
 {
-    rm_multitaperftestargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.x = (rm_view_f64){g_signal, 8};
-    reference_range(&args[0], cells[0], g_signal, 8);
-    args[1].xltype = xltypeNum; args[1].val.num = 8;
-    a.rate = 8;
-    args[2].xltype = xltypeNum; args[2].val.num = 1.5;
-    a.half_bandwidth = 1.5;
-    args[3].xltype = xltypeNum; args[3].val.num = 2;
-    a.taper_count = 2;
-    a.f = (rm_buffer_f64){out[0].real, 5, stage[0].real};
-    a.scratch = (rm_buffer_f64){out[1].real, 64, stage[1].real};
-    const int32_t status = rm_spectralest_multitaper_f_test(a, NULL);
-    check(status == RM_OK, "C valid: multitaper_f_test");
-    double want[5] = {0};
+    rm_multitaperftestargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    a.x = (rm_view_f64){g_signal, 8}; reference_range(&args[0], cells[0], g_signal, 8); args[1].xltype = xltypeNum; args[1].val.num = 8; a.rate = 8;
+    args[2].xltype = xltypeNum; args[2].val.num = 1.5; a.half_bandwidth = 1.5; args[3].xltype = xltypeNum; args[3].val.num = 2; a.taper_count = 2;
+    a.f = (rm_buffer_f64){out[0].real, 5, stage[0].real}; a.scratch = (rm_buffer_f64){out[1].real, 64, stage[1].real}; const int32_t status = rm_spectralest_multitaper_f_test(a, NULL);
+    check(status == RM_OK, "C valid: multitaper_f_test"); double want[5] = {0};
     for (size_t i = 0; i < 5; i++) {
         want[i * 1 + 0] = a.f.data[i];
     }
@@ -1297,30 +890,13 @@ static void check_case_multitaper_f_test(HMODULE xll)
 
 static void check_case_multitaper_u(HMODULE xll)
 {
-    rm_multitaperuargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.x = (rm_view_f64){g_signal, 8};
-    reference_range(&args[0], cells[0], g_signal, 8);
-    a.std_dev = (rm_view_f64){g_errors, 8};
-    reference_range(&args[1], cells[1], g_errors, 8);
-    args[2].xltype = xltypeNum; args[2].val.num = 8;
-    a.rate = 8;
-    args[3].xltype = xltypeNum; args[3].val.num = 1.5;
-    a.half_bandwidth = 1.5;
-    args[4].xltype = xltypeNum; args[4].val.num = 2;
-    a.taper_count = 2;
-    args[5].xltype = xltypeNum; args[5].val.num = 0;
-    a.weighting = 0;
-    a.power = (rm_buffer_f64){out[0].real, 5, stage[0].real};
-    a.uncertainty_std_dev = (rm_buffer_f64){out[1].real, 5, stage[1].real};
-    a.bias = (rm_buffer_f64){out[2].real, 5, stage[2].real};
-    a.degrees_of_freedom = (rm_buffer_f64){out[3].real, 5, stage[3].real};
-    a.scratch = (rm_buffer_f64){out[4].real, 64, stage[4].real};
-    const int32_t status = rm_spectralest_multitaper_u(a, NULL);
-    check(status == RM_OK, "C valid: multitaper_u");
-    double want[20] = {0};
+    rm_multitaperuargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    a.x = (rm_view_f64){g_signal, 8}; reference_range(&args[0], cells[0], g_signal, 8); a.std_dev = (rm_view_f64){g_errors, 8}; reference_range(&args[1], cells[1], g_errors, 8);
+    args[2].xltype = xltypeNum; args[2].val.num = 8; a.rate = 8; args[3].xltype = xltypeNum; args[3].val.num = 1.5; a.half_bandwidth = 1.5; args[4].xltype = xltypeNum; args[4].val.num = 2;
+    a.taper_count = 2; args[5].xltype = xltypeNum; args[5].val.num = 0; a.weighting = 0; a.power = (rm_buffer_f64){out[0].real, 5, stage[0].real};
+    a.uncertainty_std_dev = (rm_buffer_f64){out[1].real, 5, stage[1].real}; a.bias = (rm_buffer_f64){out[2].real, 5, stage[2].real};
+    a.degrees_of_freedom = (rm_buffer_f64){out[3].real, 5, stage[3].real}; a.scratch = (rm_buffer_f64){out[4].real, 64, stage[4].real};
+    const int32_t status = rm_spectralest_multitaper_u(a, NULL); check(status == RM_OK, "C valid: multitaper_u"); double want[20] = {0};
     for (size_t i = 0; i < 5; i++) {
         want[i * 4 + 0] = a.power.data[i];
         want[i * 4 + 1] = a.uncertainty_std_dev.data[i];
@@ -1332,19 +908,10 @@ static void check_case_multitaper_u(HMODULE xll)
 
 static void check_case_naff(HMODULE xll)
 {
-    rm_naffargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.x = (rm_view_complex_f64){g_complex, 8};
-    reference_range(&args[0], cells[0], g_complex, 16);
-    args[1].xltype = xltypeNum; args[1].val.num = 1;
-    a.count = 1;
-    a.out = (rm_buffer_f64){out[0].real, 1, stage[0].real};
-    a.work = (rm_buffer_complex_f64){out[1].complex, 8, stage[1].complex};
-    const int32_t status = rm_spectralest_naff(a, NULL);
-    check(status == RM_OK, "C valid: naff");
-    double want[1] = {0};
+    rm_naffargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    a.x = (rm_view_complex_f64){g_complex, 8}; reference_range(&args[0], cells[0], g_complex, 16); args[1].xltype = xltypeNum; args[1].val.num = 1; a.count = 1;
+    a.out = (rm_buffer_f64){out[0].real, 1, stage[0].real}; a.work = (rm_buffer_complex_f64){out[1].complex, 8, stage[1].complex}; const int32_t status = rm_spectralest_naff(a, NULL);
+    check(status == RM_OK, "C valid: naff"); double want[1] = {0};
     for (size_t i = 0; i < 1; i++) {
         want[i * 1 + 0] = a.out.data[i];
     }
@@ -1353,16 +920,9 @@ static void check_case_naff(HMODULE xll)
 
 static void check_case_noise_bandwidth(HMODULE xll)
 {
-    rm_noisebandwidthargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.window = (rm_view_f64){g_window, 4};
-    reference_range(&args[0], cells[0], g_window, 4);
-    a.result = (rm_buffer_f64){out[0].real, 1, stage[0].real};
-    const int32_t status = rm_spectralest_noise_bandwidth(a, NULL);
-    check(status == RM_OK, "C valid: noise_bandwidth");
-    double want[1] = {0};
+    rm_noisebandwidthargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    a.window = (rm_view_f64){g_window, 4}; reference_range(&args[0], cells[0], g_window, 4); a.result = (rm_buffer_f64){out[0].real, 1, stage[0].real};
+    const int32_t status = rm_spectralest_noise_bandwidth(a, NULL); check(status == RM_OK, "C valid: noise_bandwidth"); double want[1] = {0};
     for (size_t i = 0; i < 1; i++) {
         want[i * 1 + 0] = a.result.data[i];
     }
@@ -1371,25 +931,11 @@ static void check_case_noise_bandwidth(HMODULE xll)
 
 static void check_case_periodogram(HMODULE xll)
 {
-    rm_periodogramargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.x = (rm_view_f64){g_signal, 8};
-    reference_range(&args[0], cells[0], g_signal, 8);
-    args[1].xltype = xltypeNum; args[1].val.num = 8;
-    a.rate = 8;
-    a.window = (rm_view_f64){g_window, 4};
-    reference_range(&args[2], cells[2], g_window, 4);
-    args[3].xltype = xltypeNum; args[3].val.num = 0;
-    a.detrend = 0;
-    args[4].xltype = xltypeNum; args[4].val.num = 0;
-    a.scaling = 0;
-    a.out = (rm_buffer_f64){out[0].real, 3, stage[0].real};
-    a.scratch = (rm_buffer_f64){out[1].real, 64, stage[1].real};
-    const int32_t status = rm_spectralest_periodogram(a, NULL);
-    check(status == RM_OK, "C valid: periodogram");
-    double want[3] = {0};
+    rm_periodogramargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    a.x = (rm_view_f64){g_signal, 4}; reference_range(&args[0], cells[0], g_signal, 4); args[1].xltype = xltypeNum; args[1].val.num = 8; a.rate = 8; a.window = (rm_view_f64){g_window, 4};
+    reference_range(&args[2], cells[2], g_window, 4); args[3].xltype = xltypeNum; args[3].val.num = 0; a.detrend = 0; args[4].xltype = xltypeNum; args[4].val.num = 0; a.scaling = 0;
+    a.out = (rm_buffer_f64){out[0].real, 3, stage[0].real}; a.scratch = (rm_buffer_f64){out[1].real, 64, stage[1].real}; const int32_t status = rm_spectralest_periodogram(a, NULL);
+    check(status == RM_OK, "C valid: periodogram"); double want[3] = {0};
     for (size_t i = 0; i < 3; i++) {
         want[i * 1 + 0] = a.out.data[i];
     }
@@ -1398,20 +944,10 @@ static void check_case_periodogram(HMODULE xll)
 
 static void check_case_polar(HMODULE xll)
 {
-    rm_polarargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    args[0].xltype = xltypeNum; args[0].val.num = 2;
-    args[1].xltype = xltypeNum; args[1].val.num = 1;
-    args[2].xltype = xltypeNum; args[2].val.num = 0.01;
-    args[3].xltype = xltypeNum; args[3].val.num = 0.01;
-    args[4].xltype = xltypeNum; args[4].val.num = 0;
-    a.value = (rm_complex_f64){2, 1}; a.variance = (rm_complexvariance_f64){.01, .01, 0};
-    a.result = (rm_buffer_polar_f64){out[0].polar, 1, stage[0].polar};
-    const int32_t status = rm_spectralest_polar(a, NULL);
-    check(status == RM_OK, "C valid: polar");
-    double want[4] = {0};
+    rm_polarargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    args[0].xltype = xltypeNum; args[0].val.num = 2; args[1].xltype = xltypeNum; args[1].val.num = 1; args[2].xltype = xltypeNum; args[2].val.num = 0.01;
+    args[3].xltype = xltypeNum; args[3].val.num = 0.01; args[4].xltype = xltypeNum; args[4].val.num = 0; a.value = (rm_complex_f64){2, 1}; a.variance = (rm_complexvariance_f64){.01, .01, 0};
+    a.result = (rm_buffer_polar_f64){out[0].polar, 1, stage[0].polar}; const int32_t status = rm_spectralest_polar(a, NULL); check(status == RM_OK, "C valid: polar"); double want[4] = {0};
     for (size_t i = 0; i < 1; i++) {
         want[i * 4 + 0] = a.result.data[i].amplitude;
         want[i * 4 + 1] = a.result.data[i].amplitude_std_dev;
@@ -1423,81 +959,42 @@ static void check_case_polar(HMODULE xll)
 
 static void check_case_stft(HMODULE xll)
 {
-    rm_stftargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.x = (rm_view_f64){g_signal, 8};
-    reference_range(&args[0], cells[0], g_signal, 8);
-    a.window = (rm_view_f64){g_window, 4};
-    reference_range(&args[1], cells[1], g_window, 4);
-    args[2].xltype = xltypeNum; args[2].val.num = 2;
-    a.hop = 2;
-    a.out = (rm_buffer_complex_f64){out[0].complex, 12, stage[0].complex};
-    a.scratch = (rm_buffer_complex_f64){out[1].complex, 8, stage[1].complex};
-    a.result = (rm_buffer_usize){out[2].counts, 1, stage[2].counts};
-    const int32_t status = rm_spectralest_stft(a, NULL);
-    check(status == RM_OK, "C valid: stft");
-    double want[24] = {0};
-    for (size_t i = 0; i < 12; i++) {
+    rm_stftargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells; a.x = (rm_view_f64){g_signal, 8};
+    reference_range(&args[0], cells[0], g_signal, 8); a.window = (rm_view_f64){g_window, 4}; reference_range(&args[1], cells[1], g_window, 4);
+    args[2].xltype = xltypeNum; args[2].val.num = 2; a.hop = 2; a.out = (rm_buffer_complex_f64){out[0].complex, 9, stage[0].complex};
+    a.scratch = (rm_buffer_complex_f64){out[1].complex, 8, stage[1].complex}; a.result = (rm_buffer_usize){out[2].counts, 1, stage[2].counts};
+    const int32_t status = rm_spectralest_stft(a, NULL); check(status == RM_OK, "C valid: stft"); double want[18] = {0};
+    for (size_t i = 0; i < 9; i++) {
         want[i * 2 + 0] = a.out.data[i].re;
         want[i * 2 + 1] = a.out.data[i].im;
     }
-    reference_compare(replay_invoke(xll, "stft", args), want, 12, 2, "C bits: stft");
+    reference_compare(replay_invoke(xll, "stft", args), want, 9, 2, "C bits: stft");
 }
 
 static void check_case_stft_u(HMODULE xll)
 {
-    rm_stftuargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.x = (rm_view_f64){g_signal, 8};
-    reference_range(&args[0], cells[0], g_signal, 8);
-    a.std_dev = (rm_view_f64){g_errors, 8};
-    reference_range(&args[1], cells[1], g_errors, 8);
-    a.window = (rm_view_f64){g_window, 4};
-    reference_range(&args[2], cells[2], g_window, 4);
-    args[3].xltype = xltypeNum; args[3].val.num = 2;
-    a.hop = 2;
-    a.out = (rm_buffer_complex_f64){out[0].complex, 12, stage[0].complex};
-    a.variance = (rm_buffer_complexvariance_f64){out[1].variance, 12, stage[1].variance};
-    a.scratch = (rm_buffer_complex_f64){out[2].complex, 8, stage[2].complex};
-    a.result = (rm_buffer_usize){out[3].counts, 1, stage[3].counts};
-    const int32_t status = rm_spectralest_stft_u(a, NULL);
-    check(status == RM_OK, "C valid: stft_u");
-    double want[60] = {0};
-    for (size_t i = 0; i < 12; i++) {
+    rm_stftuargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells; a.x = (rm_view_f64){g_signal, 8};
+    reference_range(&args[0], cells[0], g_signal, 8); a.std_dev = (rm_view_f64){g_errors, 8}; reference_range(&args[1], cells[1], g_errors, 8); a.window = (rm_view_f64){g_window, 4};
+    reference_range(&args[2], cells[2], g_window, 4); args[3].xltype = xltypeNum; args[3].val.num = 2; a.hop = 2; a.out = (rm_buffer_complex_f64){out[0].complex, 9, stage[0].complex};
+    a.variance = (rm_buffer_complexvariance_f64){out[1].variance, 9, stage[1].variance}; a.scratch = (rm_buffer_complex_f64){out[2].complex, 8, stage[2].complex};
+    a.result = (rm_buffer_usize){out[3].counts, 1, stage[3].counts}; const int32_t status = rm_spectralest_stft_u(a, NULL); check(status == RM_OK, "C valid: stft_u"); double want[45] = {0};
+    for (size_t i = 0; i < 9; i++) {
         want[i * 5 + 0] = a.out.data[i].re;
         want[i * 5 + 1] = a.out.data[i].im;
         want[i * 5 + 2] = a.variance.data[i].re;
         want[i * 5 + 3] = a.variance.data[i].im;
         want[i * 5 + 4] = a.variance.data[i].covariance;
     }
-    reference_compare(replay_invoke(xll, "stft_u", args), want, 12, 5, "C bits: stft_u");
+    reference_compare(replay_invoke(xll, "stft_u", args), want, 9, 5, "C bits: stft_u");
 }
 
 static void check_case_structure_function(HMODULE xll)
 {
-    rm_structurefunctionargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.t = (rm_view_f64){g_times, 8};
-    reference_range(&args[0], cells[0], g_times, 8);
-    a.y = (rm_view_f64){g_signal, 8};
-    reference_range(&args[1], cells[1], g_signal, 8);
-    a.std_dev = (rm_view_f64){g_errors, 8};
-    reference_range(&args[2], cells[2], g_errors, 8);
-    a.lag_edges = (rm_view_f64){g_edges, 4};
-    reference_range(&args[3], cells[3], g_edges, 4);
-    args[4].xltype = xltypeNum; args[4].val.num = 0;
-    a.estimator = 0;
-    a.squared = (rm_buffer_f64){out[0].real, 3, stage[0].real};
-    a.pairs = (rm_buffer_u64){out[1].pairs, 3, stage[1].pairs};
-    a.work = (rm_buffer_f64){out[2].real, 9, stage[2].real};
-    const int32_t status = rm_spectralest_structure_function(a, NULL);
-    check(status == RM_OK, "C valid: structure_function");
+    rm_structurefunctionargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    a.t = (rm_view_f64){g_times, 8}; reference_range(&args[0], cells[0], g_times, 8); a.y = (rm_view_f64){g_signal, 8}; reference_range(&args[1], cells[1], g_signal, 8);
+    a.std_dev = (rm_view_f64){g_errors, 8}; reference_range(&args[2], cells[2], g_errors, 8); a.lag_edges = (rm_view_f64){g_edges, 4}; reference_range(&args[3], cells[3], g_edges, 4);
+    args[4].xltype = xltypeNum; args[4].val.num = 0; a.estimator = 0; a.squared = (rm_buffer_f64){out[0].real, 3, stage[0].real}; a.pairs = (rm_buffer_u64){out[1].pairs, 3, stage[1].pairs};
+    a.work = (rm_buffer_f64){out[2].real, 9, stage[2].real}; const int32_t status = rm_spectralest_structure_function(a, NULL); check(status == RM_OK, "C valid: structure_function");
     double want[6] = {0};
     for (size_t i = 0; i < 3; i++) {
         want[i * 2 + 0] = a.squared.data[i];
@@ -1508,16 +1005,9 @@ static void check_case_structure_function(HMODULE xll)
 
 static void check_case_tone_frequency(HMODULE xll)
 {
-    rm_tonefrequencyargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.x = (rm_view_complex_f64){g_complex, 8};
-    reference_range(&args[0], cells[0], g_complex, 16);
-    a.work = (rm_buffer_complex_f64){out[0].complex, 8, stage[0].complex};
-    a.result = (rm_buffer_f64){out[1].real, 1, stage[1].real};
-    const int32_t status = rm_spectralest_tone_frequency(a, NULL);
-    check(status == RM_OK, "C valid: tone_frequency");
+    rm_tonefrequencyargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    a.x = (rm_view_complex_f64){g_complex, 8}; reference_range(&args[0], cells[0], g_complex, 16); a.work = (rm_buffer_complex_f64){out[0].complex, 8, stage[0].complex};
+    a.result = (rm_buffer_f64){out[1].real, 1, stage[1].real}; const int32_t status = rm_spectralest_tone_frequency(a, NULL); check(status == RM_OK, "C valid: tone_frequency");
     double want[1] = {0};
     for (size_t i = 0; i < 1; i++) {
         want[i * 1 + 0] = a.result.data[i];
@@ -1527,19 +1017,11 @@ static void check_case_tone_frequency(HMODULE xll)
 
 static void check_case_tone_frequency_u(HMODULE xll)
 {
-    rm_tonefrequencyuargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.x = (rm_view_complex_f64){g_complex, 8};
-    reference_range(&args[0], cells[0], g_complex, 16);
-    a.std_dev = (rm_view_complex_f64){g_complex_errors, 8};
-    reference_range(&args[1], cells[1], g_complex_errors, 16);
-    a.work = (rm_buffer_complex_f64){out[0].complex, 8, stage[0].complex};
-    a.result = (rm_buffer_toneresult_f64){out[1].tone, 1, stage[1].tone};
-    const int32_t status = rm_spectralest_tone_frequency_u(a, NULL);
-    check(status == RM_OK, "C valid: tone_frequency_u");
-    double want[2] = {0};
+    rm_tonefrequencyuargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells;
+    a.x = (rm_view_complex_f64){g_complex, 8}; reference_range(&args[0], cells[0], g_complex, 16); a.std_dev = (rm_view_complex_f64){g_complex_errors, 8};
+    reference_range(&args[1], cells[1], g_complex_errors, 16); a.work = (rm_buffer_complex_f64){out[0].complex, 8, stage[0].complex};
+    a.result = (rm_buffer_toneresult_f64){out[1].tone, 1, stage[1].tone}; const int32_t status = rm_spectralest_tone_frequency_u(a, NULL);
+    check(status == RM_OK, "C valid: tone_frequency_u"); double want[2] = {0};
     for (size_t i = 0; i < 1; i++) {
         want[i * 2 + 0] = a.result.data[i].frequency;
         want[i * 2 + 1] = a.result.data[i].std_dev;
@@ -1549,29 +1031,12 @@ static void check_case_tone_frequency_u(HMODULE xll)
 
 static void check_case_transfer_h1(HMODULE xll)
 {
-    rm_crossargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.x = (rm_view_f64){g_signal, 8};
-    reference_range(&args[0], cells[0], g_signal, 8);
-    a.y = (rm_view_f64){g_signal, 8};
-    reference_range(&args[1], cells[1], g_signal, 8);
-    args[2].xltype = xltypeNum; args[2].val.num = 8;
-    a.rate = 8;
-    a.window = (rm_view_f64){g_window, 4};
-    reference_range(&args[3], cells[3], g_window, 4);
-    args[4].xltype = xltypeNum; args[4].val.num = 2;
-    a.overlap = 2;
-    args[5].xltype = xltypeNum; args[5].val.num = 0;
-    a.detrend = 0;
-    args[6].xltype = xltypeNum; args[6].val.num = 0;
-    a.scaling = 0;
-    a.out = (rm_buffer_complex_f64){out[0].complex, 3, stage[0].complex};
-    a.scratch = (rm_buffer_f64){out[1].real, 64, stage[1].real};
-    a.result = (rm_buffer_usize){out[2].counts, 1, stage[2].counts};
-    const int32_t status = rm_spectralest_transfer_h1(a, NULL);
-    check(status == RM_OK, "C valid: transfer_h1");
+    rm_crossargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells; a.x = (rm_view_f64){g_signal, 8};
+    reference_range(&args[0], cells[0], g_signal, 8); a.y = (rm_view_f64){g_signal, 8}; reference_range(&args[1], cells[1], g_signal, 8); args[2].xltype = xltypeNum; args[2].val.num = 8;
+    a.rate = 8; a.window = (rm_view_f64){g_window, 4}; reference_range(&args[3], cells[3], g_window, 4); args[4].xltype = xltypeNum; args[4].val.num = 2; a.overlap = 2;
+    args[5].xltype = xltypeNum; args[5].val.num = 0; a.detrend = 0; args[6].xltype = xltypeNum; args[6].val.num = 0; a.scaling = 0;
+    a.out = (rm_buffer_complex_f64){out[0].complex, 3, stage[0].complex}; a.scratch = (rm_buffer_f64){out[1].real, 64, stage[1].real};
+    a.result = (rm_buffer_usize){out[2].counts, 1, stage[2].counts}; const int32_t status = rm_spectralest_transfer_h1(a, NULL); check(status == RM_OK, "C valid: transfer_h1");
     double want[6] = {0};
     for (size_t i = 0; i < 3; i++) {
         want[i * 2 + 0] = a.out.data[i].re;
@@ -1582,29 +1047,12 @@ static void check_case_transfer_h1(HMODULE xll)
 
 static void check_case_transfer_h2(HMODULE xll)
 {
-    rm_crossargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.x = (rm_view_f64){g_signal, 8};
-    reference_range(&args[0], cells[0], g_signal, 8);
-    a.y = (rm_view_f64){g_signal, 8};
-    reference_range(&args[1], cells[1], g_signal, 8);
-    args[2].xltype = xltypeNum; args[2].val.num = 8;
-    a.rate = 8;
-    a.window = (rm_view_f64){g_window, 4};
-    reference_range(&args[3], cells[3], g_window, 4);
-    args[4].xltype = xltypeNum; args[4].val.num = 2;
-    a.overlap = 2;
-    args[5].xltype = xltypeNum; args[5].val.num = 0;
-    a.detrend = 0;
-    args[6].xltype = xltypeNum; args[6].val.num = 0;
-    a.scaling = 0;
-    a.out = (rm_buffer_complex_f64){out[0].complex, 3, stage[0].complex};
-    a.scratch = (rm_buffer_f64){out[1].real, 64, stage[1].real};
-    a.result = (rm_buffer_usize){out[2].counts, 1, stage[2].counts};
-    const int32_t status = rm_spectralest_transfer_h2(a, NULL);
-    check(status == RM_OK, "C valid: transfer_h2");
+    rm_crossargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells; a.x = (rm_view_f64){g_signal, 8};
+    reference_range(&args[0], cells[0], g_signal, 8); a.y = (rm_view_f64){g_signal, 8}; reference_range(&args[1], cells[1], g_signal, 8); args[2].xltype = xltypeNum; args[2].val.num = 8;
+    a.rate = 8; a.window = (rm_view_f64){g_window, 4}; reference_range(&args[3], cells[3], g_window, 4); args[4].xltype = xltypeNum; args[4].val.num = 2; a.overlap = 2;
+    args[5].xltype = xltypeNum; args[5].val.num = 0; a.detrend = 0; args[6].xltype = xltypeNum; args[6].val.num = 0; a.scaling = 0;
+    a.out = (rm_buffer_complex_f64){out[0].complex, 3, stage[0].complex}; a.scratch = (rm_buffer_f64){out[1].real, 64, stage[1].real};
+    a.result = (rm_buffer_usize){out[2].counts, 1, stage[2].counts}; const int32_t status = rm_spectralest_transfer_h2(a, NULL); check(status == RM_OK, "C valid: transfer_h2");
     double want[6] = {0};
     for (size_t i = 0; i < 3; i++) {
         want[i * 2 + 0] = a.out.data[i].re;
@@ -1615,27 +1063,11 @@ static void check_case_transfer_h2(HMODULE xll)
 
 static void check_case_welch(HMODULE xll)
 {
-    rm_welchargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.x = (rm_view_f64){g_signal, 8};
-    reference_range(&args[0], cells[0], g_signal, 8);
-    args[1].xltype = xltypeNum; args[1].val.num = 8;
-    a.rate = 8;
-    a.window = (rm_view_f64){g_window, 4};
-    reference_range(&args[2], cells[2], g_window, 4);
-    args[3].xltype = xltypeNum; args[3].val.num = 2;
-    a.overlap = 2;
-    args[4].xltype = xltypeNum; args[4].val.num = 0;
-    a.detrend = 0;
-    args[5].xltype = xltypeNum; args[5].val.num = 0;
-    a.scaling = 0;
-    a.power = (rm_buffer_f64){out[0].real, 3, stage[0].real};
-    a.scratch = (rm_buffer_f64){out[1].real, 64, stage[1].real};
-    const int32_t status = rm_spectralest_welch(a, NULL);
-    check(status == RM_OK, "C valid: welch");
-    double want[3] = {0};
+    rm_welchargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells; a.x = (rm_view_f64){g_signal, 8};
+    reference_range(&args[0], cells[0], g_signal, 8); args[1].xltype = xltypeNum; args[1].val.num = 8; a.rate = 8; a.window = (rm_view_f64){g_window, 4};
+    reference_range(&args[2], cells[2], g_window, 4); args[3].xltype = xltypeNum; args[3].val.num = 2; a.overlap = 2; args[4].xltype = xltypeNum; args[4].val.num = 0; a.detrend = 0;
+    args[5].xltype = xltypeNum; args[5].val.num = 0; a.scaling = 0; a.power = (rm_buffer_f64){out[0].real, 3, stage[0].real}; a.scratch = (rm_buffer_f64){out[1].real, 64, stage[1].real};
+    const int32_t status = rm_spectralest_welch(a, NULL); check(status == RM_OK, "C valid: welch"); double want[3] = {0};
     for (size_t i = 0; i < 3; i++) {
         want[i * 1 + 0] = a.power.data[i];
     }
@@ -1644,32 +1076,13 @@ static void check_case_welch(HMODULE xll)
 
 static void check_case_welch_u(HMODULE xll)
 {
-    rm_welchuargs a = {0};
-    reference_block out[7] = {0}; reference_block stage[7] = {0};
-    XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0};
-    (void)cells;
-    a.x = (rm_view_f64){g_signal, 8};
-    reference_range(&args[0], cells[0], g_signal, 8);
-    a.std_dev = (rm_view_f64){g_errors, 8};
-    reference_range(&args[1], cells[1], g_errors, 8);
-    args[2].xltype = xltypeNum; args[2].val.num = 8;
-    a.rate = 8;
-    a.window = (rm_view_f64){g_window, 4};
-    reference_range(&args[3], cells[3], g_window, 4);
-    args[4].xltype = xltypeNum; args[4].val.num = 2;
-    a.overlap = 2;
-    args[5].xltype = xltypeNum; args[5].val.num = 0;
-    a.detrend = 0;
-    args[6].xltype = xltypeNum; args[6].val.num = 0;
-    a.scaling = 0;
-    a.power = (rm_buffer_f64){out[0].real, 3, stage[0].real};
-    a.uncertainty_std_dev = (rm_buffer_f64){out[1].real, 3, stage[1].real};
-    a.bias = (rm_buffer_f64){out[2].real, 3, stage[2].real};
-    a.degrees_of_freedom = (rm_buffer_f64){out[3].real, 3, stage[3].real};
-    a.scratch = (rm_buffer_f64){out[4].real, 64, stage[4].real};
-    const int32_t status = rm_spectralest_welch_u(a, NULL);
-    check(status == RM_OK, "C valid: welch_u");
-    double want[12] = {0};
+    rm_welchuargs a = {0}; reference_block out[7] = {0}; reference_block stage[7] = {0}; XLOPER12 args[7] = {0}; XLOPER12 cells[7][16] = {0}; (void)cells; a.x = (rm_view_f64){g_signal, 8};
+    reference_range(&args[0], cells[0], g_signal, 8); a.std_dev = (rm_view_f64){g_errors, 8}; reference_range(&args[1], cells[1], g_errors, 8);
+    args[2].xltype = xltypeNum; args[2].val.num = 8; a.rate = 8; a.window = (rm_view_f64){g_window, 4}; reference_range(&args[3], cells[3], g_window, 4);
+    args[4].xltype = xltypeNum; args[4].val.num = 2; a.overlap = 2; args[5].xltype = xltypeNum; args[5].val.num = 0; a.detrend = 0; args[6].xltype = xltypeNum; args[6].val.num = 0;
+    a.scaling = 0; a.power = (rm_buffer_f64){out[0].real, 3, stage[0].real}; a.uncertainty_std_dev = (rm_buffer_f64){out[1].real, 3, stage[1].real};
+    a.bias = (rm_buffer_f64){out[2].real, 3, stage[2].real}; a.degrees_of_freedom = (rm_buffer_f64){out[3].real, 3, stage[3].real};
+    a.scratch = (rm_buffer_f64){out[4].real, 64, stage[4].real}; const int32_t status = rm_spectralest_welch_u(a, NULL); check(status == RM_OK, "C valid: welch_u"); double want[12] = {0};
     for (size_t i = 0; i < 3; i++) {
         want[i * 4 + 0] = a.power.data[i];
         want[i * 4 + 1] = a.uncertainty_std_dev.data[i];
