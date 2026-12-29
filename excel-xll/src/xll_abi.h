@@ -6,7 +6,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#if !defined(_WIN64)
+#ifndef _WIN64
 #error "excel-xll builds for 64-bit Windows only"
 #endif
 

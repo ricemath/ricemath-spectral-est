@@ -148,10 +148,12 @@ static int slice_load(XLOPER12 *cells, double **data, size_t *len)
 
 /* ---- the shapes: prototypes, then bodies ---- */
 
+/* The checks of the C lint step cannot put a declaration in parentheses: one NOLINT for each. */
+// NOLINTBEGIN(bugprone-macro-parentheses): a declaration cannot be parenthesised
 #define XLL_PROTO_SLICE_SCALAR(cname) XLL_EXPORT XLOPER12 *xll_##cname(XLOPER12 *window)
-#define XLL_PROTO_FAP(cname) \
-    XLL_EXPORT XLOPER12 *xll_##cname(double power, double samples, double terms, double fit)
+#define XLL_PROTO_FAP(cname) XLL_EXPORT XLOPER12 *xll_##cname(double power, double samples, double terms, double fit)
 #define XLL_PROTO_CORR(cname) XLL_EXPORT XLOPER12 *xll_##cname(double coefficient, double pairs)
+// NOLINTEND(bugprone-macro-parentheses)
 
 #define XLL_BODY_SLICE_SCALAR(cname, ctype) \
     XLL_PROTO_SLICE_SCALAR(cname) \
@@ -353,11 +355,11 @@ XLL_EXPORT XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action);
 
 XLL_EXPORT int xlAutoOpen(void)
 {
-    const FARPROC found = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+    FARPROC found = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     if (found == NULL) {
         return 0;
     }
-    memcpy(&g_excel12, &found, sizeof g_excel12);
+    memcpy((void *)&g_excel12, (const void *)&found, sizeof g_excel12);
     XLOPER12 module;
     memset(&module, 0, sizeof module);
     if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) {

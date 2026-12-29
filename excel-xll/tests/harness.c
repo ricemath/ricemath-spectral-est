@@ -179,13 +179,13 @@ static void check_slice(HMODULE xll, const char *cname, bool is_gain)
 {
     char symbol[MAX_TEXT];
     (void)snprintf(symbol, sizeof symbol, "xll_%s", cname);
-    const FARPROC found = GetProcAddress(xll, symbol);
+    FARPROC found = GetProcAddress(xll, symbol);
     check(found != NULL, symbol);
     if (found == NULL) {
         return;
     }
     fn_slice udf = NULL;
-    memcpy(&udf, &found, sizeof udf);
+    memcpy((void *)&udf, (const void *)&found, sizeof udf);
     const double window[4] = {0.5, 1.0, 1.0, 0.5};
     double out[1] = {0.0};
     double staging[1] = {0.0};
@@ -233,13 +233,13 @@ static void check_slice(HMODULE xll, const char *cname, bool is_gain)
 
 static void check_fap(HMODULE xll)
 {
-    const FARPROC found = GetProcAddress(xll, "xll_false_alarm_probability");
+    FARPROC found = GetProcAddress(xll, "xll_false_alarm_probability");
     check(found != NULL, "xll_false_alarm_probability");
     if (found == NULL) {
         return;
     }
     fn_four udf = NULL;
-    memcpy(&udf, &found, sizeof udf);
+    memcpy((void *)&udf, (const void *)&found, sizeof udf);
     double out[1] = {0.0};
     double staging[1] = {0.0};
     rm_detail detail;
@@ -257,13 +257,13 @@ static void check_fap(HMODULE xll)
 
 static void check_corr(HMODULE xll)
 {
-    const FARPROC found = GetProcAddress(xll, "xll_correlation_interval");
+    FARPROC found = GetProcAddress(xll, "xll_correlation_interval");
     check(found != NULL, "xll_correlation_interval");
     if (found == NULL) {
         return;
     }
     fn_two udf = NULL;
-    memcpy(&udf, &found, sizeof udf);
+    memcpy((void *)&udf, (const void *)&found, sizeof udf);
     double out[2] = {0.0, 0.0};
     double staging[2] = {0.0, 0.0};
     rm_detail detail;
@@ -284,13 +284,13 @@ static void check_corr(HMODULE xll)
 
 static void check_manager(HMODULE xll)
 {
-    const FARPROC found = GetProcAddress(xll, "xlAddInManagerInfo12");
+    FARPROC found = GetProcAddress(xll, "xlAddInManagerInfo12");
     check(found != NULL, "xlAddInManagerInfo12");
     if (found == NULL) {
         return;
     }
     fn_slice info = NULL;
-    memcpy(&info, &found, sizeof info);
+    memcpy((void *)&info, (const void *)&found, sizeof info);
     XLOPER12 action;
     memset(&action, 0, sizeof action);
     action.xltype = xltypeNum;
@@ -316,11 +316,11 @@ int main(int argc, char **argv)
     HMODULE xll = made > 0 ? LoadLibraryW(wide) : NULL;
     check(xll != NULL, "LoadLibraryW loads the XLL");
     if (xll != NULL) {
-        const FARPROC open_proc = GetProcAddress(xll, "xlAutoOpen");
+        FARPROC open_proc = GetProcAddress(xll, "xlAutoOpen");
         check(open_proc != NULL, "xlAutoOpen is exported");
         if (open_proc != NULL) {
             int (*open_fn)(void) = NULL;
-            memcpy(&open_fn, &open_proc, sizeof open_fn);
+            memcpy((void *)&open_fn, (const void *)&open_proc, sizeof open_fn);
             check(open_fn() == 1, "xlAutoOpen returns 1");
             check_registration();
             check(g_free_total >= 1, "xlFree is called");
@@ -330,7 +330,7 @@ int main(int argc, char **argv)
             check_corr(xll);
             check_manager(xll);
         }
-        const FARPROC close_proc = GetProcAddress(xll, "xlAutoClose");
+        FARPROC close_proc = GetProcAddress(xll, "xlAutoClose");
         check(close_proc != NULL, "xlAutoClose is exported");
     }
     printf("harness: %d checks, %d failures, %d rows registered\n", g_checks, g_failures,
