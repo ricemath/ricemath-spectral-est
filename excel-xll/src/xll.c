@@ -617,21 +617,38 @@ static XLOPER12 *invoke_lomb_scargle(XLOPER12 **q, const double *b)
 
 static XLOPER12 *invoke_lomb_scargle_fast(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0}; rm_lombscarglefastargs a = {0}; a.t = call_view(&call, q[0]); a.y = call_view(&call, q[1]); a.std_dev = call_view(&call, q[2]);
-    a.frequencies = call_view(&call, q[3]); a.terms = call_count(&call, b[0]); a.fit_mean = call_enum(&call, b[1]); size_t fast_size = 0; size_t fast_staging = 0;
-    rm_fastscratchlenargs length_args = {a.frequencies.len, a.terms, a.fit_mean,
+    call_storage call = {0}; rm_lombscarglefastargs a = {0};
+    a.t = call_view(&call, q[0]); a.y = call_view(&call, q[1]);
+    a.std_dev = call_view(&call, q[2]); a.frequencies = call_view(&call, q[3]);
+    a.terms = call_count(&call, b[0]); a.fit_mean = call_enum(&call, b[1]);
+    size_t fast_size = 0; size_t fast_staging = 0;
+    const rm_fastscratchlenargs length_args = {a.frequencies.len, a.terms, a.fit_mean,
         {&fast_size, 1, &fast_staging}};
+    call_shape(&call, a.frequencies.len, 1);
     if (call.error == 0) {
         const int32_t length_status = rm_spectralest_fast_scratch_len(length_args, NULL);
         if (length_status != RM_OK) { call.error = status_error(length_status); }
     }
-    call_shape(&call, a.frequencies.len, 1);
-    a.power = buffer_f64(&call, a.frequencies.len); a.uncertainty_std_dev = buffer_f64(&call, a.frequencies.len); a.bias = buffer_f64(&call, a.frequencies.len);
-    const result_column columns[] = {
-        {a.power.data, sizeof(double), 0, 0},
-        {a.uncertainty_std_dev.data, sizeof(double), 0, 0},
-        {a.bias.data, sizeof(double), 0, 0}
-    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_lomb_scargle_u(a, &detail) : RM_INVALID_INPUT;
+    a.power = buffer_f64(&call, a.frequencies.len); a.scratch = buffer_f64(&call, fast_size);
+    const result_column columns[] = {{a.power.data, sizeof(double), 0, 0}};
+    rm_detail detail = {0};
+    const int32_t status = call.error == 0 ? rm_spectralest_lomb_scargle_fast(a, &detail) : RM_INVALID_INPUT;
+    return call_finish(&call, status, a.frequencies.len, 1, columns);
+}
+
+static XLOPER12 *invoke_lomb_scargle_u(XLOPER12 **q, const double *b)
+{
+    call_storage call = {0}; rm_lombscargleuargs a = {0};
+    a.t = call_view(&call, q[0]); a.y = call_view(&call, q[1]);
+    a.std_dev = call_view(&call, q[2]); a.frequencies = call_view(&call, q[3]);
+    a.terms = call_count(&call, b[0]); a.fit_mean = call_enum(&call, b[1]);
+    call_shape(&call, a.frequencies.len, 3);
+    a.power = buffer_f64(&call, a.frequencies.len);
+    a.uncertainty_std_dev = buffer_f64(&call, a.frequencies.len); a.bias = buffer_f64(&call, a.frequencies.len);
+    const result_column columns[] = {{a.power.data, sizeof(double), 0, 0},
+        {a.uncertainty_std_dev.data, sizeof(double), 0, 0}, {a.bias.data, sizeof(double), 0, 0}};
+    rm_detail detail = {0};
+    const int32_t status = call.error == 0 ? rm_spectralest_lomb_scargle_u(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, a.frequencies.len, 3, columns);
 }
 
