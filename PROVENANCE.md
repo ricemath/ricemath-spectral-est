@@ -41,3 +41,7 @@ The functions `bending_power_law`, `broken_power_law`, `drw_fit_mean` and the ge
 ## Owner decision of 2026-12-25 about sources
 
 Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. A paid standard (ISO, IEC, ASTM and others), a draft or a copy of one is not read and not used. The register of works and functions is in `docs/bibliography/`; the formula of a function is published in the work that its entry names. No function of this crate has a paid standard as its only source.
+
+## Microsoft Excel C API reference
+
+Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04.
