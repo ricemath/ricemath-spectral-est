@@ -3,3 +3,4 @@ src/float.rs 1
 src/spread.rs 2
 src/lightcurve.rs 7
 examples/validation_report.rs 2
+excel-xll/src/xll.c 1
