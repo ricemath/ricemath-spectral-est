@@ -3,3 +3,4 @@ Run focused harness checks before the full project gate.
 Keep changes within the named XLL files, except this required work record.
 The base has four UDFs and no replay. The CodeGraph index is empty; use the named files directly.
 - 2026-12-29T17:56:55Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-d85ddd0a2e194a66bcb582d6526dd3cf.md, excel-xll/tests/harness.c, excel-xll/tests/replay.c.
+- 2026-12-29T17:57:56Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-d85ddd0a2e194a66bcb582d6526dd3cf.md, excel-xll/tests/harness.c, excel-xll/tests/replay.c.
