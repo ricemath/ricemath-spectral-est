@@ -297,239 +297,123 @@ static rm_buffer_toneresult_f64 buffer_toneresult_f64(call_storage *call, size_t
 
 static XLOPER12 *invoke_analytic_signal(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)b;
-    rm_analyticsignalargs a = {0};
-    a.x = call_view(&call, q[0]);
-    call_shape(&call, a.x.len, 2);
-    a.out = buffer_complex_f64(&call, a.x.len);
+    call_storage call = {0}; (void)b; rm_analyticsignalargs a = {0}; a.x = call_view(&call, q[0]); call_shape(&call, a.x.len, 2); a.out = buffer_complex_f64(&call, a.x.len);
     a.scratch = buffer_complex_f64(&call, 2 * a.x.len);
     const result_column columns[] = {
         {a.out.data, sizeof(rm_complex_f64), offsetof(rm_complex_f64, re), 0},
         {a.out.data, sizeof(rm_complex_f64), offsetof(rm_complex_f64, im), 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_analytic_signal(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, a.x.len, 2, columns);
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_analytic_signal(a, &detail) : RM_INVALID_INPUT; return call_finish(&call, status, a.x.len, 2, columns);
 }
 
 static XLOPER12 *invoke_analytic_signal_u(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)b;
-    rm_analyticsignaluargs a = {0};
-    a.x = call_view(&call, q[0]);
-    a.std_dev = call_view(&call, q[1]);
-    call_shape(&call, a.x.len, 5);
-    a.out = buffer_complex_f64(&call, a.x.len);
-    a.variance = buffer_complexvariance_f64(&call, a.x.len);
-    a.scratch = buffer_complex_f64(&call, 3 * a.x.len);
+    call_storage call = {0}; (void)b; rm_analyticsignaluargs a = {0}; a.x = call_view(&call, q[0]); a.std_dev = call_view(&call, q[1]); call_shape(&call, a.x.len, 5);
+    a.out = buffer_complex_f64(&call, a.x.len); a.variance = buffer_complexvariance_f64(&call, a.x.len); a.scratch = buffer_complex_f64(&call, 3 * a.x.len);
     const result_column columns[] = {
         {a.out.data, sizeof(rm_complex_f64), offsetof(rm_complex_f64, re), 0},
         {a.out.data, sizeof(rm_complex_f64), offsetof(rm_complex_f64, im), 0},
         {a.variance.data, sizeof(rm_complexvariance_f64), offsetof(rm_complexvariance_f64, re), 0},
         {a.variance.data, sizeof(rm_complexvariance_f64), offsetof(rm_complexvariance_f64, im), 0},
         {a.variance.data, sizeof(rm_complexvariance_f64), offsetof(rm_complexvariance_f64, covariance), 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_analytic_signal_u(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_analytic_signal_u(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, a.x.len, 5, columns);
 }
 
 static XLOPER12 *invoke_bending_power_law(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)q;
-    rm_powerlawargs a = {0};
-    a.frequency = b[0];
-    a.amplitude = b[1];
-    a.knee_frequency = b[2];
-    a.slope_low = b[3];
-    a.slope_high = b[4];
-    call_shape(&call, 1, 1);
-    a.out = buffer_f64(&call, 1);
+    call_storage call = {0}; (void)q; rm_powerlawargs a = {0}; a.frequency = b[0]; a.amplitude = b[1]; a.knee_frequency = b[2]; a.slope_low = b[3]; a.slope_high = b[4];
+    call_shape(&call, 1, 1); a.out = buffer_f64(&call, 1);
     const result_column columns[] = {
         {a.out.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_bending_power_law(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, 1, 1, columns);
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_bending_power_law(a, &detail) : RM_INVALID_INPUT; return call_finish(&call, status, 1, 1, columns);
 }
 
 static XLOPER12 *invoke_broken_power_law(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)q;
-    rm_powerlawargs a = {0};
-    a.frequency = b[0];
-    a.amplitude = b[1];
-    a.knee_frequency = b[2];
-    a.slope_low = b[3];
-    a.slope_high = b[4];
-    call_shape(&call, 1, 1);
-    a.out = buffer_f64(&call, 1);
+    call_storage call = {0}; (void)q; rm_powerlawargs a = {0}; a.frequency = b[0]; a.amplitude = b[1]; a.knee_frequency = b[2]; a.slope_low = b[3]; a.slope_high = b[4];
+    call_shape(&call, 1, 1); a.out = buffer_f64(&call, 1);
     const result_column columns[] = {
         {a.out.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_broken_power_law(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, 1, 1, columns);
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_broken_power_law(a, &detail) : RM_INVALID_INPUT; return call_finish(&call, status, 1, 1, columns);
 }
 
 static XLOPER12 *invoke_coherence(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    rm_coherenceargs a = {0};
-    a.x = call_view(&call, q[0]);
-    a.y = call_view(&call, q[1]);
-    a.rate = b[0];
-    a.window = call_view(&call, q[2]);
-    a.overlap = call_count(&call, b[1]);
-    a.detrend = call_enum(&call, b[2]);
-    a.scaling = call_enum(&call, b[3]);
-    call_shape(&call, (a.window.len / 2 + 1), 1);
-    a.out = buffer_f64(&call, (a.window.len / 2 + 1));
-    a.scratch = buffer_f64(&call, 4 * a.window.len);
-    a.result = buffer_usize(&call, 1);
+    call_storage call = {0}; rm_coherenceargs a = {0}; a.x = call_view(&call, q[0]); a.y = call_view(&call, q[1]); a.rate = b[0]; a.window = call_view(&call, q[2]);
+    a.overlap = call_count(&call, b[1]); a.detrend = call_enum(&call, b[2]); a.scaling = call_enum(&call, b[3]); call_shape(&call, (a.window.len / 2 + 1), 1);
+    a.out = buffer_f64(&call, (a.window.len / 2 + 1)); a.scratch = buffer_f64(&call, 4 * a.window.len); a.result = buffer_usize(&call, 1);
     const result_column columns[] = {
         {a.out.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_coherence(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_coherence(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, (a.window.len / 2 + 1), 1, columns);
 }
 
 static XLOPER12 *invoke_coherent_gain(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)b;
-    rm_coherentgainargs a = {0};
-    a.window = call_view(&call, q[0]);
-    call_shape(&call, 1, 1);
-    a.result = buffer_f64(&call, 1);
+    call_storage call = {0}; (void)b; rm_coherentgainargs a = {0}; a.window = call_view(&call, q[0]); call_shape(&call, 1, 1); a.result = buffer_f64(&call, 1);
     const result_column columns[] = {
         {a.result.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_coherent_gain(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, 1, 1, columns);
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_coherent_gain(a, &detail) : RM_INVALID_INPUT; return call_finish(&call, status, 1, 1, columns);
 }
 
 static XLOPER12 *invoke_correlation_interval(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)q;
-    rm_correlationintervalargs a = {0};
-    a.r = b[0];
-    a.pairs = call_count(&call, b[1]);
-    call_shape(&call, 1, 2);
-    a.out = buffer_f64(&call, 2);
+    call_storage call = {0}; (void)q; rm_correlationintervalargs a = {0}; a.r = b[0]; a.pairs = call_count(&call, b[1]); call_shape(&call, 1, 2); a.out = buffer_f64(&call, 2);
     const result_column columns[] = {
         {a.out.data, sizeof(double), 0 * sizeof(double), 0},
         {a.out.data, sizeof(double), 1 * sizeof(double), 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_correlation_interval(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, 1, 2, columns);
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_correlation_interval(a, &detail) : RM_INVALID_INPUT; return call_finish(&call, status, 1, 2, columns);
 }
 
 static XLOPER12 *invoke_cosine_window(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)q;
-    const size_t n = call_dimension(&call, b[2]);
-    rm_cosinewindowargs a = {0};
-    a.window = call_enum(&call, b[0]);
-    a.symmetry = call_enum(&call, b[1]);
-    call_shape(&call, n, 1);
-    a.out = buffer_f64(&call, n);
+    call_storage call = {0}; (void)q; const size_t n = call_dimension(&call, b[2]); rm_cosinewindowargs a = {0}; a.window = call_enum(&call, b[0]); a.symmetry = call_enum(&call, b[1]);
+    call_shape(&call, n, 1); a.out = buffer_f64(&call, n);
     const result_column columns[] = {
         {a.out.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_cosine_window(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, n, 1, columns);
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_cosine_window(a, &detail) : RM_INVALID_INPUT; return call_finish(&call, status, n, 1, columns);
 }
 
 static XLOPER12 *invoke_cross_spectrum(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    rm_crossargs a = {0};
-    a.x = call_view(&call, q[0]);
-    a.y = call_view(&call, q[1]);
-    a.rate = b[0];
-    a.window = call_view(&call, q[2]);
-    a.overlap = call_count(&call, b[1]);
-    a.detrend = call_enum(&call, b[2]);
-    a.scaling = call_enum(&call, b[3]);
-    call_shape(&call, (a.window.len / 2 + 1), 2);
-    a.out = buffer_complex_f64(&call, (a.window.len / 2 + 1));
-    a.scratch = buffer_f64(&call, 4 * a.window.len);
-    a.result = buffer_usize(&call, 1);
+    call_storage call = {0}; rm_crossargs a = {0}; a.x = call_view(&call, q[0]); a.y = call_view(&call, q[1]); a.rate = b[0]; a.window = call_view(&call, q[2]);
+    a.overlap = call_count(&call, b[1]); a.detrend = call_enum(&call, b[2]); a.scaling = call_enum(&call, b[3]); call_shape(&call, (a.window.len / 2 + 1), 2);
+    a.out = buffer_complex_f64(&call, (a.window.len / 2 + 1)); a.scratch = buffer_f64(&call, 4 * a.window.len); a.result = buffer_usize(&call, 1);
     const result_column columns[] = {
         {a.out.data, sizeof(rm_complex_f64), offsetof(rm_complex_f64, re), 0},
         {a.out.data, sizeof(rm_complex_f64), offsetof(rm_complex_f64, im), 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_cross_spectrum(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_cross_spectrum(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, (a.window.len / 2 + 1), 2, columns);
 }
 
 static XLOPER12 *invoke_cross_spectrum_scratch_len(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)q;
-    rm_crossscratchlenargs a = {0};
-    a.n = call_count(&call, b[0]);
-    call_shape(&call, 1, 1);
-    a.result = buffer_usize(&call, 1);
+    call_storage call = {0}; (void)q; rm_crossscratchlenargs a = {0}; a.n = call_count(&call, b[0]); call_shape(&call, 1, 1); a.result = buffer_usize(&call, 1);
     const result_column columns[] = {
         {a.result.data, sizeof(size_t), 0, 1}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_cross_spectrum_scratch_len(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_cross_spectrum_scratch_len(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, 1, 1, columns);
 }
 
 static XLOPER12 *invoke_discrete_correlation(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)b;
-    rm_discretecorrelationargs a = {0};
-    a.t_a = call_view(&call, q[0]);
-    a.a = call_view(&call, q[1]);
-    a.std_dev_a = call_view(&call, q[2]);
-    a.t_b = call_view(&call, q[3]);
-    a.b = call_view(&call, q[4]);
-    a.std_dev_b = call_view(&call, q[5]);
-    a.lag_edges = call_view(&call, q[6]);
-    call_shape(&call, (a.lag_edges.len == 0 ? 0 : a.lag_edges.len - 1), 3);
-    a.correlation = buffer_f64(&call, (a.lag_edges.len == 0 ? 0 : a.lag_edges.len - 1));
-    a.std_err = buffer_f64(&call, (a.lag_edges.len == 0 ? 0 : a.lag_edges.len - 1));
-    a.pairs = buffer_u64(&call, (a.lag_edges.len == 0 ? 0 : a.lag_edges.len - 1));
+    call_storage call = {0}; (void)b; rm_discretecorrelationargs a = {0}; a.t_a = call_view(&call, q[0]); a.a = call_view(&call, q[1]); a.std_dev_a = call_view(&call, q[2]);
+    a.t_b = call_view(&call, q[3]); a.b = call_view(&call, q[4]); a.std_dev_b = call_view(&call, q[5]); a.lag_edges = call_view(&call, q[6]);
+    call_shape(&call, (a.lag_edges.len == 0 ? 0 : a.lag_edges.len - 1), 3); a.correlation = buffer_f64(&call, (a.lag_edges.len == 0 ? 0 : a.lag_edges.len - 1));
+    a.std_err = buffer_f64(&call, (a.lag_edges.len == 0 ? 0 : a.lag_edges.len - 1)); a.pairs = buffer_u64(&call, (a.lag_edges.len == 0 ? 0 : a.lag_edges.len - 1));
     a.work = buffer_f64(&call, 2 * (a.lag_edges.len == 0 ? 0 : a.lag_edges.len - 1));
     const result_column columns[] = {
         {a.correlation.data, sizeof(double), 0, 0},
         {a.std_err.data, sizeof(double), 0, 0},
         {a.pairs.data, sizeof(uint64_t), 0, 2}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_discrete_correlation(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_discrete_correlation(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, (a.lag_edges.len == 0 ? 0 : a.lag_edges.len - 1), 3, columns);
 }
 
 static XLOPER12 *invoke_dpss(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)q;
-    const size_t n = call_dimension(&call, b[2]);
-    rm_dpssargs a = {0};
-    a.half_bandwidth = b[0];
-    a.count = call_dimension(&call, b[1]);
-    call_shape(&call, a.count, n + 1);
-    a.out = buffer_f64(&call, n * a.count);
-    a.ratios = buffer_f64(&call, a.count);
-    a.work = buffer_f64(&call, 3 * n);
+    call_storage call = {0}; (void)q; const size_t n = call_dimension(&call, b[2]); rm_dpssargs a = {0}; a.half_bandwidth = b[0]; a.count = call_dimension(&call, b[1]);
+    call_shape(&call, a.count, n + 1); a.out = buffer_f64(&call, n * a.count); a.ratios = buffer_f64(&call, a.count); a.work = buffer_f64(&call, 3 * n);
     result_column *columns = call_alloc(&call, n + 1, sizeof *columns);
     if (columns != NULL) {
         for (size_t k = 0; k < n; k++) {
@@ -537,234 +421,116 @@ static XLOPER12 *invoke_dpss(XLOPER12 **q, const double *b)
         }
         columns[n] = (result_column){a.ratios.data, sizeof(double), 0, 0};
     }
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_dpss(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, a.count, n + 1, columns);
+    rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_dpss(a, &detail) : RM_INVALID_INPUT; return call_finish(&call, status, a.count, n + 1, columns);
 }
 
 static XLOPER12 *invoke_drw_covariance(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)q;
-    rm_drwmodelargs a = {0};
-    a.x = b[0];
-    a.std_dev = b[1];
-    a.tau = b[2];
-    call_shape(&call, 1, 1);
-    a.out = buffer_f64(&call, 1);
+    call_storage call = {0}; (void)q; rm_drwmodelargs a = {0}; a.x = b[0]; a.std_dev = b[1]; a.tau = b[2]; call_shape(&call, 1, 1); a.out = buffer_f64(&call, 1);
     const result_column columns[] = {
         {a.out.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_drw_covariance(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, 1, 1, columns);
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_drw_covariance(a, &detail) : RM_INVALID_INPUT; return call_finish(&call, status, 1, 1, columns);
 }
 
 static XLOPER12 *invoke_drw_covariance_u(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)q;
-    rm_drwmodeluargs a = {0};
-    a.x = b[0];
-    a.std_dev = b[1];
-    a.tau = b[2];
-    a.std_dev_u = b[3];
-    a.tau_u = b[4];
-    call_shape(&call, 1, 2);
+    call_storage call = {0}; (void)q; rm_drwmodeluargs a = {0}; a.x = b[0]; a.std_dev = b[1]; a.tau = b[2]; a.std_dev_u = b[3]; a.tau_u = b[4]; call_shape(&call, 1, 2);
     a.out = buffer_f64(&call, 2);
     const result_column columns[] = {
         {a.out.data, sizeof(double), 0 * sizeof(double), 0},
         {a.out.data, sizeof(double), 1 * sizeof(double), 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_drw_covariance_u(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, 1, 2, columns);
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_drw_covariance_u(a, &detail) : RM_INVALID_INPUT; return call_finish(&call, status, 1, 2, columns);
 }
 
 static XLOPER12 *invoke_drw_fit_mean(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    rm_drwfitmeanargs a = {0};
-    a.t = call_view(&call, q[0]);
-    a.y = call_view(&call, q[1]);
-    a.std_dev = call_view(&call, q[2]);
-    a.walk_std_dev = b[0];
-    a.tau = b[1];
-    call_shape(&call, 1, 3);
-    a.out = buffer_f64(&call, 3);
+    call_storage call = {0}; rm_drwfitmeanargs a = {0}; a.t = call_view(&call, q[0]); a.y = call_view(&call, q[1]); a.std_dev = call_view(&call, q[2]); a.walk_std_dev = b[0]; a.tau = b[1];
+    call_shape(&call, 1, 3); a.out = buffer_f64(&call, 3);
     const result_column columns[] = {
         {a.out.data, sizeof(double), 0 * sizeof(double), 0},
         {a.out.data, sizeof(double), 1 * sizeof(double), 0},
         {a.out.data, sizeof(double), 2 * sizeof(double), 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_drw_fit_mean(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, 1, 3, columns);
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_drw_fit_mean(a, &detail) : RM_INVALID_INPUT; return call_finish(&call, status, 1, 3, columns);
 }
 
 static XLOPER12 *invoke_drw_from_driving_amplitude(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)q;
-    rm_drwwalkargs a = {0};
-    a.amplitude = b[0];
-    a.tau = b[1];
-    call_shape(&call, 1, 2);
-    a.out = buffer_f64(&call, 2);
+    call_storage call = {0}; (void)q; rm_drwwalkargs a = {0}; a.amplitude = b[0]; a.tau = b[1]; call_shape(&call, 1, 2); a.out = buffer_f64(&call, 2);
     const result_column columns[] = {
         {a.out.data, sizeof(double), 0 * sizeof(double), 0},
         {a.out.data, sizeof(double), 1 * sizeof(double), 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_drw_from_driving_amplitude(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_drw_from_driving_amplitude(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, 1, 2, columns);
 }
 
 static XLOPER12 *invoke_drw_from_sf_infinity(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)q;
-    rm_drwwalkargs a = {0};
-    a.amplitude = b[0];
-    a.tau = b[1];
-    call_shape(&call, 1, 2);
-    a.out = buffer_f64(&call, 2);
+    call_storage call = {0}; (void)q; rm_drwwalkargs a = {0}; a.amplitude = b[0]; a.tau = b[1]; call_shape(&call, 1, 2); a.out = buffer_f64(&call, 2);
     const result_column columns[] = {
         {a.out.data, sizeof(double), 0 * sizeof(double), 0},
         {a.out.data, sizeof(double), 1 * sizeof(double), 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_drw_from_sf_infinity(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, 1, 2, columns);
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_drw_from_sf_infinity(a, &detail) : RM_INVALID_INPUT; return call_finish(&call, status, 1, 2, columns);
 }
 
 static XLOPER12 *invoke_drw_log_likelihood(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    rm_drwlikelihoodargs a = {0};
-    a.t = call_view(&call, q[0]);
-    a.y = call_view(&call, q[1]);
-    a.std_dev = call_view(&call, q[2]);
-    a.mean = b[0];
-    a.walk_std_dev = b[1];
-    a.tau = b[2];
-    call_shape(&call, 1, 1);
-    a.out = buffer_f64(&call, 1);
+    call_storage call = {0}; rm_drwlikelihoodargs a = {0}; a.t = call_view(&call, q[0]); a.y = call_view(&call, q[1]); a.std_dev = call_view(&call, q[2]); a.mean = b[0];
+    a.walk_std_dev = b[1]; a.tau = b[2]; call_shape(&call, 1, 1); a.out = buffer_f64(&call, 1);
     const result_column columns[] = {
         {a.out.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_drw_log_likelihood(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, 1, 1, columns);
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_drw_log_likelihood(a, &detail) : RM_INVALID_INPUT; return call_finish(&call, status, 1, 1, columns);
 }
 
 static XLOPER12 *invoke_drw_power(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)q;
-    rm_drwmodelargs a = {0};
-    a.x = b[0];
-    a.std_dev = b[1];
-    a.tau = b[2];
-    call_shape(&call, 1, 1);
-    a.out = buffer_f64(&call, 1);
+    call_storage call = {0}; (void)q; rm_drwmodelargs a = {0}; a.x = b[0]; a.std_dev = b[1]; a.tau = b[2]; call_shape(&call, 1, 1); a.out = buffer_f64(&call, 1);
     const result_column columns[] = {
         {a.out.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_drw_power(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, 1, 1, columns);
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_drw_power(a, &detail) : RM_INVALID_INPUT; return call_finish(&call, status, 1, 1, columns);
 }
 
 static XLOPER12 *invoke_drw_power_u(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)q;
-    rm_drwmodeluargs a = {0};
-    a.x = b[0];
-    a.std_dev = b[1];
-    a.tau = b[2];
-    a.std_dev_u = b[3];
-    a.tau_u = b[4];
-    call_shape(&call, 1, 2);
+    call_storage call = {0}; (void)q; rm_drwmodeluargs a = {0}; a.x = b[0]; a.std_dev = b[1]; a.tau = b[2]; a.std_dev_u = b[3]; a.tau_u = b[4]; call_shape(&call, 1, 2);
     a.out = buffer_f64(&call, 2);
     const result_column columns[] = {
         {a.out.data, sizeof(double), 0 * sizeof(double), 0},
         {a.out.data, sizeof(double), 1 * sizeof(double), 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_drw_power_u(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, 1, 2, columns);
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_drw_power_u(a, &detail) : RM_INVALID_INPUT; return call_finish(&call, status, 1, 2, columns);
 }
 
 static XLOPER12 *invoke_drw_simulate(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    rm_drwsimulateargs a = {0};
-    a.t = call_view(&call, q[0]);
-    a.std_dev = call_view(&call, q[1]);
-    a.mean = b[0];
-    a.walk_std_dev = b[1];
-    a.tau = b[2];
-    a.seed = call_count(&call, b[3]);
-    call_shape(&call, a.t.len, 1);
-    a.out = buffer_f64(&call, a.t.len);
+    call_storage call = {0}; rm_drwsimulateargs a = {0}; a.t = call_view(&call, q[0]); a.std_dev = call_view(&call, q[1]); a.mean = b[0]; a.walk_std_dev = b[1]; a.tau = b[2];
+    a.seed = call_count(&call, b[3]); call_shape(&call, a.t.len, 1); a.out = buffer_f64(&call, a.t.len);
     const result_column columns[] = {
         {a.out.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_drw_simulate(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, a.t.len, 1, columns);
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_drw_simulate(a, &detail) : RM_INVALID_INPUT; return call_finish(&call, status, a.t.len, 1, columns);
 }
 
 static XLOPER12 *invoke_drw_structure_function(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)q;
-    rm_drwmodelargs a = {0};
-    a.x = b[0];
-    a.std_dev = b[1];
-    a.tau = b[2];
-    call_shape(&call, 1, 1);
-    a.out = buffer_f64(&call, 1);
+    call_storage call = {0}; (void)q; rm_drwmodelargs a = {0}; a.x = b[0]; a.std_dev = b[1]; a.tau = b[2]; call_shape(&call, 1, 1); a.out = buffer_f64(&call, 1);
     const result_column columns[] = {
         {a.out.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_drw_structure_function(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_drw_structure_function(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, 1, 1, columns);
 }
 
 static XLOPER12 *invoke_drw_structure_function_u(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)q;
-    rm_drwmodeluargs a = {0};
-    a.x = b[0];
-    a.std_dev = b[1];
-    a.tau = b[2];
-    a.std_dev_u = b[3];
-    a.tau_u = b[4];
-    call_shape(&call, 1, 2);
+    call_storage call = {0}; (void)q; rm_drwmodeluargs a = {0}; a.x = b[0]; a.std_dev = b[1]; a.tau = b[2]; a.std_dev_u = b[3]; a.tau_u = b[4]; call_shape(&call, 1, 2);
     a.out = buffer_f64(&call, 2);
     const result_column columns[] = {
         {a.out.data, sizeof(double), 0 * sizeof(double), 0},
         {a.out.data, sizeof(double), 1 * sizeof(double), 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_drw_structure_function_u(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_drw_structure_function_u(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, 1, 2, columns);
 }
 
 static XLOPER12 *invoke_excess_variance(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)b;
-    rm_excessvarianceargs a = {0};
-    a.y = call_view(&call, q[0]);
-    a.std_dev = call_view(&call, q[1]);
-    call_shape(&call, 1, 8);
-    a.out = buffer_f64(&call, 8);
+    call_storage call = {0}; (void)b; rm_excessvarianceargs a = {0}; a.y = call_view(&call, q[0]); a.std_dev = call_view(&call, q[1]); call_shape(&call, 1, 8); a.out = buffer_f64(&call, 8);
     const result_column columns[] = {
         {a.out.data, sizeof(double), 0 * sizeof(double), 0},
         {a.out.data, sizeof(double), 1 * sizeof(double), 0},
@@ -774,543 +540,298 @@ static XLOPER12 *invoke_excess_variance(XLOPER12 **q, const double *b)
         {a.out.data, sizeof(double), 5 * sizeof(double), 0},
         {a.out.data, sizeof(double), 6 * sizeof(double), 0},
         {a.out.data, sizeof(double), 7 * sizeof(double), 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_excess_variance(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, 1, 8, columns);
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_excess_variance(a, &detail) : RM_INVALID_INPUT; return call_finish(&call, status, 1, 8, columns);
 }
 
 static XLOPER12 *invoke_false_alarm_probability(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)q;
-    rm_falsealarmprobabilityargs a = {0};
-    a.power = b[0];
-    a.samples = call_count(&call, b[1]);
-    a.terms = call_count(&call, b[2]);
-    a.fit_mean = call_enum(&call, b[3]);
-    call_shape(&call, 1, 1);
-    a.result = buffer_f64(&call, 1);
+    call_storage call = {0}; (void)q; rm_falsealarmprobabilityargs a = {0}; a.power = b[0]; a.samples = call_count(&call, b[1]); a.terms = call_count(&call, b[2]);
+    a.fit_mean = call_enum(&call, b[3]); call_shape(&call, 1, 1); a.result = buffer_f64(&call, 1);
     const result_column columns[] = {
         {a.result.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_false_alarm_probability(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_false_alarm_probability(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, 1, 1, columns);
 }
 
 static XLOPER12 *invoke_fast_scratch_len(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)q;
-    rm_fastscratchlenargs a = {0};
-    a.count = call_dimension(&call, b[0]);
-    a.terms = call_count(&call, b[1]);
-    a.fit_mean = call_enum(&call, b[2]);
-    call_shape(&call, 1, 1);
-    a.result = buffer_usize(&call, 1);
+    call_storage call = {0}; (void)q; rm_fastscratchlenargs a = {0}; a.count = call_dimension(&call, b[0]); a.terms = call_count(&call, b[1]); a.fit_mean = call_enum(&call, b[2]);
+    call_shape(&call, 1, 1); a.result = buffer_usize(&call, 1);
     const result_column columns[] = {
         {a.result.data, sizeof(size_t), 0, 1}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_fast_scratch_len(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, 1, 1, columns);
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_fast_scratch_len(a, &detail) : RM_INVALID_INPUT; return call_finish(&call, status, 1, 1, columns);
 }
 
 static XLOPER12 *invoke_interpolated_cross_correlation(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    rm_interpolatedcorrelationargs a = {0};
-    a.t_a = call_view(&call, q[0]);
-    a.a = call_view(&call, q[1]);
-    a.t_b = call_view(&call, q[2]);
-    a.b = call_view(&call, q[3]);
-    a.lags = call_view(&call, q[4]);
-    a.mode = call_enum(&call, b[0]);
-    a.min_pairs = call_count(&call, b[1]);
-    call_shape(&call, a.lags.len, 2);
-    a.correlation = buffer_f64(&call, a.lags.len);
-    a.pairs = buffer_usize(&call, a.lags.len);
+    call_storage call = {0}; rm_interpolatedcorrelationargs a = {0}; a.t_a = call_view(&call, q[0]); a.a = call_view(&call, q[1]); a.t_b = call_view(&call, q[2]);
+    a.b = call_view(&call, q[3]); a.lags = call_view(&call, q[4]); a.mode = call_enum(&call, b[0]); a.min_pairs = call_count(&call, b[1]); call_shape(&call, a.lags.len, 2);
+    a.correlation = buffer_f64(&call, a.lags.len); a.pairs = buffer_usize(&call, a.lags.len);
     const result_column columns[] = {
         {a.correlation.data, sizeof(double), 0, 0},
         {a.pairs.data, sizeof(size_t), 0, 1}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_interpolated_cross_correlation(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_interpolated_cross_correlation(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, a.lags.len, 2, columns);
 }
 
 static XLOPER12 *invoke_istft(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    rm_istftargs a = {0};
-    a.x = call_complex(&call, q[0]);
-    a.window = call_view(&call, q[1]);
-    a.hop = call_dimension(&call, b[0]);
-    const size_t frames = a.window.len != 0 ? a.x.len / (a.window.len / 2 + 1) : 0;
-    call_shape(&call, (frames == 0 ? 0 : (frames - 1) * a.hop + a.window.len), 1);
-    a.out = buffer_f64(&call, (frames == 0 ? 0 : (frames - 1) * a.hop + a.window.len));
-    a.scratch = buffer_complex_f64(&call, 2 * a.window.len);
-    a.result = buffer_usize(&call, 1);
+    call_storage call = {0}; rm_istftargs a = {0}; a.x = call_complex(&call, q[0]); a.window = call_view(&call, q[1]); a.hop = call_dimension(&call, b[0]);
+    const size_t frames = a.window.len != 0 ? a.x.len / (a.window.len / 2 + 1) : 0; call_shape(&call, (frames == 0 ? 0 : (frames - 1) * a.hop + a.window.len), 1);
+    a.out = buffer_f64(&call, (frames == 0 ? 0 : (frames - 1) * a.hop + a.window.len)); a.scratch = buffer_complex_f64(&call, 2 * a.window.len); a.result = buffer_usize(&call, 1);
     const result_column columns[] = {
         {a.out.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_istft(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_istft(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, (frames == 0 ? 0 : (frames - 1) * a.hop + a.window.len), 1, columns);
 }
 
 static XLOPER12 *invoke_kaiser(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)q;
-    const size_t n = call_dimension(&call, b[1]);
-    rm_kaiserargs a = {0};
-    a.beta = b[0];
-    call_shape(&call, n, 1);
-    a.out = buffer_f64(&call, n);
+    call_storage call = {0}; (void)q; const size_t n = call_dimension(&call, b[1]); rm_kaiserargs a = {0}; a.beta = b[0]; call_shape(&call, n, 1); a.out = buffer_f64(&call, n);
     const result_column columns[] = {
         {a.out.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_kaiser(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, n, 1, columns);
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_kaiser(a, &detail) : RM_INVALID_INPUT; return call_finish(&call, status, n, 1, columns);
 }
 
 static XLOPER12 *invoke_lomb_scargle(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    rm_lombscargleargs a = {0};
-    a.t = call_view(&call, q[0]);
-    a.y = call_view(&call, q[1]);
-    a.std_dev = call_view(&call, q[2]);
-    a.frequencies = call_view(&call, q[3]);
-    a.terms = call_count(&call, b[0]);
-    a.fit_mean = call_enum(&call, b[1]);
-    call_shape(&call, a.frequencies.len, 1);
+    call_storage call = {0}; rm_lombscargleargs a = {0}; a.t = call_view(&call, q[0]); a.y = call_view(&call, q[1]); a.std_dev = call_view(&call, q[2]);
+    a.frequencies = call_view(&call, q[3]); a.terms = call_count(&call, b[0]); a.fit_mean = call_enum(&call, b[1]); call_shape(&call, a.frequencies.len, 1);
     a.power = buffer_f64(&call, a.frequencies.len);
     const result_column columns[] = {
         {a.power.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_lomb_scargle(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_lomb_scargle(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, a.frequencies.len, 1, columns);
 }
 
 static XLOPER12 *invoke_lomb_scargle_fast(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    rm_lombscarglefastargs a = {0};
-    a.t = call_view(&call, q[0]);
-    a.y = call_view(&call, q[1]);
-    a.std_dev = call_view(&call, q[2]);
-    a.frequencies = call_view(&call, q[3]);
-    a.terms = call_count(&call, b[0]);
-    a.fit_mean = call_enum(&call, b[1]);
-    size_t fast_size = 0;
-    size_t fast_staging = 0;
+    call_storage call = {0}; rm_lombscarglefastargs a = {0}; a.t = call_view(&call, q[0]); a.y = call_view(&call, q[1]); a.std_dev = call_view(&call, q[2]);
+    a.frequencies = call_view(&call, q[3]); a.terms = call_count(&call, b[0]); a.fit_mean = call_enum(&call, b[1]); size_t fast_size = 0; size_t fast_staging = 0;
     rm_fastscratchlenargs length_args = {a.frequencies.len, a.terms, a.fit_mean,
         {&fast_size, 1, &fast_staging}};
     if (call.error == 0 && rm_spectralest_fast_scratch_len(length_args, NULL) != RM_OK) {
         call.error = xlerrNum;
     }
-    call_shape(&call, a.frequencies.len, 1);
-    a.power = buffer_f64(&call, a.frequencies.len);
-    a.scratch = buffer_f64(&call, fast_size);
+    call_shape(&call, a.frequencies.len, 1); a.power = buffer_f64(&call, a.frequencies.len); a.scratch = buffer_f64(&call, fast_size);
     const result_column columns[] = {
         {a.power.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_lomb_scargle_fast(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_lomb_scargle_fast(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, a.frequencies.len, 1, columns);
 }
 
 static XLOPER12 *invoke_lomb_scargle_u(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    rm_lombscargleuargs a = {0};
-    a.t = call_view(&call, q[0]);
-    a.y = call_view(&call, q[1]);
-    a.std_dev = call_view(&call, q[2]);
-    a.frequencies = call_view(&call, q[3]);
-    a.terms = call_count(&call, b[0]);
-    a.fit_mean = call_enum(&call, b[1]);
-    call_shape(&call, a.frequencies.len, 3);
-    a.power = buffer_f64(&call, a.frequencies.len);
-    a.uncertainty_std_dev = buffer_f64(&call, a.frequencies.len);
-    a.bias = buffer_f64(&call, a.frequencies.len);
+    call_storage call = {0}; rm_lombscargleuargs a = {0}; a.t = call_view(&call, q[0]); a.y = call_view(&call, q[1]); a.std_dev = call_view(&call, q[2]);
+    a.frequencies = call_view(&call, q[3]); a.terms = call_count(&call, b[0]); a.fit_mean = call_enum(&call, b[1]); call_shape(&call, a.frequencies.len, 3);
+    a.power = buffer_f64(&call, a.frequencies.len); a.uncertainty_std_dev = buffer_f64(&call, a.frequencies.len); a.bias = buffer_f64(&call, a.frequencies.len);
     const result_column columns[] = {
         {a.power.data, sizeof(double), 0, 0},
         {a.uncertainty_std_dev.data, sizeof(double), 0, 0},
         {a.bias.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_lomb_scargle_u(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_lomb_scargle_u(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, a.frequencies.len, 3, columns);
 }
 
 static XLOPER12 *invoke_multitaper(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    rm_multitaperargs a = {0};
-    a.x = call_view(&call, q[0]);
-    a.rate = b[0];
-    a.half_bandwidth = b[1];
-    a.taper_count = call_dimension(&call, b[2]);
-    call_shape(&call, (a.x.len / 2 + 1), 1);
-    a.power = buffer_f64(&call, (a.x.len / 2 + 1));
-    a.scratch = buffer_f64(&call, a.taper_count * (a.x.len + 4) + 5 * a.x.len);
+    call_storage call = {0}; rm_multitaperargs a = {0}; a.x = call_view(&call, q[0]); a.rate = b[0]; a.half_bandwidth = b[1]; a.taper_count = call_dimension(&call, b[2]);
+    call_shape(&call, (a.x.len / 2 + 1), 1); a.power = buffer_f64(&call, (a.x.len / 2 + 1)); a.scratch = buffer_f64(&call, a.taper_count * (a.x.len + 4) + 5 * a.x.len);
     const result_column columns[] = {
         {a.power.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_multitaper(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_multitaper(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, (a.x.len / 2 + 1), 1, columns);
 }
 
 static XLOPER12 *invoke_multitaper_adaptive(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    rm_multitaperadaptiveargs a = {0};
-    a.x = call_view(&call, q[0]);
-    a.rate = b[0];
-    a.half_bandwidth = b[1];
-    a.taper_count = call_dimension(&call, b[2]);
-    call_shape(&call, (a.x.len / 2 + 1), 1);
-    a.power = buffer_f64(&call, (a.x.len / 2 + 1));
-    a.scratch = buffer_f64(&call, a.taper_count * (a.x.len + 4) + 5 * a.x.len);
+    call_storage call = {0}; rm_multitaperadaptiveargs a = {0}; a.x = call_view(&call, q[0]); a.rate = b[0]; a.half_bandwidth = b[1]; a.taper_count = call_dimension(&call, b[2]);
+    call_shape(&call, (a.x.len / 2 + 1), 1); a.power = buffer_f64(&call, (a.x.len / 2 + 1)); a.scratch = buffer_f64(&call, a.taper_count * (a.x.len + 4) + 5 * a.x.len);
     const result_column columns[] = {
         {a.power.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_multitaper_adaptive(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_multitaper_adaptive(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, (a.x.len / 2 + 1), 1, columns);
 }
 
 static XLOPER12 *invoke_multitaper_f_test(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    rm_multitaperftestargs a = {0};
-    a.x = call_view(&call, q[0]);
-    a.rate = b[0];
-    a.half_bandwidth = b[1];
-    a.taper_count = call_dimension(&call, b[2]);
-    call_shape(&call, (a.x.len / 2 + 1), 1);
-    a.f = buffer_f64(&call, (a.x.len / 2 + 1));
-    a.scratch = buffer_f64(&call, a.taper_count * (a.x.len + 4) + 5 * a.x.len);
+    call_storage call = {0}; rm_multitaperftestargs a = {0}; a.x = call_view(&call, q[0]); a.rate = b[0]; a.half_bandwidth = b[1]; a.taper_count = call_dimension(&call, b[2]);
+    call_shape(&call, (a.x.len / 2 + 1), 1); a.f = buffer_f64(&call, (a.x.len / 2 + 1)); a.scratch = buffer_f64(&call, a.taper_count * (a.x.len + 4) + 5 * a.x.len);
     const result_column columns[] = {
         {a.f.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_multitaper_f_test(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_multitaper_f_test(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, (a.x.len / 2 + 1), 1, columns);
 }
 
 static XLOPER12 *invoke_multitaper_u(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    rm_multitaperuargs a = {0};
-    a.x = call_view(&call, q[0]);
-    a.std_dev = call_view(&call, q[1]);
-    a.rate = b[0];
-    a.half_bandwidth = b[1];
-    a.taper_count = call_dimension(&call, b[2]);
-    a.weighting = call_enum(&call, b[3]);
-    call_shape(&call, (a.x.len / 2 + 1), 4);
-    a.power = buffer_f64(&call, (a.x.len / 2 + 1));
-    a.uncertainty_std_dev = buffer_f64(&call, (a.x.len / 2 + 1));
-    a.bias = buffer_f64(&call, (a.x.len / 2 + 1));
-    a.degrees_of_freedom = buffer_f64(&call, (a.x.len / 2 + 1));
+    call_storage call = {0}; rm_multitaperuargs a = {0}; a.x = call_view(&call, q[0]); a.std_dev = call_view(&call, q[1]); a.rate = b[0]; a.half_bandwidth = b[1];
+    a.taper_count = call_dimension(&call, b[2]); a.weighting = call_enum(&call, b[3]); call_shape(&call, (a.x.len / 2 + 1), 4); a.power = buffer_f64(&call, (a.x.len / 2 + 1));
+    a.uncertainty_std_dev = buffer_f64(&call, (a.x.len / 2 + 1)); a.bias = buffer_f64(&call, (a.x.len / 2 + 1)); a.degrees_of_freedom = buffer_f64(&call, (a.x.len / 2 + 1));
     a.scratch = buffer_f64(&call, a.taper_count * (a.x.len + 4) + 5 * a.x.len);
     const result_column columns[] = {
         {a.power.data, sizeof(double), 0, 0},
         {a.uncertainty_std_dev.data, sizeof(double), 0, 0},
         {a.bias.data, sizeof(double), 0, 0},
         {a.degrees_of_freedom.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_multitaper_u(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_multitaper_u(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, (a.x.len / 2 + 1), 4, columns);
 }
 
 static XLOPER12 *invoke_naff(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    rm_naffargs a = {0};
-    a.x = call_complex(&call, q[0]);
-    a.count = call_dimension(&call, b[0]);
-    call_shape(&call, a.count, 1);
-    a.out = buffer_f64(&call, a.count);
+    call_storage call = {0}; rm_naffargs a = {0}; a.x = call_complex(&call, q[0]); a.count = call_dimension(&call, b[0]); call_shape(&call, a.count, 1); a.out = buffer_f64(&call, a.count);
     a.work = buffer_complex_f64(&call, a.x.len);
     const result_column columns[] = {
         {a.out.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_naff(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, a.count, 1, columns);
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_naff(a, &detail) : RM_INVALID_INPUT; return call_finish(&call, status, a.count, 1, columns);
 }
 
 static XLOPER12 *invoke_noise_bandwidth(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)b;
-    rm_noisebandwidthargs a = {0};
-    a.window = call_view(&call, q[0]);
-    call_shape(&call, 1, 1);
-    a.result = buffer_f64(&call, 1);
+    call_storage call = {0}; (void)b; rm_noisebandwidthargs a = {0}; a.window = call_view(&call, q[0]); call_shape(&call, 1, 1); a.result = buffer_f64(&call, 1);
     const result_column columns[] = {
         {a.result.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_noise_bandwidth(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, 1, 1, columns);
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_noise_bandwidth(a, &detail) : RM_INVALID_INPUT; return call_finish(&call, status, 1, 1, columns);
 }
 
 static XLOPER12 *invoke_periodogram(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    rm_periodogramargs a = {0};
-    a.x = call_view(&call, q[0]);
-    a.rate = b[0];
-    a.window = call_view(&call, q[1]);
-    a.detrend = call_enum(&call, b[1]);
-    a.scaling = call_enum(&call, b[2]);
-    call_shape(&call, (a.window.len / 2 + 1), 1);
-    a.out = buffer_f64(&call, (a.window.len / 2 + 1));
-    a.scratch = buffer_f64(&call, 3 * a.window.len);
+    call_storage call = {0}; rm_periodogramargs a = {0}; a.x = call_view(&call, q[0]); a.rate = b[0]; a.window = call_view(&call, q[1]); a.detrend = call_enum(&call, b[1]);
+    a.scaling = call_enum(&call, b[2]); call_shape(&call, (a.window.len / 2 + 1), 1); a.out = buffer_f64(&call, (a.window.len / 2 + 1)); a.scratch = buffer_f64(&call, 3 * a.window.len);
     const result_column columns[] = {
         {a.out.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_periodogram(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_periodogram(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, (a.window.len / 2 + 1), 1, columns);
 }
 
 static XLOPER12 *invoke_polar(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)q;
-    rm_polarargs a = {0};
-    a.value = (rm_complex_f64){b[0], b[1]};
-    a.variance = (rm_complexvariance_f64){b[2], b[3], b[4]};
-    call_shape(&call, 1, 4);
+    call_storage call = {0}; (void)q; rm_polarargs a = {0}; a.value = (rm_complex_f64){b[0], b[1]}; a.variance = (rm_complexvariance_f64){b[2], b[3], b[4]}; call_shape(&call, 1, 4);
     a.result = buffer_polar_f64(&call, 1);
     const result_column columns[] = {
         {a.result.data, sizeof(rm_polar_f64), offsetof(rm_polar_f64, amplitude), 0},
         {a.result.data, sizeof(rm_polar_f64), offsetof(rm_polar_f64, amplitude_std_dev), 0},
         {a.result.data, sizeof(rm_polar_f64), offsetof(rm_polar_f64, phase), 0},
         {a.result.data, sizeof(rm_polar_f64), offsetof(rm_polar_f64, phase_std_dev), 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_polar(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, 1, 4, columns);
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_polar(a, &detail) : RM_INVALID_INPUT; return call_finish(&call, status, 1, 4, columns);
 }
 
 static XLOPER12 *invoke_stft(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    rm_stftargs a = {0};
-    a.x = call_view(&call, q[0]);
-    a.window = call_view(&call, q[1]);
-    a.hop = call_dimension(&call, b[0]);
+    call_storage call = {0}; rm_stftargs a = {0}; a.x = call_view(&call, q[0]); a.window = call_view(&call, q[1]); a.hop = call_dimension(&call, b[0]);
     const size_t frames = a.hop != 0 && a.x.len >= a.window.len
         ? (a.x.len - a.window.len) / a.hop + 1 : 0;
-    call_shape(&call, frames * (a.window.len / 2 + 1), 2);
-    a.out = buffer_complex_f64(&call, frames * (a.window.len / 2 + 1));
-    a.scratch = buffer_complex_f64(&call, 2 * a.window.len);
+    call_shape(&call, frames * (a.window.len / 2 + 1), 2); a.out = buffer_complex_f64(&call, frames * (a.window.len / 2 + 1)); a.scratch = buffer_complex_f64(&call, 2 * a.window.len);
     a.result = buffer_usize(&call, 1);
     const result_column columns[] = {
         {a.out.data, sizeof(rm_complex_f64), offsetof(rm_complex_f64, re), 0},
         {a.out.data, sizeof(rm_complex_f64), offsetof(rm_complex_f64, im), 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_stft(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_stft(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, frames * (a.window.len / 2 + 1), 2, columns);
 }
 
 static XLOPER12 *invoke_stft_u(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    rm_stftuargs a = {0};
-    a.x = call_view(&call, q[0]);
-    a.std_dev = call_view(&call, q[1]);
-    a.window = call_view(&call, q[2]);
-    a.hop = call_dimension(&call, b[0]);
+    call_storage call = {0}; rm_stftuargs a = {0}; a.x = call_view(&call, q[0]); a.std_dev = call_view(&call, q[1]); a.window = call_view(&call, q[2]); a.hop = call_dimension(&call, b[0]);
     const size_t frames = a.hop != 0 && a.x.len >= a.window.len
         ? (a.x.len - a.window.len) / a.hop + 1 : 0;
-    call_shape(&call, frames * (a.window.len / 2 + 1), 5);
-    a.out = buffer_complex_f64(&call, frames * (a.window.len / 2 + 1));
-    a.variance = buffer_complexvariance_f64(&call, frames * (a.window.len / 2 + 1));
-    a.scratch = buffer_complex_f64(&call, 2 * a.window.len);
-    a.result = buffer_usize(&call, 1);
+    call_shape(&call, frames * (a.window.len / 2 + 1), 5); a.out = buffer_complex_f64(&call, frames * (a.window.len / 2 + 1));
+    a.variance = buffer_complexvariance_f64(&call, frames * (a.window.len / 2 + 1)); a.scratch = buffer_complex_f64(&call, 2 * a.window.len); a.result = buffer_usize(&call, 1);
     const result_column columns[] = {
         {a.out.data, sizeof(rm_complex_f64), offsetof(rm_complex_f64, re), 0},
         {a.out.data, sizeof(rm_complex_f64), offsetof(rm_complex_f64, im), 0},
         {a.variance.data, sizeof(rm_complexvariance_f64), offsetof(rm_complexvariance_f64, re), 0},
         {a.variance.data, sizeof(rm_complexvariance_f64), offsetof(rm_complexvariance_f64, im), 0},
         {a.variance.data, sizeof(rm_complexvariance_f64), offsetof(rm_complexvariance_f64, covariance), 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_stft_u(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_stft_u(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, frames * (a.window.len / 2 + 1), 5, columns);
 }
 
 static XLOPER12 *invoke_structure_function(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    rm_structurefunctionargs a = {0};
-    a.t = call_view(&call, q[0]);
-    a.y = call_view(&call, q[1]);
-    a.std_dev = call_view(&call, q[2]);
-    a.lag_edges = call_view(&call, q[3]);
-    a.estimator = call_enum(&call, b[0]);
-    call_shape(&call, (a.lag_edges.len == 0 ? 0 : a.lag_edges.len - 1), 2);
-    a.squared = buffer_f64(&call, (a.lag_edges.len == 0 ? 0 : a.lag_edges.len - 1));
-    a.pairs = buffer_u64(&call, (a.lag_edges.len == 0 ? 0 : a.lag_edges.len - 1));
+    call_storage call = {0}; rm_structurefunctionargs a = {0}; a.t = call_view(&call, q[0]); a.y = call_view(&call, q[1]); a.std_dev = call_view(&call, q[2]);
+    a.lag_edges = call_view(&call, q[3]); a.estimator = call_enum(&call, b[0]); call_shape(&call, (a.lag_edges.len == 0 ? 0 : a.lag_edges.len - 1), 2);
+    a.squared = buffer_f64(&call, (a.lag_edges.len == 0 ? 0 : a.lag_edges.len - 1)); a.pairs = buffer_u64(&call, (a.lag_edges.len == 0 ? 0 : a.lag_edges.len - 1));
     a.work = buffer_f64(&call, 3 * (a.lag_edges.len == 0 ? 0 : a.lag_edges.len - 1));
     const result_column columns[] = {
         {a.squared.data, sizeof(double), 0, 0},
         {a.pairs.data, sizeof(uint64_t), 0, 2}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_structure_function(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_structure_function(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, (a.lag_edges.len == 0 ? 0 : a.lag_edges.len - 1), 2, columns);
 }
 
 static XLOPER12 *invoke_tone_frequency(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)b;
-    rm_tonefrequencyargs a = {0};
-    a.x = call_complex(&call, q[0]);
-    call_shape(&call, 1, 1);
-    a.work = buffer_complex_f64(&call, a.x.len);
+    call_storage call = {0}; (void)b; rm_tonefrequencyargs a = {0}; a.x = call_complex(&call, q[0]); call_shape(&call, 1, 1); a.work = buffer_complex_f64(&call, a.x.len);
     a.result = buffer_f64(&call, 1);
     const result_column columns[] = {
         {a.result.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_tone_frequency(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, 1, 1, columns);
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_tone_frequency(a, &detail) : RM_INVALID_INPUT; return call_finish(&call, status, 1, 1, columns);
 }
 
 static XLOPER12 *invoke_tone_frequency_u(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    (void)b;
-    rm_tonefrequencyuargs a = {0};
-    a.x = call_complex(&call, q[0]);
-    a.std_dev = call_complex(&call, q[1]);
-    call_shape(&call, 1, 2);
-    a.work = buffer_complex_f64(&call, a.x.len);
-    a.result = buffer_toneresult_f64(&call, 1);
+    call_storage call = {0}; (void)b; rm_tonefrequencyuargs a = {0}; a.x = call_complex(&call, q[0]); a.std_dev = call_complex(&call, q[1]); call_shape(&call, 1, 2);
+    a.work = buffer_complex_f64(&call, a.x.len); a.result = buffer_toneresult_f64(&call, 1);
     const result_column columns[] = {
         {a.result.data, sizeof(rm_toneresult_f64), offsetof(rm_toneresult_f64, frequency), 0},
         {a.result.data, sizeof(rm_toneresult_f64), offsetof(rm_toneresult_f64, std_dev), 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_tone_frequency_u(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, 1, 2, columns);
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_tone_frequency_u(a, &detail) : RM_INVALID_INPUT; return call_finish(&call, status, 1, 2, columns);
 }
 
 static XLOPER12 *invoke_transfer_h1(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    rm_crossargs a = {0};
-    a.x = call_view(&call, q[0]);
-    a.y = call_view(&call, q[1]);
-    a.rate = b[0];
-    a.window = call_view(&call, q[2]);
-    a.overlap = call_count(&call, b[1]);
-    a.detrend = call_enum(&call, b[2]);
-    a.scaling = call_enum(&call, b[3]);
-    call_shape(&call, (a.window.len / 2 + 1), 2);
-    a.out = buffer_complex_f64(&call, (a.window.len / 2 + 1));
-    a.scratch = buffer_f64(&call, 4 * a.window.len);
-    a.result = buffer_usize(&call, 1);
+    call_storage call = {0}; rm_crossargs a = {0}; a.x = call_view(&call, q[0]); a.y = call_view(&call, q[1]); a.rate = b[0]; a.window = call_view(&call, q[2]);
+    a.overlap = call_count(&call, b[1]); a.detrend = call_enum(&call, b[2]); a.scaling = call_enum(&call, b[3]); call_shape(&call, (a.window.len / 2 + 1), 2);
+    a.out = buffer_complex_f64(&call, (a.window.len / 2 + 1)); a.scratch = buffer_f64(&call, 4 * a.window.len); a.result = buffer_usize(&call, 1);
     const result_column columns[] = {
         {a.out.data, sizeof(rm_complex_f64), offsetof(rm_complex_f64, re), 0},
         {a.out.data, sizeof(rm_complex_f64), offsetof(rm_complex_f64, im), 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_transfer_h1(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_transfer_h1(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, (a.window.len / 2 + 1), 2, columns);
 }
 
 static XLOPER12 *invoke_transfer_h2(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    rm_crossargs a = {0};
-    a.x = call_view(&call, q[0]);
-    a.y = call_view(&call, q[1]);
-    a.rate = b[0];
-    a.window = call_view(&call, q[2]);
-    a.overlap = call_count(&call, b[1]);
-    a.detrend = call_enum(&call, b[2]);
-    a.scaling = call_enum(&call, b[3]);
-    call_shape(&call, (a.window.len / 2 + 1), 2);
-    a.out = buffer_complex_f64(&call, (a.window.len / 2 + 1));
-    a.scratch = buffer_f64(&call, 4 * a.window.len);
-    a.result = buffer_usize(&call, 1);
+    call_storage call = {0}; rm_crossargs a = {0}; a.x = call_view(&call, q[0]); a.y = call_view(&call, q[1]); a.rate = b[0]; a.window = call_view(&call, q[2]);
+    a.overlap = call_count(&call, b[1]); a.detrend = call_enum(&call, b[2]); a.scaling = call_enum(&call, b[3]); call_shape(&call, (a.window.len / 2 + 1), 2);
+    a.out = buffer_complex_f64(&call, (a.window.len / 2 + 1)); a.scratch = buffer_f64(&call, 4 * a.window.len); a.result = buffer_usize(&call, 1);
     const result_column columns[] = {
         {a.out.data, sizeof(rm_complex_f64), offsetof(rm_complex_f64, re), 0},
         {a.out.data, sizeof(rm_complex_f64), offsetof(rm_complex_f64, im), 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_transfer_h2(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_transfer_h2(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, (a.window.len / 2 + 1), 2, columns);
 }
 
 static XLOPER12 *invoke_welch(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    rm_welchargs a = {0};
-    a.x = call_view(&call, q[0]);
-    a.rate = b[0];
-    a.window = call_view(&call, q[1]);
-    a.overlap = call_count(&call, b[1]);
-    a.detrend = call_enum(&call, b[2]);
-    a.scaling = call_enum(&call, b[3]);
-    call_shape(&call, (a.window.len / 2 + 1), 1);
-    a.power = buffer_f64(&call, (a.window.len / 2 + 1));
+    call_storage call = {0}; rm_welchargs a = {0}; a.x = call_view(&call, q[0]); a.rate = b[0]; a.window = call_view(&call, q[1]); a.overlap = call_count(&call, b[1]);
+    a.detrend = call_enum(&call, b[2]); a.scaling = call_enum(&call, b[3]); call_shape(&call, (a.window.len / 2 + 1), 1); a.power = buffer_f64(&call, (a.window.len / 2 + 1));
     a.scratch = buffer_f64(&call, 3 * a.window.len);
     const result_column columns[] = {
         {a.power.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_welch(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_welch(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, (a.window.len / 2 + 1), 1, columns);
 }
 
 static XLOPER12 *invoke_welch_u(XLOPER12 **q, const double *b)
 {
-    call_storage call = {0};
-    rm_welchuargs a = {0};
-    a.x = call_view(&call, q[0]);
-    a.std_dev = call_view(&call, q[1]);
-    a.rate = b[0];
-    a.window = call_view(&call, q[2]);
-    a.overlap = call_count(&call, b[1]);
-    a.detrend = call_enum(&call, b[2]);
-    a.scaling = call_enum(&call, b[3]);
-    call_shape(&call, (a.window.len / 2 + 1), 4);
-    a.power = buffer_f64(&call, (a.window.len / 2 + 1));
-    a.uncertainty_std_dev = buffer_f64(&call, (a.window.len / 2 + 1));
-    a.bias = buffer_f64(&call, (a.window.len / 2 + 1));
-    a.degrees_of_freedom = buffer_f64(&call, (a.window.len / 2 + 1));
-    a.scratch = buffer_f64(&call, 4 * a.window.len + a.x.len);
+    call_storage call = {0}; rm_welchuargs a = {0}; a.x = call_view(&call, q[0]); a.std_dev = call_view(&call, q[1]); a.rate = b[0]; a.window = call_view(&call, q[2]);
+    a.overlap = call_count(&call, b[1]); a.detrend = call_enum(&call, b[2]); a.scaling = call_enum(&call, b[3]); call_shape(&call, (a.window.len / 2 + 1), 4);
+    a.power = buffer_f64(&call, (a.window.len / 2 + 1)); a.uncertainty_std_dev = buffer_f64(&call, (a.window.len / 2 + 1)); a.bias = buffer_f64(&call, (a.window.len / 2 + 1));
+    a.degrees_of_freedom = buffer_f64(&call, (a.window.len / 2 + 1)); a.scratch = buffer_f64(&call, 4 * a.window.len + a.x.len);
     const result_column columns[] = {
         {a.power.data, sizeof(double), 0, 0},
         {a.uncertainty_std_dev.data, sizeof(double), 0, 0},
         {a.bias.data, sizeof(double), 0, 0},
         {a.degrees_of_freedom.data, sizeof(double), 0, 0}
-    };
-    rm_detail detail = {0};
-    const int32_t status = call.error == 0 ? rm_spectralest_welch_u(a, &detail) : RM_INVALID_INPUT;
+    }; rm_detail detail = {0}; const int32_t status = call.error == 0 ? rm_spectralest_welch_u(a, &detail) : RM_INVALID_INPUT;
     return call_finish(&call, status, (a.window.len / 2 + 1), 4, columns);
 }
 
 // NOLINTBEGIN(bugprone-macro-parentheses): declarations cannot be parenthesised
+// NOLINTNEXTLINE(bugprone-macro-parentheses): a declaration cannot be parenthesised
 #define XLL_PROTO_Q(cname) XLL_EXPORT XLOPER12 *xll_##cname(XLOPER12 *p0)
 #define XLL_PROTO_QQ(cname) XLL_EXPORT XLOPER12 *xll_##cname(XLOPER12 *p0, XLOPER12 *p1)
 #define XLL_PROTO_BBBBB(cname) XLL_EXPORT XLOPER12 *xll_##cname(double p0, double p1, double p2, double p3, double p4)
@@ -1508,7 +1029,6 @@ static XLOPER12 *invoke_welch_u(XLOPER12 **q, const double *b)
 #include "udf_list.h"
 #undef XLL_UDF
 
-/* The checks use one NOLINT for declarations that cannot be parenthesised. */
 /* ---- registration ---- */
 
 typedef struct {

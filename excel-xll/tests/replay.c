@@ -189,6 +189,10 @@ typedef struct { XLOPER12 values[7]; XLOPER12 *owned[8]; size_t used; bool wide;
 static bool replay_hex(const char *text, double *value)
 {
     if (text == NULL || strlen(text) != 16) { return false; }
+    for (size_t i = 0; i < 16; i++) {
+        const char c = text[i];
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))) { return false; }
+    }
     char *end = NULL;
     const uint64_t raw = strtoull(text, &end, 16);
     if (end == text || *end != '\0') { return false; }
@@ -302,7 +306,14 @@ static bool replay_reorder(const char *name, replay_args *args)
 static bool replay_cell(const XLOPER12 *cell, char **cursor)
 {
     double want = 0.0;
-    return replay_hex(replay_field(cursor, ','), &want) && is_number_bits(cell, want);
+    if (!replay_hex(replay_field(cursor, ','), &want)) { return false; }
+    if (is_number_bits(cell, want)) { return true; }
+    static size_t shown = 0;
+    if (shown++ < 10 && cell != NULL) {
+        printf("replay cell type %u, bits %016llx, expected %016llx\n", (unsigned)cell->xltype,
+               (unsigned long long)bits(cell->val.num), (unsigned long long)bits(want));
+    }
+    return false;
 }
 static bool replay_matrix(const XLOPER12 *got, char *text, bool dpss)
 {
@@ -345,7 +356,10 @@ static bool replay_line(HMODULE xll, char *line, size_t *skipped, size_t *wide)
     if (fields[7] == NULL || strcmp(fields[1], "f64") != 0) { return false; }
     char *colon = strchr(fields[3], ':'); if (colon == NULL) { return false; } *colon = '\0';
     const char *name = fields[3];
-    if (!replay_registered(name)) { (*skipped)++; return true; }
+    if (!replay_registered(name)) {
+        if (*skipped < 20) { printf("unregistered fixture function: %s\n", name); }
+        (*skipped)++; return true;
+    }
     replay_args args = {0};
     bool ok = replay_parse(fields[4], &args);
     if (args.wide) { (*wide)++; }
