@@ -49,7 +49,7 @@ The harness prints these four result lines:
 
 <!-- expected output of the XLL harness example -->
 ```text
-0.75
+0.76
 0.013010249592
 0.716531310574
 #NUM!
