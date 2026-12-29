@@ -11,7 +11,7 @@
 #include "xll_abi.h"
 
 /* The most cells that one range argument may have. */
-enum { XLL_MAX_CELLS = 1048576, XLL_MAX_TEXT = 255, XLL_MAX_ARGS = 7 };
+enum { XLL_MAX_CELLS = 1 << 24, XLL_MAX_TEXT = 255, XLL_MAX_ARGS = 7 };
 /* The largest whole number that a double holds exactly. */
 #define XLL_MAX_EXACT 9007199254740992.0
 
@@ -135,11 +135,11 @@ static int slice_load(XLOPER12 *cells, double **data, size_t *len)
 
 
 /* Call storage owns input copies and both buffers required by the C ABI. */
-enum { CALL_BLOCKS = 48, RESULT_LIMIT = 1048576, WORK_LIMIT = 67108864 };
+enum { CALL_BLOCKS = 48, RESULT_LIMIT = 1048576 };
 typedef struct { void *blocks[CALL_BLOCKS]; size_t used; int error; } call_storage;
 static void *call_alloc(call_storage *call, size_t count, size_t width)
 {
-    if (call->error != 0 || count > WORK_LIMIT || call->used >= CALL_BLOCKS) {
+    if (call->error != 0 || width == 0 || count > SIZE_MAX / width || call->used >= CALL_BLOCKS) {
         call->error = call->error == 0 ? xlerrNum : call->error;
         return NULL;
     }
