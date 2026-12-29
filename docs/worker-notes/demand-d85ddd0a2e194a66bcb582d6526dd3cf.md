@@ -18,3 +18,5 @@ Added protocol, integer-boundary, enum, matrix-order and result-size edge checks
 Fixed analyzer ownership checks in parser boundary tests. The UDF list now has one macro line per function, as requested.
 The 49 numeric cases and protocol edge tests pass under Wine. The gate continues through the language packages with its writable npm cache.
 The row changes only the four named XLL files, the R5(c) suppression baseline, and this required record. The specified base also lacks inherited part-1 files outside XLL.
+Negative checks pass: a missing results file, a missing Kaiser registration, and a one-bit result change all fail as required. Warm-prefix harness runtime is 1.6 seconds.
+The gate reaches Go but its default staticcheck cache is read-only. Rerun with XDG_CACHE_HOME and npm_config_cache in /tmp; no gate edit is needed.
