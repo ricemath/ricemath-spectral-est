@@ -16,3 +16,4 @@ Fixed one-sided STFT and ISTFT dimensions and Welch uncertainty scratch allocati
 All 49 direct cases and 160 replay rows pass. Rerun the gate with npm_config_cache in target because the default cache is read-only.
 Added protocol, integer-boundary, enum, matrix-order and result-size edge checks. Compact setup statements keep the row within its line limit.
 Fixed analyzer ownership checks in parser boundary tests. The UDF list now has one macro line per function, as requested.
+The 49 numeric cases and protocol edge tests pass under Wine. The gate continues through the language packages with its writable npm cache.
