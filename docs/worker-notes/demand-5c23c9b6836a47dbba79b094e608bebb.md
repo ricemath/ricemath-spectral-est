@@ -7,3 +7,4 @@ The first focused build could not run because no XLL build output exists yet. St
 - 2026-12-29T18:42:26Z launcher: no commit for 64 s; 250 s elapsed. Files changed so far: docs/worker-notes/demand-5c23c9b6836a47dbba79b094e608bebb.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c, tools/lint/baseline.txt.
 Wrote the full user page, the single README bullet and the explicitly authorised changelog entry. Examples use the existing C harness inputs; their output will come from exported XLL calls.
 A temporary sandbox directory disappeared during tests and blocked new commands. Restored that temporary directory; command execution works again. No repository workaround was needed.
+Focused Windows compilation and clang-tidy are running. The full gate has passed the C, Python, R, Fortran and COBOL checks so far.
