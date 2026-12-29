@@ -4,43 +4,67 @@ enum { DOC_LINE = 16384, DOC_ARGS = 7, DOC_CELLS = 512 };
 static bool docs_read_line(FILE *file, char *line)
 {
     if (fgets(line, DOC_LINE, file) == NULL) { return false; }
-    line[strcspn(line, "\r\n")] = '\0';
+    const size_t end = strcspn(line, "\r\n");
+    if (end >= DOC_LINE) { return false; }
+    line[end] = '\0';
+    return true;
+}
+
+static bool docs_array(char **text, XLOPER12 *arg, XLOPER12 *cells)
+{
+    size_t count = 0;
+    int32_t rows = 1;
+    (*text)++;
+    while (count < DOC_CELLS) {
+        char *end = NULL;
+        const double value = strtod(*text, &end);
+        if (*text == end) { return false; }
+        cells[count].xltype = xltypeNum; cells[count].val.num = value;
+        count++; *text = end + 1;
+        if (*end == '}') { break; }
+        if (*end != ',' && *end != ';') { return false; }
+        if (*end == ';') { rows++; }
+    }
+    if ((*text)[-1] != '}' || count % (size_t)rows != 0) { return false; }
+    arg->xltype = xltypeMulti;
+    arg->val.array.lparray = cells;
+    arg->val.array.rows = rows;
+    arg->val.array.columns = (int32_t)(count / (size_t)rows);
+    return true;
+}
+
+static bool docs_argument(char **text, XLOPER12 *arg, XLOPER12 *cells)
+{
+    if (**text == '{') { return docs_array(text, arg, cells); }
+    char *end = NULL;
+    arg->val.num = strtod(*text, &end); arg->xltype = xltypeNum;
+    if (*text == end) { return false; }
+    *text = end;
     return true;
 }
 
 static bool docs_arguments(char *text, XLOPER12 *args, XLOPER12 cells[DOC_ARGS][DOC_CELLS])
 {
-    size_t argument = 0;
-    while (*text != ')' && *text != '\0' && argument < DOC_ARGS) {
-        const bool array = *text == '{';
-        if (array) { text++; }
-        size_t count = 0;
-        int32_t rows = 1;
-        do {
-            if (count == DOC_CELLS) { return false; }
-            char *end = NULL;
-            const double value = strtod(text, &end);
-            if (text == end) { return false; }
-            cells[argument][count].xltype = xltypeNum;
-            cells[argument][count].val.num = value;
-            count++; text = end;
-            if (!array || *text == '}') { break; }
-            if (*text != ',' && *text != ';') { return false; }
-            if (*text == ';') { rows++; }
-            text++;
-        } while (*text != '\0');
-        if (array) {
-            if (*text != '}' || count % (size_t)rows != 0) { return false; }
-            text++;
-            args[argument].xltype = xltypeMulti;
-            args[argument].val.array.lparray = cells[argument];
-            args[argument].val.array.rows = rows;
-            args[argument].val.array.columns = (int32_t)(count / (size_t)rows);
-        } else { args[argument] = cells[argument][0]; }
-        argument++;
-        if (*text == ',') { text++; } else { break; }
+    for (size_t arg = 0; arg < DOC_ARGS; arg++) {
+        if (!docs_argument(&text, &args[arg], cells[arg])) { return false; }
+        if (*text == ')') { return text[1] == '\0'; }
+        if (*text != ',') { return false; }
+        text++;
     }
-    return *text == ')' && text[1] == '\0';
+    return false;
+}
+
+static void docs_matrix(const XLOPER12 *cells, int32_t rows, int32_t columns, char *line)
+{
+    size_t used = 0;
+    if (rows <= 0 || columns <= 0 || rows > DOC_CELLS / columns) { return; }
+    for (int32_t i = 0; i < rows * columns; i++) {
+        const char *separator = i % columns == 0 ? "; " : ", ";
+        if (i == 0) { separator = ""; }
+        const int written = snprintf(line + used, DOC_LINE - used, "%s%.12g", separator, cells[i].val.num);
+        if (written < 0 || (size_t)written >= DOC_LINE - used) { line[0] = '\0'; return; }
+        used += (size_t)written;
+    }
 }
 
 static void docs_result(const XLOPER12 *value, char *line)
@@ -51,19 +75,10 @@ static void docs_result(const XLOPER12 *value, char *line)
         (void)snprintf(line, DOC_LINE, "%s", value->val.err == xlerrNum ? "#NUM!" : "#VALUE!");
         return;
     }
-    const bool multi = value->xltype == xltypeMulti;
-    if (!multi && value->xltype != xltypeNum) { return; }
-    const int32_t rows = multi ? value->val.array.rows : 1;
-    const int32_t columns = multi ? value->val.array.columns : 1;
-    size_t used = 0;
-    for (int32_t row = 0; row < rows; row++) {
-        for (int32_t col = 0; col < columns; col++) {
-            const double number = multi ? value->val.array.lparray[row * columns + col].val.num : value->val.num;
-            const char *separator = col != 0 ? ", " : (row != 0 ? "; " : "");
-            const int written = snprintf(line + used, DOC_LINE - used, "%s%.12g", separator, number);
-            if (written < 0 || (size_t)written >= DOC_LINE - used) { line[0] = '\0'; return; }
-            used += (size_t)written;
-        }
+    if (value->xltype == xltypeNum) {
+        (void)snprintf(line, DOC_LINE, "%.12g", value->val.num);
+    } else if (value->xltype == xltypeMulti) {
+        docs_matrix(value->val.array.lparray, value->val.array.rows, value->val.array.columns, line);
     }
 }
 
