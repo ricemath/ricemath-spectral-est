@@ -28,3 +28,4 @@ The full gate rerun is executing the Rust test suite with the writable cache set
 The rerun stopped at the package test: placing TMPDIR under the workspace makes Cargo find the parent workspace. Restarted with TMPDIR=/tmp and the writable npm cache under target/. This is an execution setting; source files need no workaround.
 The latest compiled harness rejects a malformed formula and then passes all 2547 checks after the page is restored. The third full gate run uses /tmp for package isolation and target/npm-cache for npm writes.
 The final run is progressing through the cached language checks. All three document error cases have been exercised: altered result, missing page and malformed formula.
+Checked function-guide link anchors and used the guide page for names that have no separate anchor. The page checker passes. The final gate run continues through the Rust checks.

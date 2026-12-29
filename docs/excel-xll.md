@@ -200,7 +200,7 @@ Use the numeric enum values in XLL calls.
 1.33333333333
 ```
 
-**Method:** Calls `rm_spectralest_bending_power_law` in the C library. See the [bending_power_law method](pages/functions.md#bending_power_law) for the rule and its limits.
+**Method:** Calls `rm_spectralest_bending_power_law` in the C library. See the [bending_power_law method](pages/functions.md) for the rule and its limits.
 
 ### `SPECTRALEST.BROKEN_POWER_LAW`
 
@@ -229,7 +229,7 @@ Use the numeric enum values in XLL calls.
 2
 ```
 
-**Method:** Calls `rm_spectralest_broken_power_law` in the C library. See the [broken_power_law method](pages/functions.md#broken_power_law) for the rule and its limits.
+**Method:** Calls `rm_spectralest_broken_power_law` in the C library. See the [broken_power_law method](pages/functions.md) for the rule and its limits.
 
 ### `SPECTRALEST.COHERENCE`
 
@@ -563,7 +563,7 @@ Use the numeric enum values in XLL calls.
 1.22474487139, 3
 ```
 
-**Method:** Calls `rm_spectralest_drw_from_driving_amplitude` in the C library. See the [drw_from_driving_amplitude method](pages/functions.md#drw_from_driving_amplitude) for the rule and its limits.
+**Method:** Calls `rm_spectralest_drw_from_driving_amplitude` in the C library. See the [drw_from_driving_amplitude method](pages/functions.md) for the rule and its limits.
 
 ### `SPECTRALEST.DRW_FROM_SF_INFINITY`
 
@@ -589,7 +589,7 @@ Use the numeric enum values in XLL calls.
 0.707106781187, 3
 ```
 
-**Method:** Calls `rm_spectralest_drw_from_sf_infinity` in the C library. See the [drw_from_sf_infinity method](pages/functions.md#drw_from_sf_infinity) for the rule and its limits.
+**Method:** Calls `rm_spectralest_drw_from_sf_infinity` in the C library. See the [drw_from_sf_infinity method](pages/functions.md) for the rule and its limits.
 
 ### `SPECTRALEST.DRW_LOG_LIKELIHOOD`
 
