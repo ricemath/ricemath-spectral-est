@@ -299,6 +299,9 @@ static void check_manager(HMODULE xll)
     check(name != NULL && name->xltype == xltypeStr, "the manager gives a name");
 }
 
+// NOLINTNEXTLINE(bugprone-suspicious-include): the gate compiles the harness as one translation unit
+#include "replay.c"
+
 int main(int argc, char **argv)
 {
     if (argc < 4) {
@@ -323,6 +326,7 @@ int main(int argc, char **argv)
             memcpy((void *)&open_fn, (const void *)&open_proc, sizeof open_fn);
             check(open_fn() == 1, "xlAutoOpen returns 1");
             check_registration();
+            check_manifest(xll);
             check(g_free_total >= 1, "xlFree is called");
             check_slice(xll, "coherent_gain", true);
             check_slice(xll, "noise_bandwidth", false);
