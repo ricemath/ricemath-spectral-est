@@ -24,3 +24,4 @@ Final XLL source passes the strict GCC build and all 813 harness checks. Clang-t
 - 2026-12-29T18:15:46Z launcher: no commit for 60 s; 1282 s elapsed. Files changed so far: docs/worker-notes/demand-d85ddd0a2e194a66bcb582d6526dd3cf.md, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/tests/harness.c, excel-xll/tests/replay.c, tools/lint/baseline.txt.
 Removed extra limits on scalar scratch counts and hops. Added checked ISTFT coverage and preserved C overflow status in fast Lomb-Scargle sizing. New boundary cases compare them with C.
 A boundary edit crossed a compact function boundary. Strict compilation caught it; both affected Lomb wrappers were replaced with explicit bodies before validation resumed.
+The repaired wrappers compile again. The full gate continues through existing language checks; no source changes outside the authorized exception are needed.
