@@ -48,3 +48,4 @@ The full gate has reached the C# format and package checks. Command: XDG_CACHE_H
 About five minutes remain in the run budget. All work is written. The full gate has passed C# package replay and is approaching Go, Ada and the final XLL step; Go lint and Ada checks already passed in the direct run.
 The complete gate has passed Go lint and is running Go race tests. Running the configured XLL steps directly as a final focused check while those unrelated tests finish.
 The shell slice used for the focused XLL run was truncated by the command wrapper and could not parse. Recreated that temporary script from the raw gate file and restarted the focused XLL steps. Repository files were not affected.
+Go race tests and benchmarks pass. The complete gate is on cross builds and the final bindings. The focused XLL gate steps have compiled the Windows library and add-in and are running lint and harness checks.
