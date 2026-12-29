@@ -50,3 +50,4 @@ The complete gate has passed Go lint and is running Go race tests. Running the c
 The shell slice used for the focused XLL run was truncated by the command wrapper and could not parse. Recreated that temporary script from the raw gate file and restarted the focused XLL steps. Repository files were not affected.
 Go race tests and benchmarks pass. The complete gate is on cross builds and the final bindings. The focused XLL gate steps have compiled the Windows library and add-in and are running lint and harness checks.
 All Go cross builds pass. The complete gate has reached Ada checks. The focused XLL run is checking the same final source and page that the full gate will use.
+The configured XLL steps pass on the final files: cross build, clang-tidy, cppcheck, 160 replay rows with zero differences, and 2547 harness checks with zero failures. The full gate has passed Ada and is finishing language packages.
