@@ -18,8 +18,8 @@ static void check_manifest(HMODULE xll)
         (void)snprintf(symbol, sizeof symbol, "xll_%s", id);
         check(GetProcAddress(xll, symbol) != NULL, symbol);
         bool registered = false;
-        for (size_t row = 0; row < ROW_TOTAL; row++) {
-            registered = registered || strcmp(id, g_expected[row].cname) == 0;
+        for (int row = 0; row < g_call_total && row < MAX_CALLS; row++) {
+            registered = registered || strcmp(symbol, g_calls[row].procedure) == 0;
         }
         if (!registered) { printf("missing row for C export rm_spectralest_%s\n", id); }
         check(registered, symbol); count++;
@@ -224,7 +224,7 @@ static int replay_text(const char *text)
         if (strcmp(words[i], decoded) == 0) { return i < 6 ? (int)i : (int)((i - 6) % 2); }
     }
     char *end = NULL;
-    const long number = strtol(decoded, &end, 10);
+    const long long number = strtoll(decoded, &end, 10);
     return end != decoded && *end == '\0' && number >= 0 && number <= INT32_MAX ? (int)number : -1;
 }
 
