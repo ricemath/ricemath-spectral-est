@@ -85,6 +85,7 @@ static void docs_result(const XLOPER12 *value, char *line)
 
 static bool docs_example(HMODULE xll, char *formula, char *result)
 {
+    result[0] = '\0';
     char *name = formula + strlen("=SPECTRALEST.");
     char *arguments = strchr(name, '(');
     if (arguments == NULL) { return false; }
@@ -112,7 +113,7 @@ static void docs_summary(HMODULE xll, FILE *file, size_t *number)
         "=SPECTRALEST.FALSE_ALARM_PROBABILITY(0.4,20,1,1)",
         "=SPECTRALEST.DRW_COVARIANCE(1,1,3)",
         "=SPECTRALEST.FALSE_ALARM_PROBABILITY(-1,20,1,1)"};
-    char expected[DOC_LINE];
+    char expected[DOC_LINE] = {0};
     check(docs_read_line(file, expected) && strcmp(expected, "```text") == 0, "example marker has a text block");
     (*number)++;
     for (size_t i = 0; i < sizeof formulas / sizeof formulas[0]; i++) {
