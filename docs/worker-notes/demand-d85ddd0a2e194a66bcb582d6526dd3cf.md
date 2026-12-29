@@ -27,3 +27,4 @@ A boundary edit crossed a compact function boundary. Strict compilation caught i
 The repaired wrappers compile again. The full gate continues through existing language checks; no source changes outside the authorized exception are needed.
 The final harness passes 822 checks, registers 49 functions, and processes 160 R rows with zero differences; 18 rows name unregistered fixture aliases. Go lint and race tests now pass in the full gate.
 - 2026-12-29T18:21:26Z launcher: no commit for 60 s; 1622 s elapsed. Files changed so far: docs/worker-notes/demand-d85ddd0a2e194a66bcb582d6526dd3cf.md, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/tests/harness.c, excel-xll/tests/replay.c, tools/lint/baseline.txt.
+Registration help now states result units for every UDF. All C lint checks pass; the full gate has passed Ada and is running the remaining language packages.
