@@ -158,7 +158,7 @@ Use the numeric enum values in XLL calls.
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `x` | Numeric range or cell | signal unit | Real samples as a range (signal unit). | Real samples as a range (signal unit); finite numeric values only. |
-| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); finite numeric values only. |
+| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); values are at least 0; finite numeric values only. |
 
 **Result:** The analytic signal with its variances. Units: signal unit. One row for each sample. Columns: real part, imaginary part, real variance, imaginary variance, covariance.
 
@@ -408,10 +408,10 @@ Use the numeric enum values in XLL calls.
 | --- | --- | --- | --- | --- |
 | `tA` | Numeric range or cell | days | Times of the first series as a range (days). | Times of the first series as a range (days); finite numeric values only. |
 | `a` | Numeric range or cell | signal unit | Values of the first series (signal unit). | Values of the first series (signal unit); finite numeric values only. |
-| `stdDevA` | Numeric range or cell | signal unit | Standard uncertainty of the first series, one cell or one for each sample (signal unit). | Standard uncertainty of the first series, one cell or one for each sample (signal unit); finite numeric values only. |
+| `stdDevA` | Numeric range or cell | signal unit | Standard uncertainty of the first series, one cell or one for each sample (signal unit). | Standard uncertainty of the first series, one cell or one for each sample (signal unit); values are at least 0; finite numeric values only. |
 | `tB` | Numeric range or cell | days | Times of the second series as a range (days). | Times of the second series as a range (days); finite numeric values only. |
 | `b` | Numeric range or cell | signal unit | Values of the second series (signal unit). | Values of the second series (signal unit); finite numeric values only. |
-| `stdDevB` | Numeric range or cell | signal unit | Standard uncertainty of the second series, one cell or one for each sample (signal unit). | Standard uncertainty of the second series, one cell or one for each sample (signal unit); finite numeric values only. |
+| `stdDevB` | Numeric range or cell | signal unit | Standard uncertainty of the second series, one cell or one for each sample (signal unit). | Standard uncertainty of the second series, one cell or one for each sample (signal unit); values are at least 0; finite numeric values only. |
 | `lagEdges` | Numeric range or cell | days | Lag bin edges as a range (days), strictly increasing; a lag is time B minus time A. | Lag bin edges as a range (days), strictly increasing; a lag is time B minus time A; finite numeric values only. |
 
 **Result:** The discrete correlation function of two light curves with noise. Units: no unit. One row for each lag bin. Columns: correlation, standard error, pair count.
@@ -494,8 +494,8 @@ Use the numeric enum values in XLL calls.
 | `lag` | Number | days | Time lag (days). | Time lag (days); finite numeric values only. |
 | `walkStdDev` | Number | signal unit | Long-term standard deviation of the walk, more than 0 (signal unit). | Long-term standard deviation of the walk, more than 0 (signal unit); finite numeric values only. |
 | `tau` | Number | days | Damping time of the walk, more than 0 (days). | Damping time of the walk, more than 0 (days); finite numeric values only. |
-| `stdDevU` | Number | signal unit | Standard uncertainty of the walk standard deviation, 0 or more (signal unit). | Standard uncertainty of the walk standard deviation, 0 or more (signal unit); finite numeric values only. |
-| `tauU` | Number | days | Standard uncertainty of the damping time, 0 or more (days). | Standard uncertainty of the damping time, 0 or more (days); finite numeric values only. |
+| `stdDevU` | Number | signal unit | Standard uncertainty of the walk standard deviation, 0 or more (signal unit). | Standard uncertainty of the walk standard deviation, 0 or more (signal unit); values are at least 0; finite numeric values only. |
+| `tauU` | Number | days | Standard uncertainty of the damping time, 0 or more (days). | Standard uncertainty of the damping time, 0 or more (days); values are at least 0; finite numeric values only. |
 
 **Result:** The covariance of a damped random walk with its uncertainty. Units: signal unit squared. One row. Columns: value, standard uncertainty.
 
@@ -522,7 +522,7 @@ Use the numeric enum values in XLL calls.
 | --- | --- | --- | --- | --- |
 | `t` | Numeric range or cell | days | Sample times as a range (days). | Sample times as a range (days); finite numeric values only. |
 | `y` | Numeric range or cell | signal unit | Sample values as a range (signal unit). | Sample values as a range (signal unit); finite numeric values only. |
-| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); finite numeric values only. |
+| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); values are at least 0; finite numeric values only. |
 | `walkStdDev` | Number | signal unit | Long-term standard deviation of the walk, more than 0 (signal unit). | Long-term standard deviation of the walk, more than 0 (signal unit); finite numeric values only. |
 | `tau` | Number | days | Damping time of the walk, more than 0 (days). | Damping time of the walk, more than 0 (days); finite numeric values only. |
 
@@ -603,7 +603,7 @@ Use the numeric enum values in XLL calls.
 | --- | --- | --- | --- | --- |
 | `t` | Numeric range or cell | days | Sample times as a range (days). | Sample times as a range (days); finite numeric values only. |
 | `y` | Numeric range or cell | signal unit | Sample values as a range (signal unit). | Sample values as a range (signal unit); finite numeric values only. |
-| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); finite numeric values only. |
+| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); values are at least 0; finite numeric values only. |
 | `mean` | Number | signal unit | Mean of the walk (signal unit). | Mean of the walk (signal unit); finite numeric values only. |
 | `walkStdDev` | Number | signal unit | Long-term standard deviation of the walk, more than 0 (signal unit). | Long-term standard deviation of the walk, more than 0 (signal unit); finite numeric values only. |
 | `tau` | Number | days | Damping time of the walk, more than 0 (days). | Damping time of the walk, more than 0 (days); finite numeric values only. |
@@ -661,8 +661,8 @@ Use the numeric enum values in XLL calls.
 | `frequency` | Number | cycles per day | Frequency, 0 or more (cycles per day). | Frequency, 0 or more (cycles per day); finite numeric values only. |
 | `walkStdDev` | Number | signal unit | Long-term standard deviation of the walk, more than 0 (signal unit). | Long-term standard deviation of the walk, more than 0 (signal unit); finite numeric values only. |
 | `tau` | Number | days | Damping time of the walk, more than 0 (days). | Damping time of the walk, more than 0 (days); finite numeric values only. |
-| `stdDevU` | Number | signal unit | Standard uncertainty of the walk standard deviation, 0 or more (signal unit). | Standard uncertainty of the walk standard deviation, 0 or more (signal unit); finite numeric values only. |
-| `tauU` | Number | days | Standard uncertainty of the damping time, 0 or more (days). | Standard uncertainty of the damping time, 0 or more (days); finite numeric values only. |
+| `stdDevU` | Number | signal unit | Standard uncertainty of the walk standard deviation, 0 or more (signal unit). | Standard uncertainty of the walk standard deviation, 0 or more (signal unit); values are at least 0; finite numeric values only. |
+| `tauU` | Number | days | Standard uncertainty of the damping time, 0 or more (days). | Standard uncertainty of the damping time, 0 or more (days); values are at least 0; finite numeric values only. |
 
 **Result:** The power density of a damped random walk with its uncertainty. Units: signal unit squared times days. One row. Columns: value, standard uncertainty.
 
@@ -688,7 +688,7 @@ Use the numeric enum values in XLL calls.
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `t` | Numeric range or cell | days | Sample times as a range (days). | Sample times as a range (days); finite numeric values only. |
-| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); finite numeric values only. |
+| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); values are at least 0; finite numeric values only. |
 | `mean` | Number | signal unit | Mean of the walk (signal unit). | Mean of the walk (signal unit); finite numeric values only. |
 | `walkStdDev` | Number | signal unit | Long-term standard deviation of the walk, more than 0 (signal unit). | Long-term standard deviation of the walk, more than 0 (signal unit); finite numeric values only. |
 | `tau` | Number | days | Damping time of the walk, more than 0 (days). | Damping time of the walk, more than 0 (days); finite numeric values only. |
@@ -747,8 +747,8 @@ Use the numeric enum values in XLL calls.
 | `lag` | Number | days | Time lag (days). | Time lag (days); finite numeric values only. |
 | `walkStdDev` | Number | signal unit | Long-term standard deviation of the walk, more than 0 (signal unit). | Long-term standard deviation of the walk, more than 0 (signal unit); finite numeric values only. |
 | `tau` | Number | days | Damping time of the walk, more than 0 (days). | Damping time of the walk, more than 0 (days); finite numeric values only. |
-| `stdDevU` | Number | signal unit | Standard uncertainty of the walk standard deviation, 0 or more (signal unit). | Standard uncertainty of the walk standard deviation, 0 or more (signal unit); finite numeric values only. |
-| `tauU` | Number | days | Standard uncertainty of the damping time, 0 or more (days). | Standard uncertainty of the damping time, 0 or more (days); finite numeric values only. |
+| `stdDevU` | Number | signal unit | Standard uncertainty of the walk standard deviation, 0 or more (signal unit). | Standard uncertainty of the walk standard deviation, 0 or more (signal unit); values are at least 0; finite numeric values only. |
+| `tauU` | Number | days | Standard uncertainty of the damping time, 0 or more (days). | Standard uncertainty of the damping time, 0 or more (days); values are at least 0; finite numeric values only. |
 
 **Result:** The structure function of a damped random walk with its uncertainty. Units: signal unit. One row. Columns: value, standard uncertainty.
 
@@ -774,7 +774,7 @@ Use the numeric enum values in XLL calls.
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `y` | Numeric range or cell | signal unit | Sample values as a range (signal unit). | Sample values as a range (signal unit); finite numeric values only. |
-| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); finite numeric values only. |
+| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); values are at least 0; finite numeric values only. |
 
 **Result:** The excess variance and the fractional variability of a light curve with noise. Units: signal unit for mean; signal unit squared for variances; normalized fields have no unit. One row. Columns: mean, variance, noise variance, excess variance, normalized excess variance, its standard error, fractional variability, its standard error. The last two can be NaN when the excess variance is negative.
 
@@ -940,7 +940,7 @@ Use the numeric enum values in XLL calls.
 | --- | --- | --- | --- | --- |
 | `t` | Numeric range or cell | s | Sample times as a range (s). | Sample times as a range (s); finite numeric values only. |
 | `y` | Numeric range or cell | signal unit | Sample values as a range (signal unit). | Sample values as a range (signal unit); finite numeric values only. |
-| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); finite numeric values only. |
+| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); values are at least 0; finite numeric values only. |
 | `frequencies` | Numeric range or cell | Hz | Frequencies as a range (Hz), more than 0. | Frequencies as a range (Hz), more than 0; finite numeric values only. |
 | `terms` | Number | no unit | Number of harmonic terms, a whole number of 1 or more. | Number of harmonic terms, a whole number of 1 or more; finite numeric values only. |
 | `fitMean` | Number | no unit | TRUE to fit the mean. | TRUE to fit the mean; finite numeric values only. |
@@ -970,7 +970,7 @@ Use the numeric enum values in XLL calls.
 | --- | --- | --- | --- | --- |
 | `t` | Numeric range or cell | s | Sample times as a range (s). | Sample times as a range (s); finite numeric values only. |
 | `y` | Numeric range or cell | signal unit | Sample values as a range (signal unit). | Sample values as a range (signal unit); finite numeric values only. |
-| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); finite numeric values only. |
+| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); values are at least 0; finite numeric values only. |
 | `frequencies` | Numeric range or cell | Hz | Evenly spaced frequencies as a range (Hz). | Evenly spaced frequencies as a range (Hz); finite numeric values only. |
 | `terms` | Number | no unit | Number of harmonic terms, a whole number of 1 or more. | Number of harmonic terms, a whole number of 1 or more; finite numeric values only. |
 | `fitMean` | Number | no unit | TRUE to fit the mean. | TRUE to fit the mean; finite numeric values only. |
@@ -1000,7 +1000,7 @@ Use the numeric enum values in XLL calls.
 | --- | --- | --- | --- | --- |
 | `t` | Numeric range or cell | s | Sample times as a range (s). | Sample times as a range (s); finite numeric values only. |
 | `y` | Numeric range or cell | signal unit | Sample values as a range (signal unit). | Sample values as a range (signal unit); finite numeric values only. |
-| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); finite numeric values only. |
+| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); values are at least 0; finite numeric values only. |
 | `frequencies` | Numeric range or cell | Hz | Frequencies as a range (Hz), more than 0. | Frequencies as a range (Hz), more than 0; finite numeric values only. |
 | `terms` | Number | no unit | Number of harmonic terms, a whole number of 1 or more. | Number of harmonic terms, a whole number of 1 or more; finite numeric values only. |
 | `fitMean` | Number | no unit | TRUE to fit the mean. | TRUE to fit the mean; finite numeric values only. |
@@ -1113,7 +1113,7 @@ Use the numeric enum values in XLL calls.
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `x` | Numeric range or cell | signal unit | Real samples as a range (signal unit). | Real samples as a range (signal unit); finite numeric values only. |
-| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); finite numeric values only. |
+| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); values are at least 0; finite numeric values only. |
 | `rate` | Number | Hz | Sample rate in Hz, more than 0. | Sample rate in Hz, more than 0; finite numeric values only. |
 | `halfBandwidth` | Number | bins | Half bandwidth of the tapers in bins, more than 0. | Half bandwidth of the tapers in bins, more than 0; finite numeric values only. |
 | `tapers` | Number | no unit | Number of tapers, a whole number of 1 or more. | Number of tapers, a whole number of 1 or more; finite numeric values only. |
@@ -1279,7 +1279,7 @@ Use the numeric enum values in XLL calls.
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `x` | Numeric range or cell | signal unit | Real samples as a range (signal unit). | Real samples as a range (signal unit); finite numeric values only. |
-| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); finite numeric values only. |
+| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); values are at least 0; finite numeric values only. |
 | `window` | Numeric range or cell | no unit | The window samples as a range (no unit). | The window samples as a range (no unit); finite numeric values only. |
 | `hop` | Number | samples | Step between frames in samples, a whole number of 1 or more. | Step between frames in samples, a whole number of 1 or more; finite numeric values only. |
 
@@ -1308,7 +1308,7 @@ Use the numeric enum values in XLL calls.
 | --- | --- | --- | --- | --- |
 | `t` | Numeric range or cell | days | Sample times as a range (days). | Sample times as a range (days); finite numeric values only. |
 | `y` | Numeric range or cell | signal unit | Sample values as a range (signal unit). | Sample values as a range (signal unit); finite numeric values only. |
-| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); finite numeric values only. |
+| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); values are at least 0; finite numeric values only. |
 | `lagEdges` | Numeric range or cell | days | Lag bin edges as a range (days), 0 or more, strictly increasing. | Lag bin edges as a range (days), 0 or more, strictly increasing; finite numeric values only. |
 | `estimator` | Number | no unit | 0 root mean square, 1 mean absolute. | 0 root mean square, 1 mean absolute; finite numeric values only. |
 
@@ -1361,7 +1361,7 @@ Use the numeric enum values in XLL calls.
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `x` | Numeric range or cell | signal unit | Complex samples as a range with two columns: real and imaginary part (signal unit). | Complex samples as a range with two columns: real and imaginary part (signal unit); finite numeric values only. |
-| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty: one cell, or two columns for real and imaginary part (signal unit). | Standard uncertainty: one cell, or two columns for real and imaginary part (signal unit); finite numeric values only. |
+| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty: one cell, or two columns for real and imaginary part (signal unit). | Standard uncertainty: one cell, or two columns for real and imaginary part (signal unit); values are at least 0; finite numeric values only. |
 
 **Result:** The frequency of the strongest tone with its uncertainty. Units: cycles per sample. One row. Columns: frequency, standard uncertainty.
 
@@ -1479,7 +1479,7 @@ Use the numeric enum values in XLL calls.
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `x` | Numeric range or cell | signal unit | Real samples as a range (signal unit). | Real samples as a range (signal unit); finite numeric values only. |
-| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); finite numeric values only. |
+| `stdDev` | Numeric range or cell | signal unit | Standard uncertainty of the samples, one cell or one for each sample (signal unit). | Standard uncertainty of the samples, one cell or one for each sample (signal unit); values are at least 0; finite numeric values only. |
 | `rate` | Number | Hz | Sample rate in Hz, more than 0. | Sample rate in Hz, more than 0; finite numeric values only. |
 | `window` | Numeric range or cell | no unit | The window samples as a range (no unit). | The window samples as a range (no unit); finite numeric values only. |
 | `overlap` | Number | samples | Overlap in samples, less than the window length. | Overlap in samples, less than the window length; finite numeric values only. |
