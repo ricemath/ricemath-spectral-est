@@ -44,6 +44,7 @@ Read `PLAN.md` first.
 11. The Ada crate `ada/` (Alire crate `ricemath_spectral_est`, Ada 2022, generic over `Real`) edits only `ada/` (the document row also `docs/ada.md` and `README.md`), may add up to 8 new files per row (a package is one spec and one body), builds into `target/ada` through `RICEMATH_ADA_BUILD`, keeps every Ada step of `tools/gate.sh` green (the Ada rows after the first do not edit it), and writes a lint exception only as `pragma Annotate (GNATcheck, Exempt_On, "Rule", "reason")` with its closing `Exempt_Off`, or `pragma Warnings (Off, "text", Reason => "reason")`.
 
 12. The folders `kotlin/`, `php/`, `swift/` and `vb/` each have their package, their tests, their page and their own `gate.sh`; a task of one language changes only its folder and its generator in `tools/`.
+13. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 30 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
 The `capi/` crate uses `unsafe` only at the C boundary. Each use needs a `// SAFETY:` comment.
 
