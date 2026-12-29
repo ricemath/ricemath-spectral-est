@@ -512,14 +512,16 @@ static XLOPER12 *invoke_dpss(XLOPER12 **q, const double *b)
     a.out = buffer_f64(&call, n * a.count);
     a.ratios = buffer_f64(&call, a.count);
     a.work = buffer_f64(&call, 3 * n);
-    result_column columns[64] = {0};
-    if (a.count == 0 || a.count > 64) { call.error = xlerrNum; }
-    for (size_t k = 0; k < a.count && k < 64; k++) {
-        columns[k] = (result_column){a.out.data, sizeof(double), k * n * sizeof(double), 0};
+    result_column *columns = call_alloc(&call, n + 1, sizeof *columns);
+    if (columns != NULL) {
+        for (size_t k = 0; k < n; k++) {
+            columns[k] = (result_column){a.out.data, n * sizeof(double), k * sizeof(double), 0};
+        }
+        columns[n] = (result_column){a.ratios.data, sizeof(double), 0, 0};
     }
     rm_detail detail = {0};
     const int32_t status = call.error == 0 ? rm_spectralest_dpss(a, &detail) : RM_INVALID_INPUT;
-    return call_finish(&call, status, n, a.count, columns);
+    return call_finish(&call, status, a.count, n + 1, columns);
 }
 
 static XLOPER12 *invoke_drw_covariance(XLOPER12 **q, const double *b)
@@ -1451,6 +1453,7 @@ static XLOPER12 *invoke_welch_u(XLOPER12 **q, const double *b)
 #include "udf_list.h"
 #undef XLL_UDF
 
+/* The checks use one NOLINT for declarations that cannot be parenthesised. */
 /* ---- registration ---- */
 
 typedef struct {
