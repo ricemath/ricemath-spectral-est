@@ -295,7 +295,7 @@ static size_t count_names(const char *names)
 }
 
 /* Register one row. Returns true when Excel accepted it. */
-static bool register_row(const udf_row *row, XLOPER12 *module)
+static bool register_row(const udf_row *row, const XLOPER12 *module)
 {
     enum { FIXED = 10 };
     const size_t count = count_names(row->names);
@@ -303,7 +303,6 @@ static bool register_row(const udf_row *row, XLOPER12 *module)
         return false;
     }
     XLOPER12 values[FIXED + XLL_MAX_ARGS];
-    XLOPER12 *arguments[FIXED + XLL_MAX_ARGS];
     bool is_text[FIXED + XLL_MAX_ARGS] = {false};
     memset(values, 0, sizeof values);
     bool ok = true;
@@ -329,6 +328,7 @@ static bool register_row(const udf_row *row, XLOPER12 *module)
         is_text[FIXED + i] = ok;
     }
     if (ok) {
+        XLOPER12 *arguments[FIXED + XLL_MAX_ARGS];
         const size_t total = FIXED + count;
         for (size_t i = 0; i < total; i++) {
             arguments[i] = &values[i];
