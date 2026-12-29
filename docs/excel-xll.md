@@ -298,7 +298,7 @@ Use the numeric enum values in XLL calls.
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `coefficient` | Number | no unit | Correlation coefficient, between -1 and 1, not equal to either (no unit). | Correlation coefficient, between -1 and 1, not equal to either (no unit); finite numeric values only. |
-| `pairs` | Number | samples | Number of pairs, a whole number of 4 or more. | Number of pairs, a whole number of 4 or more; finite numeric values only. |
+| `pairs` | Number | pairs | Number of pairs, a whole number of 4 or more. | Number of pairs, a whole number of 4 or more; finite numeric values only. |
 
 **Result:** The Fisher z errors of a correlation coefficient. Units: no unit. One row. Columns: lower error, upper error.
 
@@ -438,7 +438,7 @@ Use the numeric enum values in XLL calls.
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `halfBandwidth` | Number | bins | Half bandwidth in bins, more than 0. | Half bandwidth in bins, more than 0; finite numeric values only. |
-| `count` | Number | samples | Number of tapers, a whole number of 1 or more. | Number of tapers, a whole number of 1 or more; finite numeric values only. |
+| `count` | Number | tapers | Number of tapers, a whole number of 1 or more. | Number of tapers, a whole number of 1 or more; finite numeric values only. |
 | `length` | Number | samples | Number of samples of each taper, a whole number of 1 or more. | Number of samples of each taper, a whole number of 1 or more; finite numeric values only. |
 
 **Result:** Slepian (DPSS) tapers. The result has one row for each taper. Its fields are the samples of the taper, then the concentration ratio in the last column. Units: no unit. One row for each taper. Columns: taper samples, then the concentration ratio.
@@ -827,7 +827,7 @@ Use the numeric enum values in XLL calls.
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `count` | Number | samples | Number of frequencies, a whole number of 1 or more. | Number of frequencies, a whole number of 1 or more; finite numeric values only. |
+| `count` | Number | frequencies | Number of frequencies, a whole number of 1 or more. | Number of frequencies, a whole number of 1 or more; finite numeric values only. |
 | `terms` | Number | no unit | Number of harmonic terms, a whole number of 1 or more. | Number of harmonic terms, a whole number of 1 or more; finite numeric values only. |
 | `fitMean` | Number | no unit | TRUE to fit the mean. | TRUE to fit the mean; finite numeric values only. |
 
@@ -860,7 +860,7 @@ Use the numeric enum values in XLL calls.
 | `b` | Numeric range or cell | signal unit | Values of the second series (signal unit). | Values of the second series (signal unit); finite numeric values only. |
 | `lags` | Numeric range or cell | days | Lags as a range (days). | Lags as a range (days); finite numeric values only. |
 | `mode` | Number | no unit | 0 interpolate the first series, 1 the second, 2 both. | 0 interpolate the first series, 1 the second, 2 both; finite numeric values only. |
-| `minPairs` | Number | samples | Fewest pairs for a lag, a whole number of 3 or more. | Fewest pairs for a lag, a whole number of 3 or more; finite numeric values only. |
+| `minPairs` | Number | pairs | Fewest pairs for a lag, a whole number of 3 or more. | Fewest pairs for a lag, a whole number of 3 or more; finite numeric values only. |
 
 **Result:** The correlation of two light curves for each lag, after linear interpolation. Units: no unit. One row for each lag. Columns: correlation, pair count.
 
@@ -1143,7 +1143,7 @@ Use the numeric enum values in XLL calls.
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `x` | Numeric range or cell | signal unit | Complex samples as a range with two columns: real and imaginary part (signal unit). | Complex samples as a range with two columns: real and imaginary part (signal unit); finite numeric values only. |
-| `count` | Number | samples | Number of tones, a whole number of 1 or more. | Number of tones, a whole number of 1 or more; finite numeric values only. |
+| `count` | Number | tones | Number of tones, a whole number of 1 or more. | Number of tones, a whole number of 1 or more; finite numeric values only. |
 
 **Result:** The frequencies of several tones, strongest first. Units: cycles per sample.
 
