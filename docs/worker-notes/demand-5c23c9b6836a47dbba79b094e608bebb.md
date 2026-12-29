@@ -35,3 +35,4 @@ The package isolation check passes all 275 tests with TMPDIR=/tmp. The no_std ch
 The full gate has passed Office.js and Perl. C# build passes and its format/package checks are running. The remaining binding checks and final XLL step are still pending.
 Adjusted the new include exception to the permitted inline NOLINT syntax. The lint baseline check passes. C# package replay has passed; the full gate has reached MATLAB and the later bindings.
 MATLAB and JavaScript package checks pass, including npm pack. The cache setting resolved that environment fault. The full gate is now running the Go checks before Ada and XLL.
+Go staticcheck hit its own read-only default cache. Started the full gate with XDG_CACHE_HOME=target/cache as well as the npm cache setting. Also checking Go and Ada directly to expose any remaining environment fault early.
