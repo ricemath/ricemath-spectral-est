@@ -186,6 +186,12 @@ static char *replay_field(char **cursor, char separator)
 
 typedef struct { XLOPER12 values[7]; XLOPER12 *owned[8]; size_t used; bool wide; } replay_args;
 
+static void replay_release(replay_args *args)
+{
+    for (size_t i = 0; i < args->used; i++) { free(args->owned[i]); }
+    args->used = 0;
+}
+
 static bool replay_hex(const char *text, double *value)
 {
     if (text == NULL || strlen(text) != 16) { return false; }
@@ -367,7 +373,7 @@ static bool replay_line(HMODULE xll, char *line, size_t *skipped, size_t *wide)
         const XLOPER12 *got = replay_invoke(xll, name, args.values);
         ok = replay_compare(got, fields[5], (int)strtol(fields[6], NULL, 10), strcmp(name, "dpss") == 0);
     } else { ok = false; }
-    for (size_t i = 0; i < args.used; i++) { free(args.owned[i]); }
+    replay_release(&args);
     return ok;
 }
 
@@ -1113,8 +1119,10 @@ static void check_protocol_edges(HMODULE xll)
     replay_args parsed = {0};
     char wide[] = "i9007199254740993";
     check(replay_parse(wide, &parsed) && parsed.wide, "replay: exact integer skip above 2^53");
+    replay_release(&parsed);
     char exact[] = "i9007199254740992"; memset(&parsed, 0, sizeof parsed);
     check(replay_parse(exact, &parsed) && !parsed.wide, "replay: 2^53 is representable");
+    replay_release(&parsed);
     char error_line[256]; size_t skipped = 0; size_t wide_count = 0;
     (void)snprintf(error_line, sizeof error_line, "R\tf64\t0\tkaiser:invalid\t%016llx,i0\t-\t2\tlength", (unsigned long long)bits(0.0));
     check(replay_line(xll, error_line, &skipped, &wide_count), "replay: mapped C length error with no result");

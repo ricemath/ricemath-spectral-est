@@ -15,3 +15,4 @@ Direct C comparisons expose ISTFT and periodogram input-layout requirements and 
 Fixed one-sided STFT and ISTFT dimensions and Welch uncertainty scratch allocation. Direct C cases cover all 49 public UDFs.
 All 49 direct cases and 160 replay rows pass. Rerun the gate with npm_config_cache in target because the default cache is read-only.
 Added protocol, integer-boundary, enum, matrix-order and result-size edge checks. Compact setup statements keep the row within its line limit.
+Fixed analyzer ownership checks in parser boundary tests. The UDF list now has one macro line per function, as requested.
