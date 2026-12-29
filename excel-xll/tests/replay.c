@@ -1,60 +1,31 @@
 /* Fixture replay and independent manifest coverage checks, included by the harness. */
 static void check_manifest(HMODULE xll)
 {
-    static const char *const names[] = {
-        "xll_analytic_signal",
-        "xll_analytic_signal_u",
-        "xll_bending_power_law",
-        "xll_broken_power_law",
-        "xll_coherence",
-        "xll_coherent_gain",
-        "xll_correlation_interval",
-        "xll_cosine_window",
-        "xll_cross_spectrum",
-        "xll_cross_spectrum_scratch_len",
-        "xll_discrete_correlation",
-        "xll_dpss",
-        "xll_drw_covariance",
-        "xll_drw_covariance_u",
-        "xll_drw_fit_mean",
-        "xll_drw_from_driving_amplitude",
-        "xll_drw_from_sf_infinity",
-        "xll_drw_log_likelihood",
-        "xll_drw_power",
-        "xll_drw_power_u",
-        "xll_drw_simulate",
-        "xll_drw_structure_function",
-        "xll_drw_structure_function_u",
-        "xll_excess_variance",
-        "xll_false_alarm_probability",
-        "xll_fast_scratch_len",
-        "xll_interpolated_cross_correlation",
-        "xll_istft",
-        "xll_kaiser",
-        "xll_lomb_scargle",
-        "xll_lomb_scargle_fast",
-        "xll_lomb_scargle_u",
-        "xll_multitaper",
-        "xll_multitaper_adaptive",
-        "xll_multitaper_f_test",
-        "xll_multitaper_u",
-        "xll_naff",
-        "xll_noise_bandwidth",
-        "xll_periodogram",
-        "xll_polar",
-        "xll_stft",
-        "xll_stft_u",
-        "xll_structure_function",
-        "xll_tone_frequency",
-        "xll_tone_frequency_u",
-        "xll_transfer_h1",
-        "xll_transfer_h2",
-        "xll_welch",
-        "xll_welch_u",
-    };
-    for (size_t i = 0; i < sizeof names / sizeof names[0]; i++) {
-        check(GetProcAddress(xll, names[i]) != NULL, names[i]);
+    FILE *file = fopen("excel/generated/functions.json", "rb");
+    check(file != NULL, "manifest opens");
+    if (file == NULL) { return; }
+    char line[4096]; size_t count = 0;
+    while (fgets(line, sizeof line, file) != NULL) {
+        char *id = strstr(line, "\"id\": \");
+        if (id == NULL) { continue; }
+        id += 7; char *end = strchr(id, '\"');
+        if (end == NULL) { check(false, "manifest id closes"); continue; }
+        *end = '\0';
+        char symbol[MAX_TEXT];
+        for (size_t i = 0; id[i] != '\0'; i++) {
+            if (id[i] >= 'A' && id[i] <= 'Z') { id[i] = (char)(id[i] + ('a' - 'A')); }
+        }
+        (void)snprintf(symbol, sizeof symbol, "xll_%s", id);
+        check(GetProcAddress(xll, symbol) != NULL, symbol);
+        bool registered = false;
+        for (size_t row = 0; row < ROW_TOTAL; row++) {
+            registered = registered || strcmp(id, g_expected[row].cname) == 0;
+        }
+        if (!registered) { printf("missing row for C export rm_spectralest_%s\n", id); }
+        check(registered, symbol); count++;
     }
+    check(!ferror(file) && count == ROW_TOTAL, "manifest and UDF rows have equal counts");
+    (void)fclose(file);
 }
 
 /* Exact signatures are necessary on the Windows x64 ABI. */
@@ -242,7 +213,9 @@ static int replay_text(const char *text)
     for (size_t i = 0; i < sizeof words / sizeof words[0]; i++) {
         if (strcmp(words[i], decoded) == 0) { return i < 6 ? (int)i : (int)((i - 6) % 2); }
     }
-    return -1;
+    char *end = NULL;
+    const long number = strtol(decoded, &end, 10);
+    return end != decoded && *end == '\0' && number >= 0 && number <= INT32_MAX ? (int)number : -1;
 }
 
 static bool replay_list(char **cursor, const char *token, replay_args *args, XLOPER12 *value)
