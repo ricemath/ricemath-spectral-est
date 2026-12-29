@@ -21,3 +21,4 @@ The row changes only the four named XLL files, the R5(c) suppression baseline, a
 Negative checks pass: a missing results file, a missing Kaiser registration, and a one-bit result change all fail as required. Warm-prefix harness runtime is 1.6 seconds.
 The gate reaches Go but its default staticcheck cache is read-only. Rerun with XDG_CACHE_HOME and npm_config_cache in /tmp; no gate edit is needed.
 Final XLL source passes the strict GCC build and all 813 harness checks. Clang-tidy and cppcheck report no XLL findings.
+- 2026-12-29T18:15:46Z launcher: no commit for 60 s; 1282 s elapsed. Files changed so far: docs/worker-notes/demand-d85ddd0a2e194a66bcb582d6526dd3cf.md, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/tests/harness.c, excel-xll/tests/replay.c, tools/lint/baseline.txt.
