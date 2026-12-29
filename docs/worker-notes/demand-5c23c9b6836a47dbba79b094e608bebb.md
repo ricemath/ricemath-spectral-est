@@ -24,3 +24,4 @@ No further implementation changes are needed. Waiting for the complete gate reru
 - 2026-12-29T18:53:31Z launcher: no commit for 60 s; 915 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/excel-xll.md, docs/worker-notes/demand-5c23c9b6836a47dbba79b094e608bebb.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c, tools/lint/baseline.txt.
 The gate rerun continues with writable cache paths. No new implementation fault has appeared; all focused checks remain green.
 Made malformed or truncated document examples fail with initialized comparison text. This keeps error reporting defined even when a formula cannot be parsed. The final XLL gate step will compile this small robustness fix.
+The full gate rerun is executing the Rust test suite with the writable cache settings. The document parser still passes clang-tidy after the malformed-input fix.
