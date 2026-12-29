@@ -491,4 +491,41 @@ if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gat
 step "Visual Basic package tests"
 if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
 
+step "XLL: tools and target"
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+xll_require() { command -v "$1" >/dev/null 2>&1 || { echo "FAILED: required tool $1 is not installed (needed for the XLL steps)"; exit 1; }; }
+for tool in "$XLL_CC" clang-tidy cppcheck wine; do xll_require "$tool"; done
+rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET" || { echo "FAILED: required rust target $XLL_TARGET is not installed (needed for the XLL steps)"; exit 1; }
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src"
+XLL_LIB="target/$XLL_TARGET/release/libricemath_spectral_est_capi.a"
+mkdir -p target/xll
+
+step "XLL: capi static library (windows-gnu)"
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-spectral-est-capi
+
+step "XLL: cross build with -Werror"
+XLL_NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-spectral-est-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | tail -1)
+if [ -z "$XLL_NATIVE" ]; then XLL_NATIVE="-lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt"; fi
+# shellcheck disable=SC2086
+$XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $XLL_NATIVE -o target/xll/ricemath_spectral_est.xll
+# shellcheck disable=SC2086
+$XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $XLL_NATIVE -o target/xll/harness.exe
+if x86_64-w64-mingw32-objdump -p target/xll/ricemath_spectral_est.xll | grep -qi 'libgcc_s'; then echo "FAILED: the XLL imports libgcc_s"; exit 1; fi
+
+step "XLL: clang-tidy and cppcheck"
+XLL_INC=$(echo | "$XLL_CC" -E -Wp,-v -xc - 2>&1 >/dev/null | sed -n 's/^ //p' | sed 's/^/-isystem /' | tr '\n' ' ')
+for f in excel-xll/src/xll.c excel-xll/tests/harness.c; do
+  # shellcheck disable=SC2086
+  clang-tidy --config-file=excel-xll/.clang-tidy --quiet "$f" -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src $XLL_INC
+done
+cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+
+step "XLL: UDF harness under wine"
+cargo run --offline --locked $J --quiet -p ricemath-spectral-est-wasm --example fixture_results > target/xll/fixture_results.tsv
+mkdir -p target/xll/tmp target/xll/wine
+XLL_RUN="/run/user/$(id -u)"
+if [ ! -w "$XLL_RUN" ]; then XLL_RUN=$(mktemp -d "${TMPDIR:-/tmp}/xll-run.XXXXXX"); fi
+XDG_RUNTIME_DIR="$XLL_RUN" TMPDIR="$PWD/target/xll/tmp" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_spectral_est.xll target/xll/fixture_results.tsv tests/fixtures
+
 printf '\nGATE GREEN\n'
