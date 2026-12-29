@@ -45,3 +45,5 @@ Ada preflight passes all 75 tests with no failed assertions or unexpected errors
 The Ada preflight has passed all 75 AUnit tests. The full gate continues through the no_std and later binding checks. No remaining implementation issue has been found.
 - 2026-12-29T19:10:16Z launcher: no commit for 60 s; 1920 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/excel-xll.md, docs/worker-notes/demand-5c23c9b6836a47dbba79b094e608bebb.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c, tools/lint/baseline.txt.
 The full gate has reached the C# format and package checks. Command: XDG_CACHE_HOME="$PWD/target/cache" npm_config_cache="$PWD/target/npm-cache" TMPDIR=/tmp tools/gate.sh.
+About five minutes remain in the run budget. All work is written. The full gate has passed C# package replay and is approaching Go, Ada and the final XLL step; Go lint and Ada checks already passed in the direct run.
+The complete gate has passed Go lint and is running Go race tests. Running the configured XLL steps directly as a final focused check while those unrelated tests finish.
