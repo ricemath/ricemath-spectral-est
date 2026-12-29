@@ -302,6 +302,8 @@ static void check_manager(HMODULE xll)
 // NOLINTNEXTLINE(bugprone-suspicious-include): the gate compiles the harness as one translation unit
 #include "replay.c"
 
+#include "docs.c" // NOLINT(bugprone-suspicious-include): the gate compiles the document tests with the harness
+
 int main(int argc, char **argv)
 {
     if (argc < 4) {
@@ -326,6 +328,7 @@ int main(int argc, char **argv)
             memcpy((void *)&open_fn, (const void *)&open_proc, sizeof open_fn);
             check(open_fn() == 1, "xlAutoOpen returns 1");
             check_registration();
+            check_docs(xll);
             check_manifest(xll);
             check_replay(xll, argv[2]);
             check_all_cases(xll);

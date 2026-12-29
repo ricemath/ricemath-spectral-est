@@ -113,6 +113,7 @@ The `fortran/` directory has an `iso_c_binding` module and an fpm package.
 It calls every C function in both precisions. See [the Fortran page](fortran/README.md).
 
 - [Excel add-in](docs/excel.md)
+- [Excel XLL](docs/excel-xll.md)
 - MATLAB and Octave functions: [docs/matlab.md](docs/matlab.md)
 - Perl module `Math::RiceMath::SpectralEst`: [docs/perl.md](docs/perl.md)
 
