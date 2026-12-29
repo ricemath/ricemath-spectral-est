@@ -19,3 +19,5 @@ Expanded result-column descriptions for array functions. Checked damped-random-w
 The final page passes its checker and the current Wine harness. Diff whitespace and lint baseline checks pass. The full gate has passed C# build, format and replay and is checking its package.
 The complete gate stopped because npm's default cache is read-only in this checkout. Restarted tools/gate.sh with npm_config_cache and TMPDIR under target/. The XLL and document checks pass; no gate source change is needed for the cache path.
 Added explicit nonnegative limits for uncertainty inputs. The gate rerun uses a writable npm cache and has restarted successfully.
+Final structure check passes: 49 distinct registered-function sections and all required user-page sections. No placeholder output remains. The restarted gate has passed metadata and lint again.
+No further implementation changes are needed. Waiting for the complete gate rerun; focused document tests, negative cases, README diff and all XLL lint checks have passed.
