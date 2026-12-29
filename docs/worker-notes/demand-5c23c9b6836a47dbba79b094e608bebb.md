@@ -37,3 +37,4 @@ Adjusted the new include exception to the permitted inline NOLINT syntax. The li
 MATLAB and JavaScript package checks pass, including npm pack. The cache setting resolved that environment fault. The full gate is now running the Go checks before Ada and XLL.
 Go staticcheck hit its own read-only default cache. Started the full gate with XDG_CACHE_HOME=target/cache as well as the npm cache setting. Also checking Go and Ada directly to expose any remaining environment fault early.
 The run with both writable caches is progressing. The Go/Ada preflight is running in parallel with the required full gate; no repository source workaround has been added for cache paths.
+The final full run has passed metadata and lint checks with both writable caches. Go/Ada preflight is still running. The XLL sources and documentation remain unchanged during the checks.
