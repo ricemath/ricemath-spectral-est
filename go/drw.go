@@ -101,7 +101,7 @@ func DrwCovariance[T Float](lag T, walk DampedRandomWalk[T]) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	v, err := drwNotNaN("drw_covariance", s * s * math.Exp(-l/tau))
+	v, err := drwNotNaN("drw_covariance", s*s*math.Exp(-l/tau))
 	if err != nil {
 		return 0, err
 	}
@@ -126,7 +126,7 @@ func DrwStructureFunction[T Float](lag T, walk DampedRandomWalk[T]) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	v, err := drwNotNaN("drw_structure_function", math.Sqrt2 * s * math.Sqrt(-math.Expm1(-l/tau)))
+	v, err := drwNotNaN("drw_structure_function", math.Sqrt2*s*math.Sqrt(-math.Expm1(-l/tau)))
 	if err != nil {
 		return 0, err
 	}
@@ -157,7 +157,7 @@ func DrwPower[T Float](frequency T, walk DampedRandomWalk[T]) (T, error) {
 		return 0, err
 	}
 	a := 2 * math.Pi * tau * f
-	v, err := drwNotNaN("drw_power", 4 * s * s * tau / (1 + a*a))
+	v, err := drwNotNaN("drw_power", 4*s*s*tau/(1+a*a))
 	if err != nil {
 		return 0, err
 	}
@@ -204,7 +204,7 @@ func BendingPowerLaw[T Float](frequency, amplitude, bendFrequency, slopeLow, slo
 	if hi <= lo {
 		return 0, lcInvalid("slope_high", "must be above slope_low")
 	}
-	v, err := drwNotNaN("bending_power_law", toF64(amplitude) * math.Pow(x, -lo) / (1 + math.Pow(x, hi-lo)))
+	v, err := drwNotNaN("bending_power_law", toF64(amplitude)*math.Pow(x, -lo)/(1+math.Pow(x, hi-lo)))
 	if err != nil {
 		return 0, err
 	}
@@ -222,7 +222,7 @@ func BrokenPowerLaw[T Float](frequency, amplitude, breakFrequency, slopeLow, slo
 	if x <= 1 {
 		slope = lo
 	}
-	v, err := drwNotNaN("broken_power_law", toF64(amplitude) * math.Pow(x, -slope))
+	v, err := drwNotNaN("broken_power_law", toF64(amplitude)*math.Pow(x, -slope))
 	if err != nil {
 		return 0, err
 	}
