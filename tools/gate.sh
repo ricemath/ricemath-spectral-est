@@ -12,6 +12,9 @@ J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
 
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
+python3 -I tools/bibliography.py --write
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -528,4 +531,9 @@ XLL_RUN="/run/user/$(id -u)"
 if [ ! -w "$XLL_RUN" ]; then XLL_RUN=$(mktemp -d "${TMPDIR:-/tmp}/xll-run.XXXXXX"); fi
 XDG_RUNTIME_DIR="$XLL_RUN" TMPDIR="$PWD/target/xll/tmp" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_spectral_est.xll target/xll/fixture_results.tsv tests/fixtures
 
+# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
 printf '\nGATE GREEN\n'
