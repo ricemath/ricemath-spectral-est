@@ -1,10 +1,10 @@
 //! The examples of docs/pages/examples.md. The gate compares the output with the page.
 
+use core::f64::consts::TAU;
 use ricemath_spectral_est::{
     Complex, CosineWindow, Detrend, LombScargle, Symmetry, WelchOptions, cosine_window,
     lomb_scargle, tone_frequency, welch,
 };
-use std::f64::consts::TAU;
 use std::io::Write;
 
 /// The index of the largest value.
