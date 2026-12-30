@@ -11,8 +11,8 @@ import (
 	"sync"
 	"testing"
 
-	se "ricemath.com/spectral-est"
-	"ricemath.com/spectral-est/internal/fixture"
+	se "ricemath.com/spectralest"
+	"ricemath.com/spectralest/internal/fixture"
 )
 
 // This file checks that the cgo functions and the pure Go functions agree.

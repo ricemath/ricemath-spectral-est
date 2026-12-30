@@ -1,0 +1,1 @@
+- Plan: read go/ + ada/ names, decide final names from text (spectralest), add go/doc.go + README check, add check test under tests/ with CARGO_MANIFEST_DIR guard, run gate.

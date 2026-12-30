@@ -8,12 +8,12 @@ The full guide, with a section for each function, is [docs/go.md](../docs/go.md)
 
 ## Install
 
-The module path is `ricemath.com/spectral-est`. You need Go 1.24 or newer.
+The module path is `ricemath.com/spectralest`. You need Go 1.24 or newer.
 The module has no release yet. Use it from a clone of the repository. Add a `replace` line to the `go.mod` of your program:
 
 ```text
-require ricemath.com/spectral-est v0.1.0
-replace ricemath.com/spectral-est => ../ricemath-spectral-est/go
+require ricemath.com/spectralest v0.1.0
+replace ricemath.com/spectralest => ../ricemath-spectral-est/go
 ```
 
 ## Quick start
@@ -26,7 +26,7 @@ package main
 import (
 	"fmt"
 
-	"ricemath.com/spectral-est"
+	"ricemath.com/spectralest"
 )
 
 func main() {
