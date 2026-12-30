@@ -1,5 +1,8 @@
 //! Edge inputs: NaN, infinity, -0.0, the smallest and the largest numbers in each argument of each plain function,
 //! and wrong lengths. The result is an error or a value without NaN, never a panic. The message names the function.
+//! C names of the methods: `drw_from_driving_amplitude` and `drw_from_sf_infinity` are the two
+//! constructors of `DampedRandomWalk`; `welch_new`, `welch_push` and `welch_finish` are `Welch::new`,
+//! `Welch::push` and `Welch::finish`.
 
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;

@@ -1,6 +1,9 @@
 //! The plain calls and their results do not change: `tests/data/plain_api.tsv` has each call and its result.
 //! `{:?}` of a float is the shortest text that gives the same bits. The gate runs this test on x86-64 and on
 //! ARM64, so the file also proves the same bits on both. After a wanted change run it with `WRITE_PINS=1`.
+//! C names of the methods: `drw_from_driving_amplitude` and `drw_from_sf_infinity` are the two
+//! constructors of `DampedRandomWalk`; `welch_new`, `welch_push` and `welch_finish` are `Welch::new`,
+//! `Welch::push` and `Welch::finish`.
 
 use core::fmt::Debug;
 use ricemath_spectral_est::cross::{

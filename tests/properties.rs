@@ -180,3 +180,35 @@ fn the_false_alarm_probability_falls_with_the_power() {
         assert!((0.0..=1.0).contains(&low) && high <= low * (1.0 + 1e-12), "{low}, {high}");
     });
 }
+
+#[test]
+fn multitaper_power_scales_with_the_square_of_the_signal() {
+    law(41, [(0.5, 3.0), (0.0, 6.0), (0.1, 2.0), (0.2, 40.0)], |[a, b, c, k]| {
+        let x = series(a, b, c);
+        let scaled = x.map(|v| k * v);
+        let tapers = Tapers { half_bandwidth: 2.5, count: 3 };
+        let (mut p, mut q) = ([0.0; 9], [0.0; 9]);
+        multitaper(&x[..16], 1.0, tapers, &mut p, &mut [0.0; 1024]).unwrap();
+        multitaper(&scaled, 1.0, tapers, &mut q, &mut [0.0; 1024]).unwrap();
+        for (p, q) in p.iter().zip(q) {
+            assert!((q - k * k * p).abs() <= 1e-10 * k * k * p.abs() + 1e-300, "{q:e}, {p:e}");
+        }
+    });
+}
+
+#[test]
+fn lomb_scargle_does_not_change_with_a_shift_of_the_times() {
+    law(43, [(0.5, 3.0), (0.0, 6.0), (-100.0, 100.0)], |[a, b, shift]| {
+        let t = [0.0, 0.7, 1.9, 3.1, 4.6, 5.2, 6.9, 8.3];
+        let y = t.map(|v| a * libm::sin(1.3 * v + b) + 0.2 * v);
+        let s = [0.1; 8];
+        let fit = LombScargle { terms: 1, fit_mean: true };
+        let freq = [0.07, 0.19, 0.331];
+        let (mut p, mut q) = ([0.0; 3], [0.0; 3]);
+        lomb_scargle(&t, &y, &s, &freq, fit, &mut p).unwrap();
+        lomb_scargle(&t.map(|v| v + shift), &y, &s, &freq, fit, &mut q).unwrap();
+        for (p, q) in p.iter().zip(q) {
+            assert!((q - p).abs() <= 1e-6 * (1.0 + p.abs()), "{q:e}, {p:e}");
+        }
+    });
+}
