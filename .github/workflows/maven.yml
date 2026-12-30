@@ -89,6 +89,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: native-*
@@ -96,7 +100,6 @@ jobs:
           path: stage
       - name: Build the jar with the six libraries
         run: |
-          export JAVA_HOME="$JAVA_HOME_25_X64"
           cp -r stage/native/. java/native/
           for p in linux-x86_64 linux-aarch64 macos-x86_64 macos-aarch64 windows-x86_64 windows-aarch64; do
             test -n "$(ls java/native/$p)" || { echo "ERROR: no library for $p" >&2; exit 1; }
@@ -120,33 +123,29 @@ jobs:
       matrix:
         include:
           - os: ubuntu-24.04
-            java-home: JAVA_HOME_25_X64
           - os: ubuntu-24.04-arm
-            java-home: JAVA_HOME_25_arm64
           - os: macos-15-intel
-            java-home: JAVA_HOME_25_X64
           - os: macos-15
-            java-home: JAVA_HOME_25_arm64
           - os: windows-2025
-            java-home: JAVA_HOME_25_X64
           - os: windows-11-arm
-            java-home: JAVA_HOME_25_arm64
     runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: maven-jar
           path: out
       - name: Run the Java replay from the jar (no library property, no library path)
-        env:
-          JAVA_HOME_NAME: ${{ matrix.java-home }}
         run: |
-          java_home="${!JAVA_HOME_NAME}"
-          test -n "$java_home" || { echo "ERROR: $JAVA_HOME_NAME is not set on this runner" >&2; exit 1; }
+          java_home="$JAVA_HOME"
+          test -n "$java_home" || { echo "ERROR: JAVA_HOME is not set by setup-java" >&2; exit 1; }
           unset RICEMATH_SPECTRAL_EST_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH
           mkdir -p out/test
           "$java_home/bin/javac" -cp out/ricemath-spectral-est.jar -d out/test java/src/test/java/ReplayTest.java
@@ -168,6 +167,10 @@ jobs:
       MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Stop when the secrets are not set
         run: |
           missing=""
@@ -200,7 +203,6 @@ jobs:
       - name: Sign and deploy
         if: steps.central.outputs.exists == 'false'
         run: |
-          export JAVA_HOME="$JAVA_HOME_25_X64"
           cp -r stage/native/. java/native/
           printf '%s' "$MAVEN_GPG_PRIVATE_KEY" | gpg --batch --import
           cat > "$RUNNER_TEMP/settings.xml" <<'XML'
