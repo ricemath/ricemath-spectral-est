@@ -1,0 +1,1 @@
+- Review gate: with SKYBUILD_REVIEW_BASE set, tools/gate.sh runs only the steps of the languages that the change touched; a failed short step runs the whole gate. The merge gate runs every step.
