@@ -3,3 +3,4 @@
 - tests/go_ada_names.rs + CHANGELOG.d added; running gate next
 - 2026-12-30T22:37:07Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: CHANGELOG.d/spectralest-go-ada-names.md, docs/worker-notes/demand-a30bebd1c2db4162aee340b225b29aac.md, go/INSTALL.md, go/README.md, go/cgo/fresh_points_test.go, go/cgo/spectralestcgo.go, go/cgo/spectralestcgo_test.go, go/doc.go, go/example_test.go, go/go.mod, go/release_files_test.go, go/replay_test.go.
 - 2026-12-30T22:38:07Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: CHANGELOG.d/spectralest-go-ada-names.md, docs/worker-notes/demand-a30bebd1c2db4162aee340b225b29aac.md, go/INSTALL.md, go/README.md, go/cgo/fresh_points_test.go, go/cgo/spectralestcgo.go, go/cgo/spectralestcgo_test.go, go/doc.go, go/example_test.go, go/go.mod, go/release_files_test.go, go/replay_test.go.
+- fixed old module path refs in tests/release_files.rs examples/go docs/go.md docs/release-first.md; rerun gate
