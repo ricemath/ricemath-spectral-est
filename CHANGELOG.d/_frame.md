@@ -2,7 +2,6 @@
 
 ## Unreleased
 
-- Review gate: with SKYBUILD_REVIEW_BASE set, tools/gate.sh runs only the steps of the languages that the change touched; a failed short step runs the whole gate. The merge gate runs every step.
 <!-- parts -->
 - Document the Excel XLL, its unsigned install steps and all 49 functions. Check the page examples through the exported UDFs in the Wine harness.
 
