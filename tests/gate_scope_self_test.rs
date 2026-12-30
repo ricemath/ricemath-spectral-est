@@ -1,5 +1,6 @@
 //! Runs the self-test of the review gate scope program, `tools/gate_scope.py`.
-//! The test starts python3 and reads the gate file, so Cargo.toml keeps it out of the package.
+//! The test starts python3 and reads the gate file. In the crate package python3 is a stub that
+//! exits 127, and the test then skips with a message.
 
 #![cfg(test)]
 
@@ -31,6 +32,11 @@ fn gate_scope_self_test_passes() {
         println!("SKIPPED: python3 is not installed on this host");
         return;
     };
+    // Exit 127 is the stub that the package test puts in place of python3: python3 is not available.
+    if out.status.code() == Some(127) {
+        println!("SKIPPED: python3 is not available in this run (exit status 127)");
+        return;
+    }
     let text = String::from_utf8_lossy(&out.stdout);
     let err = String::from_utf8_lossy(&out.stderr);
     assert!(
