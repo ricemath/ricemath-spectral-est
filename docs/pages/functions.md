@@ -8,6 +8,8 @@ This library tells you which frequencies are in a signal, and how much power eac
 
 **What you can do with it:**
 
+- Get a result with its standard uncertainty: read the [guide for numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 - Cut a window shape for your data: [cosine_window](#cosine_window), [kaiser](#kaiser) or [dpss](#dpss).
 - Estimate the power at each frequency of a long recording, with averaging to calm the noise: [welch](#welch), or [Welch](#welch-type) when the data come in blocks.
 - See how the frequencies change over time: [stft](#stft), and go back to the signal with [istft](#istft).
