@@ -188,9 +188,14 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
 async def _run(program: str, *args: str, text: str = "") -> tuple[int, str]:
     """Run a program with a text as its input; return its exit code and its output."""
     pipe = asyncio.subprocess.PIPE
-    done = await asyncio.create_subprocess_exec(
-        program, *args, cwd=ROOT, stdin=pipe, stdout=pipe, stderr=asyncio.subprocess.DEVNULL
-    )
+    try:
+        done = await asyncio.create_subprocess_exec(
+            program, *args, cwd=ROOT, stdin=pipe, stdout=pipe, stderr=asyncio.subprocess.DEVNULL
+        )
+    except OSError as err:
+        # A missing program is an error of the check, not a crash: the caller reports it.
+        print(f"gate_scope: cannot run {program}: {err}", file=sys.stderr)
+        return 127, ""
     out, _ = await done.communicate(text.encode())
     return done.returncode or 0, out.decode()
 
