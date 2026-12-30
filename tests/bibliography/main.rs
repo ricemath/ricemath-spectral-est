@@ -173,14 +173,26 @@ fn a_direct_ref_with_no_locator_fails() {
 }
 
 #[test]
-fn a_written_file_that_differs_from_write_fails() {
+fn a_doc_comment_that_differs_from_write_fails() {
     fails(
         "differs",
-        "docs/bibliography/works.bib",
-        "Smith",
-        "Smyth",
-        "works.bib: differs from the generated text",
+        "src/complex.rs",
+        "/// Plain.\n",
+        "/// Other.\n",
+        "src/complex.rs: differs from the generated text",
     );
+}
+
+#[test]
+fn check_writes_the_files_that_are_not_in_git_and_does_not_compare_them() {
+    // Given an old works.bib, when the check runs, then it passes and writes the file again.
+    let dir = sample("not_compared");
+    let path = dir.join("docs/bibliography/works.bib");
+    let good = fs::read_to_string(&path).unwrap();
+    fs::write(&path, "old\n").unwrap();
+    let (ok, text) = run(&dir, "--check");
+    assert!(ok, "{text}");
+    assert_eq!(fs::read_to_string(&path).unwrap(), good);
 }
 
 #[test]

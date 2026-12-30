@@ -24,7 +24,6 @@ PLAIN = {"direct": "read directly", "via": "read through another work", "none": 
 FN = re.compile(r"^(\s*)pub (?:const )?fn (\w+)")
 IMPL = re.compile(r"^impl(?:<[^>]*>)?\s+(?:[\w:]+(?:<[^>]*>)?\s+for\s+)?(\w+)")
 BIB = {"paper": "article", "book": "book", "report": "techreport"}
-MARK = ("<!-- bibliography:start -->", "<!-- bibliography:end -->")
 GAP = "docs/missing-citations.txt"
 NO_LOCATOR = {"", "missing"}
 SYNC = "Run python3 -I tools/bibliography.py --write"
@@ -359,22 +358,6 @@ def sources_lines(text: str, works: dict, funcs: dict, names: dict) -> str:
     return "".join(parts).rstrip("\n") + "\n" + tail
 
 
-def readme_block(text: str, funcs: dict, gaps: dict, names: dict, root: Path) -> str:
-    """Return the README text with the line of true counts."""
-    done = sum(1 for n in names if is_complete(root, funcs, n))
-    line = (
-        f"{MARK[0]}\nSources: {done} of {len(names)} public functions have a complete source and "
-        f"method; {len(gaps)} are in the gap list. "
-        f"See [docs/pages/bibliography.md](docs/pages/bibliography.md).\n{MARK[1]}"
-    )
-    if MARK[0] in text:
-        pattern = re.escape(MARK[0]) + r".*?" + re.escape(MARK[1])
-        return re.sub(pattern, lambda _: line, text, flags=re.DOTALL)
-    if "## Status" in text:
-        return text.replace("## Status", f"## Sources\n\n{line}\n\n## Status", 1)
-    return text + f"\n{line}\n"
-
-
 def generated(root: Path) -> dict[Path, str]:
     """Return every generated file and its text."""
     works, funcs, gaps, _ = load(root)
@@ -392,9 +375,6 @@ def generated(root: Path) -> dict[Path, str]:
     pages = root / "docs/pages/functions.md"
     if pages.is_file():
         files[pages] = sources_lines(pages.read_text(encoding="utf-8"), works, funcs, names)
-    readme = root / "README.md"
-    if readme.is_file():
-        files[readme] = readme_block(readme.read_text(encoding="utf-8"), funcs, gaps, names, root)
     return files
 
 
@@ -404,6 +384,11 @@ def written_faults(root: Path) -> list[str]:
         files = generated(root)
     except (OSError, KeyError, TypeError) as err:
         return [f"cannot make the generated files: {err!r}"]
+    for name in ("docs/bibliography/works.bib", "docs/pages/bibliography.md"):
+        # Not in git: --check writes them and does not compare them.
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(files.pop(path), encoding="utf-8")
     return [
         f"{path.relative_to(root)}: differs from the generated text. {SYNC}"
         for path, text in files.items()
