@@ -1,10 +1,10 @@
 function test_shapes()
-%TEST_SHAPES Octave test blocks of the wrappers with slice and buffer arguments.
-%   Run with test('test_shapes'). Expected bits come from one run of the Rust core
-%   (wasm/examples/fixture_results.rs, rows kaiser:46, cosine_window:35, dpss:78,
-%   dpss_ratios:79 and analytic_signal:118).
-%
-%   Copyright (c) 2026 Kevin J. Rice
+    % TEST_SHAPES Octave test blocks of the wrappers with slice and buffer arguments.
+    %   Run with test('test_shapes'). Expected bits come from one run of the Rust core
+    %   (wasm/examples/fixture_results.rs, rows kaiser:46, cosine_window:35, dpss:78,
+    %   dpss_ratios:79 and analytic_signal:118).
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
 end
 
 %!function bits = rm_bits(x)

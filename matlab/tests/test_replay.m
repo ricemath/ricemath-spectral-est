@@ -1,10 +1,10 @@
 function test_replay()
-%TEST_REPLAY Octave test blocks: replay of the fixture results of the Rust core.
-%   The file named by RICEMATH_SPECTRAL_EST_RESULTS holds one R line for each fixture row
-%   (format: wasm/examples/fixture_results.rs). Each row runs through the public wrappers
-%   and must give the same status, result bits and detail field as the Rust core.
-%
-%   Copyright (c) 2026 Kevin J. Rice
+    % TEST_REPLAY Octave test blocks: replay of the fixture results of the Rust core.
+    %   The file named by RICEMATH_SPECTRAL_EST_RESULTS holds one R line for each fixture row
+    %   (format: wasm/examples/fixture_results.rs). Each row runs through the public wrappers
+    %   and must give the same status, result bits and detail field as the Rust core.
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
 end
 
 %!function path = rm_results_path()

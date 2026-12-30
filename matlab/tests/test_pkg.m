@@ -1,8 +1,8 @@
 function test_pkg()
-%TEST_PKG Octave test blocks: build the package, install it in a temporary prefix.
-%   Run with test('test_pkg'). The MEX file must be on the path.
-%
-%   Copyright (c) 2026 Kevin J. Rice
+    % TEST_PKG Octave test blocks: build the package, install it in a temporary prefix.
+    %   Run with test('test_pkg'). The MEX file must be on the path.
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
 end
 
 %!function rm_cleanup(work, old_prefix, old_arch, old_list)

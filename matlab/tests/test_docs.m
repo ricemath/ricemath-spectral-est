@@ -1,8 +1,8 @@
 function test_docs()
-%TEST_DOCS Octave test blocks: docs/matlab.md matches matlab/examples/example.m.
-%   Run with test('test_docs'). The MEX file and the wrappers must be on the path.
-%
-%   Copyright (c) 2026 Kevin J. Rice
+    % TEST_DOCS Octave test blocks: docs/matlab.md matches matlab/examples/example.m.
+    %   Run with test('test_docs'). The MEX file and the wrappers must be on the path.
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
 end
 
 %!function text = rm_doc()

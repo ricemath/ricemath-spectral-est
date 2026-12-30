@@ -1,10 +1,10 @@
 function test_cross()
-%TEST_CROSS Octave test blocks: the cross spectrum, light-curve and walk functions.
-%   Given the rows of tests/fixtures/cross.tsv and drw.tsv, when each function runs,
-%   then it agrees within the tolerance of the Rust tests. Invalid inputs give the
-%   error identifiers of the gateway.
-%
-%   Copyright (c) 2026 Kevin J. Rice
+    % TEST_CROSS Octave test blocks: the cross spectrum, light-curve and walk functions.
+    %   Given the rows of tests/fixtures/cross.tsv and drw.tsv, when each function runs,
+    %   then it agrees within the tolerance of the Rust tests. Invalid inputs give the
+    %   error identifiers of the gateway.
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
 end
 
 %!function rows = rm_rows(file, name)
