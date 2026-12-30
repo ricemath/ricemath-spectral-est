@@ -16,6 +16,14 @@ type DrwMean[T Float] struct {
 	Mean, StdErr, LogLikelihood T
 }
 
+// drwNotNaN gives an overflow error of function when an exact overflow made v NaN.
+func drwNotNaN(function string, v float64) (float64, error) {
+	if math.IsNaN(v) {
+		return 0, &OverflowError{Function: function}
+	}
+	return v, nil
+}
+
 func drwPositive(name string, v float64) (float64, error) {
 	if !math.IsNaN(v) && !math.IsInf(v, 0) && v > 0 {
 		return v, nil
@@ -93,7 +101,11 @@ func DrwCovariance[T Float](lag T, walk DampedRandomWalk[T]) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	return fromF64[T](s * s * math.Exp(-l/tau)), nil
+	v, err := drwNotNaN("drw_covariance", s * s * math.Exp(-l/tau))
+	if err != nil {
+		return 0, err
+	}
+	return fromF64[T](v), nil
 }
 
 // DrwCovarianceU gives the covariance and its first-order uncertainty.
@@ -114,7 +126,11 @@ func DrwStructureFunction[T Float](lag T, walk DampedRandomWalk[T]) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	return fromF64[T](math.Sqrt2 * s * math.Sqrt(-math.Expm1(-l/tau))), nil
+	v, err := drwNotNaN("drw_structure_function", math.Sqrt2 * s * math.Sqrt(-math.Expm1(-l/tau)))
+	if err != nil {
+		return 0, err
+	}
+	return fromF64[T](v), nil
 }
 
 // DrwStructureFunctionU gives the structure function and its uncertainty.
@@ -141,7 +157,11 @@ func DrwPower[T Float](frequency T, walk DampedRandomWalk[T]) (T, error) {
 		return 0, err
 	}
 	a := 2 * math.Pi * tau * f
-	return fromF64[T](4 * s * s * tau / (1 + a*a)), nil
+	v, err := drwNotNaN("drw_power", 4 * s * s * tau / (1 + a*a))
+	if err != nil {
+		return 0, err
+	}
+	return fromF64[T](v), nil
 }
 
 // DrwPowerU gives the power density and its first-order uncertainty.
@@ -184,7 +204,11 @@ func BendingPowerLaw[T Float](frequency, amplitude, bendFrequency, slopeLow, slo
 	if hi <= lo {
 		return 0, lcInvalid("slope_high", "must be above slope_low")
 	}
-	return fromF64[T](toF64(amplitude) * math.Pow(x, -lo) / (1 + math.Pow(x, hi-lo))), nil
+	v, err := drwNotNaN("bending_power_law", toF64(amplitude) * math.Pow(x, -lo) / (1 + math.Pow(x, hi-lo)))
+	if err != nil {
+		return 0, err
+	}
+	return fromF64[T](v), nil
 }
 
 // BrokenPowerLaw gives A x^-slope, with the low slope up to the break.
@@ -198,7 +222,11 @@ func BrokenPowerLaw[T Float](frequency, amplitude, breakFrequency, slopeLow, slo
 	if x <= 1 {
 		slope = lo
 	}
-	return fromF64[T](toF64(amplitude) * math.Pow(x, -slope)), nil
+	v, err := drwNotNaN("broken_power_law", toF64(amplitude) * math.Pow(x, -slope))
+	if err != nil {
+		return 0, err
+	}
+	return fromF64[T](v), nil
 }
 
 type drwSamples[T Float] struct {
@@ -301,6 +329,9 @@ func DrwLogLikelihood[T Float](t, y, stdDev []T, mean T, walk DampedRandomWalk[T
 	if err != nil {
 		return 0, err
 	}
+	if ll, err = drwNotNaN("drw_log_likelihood", ll); err != nil {
+		return 0, err
+	}
 	return fromF64[T](ll), nil
 }
 
@@ -338,6 +369,9 @@ func DrwFitMean[T Float](t, y, stdDev []T, walk DampedRandomWalk[T]) (DrwMean[T]
 	mean := b / a
 	ll, err := drwLikelihood64(d, mean, sigma, tau)
 	if err != nil {
+		return zero, err
+	}
+	if _, err := drwNotNaN("drw_fit_mean", mean+1/math.Sqrt(a)+ll); err != nil {
 		return zero, err
 	}
 	return DrwMean[T]{
@@ -390,7 +424,11 @@ func DrwSimulate[T Float](t, stdDev []T, mean T, walk DampedRandomWalk[T], seed 
 			r := math.Exp(-dt / tau)
 			q = r*q + sigma*math.Sqrt(-math.Expm1(-2*dt/tau))*g
 		}
-		out[i] = fromF64[T](m + q + d.sigma(i)*e)
+		v, err := drwNotNaN("drw_simulate", m+q+d.sigma(i)*e)
+		if err != nil {
+			return err
+		}
+		out[i] = fromF64[T](v)
 	}
 	return nil
 }
