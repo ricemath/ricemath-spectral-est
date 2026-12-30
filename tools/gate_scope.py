@@ -173,7 +173,7 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     for i in reversed(range(len(parts))):
         later = "".join(body for k, (_, body) in enumerate(parts) if k > i and k not in out)
         body = parts[i][1]
-        # A file that a step makes and a later step reads is shared too (for example the wasm module).
+        # A file that a step makes and a later step reads is shared too (for example wasm).
         shared = folders(body) & folders(later) or set(files(body)) & set(files(later))
         if i in out and (shared or any(uses(later, name) for name in names(body))):
             out.remove(i)
