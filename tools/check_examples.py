@@ -1,4 +1,4 @@
-"""Check that the output of examples/daily_examples.rs is the output block of docs/pages/examples.md.
+"""Check that the output of examples/daily_examples.rs is the output of docs/pages/examples.md.
 
 Standard library only. Run: python3 -I tools/check_examples.py PAGE OUTPUT
 """
