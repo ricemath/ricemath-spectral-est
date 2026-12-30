@@ -16,6 +16,11 @@ fn gate_scope_self_test_passes() {
         println!("SKIPPED: tools/gate_scope.py is not in this package");
         return;
     }
+    // The self-test reads tools/gate.sh; a package unpacked without tools/ has no gate to read.
+    if !root.join("tools/gate.sh").is_file() {
+        println!("SKIPPED: tools/gate.sh is not in this package");
+        return;
+    }
     let Ok(out) = Command::new("python3")
         .arg("-I")
         .arg(&script)
