@@ -9,6 +9,8 @@ language. Exit code 3 means that the whole gate must run: a changed file is not 
 the shell reports an error.
 """
 
+from __future__ import annotations
+
 import asyncio
 import os
 import re

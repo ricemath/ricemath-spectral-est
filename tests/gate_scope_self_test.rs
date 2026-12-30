@@ -27,5 +27,10 @@ fn gate_scope_self_test_passes() {
         return;
     };
     let text = String::from_utf8_lossy(&out.stdout);
-    assert!(out.status.success(), "gate_scope self-test failed:\n{text}");
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        out.status.success(),
+        "gate_scope self-test failed ({}):\n{text}\n{err}",
+        out.status
+    );
 }
