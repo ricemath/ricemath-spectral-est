@@ -209,7 +209,7 @@ fn other_calls() -> Vec<(&'static str, String)> {
         with(&[0.0; 4], |out| lomb_scargle(&T, &Y, &S, &FREQ, fit(), out));
         with(&[0.0; 4], |out| lomb_scargle(&T, &Y, &S, &FREQ, LombScargle { terms: 1, fit_mean: false }, out));
         fast_scratch_len(8, fit());
-        with(&[0.0; 4], |out| lomb_scargle_fast(&T, &Y, &S, &[0.07, 0.19, 0.31, 0.43], fit(), out, &mut [0.0; 4096]));
+        with(&[0.0; 4], |out| lomb_scargle_fast(&T, &Y, &S, &[0.07, 0.19, 0.31, 0.43], fit(), out, &mut [0.0; 1024]));
         false_alarm_probability(0.37, 8, fit());
         false_alarm_probability(0.12_f32, 25, LombScargle { terms: 1, fit_mean: true });
     }

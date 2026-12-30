@@ -397,7 +397,7 @@ fn uneven_samples() {
         lomb_scargle_fast(t0 = 0.0, y0 = 1.4, s0 = 0.1, f0 = 0.07, step = 0.12) => {
             let (t, y, s) = times(t0, y0, s0);
             let mut power = [0.0; 3];
-            lomb_scargle_fast(&t, &y, &s, &[f0, f0 + step, f0 + 2.0 * step], fit(), &mut power, &mut [0.0; 4096]).map(|()| power)
+            lomb_scargle_fast(&t, &y, &s, &[f0, f0 + step, f0 + 2.0 * step], fit(), &mut power, &mut [0.0; 1024]).map(|()| power)
         };
         false_alarm_probability(p = 0.37) => false_alarm_probability(p, 8, fit());
     }
@@ -425,7 +425,7 @@ fn empty_and_wrong_lengths() {
     let e: [f64; 0] = [];
     let ec: [Complex<f64>; 0] = [];
     let mut out = [0.0; 0];
-    let mut outc = [Complex::new(0.0, 0.0); 0];
+    let mut outc: [Complex<f64>; 0] = [];
     for n in [0_usize, 1, 3] {
         let x = &eight(0.4, 1.1)[..n];
         let w = &window(0.3, 0.8)[..n];

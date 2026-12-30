@@ -63,6 +63,6 @@ correlation_interval(-0.27_f32, 12)	Ok(CorrelationInterval { lower_error: 0.2825
 with(&[0.0; 4], |out| lomb_scargle(&T, &Y, &S, &FREQ, fit(), out))	(Ok(()), [0.5664959219462045, 0.38958818609013407, 0.5537425047292411, 0.31934986544914246])
 with(&[0.0; 4], |out| lomb_scargle(&T, &Y, &S, &FREQ, LombScargle { terms: 1, fit_mean: false }, out))	(Ok(()), [0.113501998990743, 0.17084407605071694, 0.14882072463644094, 0.5125979231106353])
 fast_scratch_len(8, fit())	Ok(608)
-with(&[0.0; 4], |out| lomb_scargle_fast(&T, &Y, &S, &[0.07, 0.19, 0.31, 0.43], fit(), out, &mut [0.0; 4096]))	(Ok(()), [0.5664959219462044, 0.3895881860901343, 0.5867766242796764, 0.8973141296100986])
+with(&[0.0; 4], |out| lomb_scargle_fast(&T, &Y, &S, &[0.07, 0.19, 0.31, 0.43], fit(), out, &mut [0.0; 1024]))	(Ok(()), [0.5664959219462044, 0.3895881860901343, 0.5867766242796764, 0.8973141296100986])
 false_alarm_probability(0.37, 8, fit())	Ok(0.7775730815653279)
 false_alarm_probability(0.12_f32, 25, LombScargle { terms: 1, fit_mean: true })	Ok(0.24508087)

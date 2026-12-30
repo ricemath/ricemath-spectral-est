@@ -37,7 +37,6 @@ pub enum Interpolate {
     Both,
 }
 
-#[expect(clippy::cast_precision_loss, reason = "the length is far below 2^53")]
 /// An overflow can make a value NaN. That is an error: no function gives NaN with no error.
 fn no_nan<T: Float>(function: &'static str, values: &[T]) -> Result<(), Error> {
     if values.iter().any(|v| v.to_f64().is_nan()) {
@@ -47,6 +46,7 @@ fn no_nan<T: Float>(function: &'static str, values: &[T]) -> Result<(), Error> {
     }
 }
 
+#[expect(clippy::cast_precision_loss, reason = "the length is far below 2^53")]
 fn len_f64(n: usize) -> f64 {
     n as f64
 }
