@@ -522,6 +522,17 @@ fn empty_and_wrong_lengths() {
         });
         run("tone_frequency", &[], || tone_frequency(&ec, &mut outc));
         run("naff", &[], || naff(&ec, 1, &mut o[..n], &mut outc));
+    }
+}
+
+/// Empty lists and lists of a wrong length in the series functions give an error, never a panic.
+#[test]
+fn empty_and_wrong_lengths_of_series() {
+    let e: [f64; 0] = [];
+    for n in [0_usize, 1, 3] {
+        let x = &eight(0.4, 1.1)[..n];
+        let w = &window(0.3, 0.8)[..n];
+        let mut o = [0.0; 9];
         run("drw_log_likelihood", &[], || {
             drw_log_likelihood(x, w, &e, 0.0, walk(1.0, 1.0))
         });
