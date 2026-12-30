@@ -153,6 +153,11 @@ def folders(body: str) -> set[str]:
     return named | set(re.findall(r"--target[ =]([\w.-]+)", body))
 
 
+def files(body: str) -> list[str]:
+    """Return the repository paths with a folder that the lines name, for example wasm/js/x.wasm."""
+    return re.findall(r"(?<![\w./-])([\w.-]+/[\w./-]+)", body)
+
+
 def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     """Return the gate without the steps that are not needed, and the titles of these steps."""
     parts = sections(text)
@@ -168,7 +173,8 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     for i in reversed(range(len(parts))):
         later = "".join(body for k, (_, body) in enumerate(parts) if k > i and k not in out)
         body = parts[i][1]
-        shared = folders(body) & folders(later)
+        # A file that a step makes and a later step reads is shared too (for example the wasm module).
+        shared = folders(body) & folders(later) or set(files(body)) & set(files(later))
         if i in out and (shared or any(uses(later, name) for name in names(body))):
             out.remove(i)
     short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
