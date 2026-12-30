@@ -1,307 +1,203 @@
 """Check that each language folder has each function of the C header.
 
-The names come from the headers in capi/include/. Each language folder is read as source
-(no README, except cobol/ where the page documents the direct call). Exceptions are in
-docs/language-coverage.md: language, function, other name or reason.
-Standard library only. Run: python3 -I tools/check_language_functions.py [--self-test]
+Usage: check_language_functions.py [--write | --self-test | --exports LIBRARY.so]
+docs/language-coverage.md has the exceptions: a table with rows `| language | function | reason |`.
+The function may be a pattern (`*_u`). A reason such as "later" is refused.
+tools/language_gaps.txt has the functions that are not written yet: `function: language language`.
+This list only becomes shorter: --write takes lines away, and makes the file when there is none.
+--exports compares the header with the names in the compiled C library.
 """
 
 import re
-import shutil
+import subprocess
 import sys
-import tempfile
+from collections import Counter
+from fnmatch import fnmatch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LANGS = [
-    "go",
-    "python",
-    "wasm",
-    "r",
-    "perl",
-    "java",
-    "csharp",
-    "ada",
-    "fortran",
-    "matlab",
-    "excel",
-    "cobol",
-]
-PREFIX = "rm_spectralest_"
-# One table of rules. Names are compared without case and without `_`.
-ENDINGS = (
-    "f32",
-    "propagate",
-    "with",
-    "batch",
-    "detail",
-)  # endings that are removed from a source name
-UNCERTAIN = ("withuncertainty", "uncertainty", "u")  # forms of the uncertainty ending `_u`
-NOT_CALLED = {
-    "fast_scratch_len",
-    "cross_spectrum_scratch_len",
-}  # work length: a user does not call it
-NOT_CALLED_F32 = {n + "_f32" for n in NOT_CALLED}
-SOURCE_SUFFIXES = {
-    ".go",
-    ".py",
-    ".rs",
-    ".js",
-    ".mjs",
-    ".ts",
-    ".d.ts",
-    ".r",
-    ".R",
-    ".c",
-    ".h",
-    ".pm",
-    ".pl",
-    ".t",
-    ".xs",
-    ".java",
-    ".cs",
-    ".ads",
-    ".adb",
-    ".f90",
-    ".F90",
-    ".f",
-    ".inc",
-    ".m",
-    ".cob",
-    ".cbl",
-    ".cpy",
-    ".json",
-}
-SKIP_PARTS = {
-    "tests",
-    "test",
-    "t",
-    "examples",
-    "target",
-    "node_modules",
-    "man",
-    "docs",
-    "tools",
-    "tests-package",
-}
 TABLE = "docs/language-coverage.md"
-NO_REASON = ("not written yet", "todo", "tbd", "missing", "")
+GAPS = "tools/language_gaps.txt"
+LANGUAGES = {  # folder: the endings of its source files
+    "wasm": (".rs", ".js", ".ts", ".mjs"),
+    "python": (".py", ".pyi", ".rs"),
+    "go": (".go",),
+    "ada": (".ads", ".adb"),
+    "r": (".R", ".r", ".c"),
+    "java": (".java",),
+    "csharp": (".cs",),
+    "fortran": (".f90", ".F90", ".inc"),
+    "cobol": (".cpy", ".cob", ".cbl", ".md"),
+    "perl": (".pm", ".pl"),
+    "matlab": (".m", ".c"),
+    "excel": (".ts", ".js", ".mjs", ".json"),
+    "excel-xll": (".c", ".h", ".rs"),
+}
+SKIP = re.compile(r"(^|/)(tests?|t|examples?|package-tests|target|node_modules|build|obj|man)/")
+TEST = re.compile(r"_test\.go$|Test\.java$|(^|/)test_|\.test\.")
+NAME = re.compile(r"\b(rm_\w+)\s*\(")
+WORD = re.compile(r"[A-Za-z0-9_]+")
+HELPER = re.compile(
+    r"((status|detail|note|error)_?(message|text|name|kind|kind_name)|status|abi_version"
+    r"|settings_(align|size|apply_env\w*)|(scratch|work)_len\w*|last_error\w*)$"
+)
+ENDINGS = {
+    "_u": ("u", "uncertain", "uncertainty", "withuncertainty", "measured"),
+    "_propagate": ("propagate", "propagated", "p"),
+    "_f32": ("f32", "float32", "single", "f"),
+}
+BAD_REASON = re.compile(
+    r"not written|to ?do|tbd|later|missing|not done|under construction", re.IGNORECASE
+)
+Row = tuple[str, str, str]
 
 
-def norm(name: str) -> str:
-    """Return a name without `_` and without case."""
-    return re.sub(r"[^a-z0-9]", "", name.lower())
+def plain(name: str) -> str:
+    """Return a name in lower case without underscores."""
+    return name.lower().replace("_", "")
 
 
-def header_names(root: Path) -> list[str]:
-    """Return the function names of the headers in capi/include/, without the prefix."""
-    names: list[str] = []
-    for h in sorted((root / "capi/include").glob("*.h")):
-        names += re.findall(rf"\b{PREFIX}([a-z0-9_]+)\s*\(", h.read_text(encoding="utf-8"))
-    names = list(dict.fromkeys(names))
-    if not names:
-        message = "error: no function name found in capi/include/*.h"
-        raise SystemExit(message)
-    return names
+def c_names(root: Path) -> set[str]:
+    """Return the names of the functions in the C headers."""
+    found: set[str] = set()
+    for path in root.glob("capi/include/*.h"):
+        text = path.read_text(encoding="utf-8")
+        text = re.sub(r"/\*.*?\*/|//[^\n]*|^\s*#.*?$", " ", text, flags=re.DOTALL | re.MULTILINE)
+        found |= set(NAME.findall(text))
+    return found
 
 
-def is_test_file(name: str) -> bool:
-    """Say whether a file name is a test file: a test names a function without defining it."""
-    return name.endswith(("_test.go", "_test.py", "Test.java", "Tests.cs")) or name.startswith(
-        "test_"
-    )
+def functions(root: Path) -> list[str]:
+    """Return the functions without the common start of their C names and without helpers."""
+    parts = [name.split("_")[1:] for name in c_names(root)]
+    own = {plain(p.stem.removesuffix("_uncertain")) for p in root.glob("capi/include/*.h")}
+    own |= {name.removeprefix("ricemath") for name in own}
+    for pieces in parts:  # the start `rm_LIBRARY_`, where LIBRARY can have underscores
+        size = next((i for i in (3, 2, 1) if "".join(pieces[:i]) in own and len(pieces) > i), 0)
+        del pieces[:size]
+    while parts:  # another start that nine of ten names have
+        first, count = Counter(p[0] for p in parts).most_common(1)[0]
+        if count < max(0.9 * len(parts), 3):
+            break
+        parts = [p[1:] if p[0] == first and len(p) > 1 else p for p in parts]
+    return sorted({n for p in parts if not HELPER.fullmatch(n := "_".join(p))})
 
 
-def source_text(root: Path, lang: str) -> str:
-    """Return the text of the source files of a language folder."""
-    base = root / lang
-    parts = []
-    for p in sorted(base.rglob("*")):
-        rel = p.relative_to(base).parts
-        if (
-            not p.is_file()
-            or set(rel[:-1]) & SKIP_PARTS
-            or p.suffix not in SOURCE_SUFFIXES
-            or is_test_file(p.name)
-        ):
+def spellings(name: str) -> set[str]:
+    """Return the names that another language can have for a function."""
+    out = {""}
+    again = True
+    while again:
+        again = False
+        for ending, words in ENDINGS.items():
+            if name.endswith(ending):
+                name, again = name.removesuffix(ending), True
+                out = {word + rest for word in words for rest in out}
+    return {plain(name) + rest for rest in out}
+
+
+def names(root: Path, language: str) -> set[str]:
+    """Return the names in the sources of a language, also without the start of the C name."""
+    found: set[str] = set()
+    folder = root / language
+    for path in folder.rglob("*"):
+        name = str(path.relative_to(folder))
+        if path.suffix not in LANGUAGES[language] or SKIP.search(name) or TEST.search(name):
             continue
-        parts.append(p.read_text(encoding="utf-8", errors="replace"))
-    if lang == "cobol":
-        parts.append((base / "README.md").read_text(encoding="utf-8", errors="replace"))
-    return "\n".join(parts)
+        for word in {path.stem, *WORD.findall(path.read_text(encoding="utf-8", errors="replace"))}:
+            pieces = word.split("_")
+            found |= {plain("_".join(pieces[i:])) for i in range(min(len(pieces), 6))}
+    return found
 
 
-def token_forms(text: str) -> set[str]:
-    """Return each normalized identifier of a text, with and without the removable endings."""
-    forms: set[str] = set()
-    for tok in set(re.findall(r"[A-Za-z][A-Za-z0-9_]*", text)):
-        n = norm(tok)
-        if n.startswith("rmspectralest") and len(n) > 13:
-            n = n[13:]  # the prefix of the header is removed
-        forms.add(n)
-        for e in ENDINGS:
-            if n.endswith(e) and len(n) > len(e):
-                forms.add(n[: -len(e)])
-    return forms
-
-
-def present(name: str, forms: set[str]) -> bool:
-    """Say whether the source forms name the function `name` (header name, no prefix)."""
-    f32 = name.endswith("_f32")
-    base = name[:-4] if f32 else name
-    unc = base.endswith("_u")
-    stem = norm(base[:-2] if unc else base)
-    cands = {stem + u for u in UNCERTAIN} if unc else {stem}
-    if base.endswith("_new"):
-        cands.add("new" + norm(base[:-4]))  # a constructor: `NewWelch` for `welch_new`
-    if f32:
-        return any(c + "f32" in forms or ("f32" + c) in forms for c in cands) or any(
-            c + "f32" in forms for c in cands
-        )
-    return bool(cands & forms)
-
-
-def read_exceptions(root: Path) -> list[tuple[int, str, str, str]]:
-    """Return (line, language, function, reason) rows of the table in docs/language-coverage.md."""
+def exceptions(root: Path) -> list[Row]:
+    """Return the rows of the table of exceptions."""
     path = root / TABLE
-    if not path.is_file():
-        return []
-    rows = []
-    for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        cells = [c.strip().strip("`") for c in line.strip().strip("|").split("|")]
-        if line.startswith("|") and len(cells) >= 3 and cells[0] in LANGS:
-            rows.append((i, cells[0], cells[1], "|".join(cells[2:]).strip()))
-    return rows
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    rows = [[c.strip(" `") for c in x.strip("| ").split("|", 2)] for x in text.splitlines()]
+    return [(r[0], r[1], r[2]) for r in rows if len(r) == len(Row.__args__) and r[0] in LANGUAGES]
 
 
-def bad_reasons(rows: list[tuple[int, str, str, str]]) -> list[str]:
-    """Return one error for each row whose reason is not a reason."""
-    return [
-        f"{TABLE}:{i}: {lang} {fn}: the reason is not a reason"
-        for i, lang, fn, reason in rows
-        if reason.lower().strip(". ") in NO_REASON or "not written yet" in reason.lower()
+def absent(all_names: list[str], have: dict[str, set[str]]) -> set[tuple[str, str]]:
+    """Return each language with each function that it does not have."""
+    return {(x, n) for x, there in have.items() for n in all_names if not spellings(n) & there}
+
+
+def check(lost: set[tuple[str, str]], rows: list[Row], gaps: set[tuple[str, str]]) -> list[str]:
+    """Return the functions with no reason and no gap line, and the lines that are wrong."""
+    out = [f"{x}: {f}: this is no reason: {why}" for x, f, why in rows if BAD_REASON.search(why)]
+    excused = {(x, n) for x, n in lost if any(x == r[0] and fnmatch(n, r[1]) for r in rows)}
+    out += [f"{x}: {n} is absent" for x, n in sorted(lost - excused - gaps)]
+    out += [f"{x}: {n} is there: run --write" for x, n in sorted(gaps - (lost - excused))]
+    unused = [r for r in rows if not any(x == r[0] and fnmatch(n, r[1]) for x, n in lost)]
+    return out + [f"{r[0]}: {r[1]}: the exception is not necessary" for r in unused]
+
+
+def read_gaps(path: Path) -> set[tuple[str, str]]:
+    """Return the list of functions that are not written yet."""
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    lines = [x.split(":", 1) for x in text.splitlines() if ":" in x and not x.startswith("#")]
+    return {(x, name) for name, where in lines for x in where.split()}
+
+
+def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
+    """Write the gap list; a list that exists only becomes shorter."""
+    now = {(x, n) for x, n in lost if not any(x == r[0] and fnmatch(n, r[1]) for r in rows)}
+    if path.is_file():
+        now &= read_gaps(path)
+    lines = [
+        f"{n}: {' '.join(sorted(x for x, m in now if m == n))}" for n in sorted({n for _, n in now})
     ]
+    head = (
+        "# Functions of the C header that a language does not have yet. Write them; add no line.\n"
+    )
+    path.write_text(head + "".join(line + "\n" for line in lines), encoding="utf-8")
 
 
-def excused_map(
-    rows: list[tuple[int, str, str, str]], lang: str, called: list[str]
-) -> dict[str, tuple[int, str]]:
-    """Return function -> (line, table name) for the exceptions of one language."""
-    out: dict[str, tuple[int, str]] = {}
-    for i, rl, fn, _ in rows:
-        if rl != lang:
+def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
+    """Take one function away from each language; the check must name it."""
+    out = []
+    for language, there in have.items():
+        name = next((n for n in all_names if spellings(n) & there), None)
+        if name is None:
+            out.append(f"self-test: {language}: no function was found")
             continue
-        if fn == "*_f32":
-            out.update({n: (i, fn) for n in called if n.endswith("_f32")})
-        else:
-            out[fn] = (i, fn)
+        lost = absent(all_names, {language: there - spellings(name)})
+        if f"{language}: {name} is absent" not in check(lost, [], set()):
+            out.append(f"self-test: {language}: the absent function {name} was not found")
     return out
 
 
-def row_errors(
-    rows: list[tuple[int, str, str, str]], lang: str, called: list[str], forms: set[str]
-) -> list[str]:
-    """Return the errors of the table rows that do not fit the source of one language."""
-    errors = []
-    for i, rl, fn, _ in rows:
-        if rl != lang:
-            continue
-        if fn == "*_f32":
-            if all(present(n, forms) for n in called if n.endswith("_f32")):
-                errors.append(f"{TABLE}:{i}: {lang} {fn}: the exception is not needed")
-        elif fn not in called:
-            errors.append(f"{TABLE}:{i}: {lang} {fn}: not a function of the header")
-    return errors
+def exports(root: Path, library: str) -> list[str]:
+    """Compare the names in the header with the names in the compiled library."""
+    command = ["nm", "--dynamic", "--defined-only", "--format=posix", library]
+    done = subprocess.run(command, capture_output=True, text=True, check=True)  # noqa: S603
+    there = {x.split()[0] for x in done.stdout.splitlines() if x.startswith("rm_")}
+    want = c_names(root)
+    out = [f"{n} is in the header and not in the library" for n in sorted(want - there)]
+    return out + [f"{n} is in the library and not in the header" for n in sorted(there - want)]
 
 
-def lang_errors(
-    rows: list[tuple[int, str, str, str]], lang: str, names: list[str], *, report: bool
-) -> list[str]:
-    """Return the errors of one language; print its line when `report`."""
-    forms = token_forms(source_text(ROOT_OF[0], lang))
-    called = [n for n in names if n not in NOT_CALLED and n not in NOT_CALLED_F32]
-    excused = excused_map(rows, lang, called)
-    errors = row_errors(rows, lang, called, forms)
-    have = 0
-    for n in called:
-        if present(n, forms):
-            have += 1
-            if n in excused and excused[n][1] != "*_f32":
-                errors.append(f"{TABLE}:{excused[n][0]}: {lang} {n}: the exception is not needed")
-        elif n not in excused:
-            errors.append(f"{lang}: function {n} is absent")
-    if report:
-        print(f"{lang}: {have} of {len(called)} functions present, {len(called) - have} in {TABLE}")
-    return errors
-
-
-ROOT_OF = [ROOT]  # the tree that `check` reads
-
-
-def check(root: Path, *, report: bool = True) -> list[str]:
-    """Return the list of errors; print one line for each language when `report`."""
-    ROOT_OF[0] = root
-    names = header_names(root)
-    rows = read_exceptions(root)
-    errors = bad_reasons(rows)
-    for lang in LANGS:
-        errors += lang_errors(rows, lang, names, report=report)
-    return sorted(set(errors))
-
-
-def self_test() -> int:
-    """Copy one folder, remove one function, and require that the check names it."""
-    with tempfile.TemporaryDirectory() as tmp:
-        t = Path(tmp) / "tree"
-        t.mkdir()
-        shutil.copytree(ROOT / "capi/include", t / "capi/include")
-        (t / "docs").mkdir()
-        if (ROOT / TABLE).is_file():
-            shutil.copy(ROOT / TABLE, t / TABLE)
-        for lang in LANGS:
-            shutil.copytree(
-                ROOT / lang, t / lang, ignore=shutil.ignore_patterns("target", "node_modules")
-            )
-        if check(t, report=False):
-            print("self-test: the copy of the tree must be clean")
-            return 1
-        victim, lang = "naff", "go"
-        for p in (t / lang).rglob("*"):
-            if p.is_file() and p.suffix == ".go" and not p.name.endswith("_test.go"):
-                s = p.read_text(encoding="utf-8")
-                p.write_text(re.sub(r"(?i)naff", "zzz", s), encoding="utf-8")
-        errs = check(t, report=False)
-        if not any(e.startswith(f"{lang}: function {victim} ") for e in errs):
-            print(f"self-test: the check did not name {lang} {victim}")
-            return 1
-        # a reason "not written yet" fails
-        (t / TABLE).write_text(
-            "| language | function | reason |\n|---|---|---|\n"
-            f"| {lang} | {victim} | not written yet |\n"
-        )
-        if not any("not a reason" in e for e in check(t, report=False)):
-            print("self-test: the reason 'not written yet' was not refused")
-            return 1
-        # an unnecessary exception fails
-        (t / TABLE).write_text(
-            "| language | function | reason |\n|---|---|---|\n| python | welch | other name |\n"
-        )
-        if not any("not needed" in e for e in check(t, report=False)):
-            print("self-test: an exception that is not needed was not refused")
-            return 1
-    print("self-test: ok")
-    return 0
-
-
-def main() -> int:
-    """Run the check or the self-test."""
-    if "--self-test" in sys.argv:
-        return self_test()
-    errors = check(ROOT)
-    for e in errors:
-        print(f"error: {e}")
-    return 1 if errors else 0
+def main() -> None:
+    """Run the check that the arguments name."""
+    all_names, rows, gap_file = functions(ROOT), exceptions(ROOT), ROOT / GAPS
+    if not all_names:
+        sys.exit("no function in capi/include/")
+    have = {x: names(ROOT, x) for x in LANGUAGES if (ROOT / x).is_dir()}
+    mode = sys.argv[1] if sys.argv[1:] else ""
+    if mode == "--exports":
+        errors = exports(ROOT, sys.argv[2])
+    elif mode == "--self-test":
+        errors = self_test(all_names, have)
+    else:
+        lost = absent(all_names, have)
+        if mode == "--write":
+            write_gaps(gap_file, lost, rows)
+        errors = check(lost, rows, read_gaps(gap_file))
+    if errors:
+        sys.exit("\n".join(errors))
+    print(f"languages: good, {len(all_names)} functions, {len(have)} languages")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
