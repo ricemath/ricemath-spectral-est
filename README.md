@@ -19,9 +19,7 @@ The library is `no_std`, does not allocate, and gives the same bits on every pla
 
 ## Sources
 
-<!-- bibliography:start -->
-Sources: 27 of 53 public functions have a complete source and method; 26 are in the gap list. See [docs/pages/bibliography.md](docs/pages/bibliography.md).
-<!-- bibliography:end -->
+The [bibliography](https://github.com/ricemath/ricemath-spectral-est/blob/main/docs/pages/bibliography.md) names the source of each function.
 
 ## Install
 

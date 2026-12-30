@@ -1143,12 +1143,23 @@ fn fresh_window_figures_f32() {
     window_figures::<f32>();
 }
 
+/// The change log is a joined file: its text comes from `tools/parts.py` at run time.
+fn changelog() -> String {
+    let out = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", "CHANGELOG.md"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "tools/parts.py --show CHANGELOG.md failed"
+    );
+    String::from_utf8(out.stdout).unwrap()
+}
+
 #[test]
 fn f6_readme_and_changelog_list_the_public_drw_covariance() {
-    for text in [
-        include_str!("../README.md"),
-        include_str!("../CHANGELOG.md"),
-    ] {
+    for text in [include_str!("../README.md"), changelog().as_str()] {
         assert!(
             text.contains("drw_covariance"),
             "F6: missing drw_covariance"
@@ -1212,7 +1223,7 @@ fn f6_complete_public_names_are_listed() {
     for name in public_functions() {
         for (path, text) in [
             ("README.md", include_str!("../README.md")),
-            ("CHANGELOG.md", include_str!("../CHANGELOG.md")),
+            ("CHANGELOG.md", changelog().as_str()),
         ] {
             assert!(
                 text.contains(&format!("`{name}`")),
@@ -1235,10 +1246,7 @@ fn f6_complete_public_names_are_listed() {
                 .or_else(|| line.strip_prefix("pub trait "))
             {
                 let name = rest.split(['<', ':', ' ', '{']).next().unwrap();
-                for text in [
-                    include_str!("../README.md"),
-                    include_str!("../CHANGELOG.md"),
-                ] {
+                for text in [include_str!("../README.md"), changelog().as_str()] {
                     assert!(
                         text.contains(&format!("`{name}`")),
                         "F6: missing public type {name}"
@@ -1256,7 +1264,7 @@ fn f6_complete_public_names_are_listed() {
             let name = rest.split('(').next().unwrap();
             for text in [
                 include_str!("../README.md"),
-                include_str!("../CHANGELOG.md"),
+                changelog().as_str(),
                 include_str!("../docs/sverif/report.md"),
             ] {
                 assert!(
