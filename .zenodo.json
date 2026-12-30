@@ -1,0 +1,18 @@
+{
+  "title": "ricemath-spectral-est",
+  "version": "0.1.0",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Rice, Kevin J."
+    }
+  ],
+  "description": "Spectrum estimation for f32 and f64 with stated statistics: windows, Welch, short-time Fourier transform, multitaper with F-test, Lomb-Scargle for uneven samples and precise frequency finding, each with uncertainties. no_std, no allocation, bit-identical on every platform through libm.",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/ricemath/ricemath-spectral-est",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

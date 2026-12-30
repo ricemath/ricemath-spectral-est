@@ -145,7 +145,7 @@ Java: `double[] cosineWindow(Window window, Symmetry symmetry, int length)`. The
 
 **More detail:** Each named window is a few cosine waves added together. Hann uses the weights 0.5 and 0.5. Hamming uses 0.54 and 0.46. Blackman uses 0.42, 0.5 and 0.08. The periodic form is the symmetric window of one more point without its last value, so its copies join without a jump in a spectrum estimate. The symmetric form has equal first and last values, which suits [filter design](https://en.wikipedia.org/wiki/Filter_design). Blackman-Harris has side lobes below -92 dB, and the flat-top window is made to read amplitudes.
 
-![Curves of four windows: Rectangular is flat. Hann, Hamming and Blackman rise from the edges to 1 in the middle.](../images/windows.svg)
+![Curves of four windows: Rectangular is flat. Hann, Hamming and Blackman rise from the edges to 1 in the middle.](../docs/images/windows.svg)
 
 **How it fits:** Give the window to [welch](#welch), [stft](#stft) or [welch_u](#welch_u) as the `window` argument. Measure it with [coherent_gain](#coherent_gain) and [noise_bandwidth](#noise_bandwidth). For a window with a tunable side-lobe level, use [kaiser](#kaiser).
 

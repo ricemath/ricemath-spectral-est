@@ -33,3 +33,6 @@ vb/**/obj/
 /tools/lint/baseline.txt
 /docs/bibliography/works.bib
 /docs/pages/bibliography.md
+
+# Left-over file of a Java gate run.
+java/src/test/java/gate.log
