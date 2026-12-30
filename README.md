@@ -15,7 +15,7 @@ This library tells you which frequencies are in a signal, and how much power eac
 - Find the exact frequency of one or more tones: `tone_frequency` and `naff`.
 - Carry measurement errors through to the result: `welch_u`, `stft_u`, `multitaper_u`, `lomb_scargle_u` and `tone_frequency_u`, then `polar` for amplitude and phase.
 
-The library is `no_std`, does not allocate, and gives the same bits on every platform through libm. It works with `f32` and `f64`. See [docs/pages/functions.md](docs/pages/functions.md) for a plain-words guide with drawings, and a section for each function.
+The library is `no_std`, does not allocate, and gives the same bits on every platform through libm. It works with `f32` and `f64`. See [docs/pages/functions.md](docs/pages/functions.md) for a plain-words guide with drawings, and a section for each function. For results with an uncertainty, read [docs/guide/numbers-with-an-uncertainty.md](docs/guide/numbers-with-an-uncertainty.md).
 
 ## Sources
 
