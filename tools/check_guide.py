@@ -10,7 +10,8 @@ import sys
 from pathlib import Path
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Compare the example outputs with the output blocks of the page."""
     page, rust, go = (Path(a).read_text(encoding="utf-8") for a in argv[1:4])
     blocks = re.findall(r"```output\n(.*?)```", page, re.DOTALL)
     if len(blocks) != 2:
