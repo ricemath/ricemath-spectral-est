@@ -1,0 +1,1 @@
+- Release workflows: `cpan.yml` installs `cpanm` and sets PERL5LIB; `maven.yml` uses `actions/setup-java` in each Java job; a test reads the workflows for tools that no step installs and for undefined `LIB_` names. The other release workflows had no such fault.
