@@ -7,3 +7,11 @@ authors:
   - family-names: "Rice"
     given-names: "Kevin J."
 abstract: "Spectrum estimation for f32 and f64 with stated statistics: windows, Welch, short-time Fourier transform, multitaper with F-test, Lomb-Scargle for uneven samples and precise frequency finding, each with uncertainties. no_std, no allocation, bit-identical on every platform through libm."
+keywords:
+  - "spectrum estimation"
+  - "Welch method"
+  - "multitaper"
+  - "Lomb-Scargle"
+  - "short-time Fourier transform"
+  - "uncertainty"
+  - "no_std"

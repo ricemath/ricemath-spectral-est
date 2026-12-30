@@ -7,13 +7,24 @@ use ricemath_spectral_est::{
 use std::f64::consts::TAU;
 use std::io::Write;
 
+/// The index of the largest value.
+fn argmax(v: &[f64]) -> usize {
+    v.iter()
+        .enumerate()
+        .fold(
+            (0, f64::MIN),
+            |m, (k, p)| if *p > m.1 { (k, *p) } else { m },
+        )
+        .0
+}
+
 fn main() -> Result<(), Box<dyn core::error::Error>> {
     let mut out = std::io::stdout().lock();
 
     // Example 1: a motor sensor, 1024 samples per second, a 64 Hz vibration.
     let rate = 1024.0f64;
-    let x: Vec<f64> = (0..1024)
-        .map(|j| (TAU * 64.0 * j as f64 / rate).sin())
+    let x: Vec<f64> = (0..1024u32)
+        .map(|j| (TAU * 64.0 * f64::from(j) / rate).sin())
         .collect();
     let mut window = [0.0f64; 256];
     cosine_window(CosineWindow::Hann, Symmetry::Periodic, &mut window)?;
@@ -25,13 +36,12 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     let mut power = [0.0f64; 129];
     let mut scratch = [0.0f64; 768];
     welch(&x, rate, &window, options, &mut power, &mut scratch)?;
-    let mut peak = 0;
-    for (k, p) in power.iter().enumerate() {
-        if *p > power[peak] {
-            peak = k;
-        }
-    }
-    writeln!(out, "motor peak: {:.2} Hz", peak as f64 * rate / 256.0)?;
+    let peak = argmax(&power);
+    writeln!(
+        out,
+        "motor peak: {:.2} Hz",
+        f64::from(u32::try_from(peak)?) * rate / 256.0
+    )?;
 
     // Example 2: a star seen on 60 uneven nights, a brightness cycle of 2.5 days.
     let t: Vec<f64> = (0..60)
@@ -45,13 +55,12 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
         fit_mean: true,
     };
     lomb_scargle(&t, &y, &vec![1.0; t.len()], &freqs, model, &mut ls)?;
-    let mut best = 0;
-    for (k, p) in ls.iter().enumerate() {
-        if *p > ls[best] {
-            best = k;
-        }
-    }
-    writeln!(out, "star period: {:.2} days", 1.0 / freqs[best])?;
+    let best = argmax(&ls);
+    writeln!(
+        out,
+        "star period: {:.2} days",
+        1.0 / freqs.get(best).copied().unwrap_or(f64::NAN)
+    )?;
 
     // Example 3: a beam monitor, a tune of 0.31 cycles per turn.
     let z: Vec<Complex<f64>> = (0..128)
