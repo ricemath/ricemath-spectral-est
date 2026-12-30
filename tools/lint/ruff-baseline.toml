@@ -2,4 +2,5 @@ extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
 "tools/lint/check_lints.py" = ["S603"]
+"tools/check_language_functions.py" = ["S603"]
 "tools/oracle/gen_fixtures.py" = ["S311"]
