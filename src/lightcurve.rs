@@ -649,7 +649,12 @@ pub fn excess_variance<T: Float>(y: &[T], std_dev: &[T]) -> Result<ExcessVarianc
     };
     no_nan(
         "excess_variance",
-        &[T::from_f64(var), T::from_f64(norm), T::from_f64(norm_err), T::from_f64(excess)],
+        &[
+            T::from_f64(var),
+            T::from_f64(norm),
+            T::from_f64(norm_err),
+            T::from_f64(excess),
+        ],
     )?;
     Ok(ExcessVariance {
         mean: T::from_f64(mean),

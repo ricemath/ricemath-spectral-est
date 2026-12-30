@@ -223,7 +223,14 @@ fn polar_and_welch() {
             ..WelchOptions::default()
         };
         run("welch", &[], || {
-            welch(&eight(0.4, 1.1), 3.7, &window(0.3, 0.8), opt, &mut power, &mut [0.0; 64])
+            welch(
+                &eight(0.4, 1.1),
+                3.7,
+                &window(0.3, 0.8),
+                opt,
+                &mut power,
+                &mut [0.0; 64],
+            )
         });
     }
 }
@@ -283,11 +290,23 @@ fn frames_and_multitaper() {
     for hop in WHOLE {
         let mut out = [Complex::new(0.0, 0.0); 15];
         run("stft", &[], || {
-            stft(&eight(0.4, 1.1), &window(0.3, 0.8), hop, &mut out, &mut zero_c())
+            stft(
+                &eight(0.4, 1.1),
+                &window(0.3, 0.8),
+                hop,
+                &mut out,
+                &mut zero_c(),
+            )
         });
         let mut real = [0.0; 16];
         run("istft", &[], || {
-            istft(&tone(0.4, 1.1, 0.3, 0.8), &window(0.3, 0.8), hop, &mut real, &mut zero_c())
+            istft(
+                &tone(0.4, 1.1, 0.3, 0.8),
+                &window(0.3, 0.8),
+                hop,
+                &mut real,
+                &mut zero_c(),
+            )
         });
     }
     for count in WHOLE {
@@ -369,12 +388,24 @@ fn light_curves() {
         correlation_interval(r = 0.63) => correlation_interval(r, 40);
     }
     for pairs in WHOLE {
-        run("correlation_interval", &[], || correlation_interval(0.63, pairs));
+        run("correlation_interval", &[], || {
+            correlation_interval(0.63, pairs)
+        });
     }
     for min_pairs in WHOLE {
         let (mut c, mut p) = ([0.0; 2], [0_usize; 2]);
         run("interpolated_cross_correlation", &[], || {
-            interpolated_cross_correlation(&[0.0, 1.0, 2.0, 3.5], &[1.0, 0.2, 0.7, 0.1], &[0.2, 1.1, 2.4, 3.7], &[0.4, 0.9, 0.1, 0.6], &[0.0, 0.5], Interpolate::First, min_pairs, &mut c, &mut p)
+            interpolated_cross_correlation(
+                &[0.0, 1.0, 2.0, 3.5],
+                &[1.0, 0.2, 0.7, 0.1],
+                &[0.2, 1.1, 2.4, 3.7],
+                &[0.4, 0.9, 0.1, 0.6],
+                &[0.0, 0.5],
+                Interpolate::First,
+                min_pairs,
+                &mut c,
+                &mut p,
+            )
         });
     }
 }
@@ -402,7 +433,9 @@ fn uneven_samples() {
         false_alarm_probability(p = 0.37) => false_alarm_probability(p, 8, fit());
     }
     for n in WHOLE {
-        run("false_alarm_probability", &[], || false_alarm_probability(0.37, n, fit()));
+        run("false_alarm_probability", &[], || {
+            false_alarm_probability(0.37, n, fit())
+        });
         run("fast_scratch_len", &[], || fast_scratch_len(n, fit()));
     }
     for terms in WHOLE {
@@ -415,7 +448,9 @@ fn uneven_samples() {
         run("lomb_scargle", &[], || {
             lomb_scargle(&t, &y, &s, &[0.07, 0.3, 0.4], options, &mut power)
         });
-        run("false_alarm_probability", &[], || false_alarm_probability(0.37, 8, options));
+        run("false_alarm_probability", &[], || {
+            false_alarm_probability(0.37, 8, options)
+        });
     }
 }
 
@@ -432,39 +467,128 @@ fn empty_and_wrong_lengths() {
         let mut o = [0.0; 9];
         let mut oc = [Complex::new(0.0, 0.0); 9];
         let mut os = [0.0_f64; 2];
-        let tapers = Tapers { half_bandwidth: 2.5, count: 3 };
-        run("welch", &[], || welch(x, 1.0, w, options(), &mut o[..n], &mut [0.0; 64]));
-        run("welch", &[], || welch(&e, 1.0, &e, options(), &mut out, &mut []));
-        run("periodogram", &[], || periodogram(x, 1.0, w, Scaling::Density, Detrend::None, &mut o[..n], &mut [0.0; 64]));
-        run("cross_spectrum", &[], || cross_spectrum(x, &e, 1.0, w, options(), &mut oc[..n], &mut [0.0; 64]));
-        run("coherence", &[], || coherence(x, &e, 1.0, w, options(), &mut o[..n], &mut [0.0; 64]));
-        run("transfer_h1", &[], || transfer_h1(x, &e, 1.0, w, options(), &mut oc[..n], &mut [0.0; 64]));
-        run("transfer_h2", &[], || transfer_h2(x, &e, 1.0, w, options(), &mut oc[..n], &mut [0.0; 64]));
+        let tapers = Tapers {
+            half_bandwidth: 2.5,
+            count: 3,
+        };
+        run("welch", &[], || {
+            welch(x, 1.0, w, options(), &mut o[..n], &mut [0.0; 64])
+        });
+        run("welch", &[], || {
+            welch(&e, 1.0, &e, options(), &mut out, &mut [])
+        });
+        run("periodogram", &[], || {
+            periodogram(
+                x,
+                1.0,
+                w,
+                Scaling::Density,
+                Detrend::None,
+                &mut o[..n],
+                &mut [0.0; 64],
+            )
+        });
+        run("cross_spectrum", &[], || {
+            cross_spectrum(x, &e, 1.0, w, options(), &mut oc[..n], &mut [0.0; 64])
+        });
+        run("coherence", &[], || {
+            coherence(x, &e, 1.0, w, options(), &mut o[..n], &mut [0.0; 64])
+        });
+        run("transfer_h1", &[], || {
+            transfer_h1(x, &e, 1.0, w, options(), &mut oc[..n], &mut [0.0; 64])
+        });
+        run("transfer_h2", &[], || {
+            transfer_h2(x, &e, 1.0, w, options(), &mut oc[..n], &mut [0.0; 64])
+        });
         run("stft", &[], || stft(x, w, 1, &mut oc[..n], &mut outc));
         run("istft", &[], || istft(&ec, w, 1, &mut o[..n], &mut outc));
-        run("analytic_signal", &[], || analytic_signal(x, &mut oc[..n], &mut outc));
-        run("multitaper", &[], || multitaper(x, 1.0, tapers, &mut o[..n], &mut []));
-        run("multitaper_adaptive", &[], || multitaper_adaptive(x, 1.0, tapers, &mut o[..n], &mut []));
-        run("multitaper_f_test", &[], || multitaper_f_test(x, 1.0, tapers, &mut o[..n], &mut []));
+        run("analytic_signal", &[], || {
+            analytic_signal(x, &mut oc[..n], &mut outc)
+        });
+        run("multitaper", &[], || {
+            multitaper(x, 1.0, tapers, &mut o[..n], &mut [])
+        });
+        run("multitaper_adaptive", &[], || {
+            multitaper_adaptive(x, 1.0, tapers, &mut o[..n], &mut [])
+        });
+        run("multitaper_f_test", &[], || {
+            multitaper_f_test(x, 1.0, tapers, &mut o[..n], &mut [])
+        });
         run("kaiser", &[], || kaiser(3.0, &mut o[..n]));
         run("coherent_gain", &[], || coherent_gain(w));
         run("noise_bandwidth", &[], || noise_bandwidth(w));
-        run("dpss", &[], || dpss(2.5, 2, &mut o[..n], &mut os[..n.min(2)], &mut []));
+        run("dpss", &[], || {
+            dpss(2.5, 2, &mut o[..n], &mut os[..n.min(2)], &mut [])
+        });
         run("tone_frequency", &[], || tone_frequency(&ec, &mut outc));
         run("naff", &[], || naff(&ec, 1, &mut o[..n], &mut outc));
-        run("drw_log_likelihood", &[], || drw_log_likelihood(x, w, &e, 0.0, walk(1.0, 1.0)));
-        run("drw_fit_mean", &[], || drw_fit_mean(x, &e, w, walk(1.0, 1.0)));
-        run("drw_simulate", &[], || drw_simulate(x, &e, 0.0, walk(1.0, 1.0), 1, &mut o[..n]));
-        run("structure_function", &[], || structure_function(x, w, &e, &e, StructureEstimator::MeanAbsolute, &mut o[..n], &mut [0_u64; 0], &mut []));
-        run("interpolated_cross_correlation", &[], || interpolated_cross_correlation(x, w, &e, &e, &e, Interpolate::Both, 3, &mut o[..n], &mut [0_usize; 0]));
-        run("discrete_correlation", &[], || discrete_correlation(x, w, &e, &e, &e, &e, &e, &mut o[..n], &mut [], &mut [0_u64; 0], &mut []));
+        run("drw_log_likelihood", &[], || {
+            drw_log_likelihood(x, w, &e, 0.0, walk(1.0, 1.0))
+        });
+        run("drw_fit_mean", &[], || {
+            drw_fit_mean(x, &e, w, walk(1.0, 1.0))
+        });
+        run("drw_simulate", &[], || {
+            drw_simulate(x, &e, 0.0, walk(1.0, 1.0), 1, &mut o[..n])
+        });
+        run("structure_function", &[], || {
+            structure_function(
+                x,
+                w,
+                &e,
+                &e,
+                StructureEstimator::MeanAbsolute,
+                &mut o[..n],
+                &mut [0_u64; 0],
+                &mut [],
+            )
+        });
+        run("interpolated_cross_correlation", &[], || {
+            interpolated_cross_correlation(
+                x,
+                w,
+                &e,
+                &e,
+                &e,
+                Interpolate::Both,
+                3,
+                &mut o[..n],
+                &mut [0_usize; 0],
+            )
+        });
+        run("discrete_correlation", &[], || {
+            discrete_correlation(
+                x,
+                w,
+                &e,
+                &e,
+                &e,
+                &e,
+                &e,
+                &mut o[..n],
+                &mut [],
+                &mut [0_u64; 0],
+                &mut [],
+            )
+        });
         run("excess_variance", &[], || excess_variance(x, &e));
-        run("lomb_scargle", &[], || lomb_scargle(x, w, &e, &e, fit(), &mut o[..n]));
-        run("lomb_scargle_fast", &[], || lomb_scargle_fast(x, w, &e, &e, fit(), &mut o[..n], &mut []));
+        run("lomb_scargle", &[], || {
+            lomb_scargle(x, w, &e, &e, fit(), &mut o[..n])
+        });
+        run("lomb_scargle_fast", &[], || {
+            lomb_scargle_fast(x, w, &e, &e, fit(), &mut o[..n], &mut [])
+        });
         let mut stream_power = [0.0; 5];
         let mut stream_scratch = [0.0; 0];
         run("Welch::new", &[], || {
-            Welch::new(1.0, w, options(), &mut stream_power[..n], &mut stream_scratch).map(|_| ())
+            Welch::new(
+                1.0,
+                w,
+                options(),
+                &mut stream_power[..n],
+                &mut stream_scratch,
+            )
+            .map(|_| ())
         });
     }
 }
