@@ -37,6 +37,15 @@ pub enum Interpolate {
     Both,
 }
 
+/// An overflow can make a value NaN. That is an error: no function gives NaN with no error.
+fn no_nan<T: Float>(function: &'static str, values: &[T]) -> Result<(), Error> {
+    if values.iter().any(|v| v.to_f64().is_nan()) {
+        Err(Error::Overflow { function })
+    } else {
+        Ok(())
+    }
+}
+
 #[expect(clippy::cast_precision_loss, reason = "the length is far below 2^53")]
 fn len_f64(n: usize) -> f64 {
     n as f64
@@ -135,7 +144,7 @@ fn bin_of<T: Float>(edges: &[T], lag: f64) -> Option<usize> {
 /// - `lag_edges`: fewer than 2 edges, a negative or not finite edge, or the edges do not increase strictly.
 /// - `squared`, `pairs`: the length is not `lag_edges.len() - 1`. `work`: shorter than 3 times that.
 ///
-/// On an error the outputs do not change.
+/// On an error the outputs do not change, except after `Overflow`: then they are not defined.
 ///
 /// Times and lags use one time unit. Samples and their standard uncertainties use one sample unit.
 ///
@@ -228,6 +237,7 @@ pub fn structure_function<T: Float>(
             *out = T::from_f64(v);
         }
     }
+    no_nan("structure_function", squared)?;
     Ok(())
 }
 
@@ -265,7 +275,7 @@ fn check_series<T: Float>(
 /// - `lags`: a value is not finite. `min_pairs` is below 3.
 /// - `correlation` or `pairs` has not the length of `lags`.
 ///
-/// On an error the outputs do not change.
+/// On an error the outputs do not change, except after `Overflow`: then they are not defined.
 ///
 /// Times and lags use one time unit. Samples and their standard uncertainties use one sample unit.
 ///
@@ -337,6 +347,7 @@ pub fn interpolated_cross_correlation<T: Float>(
         *c = T::from_f64(r);
         *p = n;
     }
+    no_nan("interpolated_cross_correlation", correlation)?;
     Ok(())
 }
 
@@ -440,7 +451,7 @@ fn series_moments<T: Float>(name: &'static str, y: &[T], s: &[T]) -> Result<(f64
 /// - An output or `work` has the wrong length: `correlation`, `std_err` and `pairs` need
 ///   `lag_edges.len() - 1` values, `work` needs twice that.
 ///
-/// On an error the outputs do not change.
+/// On an error the outputs do not change, except after `Overflow`: then they are not defined.
 ///
 /// Times and lags use one time unit. Samples and their standard uncertainties use one sample unit.
 ///
@@ -539,6 +550,8 @@ pub fn discrete_correlation<T: Float>(
             *e = T::from_f64(libm::sqrt(m2 / (count * (count - 1.0))));
         }
     }
+    no_nan("discrete_correlation", correlation)?;
+    no_nan("discrete_correlation", std_err)?;
     Ok(())
 }
 
@@ -634,6 +647,15 @@ pub fn excess_variance<T: Float>(y: &[T], std_dev: &[T]) -> Result<ExcessVarianc
     } else {
         (None, None)
     };
+    no_nan(
+        "excess_variance",
+        &[
+            T::from_f64(var),
+            T::from_f64(norm),
+            T::from_f64(norm_err),
+            T::from_f64(excess),
+        ],
+    )?;
     Ok(ExcessVariance {
         mean: T::from_f64(mean),
         variance: T::from_f64(var),

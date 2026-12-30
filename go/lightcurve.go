@@ -33,6 +33,18 @@ const (
 	InterpolateBoth
 )
 
+// lcNoNaN gives an overflow error of function when an overflow made a value NaN.
+func lcNoNaN[T Float](function string, values ...[]T) error {
+	for _, v := range values {
+		for _, x := range v {
+			if math.IsNaN(toF64(x)) {
+				return &OverflowError{Function: function}
+			}
+		}
+	}
+	return nil
+}
+
 func lcInvalid(name, reason string) error {
 	return &InvalidInputError{Name: name, Reason: reason}
 }
@@ -193,7 +205,7 @@ func StructureFunction[T Float](t, y, stdDev, lagEdges []T, estimator StructureE
 		}
 	}
 	lcStructureFinish(squared, pairs, work, estimator)
-	return nil
+	return lcNoNaN("structure_function", squared)
 }
 
 func lcCheckSeries[T Float](tn string, t []T, yn string, y []T) error {
@@ -301,7 +313,7 @@ func InterpolatedCrossCorrelation[T Float](tA, a, tB, b, lags []T, mode Interpol
 		correlation[i] = fromF64[T](r)
 		pairs[i] = n
 	}
-	return nil
+	return lcNoNaN("interpolated_cross_correlation", correlation)
 }
 
 func lcMoments[T Float](name string, y, s []T) (float64, float64, error) {
@@ -387,7 +399,7 @@ func DiscreteCorrelation[T Float](tA, a, stdDevA, tB, b, stdDevB, lagEdges []T,
 		}
 	}
 	lcCorrelationFinish(correlation, stdErr, pairs, work)
-	return nil
+	return lcNoNaN("discrete_correlation", correlation, stdErr)
 }
 
 // ExcessVariance is the result of ExcessVarianceOf. The two fractional
@@ -439,6 +451,9 @@ func ExcessVarianceOf[T Float](y, stdDev []T) (ExcessVariance[T], error) {
 		Mean: fromF64[T](mean), Variance: fromF64[T](variance),
 		NoiseVariance: fromF64[T](msq), ExcessVariance: fromF64[T](excess),
 		Normalized: fromF64[T](norm), NormalizedStdErr: fromF64[T](normErr),
+	}
+	if math.IsNaN(variance + norm + normErr + excess) {
+		return ExcessVariance[T]{}, &OverflowError{Function: "excess_variance"}
 	}
 	if excess > 0 {
 		f := math.Sqrt(norm)

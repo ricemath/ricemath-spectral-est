@@ -1,0 +1,31 @@
+# function	reason: why the function has no rows in docs/validation-report.json
+bending_power_law	no reference rows: checked against drw_power and closed forms in tests/drw.rs
+broken_power_law	no reference rows: checked against closed forms in tests/drw.rs
+coherent_gain	no reference rows: closed-form window sums in tests/taper.rs
+noise_bandwidth	no reference rows: closed-form window sums in tests/taper.rs
+correlation_interval	no reference rows: checked by closed-form values in tests/lightcurve.rs
+cross_spectrum	reported under the fixture name cross
+cross_spectrum_scratch_len	helper: gives a buffer size, no reference rows
+discrete_correlation	no reference rows: checked by constructed series in tests/lightcurve.rs
+drw_from_driving_amplitude	constructor: gives a value of the walk type, checked in tests/drw.rs
+drw_from_sf_infinity	constructor: gives a value of the walk type, checked in tests/drw.rs
+excess_variance	no reference rows: checked by constructed series in tests/lightcurve.rs
+false_alarm_probability	no reference rows: checked by closed-form properties in tests/uneven.rs
+fast_scratch_len	helper: gives a buffer size, no reference rows
+finish	method of Welch: gives a count, checked in tests/welch.rs
+from_driving_amplitude	constructor: gives a value of the walk type, checked in tests/drw.rs
+from_sf_infinity	constructor: gives a value of the walk type, checked in tests/drw.rs
+interpolated_cross_correlation	no reference rows: checked by constructed series in tests/lightcurve.rs
+istft	no reference rows: checked by the round trip with stft in tests/frames.rs
+lomb_scargle_fast	no reference rows: checked against lomb_scargle in tests/uneven.rs
+naff	no reference rows: checked by property tests in tests/tone.rs
+new	constructor of Welch: gives a state, checked in tests/welch.rs
+periodogram	no reference rows: checked as a one-segment Welch run in tests/cross.rs
+push	method of Welch: gives no value, checked in tests/welch.rs
+structure_function	no reference rows: checked by constructed series in tests/lightcurve.rs
+tone_frequency	reported under the fixture name tone
+transfer_h1	reported under the fixture name h1
+transfer_h2	reported under the fixture name h2
+welch_finish	method of Welch: gives a count, checked in tests/welch.rs
+welch_new	constructor of Welch: gives a state, checked in tests/welch.rs
+welch_push	method of Welch: gives no value, checked in tests/welch.rs
