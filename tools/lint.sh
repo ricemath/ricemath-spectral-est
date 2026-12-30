@@ -8,6 +8,7 @@ for place in "$HOME/.local/bin" "$HOME/.local/opt/gnatcheck/gate-bin" "$HOME/.lo
     PATH="$PATH:$place"
 done
 export PATH LC_ALL=C.UTF-8
+PATH="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules/.bin:$PATH"
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
 COBOL_FORM=-free

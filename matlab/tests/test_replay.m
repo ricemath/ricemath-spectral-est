@@ -78,7 +78,8 @@ end
 %!  err = [];
 %!  switch name
 %!    case 'cosine_window'
-%!      [r, err] = ricemath.spectralest.cosine_window(rm_code(a{1}), double(strcmp(a{2}, 'periodic')), a{3});
+%!      [r, err] = ricemath.spectralest.cosine_window(rm_code(a{1}), double(strcmp(a{2}, ...
+%!          'periodic')), a{3});
 %!    case 'kaiser'
 %!      [r, err] = ricemath.spectralest.kaiser(a{1}, a{2});
 %!    case {'dpss', 'dpss_ratios'}
@@ -88,7 +89,8 @@ end
 %!      end
 %!    case 'welch'
 %!      w = ricemath.spectralest.cosine_window(rm_code(a{4}), 1, a{2});
-%!      [r, err] = ricemath.spectralest.welch(a{7}, a{1}, w, str2double(a{3}), double(~strcmp(a{5}, 'none')), ...
+%!      [r, err] = ricemath.spectralest.welch(a{7}, a{1}, w, str2double(a{3}), ...
+%!          double(~strcmp(a{5}, 'none')), ...
 %!                         double(~strcmp(a{6}, 'density')));
 %!    case 'stft'
 %!      w = ricemath.spectralest.cosine_window(1, 1, a{1});
@@ -104,7 +106,8 @@ end
 %!    case 'lomb_scargle'
 %!      [r, err] = ricemath.spectralest.lomb_scargle(a{3}, a{4}, a{5}, a{6}, a{1}, a{2});
 %!    case 'tone'
-%!      [r, err] = ricemath.spectralest.tone_frequency(rm_tone_input(a, rm_fixture_value(case_line)));
+%!      [r, err] = ricemath.spectralest.tone_frequency(rm_tone_input(a, ...
+%!          rm_fixture_value(case_line)));
 %!    case 'polar'
 %!      [r, err] = ricemath.spectralest.polar(a{1}, a{2}, a{3}, a{4}, a{5});
 %!      if isempty(err)
@@ -136,7 +139,8 @@ end
 %!           'drw_simulate', 'drw_structure_function', 'drw_structure_function_u', ...
 %!           'excess_variance', 'interpolated_cross_correlation', 'periodogram', ...
 %!           'structure_function', 'transfer_h1', 'transfer_h2'};
-%!  % The last 24 names have no row in the fixture results file. test_cross.m replays them from cross.tsv and drw.tsv.
+%!  % The last 24 names have no row in the fixture results file. test_cross.m replays them from
+%!  % cross.tsv and drw.tsv.
 %!endfunction
 
 %!test
@@ -189,7 +193,8 @@ end
 %!     got = '-';
 %!   end
 %!   if got_status ~= status || ~strcmp(got_detail, f{8}) || ~strcmp(got, f{6})
-%!     diffs{end + 1} = sprintf('line %d, function %s, status %d/%d, detail %s/%s, got %.50s, want %.50s', k, name, got_status, status, got_detail, f{8}, got, f{6});
+%!     diffs{end + 1} = sprintf(['line %d, function %s, status %d/%d, detail %s/%s, got %.50s, ' ...
+%!         'want %.50s'], k, name, got_status, status, got_detail, f{8}, got, f{6});
 %!   end
 %! end
 %! printf('replayed %d R lines, %d differences, %.1f s\n', total, numel(diffs), toc(t0));

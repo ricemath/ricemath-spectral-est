@@ -27,12 +27,14 @@ end
 %!test
 %! % The output of the example equals the text block after the marker, line by line.
 %! doc = rm_doc();
-%! expected = strsplit(strtrim(rm_block_after(doc, '<!-- expected output of matlab/examples/example.m -->', 'text')), "\n");
+%! expected = strsplit(strtrim(rm_block_after(doc, ['<!-- expected output of ', ...
+%!     'matlab/examples/example.m -->'], 'text')), "\n");
 %! out = evalc('example');
 %! got = strsplit(strtrim(out), "\n");
 %! assert(numel(got), numel(expected));
 %! for k = 1:numel(expected)
-%!   assert(got{k}, expected{k}, sprintf('docs/matlab.md output line %d differs: "%s"', k, expected{k}));
+%!   assert(got{k}, expected{k}, sprintf('docs/matlab.md output line %d differs: "%s"', k, ...
+%!       expected{k}));
 %! end
 
 %!test
