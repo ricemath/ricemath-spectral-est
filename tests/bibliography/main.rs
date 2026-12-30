@@ -178,7 +178,7 @@ fn a_doc_comment_that_differs_from_write_fails() {
         "differs",
         "src/complex.rs",
         "/// Plain.\n",
-        "/// Other.\n",
+        "/// Plain.\n///\n/// # References\n///\n/// - Wrong.\n",
         "src/complex.rs: differs from the generated text",
     );
 }
