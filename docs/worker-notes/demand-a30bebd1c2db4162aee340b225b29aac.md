@@ -1,1 +1,3 @@
 - Plan: read go/ + ada/ names, decide final names from text (spectralest), add go/doc.go + README check, add check test under tests/ with CARGO_MANIFEST_DIR guard, run gate.
+- Done: go module renamed to ricemath.com/spectralest (go/ sed), doc.go added. Next: tests/go_ada_names.rs guard test, CHANGELOG.d line, gate.
+- tests/go_ada_names.rs + CHANGELOG.d added; running gate next
