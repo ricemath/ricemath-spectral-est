@@ -51,6 +51,15 @@ fn invalid(name: &'static str, reason: &'static str) -> Error {
     Error::InvalidInput { name, reason }
 }
 
+/// The value, or the overflow error of `function` when an exact overflow made it NaN.
+fn not_nan(function: &'static str, value: f64) -> Result<f64, Error> {
+    if value.is_nan() {
+        Err(Error::Overflow { function })
+    } else {
+        Ok(value)
+    }
+}
+
 fn positive(name: &'static str, v: f64) -> Result<f64, Error> {
     if v.is_finite() && v > 0.0 {
         Ok(v)
@@ -180,7 +189,10 @@ fn freq_of<T: Float>(frequency: T) -> Result<f64, Error> {
 pub fn drw_covariance<T: Float>(lag: T, walk: DampedRandomWalk<T>) -> Result<T, Error> {
     let l = lag_of(lag)?;
     let (s, tau) = walk.parts()?;
-    Ok(T::from_f64(s * s * libm::exp(-l / tau)))
+    Ok(T::from_f64(not_nan(
+        "drw_covariance",
+        s * s * libm::exp(-l / tau),
+    )?))
 }
 
 /// [`drw_covariance`] with the first-order standard uncertainty from those of `std_dev` and
@@ -261,9 +273,10 @@ fn uncertainties<T: Float>(std_dev_u: T, tau_u: T) -> Result<(f64, f64), Error> 
 pub fn drw_structure_function<T: Float>(lag: T, walk: DampedRandomWalk<T>) -> Result<T, Error> {
     let l = lag_of(lag)?;
     let (s, tau) = walk.parts()?;
-    Ok(T::from_f64(
+    Ok(T::from_f64(not_nan(
+        "drw_structure_function",
         core::f64::consts::SQRT_2 * s * libm::sqrt(-libm::expm1(-l / tau)),
-    ))
+    )?))
 }
 
 /// [`drw_structure_function`] with the first-order standard uncertainty from those of `std_dev`
@@ -343,7 +356,10 @@ pub fn drw_power<T: Float>(frequency: T, walk: DampedRandomWalk<T>) -> Result<T,
     let f = freq_of(frequency)?;
     let (s, tau) = walk.parts()?;
     let a = core::f64::consts::TAU * tau * f;
-    Ok(T::from_f64(4.0 * s * s * tau / (1.0 + a * a)))
+    Ok(T::from_f64(not_nan(
+        "drw_power",
+        4.0 * s * s * tau / (1.0 + a * a),
+    )?))
 }
 
 /// [`drw_power`] with the first-order standard uncertainty from those of `std_dev` and `tau`
@@ -446,9 +462,10 @@ pub fn bending_power_law<T: Float>(
     if hi <= lo {
         return Err(invalid("slope_high", "must be above slope_low"));
     }
-    Ok(T::from_f64(
+    Ok(T::from_f64(not_nan(
+        "bending_power_law",
         amplitude.to_f64() * libm::pow(x, -lo) / (1.0 + libm::pow(x, hi - lo)),
-    ))
+    )?))
 }
 
 /// The broken power law: `amplitude x^(-slope_low)` for `x <= 1` and `amplitude x^(-slope_high)`
@@ -493,7 +510,10 @@ pub fn broken_power_law<T: Float>(
         (lo, hi),
     )?;
     let slope = if x <= 1.0 { lo } else { hi };
-    Ok(T::from_f64(amplitude.to_f64() * libm::pow(x, -slope)))
+    Ok(T::from_f64(not_nan(
+        "broken_power_law",
+        amplitude.to_f64() * libm::pow(x, -slope),
+    )?))
 }
 
 /// Checked samples: times, values and the standard deviation of each value.
@@ -651,7 +671,10 @@ pub fn drw_log_likelihood<T: Float>(
     let d = Samples::new(t, y, std_dev, true)?;
     let m = mean_arg(mean)?;
     let (sigma, tau) = walk.parts()?;
-    Ok(T::from_f64(likelihood64(&d, m, sigma, tau)?))
+    Ok(T::from_f64(not_nan(
+        "drw_log_likelihood",
+        likelihood64(&d, m, sigma, tau)?,
+    )?))
 }
 
 /// The best constant mean of the light curve for a given walk: the generalized least-squares
@@ -709,9 +732,11 @@ pub fn drw_fit_mean<T: Float>(
     }
     let mean = b / a;
     let ll = likelihood64(&d, mean, sigma, tau)?;
+    let std_err = 1.0 / libm::sqrt(a);
+    not_nan("drw_fit_mean", mean + std_err + ll)?;
     Ok(DrwMean {
         mean: T::from_f64(mean),
-        std_err: T::from_f64(1.0 / libm::sqrt(a)),
+        std_err: T::from_f64(std_err),
         log_likelihood: T::from_f64(ll),
     })
 }
@@ -811,7 +836,7 @@ pub fn drw_simulate<T: Float>(
             let r = libm::exp(-dt / tau);
             q = r * q + sigma * libm::sqrt(-libm::expm1(-2.0 * dt / tau)) * g;
         }
-        *o = T::from_f64(m + q + d.sigma(i) * e);
+        *o = T::from_f64(not_nan("drw_simulate", m + q + d.sigma(i) * e)?);
     }
     Ok(())
 }

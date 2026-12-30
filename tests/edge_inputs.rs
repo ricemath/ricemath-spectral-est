@@ -105,6 +105,12 @@ fn eight(a: f64, b: f64) -> [f64; 8] {
     [a, b, 0.5, -0.3, 0.9, 1.1, -0.7, 0.2]
 }
 
+/// Sixteen values that start with `a` and `b`.
+fn sixteen(a: f64, b: f64) -> [f64; 16] {
+    let (e, f) = (eight(a, b), eight(0.2, 0.3));
+    core::array::from_fn(|j| if j < 8 { e[j] } else { f[j - 8] })
+}
+
 /// A window of eight values that starts with `a` and `b`.
 fn window(a: f64, b: f64) -> [f64; 8] {
     [a, b, 0.9, 0.95, 0.95, 0.9, 0.3, 0.1]
@@ -112,7 +118,7 @@ fn window(a: f64, b: f64) -> [f64; 8] {
 
 /// Complex samples that start with `(a, b)` and `(c, d)`.
 fn tone(a: f64, b: f64, c: f64, d: f64) -> Vec<Complex<f64>> {
-    let mut v: Vec<Complex<f64>> = (0..8)
+    let mut v: Vec<Complex<f64>> = (0..10)
         .map(|j| {
             let p = 0.7 * f64::from(j);
             Complex::new(libm::cos(p), libm::sin(p))
@@ -224,19 +230,19 @@ fn cross_spectra() {
     sweeps! {
         cross_spectrum(x = 0.4, y = 1.1, rate = 3.7, w0 = 0.3) => {
             let mut out = [Complex::new(0.0, 0.0); 5];
-            cross_spectrum(&eight(x, 1.1), &eight(y, 0.3), rate, &window(w0, 0.8), options(), &mut out, &mut [0.0; 64]).map(|n| (n, out))
+            cross_spectrum(&sixteen(x, 1.1), &sixteen(y, 0.3), rate, &window(w0, 0.8), options(), &mut out, &mut [0.0; 64]).map(|n| (n, out))
         };
         coherence(x = 0.4, y = 1.1, rate = 3.7, w0 = 0.3) => {
             let mut out = [0.0; 5];
-            coherence(&eight(x, 1.1), &eight(y, 0.3), rate, &window(w0, 0.8), options(), &mut out, &mut [0.0; 64]).map(|n| (n, out))
+            coherence(&sixteen(x, 1.1), &sixteen(y, 0.3), rate, &window(w0, 0.8), options(), &mut out, &mut [0.0; 64]).map(|n| (n, out))
         };
         transfer_h1(x = 0.4, y = 1.1, rate = 3.7, w0 = 0.3) => {
             let mut out = [Complex::new(0.0, 0.0); 5];
-            transfer_h1(&eight(x, 1.1), &eight(y, 0.3), rate, &window(w0, 0.8), options(), &mut out, &mut [0.0; 64]).map(|n| (n, out))
+            transfer_h1(&sixteen(x, 1.1), &sixteen(y, 0.3), rate, &window(w0, 0.8), options(), &mut out, &mut [0.0; 64]).map(|n| (n, out))
         };
         transfer_h2(x = 0.4, y = 1.1, rate = 3.7, w0 = 0.3) => {
             let mut out = [Complex::new(0.0, 0.0); 5];
-            transfer_h2(&eight(x, 1.1), &eight(y, 0.3), rate, &window(w0, 0.8), options(), &mut out, &mut [0.0; 64]).map(|n| (n, out))
+            transfer_h2(&sixteen(x, 1.1), &sixteen(y, 0.3), rate, &window(w0, 0.8), options(), &mut out, &mut [0.0; 64]).map(|n| (n, out))
         };
     }
 }
