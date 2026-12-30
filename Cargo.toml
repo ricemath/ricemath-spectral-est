@@ -19,7 +19,6 @@ exclude = [
   "tests/capi_test_coverage.rs",
   "tests/parts.rs",
   "tests/platform_workflow.rs",
-  "tests/python_replay.rs",
   "tests/release_files.rs",
   "tests/shared_workflows.rs",
   "tests/sverif.rs",

@@ -1526,7 +1526,7 @@ imaginary variance and covariance, after the real and imaginary value columns.
 The XLL uses the C library for each numeric result.
 The harness compares result bits with the C library and replays the generated fixtures.
 The examples print 12 significant digits; cells retain binary64 precision.
-See the [validation report](validation-report.md) and the function method pages for measured error.
+See the [validation report](validation-report.json) and the function method pages for measured error.
 Fast Lomb-Scargle uses an approximation. Use the direct function to check a result.
 
 ## Release notes
