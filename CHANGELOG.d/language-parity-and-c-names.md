@@ -1,0 +1,1 @@
+- The check of the language functions reads the table `docs/language-coverage.md` and the list `tools/language_gaps.txt`, and compares the C header with the C library.

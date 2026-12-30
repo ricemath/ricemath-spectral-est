@@ -1,0 +1,9 @@
+# Functions of the C header that a language does not have yet. Write them; add no line.
+cross_spectrum_scratch_len_f32: cobol
+drw_covariance_u_f32: cobol
+drw_power_u_f32: cobol
+drw_structure_function_u_f32: cobol
+interpolated_cross_correlation_f32: cobol
+welch_finish_f32: cobol
+welch_new_f32: cobol
+welch_push_f32: cobol

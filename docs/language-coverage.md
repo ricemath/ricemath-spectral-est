@@ -5,8 +5,7 @@ looks for each name in the source of each language folder. A language that does 
 under its header name is in the table below, with the other name or the reason. The check fails when
 a reason is "not written yet", and when an entry is not needed.
 
-`*_f32` means each float32 function that the check does not find by name. The other functions that a
-user does not call (work length of a scratch buffer) are in the list `NOT_CALLED` of the tool.
+`*_f32` means each float32 function that the check does not find by name. Helper names (status text, work length) are in the list `HELPER` of the tool.
 
 | language | function | other name or reason |
 |---|---|---|
@@ -22,7 +21,7 @@ user does not call (work length of a scratch buffer) are in the list `NOT_CALLED
 | ada | `welch_new` | Procedure `Start` of the package `Welch`. |
 | ada | `welch_push` | Procedure `Push` of the package `Welch`. |
 | ada | `welch_finish` | Procedure `Finish` of the package `Welch`. |
-| matlab | `*_f32` | Single inputs are converted to double. There is no float32 call. |
+| matlab | `*_f32` | Single inputs become float64 before the call. There is no float32 call. |
 | matlab | `welch_new` | Not in MATLAB: the gateway keeps no state between calls. Call `welch` on the whole record. |
 | matlab | `welch_push` | Not in MATLAB: the gateway keeps no state between calls. Call `welch` on the whole record. |
 | matlab | `welch_finish` | Not in MATLAB: the gateway keeps no state between calls. Call `welch` on the whole record. |
@@ -30,3 +29,10 @@ user does not call (work length of a scratch buffer) are in the list `NOT_CALLED
 | excel | `welch_new` | Not in the add-in: a cell function has no state. Use `SPECTRALEST.WELCH` on the whole range. |
 | excel | `welch_push` | Not in the add-in: a cell function has no state. Use `SPECTRALEST.WELCH` on the whole range. |
 | excel | `welch_finish` | Not in the add-in: a cell function has no state. Use `SPECTRALEST.WELCH` on the whole range. |
+| ada | `cross_spectrum_scratch_len` | The name is `Scratch_Len` in the package `Cross`. |
+| cobol | `drw_from_driving_amplitude*` | The names are `rmc_drw_from_driving_amp` and `rmc_drw_from_driving_amp_f32` in `cobol/c/rm_cobol.c`. |
+| cobol | `drw_from_sf_infinity*` | The names are `rmc_drw_from_sf_infinity` and `rmc_drw_from_sf_infinity_f32` in `cobol/c/rm_cobol.c`. |
+| excel-xll | `*_f32` | A cell holds a float64 number. There is no 32-bit number type. |
+| excel-xll | `welch_new` | Not in the add-in: a cell function has no state. Use `WELCH` on the whole range. |
+| excel-xll | `welch_push` | Not in the add-in: a cell function has no state. Use `WELCH` on the whole range. |
+| excel-xll | `welch_finish` | Not in the add-in: a cell function has no state. Use `WELCH` on the whole range. |
