@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Review gate: with SKYBUILD_REVIEW_BASE set, tools/gate.sh runs only the steps of the languages that the change touched; a failed short step runs the whole gate. The merge gate runs every step.
 - Document the Excel XLL, its unsigned install steps and all 49 functions. Check the page examples through the exported UDFs in the Wine harness.
 
 - Run `CARGO_NET_OFFLINE=true cargo check --manifest-path /tmp/spectralest-no-default-check/Cargo.toml --target thumbv7em-none-eabihf`; the external path-dependent crate used `default-features = false`.
