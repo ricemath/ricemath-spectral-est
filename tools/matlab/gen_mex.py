@@ -568,6 +568,9 @@ def bind(
     funcs = dict(FUNC_RE.findall(text))
     bound, vector, skipped = [], [], []
     for name, argtype in funcs.items():
+        if name.endswith(("_ratio", "_i64")) and name.rsplit("_", 1)[0] in funcs:
+            skipped.append((name, "the forms of this language come with its own task"))
+            continue
         if name.endswith("_f32") or name in STREAM:
             continue
         got = classify(argtype, structs)

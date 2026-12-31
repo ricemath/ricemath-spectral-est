@@ -37,6 +37,10 @@ $table = substr($page, (int) strpos($page, '<!-- functions:begin -->'), strlen($
 $table = substr($table, 0, (int) strpos($table, '<!-- functions:end -->'));
 $missing = [];
 foreach (array_unique($names[1]) as $name) {
+    // The forms of this language come with its own task.
+    if (preg_match('/_(ratio|i64)$/', $name) && in_array(preg_replace('/_(ratio|i64)$/', '', $name), $names[1], true)) {
+        continue;
+    }
     $base = preg_replace('/_f32$/', '', $name);
     if (str_starts_with($base, 'welch_') && $base !== 'welch_u') {
         continue; // the class WelchStream has these three calls
