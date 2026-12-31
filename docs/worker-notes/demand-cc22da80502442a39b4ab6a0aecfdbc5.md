@@ -7,3 +7,4 @@ The mw-test wrapper rejects Cargo with --collect-only. Direct focused Rust tests
 Focused tests passed: lightcurve (15), number_forms (2), uneven (11). Workspace Clippy passed. The report reader is now fallible. C declaration macros need valid declarator parentheses; the baseline part must sort after the existing number-form parts.
 The duplicate f64-to-f32 cast now calls the existing const helper, leaving six exceptions. C macro parentheses pass Clang analysis; Clang 21 crashed while reading a header that was being changed, so I will rerun it on stable files.
 The lint count is six, down from fifteen. All 41 library tests pass, including conversion boundaries. Clippy passes. The stable XLL harness passes Clang analysis. Next I will build and run the XLL fixture replay.
+The first XLL link missed Rust native libraries. I will use the compiler native-static-libs output, as the project gate does. The fixture report comparison remains exact.
