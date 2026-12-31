@@ -1,3 +1,5 @@
+//! Tests for install page registry-absence checks.
+
 #[cfg(test)]
 use std::path::Path;
 
