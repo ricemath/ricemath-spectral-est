@@ -17,8 +17,9 @@ function headerNames(text: string): string[] {
     if (!name.endsWith('_f32')) names.add(name);
   }
   // The forms of this language come with its own task.
-  return [...names].filter((name) => !(/_(ratio|i64)$/.test(name)
-    && names.has(name.replace(/_(ratio|i64)$/, '')))).sort();
+  return [...names]
+    .filter((name) => !(/_(ratio|i64)$/.test(name) && names.has(name.replace(/_(ratio|i64)$/, ''))))
+    .sort();
 }
 
 /** The C names that the list of ids does not cover and the exceptions do not name. */
