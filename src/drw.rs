@@ -24,6 +24,8 @@
 //! The bending and the broken power law are derived from their definitions (`read: none`,
 //! `locator: missing`).
 
+use num_core::measured::{Measured, MeasuredFloat, Uncertain};
+
 use crate::{Error, Float};
 
 /// A damped random walk with the long-term standard deviation `std_dev` and the damping time
@@ -514,6 +516,145 @@ pub fn broken_power_law<T: Float>(
         "broken_power_law",
         amplitude.to_f64() * libm::pow(x, -slope),
     )?))
+}
+
+/// [`bending_power_law`] with first-order uncertainty for independent measured inputs.
+/// The standard deviation is `sqrt(sum((df/dx_i * s_i)^2))`.
+///
+/// Precision: slopes use checked central differences in `f64`. The value has
+/// the same bits as the plain function. This is a local approximation.
+/// For `f32`, input rounding is retained and the standard deviation is rounded to `f32`.
+///
+/// # Errors
+/// Returns the plain input error, or `Error::InvalidInput` for `uncertainty`
+/// if no finite slope exists or the standard deviation overflows.
+///
+/// # Examples
+/// ```
+/// use num_core::measured::Measured;
+/// use ricemath_spectral_est::drw::bending_power_law_u;
+/// let result = bending_power_law_u(
+///     Measured::exact(2.0_f64), Measured::new(3.0, 0.03)?,
+///     Measured::exact(1.0), Measured::exact(0.0), Measured::exact(2.0))?;
+/// assert!(result.std_dev > 0.0);
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
+///
+/// # References
+/// Same method as `bending_power_law`; see its references.
+pub fn bending_power_law_u<T: Float + MeasuredFloat>(
+    frequency: Measured<T>,
+    amplitude: Measured<T>,
+    bend_frequency: Measured<T>,
+    slope_low: Measured<T>,
+    slope_high: Measured<T>,
+) -> Result<Uncertain<T>, Error> {
+    let inputs = [frequency, amplitude, bend_frequency, slope_low, slope_high];
+    let value = bending_power_law(
+        frequency.value(),
+        amplitude.value(),
+        bend_frequency.value(),
+        slope_low.value(),
+        slope_high.value(),
+    )?;
+    let f = |x: &[f64; 5]| {
+        let [frequency, amplitude, pivot, low, high] = *x;
+        bending_power_law(frequency, amplitude, pivot, low, high)
+            .ok()
+            .map(|v| [v])
+    };
+    let ([std_dev], warning) = crate::numeric_slope::std_devs(
+        f,
+        &[
+            "frequency",
+            "amplitude",
+            "bend_frequency",
+            "slope_low",
+            "slope_high",
+        ],
+        &inputs.map(|v| v.value().to_f64()),
+        &inputs.map(|v| v.std_dev().to_f64()),
+    )
+    .map_err(|_| invalid("uncertainty", "no single finite slope at this input"))?;
+    let std_dev = T::from_f64(std_dev);
+    if !std_dev.is_finite() {
+        return Err(invalid("uncertainty", "standard deviation is not finite"));
+    }
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning,
+    })
+}
+
+/// [`broken_power_law`] with first-order uncertainty for independent measured inputs.
+/// The standard deviation is `sqrt(sum((df/dx_i * s_i)^2))`.
+///
+/// Precision: slopes use checked central differences in `f64`. The value has
+/// the same bits as the plain function. This is a local approximation.
+/// For `f32`, input rounding is retained and the standard deviation is rounded to `f32`.
+///
+/// # Errors
+/// Returns the plain input error, or `Error::InvalidInput` for `uncertainty`
+/// if no finite slope exists or the standard deviation overflows.
+/// At a break with unequal slopes, uncertain frequency or break position can fail.
+///
+/// # Examples
+/// ```
+/// use num_core::measured::Measured;
+/// use ricemath_spectral_est::drw::broken_power_law_u;
+/// let result = broken_power_law_u(
+///     Measured::exact(2.0_f64), Measured::new(3.0, 0.03)?,
+///     Measured::exact(1.0), Measured::exact(0.0), Measured::exact(2.0))?;
+/// assert!(result.std_dev > 0.0);
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
+///
+/// # References
+/// Same method as `broken_power_law`; see its references.
+pub fn broken_power_law_u<T: Float + MeasuredFloat>(
+    frequency: Measured<T>,
+    amplitude: Measured<T>,
+    break_frequency: Measured<T>,
+    slope_low: Measured<T>,
+    slope_high: Measured<T>,
+) -> Result<Uncertain<T>, Error> {
+    let inputs = [frequency, amplitude, break_frequency, slope_low, slope_high];
+    let value = broken_power_law(
+        frequency.value(),
+        amplitude.value(),
+        break_frequency.value(),
+        slope_low.value(),
+        slope_high.value(),
+    )?;
+    let f = |x: &[f64; 5]| {
+        let [frequency, amplitude, pivot, low, high] = *x;
+        broken_power_law(frequency, amplitude, pivot, low, high)
+            .ok()
+            .map(|v| [v])
+    };
+    let ([std_dev], warning) = crate::numeric_slope::std_devs(
+        f,
+        &[
+            "frequency",
+            "amplitude",
+            "break_frequency",
+            "slope_low",
+            "slope_high",
+        ],
+        &inputs.map(|v| v.value().to_f64()),
+        &inputs.map(|v| v.std_dev().to_f64()),
+    )
+    .map_err(|_| invalid("uncertainty", "no single finite slope at this input"))?;
+    let std_dev = T::from_f64(std_dev);
+    if !std_dev.is_finite() {
+        return Err(invalid("uncertainty", "standard deviation is not finite"));
+    }
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning,
+    })
 }
 
 /// Checked samples: times, values and the standard deviation of each value.
