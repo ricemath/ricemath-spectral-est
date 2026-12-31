@@ -1,0 +1,1 @@
+- Number forms for the modules cross, drw, frames, lightcurve, multitaper, taper, tone, uncertainty, uneven, welch and window: `name_ratio` takes integers and exact ratios, and the list is docs/number-forms/MODULE.tsv.
