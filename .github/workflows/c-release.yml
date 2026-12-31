@@ -33,38 +33,74 @@ jobs:
         include:
           - target: x86_64-unknown-linux-gnu
             os: ubuntu-24.04
+            level: baseline
             shared: so
             static: a
           - target: aarch64-unknown-linux-gnu
             os: ubuntu-24.04-arm
+            level: baseline
             shared: so
             static: a
           - target: x86_64-apple-darwin
             os: macos-15-intel
+            level: baseline
             shared: dylib
             static: a
           - target: aarch64-apple-darwin
             os: macos-15
+            level: baseline
             shared: dylib
             static: a
           - target: x86_64-pc-windows-msvc
             os: windows-2025
+            level: baseline
             shared: dll
             static: lib
             vsarch: x64
             vscomponent: x86.x64
           - target: aarch64-pc-windows-msvc
             os: windows-11-arm
+            level: baseline
             shared: dll
             static: lib
             vsarch: arm64
             vscomponent: ARM64
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            level: x86-64-v3
+            rustflags: -C target-cpu=x86-64-v3 -C target-feature=-fma
+            shared: so
+            static: a
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            level: x86-64-v4
+            rustflags: -C target-cpu=x86-64-v4 -C target-feature=-fma
+            shared: so
+            static: a
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            level: x86-64-v3
+            rustflags: -C target-cpu=x86-64-v3 -C target-feature=-fma
+            shared: dll
+            static: lib
+            vsarch: x64
+            vscomponent: x86.x64
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            level: x86-64-v4
+            rustflags: -C target-cpu=x86-64-v4 -C target-feature=-fma
+            shared: dll
+            static: lib
+            vsarch: x64
+            vscomponent: x86.x64
     runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
     env:
       TARGET: ${{ matrix.target }}
+      LEVEL: ${{ matrix.level }}
+      RUSTFLAGS: ${{ matrix.rustflags }}
       VS_ARCH: ${{ matrix.vsarch }}
       VS_COMPONENT: ${{ matrix.vscomponent }}
     steps:
@@ -86,6 +122,7 @@ jobs:
         run: |
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' capi/Cargo.toml)
           package="${LIB_CAPI_PACKAGE}-${version}-${TARGET}"
+          if [[ "$LEVEL" != baseline ]]; then package="${package}-${LEVEL}"; fi
           echo "PACKAGE=$package" >> "$GITHUB_ENV"
           mkdir -p "$package/include" "$package/lib" dist
           cp capi/include/"$LIB_HEADER" "$package/include/"
@@ -96,6 +133,15 @@ jobs:
           fi
           if [[ "$RUNNER_OS" == Windows ]]; then
             cp "target/$TARGET/release/${LIB_CAPI_FILE}.dll.lib" "$package/lib/"
+          fi
+      - name: Replay the fixtures on the library of this level
+        run: |
+          mkdir -p notes
+          can_run=$(python -I tools/c_level_check.py "$LEVEL")
+          if [[ "$can_run" == yes ]]; then
+            cargo test --offline --locked --release --target "$TARGET" -p "$LIB_CAPI_PACKAGE" --test replay
+          else
+            echo "The archive ${PACKAGE} was built but not run: this machine has no ${LEVEL}." > "notes/${PACKAGE}.txt"
           fi
       - name: Write the pkg-config file
         if: runner.os != 'Windows'
@@ -109,7 +155,7 @@ jobs:
           if [[ "$TARGET" == x86_64-apple-darwin ]]; then flags+=(-arch x86_64); fi
           cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" capi/tests/smoke.c "$PACKAGE/lib/$STATIC" "${libs[@]}" -o target/capi-smoke-static
           cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" capi/tests/smoke.c -L "$PACKAGE/lib" "-l${LIB_CAPI_FILE}" "${libs[@]}" -o target/capi-smoke-shared
-          if [[ "$TARGET" != x86_64-apple-darwin ]]; then
+          if [[ "$TARGET" != x86_64-apple-darwin && ! -f "notes/${PACKAGE}.txt" ]]; then
             target/capi-smoke-static
             LD_LIBRARY_PATH="$PWD/$PACKAGE/lib" DYLD_LIBRARY_PATH="$PWD/$PACKAGE/lib" target/capi-smoke-shared
           fi
@@ -173,9 +219,14 @@ jobs:
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: c-archive-${{ matrix.target }}
+          name: c-archive-${{ matrix.target }}-${{ matrix.level }}
           path: dist/*
           if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: c-note-${{ matrix.target }}-${{ matrix.level }}
+          path: notes/
+          if-no-files-found: ignore
 
   release:
     needs: build
@@ -192,6 +243,11 @@ jobs:
           pattern: c-archive-*
           merge-multiple: true
           path: dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: c-note-*
+          merge-multiple: true
+          path: notes
       - name: Check the tag, archive set and checksums
         shell: bash
         run: |
@@ -205,9 +261,14 @@ jobs:
             extension=tar.gz
             if [[ "$target" == *windows* ]]; then extension=zip; fi
             test -s "${LIB_CAPI_PACKAGE}-${version}-${target}.${extension}"
+            if [[ "$target" == x86_64-unknown-linux-gnu || "$target" == x86_64-pc-windows-msvc ]]; then
+              for level in x86-64-v3 x86-64-v4; do
+                test -s "${LIB_CAPI_PACKAGE}-${version}-${target}-${level}.${extension}"
+              done
+            fi
           done
           archives=(*.tar.gz *.zip)
-          test "${#archives[@]}" -eq 6
+          test "${#archives[@]}" -eq 10
           sha256sum *.tar.gz *.zip > SHA256SUMS
           sha256sum -c SHA256SUMS
       - name: Parts list
@@ -228,5 +289,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes 'Prebuilt C libraries. Verify the archives with SHA256SUMS.'
+          text='Prebuilt C libraries. Verify the archives with SHA256SUMS. The archive without a level suffix is the normal one; use it unless you know your processor level.'
+          if compgen -G "notes/*.txt" > /dev/null; then text="$text"$'\n\n'"$(cat notes/*.txt)"; fi
+          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes "$text"
           gh release upload "$GITHUB_REF_NAME" dist/*.tar.gz dist/*.zip dist/SHA256SUMS dist/ricemath-spectral-est-capi.cdx.json --clobber
