@@ -2,3 +2,4 @@ src/lightcurve.rs
 src/drw.rs
 go/lightcurve.go
 go/drw.go
+src/numeric_slope.rs
