@@ -184,8 +184,16 @@ def number_forms() -> str:
         "    drw_structure_function, drw_power, bending_power_law, broken_power_law};",
         "use ricemath_spectral_est::lightcurve::correlation_interval;",
     ]
+    index = {
+        r["function"]: r
+        for r in csv.DictReader(
+            (ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t"
+        )
+    }
     for name, request, fields, body in form_entries():
         for form, kind in (("ratio", "Ratio"), ("i64", "i64")):
+            if index[name]["integer" if form == "i64" else form] == "-":
+                continue
             alias = (
                 "".join(part.capitalize() for part in name.split("_")) + "Args" + form.capitalize()
             )
@@ -352,6 +360,8 @@ def example_tests() -> str:
             raise ValueError(message)
         inputs = dict(zip(scalars, values, strict=True))
         for form in ("f32", "ratio", "i64"):
+            if rows[name]["integer" if form == "i64" else form] == "-":
+                continue
             lines += example_test(name, request, fields, inputs, form)
     return "\n".join(lines) + "\n"
 

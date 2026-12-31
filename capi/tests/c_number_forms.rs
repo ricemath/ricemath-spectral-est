@@ -7,6 +7,9 @@ fn shared_forms_have_an_export_or_a_reason() {
         let fields: Vec<_> = row.split('\t').collect();
         let name = fields[1];
         for (column, suffix) in [(3, "f32"), (5, "ratio"), (6, "i64")] {
+            if fields[column] == "-" && suffix != "f32" {
+                assert!(!header.contains(&format!("int32_t rm_spectralest_{name}_{suffix}(")));
+            }
             if fields[column] != "-" {
                 assert!(
                     header.contains(&format!("int32_t rm_spectralest_{name}_{suffix}("))
