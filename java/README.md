@@ -7,9 +7,25 @@ Spectrum estimation with stated statistics. The jar holds the C library for each
 
 Java 22 or later is needed. Start the program with `--enable-native-access=ALL-UNNAMED`.
 
-## Install from the source
+## Install
 
-The package is not on Maven Central yet. These steps work today:
+### Maven
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-spectral-est</artifactId>
+  <version>0.1.0</version>
+</dependency>
+```
+
+### Gradle
+
+```groovy
+implementation 'com.ricemath:ricemath-spectral-est:0.1.0'
+```
+
+If the registry does not have this version, build it from the source:
 
 1. Build the C library:
 
@@ -36,24 +52,6 @@ The package is not on Maven Central yet. These steps work today:
    ```
 
    On macOS the file ends in `.dylib`. On Windows the file is `ricemath_spectral_est_capi.dll` and the class path separator is `;`.
-
-## Maven
-
-When the package is on Maven Central, this command installs it:
-
-```xml
-<dependency>
-  <groupId>com.ricemath</groupId>
-  <artifactId>ricemath-spectral-est</artifactId>
-  <version>0.1.0</version>
-</dependency>
-```
-
-## Gradle
-
-```groovy
-implementation 'com.ricemath:ricemath-spectral-est:0.1.0'
-```
 
 ## Platforms
 

@@ -12,7 +12,11 @@ The assembly `RiceMath.SpectralEst` targets `net10.0`. It calls the C library
 
 ## Install
 
-Until then, build it from the source. The package is not on NuGet yet. These steps work today:
+```text
+dotnet add package RiceMath.SpectralEst --version 0.1.0
+```
+
+If the registry does not have this version, build it from the source:
 
 1. Build the C library:
 
@@ -33,12 +37,6 @@ Until then, build it from the source. The package is not on NuGet yet. These ste
    ```
 
 4. Set the environment variable `RICEMATH_SPECTRAL_EST_LIB` to the path of the C library file in `target/release/`.
-
-After the package is on NuGet, this command installs it. It is not there yet; ricemath/ricemath-publish does the upload:
-
-```text
-dotnet add package RiceMath.SpectralEst
-```
 
 The package holds the C library for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64
 and win-x64. Then you need no other library, and no setting.
