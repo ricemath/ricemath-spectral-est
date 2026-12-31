@@ -3408,6 +3408,37 @@ fn f4_adaptive_bounds<T: Float>() {
                 let mut ad = vec![T::ZERO; n / 2 + 1];
                 let mut scratch = vec![0.0; 4 * (n + 4) + 5 * n];
                 multitaper_adaptive(&x, T::from_f64(rate), t4, &mut ad, &mut scratch).unwrap();
+                // The final bin retains the raw squared weights. Check their interval,
+                // their normalization, and the documented formula independently.
+                let count = t4.count;
+                let ratios = &scratch[n * count..n * count + count];
+                let offset = n * count + count + 3 * n;
+                let re = &scratch[offset..offset + count];
+                let im = &scratch[offset + count..offset + 2 * count];
+                let weights = &scratch[offset + 2 * count..offset + 3 * count];
+                let variance = x.iter().map(|v| v.to_f64().powi(2)).sum::<f64>()
+                    / f64::from(u32::try_from(n).unwrap())
+                    / rate;
+                let singles: Vec<f64> = re
+                    .iter()
+                    .zip(im)
+                    .map(|(a, b)| (a * a + b * b) / rate)
+                    .collect();
+                let total: f64 = weights.iter().sum();
+                assert!(total > 0.0);
+                let estimate = singles.iter().zip(weights).map(|(s, w)| s * w).sum::<f64>() / total;
+                for (lambda, weight) in ratios.iter().zip(weights) {
+                    assert!(*lambda > 0.0 && *lambda <= 1.0);
+                    assert!(*weight >= 0.0 && *weight <= 1.0 / lambda);
+                    let d =
+                        lambda.sqrt() * estimate / (lambda * estimate + (1.0 - lambda) * variance);
+                    assert!((weight - d * d).abs() <= 1e-10 * (1.0 + weight));
+                    assert!(*weight / total >= 0.0 && *weight / total <= 1.0);
+                }
+                assert!(
+                    (weights.iter().map(|w| w / total).sum::<f64>() - 1.0).abs()
+                        <= 8.0 * f64::EPSILON
+                );
                 let (lower, upper) = f4_single_taper_extrema(&x, rate);
                 for (k, a) in ad.iter().enumerate() {
                     let a = a.to_f64();

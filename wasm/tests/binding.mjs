@@ -5,6 +5,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as lib from '../js/index.js';
 
+// Given an uninitialized module, when a wasm call runs, then all error fields survive.
+assert.throws(() => lib.kaiser(1, 3), (e) => {
+  assert.ok(e instanceof lib.SpectralEstError);
+  assert.equal(e.kind, 'init');
+  assert.equal(e.argument, 'rm_spectralest_kaiser');
+  assert.equal(e.reason, 'call init() or initSync() first');
+  return true;
+});
+
 lib.initSync(fs.readFileSync(new URL('../js/ricemath_spectral_est.wasm', import.meta.url)));
 const expected = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const unbits = (h) => new DataView(new BigUint64Array([BigInt(`0x${h}`)]).buffer).getFloat64(0, true);
