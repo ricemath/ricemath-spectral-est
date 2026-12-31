@@ -40,7 +40,7 @@ test("coherence replays the reference rows", () => {
     const got = lib.coherence(s.x, s.y, 8, s.window, s.options);
     list(r.want).forEach((w, k) => {
       assert.ok(got.values[k] >= 0 && got.values[k] <= 1);
-      if (w !== 0) assert.ok(Math.abs(got.values[k] - w) <= 1e-10, `coherence[${k}]`);
+      assert.ok(Math.abs(got.values[k] - w) <= 1e-10, `coherence[${k}]`);
     });
   }
 });
@@ -52,11 +52,9 @@ test("transfer functions replay the reference rows", () => {
       const v = interleave(fn(s.x, s.y, 8, s.window, s.options).values);
       const [re, im] = r.want.split("|").map(list);
       re.forEach((w, k) => {
-        if (w !== 0 || im[k] !== 0) {
-          assert.ok(Math.abs(v.re[k] - w) <= 1e-10 * r.scale, `${name} re[${k}]`);
+            assert.ok(Math.abs(v.re[k] - w) <= 1e-10 * r.scale, `${name} re[${k}]`);
           assert.ok(Math.abs(v.im[k] - im[k]) <= 1e-10 * r.scale, `${name} im[${k}]`);
-        }
-      });
+        });
     }
   }
 });

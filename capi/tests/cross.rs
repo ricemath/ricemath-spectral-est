@@ -93,10 +93,8 @@ fn replay_complex(name: &str, call: CrossFn) {
         let (re, im) = at(&c, 3).split_once('|').unwrap_or_default();
         let (re, im) = (list(re), list(im));
         for (k, v) in out.iter().enumerate() {
-            if at(&re, k) != 0.0 || at(&im, k) != 0.0 {
-                close(v.re, at(&re, k), scale);
-                close(v.im, at(&im, k), scale);
-            }
+            close(v.re, at(&re, k), scale);
+            close(v.im, at(&im, k), scale);
         }
     }
     assert!(seen > 0);
@@ -153,9 +151,7 @@ fn coherence_matches_the_reference_and_one_segment_is_an_error() {
         let (status, out) = run(&x, &y, &window);
         assert_eq!(status, 0);
         for (k, v) in out.iter().enumerate() {
-            if want[k] != 0.0 {
-                close(*v, want[k], 1.0);
-            }
+            close(*v, want[k], 1.0);
         }
         // One segment: input error, outputs unchanged.
         let (status, out) = run(&x[..n], &y[..n], &window);
