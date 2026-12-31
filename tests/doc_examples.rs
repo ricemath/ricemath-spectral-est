@@ -167,8 +167,7 @@ fn run_rust(page: &str, name: &str) -> Option<String> {
     let runner_command = std::env::var(&runner_key).ok();
     let mut runner = runner_command
         .as_deref()
-        .map(Command::new)
-        .unwrap_or_else(|| Command::new(&binary));
+        .map_or_else(|| Command::new(&binary), Command::new);
     if runner_command.is_some() {
         runner.arg(&binary);
     }
