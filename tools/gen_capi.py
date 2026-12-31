@@ -2,8 +2,9 @@
 
 import argparse
 import csv
-import subprocess
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,9 +53,7 @@ def expand_precisions(path: str, macro: str) -> list[str]:
             raise ValueError(message)
         values = dict(zip(parameters, arguments, strict=True))
         exports.append(
-            re.sub(
-                r"\$(\w+)", lambda match, values=values: values[match[1]], template[2]
-            )
+            re.sub(r"\$(\w+)", lambda match, values=values: values[match[1]], template[2])
         )
     if len(exports) != 2:
         message = "both precisions are required"
@@ -118,9 +117,7 @@ def header() -> str:
         for field, rust in re.findall(r"pub (\w+): ([^,\n]+),", body):
             lines.append(f"    {c_type(rust)} {field};")
         lines.append(f"}} {c_type(name)};")
-    for name, request in re.findall(
-        r'pub unsafe extern "C" fn (\w+)\(\s*a: (\w+),', source
-    ):
+    for name, request in re.findall(r'pub unsafe extern "C" fn (\w+)\(\s*a: (\w+),', source):
         lines.append(f"int32_t {name}({c_type(request)} a, rm_detail *detail);")
     lines.extend(["#ifdef __cplusplus", "}", "#endif", "#endif", ""])
     return "\n".join(lines)
@@ -133,9 +130,12 @@ def form_entries() -> list[tuple[str, str, list[tuple[str, str]], str]]:
         name: re.findall(r"pub (\w+): ([^,\n]+),", body)
         for name, body in re.findall(r"pub struct (\w+) \{(.*?)\n\}", source, re.DOTALL)
     }
-    rows = {r["function"]: r for r in csv.DictReader(
-        (ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t"
-    )}
+    rows = {
+        r["function"]: r
+        for r in csv.DictReader(
+            (ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t"
+        )
+    }
     entries = []
     pattern = r'pub unsafe extern "C" fn rm_spectralest_(\w+)\(\s*a: (\w+),[^)]*\) -> i32 \{'
     for match in re.finditer(pattern, source):
@@ -143,17 +143,18 @@ def form_entries() -> list[tuple[str, str, list[tuple[str, str]], str]]:
         fields = structs[request]
         if name not in rows or rows[name]["ratio"] == "-":
             continue
-        if any(kind.startswith("View<") or kind.startswith("Complex") for _, kind in fields):
+        if any(kind.startswith(("View<", "Complex")) for _, kind in fields):
             continue
         if not any(kind == "f64" for _, kind in fields):
             continue
         if rows[name]["ratio"] != "rounded":
-            raise ValueError("exact C result needs a checked rm_ratio conversion")
+            message = "exact C result needs a checked rm_ratio conversion"
+            raise ValueError(message)
         end, depth = match.end(), 1
         while depth:
             depth += (source[end] == "{") - (source[end] == "}")
             end += 1
-        entries.append((name, request, fields, source[match.end():end - 1]))
+        entries.append((name, request, fields, source[match.end() : end - 1]))
     return entries
 
 
@@ -168,8 +169,7 @@ def form_body(body: str, request: str, fields: list[tuple[str, str]], form: str)
     body = body.replace("let operation = || {", "let operation = || {\n" + "\n".join(init))
     buffers = [field for field, kind in fields if kind.startswith("Buffer<")]
     regions = [f'a.{field}.regions("{field}")[{i}]' for field in buffers for i in (0, 1)]
-    body = re.sub(r"lc_regions!\(.*?\)", "[" + ", ".join(regions) + "]", body)
-    return body
+    return re.sub(r"lc_regions!\(.*?\)", "[" + ", ".join(regions) + "]", body)
 
 
 def number_forms() -> str:
@@ -186,29 +186,49 @@ def number_forms() -> str:
     ]
     for name, request, fields, body in form_entries():
         for form, kind in (("ratio", "Ratio"), ("i64", "i64")):
-            alias = "".join(part.capitalize() for part in name.split("_")) + "Args" + form.capitalize()
-            lines += [f"/// Scalar `{form}` request for `{name}`.", "#[repr(C)]",
-                      "#[derive(Debug, Clone, Copy)]", f"pub struct {alias} {{"]
+            alias = (
+                "".join(part.capitalize() for part in name.split("_")) + "Args" + form.capitalize()
+            )
+            lines += [
+                f"/// Scalar `{form}` request for `{name}`.",
+                "#[repr(C)]",
+                "#[derive(Debug, Clone, Copy)]",
+                f"pub struct {alias} {{",
+            ]
             for field, original in fields:
-                lines += [f"    /// The `{field}` argument, as in the plain request.",
-                          f"    pub {field}: {kind if original == 'f64' else original},"]
-            lines += ["}", f"/// Call `{name}` with checked `{form}` inputs and rounded double results.",
-                      "/// # Errors", "/// Returns the plain status, or 1 for an invalid exact input.",
-                      "/// # Safety", "/// Buffers and detail must be valid, aligned, and disjoint, as in the plain form.",
-                      "/// # Examples", "/// ```",
-                      f"/// let _export = ricemath_spectral_est_capi::rm_spectralest_{name}_{form};",
-                      "/// ```", "#[unsafe(no_mangle)]",
-                      f'pub unsafe extern "C" fn rm_spectralest_{name}_{form}(',
-                      f"    a: {alias}, detail: *mut Detail,", ") -> i32 {",
-                      form_body(body, request, fields, form), "}"]
+                lines += [
+                    f"    /// The `{field}` argument, as in the plain request.",
+                    f"    pub {field}: {kind if original == 'f64' else original},",
+                ]
+            lines += [
+                "}",
+                f"/// Call `{name}` with checked `{form}` inputs and rounded double results.",
+                "/// # Errors",
+                "/// Returns the plain status, or 1 for an invalid exact input.",
+                "/// # Safety",
+                "/// Buffers and detail must be valid, aligned, and disjoint, as in the plain form.",
+                "/// # Examples",
+                "/// ```",
+                f"/// let _export = ricemath_spectral_est_capi::rm_spectralest_{name}_{form};",
+                "/// ```",
+                "#[unsafe(no_mangle)]",
+                f'pub unsafe extern "C" fn rm_spectralest_{name}_{form}(',
+                f"    a: {alias}, detail: *mut Detail,",
+                ") -> i32 {",
+                form_body(body, request, fields, form),
+                "}",
+            ]
     return "\n".join(lines) + "\n"
 
 
 def formatted_forms() -> str:
     """Use the repository Rust formatter on generated export text."""
     return subprocess.run(
-        ["rustfmt", "--edition", "2024"], input=number_forms(), text=True,
-        capture_output=True, check=True,
+        [shutil.which("rustfmt") or "/usr/bin/rustfmt", "--edition", "2024"],
+        input=number_forms(),
+        text=True,
+        capture_output=True,
+        check=True,
     ).stdout
 
 
