@@ -121,3 +121,18 @@ fn language_tool_paths_are_ready_before_preflight() {
     assert_eq!(code, Some(1));
     assert_eq!(out.trim(), "MISSING TOOL: prettier");
 }
+
+#[test]
+fn preflight_tests_work_with_package_path() {
+    let out = Command::new(std::env::current_exe().expect("test executable"))
+        .args(["--skip", "preflight_tests_work_with_package_path"])
+        .env("PATH", "")
+        .output()
+        .expect("run tests without shell utilities on PATH");
+    assert!(
+        out.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+}
