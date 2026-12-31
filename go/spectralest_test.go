@@ -9,7 +9,7 @@ import (
 	"regexp"
 	"testing"
 
-	"ricemath.com/spectralest/internal/fixture"
+	"ricemath.com/spectral-est/internal/fixture"
 )
 
 func TestVersionMatchesCargo(t *testing.T) {

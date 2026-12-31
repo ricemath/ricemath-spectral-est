@@ -13,7 +13,7 @@ import (
 	"math"
 	"unsafe"
 
-	se "ricemath.com/spectralest"
+	se "ricemath.com/spectral-est"
 )
 
 // InternalError means the C library caught an unexpected failure (status 5).

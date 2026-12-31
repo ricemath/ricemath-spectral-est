@@ -1,2 +1,2 @@
-- The Go module path is `ricemath.com/spectralest`. The package comment is in `go/doc.go`.
-- The Ada crate `ricemath_spectral_est` has the website `https://ricemath.com/spectralest`.
+- The Go module path is `ricemath.com/spectral-est`. The package comment is in `go/doc.go`.
+- The Ada crate `ricemath_spectral_est` has the website `https://ricemath.com/spectral-est`.

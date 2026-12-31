@@ -270,7 +270,7 @@ package body Test_Docs is
         (Value ("maintainers-logins") = "[""justanyone""]",
          "wrong maintainers-logins");
       AUnit.Assertions.Assert
-        (Contains (Value ("long-description"), "https://ricemath.com/spectralest"),
+        (Contains (Value ("long-description"), "https://ricemath.com/spectral-est"),
          "the long description lacks the link");
    end Test_Manifest;
 
