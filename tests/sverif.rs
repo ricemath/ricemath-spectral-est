@@ -3432,7 +3432,7 @@ fn f4_adaptive_bounds<T: Float>() {
                     assert!(*weight >= 0.0 && *weight <= 1.0 / lambda);
                     let d =
                         lambda.sqrt() * estimate / (lambda * estimate + (1.0 - lambda) * variance);
-                    assert!((weight - d * d).abs() <= 1e-10 * (1.0 + weight));
+                    assert!((weight - d * d).abs() <= 8e-13 * (1.0 + weight));
                     assert!(*weight / total >= 0.0 && *weight / total <= 1.0);
                 }
                 assert!(

@@ -1,6 +1,6 @@
 """Generate f32 C replays from the existing cross and DRW replay tests.
 
-Only the scalar type, export names and precision bounds change.
+The scalar type, exports, scratch sizes and precision bounds change.
 No reference value is made or changed by this script.
 """
 
