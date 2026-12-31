@@ -17,11 +17,16 @@ fn root() -> PathBuf {
 #[cfg(test)]
 fn tools_available() -> bool {
     static NOTICE: std::sync::Once = std::sync::Once::new();
-    let available = root().join("tools").is_dir();
-    if !available {
+    let tools = root().join("tools");
+    if !tools.is_dir() {
         NOTICE.call_once(|| println!("bibliography tests skipped: tools/ is absent"));
+        return false;
     }
-    available
+    assert!(
+        tools.join("bibliography.py").is_file(),
+        "tools/ exists but tools/bibliography.py is absent"
+    );
+    true
 }
 
 #[cfg(test)]
