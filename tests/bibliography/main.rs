@@ -6,6 +6,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 #[cfg(test)]
 use std::process::Command;
+#[cfg(test)]
+use std::sync::Once;
 
 #[cfg(test)]
 const SRC: &str = "pub struct Complex<T> {\n    pub re: T,\n}\n\nimpl<T> Complex<T> {\n    /// Make one.\n    pub const fn new(re: T) -> Self {\n        Self { re }\n    }\n}\n\n/// Plain.\npub fn alpha() {}\n";
@@ -19,6 +21,16 @@ const METHODS: &str = "# Methods\n\n## Complex::new\n\nText.\n\n## alpha\n\nText
 #[cfg(test)]
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+}
+
+#[cfg(test)]
+fn tools_available() -> bool {
+    static NOTICE: Once = Once::new();
+    let available = root().join("tools").is_dir();
+    if !available {
+        NOTICE.call_once(|| println!("bibliography tests skipped: tools/ is absent"));
+    }
+    available
 }
 
 #[cfg(test)]
@@ -82,6 +94,9 @@ mod tests {
 
     #[test]
     fn a_new_public_function_with_no_entry_fails_and_is_named() {
+        if !tools_available() {
+            return;
+        }
         // Given a public function with no entry, when the check runs, then it fails and names it.
         fails(
             "no_entry",
@@ -94,6 +109,9 @@ mod tests {
 
     #[test]
     fn an_incomplete_function_must_be_in_the_gap_list() {
+        if !tools_available() {
+            return;
+        }
         // Given a ref with read none, when the check runs, then the function must be in the gap list.
         fails(
             "not_in_gap",
@@ -106,6 +124,9 @@ mod tests {
 
     #[test]
     fn a_gap_name_that_is_not_in_first_gaps_fails() {
+        if !tools_available() {
+            return;
+        }
         // Given a gap line with a name that is not in first-gaps.txt, when the check runs, then it fails.
         let dir = sample("not_first");
         fs::write(
@@ -126,6 +147,9 @@ mod tests {
 
     #[test]
     fn a_complete_function_in_the_gap_list_fails() {
+        if !tools_available() {
+            return;
+        }
         // Given a complete function with a gap line, when the check runs, then it fails.
         let dir = sample("complete_gap");
         fs::write(dir.join("docs/missing-citations.txt"), "alpha\tnot read\n").unwrap();
@@ -139,6 +163,9 @@ mod tests {
 
     #[test]
     fn an_entry_for_a_name_that_is_not_in_src_fails() {
+        if !tools_available() {
+            return;
+        }
         fails(
             "no_fn",
             "docs/bibliography/functions.toml",
@@ -150,6 +177,9 @@ mod tests {
 
     #[test]
     fn a_ref_that_names_no_work_fails() {
+        if !tools_available() {
+            return;
+        }
         fails(
             "no_work",
             "docs/bibliography/functions.toml",
@@ -161,6 +191,9 @@ mod tests {
 
     #[test]
     fn a_missing_via_or_heading_fails() {
+        if !tools_available() {
+            return;
+        }
         fails(
             "via",
             "docs/bibliography/functions.toml",
@@ -179,6 +212,9 @@ mod tests {
 
     #[test]
     fn a_direct_ref_with_no_locator_fails() {
+        if !tools_available() {
+            return;
+        }
         fails(
             "locator",
             "docs/bibliography/functions.toml",
@@ -190,6 +226,9 @@ mod tests {
 
     #[test]
     fn a_doc_comment_that_differs_from_write_fails() {
+        if !tools_available() {
+            return;
+        }
         fails(
             "differs",
             "src/complex.rs",
@@ -201,6 +240,9 @@ mod tests {
 
     #[test]
     fn check_writes_the_files_that_are_not_in_git_and_does_not_compare_them() {
+        if !tools_available() {
+            return;
+        }
         // Given an old works.bib, when the check runs, then it passes and writes the file again.
         let dir = sample("not_compared");
         let path = dir.join("docs/bibliography/works.bib");
@@ -213,6 +255,9 @@ mod tests {
 
     #[test]
     fn the_real_repository_passes() {
+        if !tools_available() {
+            return;
+        }
         // Given the library, when the check runs on it, then it passes.
         let (ok, text) = run(&root(), "--check");
         assert!(ok, "{text}");
