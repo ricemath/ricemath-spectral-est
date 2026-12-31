@@ -4,3 +4,4 @@ I will change generated files through their generators and record the remaining 
 I will run focused tests, formatting, Clippy and the lint count check. The full gate belongs to merge tests.
 The base lint check passes with 15 exceptions. Public argument counts need reasons because their signatures must stay fixed; I will first remove the spread casts and the report reader exceptions.
 The mw-test wrapper rejects Cargo with --collect-only. Direct focused Rust tests are running. The spread converter now uses float bits; the report will use a checked reader without changing shared fixtures.
+Focused tests passed: lightcurve (15), number_forms (2), uneven (11). Workspace Clippy passed. The report reader is now fallible. C declaration macros need valid declarator parentheses; the baseline part must sort after the existing number-form parts.

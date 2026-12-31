@@ -2,3 +2,4 @@
 src/generated/lightcurve.rs 3
 -excel-xll/src/xll.c
 -examples/validation_report.rs
+-excel-xll/tests/harness.c
