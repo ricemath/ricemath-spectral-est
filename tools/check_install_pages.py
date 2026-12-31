@@ -44,9 +44,11 @@ def iter_user_pages(root: pathlib.Path) -> list[pathlib.Path]:
     for child in sorted(root.iterdir()):
         if not child.is_dir() or child.name in {"target", ".git", "docs", "vendor"}:
             continue
-        for candidate in (child / "README.md", child / "js" / "README.md"):
-            if candidate.is_file():
-                pages.append(candidate)
+        pages.extend(
+            c
+            for c in (child / "README.md", child / "js" / "README.md")
+            if c.is_file()
+        )
     return pages
 
 
