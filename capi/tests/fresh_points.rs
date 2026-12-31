@@ -200,3 +200,8 @@ precision!(
     rm_spectralest_false_alarm_probability_f32,
     rm_spectralest_drw_power_f32
 );
+
+#[cfg(test)]
+mod f32_fixture_replay {
+    include!("generated/sverif_f32.rs");
+}

@@ -180,7 +180,8 @@ fn periodogram_and_scratch_len_work() {
     };
     let mut d = detail();
     // SAFETY: all arrays are valid, aligned and disjoint.
-    assert_eq!(unsafe { rm_spectralest_periodogram(args, &raw mut d) }, 0);
+    let status = unsafe { rm_spectralest_periodogram(args, &raw mut d) };
+    assert_eq!(status, 0);
     assert!(out.iter().all(|v| *v >= 0.0) && at(&out, 1) > 0.0);
     let mut len = [0usize];
     let mut len_s = [0usize];
