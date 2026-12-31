@@ -19,8 +19,8 @@ classifiers = ["Typing :: Typed"]
 packages = ["pyrmathspectralest"]
 
 [tool.setuptools.package-data]
-# The wheel holds the C library that the shared workflow puts in `_lib/`.
-pyrmathspectralest = ["py.typed", "_lib/*"]
+# The wheel holds the assistant data and the C library that the shared workflow puts in `_lib/`.
+pyrmathspectralest = ["py.typed", "assistant.json", "_lib/*"]
 
 [tool.mypy]
 strict = true

@@ -1,0 +1,35 @@
+How do I get the power at each frequency of a long recording?	welch
+How do I find a period in data taken on uneven nights?	lomb_scargle
+How likely is it that my periodogram peak is only noise?	false_alarm_probability
+What is the exact frequency of one sine wave in my complex samples?	tone_frequency
+How do I find several tone frequencies at once?	naff
+How do I see how frequencies change over time in my recording?	stft
+How do I get the envelope of a real signal?	analytic_signal
+How do I rebuild a signal from its spectrogram frames?	istft
+How do I measure how well one signal follows another at each frequency?	coherence
+How do I get the frequency response of a system from input and output?	transfer_h1
+How do I estimate the gain when the input has noise?	transfer_h2
+How much power do two signals share at each frequency?	cross_spectrum
+How do I get the Hann window weights?	cosine_window
+What window has an adjustable side lobe level?	kaiser
+What are the Slepian tapers?	dpss
+What is the equivalent noise bandwidth of my window?	noise_bandwidth
+How much does a window lower the height of a steady sine wave?	coherent_gain
+Is there a pure sine line hidden in this noisy short record?	multitaper_f_test
+How do I get a low leakage spectrum from a very short record?	multitaper
+How do I get a spectrum with a large dynamic range from a short record?	multitaper_adaptive
+How do I get the amplitude and phase of a complex value with errors?	polar
+How much does a quasar light curve vary beyond its noise?	excess_variance
+What is the typical change of a light curve over a time lag?	structure_function
+How do I find the time lag between two uneven light curves?	interpolated_cross_correlation
+How do I get error bars for a correlation coefficient?	correlation_interval
+What is the covariance of a damped random walk at a lag?	drw_covariance
+How do I simulate a mock quasar light curve?	drw_simulate
+How do I get the likelihood of a light curve for a random walk?	drw_log_likelihood
+What is the best mean of a light curve for a random walk?	drw_fit_mean
+What is the spectrum of a damped random walk?	drw_power
+How do I use a power law that bends at a knee?	bending_power_law
+How do I use a power law with a sharp break?	broken_power_law
+How do I get the Lomb-Scargle power for many evenly spaced frequencies quickly?	lomb_scargle_fast
+How do I correlate two uneven series without interpolation?	discrete_correlation
+What is the structure function limit of a random walk at long lags?	drw_from_sf_infinity

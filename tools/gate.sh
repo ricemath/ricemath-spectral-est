@@ -226,7 +226,8 @@ cargo test --offline --locked $J --workspace
 
 step "crate package: unpack the .crate file and run its tests with no python3, node or git"
 python3 -I -c 'import shutil; shutil.rmtree("target/package", ignore_errors=True)'
-cargo package --no-verify --allow-dirty --offline
+pkg_patch="patch.crates-io.ricemath-core.path='$PWD/vendor/generated/num-core'"
+cargo package --no-verify --allow-dirty --offline --config "$pkg_patch"
 pkg_crates=(target/package/ricemath-spectral-est-*.crate)
 if [ "${#pkg_crates[@]}" -ne 1 ] || [ ! -f "${pkg_crates[0]}" ]; then echo "ERROR: expected exactly one .crate file" >&2; exit 1; fi
 pkg_root="$PWD"
@@ -244,7 +245,7 @@ for tool in python3 node git; do
 done
 python3 -I -c 'import sys,tarfile; tarfile.open(sys.argv[1]).extractall(sys.argv[2], filter="data")' "${pkg_crates[0]}" "$pkg_tmp/unpacked"
 pkg_log="$pkg_tmp/test.log"
-if ! (cd "$pkg_tmp"/unpacked/ricemath-spectral-est-* && env PATH="$pkg_bin" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_TARGET_DIR="$pkg_root/target/package-test" cargo test --offline) >"$pkg_log" 2>&1; then
+if ! (cd "$pkg_tmp"/unpacked/ricemath-spectral-est-* && env PATH="$pkg_bin" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_TARGET_DIR="$pkg_tmp/target" cargo test --offline --config "$pkg_patch") >"$pkg_log" 2>&1; then
   cat "$pkg_log"
   pkg_clean
   echo "ERROR: the package tests failed" >&2
