@@ -11,7 +11,8 @@ fn guides() -> Option<Vec<PathBuf>> {
         return None;
     }
     let index = std::fs::read_to_string(folder.join("index.md")).unwrap();
-    let pages: Vec<_> = index
+    assert!(index.contains("](numbers-with-an-uncertainty.md)"));
+    let mut pages: Vec<_> = index
         .lines()
         .filter(|line| line.starts_with("- ["))
         .filter_map(|line| line.split_once("](").map(|(_, rest)| rest))
@@ -19,6 +20,8 @@ fn guides() -> Option<Vec<PathBuf>> {
         .filter(|name| *name != "numbers-with-an-uncertainty.md")
         .map(|name| folder.join(name))
         .collect();
+    pages.sort();
+    pages.dedup();
     assert!(
         pages.len() >= 4,
         "the index needs at least four task guides"
@@ -141,6 +144,9 @@ fn wrong_guide_result_is_rejected() {
     // Given a wrong result, when the example runs, then comparison rejects the changed page.
     let Some(pages) = guides() else { return };
     let page = std::fs::read_to_string(&pages[0]).unwrap();
-    let wrong = page.replace(block(&page, "output"), "wrong result: 999\n");
+    let expected = block(&page, "output");
+    let wrong_number = expected.replacen('0', "9", 1);
+    assert_ne!(expected, wrong_number);
+    let wrong = page.replace(expected, &wrong_number);
     assert_ne!(run_rust(&wrong, "wrong-result"), block(&wrong, "output"));
 }
