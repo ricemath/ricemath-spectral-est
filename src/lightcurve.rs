@@ -736,7 +736,8 @@ pub fn correlation_interval<T: Float>(r: T, pairs: usize) -> Result<CorrelationI
 /// have the same bits as the plain function. This is a local approximation.
 ///
 /// # Errors
-/// Returns the plain input error, or an uncertainty error if no finite slope exists.
+/// Returns the plain input error, or `Error::InvalidInput` for `uncertainty`
+/// if no finite slope exists or the standard deviation overflows.
 ///
 /// # Examples
 /// ```

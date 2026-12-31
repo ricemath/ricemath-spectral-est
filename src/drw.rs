@@ -525,8 +525,8 @@ pub fn broken_power_law<T: Float>(
 /// the same bits as the plain function. This is a local approximation.
 ///
 /// # Errors
-/// Returns the plain input error, or an uncertainty error if no finite slope exists.
-/// At a break with unequal slopes, uncertain frequency or break position can fail.
+/// Returns the plain input error, or `Error::InvalidInput` for `uncertainty`
+/// if no finite slope exists or the standard deviation overflows.
 ///
 /// # Examples
 /// ```
@@ -593,7 +593,8 @@ pub fn bending_power_law_u<T: Float + MeasuredFloat>(
 /// the same bits as the plain function. This is a local approximation.
 ///
 /// # Errors
-/// Returns the plain input error, or an uncertainty error if no finite slope exists.
+/// Returns the plain input error, or `Error::InvalidInput` for `uncertainty`
+/// if no finite slope exists or the standard deviation overflows.
 /// At a break with unequal slopes, uncertain frequency or break position can fail.
 ///
 /// # Examples
