@@ -1,0 +1,1 @@
+- Add task guides for windows, Welch spectra, uneven samples and tone frequencies, with an index and checked Rust and Python examples.
