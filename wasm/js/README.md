@@ -6,9 +6,15 @@ Spectrum estimation for web pages and Node. It has windows, Welch, the short-tim
 transform, multitaper with the F-test, Lomb-Scargle for uneven samples and tone frequencies.
 Each estimate can come with its standard uncertainty. The code is the Rust crate
 `ricemath-spectral-est` built to WebAssembly. Results have the same bits on every platform.
-There is no wasm-bindgen. The package is not published yet.
+There is no wasm-bindgen.
 
 ## Install
+
+```text
+npm install @ricemath/spectral-est@0.1.0
+```
+
+If the registry does not have this version, build it from the source:
 
 Build the wasm file with `cargo build --release --target wasm32-unknown-unknown -p ricemath-spectral-est-wasm`.
 Copy `target/wasm32-unknown-unknown/release/ricemath_spectral_est_wasm.wasm` to
