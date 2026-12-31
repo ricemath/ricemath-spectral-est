@@ -3,7 +3,9 @@
 import contextlib
 import io
 import re
+import runpy
 import sys
+import tempfile
 from pathlib import Path
 
 
@@ -19,8 +21,11 @@ def block(page: str, language: str) -> str:
 def run(page: str, label: str) -> str:
     """Run a repository example and capture its printed output."""
     output = io.StringIO()
-    with contextlib.redirect_stdout(output):
-        exec(compile(block(page, "python"), label, "exec"), {})
+    with tempfile.TemporaryDirectory(prefix="guide-example-") as work:
+        script = Path(work) / label.replace(".md", ".py")
+        script.write_text(block(page, "python"), encoding="utf-8")
+        with contextlib.redirect_stdout(output):
+            runpy.run_path(str(script), run_name="__main__")
     return output.getvalue()
 
 

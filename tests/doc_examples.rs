@@ -50,18 +50,40 @@ fn index_links_complete_guides() {
 }
 
 #[cfg(test)]
+fn collect_libraries(folder: &Path, depth: usize, libraries: &mut Vec<PathBuf>) {
+    if depth > 4 {
+        return;
+    }
+    for entry in std::fs::read_dir(folder).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|ext| ext == "rlib") {
+            libraries.push(path);
+        } else if path.is_dir()
+            && path.file_name().is_some_and(|name| {
+                name != "incremental" && name != ".fingerprint" && name != "examples"
+            })
+        {
+            collect_libraries(&path, depth + 1, libraries);
+        }
+    }
+}
+
+#[cfg(test)]
 fn run_rust(page: &str, name: &str) -> String {
     let executable = std::env::current_exe().unwrap();
-    let deps = executable.parent().unwrap();
-    let library = std::fs::read_dir(deps)
-        .unwrap()
-        .map(|entry| entry.unwrap().path())
+    let profile = executable
+        .ancestors()
+        .find(|path| path.join("build").is_dir())
+        .unwrap();
+    let mut libraries = Vec::new();
+    collect_libraries(profile, 0, &mut libraries);
+    let library = libraries
+        .iter()
         .find(|path| {
             path.file_name()
                 .unwrap()
                 .to_string_lossy()
                 .starts_with("libricemath_spectral_est-")
-                && path.extension().is_some_and(|ext| ext == "rlib")
         })
         .unwrap();
     let work = std::env::temp_dir().join(format!("guide-examples-{}-{name}", std::process::id()));
@@ -69,13 +91,17 @@ fn run_rust(page: &str, name: &str) -> String {
     let source = work.join("example.rs");
     let binary = work.join(format!("example{}", std::env::consts::EXE_SUFFIX));
     std::fs::write(&source, block(page, "rust")).unwrap();
-    let built = Command::new("rustc")
+    let mut compiler = Command::new("rustc");
+    for path in &libraries {
+        compiler
+            .arg("-L")
+            .arg(format!("dependency={}", path.parent().unwrap().display()));
+    }
+    let built = compiler
         .arg("--edition=2024")
         .arg(&source)
         .arg("--extern")
         .arg(format!("ricemath_spectral_est={}", library.display()))
-        .arg("-L")
-        .arg(format!("dependency={}", deps.display()))
         .arg("-o")
         .arg(&binary)
         .output()
