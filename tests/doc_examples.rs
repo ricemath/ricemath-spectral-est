@@ -19,7 +19,10 @@ fn guides() -> Option<Vec<PathBuf>> {
         .filter(|name| *name != "numbers-with-an-uncertainty.md")
         .map(|name| folder.join(name))
         .collect();
-    assert!(pages.len() >= 4, "the index needs at least four task guides");
+    assert!(
+        pages.len() >= 4,
+        "the index needs at least four task guides"
+    );
     Some(pages)
 }
 
@@ -54,7 +57,10 @@ fn run_rust(page: &str, name: &str) -> String {
         .unwrap()
         .map(|entry| entry.unwrap().path())
         .find(|path| {
-            path.file_name().unwrap().to_string_lossy().starts_with("libricemath_spectral_est-")
+            path.file_name()
+                .unwrap()
+                .to_string_lossy()
+                .starts_with("libricemath_spectral_est-")
                 && path.extension().is_some_and(|ext| ext == "rlib")
         })
         .unwrap();
@@ -74,9 +80,17 @@ fn run_rust(page: &str, name: &str) -> String {
         .arg(&binary)
         .output()
         .unwrap();
-    assert!(built.status.success(), "{}", String::from_utf8_lossy(&built.stderr));
+    assert!(
+        built.status.success(),
+        "{}",
+        String::from_utf8_lossy(&built.stderr)
+    );
     let output = Command::new(binary).output().unwrap();
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     std::fs::remove_dir_all(work).unwrap();
     String::from_utf8(output.stdout).unwrap()
 }
@@ -87,7 +101,12 @@ fn rust_guide_examples_match_the_page_results() {
     let Some(pages) = guides() else { return };
     for path in pages {
         let page = std::fs::read_to_string(&path).unwrap();
-        assert_eq!(run_rust(&page, path.file_stem().unwrap().to_str().unwrap()), block(&page, "output"), "{}", path.display());
+        assert_eq!(
+            run_rust(&page, path.file_stem().unwrap().to_str().unwrap()),
+            block(&page, "output"),
+            "{}",
+            path.display()
+        );
     }
 }
 
