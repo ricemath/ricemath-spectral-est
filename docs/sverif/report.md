@@ -1,7 +1,8 @@
 # SVERIF report: check of release 0.1 against docs/sverif/dod.md
 
 Recheck 2, 2026-12-27, base 0a90b0a2c15df86aa18d2d8eec98825a02b6bd42. Grade: **B**.
-F1, F2, F3, F5 and F6 are closed. F4 remains open for missing proofs.
+F1, F2, F3, F5 and F6 are closed. The current repair status is below.
+F4 still needs the complete D5.15 cross-interface fresh-point matrix.
 The statement table gives the current result. Later R2 sections retain historical evidence.
 
 Historical recheck. Base commit 07b975e914e103e9768aa061925dc36ca84acf4c. Date 2026-12-26. Recheck 1. Grade: **B**. F1, F2, F3 and F5 are closed. F4 and F6 remain open at B.
@@ -82,7 +83,7 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D4.8 | yes | Recheck 2: f4_d4_7_d4_8_delayed_copy_has_unit_coherence_equal_h1_h2_and_linear_phase passes: cross phase agrees with H1 within 1e-9 rad and delay phase within 0.15 rad. cross::self_cross_spectrum_is_welch proves self-cross closure. |
 | D4.9 | yes | `r2_analytic_spectrum_and_frame_closure_f64/f32` use an even periodic zero-DC signal at 127, 128 and 129. They check orthogonality, exact real bits, equal real/imaginary energy, nonzero positive power and bounded negative-frequency power. |
 | D4.10 | yes | `r2_analytic_spectrum_and_frame_closure_f64/f32` prove STFT/ISTFT closure at lengths 7, 8 and 16. Periodic Hamming at half overlap has a tested constant sum at the even lengths and nonzero edge weights. |
-| D4.11 | PARTIAL | R3: `f4_d4_11_one_taper_equals_periodogram_and_adaptive_stays_bounded` proves one-taper closure and per-bin bounds from independent single-taper DFTs, for f32 and f64. The raw-weight interval [0, 1] is incompatible with the documented formula and stays open. See the R3 weight audit below. |
+| D4.11 | yes | Repair: the normalized weights, not the raw coefficients, lie in [0, 1]. The calculation and the f32/f64 weight audit are in the repair section below. |
 | D4.12 | yes | Recheck 2: f4_d4_12_f_test_is_zero_without_line_and_rises_with_amplitude passes: zero record gives zero F; increasing line amplitude at fixed residual increases F. |
 | D4.13 | yes | Fix 3: d4_13_pure_sinusoid_has_unit_peak_and_f32_large_offset_is_accurate passes: peak power 1 within 1e-9 for a pure uneven sinusoid. |
 | D4.14 | yes | tests/sverif.rs::d4_13_and_d4_14_lomb_scargle_properties (non-increasing in power and samples, in [0, 1]) |
@@ -96,18 +97,18 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | D5.1 | yes | capi/include header names: analytic_signal, stft, welch*, multitaper*, lomb_scargle*, tone, naff, drw_*, excess_variance, correlation_interval, structure_function, cross_* and the others; 104 `rm_spectralest_` names incl. `_f32` twins |
 | D5.2 | yes | Recheck: capi/src/boundary.rs maps input=1, length=2, overflow=3, internal=5 and validates null buffers as 4. Detail has argument[64], reason[256]. capi/tests/boundary.rs checks status, kind and nonempty detail text. |
 | D5.3 | yes | Recheck: capi/tests/boundary.rs::null_lengths_alignment_aliases_and_enums_are_checked checks null data/staging with nonzero length, returns status 4 and does not crash. |
-| D5.4 | SKIPPED | Recheck 2: capi/tests/replay.rs passes 58 adapter tests, including core fixtures in both precisions. capi/tests/cross.rs and lightcurve.rs add f64 cross/DRW replays. The 317-line header audit makes no calls. Full f32 cross/DRW fixture replay remains unproved. F4, grade B. |
+| D5.4 | yes | Repair: capi/tests/fresh_points.rs::f32_fixture_replay replays all cross and DRW numerical fixture functions. capi/tests/cross.rs asserts zero bins in f64. capi/tests/replay.rs retains the core replay in both types. The splitmix row is generator state, not a public function. |
 | D5.5 | yes | `grep -n "^export function" wasm/js/index.d.ts` lists every name of the statement, and periodogram, crossSpectrum, coherence, transferH1, transferH2, crossSpectrumScratchLen |
-| D5.6 | SKIPPED | Recheck 2: wasm/tests/binding_points.rs::node_agrees_on_fresh_points_errors_and_drw_uncertainty tests eight input/length errors. wasm/tests/binding.mjs has no overflow, null, internal or init assertion and no reachability audit for those kinds. F4, grade B. |
-| D5.7 | SKIPPED | Recheck 2: node_replays_fixtures_and_uncertainties passes; replay.mjs covers all 160 core rows. cross.mjs and lightcurve.mjs add cross/DRW rows. cross.mjs skips assertions at zero reference bins. The JavaScript Kaiser bound is 128 eps, versus the core 8 eps route bound. Complete route-bound replay is still unproved. F4, grade B. |
+| D5.6 | yes (reachability limits recorded) | Repair: binding_points.rs and binding.mjs assert input, length, overflow and init, with kind, argument and nonempty reason. The repair section explains why null and internal cannot be reached through valid high-level wrapper calls. |
+| D5.7 | yes | Repair: wasm/tests/cross.mjs compares every zero reference bin. replay.mjs uses the spec Kaiser bound of 8 eps. node_replays_fixtures_and_uncertainties passes all 2246 numerical comparisons. |
 | D5.8 | yes | go/*.go define window, cross, drw, frames, lightcurve, multitaper, taper, tone, uncertainty, uneven, welch functions; go/go.mod has no `require` |
 | D5.9 | yes | Recheck: go/spectralest_test.go::TestErrors checks all four concrete types, errors.As, errors.Is through wrapping, and text. The gate runs Go tests. |
 | D5.10 | yes | F3 closed: `f3_cgo_binds_the_functions_of_pure_go` passes for every listed function and F32 twin. Error parity is tested by `TestCgoCrossDrwLightErrorsF64/F32`. |
 | D5.11 | yes | Recheck: go/cgo TestCgoAgreesWithPureGoOnTheFixturesF64/F32, TestCgoAgreesWithPureGoOnOtherInputsF64/F32 and TestCgoCrossAndDrwFixturesF64/F32 compare cgo, pure Go and fixture values; the gate runs them. |
 | D5.12 | yes | `grep -ho "^def [a-z]"` over python/pyrmathspectralest/*.py lists every name of the statement incl. drw_* |
 | D5.13 | yes | Recheck: Python test_error_fields and test_overflow_is_overflow_error pass. A direct make_error probe for input, length, overflow, null and internal reports: make_error: 5 kinds pass. All preserve kind/name/reason; overflow also inherits OverflowError. |
-| D5.14 | SKIPPED | Recheck 2: node_replays_fixtures_and_uncertainties proves Welch, STFT, analytic, adaptive-weight multitaper, Lomb and tone moments against Rust bits; binding_points adds three DRW pairs. The equal-weight multitaper and multitaperAdaptive optional paths lack explicit comparisons. F4, grade B. |
-| D5.15 | SKIPPED | Recheck 2: capi/tests/fresh_points.rs and wasm/tests/binding.mjs replay kaiser, polar, false_alarm_probability and drw_power only. Passing those comparisons does not prove one shared point for every public function through Rust, C, wasm, Go and Python. F4, grade B. |
+| D5.14 | yes | Repair: node_replays_fixtures_and_uncertainties checks equal and adaptive multitaper uncertainty against Rust bits. multitaperFTest has no optional stdDev route or Rust _u twin; it returns a line statistic, not an uncertainty result. |
+| D5.15 | incomplete | The shared-point tests cover kaiser, polar, false_alarm_probability and drw_power only. No complete cross-interface fresh-point matrix is claimed. See docs/sverif/followups.md for the remaining work. |
 | D5.16 | yes | Absent bindings are outside the stated finding scope. F3 is closed by the active cgo name audit and the binding tests. |
 | D6.1 | yes | R2-6 per-function matrix and contract snapshots record units, range, source/gap and errors. Public type/field/trait table records their contracts. |
 | D6.2 | yes | Each public function comment now states its f32 rule. Primitive trait rules and work-buffer element types are explicit. |
@@ -135,7 +136,7 @@ Scope: recheck every former no and SKIPPED entry. Repeat the fresh-point generat
 | F1 | closed (was C) | D2.2, D2.21 | f1_kaiser_large_beta_meets_the_route_tolerance passes at the original 8 eps bound after the Kaiser fix. No tolerance changed. D2.21 still has separate coverage gaps under F4. |
 | F2 | closed (was B) | D3.7 | f2_error_write_is_documented_as_unreachable passes. src/error.rs says no function returns this reserved variant. |
 | F3 | closed (was C) | D5.10 | f3_cgo_binds_the_functions_of_pure_go passes for the complete name list and F32 twins. The cgo fixture, value and error-parity tests also run in the gate. |
-| F4 | B (open) | D4.11, D5.4, D5.6, D5.7, D5.14, D5.15 | R3 closes D3.4 with public-call overflow witnesses and adds the D3.1 range matrix with explicit large-slice limits. D3.11 is proved. D4.11 has a raw-weight interval conflict; other missing proofs remain in the named SKIPPED rows. No known failing numerical reproducer exists, so there is no ignored failing test to enable. |
+| F4 | proof pending | D5.15 | D4.11, D5.4, D5.6, D5.7 and D5.14 have the repairs and focused proofs below. The complete shared fresh-point matrix is still missing. |
 | F5 | closed (was B) | D1.9 | PLAN.md Functions lists correlation_interval as implemented and says C, wasm, Go and Python bind drw/lightcurve. The stale wording is gone on the assigned base. |
 | F6 | closed (was B) | D6.3, D6.7 | Both original F6 tests are active. The full name audit and constructor doctest pass; the complete audit is below. |
 
@@ -2193,3 +2194,88 @@ Findings after recheck 3:
 The follow-up rows are in docs/sverif/followups.md.
 
 SVERIF: B 2026-12-27 18b9ad6cafb7f670ec0d163bdd646eb5ddc9a0b1
+
+## Open-finding repairs
+
+This section supersedes earlier open and SKIPPED statements for D4.11,
+D5.4, D5.6, D5.7 and D5.14. It assigns no new grade.
+D5.15 remains incomplete. The follow-up file lists the missing work.
+
+### Adaptive weight interval (D4.11)
+
+Use the formula in `spec/multitaper_adaptive.yaml`.
+For `0 < r <= 1`, `S >= 0` and `V >= 0`, the denominator is at least `r S`.
+Thus `0 <= d = sqrt(r) S / (r S + (1-r) V) <= 1/sqrt(r)`.
+The squared raw weight is in `[0, 1/r]`. It can exceed one.
+The normalized weight is `alpha_k = d_k^2 / sum_j(d_j^2)`.
+For a positive sum, each alpha is in `[0, 1]` and their sum is one.
+The spectrum is therefore between the smallest and largest single-taper spectra.
+A zero denominator gives raw weight zero in the implementation.
+A zero total weight retains the current estimate, which has the same bounds.
+
+`f4_d4_11_one_taper_equals_periodogram_and_adaptive_stays_bounded`
+now checks the raw coefficients against the formula and the proved bounds.
+It checks normalization for white-noise records at odd and even lengths,
+three seeds, two rates, and both input precisions.
+The existing `r=1/4, S=4, V=1` calculation gives `d=8/7 > 1`.
+The D4.11 wording now distinguishes raw and normalized weights.
+No product formula or accuracy bound changed for this repair.
+
+### Detrended DC and binding replays (D5.4, D5.7)
+
+The new zero-bin assertions failed before the repair.
+C coherence gave `0.2708323954396155` against oracle zero.
+H1 gave `0.5083447169923383` against oracle zero.
+The Rust regression `constant_detrending_removes_dc_for_a_constant_window`
+also failed: its coherence DC value was `0.021212121212121213`.
+A constant window and constant detrending have exactly zero DC by definition:
+`sum_j c (x_j - mean(x)) = 0`.
+Roundoff in the direct sum had formed a ratio of small residuals.
+`src/cross.rs::Setup::bin` now returns exact zero for that DC case.
+`go/cross.go` uses the same rule. There is no small-power cutoff.
+Nonconstant windows and all other bins retain the direct sum.
+
+The C and Node cross fixture replays now assert zero reference bins.
+The generated f32 C replay covers cross, coherence, H1, H2 and all six
+numerical DRW fixture functions. It uses the f32 scratch-size contract.
+The scalar comparison bound is `1e-5`, as used by the f32 DRW route.
+The generator changes no oracle value. The `splitmix` fixture records the
+simulation generator state; it has no C export to replay.
+`python3 -I tools/sverif/capi_f32.py --check` checks regeneration.
+The Node core replay now uses the original Kaiser limit, `8 eps`.
+The other route bounds stay unchanged.
+
+### JavaScript errors and optional paths (D5.6, D5.14)
+
+`wasm/tests/binding.mjs` now checks init before initialization.
+It checks the error class, kind, argument and exact init reason.
+Its existing input, length and overflow probes now require a nonempty reason
+for every exception. Input reasons also equal the Rust reason.
+The wasm boundary uses `invalid slice length` for Rust length errors and
+`the value does not fit` for Rust overflow errors.
+
+Null is a C pointer error. `wasm/js/index.js::call` makes each pointer itself.
+A nonempty allocation that returns zero throws overflow before the C call.
+An empty buffer has a valid null pointer and zero length.
+Thus a valid high-level call cannot supply a nonempty null buffer.
+Internal is reserved for an unexpected status or the reserved Rust Write error.
+The Rust API documents Write as unreachable. The boundary maps the three
+reachable Rust errors to input, length and overflow. No high-level call
+can supply an arbitrary status. Null and internal have no valid public-call
+witness. This is a reachability limit, not a skipped executable test.
+
+`wasm/tests/node_replay.rs::multitaper_part` already makes Rust uncertainty
+results for both equal and adaptive weights. `replay.mjs` checks their bits,
+including the optional `multitaperAdaptive` route.
+`multitaperFTest` takes four arguments and returns the F statistic.
+It has no optional uncertainty argument and no Rust uncertainty twin.
+The numerical F-test fixtures still run. No optional F-test route is claimed.
+
+### Historical source-read limits
+
+The initial SKIPPED source reads in `dod.md` describe its input stage.
+They are not test failures. This run uses the repository formula and oracle
+sources only. It makes no new claim to have read absent upstream papers.
+The missing paper texts and their recorded hashes remain in PROVENANCE.md.
+Their absence prevents a new direct-source audit in this offline run.
+The earlier R2 public-name and formula audits remain the available proof.

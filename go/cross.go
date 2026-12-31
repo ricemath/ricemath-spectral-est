@@ -63,6 +63,17 @@ func (s *crossSetup[T]) bin(k int) crossSums {
 	n := len(s.window)
 	hop := n - s.options.Overlap
 	var sum crossSums
+	// A constant window and constant detrending remove DC exactly.
+	// Ratios of cancellation noise are not a DC coherence or transfer.
+	if k == 0 && s.options.Detrend == DetrendConstant {
+		constant := true
+		for _, w := range s.window {
+			constant = constant && w == s.window[0]
+		}
+		if constant {
+			return sum
+		}
+	}
 	for i := 0; i < s.count; i++ {
 		a := s.x[i*hop : i*hop+n]
 		b := s.y[i*hop : i*hop+n]

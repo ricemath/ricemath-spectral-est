@@ -1,0 +1,2 @@
+- Correct detrended DC for constant windows in cross_spectrum, coherence, transfer_h1 and transfer_h2, and in the Go port. Zero-reference fixture bins now pass instead of returning ratios of roundoff residuals.
+- Add generated f32 C cross and DRW fixture replays. Check the raw adaptive-weight formula and its normalized interval. Tighten the wasm Kaiser replay to 8 eps. Check init error fields and all error reasons. Activate the Welch timing sample with one run per size.

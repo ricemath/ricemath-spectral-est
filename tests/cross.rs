@@ -450,3 +450,35 @@ fn one_segment_and_short_inputs_give_errors() {
     );
     assert!(matches!(e, Err(Error::InvalidInput { name: "x", .. })));
 }
+
+/// A constant window removes DC exactly after constant detrending.
+#[cfg(test)]
+fn detrended_dc<T: Float>() {
+    let x: Vec<T> = (0..27)
+        .map(|i| T::from_f64(f64::from(i).sin() + 0.3))
+        .collect();
+    let y: Vec<T> = x.iter().map(|v| *v * T::from_f64(1.7)).collect();
+    let window = [T::from_f64(0.75); 9];
+    let options = WelchOptions {
+        overlap: 3,
+        detrend: Detrend::Constant,
+        scaling: Scaling::Density,
+    };
+    let mut scratch = vec![T::ZERO; cross_spectrum_scratch_len::<T>(9).unwrap()];
+    let mut c = [T::ONE; 5];
+    coherence(&x, &y, T::ONE, &window, options, &mut c, &mut scratch).unwrap();
+    assert_eq!(c[0], T::ZERO);
+    assert!(c[1] > T::from_f64(0.9));
+    let mut h = [Complex::new(T::ONE, T::ONE); 5];
+    for run in [cross_spectrum::<T>, transfer_h1::<T>, transfer_h2::<T>] {
+        run(&x, &y, T::ONE, &window, options, &mut h, &mut scratch).unwrap();
+        assert_eq!(h[0], Complex::ZERO);
+        assert!(h[1].re.to_f64().abs() + h[1].im.to_f64().abs() > 0.0);
+    }
+}
+
+#[test]
+fn constant_detrending_removes_dc_for_a_constant_window() {
+    detrended_dc::<f64>();
+    detrended_dc::<f32>();
+}
