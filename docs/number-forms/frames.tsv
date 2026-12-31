@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+stft	yes	native	yes	rounded	yes		&[1.0, 3.0], &[1.0; 2], 2, &mut [Complex::ZERO; 2], &mut [Complex::ZERO; 4]	
+istft	yes	native	-	rounded	yes		&[Complex::new(4.0, 0.0), Complex::new(-2.0, 0.0)], &[1.0; 2], 2, &mut [0.0; 2], &mut [Complex::ZERO; 4]	uncertain: to do
+analytic_signal	yes	native	yes	rounded	yes		&[1.0, 0.0, -1.0, 0.0], &mut [Complex::ZERO; 4], &mut [Complex::ZERO; 8]	

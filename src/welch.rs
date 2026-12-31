@@ -665,3 +665,8 @@ pub fn welch_u<T: Float>(
     }
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/welch.rs"]
+mod forms;
+pub use forms::*;

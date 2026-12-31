@@ -469,3 +469,8 @@ pub fn dpss<T: Float>(
     }
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/taper.rs"]
+mod forms;
+pub use forms::*;

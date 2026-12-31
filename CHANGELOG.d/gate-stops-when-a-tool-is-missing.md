@@ -1,0 +1,1 @@
+- Gate: a missing tool stops it with `MISSING TOOL: name` and exit code 1. `require_tools` checks the whole list in the first seconds.

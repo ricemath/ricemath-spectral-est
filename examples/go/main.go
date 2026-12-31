@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	spectralest "ricemath.com/spectralest"
+	spectralest "ricemath.com/spectral-est"
 )
 
 func main() {

@@ -5,7 +5,30 @@
 set -euo pipefail
 export PATH="$HOME/.local/rlang/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; fi
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$PATH:$HOME/perl5/bin:$HOME/.local/go/bin:$HOME/go/bin"
 cd "$(dirname "$0")/.."
+export CARGO_NET_OFFLINE=true
+export RICEMATH_REPO_TESTS=1
+J="-j 2"
+
+# One check at the start: every program that a step needs. It names all missing tools at one time.
+require_tools() {
+  local missing="" t
+  for t in "$@"; do command -v "$t" >/dev/null 2>&1 || missing="$missing $t"; done
+  if [ -n "$missing" ]; then
+    for t in $missing; do echo "MISSING TOOL: $t"; done
+    return 1
+  fi
+}
+GATE_TOOLS="python3 cargo rustup gcc g++ ruff mypy R Rscript gfortran fpm cobc java javac jar node npm tsc eslint prettier
+  perl podchecker perlcritic perltidy prove dotnet octave-cli mkoctfile go gofumpt goimports staticcheck golangci-lint cc
+  clang-tidy cppcheck gnat gprbuild gnatformat gnatcheck gnatprove gprls x86_64-w64-mingw32-gcc wine
+  x86_64-w64-mingw32-objdump kotlinc php swift"
+# shellcheck disable=SC2086
+require_tools $GATE_TOOLS || exit 1
+if [ "${1:-}" = "--check-tools" ]; then exit 0; fi
+
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
 if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
@@ -17,9 +40,6 @@ if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
   fi
   unset SKYBUILD_REVIEW_BASE
 fi
-export CARGO_NET_OFFLINE=true
-export RICEMATH_REPO_TESTS=1
-J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
 
@@ -59,13 +79,13 @@ cargo fmt --all --check
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
-have() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed"; return 1; }; }
+have() { command -v "$1" >/dev/null 2>&1 || { echo "MISSING TOOL: $1"; exit 1; }; }
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "C lint: no C files"
 elif have gcc; then
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -88,7 +108,7 @@ if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown;
   cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-spectral-est-wasm
   cp target/wasm32-unknown-unknown/release/ricemath_spectral_est_wasm.wasm wasm/js/ricemath_spectral_est.wasm
 else
-  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed on this host"
+  echo "MISSING TOOL: rust target wasm32-unknown-unknown"; exit 1
 fi
 
 step "Python package: version, lint, types, tests (the C library is built above)"
@@ -96,7 +116,7 @@ cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 CARGO_VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
 grep -qx "version = \"$CARGO_VERSION\"" python/pyproject.toml
 if have ruff; then ruff check --config python/ruff.toml python; fi
-have mypy || { echo "gate: mypy is missing; install mypy"; exit 1; }
+have mypy
 mypy --config-file python/pyproject.toml python/pyrmathspectralest
 python3 -B -m unittest discover -s python/tests -t python
 
@@ -196,7 +216,7 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.spectral-est.mode=jar-only \
 
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
+if [ -z "$JS_FILES" ]; then echo "JavaScript lint: no JavaScript files"; fi
 for f in $JS_FILES; do if have node; then node --check "$f"; fi; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ] && have tsc; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python lint v1"
@@ -257,14 +277,13 @@ step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
 if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; then
   cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 else
-  echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
+  echo "MISSING TOOL: rust target thumbv7em-none-eabihf"; exit 1
 fi
 
-JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
-need() { command -v "$1" >/dev/null 2>&1 || { echo "FAILED: required tool $1 is missing"; exit 1; }; }
+need() { command -v "$1" >/dev/null 2>&1 || { echo "MISSING TOOL: $1"; exit 1; }; }
 
 step "Excel: functions.json matches the JSDoc"
-if [ -f excel/tools/addin.mjs ]; then need node; node excel/tools/addin.mjs functions-json --check; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
+if [ -f excel/tools/addin.mjs ]; then need node; node excel/tools/addin.mjs functions-json --check; else echo "Excel: no excel/tools/addin.mjs"; fi
 
 step "Excel: tsc --strict --noEmit"
 need tsc
@@ -278,14 +297,14 @@ fi
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 need eslint
 need prettier
-[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || { echo "FAILED: required tool typescript-eslint is missing"; exit 1; }
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || { echo "MISSING TOOL: typescript-eslint"; exit 1; }
 eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 prettier --config excel/package.json --check excel
 BAD_DISABLE=$(grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' | grep -vE 'eslint-disable(-next-line|-line)? [A-Za-z@/_-]+.* -- .+' || true)
 if [ -n "$BAD_DISABLE" ]; then echo "FAILED: eslint-disable needs a rule and ' -- <reason>':"; echo "$BAD_DISABLE"; exit 1; fi
 
 step "Excel: manifest check"
-if [ -f excel/manifest.xml ]; then need node; node excel/tools/addin.mjs check-manifest; else echo "SKIPPED: excel/manifest.xml does not exist yet"; fi
+if [ -f excel/manifest.xml ]; then need node; node excel/tools/addin.mjs check-manifest; else echo "Excel: no excel/manifest.xml"; fi
 
 step "Excel: custom functions under Node over the wasm module"
 need node
@@ -293,11 +312,11 @@ need node
 RICEMATH_SPECTRAL_EST_WASM="$PWD/wasm/js/ricemath_spectral_est.wasm" node --experimental-strip-types --test excel/tests/*.test.ts
 
 step "Excel: add-in build"
-if [ -f excel/tools/addin.mjs ]; then need tsc; node excel/tools/addin.mjs build target/excel/dist; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
+if [ -f excel/tools/addin.mjs ]; then need tsc; node excel/tools/addin.mjs build target/excel/dist; else echo "Excel: no excel/tools/addin.mjs"; fi
 
-PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort; }
-need_tool() { command -v "$1" >/dev/null 2>&1 || { echo "FAILED: missing tool $1"; exit 1; }; }
+need_tool() { command -v "$1" >/dev/null 2>&1 || { echo "MISSING TOOL: $1"; exit 1; }; }
 
 step "Perl: perl -c and podchecker (perl/)"
 need_tool perl
@@ -326,7 +345,7 @@ done
 
 step "Perl: tests under prove"
 for m in FFI::Platypus=2.00 Test2::V0; do
-  perl -M"$m" -e1 2>/dev/null || { echo "FAILED: missing Perl module ${m%%=*}"; exit 1; }
+  perl -M"$m" -e1 2>/dev/null || { echo "MISSING TOOL: Perl module ${m%%=*}"; exit 1; }
 done
 need_tool prove
 cargo build --offline --locked $J --release -p ricemath-spectral-est-capi
@@ -373,17 +392,16 @@ RICEMATH_SPECTRAL_EST_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave-cl
 step "JavaScript: build the wasm package with wasm/build-npm.sh, then run the Node tests of wasm/tests"
 need_tool node
 need_tool npm
-rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown || { echo "FAILED: rust target wasm32-unknown-unknown is not installed"; exit 1; }
+rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown || { echo "MISSING TOOL: rust target wasm32-unknown-unknown"; exit 1; }
 bash wasm/build-npm.sh
 node --test wasm/tests/package.mjs wasm/tests/lightcurve.mjs wasm/tests/cross.mjs
 cargo test --offline --locked $J -p ricemath-spectral-est-wasm
 
-export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 have_go() {
   if command -v go >/dev/null 2>&1; then return 0; fi
-  echo "SKIPPED: go is not installed; $1"
-  return 1
+  echo "MISSING TOOL: go ($1)"
+  exit 1
 }
 
 if have_go "Go build, vet and standard library check"; then
@@ -397,7 +415,7 @@ if have_go "gofumpt and goimports"; then
   step "Go: gofumpt -l and goimports -l print nothing"
   for tool in gofumpt goimports; do
     if ! command -v "$tool" >/dev/null 2>&1; then
-      echo "SKIPPED: $tool is not installed"
+      echo "MISSING TOOL: $tool"; exit 1
     else
       out=$("$tool" -l go)
       if [ -n "$out" ]; then
@@ -414,7 +432,7 @@ if have_go "staticcheck and golangci-lint"; then
   if command -v staticcheck >/dev/null 2>&1; then
     (cd go && staticcheck ./...)
   else
-    echo "SKIPPED: staticcheck is not installed"
+    echo "MISSING TOOL: staticcheck"; exit 1
   fi
   if command -v golangci-lint >/dev/null 2>&1; then
     # The default cache dir (~/.cache/golangci-lint) may be unwritable in a
@@ -428,7 +446,7 @@ if have_go "staticcheck and golangci-lint"; then
     fi
     (cd go && golangci-lint run ./...)
   else
-    echo "SKIPPED: golangci-lint is not installed"
+    echo "MISSING TOOL: golangci-lint"; exit 1
   fi
 fi
 
@@ -437,8 +455,7 @@ if have_go "Go tests"; then
   if command -v cc >/dev/null 2>&1; then
     (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
   else
-    echo "SKIPPED: cc is not installed; Go race detector and cgo package"
-    (cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
+    echo "MISSING TOOL: cc"; exit 1
   fi
 fi
 
@@ -452,11 +469,11 @@ if have_go "Go cross builds"; then
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
-require_tool() { command -v "$1" >/dev/null 2>&1 || { echo "FAILED: required tool $1 is not installed"; exit 1; }; }
+require_tool() { command -v "$1" >/dev/null 2>&1 || { echo "MISSING TOOL: $1"; exit 1; }; }
 for tool in gnat gprbuild gnatformat gnatcheck gnatprove; do require_tool "$tool"; done
 # AUnit is a GNAT project, not a program: gprls finds it on the project path.
 printf 'with "aunit"; project Aunit_Probe is end Aunit_Probe;\n' > target/aunit_probe.gpr 2>/dev/null || { mkdir -p target; printf 'with "aunit"; project Aunit_Probe is end Aunit_Probe;\n' > target/aunit_probe.gpr; }
-gprls -P target/aunit_probe.gpr >/dev/null 2>&1 || { echo "FAILED: required tool AUnit is not installed"; exit 1; }
+gprls -P target/aunit_probe.gpr >/dev/null 2>&1 || { echo "MISSING TOOL: AUnit"; exit 1; }
 
 export RICEMATH_ADA_BUILD="$PWD/target/ada"
 step "Ada: version equals Cargo.toml"
@@ -509,9 +526,9 @@ if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.
 step "XLL: tools and target"
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
-xll_require() { command -v "$1" >/dev/null 2>&1 || { echo "FAILED: required tool $1 is not installed (needed for the XLL steps)"; exit 1; }; }
+xll_require() { command -v "$1" >/dev/null 2>&1 || { echo "MISSING TOOL: $1"; exit 1; }; }
 for tool in "$XLL_CC" clang-tidy cppcheck wine; do xll_require "$tool"; done
-rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET" || { echo "FAILED: required rust target $XLL_TARGET is not installed (needed for the XLL steps)"; exit 1; }
+rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET" || { echo "MISSING TOOL: rust target $XLL_TARGET"; exit 1; }
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src"
 XLL_LIB="target/$XLL_TARGET/release/libricemath_spectral_est_capi.a"
 mkdir -p target/xll

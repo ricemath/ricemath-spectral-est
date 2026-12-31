@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+multitaper	yes	native	yes	rounded	yes		&[1.0, 2.0, 3.0, 5.0, 2.0, 4.0, 1.0, 3.0], 1.0, Tapers { half_bandwidth: 2.0, count: 3 }, &mut [0.0; 5], &mut [0.0; 512]	
+multitaper_adaptive	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 5.0, 2.0, 4.0, 1.0, 3.0], 1.0, Tapers { half_bandwidth: 2.0, count: 3 }, &mut [0.0; 5], &mut [0.0; 512]	uncertain: multitaper_u has the weighting Adaptive
+multitaper_f_test	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 5.0, 2.0, 4.0, 1.0, 3.0], 1.0, Tapers { half_bandwidth: 2.0, count: 3 }, &mut [0.0; 5], &mut [0.0; 512]	uncertain: to do

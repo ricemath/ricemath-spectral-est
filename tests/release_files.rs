@@ -66,7 +66,7 @@ fn go_has_licence_files_and_the_release_document_names_each_registry() {
     for name in ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"] {
         assert_eq!(read(&format!("go/{name}")), read(name), "{name}");
     }
-    assert!(read("go/go.mod").starts_with("module ricemath.com/spectralest\n"));
+    assert!(read("go/go.mod").starts_with("module ricemath.com/spectral-est\n"));
     let doc = read("docs/release-first.md");
     for want in [
         "## crates.io",

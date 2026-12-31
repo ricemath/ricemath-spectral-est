@@ -1,0 +1,1 @@
+- Gate: let the preflight tests find shell utilities when package tests restrict PATH. Check the GNATcheck tool folder. Run preflight before review steps.
