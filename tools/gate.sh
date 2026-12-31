@@ -5,6 +5,8 @@
 set -euo pipefail
 export PATH="$HOME/.local/rlang/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; fi
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$PATH:$HOME/perl5/bin:$HOME/.local/go/bin:$HOME/go/bin"
 cd "$(dirname "$0")/.."
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
@@ -277,7 +279,6 @@ else
   echo "MISSING TOOL: rust target thumbv7em-none-eabihf"; exit 1
 fi
 
-JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 need() { command -v "$1" >/dev/null 2>&1 || { echo "MISSING TOOL: $1"; exit 1; }; }
 
 step "Excel: functions.json matches the JSDoc"
@@ -312,7 +313,7 @@ RICEMATH_SPECTRAL_EST_WASM="$PWD/wasm/js/ricemath_spectral_est.wasm" node --expe
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then need tsc; node excel/tools/addin.mjs build target/excel/dist; else echo "Excel: no excel/tools/addin.mjs"; fi
 
-PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort; }
 need_tool() { command -v "$1" >/dev/null 2>&1 || { echo "MISSING TOOL: $1"; exit 1; }; }
 
@@ -395,7 +396,6 @@ bash wasm/build-npm.sh
 node --test wasm/tests/package.mjs wasm/tests/lightcurve.mjs wasm/tests/cross.mjs
 cargo test --offline --locked $J -p ricemath-spectral-est-wasm
 
-export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 have_go() {
   if command -v go >/dev/null 2>&1; then return 0; fi

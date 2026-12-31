@@ -31,7 +31,8 @@ fn gate_tools(script: &str) -> Vec<String> {
 #[cfg(test)]
 fn run(script: &Path, bin: &Path, home: &Path, js_tools: Option<&Path>) -> (Option<i32>, String) {
     let mut command = Command::new(find_tool("bash").expect("bash"));
-    command.arg(script)
+    command
+        .arg(script)
         .arg("--check-tools")
         .env_clear()
         .env("PATH", bin)
@@ -50,6 +51,7 @@ fn run(script: &Path, bin: &Path, home: &Path, js_tools: Option<&Path>) -> (Opti
 fn missing_tool_stops_the_gate_and_is_named() {
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.sh");
     if !script.is_file() {
+        assert_ne!(std::env::var("RICEMATH_REPO_TESTS").as_deref(), Ok("1"));
         println!("tools/gate.sh is not in this tree (crate file): test skipped");
         return;
     }
@@ -95,7 +97,9 @@ fn language_tool_paths_are_ready_before_preflight() {
     }
     for tool in &tools {
         let folder = match tool.as_str() {
-            "prettier" | "eslint" | "tsc" => tmp.join(".local/share/ricemath-js-tools/node_modules/.bin"),
+            "prettier" | "eslint" | "tsc" => {
+                tmp.join(".local/share/ricemath-js-tools/node_modules/.bin")
+            }
             "perlcritic" | "perltidy" => tmp.join("perl5/bin"),
             "gofumpt" | "goimports" | "staticcheck" | "golangci-lint" => tmp.join("go/bin"),
             "go" => tmp.join(".local/go/bin"),
