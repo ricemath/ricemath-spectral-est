@@ -60,7 +60,7 @@ mod tests {
 
     #[test]
     fn empty_items_keep_the_fixture_reader_rule() {
-        assert_eq!(list::<f64>("1,,2,").unwrap(), vec![1.0, 2.0]);
+        assert_eq!(list::<f64>("1,,2,").unwrap(), vec![f64::from(1), f64::from(2)]);
         assert!(list::<f64>("").unwrap().is_empty());
     }
 
