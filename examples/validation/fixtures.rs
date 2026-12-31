@@ -45,3 +45,24 @@ pub(super) fn list<T: FromStr>(text: &str) -> Result<Vec<T>, String> {
         .map(|item| item.parse().map_err(|_| format!("not a number: {item}")))
         .collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{list, rows};
+
+    #[test]
+    fn invalid_numbers_are_reported() {
+        assert_eq!(list::<f64>("1,invalid,2").unwrap_err(), "not a number: invalid");
+    }
+
+    #[test]
+    fn empty_items_keep_the_fixture_reader_rule() {
+        assert_eq!(list::<f64>("1,,2,").unwrap(), vec![1.0, 2.0]);
+        assert!(list::<f64>("").unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_missing_function_is_reported() {
+        assert!(rows("no_such_function").is_err());
+    }
+}
