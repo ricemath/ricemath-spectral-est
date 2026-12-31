@@ -9,4 +9,3 @@ of = "broken_power_law"
 ["correlation_interval_u"]
 kind = "same-as"
 of = "correlation_interval"
-
