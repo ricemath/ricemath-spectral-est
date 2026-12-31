@@ -1,7 +1,7 @@
 # Only shrinks; a new exception adds its line in the same change.
 src/float.rs 1
 src/spread.rs 2
-src/lightcurve.rs 4
+src/lightcurve.rs 2
 examples/validation_report.rs 2
 excel-xll/src/xll.c 1
 excel-xll/tests/harness.c 2

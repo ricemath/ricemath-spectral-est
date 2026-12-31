@@ -46,14 +46,14 @@ fn no_nan<T: Float>(function: &'static str, values: &[T]) -> Result<(), Error> {
     }
 }
 
-#[expect(clippy::cast_precision_loss, reason = "the length is far below 2^53")]
-fn len_f64(n: usize) -> f64 {
-    n as f64
+/// The `f64` nearest to `n`: the high word is exact, so the sum rounds once, as a cast does.
+fn count_f64(n: u64) -> f64 {
+    f64::from(u32::try_from(n >> 32).unwrap_or(u32::MAX)) * 4_294_967_296.0
+        + f64::from(u32::try_from(n & 0xFFFF_FFFF).unwrap_or(u32::MAX))
 }
 
-#[expect(clippy::cast_precision_loss, reason = "the count is far below 2^53")]
-fn count_f64(n: u64) -> f64 {
-    n as f64
+fn len_f64(n: usize) -> f64 {
+    count_f64(u64::try_from(n).unwrap_or(u64::MAX))
 }
 
 fn invalid(name: &'static str, reason: &'static str) -> Error {
