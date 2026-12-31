@@ -2,3 +2,5 @@ src/lightcurve.rs
 src/drw.rs
 go/lightcurve.go
 go/drw.go
+capi/src/number.rs
+capi/src/number_forms.rs

@@ -12,7 +12,7 @@ use ricemath_spectral_est::lightcurve::{
 };
 
 /// Copy `values` into a staged result buffer of exactly that length.
-fn put<T: Copy>(out: &mut [T], values: &[T], size: &'static str) -> Result<(), Failure> {
+pub(crate) fn put<T: Copy>(out: &mut [T], values: &[T], size: &'static str) -> Result<(), Failure> {
     if out.len() != values.len() {
         return Err(Failure::new(2, "out", size));
     }
