@@ -25,11 +25,11 @@ ABSENCE_RE = re.compile(
 
 def check_text(path: str, text: str) -> list[str]:
     """Return error lines if text claims a package is absent from a registry."""
-    errors: list[str] = []
-    for lineno, line in enumerate(text.splitlines(), 1):
-        if ABSENCE_RE.search(line):
-            errors.append(f"{path}:{lineno}: claims package is absent from registry")
-    return errors
+    return [
+        f"{path}:{lineno}: claims package is absent from registry"
+        for lineno, line in enumerate(text.splitlines(), 1)
+        if ABSENCE_RE.search(line)
+    ]
 
 
 def iter_user_pages(root: pathlib.Path) -> list[pathlib.Path]:
@@ -52,7 +52,7 @@ def iter_user_pages(root: pathlib.Path) -> list[pathlib.Path]:
 
 def main(argv: list[str]) -> int:
     """Run the install page check across all user pages."""
-    root = pathlib.Path(argv[1]) if len(argv) > 1 else pathlib.Path(".")
+    root = pathlib.Path(argv[1]) if len(argv) > 1 else pathlib.Path()
     errors: list[str] = []
     for page in iter_user_pages(root):
         rel = page.relative_to(root).as_posix()
