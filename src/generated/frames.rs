@@ -66,6 +66,14 @@ mod tests {
     }
 
     #[test]
+    fn istft_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(istft_ratio(&[Complex::new(4.0, 0.0), Complex::new(-2.0, 0.0)], &[1_i64, 1_i64], 2, &mut out_f64, &mut [Complex::ZERO; 4], &mut [0.0; 64]), super::super::istft(&[Complex::new(4.0, 0.0), Complex::new(-2.0, 0.0)], &[1.0, 1.0], 2, &mut out_f64, &mut [Complex::ZERO; 4]));
+        let big = istft_ratio(&[Complex::new(4.0, 0.0), Complex::new(-2.0, 0.0)], &[9_007_199_254_740_993_i64, 1_i64], 2, &mut out_f64, &mut [Complex::ZERO; 4], &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("window")));
+    }
+
+    #[test]
     fn analytic_signal_forms() {
         assert_eq!(analytic_signal_ratio(&[1_i64, 0_i64, -1_i64, 0_i64], &mut out, &mut [Complex::ZERO; 8], &mut [0.0; 64]), super::super::analytic_signal(&[1.0, 0.0, -1.0, 0.0], &mut out, &mut [Complex::ZERO; 8]));
         let big = analytic_signal_ratio(&[9_007_199_254_740_993_i64, 0_i64, -1_i64, 0_i64], &mut out, &mut [Complex::ZERO; 8], &mut [0.0; 64]);

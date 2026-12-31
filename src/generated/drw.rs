@@ -126,6 +126,27 @@ mod tests {
     use super::*;
 
     #[test]
+    fn drw_covariance_forms() {
+        assert_eq!(drw_covariance_ratio(1_i64, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }), super::super::drw_covariance(1.0, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }));
+        let big = drw_covariance_ratio(9_007_199_254_740_993_i64, DampedRandomWalk { std_dev: 1.0, tau: 2.0 });
+        assert_eq!(big.err(), Some(number::refused("lag")));
+    }
+
+    #[test]
+    fn drw_structure_function_forms() {
+        assert_eq!(drw_structure_function_ratio(1_i64, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }), super::super::drw_structure_function(1.0, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }));
+        let big = drw_structure_function_ratio(9_007_199_254_740_993_i64, DampedRandomWalk { std_dev: 1.0, tau: 2.0 });
+        assert_eq!(big.err(), Some(number::refused("lag")));
+    }
+
+    #[test]
+    fn drw_power_forms() {
+        assert_eq!(drw_power_ratio((1, 2), DampedRandomWalk { std_dev: 1.0, tau: 2.0 }), super::super::drw_power(0.5, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }));
+        let big = drw_power_ratio(9_007_199_254_740_993_i64, DampedRandomWalk { std_dev: 1.0, tau: 2.0 });
+        assert_eq!(big.err(), Some(number::refused("frequency")));
+    }
+
+    #[test]
     fn bending_power_law_forms() {
         assert_eq!(bending_power_law_ratio(1_i64, 3_i64, 1_i64, 0_i64, 2_i64), super::super::bending_power_law(1.0, 3.0, 1.0, 0.0, 2.0));
         let big = bending_power_law_ratio(9_007_199_254_740_993_i64, 3_i64, 1_i64, 0_i64, 2_i64);
@@ -137,5 +158,27 @@ mod tests {
         assert_eq!(broken_power_law_ratio(2_i64, 3_i64, 1_i64, 0_i64, 1_i64), super::super::broken_power_law(2.0, 3.0, 1.0, 0.0, 1.0));
         let big = broken_power_law_ratio(9_007_199_254_740_993_i64, 3_i64, 1_i64, 0_i64, 1_i64);
         assert_eq!(big.err(), Some(number::refused("frequency")));
+    }
+
+    #[test]
+    fn drw_log_likelihood_forms() {
+        assert_eq!(drw_log_likelihood_ratio(&[0_i64, 1_i64, 2_i64, 3_i64], &[(1, 1), (2, 1), (3, 2), (3, 1)], &[(1, 10), (1, 10), (1, 10), (1, 10)], 0_i64, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }, &mut [0.0; 64]), super::super::drw_log_likelihood(&[0.0, 1.0, 2.0, 3.0], &[1.0, 2.0, 1.5, 3.0], &[0.1, 0.1, 0.1, 0.1], 0.0, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }));
+        let big = drw_log_likelihood_ratio(&[9_007_199_254_740_993_i64, 1_i64, 2_i64, 3_i64], &[(1, 1), (2, 1), (3, 2), (3, 1)], &[(1, 10), (1, 10), (1, 10), (1, 10)], 0_i64, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn drw_fit_mean_forms() {
+        assert_eq!(drw_fit_mean_ratio(&[0_i64, 1_i64, 2_i64, 3_i64], &[(1, 1), (2, 1), (3, 2), (3, 1)], &[(1, 10), (1, 10), (1, 10), (1, 10)], DampedRandomWalk { std_dev: 1.0, tau: 2.0 }, &mut [0.0; 64]), super::super::drw_fit_mean(&[0.0, 1.0, 2.0, 3.0], &[1.0, 2.0, 1.5, 3.0], &[0.1, 0.1, 0.1, 0.1], DampedRandomWalk { std_dev: 1.0, tau: 2.0 }));
+        let big = drw_fit_mean_ratio(&[9_007_199_254_740_993_i64, 1_i64, 2_i64, 3_i64], &[(1, 1), (2, 1), (3, 2), (3, 1)], &[(1, 10), (1, 10), (1, 10), (1, 10)], DampedRandomWalk { std_dev: 1.0, tau: 2.0 }, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn drw_simulate_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 4], [0.0; 4]);
+        assert_eq!(drw_simulate_ratio(&[0_i64, 1_i64, 2_i64, 3_i64], &[(1, 10), (1, 10), (1, 10), (1, 10)], 0_i64, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }, 7, &mut out_f64, &mut [0.0; 64]), super::super::drw_simulate(&[0.0, 1.0, 2.0, 3.0], &[0.1, 0.1, 0.1, 0.1], 0.0, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }, 7, &mut out_f64));
+        let big = drw_simulate_ratio(&[9_007_199_254_740_993_i64, 1_i64, 2_i64, 3_i64], &[(1, 10), (1, 10), (1, 10), (1, 10)], 0_i64, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }, 7, &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("t")));
     }
 }

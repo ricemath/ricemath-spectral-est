@@ -50,6 +50,14 @@ mod tests {
     use super::*;
 
     #[test]
+    fn kaiser_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 8], [0.0; 8]);
+        assert_eq!(kaiser_ratio(5_i64, &mut out_f64), super::super::kaiser(5.0, &mut out_f64));
+        let big = kaiser_ratio(9_007_199_254_740_993_i64, &mut out_f64);
+        assert_eq!(big.err(), Some(number::refused("beta")));
+    }
+
+    #[test]
     fn coherent_gain_forms() {
         assert_eq!(coherent_gain_ratio(&[0_i64, 1_i64, 1_i64, 0_i64], &mut [0.0; 64]), super::super::coherent_gain(&[0.0, 1.0, 1.0, 0.0]));
         let big = coherent_gain_ratio(&[9_007_199_254_740_993_i64, 1_i64, 1_i64, 0_i64], &mut [0.0; 64]);
@@ -61,5 +69,15 @@ mod tests {
         assert_eq!(noise_bandwidth_ratio(&[1_i64, 1_i64, 1_i64, 1_i64], &mut [0.0; 64]), super::super::noise_bandwidth(&[1.0, 1.0, 1.0, 1.0]));
         let big = noise_bandwidth_ratio(&[9_007_199_254_740_993_i64, 1_i64, 1_i64, 1_i64], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("window")));
+    }
+
+    #[test]
+    fn dpss_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 16], [0.0; 16]);
+        let (mut ratios_f64, mut ratios_f32) = ([0.0; 2], [0.0; 2]);
+        let (mut work_f64, mut work_f32) = ([0.0; 512], [0.0; 512]);
+        assert_eq!(dpss_ratio(2_i64, 2, &mut out_f64, &mut ratios_f64, &mut work_f64), super::super::dpss(2.0, 2, &mut out_f64, &mut ratios_f64, &mut work_f64));
+        let big = dpss_ratio(9_007_199_254_740_993_i64, 2, &mut out_f64, &mut ratios_f64, &mut work_f64);
+        assert_eq!(big.err(), Some(number::refused("half_bandwidth")));
     }
 }

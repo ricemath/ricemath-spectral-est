@@ -1,2 +1,2 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-polar	yes	native	-	-	-			?
+polar	yes	native	-	-	-			uncertain: the variance is an input; ratio: the input is complex

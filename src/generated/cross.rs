@@ -112,4 +112,45 @@ pub fn transfer_h2_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn periodogram_forms() {
+        let (mut power_f64, mut power_f32) = ([0.0; 3], [0.0; 3]);
+        let (mut scratch_f64, mut scratch_f32) = ([0.0; 64], [0.0; 64]);
+        assert_eq!(periodogram_ratio(&[1_i64, 2_i64, 3_i64, 5_i64], 1_i64, &[1_i64, 1_i64, 1_i64, 1_i64], Scaling::Density, Detrend::None, &mut power_f64, &mut scratch_f64, &mut [0.0; 64]), super::super::periodogram(&[1.0, 2.0, 3.0, 5.0], 1.0, &[1.0, 1.0, 1.0, 1.0], Scaling::Density, Detrend::None, &mut power_f64, &mut scratch_f64));
+        let big = periodogram_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 5_i64], 1_i64, &[1_i64, 1_i64, 1_i64, 1_i64], Scaling::Density, Detrend::None, &mut power_f64, &mut scratch_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn cross_spectrum_forms() {
+        let (mut scratch_f64, mut scratch_f32) = ([0.0; 64], [0.0; 64]);
+        assert_eq!(cross_spectrum_ratio(&[1_i64, 2_i64, 3_i64, 5_i64, 2_i64, 4_i64, 1_i64, 3_i64], &[2_i64, 1_i64, 4_i64, 3_i64, 1_i64, 5_i64, 2_i64, 2_i64], 1_i64, &[1_i64, 1_i64, 1_i64, 1_i64], WelchOptions::default(), &mut [Complex::ZERO; 3], &mut scratch_f64, &mut [0.0; 64]), super::super::cross_spectrum(&[1.0, 2.0, 3.0, 5.0, 2.0, 4.0, 1.0, 3.0], &[2.0, 1.0, 4.0, 3.0, 1.0, 5.0, 2.0, 2.0], 1.0, &[1.0, 1.0, 1.0, 1.0], WelchOptions::default(), &mut [Complex::ZERO; 3], &mut scratch_f64));
+        let big = cross_spectrum_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 5_i64, 2_i64, 4_i64, 1_i64, 3_i64], &[2_i64, 1_i64, 4_i64, 3_i64, 1_i64, 5_i64, 2_i64, 2_i64], 1_i64, &[1_i64, 1_i64, 1_i64, 1_i64], WelchOptions::default(), &mut [Complex::ZERO; 3], &mut scratch_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn coherence_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 3], [0.0; 3]);
+        let (mut scratch_f64, mut scratch_f32) = ([0.0; 64], [0.0; 64]);
+        assert_eq!(coherence_ratio(&[1_i64, 2_i64, 3_i64, 5_i64, 2_i64, 4_i64, 1_i64, 3_i64], &[2_i64, 1_i64, 4_i64, 3_i64, 1_i64, 5_i64, 2_i64, 2_i64], 1_i64, &[1_i64, 1_i64, 1_i64, 1_i64], WelchOptions::default(), &mut out_f64, &mut scratch_f64, &mut [0.0; 64]), super::super::coherence(&[1.0, 2.0, 3.0, 5.0, 2.0, 4.0, 1.0, 3.0], &[2.0, 1.0, 4.0, 3.0, 1.0, 5.0, 2.0, 2.0], 1.0, &[1.0, 1.0, 1.0, 1.0], WelchOptions::default(), &mut out_f64, &mut scratch_f64));
+        let big = coherence_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 5_i64, 2_i64, 4_i64, 1_i64, 3_i64], &[2_i64, 1_i64, 4_i64, 3_i64, 1_i64, 5_i64, 2_i64, 2_i64], 1_i64, &[1_i64, 1_i64, 1_i64, 1_i64], WelchOptions::default(), &mut out_f64, &mut scratch_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn transfer_h1_forms() {
+        let (mut scratch_f64, mut scratch_f32) = ([0.0; 64], [0.0; 64]);
+        assert_eq!(transfer_h1_ratio(&[1_i64, 2_i64, 3_i64, 5_i64, 2_i64, 4_i64, 1_i64, 3_i64], &[2_i64, 1_i64, 4_i64, 3_i64, 1_i64, 5_i64, 2_i64, 2_i64], 1_i64, &[1_i64, 1_i64, 1_i64, 1_i64], WelchOptions::default(), &mut [Complex::ZERO; 3], &mut scratch_f64, &mut [0.0; 64]), super::super::transfer_h1(&[1.0, 2.0, 3.0, 5.0, 2.0, 4.0, 1.0, 3.0], &[2.0, 1.0, 4.0, 3.0, 1.0, 5.0, 2.0, 2.0], 1.0, &[1.0, 1.0, 1.0, 1.0], WelchOptions::default(), &mut [Complex::ZERO; 3], &mut scratch_f64));
+        let big = transfer_h1_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 5_i64, 2_i64, 4_i64, 1_i64, 3_i64], &[2_i64, 1_i64, 4_i64, 3_i64, 1_i64, 5_i64, 2_i64, 2_i64], 1_i64, &[1_i64, 1_i64, 1_i64, 1_i64], WelchOptions::default(), &mut [Complex::ZERO; 3], &mut scratch_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn transfer_h2_forms() {
+        let (mut scratch_f64, mut scratch_f32) = ([0.0; 64], [0.0; 64]);
+        assert_eq!(transfer_h2_ratio(&[1_i64, 2_i64, 3_i64, 5_i64, 2_i64, 4_i64, 1_i64, 3_i64], &[2_i64, 1_i64, 4_i64, 3_i64, 1_i64, 5_i64, 2_i64, 2_i64], 1_i64, &[1_i64, 1_i64, 1_i64, 1_i64], WelchOptions::default(), &mut [Complex::ZERO; 3], &mut scratch_f64, &mut [0.0; 64]), super::super::transfer_h2(&[1.0, 2.0, 3.0, 5.0, 2.0, 4.0, 1.0, 3.0], &[2.0, 1.0, 4.0, 3.0, 1.0, 5.0, 2.0, 2.0], 1.0, &[1.0, 1.0, 1.0, 1.0], WelchOptions::default(), &mut [Complex::ZERO; 3], &mut scratch_f64));
+        let big = transfer_h2_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 5_i64, 2_i64, 4_i64, 1_i64, 3_i64], &[2_i64, 1_i64, 4_i64, 3_i64, 1_i64, 5_i64, 2_i64, 2_i64], 1_i64, &[1_i64, 1_i64, 1_i64, 1_i64], WelchOptions::default(), &mut [Complex::ZERO; 3], &mut scratch_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
 }

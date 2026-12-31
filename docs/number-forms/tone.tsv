@@ -1,3 +1,3 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-tone_frequency	yes	native	yes	-	-			?
-naff	yes	native	-	-	-			?
+tone_frequency	yes	native	yes	-	-			ratio: the input is complex
+naff	yes	native	-	-	-			uncertain: to do; ratio: the input is complex
