@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+kaiser	yes	native	-	rounded	yes		?	?
+coherent_gain	yes	native	-	rounded	yes		&[0.0, 1.0, 1.0, 0.0]	?
+noise_bandwidth	yes	native	-	rounded	yes		&[1.0; 4]	?
+dpss	yes	native	-	rounded	yes		?	?

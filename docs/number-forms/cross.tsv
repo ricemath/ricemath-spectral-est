@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+cross_spectrum_scratch_len	-	native	-	-	-			no real number
+periodogram	yes	native	-	rounded	yes		?	?
+cross_spectrum	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
+coherence	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
+transfer_h1	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
+transfer_h2	yes	native	-	rounded	yes		?	uncertain: the result is not a real number

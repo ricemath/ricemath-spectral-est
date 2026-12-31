@@ -842,3 +842,8 @@ pub fn false_alarm_probability<T: Float>(
     let b = (real(samples) - real(used)) / 2.0;
     finite(inc_beta(1.0 - p, b, a))
 }
+
+#[rustfmt::skip]
+#[path = "generated/uneven.rs"]
+mod forms;
+pub use forms::*;

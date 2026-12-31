@@ -435,3 +435,8 @@ pub fn transfer_h2<T: Float>(
     }
     Ok(s.count)
 }
+
+#[rustfmt::skip]
+#[path = "generated/cross.rs"]
+mod forms;
+pub use forms::*;

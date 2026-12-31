@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+structure_function	yes	native	-	rounded	yes		?	?
+interpolated_cross_correlation	yes	native	-	rounded	yes		?	?
+discrete_correlation	yes	native	-	rounded	yes		?	?
+excess_variance	yes	native	-	rounded	yes		&[1.0f64, 3.0, 2.0, 4.0], &[0.1]	?
+correlation_interval	yes	native	-	rounded	yes		0.0f64, 11	?

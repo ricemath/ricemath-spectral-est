@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+drw_covariance	yes	native	yes	rounded	yes		?	
+drw_structure_function	yes	native	yes	rounded	yes		?	
+drw_power	yes	native	yes	rounded	yes		?	
+bending_power_law	yes	native	-	rounded	yes		1.0f64, 3.0, 1.0, 0.0, 2.0	?
+broken_power_law	yes	native	-	rounded	yes		2.0f64, 3.0, 1.0, 0.0, 1.0	?
+drw_log_likelihood	yes	native	-	rounded	yes		?	?
+drw_fit_mean	yes	native	-	rounded	yes		?	?
+drw_simulate	yes	native	-	rounded	yes		?	?

@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+multitaper	yes	native	yes	rounded	yes		?	
+multitaper_adaptive	yes	native	-	rounded	yes		?	?
+multitaper_f_test	yes	native	-	rounded	yes		?	?

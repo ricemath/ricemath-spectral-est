@@ -726,3 +726,8 @@ pub fn correlation_interval<T: Float>(r: T, pairs: usize) -> Result<CorrelationI
         upper_error: T::from_f64((libm::tanh(zbar + sz) - r).abs()),
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/lightcurve.rs"]
+mod forms;
+pub use forms::*;

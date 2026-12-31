@@ -840,3 +840,8 @@ pub fn drw_simulate<T: Float>(
     }
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/drw.rs"]
+mod forms;
+pub use forms::*;

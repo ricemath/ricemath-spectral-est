@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+lomb_scargle	yes	native	yes	rounded	yes		?	
+fast_scratch_len	-	-	-	-	-			no real number
+lomb_scargle_fast	yes	native	-	rounded	yes		?	?
+false_alarm_probability	yes	native	-	rounded	yes		?	?
