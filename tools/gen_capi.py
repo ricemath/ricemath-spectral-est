@@ -276,7 +276,7 @@ def rejection_tests(name: str, alias: str, scalars: list[str], form: str) -> lis
     bad = (
         ["Ratio { num: 1, den: 0 }", "Ratio { num: 9_007_199_254_740_993, den: 1 }"]
         if form == "ratio"
-        else ["9_007_199_254_740_993"]
+        else ["9_007_199_254_740_993", "-9_007_199_254_740_993"]
     )
     lines = []
     for field in scalars:
@@ -317,7 +317,18 @@ def example_test(
                 "    }",
             ]
     scalars = list(inputs)
-    return [*lines, *rejection_tests(name, alias, scalars, form), "}"]
+    if form == "f32":
+        return [*lines, "}"]
+    helper = f"check_{name}_{form}"
+    return [
+        *lines,
+        f"    {helper}(a);",
+        "}",
+        "#[cfg(test)]",
+        f"fn {helper}(a: {alias}) {{",
+        *rejection_tests(name, alias, scalars, form),
+        "}",
+    ]
 
 
 def example_tests() -> str:

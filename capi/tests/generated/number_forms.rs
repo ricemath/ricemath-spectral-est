@@ -40,6 +40,10 @@ fn kaiser_ratio_example() {
     for (got, want) in out.iter().zip(out_plain) {
         assert!((*got - want).abs() <= 1e-5 * want.abs().max(1.0));
     }
+    check_kaiser_ratio(a);
+}
+#[cfg(test)]
+fn check_kaiser_ratio(a: KaiserArgsRatio) {
     for bad in [
         Ratio { num: 1, den: 0 },
         Ratio {
@@ -70,7 +74,11 @@ fn kaiser_i64_example() {
     for (got, want) in out.iter().zip(out_plain) {
         assert!((*got - want).abs() <= 1e-5 * want.abs().max(1.0));
     }
-    for bad in [9_007_199_254_740_993] {
+    check_kaiser_i64(a);
+}
+#[cfg(test)]
+fn check_kaiser_i64(a: KaiserArgsI64) {
+    for bad in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let invalid = KaiserArgsI64 { beta: bad, ..a };
         assert_eq!(call(rm_spectralest_kaiser_i64, invalid), 1);
     }
@@ -148,6 +156,10 @@ fn dpss_ratio_example() {
     for (got, want) in ratios.iter().zip(ratios_plain) {
         assert!((*got - want).abs() <= 1e-5 * want.abs().max(1.0));
     }
+    check_dpss_ratio(a);
+}
+#[cfg(test)]
+fn check_dpss_ratio(a: DpssArgsRatio) {
     for bad in [
         Ratio { num: 1, den: 0 },
         Ratio {
@@ -198,7 +210,11 @@ fn dpss_i64_example() {
     for (got, want) in ratios.iter().zip(ratios_plain) {
         assert!((*got - want).abs() <= 1e-5 * want.abs().max(1.0));
     }
-    for bad in [9_007_199_254_740_993] {
+    check_dpss_i64(a);
+}
+#[cfg(test)]
+fn check_dpss_i64(a: DpssArgsI64) {
+    for bad in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let invalid = DpssArgsI64 {
             half_bandwidth: bad,
             ..a
@@ -257,6 +273,10 @@ fn false_alarm_probability_ratio_example() {
     for (got, want) in result.iter().zip(result_plain) {
         assert!((*got - want).abs() <= 1e-5 * want.abs().max(1.0));
     }
+    check_false_alarm_probability_ratio(a);
+}
+#[cfg(test)]
+fn check_false_alarm_probability_ratio(a: FalseAlarmProbabilityArgsRatio) {
     for bad in [
         Ratio { num: 1, den: 0 },
         Ratio {
@@ -296,7 +316,11 @@ fn false_alarm_probability_i64_example() {
     for (got, want) in result.iter().zip(result_plain) {
         assert!((*got - want).abs() <= 1e-5 * want.abs().max(1.0));
     }
-    for bad in [9_007_199_254_740_993] {
+    check_false_alarm_probability_i64(a);
+}
+#[cfg(test)]
+fn check_false_alarm_probability_i64(a: FalseAlarmProbabilityArgsI64) {
+    for bad in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let invalid = FalseAlarmProbabilityArgsI64 { power: bad, ..a };
         assert_eq!(call(rm_spectralest_false_alarm_probability_i64, invalid), 1);
     }
@@ -344,6 +368,10 @@ fn correlation_interval_ratio_example() {
     for (got, want) in out.iter().zip(out_plain) {
         assert!((*got - want).abs() <= 1e-5 * want.abs().max(1.0));
     }
+    check_correlation_interval_ratio(a);
+}
+#[cfg(test)]
+fn check_correlation_interval_ratio(a: CorrelationIntervalArgsRatio) {
     for bad in [
         Ratio { num: 1, den: 0 },
         Ratio {
@@ -376,7 +404,11 @@ fn correlation_interval_i64_example() {
     for (got, want) in out.iter().zip(out_plain) {
         assert!((*got - want).abs() <= 1e-5 * want.abs().max(1.0));
     }
-    for bad in [9_007_199_254_740_993] {
+    check_correlation_interval_i64(a);
+}
+#[cfg(test)]
+fn check_correlation_interval_i64(a: CorrelationIntervalArgsI64) {
+    for bad in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let invalid = CorrelationIntervalArgsI64 { r: bad, ..a };
         assert_eq!(call(rm_spectralest_correlation_interval_i64, invalid), 1);
     }
@@ -428,6 +460,10 @@ fn drw_covariance_ratio_example() {
     for (got, want) in out.iter().zip(out_plain) {
         assert!((*got - want).abs() <= 1e-5 * want.abs().max(1.0));
     }
+    check_drw_covariance_ratio(a);
+}
+#[cfg(test)]
+fn check_drw_covariance_ratio(a: DrwCovarianceArgsRatio) {
     for bad in [
         Ratio { num: 1, den: 0 },
         Ratio {
@@ -482,15 +518,19 @@ fn drw_covariance_i64_example() {
     for (got, want) in out.iter().zip(out_plain) {
         assert!((*got - want).abs() <= 1e-5 * want.abs().max(1.0));
     }
-    for bad in [9_007_199_254_740_993] {
+    check_drw_covariance_i64(a);
+}
+#[cfg(test)]
+fn check_drw_covariance_i64(a: DrwCovarianceArgsI64) {
+    for bad in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let invalid = DrwCovarianceArgsI64 { x: bad, ..a };
         assert_eq!(call(rm_spectralest_drw_covariance_i64, invalid), 1);
     }
-    for bad in [9_007_199_254_740_993] {
+    for bad in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let invalid = DrwCovarianceArgsI64 { std_dev: bad, ..a };
         assert_eq!(call(rm_spectralest_drw_covariance_i64, invalid), 1);
     }
-    for bad in [9_007_199_254_740_993] {
+    for bad in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let invalid = DrwCovarianceArgsI64 { tau: bad, ..a };
         assert_eq!(call(rm_spectralest_drw_covariance_i64, invalid), 1);
     }
@@ -542,6 +582,10 @@ fn drw_structure_function_ratio_example() {
     for (got, want) in out.iter().zip(out_plain) {
         assert!((*got - want).abs() <= 1e-5 * want.abs().max(1.0));
     }
+    check_drw_structure_function_ratio(a);
+}
+#[cfg(test)]
+fn check_drw_structure_function_ratio(a: DrwStructureFunctionArgsRatio) {
     for bad in [
         Ratio { num: 1, den: 0 },
         Ratio {
@@ -605,15 +649,19 @@ fn drw_structure_function_i64_example() {
     for (got, want) in out.iter().zip(out_plain) {
         assert!((*got - want).abs() <= 1e-5 * want.abs().max(1.0));
     }
-    for bad in [9_007_199_254_740_993] {
+    check_drw_structure_function_i64(a);
+}
+#[cfg(test)]
+fn check_drw_structure_function_i64(a: DrwStructureFunctionArgsI64) {
+    for bad in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let invalid = DrwStructureFunctionArgsI64 { x: bad, ..a };
         assert_eq!(call(rm_spectralest_drw_structure_function_i64, invalid), 1);
     }
-    for bad in [9_007_199_254_740_993] {
+    for bad in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let invalid = DrwStructureFunctionArgsI64 { std_dev: bad, ..a };
         assert_eq!(call(rm_spectralest_drw_structure_function_i64, invalid), 1);
     }
-    for bad in [9_007_199_254_740_993] {
+    for bad in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let invalid = DrwStructureFunctionArgsI64 { tau: bad, ..a };
         assert_eq!(call(rm_spectralest_drw_structure_function_i64, invalid), 1);
     }
@@ -665,6 +713,10 @@ fn drw_power_ratio_example() {
     for (got, want) in out.iter().zip(out_plain) {
         assert!((*got - want).abs() <= 1e-5 * want.abs().max(1.0));
     }
+    check_drw_power_ratio(a);
+}
+#[cfg(test)]
+fn check_drw_power_ratio(a: DrwPowerArgsRatio) {
     for bad in [
         Ratio { num: 1, den: 0 },
         Ratio {
@@ -719,15 +771,19 @@ fn drw_power_i64_example() {
     for (got, want) in out.iter().zip(out_plain) {
         assert!((*got - want).abs() <= 1e-5 * want.abs().max(1.0));
     }
-    for bad in [9_007_199_254_740_993] {
+    check_drw_power_i64(a);
+}
+#[cfg(test)]
+fn check_drw_power_i64(a: DrwPowerArgsI64) {
+    for bad in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let invalid = DrwPowerArgsI64 { x: bad, ..a };
         assert_eq!(call(rm_spectralest_drw_power_i64, invalid), 1);
     }
-    for bad in [9_007_199_254_740_993] {
+    for bad in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let invalid = DrwPowerArgsI64 { std_dev: bad, ..a };
         assert_eq!(call(rm_spectralest_drw_power_i64, invalid), 1);
     }
-    for bad in [9_007_199_254_740_993] {
+    for bad in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let invalid = DrwPowerArgsI64 { tau: bad, ..a };
         assert_eq!(call(rm_spectralest_drw_power_i64, invalid), 1);
     }
@@ -787,6 +843,10 @@ fn bending_power_law_ratio_example() {
     for (got, want) in out.iter().zip(out_plain) {
         assert!((*got - want).abs() <= 1e-5 * want.abs().max(1.0));
     }
+    check_bending_power_law_ratio(a);
+}
+#[cfg(test)]
+fn check_bending_power_law_ratio(a: BendingPowerLawArgsRatio) {
     for bad in [
         Ratio { num: 1, den: 0 },
         Ratio {
@@ -880,35 +940,39 @@ fn bending_power_law_i64_example() {
     for (got, want) in out.iter().zip(out_plain) {
         assert!((*got - want).abs() <= 1e-5 * want.abs().max(1.0));
     }
-    for bad in [9_007_199_254_740_993] {
+    check_bending_power_law_i64(a);
+}
+#[cfg(test)]
+fn check_bending_power_law_i64(a: BendingPowerLawArgsI64) {
+    for bad in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let invalid = BendingPowerLawArgsI64 {
             frequency: bad,
             ..a
         };
         assert_eq!(call(rm_spectralest_bending_power_law_i64, invalid), 1);
     }
-    for bad in [9_007_199_254_740_993] {
+    for bad in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let invalid = BendingPowerLawArgsI64 {
             amplitude: bad,
             ..a
         };
         assert_eq!(call(rm_spectralest_bending_power_law_i64, invalid), 1);
     }
-    for bad in [9_007_199_254_740_993] {
+    for bad in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let invalid = BendingPowerLawArgsI64 {
             knee_frequency: bad,
             ..a
         };
         assert_eq!(call(rm_spectralest_bending_power_law_i64, invalid), 1);
     }
-    for bad in [9_007_199_254_740_993] {
+    for bad in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let invalid = BendingPowerLawArgsI64 {
             slope_low: bad,
             ..a
         };
         assert_eq!(call(rm_spectralest_bending_power_law_i64, invalid), 1);
     }
-    for bad in [9_007_199_254_740_993] {
+    for bad in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let invalid = BendingPowerLawArgsI64 {
             slope_high: bad,
             ..a
@@ -971,6 +1035,10 @@ fn broken_power_law_ratio_example() {
     for (got, want) in out.iter().zip(out_plain) {
         assert!((*got - want).abs() <= 1e-5 * want.abs().max(1.0));
     }
+    check_broken_power_law_ratio(a);
+}
+#[cfg(test)]
+fn check_broken_power_law_ratio(a: BrokenPowerLawArgsRatio) {
     for bad in [
         Ratio { num: 1, den: 0 },
         Ratio {
@@ -1064,35 +1132,39 @@ fn broken_power_law_i64_example() {
     for (got, want) in out.iter().zip(out_plain) {
         assert!((*got - want).abs() <= 1e-5 * want.abs().max(1.0));
     }
-    for bad in [9_007_199_254_740_993] {
+    check_broken_power_law_i64(a);
+}
+#[cfg(test)]
+fn check_broken_power_law_i64(a: BrokenPowerLawArgsI64) {
+    for bad in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let invalid = BrokenPowerLawArgsI64 {
             frequency: bad,
             ..a
         };
         assert_eq!(call(rm_spectralest_broken_power_law_i64, invalid), 1);
     }
-    for bad in [9_007_199_254_740_993] {
+    for bad in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let invalid = BrokenPowerLawArgsI64 {
             amplitude: bad,
             ..a
         };
         assert_eq!(call(rm_spectralest_broken_power_law_i64, invalid), 1);
     }
-    for bad in [9_007_199_254_740_993] {
+    for bad in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let invalid = BrokenPowerLawArgsI64 {
             knee_frequency: bad,
             ..a
         };
         assert_eq!(call(rm_spectralest_broken_power_law_i64, invalid), 1);
     }
-    for bad in [9_007_199_254_740_993] {
+    for bad in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let invalid = BrokenPowerLawArgsI64 {
             slope_low: bad,
             ..a
         };
         assert_eq!(call(rm_spectralest_broken_power_law_i64, invalid), 1);
     }
-    for bad in [9_007_199_254_740_993] {
+    for bad in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let invalid = BrokenPowerLawArgsI64 {
             slope_high: bad,
             ..a
