@@ -18,11 +18,21 @@ const CASES: [(Plain, Batch); 3] = [
 ];
 
 fn walk() -> DampedRandomWalk<f64> {
-    DampedRandomWalk { std_dev: 1.5, tau: 7.0 }
+    DampedRandomWalk {
+        std_dev: 1.5,
+        tau: 7.0,
+    }
 }
 
 fn input(n: usize) -> Vec<f64> {
-    (0..n).map(|i| 0.013 * (i as f64) + 0.001).collect()
+    let mut v = 0.001;
+    (0..n)
+        .map(|_| {
+            let x = v;
+            v += 0.013;
+            x
+        })
+        .collect()
 }
 
 #[test]
@@ -83,9 +93,16 @@ fn length_error() {
         let mut out = vec![0.0; 4];
         assert!(matches!(
             batch(&x, walk(), &mut out),
-            Err(Error::Length { expected: 5, found: 4, .. })
+            Err(Error::Length {
+                expected: 5,
+                found: 4,
+                ..
+            })
         ));
         let mut out = vec![0.0; 6];
-        assert!(matches!(batch(&x, walk(), &mut out), Err(Error::Length { .. })));
+        assert!(matches!(
+            batch(&x, walk(), &mut out),
+            Err(Error::Length { .. })
+        ));
     }
 }
