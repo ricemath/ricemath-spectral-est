@@ -734,6 +734,7 @@ pub fn correlation_interval<T: Float>(r: T, pairs: usize) -> Result<CorrelationI
 ///
 /// Precision: slopes use checked central differences in `f64`. The value fields
 /// have the same bits as the plain function. This is a local approximation.
+/// For `f32`, input rounding is retained and the standard deviation is rounded to `f32`.
 ///
 /// # Errors
 /// Returns the plain input error, or `Error::InvalidInput` for `uncertainty`

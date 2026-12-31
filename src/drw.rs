@@ -523,6 +523,7 @@ pub fn broken_power_law<T: Float>(
 ///
 /// Precision: slopes use checked central differences in `f64`. The value has
 /// the same bits as the plain function. This is a local approximation.
+/// For `f32`, input rounding is retained and the standard deviation is rounded to `f32`.
 ///
 /// # Errors
 /// Returns the plain input error, or `Error::InvalidInput` for `uncertainty`
@@ -591,6 +592,7 @@ pub fn bending_power_law_u<T: Float + MeasuredFloat>(
 ///
 /// Precision: slopes use checked central differences in `f64`. The value has
 /// the same bits as the plain function. This is a local approximation.
+/// For `f32`, input rounding is retained and the standard deviation is rounded to `f32`.
 ///
 /// # Errors
 /// Returns the plain input error, or `Error::InvalidInput` for `uncertainty`
