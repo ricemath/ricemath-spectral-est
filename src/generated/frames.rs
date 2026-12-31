@@ -67,7 +67,7 @@ mod tests {
 
     #[test]
     fn istft_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        let mut out_f64 = [0.0; 2];
         assert_eq!(istft_ratio(&[Complex::new(4.0, 0.0), Complex::new(-2.0, 0.0)], &[1_i64, 1_i64], 2, &mut out_f64, &mut [Complex::ZERO; 4], &mut [0.0; 64]), super::super::istft(&[Complex::new(4.0, 0.0), Complex::new(-2.0, 0.0)], &[1.0, 1.0], 2, &mut out_f64, &mut [Complex::ZERO; 4]));
         let big = istft_ratio(&[Complex::new(4.0, 0.0), Complex::new(-2.0, 0.0)], &[9_007_199_254_740_993_i64, 1_i64], 2, &mut out_f64, &mut [Complex::ZERO; 4], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("window")));

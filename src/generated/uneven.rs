@@ -65,7 +65,7 @@ mod tests {
 
     #[test]
     fn lomb_scargle_forms() {
-        let (mut power_f64, mut power_f32) = ([0.0; 2], [0.0; 2]);
+        let mut power_f64 = [0.0; 2];
         assert_eq!(lomb_scargle_ratio(&[0_i64, 1_i64, 2_i64, 3_i64], &[(1, 1), (2, 1), (3, 2), (3, 1)], &[(1, 10)], &[(1, 2), (13, 10)], LombScargle { terms: 1, fit_mean: true }, &mut power_f64, &mut [0.0; 64]), super::super::lomb_scargle(&[0.0, 1.0, 2.0, 3.0], &[1.0, 2.0, 1.5, 3.0], &[0.1], &[0.5, 1.3], LombScargle { terms: 1, fit_mean: true }, &mut power_f64));
         let big = lomb_scargle_ratio(&[9_007_199_254_740_993_i64, 1_i64, 2_i64, 3_i64], &[(1, 1), (2, 1), (3, 2), (3, 1)], &[(1, 10)], &[(1, 2), (13, 10)], LombScargle { terms: 1, fit_mean: true }, &mut power_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("t")));
@@ -73,8 +73,8 @@ mod tests {
 
     #[test]
     fn lomb_scargle_fast_forms() {
-        let (mut power_f64, mut power_f32) = ([0.0; 4], [0.0; 4]);
-        let (mut scratch_f64, mut scratch_f32) = ([0.0; 512], [0.0; 512]);
+        let mut power_f64 = [0.0; 4];
+        let mut scratch_f64 = [0.0; 512];
         assert_eq!(lomb_scargle_fast_ratio(&[(0, 1), (7, 10), (19, 10), (13, 5), (19, 5), (22, 5), (53, 10), (61, 10)], &[(1, 1), (2, 1), (3, 2), (3, 1), (2, 1), (1, 1), (5, 2), (3, 2)], &[(1, 10)], &[(1, 10), (1, 5), (3, 10), (2, 5)], LombScargle { terms: 1, fit_mean: true }, &mut power_f64, &mut scratch_f64, &mut [0.0; 64]), super::super::lomb_scargle_fast(&[0.0, 0.7, 1.9, 2.6, 3.8, 4.4, 5.3, 6.1], &[1.0, 2.0, 1.5, 3.0, 2.0, 1.0, 2.5, 1.5], &[0.1], &[0.1, 0.2, 0.3, 0.4], LombScargle { terms: 1, fit_mean: true }, &mut power_f64, &mut scratch_f64));
     }
 

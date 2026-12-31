@@ -61,8 +61,8 @@ mod tests {
 
     #[test]
     fn multitaper_forms() {
-        let (mut power_f64, mut power_f32) = ([0.0; 5], [0.0; 5]);
-        let (mut scratch_f64, mut scratch_f32) = ([0.0; 512], [0.0; 512]);
+        let mut power_f64 = [0.0; 5];
+        let mut scratch_f64 = [0.0; 512];
         assert_eq!(multitaper_ratio(&[1_i64, 2_i64, 3_i64, 5_i64, 2_i64, 4_i64, 1_i64, 3_i64], 1_i64, Tapers { half_bandwidth: 2.0, count: 3 }, &mut power_f64, &mut scratch_f64, &mut [0.0; 64]), super::super::multitaper(&[1.0, 2.0, 3.0, 5.0, 2.0, 4.0, 1.0, 3.0], 1.0, Tapers { half_bandwidth: 2.0, count: 3 }, &mut power_f64, &mut scratch_f64));
         let big = multitaper_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 5_i64, 2_i64, 4_i64, 1_i64, 3_i64], 1_i64, Tapers { half_bandwidth: 2.0, count: 3 }, &mut power_f64, &mut scratch_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
@@ -70,8 +70,8 @@ mod tests {
 
     #[test]
     fn multitaper_adaptive_forms() {
-        let (mut power_f64, mut power_f32) = ([0.0; 5], [0.0; 5]);
-        let (mut scratch_f64, mut scratch_f32) = ([0.0; 512], [0.0; 512]);
+        let mut power_f64 = [0.0; 5];
+        let mut scratch_f64 = [0.0; 512];
         assert_eq!(multitaper_adaptive_ratio(&[1_i64, 2_i64, 3_i64, 5_i64, 2_i64, 4_i64, 1_i64, 3_i64], 1_i64, Tapers { half_bandwidth: 2.0, count: 3 }, &mut power_f64, &mut scratch_f64, &mut [0.0; 64]), super::super::multitaper_adaptive(&[1.0, 2.0, 3.0, 5.0, 2.0, 4.0, 1.0, 3.0], 1.0, Tapers { half_bandwidth: 2.0, count: 3 }, &mut power_f64, &mut scratch_f64));
         let big = multitaper_adaptive_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 5_i64, 2_i64, 4_i64, 1_i64, 3_i64], 1_i64, Tapers { half_bandwidth: 2.0, count: 3 }, &mut power_f64, &mut scratch_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
@@ -79,8 +79,8 @@ mod tests {
 
     #[test]
     fn multitaper_f_test_forms() {
-        let (mut f_f64, mut f_f32) = ([0.0; 5], [0.0; 5]);
-        let (mut scratch_f64, mut scratch_f32) = ([0.0; 512], [0.0; 512]);
+        let mut f_f64 = [0.0; 5];
+        let mut scratch_f64 = [0.0; 512];
         assert_eq!(multitaper_f_test_ratio(&[1_i64, 2_i64, 3_i64, 5_i64, 2_i64, 4_i64, 1_i64, 3_i64], 1_i64, Tapers { half_bandwidth: 2.0, count: 3 }, &mut f_f64, &mut scratch_f64, &mut [0.0; 64]), super::super::multitaper_f_test(&[1.0, 2.0, 3.0, 5.0, 2.0, 4.0, 1.0, 3.0], 1.0, Tapers { half_bandwidth: 2.0, count: 3 }, &mut f_f64, &mut scratch_f64));
         let big = multitaper_f_test_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 5_i64, 2_i64, 4_i64, 1_i64, 3_i64], 1_i64, Tapers { half_bandwidth: 2.0, count: 3 }, &mut f_f64, &mut scratch_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("x")));

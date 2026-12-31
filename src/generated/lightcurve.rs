@@ -117,8 +117,8 @@ mod tests {
 
     #[test]
     fn structure_function_forms() {
-        let (mut squared_f64, mut squared_f32) = ([0.0; 2], [0.0; 2]);
-        let (mut work_f64, mut work_f32) = ([0.0; 64], [0.0; 64]);
+        let mut squared_f64 = [0.0; 2];
+        let mut work_f64 = [0.0; 64];
         assert_eq!(structure_function_ratio(&[0_i64, 1_i64, 2_i64, 3_i64], &[(1, 1), (2, 1), (3, 2), (3, 1)], &[(1, 10), (1, 10), (1, 10), (1, 10)], &[(1, 2), (3, 2), (7, 2)], StructureEstimator::RootMeanSquare, &mut squared_f64, &mut [0; 2], &mut work_f64, &mut [0.0; 64]), super::super::structure_function(&[0.0, 1.0, 2.0, 3.0], &[1.0, 2.0, 1.5, 3.0], &[0.1, 0.1, 0.1, 0.1], &[0.5, 1.5, 3.5], StructureEstimator::RootMeanSquare, &mut squared_f64, &mut [0; 2], &mut work_f64));
         let big = structure_function_ratio(&[9_007_199_254_740_993_i64, 1_i64, 2_i64, 3_i64], &[(1, 1), (2, 1), (3, 2), (3, 1)], &[(1, 10), (1, 10), (1, 10), (1, 10)], &[(1, 2), (3, 2), (7, 2)], StructureEstimator::RootMeanSquare, &mut squared_f64, &mut [0; 2], &mut work_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("t")));
@@ -126,7 +126,7 @@ mod tests {
 
     #[test]
     fn interpolated_cross_correlation_forms() {
-        let (mut correlation_f64, mut correlation_f32) = ([0.0; 3], [0.0; 3]);
+        let mut correlation_f64 = [0.0; 3];
         assert_eq!(interpolated_cross_correlation_ratio(&[0_i64, 1_i64, 2_i64, 3_i64], &[(1, 1), (2, 1), (3, 2), (3, 1)], &[0_i64, 1_i64, 2_i64, 3_i64], &[(2, 1), (1, 1), (5, 2), (2, 1)], &[-1_i64, 0_i64, 1_i64], Interpolate::Both, 2, &mut correlation_f64, &mut [0; 3], &mut [0.0; 64]), super::super::interpolated_cross_correlation(&[0.0, 1.0, 2.0, 3.0], &[1.0, 2.0, 1.5, 3.0], &[0.0, 1.0, 2.0, 3.0], &[2.0, 1.0, 2.5, 2.0], &[-1.0, 0.0, 1.0], Interpolate::Both, 2, &mut correlation_f64, &mut [0; 3]));
         let big = interpolated_cross_correlation_ratio(&[9_007_199_254_740_993_i64, 1_i64, 2_i64, 3_i64], &[(1, 1), (2, 1), (3, 2), (3, 1)], &[0_i64, 1_i64, 2_i64, 3_i64], &[(2, 1), (1, 1), (5, 2), (2, 1)], &[-1_i64, 0_i64, 1_i64], Interpolate::Both, 2, &mut correlation_f64, &mut [0; 3], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("t_a")));
@@ -134,9 +134,9 @@ mod tests {
 
     #[test]
     fn discrete_correlation_forms() {
-        let (mut correlation_f64, mut correlation_f32) = ([0.0; 3], [0.0; 3]);
-        let (mut std_err_f64, mut std_err_f32) = ([0.0; 3], [0.0; 3]);
-        let (mut work_f64, mut work_f32) = ([0.0; 64], [0.0; 64]);
+        let mut correlation_f64 = [0.0; 3];
+        let mut std_err_f64 = [0.0; 3];
+        let mut work_f64 = [0.0; 64];
         assert_eq!(discrete_correlation_ratio(&[0_i64, 1_i64, 2_i64, 3_i64], &[(1, 1), (2, 1), (3, 2), (3, 1)], &[(1, 10), (1, 10), (1, 10), (1, 10)], &[0_i64, 1_i64, 2_i64, 3_i64], &[(2, 1), (1, 1), (5, 2), (2, 1)], &[(1, 10), (1, 10), (1, 10), (1, 10)], &[(-3, 2), (-1, 2), (1, 2), (3, 2)], &mut correlation_f64, &mut std_err_f64, &mut [0; 3], &mut work_f64, &mut [0.0; 64]), super::super::discrete_correlation(&[0.0, 1.0, 2.0, 3.0], &[1.0, 2.0, 1.5, 3.0], &[0.1, 0.1, 0.1, 0.1], &[0.0, 1.0, 2.0, 3.0], &[2.0, 1.0, 2.5, 2.0], &[0.1, 0.1, 0.1, 0.1], &[-1.5, -0.5, 0.5, 1.5], &mut correlation_f64, &mut std_err_f64, &mut [0; 3], &mut work_f64));
         let big = discrete_correlation_ratio(&[9_007_199_254_740_993_i64, 1_i64, 2_i64, 3_i64], &[(1, 1), (2, 1), (3, 2), (3, 1)], &[(1, 10), (1, 10), (1, 10), (1, 10)], &[0_i64, 1_i64, 2_i64, 3_i64], &[(2, 1), (1, 1), (5, 2), (2, 1)], &[(1, 10), (1, 10), (1, 10), (1, 10)], &[(-3, 2), (-1, 2), (1, 2), (3, 2)], &mut correlation_f64, &mut std_err_f64, &mut [0; 3], &mut work_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("t_a")));

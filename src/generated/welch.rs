@@ -29,8 +29,8 @@ mod tests {
 
     #[test]
     fn welch_forms() {
-        let (mut power_f64, mut power_f32) = ([0.0; 3], [0.0; 3]);
-        let (mut scratch_f64, mut scratch_f32) = ([0.0; 64], [0.0; 64]);
+        let mut power_f64 = [0.0; 3];
+        let mut scratch_f64 = [0.0; 64];
         assert_eq!(welch_ratio(&[1_i64, 2_i64, 3_i64, 5_i64, 2_i64, 4_i64, 1_i64, 3_i64], 1_i64, &[1_i64, 1_i64, 1_i64, 1_i64], WelchOptions::default(), &mut power_f64, &mut scratch_f64, &mut [0.0; 64]), super::super::welch(&[1.0, 2.0, 3.0, 5.0, 2.0, 4.0, 1.0, 3.0], 1.0, &[1.0, 1.0, 1.0, 1.0], WelchOptions::default(), &mut power_f64, &mut scratch_f64));
         let big = welch_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 5_i64, 2_i64, 4_i64, 1_i64, 3_i64], 1_i64, &[1_i64, 1_i64, 1_i64, 1_i64], WelchOptions::default(), &mut power_f64, &mut scratch_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("x")));

@@ -51,7 +51,7 @@ mod tests {
 
     #[test]
     fn kaiser_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 8], [0.0; 8]);
+        let mut out_f64 = [0.0; 8];
         assert_eq!(kaiser_ratio(5_i64, &mut out_f64), super::super::kaiser(5.0, &mut out_f64));
         let big = kaiser_ratio(9_007_199_254_740_993_i64, &mut out_f64);
         assert_eq!(big.err(), Some(number::refused("beta")));
@@ -73,9 +73,9 @@ mod tests {
 
     #[test]
     fn dpss_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 16], [0.0; 16]);
-        let (mut ratios_f64, mut ratios_f32) = ([0.0; 2], [0.0; 2]);
-        let (mut work_f64, mut work_f32) = ([0.0; 512], [0.0; 512]);
+        let mut out_f64 = [0.0; 16];
+        let mut ratios_f64 = [0.0; 2];
+        let mut work_f64 = [0.0; 512];
         assert_eq!(dpss_ratio(2_i64, 2, &mut out_f64, &mut ratios_f64, &mut work_f64), super::super::dpss(2.0, 2, &mut out_f64, &mut ratios_f64, &mut work_f64));
         let big = dpss_ratio(9_007_199_254_740_993_i64, 2, &mut out_f64, &mut ratios_f64, &mut work_f64);
         assert_eq!(big.err(), Some(number::refused("half_bandwidth")));

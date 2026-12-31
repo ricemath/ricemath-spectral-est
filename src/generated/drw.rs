@@ -176,7 +176,7 @@ mod tests {
 
     #[test]
     fn drw_simulate_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 4], [0.0; 4]);
+        let mut out_f64 = [0.0; 4];
         assert_eq!(drw_simulate_ratio(&[0_i64, 1_i64, 2_i64, 3_i64], &[(1, 10), (1, 10), (1, 10), (1, 10)], 0_i64, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }, 7, &mut out_f64, &mut [0.0; 64]), super::super::drw_simulate(&[0.0, 1.0, 2.0, 3.0], &[0.1, 0.1, 0.1, 0.1], 0.0, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }, 7, &mut out_f64));
         let big = drw_simulate_ratio(&[9_007_199_254_740_993_i64, 1_i64, 2_i64, 3_i64], &[(1, 10), (1, 10), (1, 10), (1, 10)], 0_i64, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }, 7, &mut out_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("t")));
