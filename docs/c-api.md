@@ -178,6 +178,18 @@ Each archive has `include/`, `lib/` (shared and static library), and the licence
    On Windows, link `ricemath_spectral_est_capi.dll.lib` and put the DLL next to the program.
 
 Platforms: Linux x86_64 and aarch64, macOS x86_64 and aarch64, Windows x86_64 and aarch64.
+
+| Archive | Processor | Use |
+| --- | --- | --- |
+| `<name>-<version>-<target>` | Baseline for the target | Normal. Recommended. |
+| `<name>-<version>-x86_64-unknown-linux-gnu-x86-64-v3` | x86-64-v3 (AVX2) | Only if your processor has v3. |
+| `<name>-<version>-x86_64-unknown-linux-gnu-x86-64-v4` | x86-64-v4 (AVX-512) | Only if your processor has v4. |
+| `<name>-<version>-x86_64-pc-windows-msvc-x86-64-v3` | x86-64-v3 (AVX2) | Only if your processor has v3. |
+| `<name>-<version>-x86_64-pc-windows-msvc-x86-64-v4` | x86-64-v4 (AVX-512) | Only if your processor has v4. |
+
+The level archives use no fused multiply-add, so their results have the same bits as the normal archive.
+Before packing, the workflow replays the fixtures on each level. A machine without v4 builds the v4 archive and does not run it; the release text says so.
+To see the level of your processor: on Linux, run `grep -o -w -E 'avx2|avx512f' /proc/cpuinfo | sort -u` (`avx2` means v3, `avx512f` plus `avx2` means v4 is likely; the full v4 set is avx512f, bw, cd, dq and vl). On Windows, run `python tools/c_level_check.py x86-64-v4`.
 A manual start of the workflow builds and tests the archives. It does not publish.
 
 ## Release notes

@@ -50,7 +50,7 @@ fn only_a_tag_publishes_and_names_match_cargo() {
 
 #[test]
 fn six_targets_in_both_lists_and_one_checksum_file() {
-    // Given c-release.yml, when it is read, then six targets are in the matrix and the publish list, and the file is SHA256SUMS.
+    // Given c-release.yml, when it is read, then six targets are in the matrix and the publish list (ten archives with the levels), and the file is SHA256SUMS.
     let text = text();
     let targets = [
         "x86_64-unknown-linux-gnu",
@@ -66,7 +66,35 @@ fn six_targets_in_both_lists_and_one_checksum_file() {
         assert!(release.contains(t), "{t}");
     }
     assert!(build.contains("windows-11-arm") && build.contains("vsarch: arm64"));
-    assert!(release.contains("-eq 6"));
+    assert!(release.contains("-eq 10"));
     assert!(release.contains("> SHA256SUMS\n"));
     assert!(!text.contains("SHA256SUMS.txt"));
+}
+
+#[test]
+fn windows_arm_and_x86_64_levels_are_in_the_matrix() {
+    // Given the matrix of c-release.yml, when it is read, then Windows on ARM and the levels v3 and v4 are there and the baseline names are unchanged.
+    let text = text();
+    let (build, release) = text.split_once("  release:\n").unwrap();
+    assert!(build.contains("- target: aarch64-pc-windows-msvc\n            os: windows-11-arm"));
+    assert_eq!(build.matches("level: baseline").count(), 6);
+    for target in ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"] {
+        for level in ["x86-64-v3", "x86-64-v4"] {
+            let entry = format!("- target: {target}\n");
+            let found = build.match_indices(&entry).any(|(at, _)| {
+                let block: String = build[at..].lines().take(8).collect::<Vec<_>>().join("\n");
+                block.contains(&format!("level: {level}\n"))
+                    && block.contains(&format!(
+                        "rustflags: -C target-cpu={level} -C target-feature=-fma"
+                    ))
+            });
+            assert!(found, "{target} {level}");
+        }
+    }
+    assert_eq!(build.matches("rustflags: ").count(), 4);
+    assert!(!build.contains("target-cpu=native"));
+    assert!(build.contains("package=\"${package}-${LEVEL}\""));
+    assert!(build.contains("package=\"${LIB_CAPI_PACKAGE}-${version}-${TARGET}\""));
+    assert!(release.contains("-eq 10"));
+    assert!(release.contains("x86-64-v3 x86-64-v4"));
 }

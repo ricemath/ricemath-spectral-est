@@ -1,0 +1,1 @@
+- C archives: the release adds x86-64-v3 and x86-64-v4 archives for Linux and Windows (no fused multiply-add), with a fixture replay before packing. `docs/c-api.md` has the table of archives.
