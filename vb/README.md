@@ -14,7 +14,11 @@ VBA in Office is not covered. For Excel, use the [Excel page](../docs/excel.md).
 
 ## Install
 
-The package is not on a package index yet. Build it from the source. These steps work today:
+```text
+dotnet add package RiceMath.SpectralEst --version 0.1.0
+```
+
+If the registry does not have this version, build it from the source:
 
 1. Build the C library:
 

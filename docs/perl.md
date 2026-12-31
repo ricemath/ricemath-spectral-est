@@ -10,7 +10,11 @@ See [the plain-words guide](pages/functions.md) for the ideas behind each functi
 
 ## Install
 
-The module is not on CPAN. Build it from the source folder.
+```text
+cpanm Math::RiceMath::SpectralEst@0.1.0
+```
+
+If the registry does not have this version, build it from the source:
 
 1. Install `FFI::Platypus` (version 2.00 or later). Tests also need `Test2::V0`.
 2. Build the C library: `cargo build --release -p ricemath-spectral-est-capi`.
@@ -1237,7 +1241,7 @@ Open an issue in the repository. Give the call, the error text and your Perl ver
 
 ## Technical notes
 
-- Status: the module is not on CPAN. Do not upload it.
+- Status: do not upload from this checkout.
 - Why this route: `FFI::Platypus` is the only runtime dependency, and the C library has one stable interface.
 - Lint and tests: the gate runs `perl -c`, `podchecker`, `perlcritic`, `perltidy` and `prove -r perl/t`. A lint exception is written as `## no critic (Policy::Name) -- reason`.
 - `perl/t/20-docs.t` runs the example and compares its output with this page. `perl/t/21-dist.t` builds the dist in a temporary copy.

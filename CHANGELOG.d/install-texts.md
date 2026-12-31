@@ -1,0 +1,2 @@
+- Updated install instructions in `csharp/README.md`, `java/README.md`, `docs/perl.md`, `vb/README.md`, and `wasm/js/README.md` so they remain true before and after package publication.
+- Added `tools/check_install_pages.py`, `tools/gate.d/50-install-pages.sh`, and `tests/install_pages.rs` to reject registry-absence claims in user pages.
