@@ -17,7 +17,7 @@ func TestReleaseFilesAreInTheModule(t *testing.T) {
 		}
 	}
 	mod := docsFile(t, "go/go.mod")
-	if !strings.HasPrefix(mod, "module ricemath.com/spectralest\n") {
+	if !strings.HasPrefix(mod, "module ricemath.com/spectral-est\n") {
 		t.Errorf("go.mod has the wrong module path: %q", strings.SplitN(mod, "\n", 2)[0])
 	}
 	for _, name := range []string{"CHANGELOG.md", "INSTALL.md"} {

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 
-	spectralest "ricemath.com/spectralest"
+	spectralest "ricemath.com/spectral-est"
 )
 
 // ExampleKaiser makes a Kaiser window of 5 points (fixture row kaiser 5.0;5).
