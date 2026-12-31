@@ -28,6 +28,7 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+pub mod batch;
 mod complex;
 pub mod cross;
 pub mod drw;

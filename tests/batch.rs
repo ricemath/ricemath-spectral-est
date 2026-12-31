@@ -1,0 +1,91 @@
+//! Batch calls give the bits of the plain functions.
+
+use ricemath_spectral_est::Error;
+use ricemath_spectral_est::batch::{
+    drw_covariance_batch, drw_power_batch, drw_structure_function_batch,
+};
+use ricemath_spectral_est::drw::{
+    DampedRandomWalk, drw_covariance, drw_power, drw_structure_function,
+};
+
+type Plain = fn(f64, DampedRandomWalk<f64>) -> Result<f64, Error>;
+type Batch = fn(&[f64], DampedRandomWalk<f64>, &mut [f64]) -> Result<Option<(usize, Error)>, Error>;
+
+const CASES: [(Plain, Batch); 3] = [
+    (drw_covariance, drw_covariance_batch),
+    (drw_structure_function, drw_structure_function_batch),
+    (drw_power, drw_power_batch),
+];
+
+fn walk() -> DampedRandomWalk<f64> {
+    DampedRandomWalk { std_dev: 1.5, tau: 7.0 }
+}
+
+fn input(n: usize) -> Vec<f64> {
+    (0..n).map(|i| 0.013 * (i as f64) + 0.001).collect()
+}
+
+#[test]
+fn each_length_has_plain_bits() {
+    for (plain, batch) in CASES {
+        for n in [0usize, 1, 63, 64, 65, 200] {
+            let x = input(n);
+            let mut out = vec![0.0; n];
+            assert!(batch(&x, walk(), &mut out).unwrap().is_none());
+            for (i, v) in x.iter().enumerate() {
+                assert_eq!(out[i].to_bits(), plain(*v, walk()).unwrap().to_bits());
+            }
+        }
+    }
+}
+
+#[test]
+fn bad_element_only_is_nan_and_first_is_reported() {
+    for (plain, batch) in CASES {
+        for bad in [f64::NAN, f64::INFINITY, -1.0] {
+            let mut x = input(65);
+            x[40] = bad;
+            let want = plain(bad, walk());
+            let mut out = vec![0.0; 65];
+            let got = batch(&x, walk(), &mut out).unwrap();
+            match want {
+                Err(e) => {
+                    assert_eq!(got, Some((40, e)));
+                    assert!(out[40].is_nan());
+                }
+                Ok(v) => {
+                    assert!(got.is_none());
+                    assert_eq!(out[40].to_bits(), v.to_bits());
+                }
+            }
+            for (i, v) in x.iter().enumerate().filter(|(i, _)| *i != 40) {
+                assert_eq!(out[i].to_bits(), plain(*v, walk()).unwrap().to_bits());
+            }
+        }
+    }
+}
+
+#[test]
+fn first_of_two_bad_elements_is_reported() {
+    let mut x = input(10);
+    x[3] = f64::NAN;
+    x[6] = f64::NAN;
+    let mut out = vec![0.0; 10];
+    let got = drw_covariance_batch(&x, walk(), &mut out).unwrap();
+    assert_eq!(got.map(|g| g.0), Some(3));
+    assert!(out[6].is_nan());
+}
+
+#[test]
+fn length_error() {
+    for (_, batch) in CASES {
+        let x = input(5);
+        let mut out = vec![0.0; 4];
+        assert!(matches!(
+            batch(&x, walk(), &mut out),
+            Err(Error::Length { expected: 5, found: 4, .. })
+        ));
+        let mut out = vec![0.0; 6];
+        assert!(matches!(batch(&x, walk(), &mut out), Err(Error::Length { .. })));
+    }
+}
