@@ -21,7 +21,9 @@ def can_run(level: str) -> bool:
     if level == "baseline":
         return True
     if sys.platform.startswith("win"):
-        return bool(ctypes.windll.kernel32.IsProcessorFeaturePresent(WINDOWS_CODE[level]))
+        return bool(
+            ctypes.windll.kernel32.IsProcessorFeaturePresent(WINDOWS_CODE[level])
+        )
     with Path("/proc/cpuinfo").open(encoding="utf-8") as handle:
         for line in handle:
             if line.startswith("flags"):
