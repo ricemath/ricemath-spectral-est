@@ -1,0 +1,1 @@
+- Last points of the library rules: written example, page, gate step, keywords.

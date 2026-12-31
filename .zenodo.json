@@ -14,5 +14,15 @@
       "relation": "isSupplementTo",
       "scheme": "url"
     }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "spectrum estimation",
+    "Welch method",
+    "multitaper",
+    "Lomb-Scargle",
+    "short-time Fourier transform",
+    "uncertainty",
+    "no_std"
   ]
 }
