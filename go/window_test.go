@@ -2,8 +2,8 @@ package spectralest
 
 import (
 	"errors"
+	"io/fs"
 	"os"
-	"path/filepath"
 	"reflect"
 	"regexp"
 	"slices"
@@ -144,12 +144,13 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	// Generated number forms follow their plain function in each language port.
 	generated := make(map[string]bool)
-	files, err := filepath.Glob("../src/generated/*.rs")
+	sources := os.DirFS("../src/generated")
+	files, err := fs.Glob(sources, "*.rs")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, file := range files {
-		text, err := os.ReadFile(file)
+		text, err := fs.ReadFile(sources, file)
 		if err != nil {
 			t.Fatal(err)
 		}
