@@ -77,8 +77,8 @@ The guide [docs/pages/functions.md](docs/pages/functions.md) has a section for e
 - `tone_frequency`, `tone_frequency_u`, `naff`
 
 - `kaiser`, `dpss`, `noise_bandwidth`, `coherent_gain`
-- `drw_covariance`, `drw_covariance_u`, `drw_structure_function`, `drw_structure_function_u`, `drw_power`, `drw_power_u`, `bending_power_law`, `broken_power_law`, `drw_log_likelihood`, `drw_fit_mean`, `drw_simulate`, `DampedRandomWalk`
-- `structure_function`, `interpolated_cross_correlation`, `discrete_correlation`, `excess_variance`, `correlation_interval`
+- `drw_covariance`, `drw_covariance_u`, `drw_structure_function`, `drw_structure_function_u`, `drw_power`, `drw_power_u`, `bending_power_law`, `bending_power_law_u`, `broken_power_law`, `broken_power_law_u`, `drw_log_likelihood`, `drw_fit_mean`, `drw_simulate`, `DampedRandomWalk`
+- `structure_function`, `interpolated_cross_correlation`, `discrete_correlation`, `excess_variance`, `correlation_interval`, `correlation_interval_u`
 - `cosine_window`, `polar`, types `Complex`, `ComplexVariance`, `CosineWindow` and `Symmetry`
 
 ## Release notes
