@@ -1,6 +1,3 @@
-// Package spectralest is a pure Go port of the Rust crate
-// ricemath-spectral-est of this repository. It uses the Go standard library
-// only. The units are those of src/lib.rs.
 package spectralest
 
 // Version is the version of the port. It equals the version of the crate.
