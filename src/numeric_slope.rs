@@ -31,7 +31,8 @@ fn both_sides(g: &impl Fn(f64) -> Option<f64>, x: f64, f0: f64, h: f64) -> Optio
     let slope = (4.0 * narrow - wide) / 3.0;
     let bend = (right1 - 2.0 * f0 + left1).abs() / h;
     let limit = (1.0 / 10_000.0) * (right.abs() + left.abs())
-        + (1.0 / 1000.0) * bend + noise(h, [f0, right1, left1]);
+        + (1.0 / 1000.0) * bend
+        + noise(h, [f0, right1, left1]);
     let agree = (right - left).abs() <= limit && (slope - narrow).abs() <= limit;
     (agree && slope.is_finite()).then_some(slope)
 }
@@ -122,12 +123,18 @@ mod tests {
     #[test]
     fn smooth_functions_have_the_analytic_slope() {
         let near = |a: Option<f64>, b: f64| {
-            assert!((a.unwrap() - b).abs() <= 1e-8 * b.abs().max(1.0), "{a:?} {b}");
+            assert!(
+                (a.unwrap() - b).abs() <= 1e-8 * b.abs().max(1.0),
+                "{a:?} {b}"
+            );
         };
         near(slope(&|x| Some(libm::sin(x)), 1.2, 0.01), libm::cos(1.2));
         near(slope(&|x| Some(x * x), 0.0, 0.5), 0.0);
         near(slope(&|x| Some(libm::exp(x)), 5.0, 1e-9), libm::exp(5.0));
-        near(slope(&|x| (x >= 0.0).then(|| libm::pow(x, 1.5)), 4.0, 9.0), 3.0);
+        near(
+            slope(&|x| (x >= 0.0).then(|| libm::pow(x, 1.5)), 4.0, 9.0),
+            3.0,
+        );
         near(slope(&|x: f64| Some((x - 1.0).abs()), 1.0001, 0.1), 1.0);
     }
 
@@ -142,8 +149,21 @@ mod tests {
     #[test]
     fn a_corner_a_step_and_an_infinite_slope_have_no_result() {
         assert_eq!(slope(&|x: f64| Some(x.abs()), 0.0, 0.1), None);
-        assert_eq!(slope(&|x: f64| Some(if x < 1.0 { x } else { 1.01 * x - 0.01 }), 1.0, 0.1), None);
-        assert_eq!(slope(&|x: f64| Some(if x < 3.0 { 0.0 } else { 1.0 }), 3.0, 0.1), None);
-        assert_eq!(slope(&|x| (x >= 0.0).then(|| libm::sqrt(x)), 0.0, 0.1), None);
+        assert_eq!(
+            slope(
+                &|x: f64| Some(if x < 1.0 { x } else { 1.01 * x - 0.01 }),
+                1.0,
+                0.1
+            ),
+            None
+        );
+        assert_eq!(
+            slope(&|x: f64| Some(if x < 3.0 { 0.0 } else { 1.0 }), 3.0, 0.1),
+            None
+        );
+        assert_eq!(
+            slope(&|x| (x >= 0.0).then(|| libm::sqrt(x)), 0.0, 0.1),
+            None
+        );
     }
 }

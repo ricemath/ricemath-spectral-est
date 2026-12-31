@@ -549,18 +549,37 @@ pub fn bending_power_law_u<T: Float + MeasuredFloat>(
     slope_high: Measured<T>,
 ) -> Result<Uncertain<T>, Error> {
     let inputs = [frequency, amplitude, bend_frequency, slope_low, slope_high];
-    let value = bending_power_law(frequency.value(), amplitude.value(), bend_frequency.value(), slope_low.value(), slope_high.value())?;
+    let value = bending_power_law(
+        frequency.value(),
+        amplitude.value(),
+        bend_frequency.value(),
+        slope_low.value(),
+        slope_high.value(),
+    )?;
     let f = |x: &[f64; 5]| {
         let [frequency, amplitude, pivot, low, high] = *x;
-        bending_power_law(frequency, amplitude, pivot, low, high).ok().map(|v| [v])
+        bending_power_law(frequency, amplitude, pivot, low, high)
+            .ok()
+            .map(|v| [v])
     };
     let ([std_dev], warning) = crate::numeric_slope::std_devs(
         f,
-        &["frequency", "amplitude", "bend_frequency", "slope_low", "slope_high"],
+        &[
+            "frequency",
+            "amplitude",
+            "bend_frequency",
+            "slope_low",
+            "slope_high",
+        ],
         &inputs.map(|v| v.value().to_f64()),
         &inputs.map(|v| v.std_dev().to_f64()),
-    ).map_err(|_| invalid("uncertainty", "no single finite slope at this input"))?;
-    Ok(Uncertain { value, std_dev: T::from_f64(std_dev), warning })
+    )
+    .map_err(|_| invalid("uncertainty", "no single finite slope at this input"))?;
+    Ok(Uncertain {
+        value,
+        std_dev: T::from_f64(std_dev),
+        warning,
+    })
 }
 
 /// [`broken_power_law`] with first-order uncertainty for independent measured inputs.
@@ -594,18 +613,37 @@ pub fn broken_power_law_u<T: Float + MeasuredFloat>(
     slope_high: Measured<T>,
 ) -> Result<Uncertain<T>, Error> {
     let inputs = [frequency, amplitude, break_frequency, slope_low, slope_high];
-    let value = broken_power_law(frequency.value(), amplitude.value(), break_frequency.value(), slope_low.value(), slope_high.value())?;
+    let value = broken_power_law(
+        frequency.value(),
+        amplitude.value(),
+        break_frequency.value(),
+        slope_low.value(),
+        slope_high.value(),
+    )?;
     let f = |x: &[f64; 5]| {
         let [frequency, amplitude, pivot, low, high] = *x;
-        broken_power_law(frequency, amplitude, pivot, low, high).ok().map(|v| [v])
+        broken_power_law(frequency, amplitude, pivot, low, high)
+            .ok()
+            .map(|v| [v])
     };
     let ([std_dev], warning) = crate::numeric_slope::std_devs(
         f,
-        &["frequency", "amplitude", "break_frequency", "slope_low", "slope_high"],
+        &[
+            "frequency",
+            "amplitude",
+            "break_frequency",
+            "slope_low",
+            "slope_high",
+        ],
         &inputs.map(|v| v.value().to_f64()),
         &inputs.map(|v| v.std_dev().to_f64()),
-    ).map_err(|_| invalid("uncertainty", "no single finite slope at this input"))?;
-    Ok(Uncertain { value, std_dev: T::from_f64(std_dev), warning })
+    )
+    .map_err(|_| invalid("uncertainty", "no single finite slope at this input"))?;
+    Ok(Uncertain {
+        value,
+        std_dev: T::from_f64(std_dev),
+        warning,
+    })
 }
 
 /// Checked samples: times, values and the standard deviation of each value.

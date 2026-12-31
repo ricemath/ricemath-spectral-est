@@ -756,14 +756,24 @@ pub fn correlation_interval_u<T: Float + MeasuredFloat>(
     let plain = correlation_interval(r.value(), pairs)?;
     let f = |x: &[f64; 1]| {
         let [r] = *x;
-        correlation_interval(r, pairs).ok().map(|p| [p.lower_error, p.upper_error])
+        correlation_interval(r, pairs)
+            .ok()
+            .map(|p| [p.lower_error, p.upper_error])
     };
-    let ([lower, upper], warning) = crate::numeric_slope::std_devs(
-        f, &["r"], &[r.value().to_f64()], &[r.std_dev().to_f64()],
-    ).map_err(|_| invalid("uncertainty", "no single finite slope at this input"))?;
+    let ([lower, upper], warning) =
+        crate::numeric_slope::std_devs(f, &["r"], &[r.value().to_f64()], &[r.std_dev().to_f64()])
+            .map_err(|_| invalid("uncertainty", "no single finite slope at this input"))?;
     Ok([
-        Uncertain { value: plain.lower_error, std_dev: T::from_f64(lower), warning },
-        Uncertain { value: plain.upper_error, std_dev: T::from_f64(upper), warning },
+        Uncertain {
+            value: plain.lower_error,
+            std_dev: T::from_f64(lower),
+            warning,
+        },
+        Uncertain {
+            value: plain.upper_error,
+            std_dev: T::from_f64(upper),
+            warning,
+        },
     ])
 }
 
