@@ -162,3 +162,33 @@ pub(crate) fn transform<T: Float>(
         *b = zr * s + zi * c;
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::index;
+
+    #[test]
+    fn grid_indices_keep_the_integer_part() {
+        for n in 0_u32..65_536 {
+            let expected = usize::try_from(n).unwrap();
+            assert_eq!(index(f64::from(n)), expected);
+            assert_eq!(index(f64::from(n) + 0.5), expected);
+        }
+        for n in [u32::MAX / 2, u32::MAX - 1, u32::MAX] {
+            let expected = usize::try_from(n).unwrap();
+            assert_eq!(index(f64::from(n)), expected);
+            assert_eq!(index(f64::from(n) + 0.5), expected);
+        }
+        assert_eq!(index(f64::MIN_POSITIVE), 0);
+        assert_eq!(index(-1.0), 0);
+        assert_eq!(index(-0.0), 0);
+        assert_eq!(index(f64::NAN), 0);
+        assert_eq!(index(f64::NEG_INFINITY), 0);
+        assert_eq!(index(f64::INFINITY), usize::MAX);
+        assert_eq!(index(f64::MAX), usize::MAX);
+        assert_eq!(
+            index(2.0_f64.powi(63)),
+            usize::try_from(1_u64 << 63).unwrap_or(usize::MAX)
+        );
+    }
+}

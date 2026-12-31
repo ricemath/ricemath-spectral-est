@@ -18,9 +18,9 @@ pub fn welch_ratio(
     scratch: &mut [f64],
     work: &mut [f64],
 ) -> Result<(), Error> {
-    let (x_f64, work) = number::fill(x, work, "x")?;
-    let (window_f64, _work) = number::fill(window, work, "window")?;
-    super::welch(x_f64, number::real(rate, "rate")?, window_f64, options, power, scratch)
+    let (x, work) = number::fill(x, work, "x")?;
+    let (window, _work) = number::fill(window, work, "window")?;
+    super::welch(x, number::real(rate, "rate")?, window, options, power, scratch)
 }
 
 #[cfg(test)]

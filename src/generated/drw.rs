@@ -78,10 +78,10 @@ pub fn drw_log_likelihood_ratio(
     walk: DampedRandomWalk<f64>,
     work: &mut [f64],
 ) -> Result<f64, Error> {
-    let (t_f64, work) = number::fill(t, work, "t")?;
-    let (y_f64, work) = number::fill(y, work, "y")?;
-    let (std_dev_f64, _work) = number::fill(std_dev, work, "std_dev")?;
-    super::drw_log_likelihood(t_f64, y_f64, std_dev_f64, number::real(mean, "mean")?, walk)
+    let (t, work) = number::fill(t, work, "t")?;
+    let (y, work) = number::fill(y, work, "y")?;
+    let (std_dev, _work) = number::fill(std_dev, work, "std_dev")?;
+    super::drw_log_likelihood(t, y, std_dev, number::real(mean, "mean")?, walk)
 }
 
 /// [`drw_fit_mean`](super::drw_fit_mean) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
@@ -96,10 +96,10 @@ pub fn drw_fit_mean_ratio(
     walk: DampedRandomWalk<f64>,
     work: &mut [f64],
 ) -> Result<DrwMean<f64>, Error> {
-    let (t_f64, work) = number::fill(t, work, "t")?;
-    let (y_f64, work) = number::fill(y, work, "y")?;
-    let (std_dev_f64, _work) = number::fill(std_dev, work, "std_dev")?;
-    super::drw_fit_mean(t_f64, y_f64, std_dev_f64, walk)
+    let (t, work) = number::fill(t, work, "t")?;
+    let (y, work) = number::fill(y, work, "y")?;
+    let (std_dev, _work) = number::fill(std_dev, work, "std_dev")?;
+    super::drw_fit_mean(t, y, std_dev, walk)
 }
 
 /// [`drw_simulate`](super::drw_simulate) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
@@ -116,9 +116,9 @@ pub fn drw_simulate_ratio(
     out: &mut [f64],
     work: &mut [f64],
 ) -> Result<(), Error> {
-    let (t_f64, work) = number::fill(t, work, "t")?;
-    let (std_dev_f64, _work) = number::fill(std_dev, work, "std_dev")?;
-    super::drw_simulate(t_f64, std_dev_f64, number::real(mean, "mean")?, walk, seed, out)
+    let (t, work) = number::fill(t, work, "t")?;
+    let (std_dev, _work) = number::fill(std_dev, work, "std_dev")?;
+    super::drw_simulate(t, std_dev, number::real(mean, "mean")?, walk, seed, out)
 }
 
 #[cfg(test)]

@@ -288,7 +288,8 @@ def signature(f: Function, form: str, params: list[str], result: str) -> str:
     )
     if len(params) > (int(found[1]) if found else 7):
         head += (
-            '#[expect(clippy::too_many_arguments, reason = "the public API exceeds eight arguments and must keep its signature")]\n'
+            '#[expect(clippy::too_many_arguments, '
+            'reason = "the public API exceeds eight arguments and must keep its signature")]\n'
         )
     line = f"pub fn {f.name}_{form}({', '.join(params)}) -> {result} {{"
     if len(line) <= WIDTH:

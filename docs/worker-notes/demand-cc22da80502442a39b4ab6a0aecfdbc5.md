@@ -5,3 +5,4 @@ I will run focused tests, formatting, Clippy and the lint count check. The full 
 The base lint check passes with 15 exceptions. Public argument counts need reasons because their signatures must stay fixed; I will first remove the spread casts and the report reader exceptions.
 The mw-test wrapper rejects Cargo with --collect-only. Direct focused Rust tests are running. The spread converter now uses float bits; the report will use a checked reader without changing shared fixtures.
 Focused tests passed: lightcurve (15), number_forms (2), uneven (11). Workspace Clippy passed. The report reader is now fallible. C declaration macros need valid declarator parentheses; the baseline part must sort after the existing number-form parts.
+The duplicate f64-to-f32 cast now calls the existing const helper, leaving six exceptions. C macro parentheses pass Clang analysis; Clang 21 crashed while reading a header that was being changed, so I will rerun it on stable files.
