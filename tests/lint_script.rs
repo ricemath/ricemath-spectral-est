@@ -101,7 +101,14 @@ fn text(out: &Output) -> String {
 
 fn script() -> Option<PathBuf> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/lint.sh");
-    if path.exists() {
+    let git_runs = Command::new("git")
+        .arg("--version")
+        .output()
+        .is_ok_and(|o| o.status.success());
+    if !git_runs {
+        println!("git is not available (crate file test): test skipped");
+        None
+    } else if path.exists() {
         Some(path)
     } else {
         println!("tools/lint.sh is not in this tree (crate file): test skipped");
