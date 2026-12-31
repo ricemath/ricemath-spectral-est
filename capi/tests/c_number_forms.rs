@@ -38,3 +38,74 @@ fn call<A>(
     // SAFETY: Each test passes initialized live buffers with separate staging and valid lengths.
     unsafe { export(a, core::ptr::null_mut()) }
 }
+
+#[test]
+fn ratio_sign_reduction_and_errors_preserve_outputs() {
+    use ricemath_spectral_est_capi::{
+        BrokenPowerLawArgsRatio, Ratio, rm_spectralest_broken_power_law_ratio,
+    };
+    let mut out = [0.0];
+    let mut stage = out;
+    let a = BrokenPowerLawArgsRatio {
+        frequency: Ratio { num: -4, den: -2 },
+        amplitude: Ratio { num: 3, den: 1 },
+        knee_frequency: Ratio { num: 1, den: 1 },
+        slope_low: Ratio { num: 0, den: 1 },
+        slope_high: Ratio { num: 1, den: 1 },
+        out: buffer(&mut out, &mut stage),
+    };
+    assert_eq!(call(rm_spectralest_broken_power_law_ratio, a), 0);
+    assert_eq!(out, [1.5]);
+    for frequency in [
+        Ratio { num: 1, den: 0 },
+        Ratio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+        Ratio {
+            num: -9_007_199_254_740_993,
+            den: -1,
+        },
+    ] {
+        assert_eq!(
+            call(
+                rm_spectralest_broken_power_law_ratio,
+                BrokenPowerLawArgsRatio { frequency, ..a }
+            ),
+            1
+        );
+        assert_eq!(out, [1.5]);
+    }
+}
+
+#[test]
+fn above_float_range_is_checked_and_double_stays_available() {
+    use ricemath_spectral_est_capi::{
+        PowerLawArgs, PowerLawArgsF32, rm_spectralest_broken_power_law,
+        rm_spectralest_broken_power_law_f32,
+    };
+    let mut out = [0.0];
+    let mut stage = out;
+    let a = PowerLawArgs {
+        frequency: 2.0,
+        amplitude: f64::from(f32::MAX) * 2.0,
+        knee_frequency: 1.0,
+        slope_low: 0.0,
+        slope_high: 0.0,
+        out: buffer(&mut out, &mut stage),
+    };
+    assert_eq!(call(rm_spectralest_broken_power_law, a), 0);
+    assert!(out[0] > f64::from(f32::MAX));
+    let mut single = [7.0_f32];
+    let mut single_stage = single;
+    let a = PowerLawArgsF32 {
+        frequency: 2.0,
+        amplitude: f32::INFINITY,
+        knee_frequency: 1.0,
+        slope_low: 0.0,
+        slope_high: 0.0,
+        out: buffer(&mut single, &mut single_stage),
+    };
+    assert_eq!(call(rm_spectralest_broken_power_law_f32, a), 1);
+    assert_eq!(single, [7.0]);
+}
