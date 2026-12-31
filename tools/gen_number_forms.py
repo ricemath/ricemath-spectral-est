@@ -335,7 +335,7 @@ def body_of(f: Function, form: str) -> tuple[list[str], list[str], list[str]]:
             call = f"widen({p.name}, {work})" if single else f'fill({p.name}, {work}, "{p.name}")'
             lines.append(f"    let ({p.name}_f64, {last}) = number::{call}?;")
             slot = "&mut " if p.kind == "out" else "&"
-            params.append(f"{p.name}: {slot}[{'f32' if single else 'impl ExactNumber}]")
+            params.append(f"{p.name}: {slot}[{'f32' if single else 'impl ExactNumber'}]]")
             args.append(f"{p.name}_f64")
         elif p.kind == "real":
             params.append(f"{p.name}: {'f32' if single else 'impl ExactNumber'}")
