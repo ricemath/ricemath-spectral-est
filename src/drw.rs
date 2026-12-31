@@ -575,9 +575,13 @@ pub fn bending_power_law_u<T: Float + MeasuredFloat>(
         &inputs.map(|v| v.std_dev().to_f64()),
     )
     .map_err(|_| invalid("uncertainty", "no single finite slope at this input"))?;
+    let std_dev = T::from_f64(std_dev);
+    if !std_dev.is_finite() {
+        return Err(invalid("uncertainty", "standard deviation is not finite"));
+    }
     Ok(Uncertain {
         value,
-        std_dev: T::from_f64(std_dev),
+        std_dev,
         warning,
     })
 }
@@ -639,9 +643,13 @@ pub fn broken_power_law_u<T: Float + MeasuredFloat>(
         &inputs.map(|v| v.std_dev().to_f64()),
     )
     .map_err(|_| invalid("uncertainty", "no single finite slope at this input"))?;
+    let std_dev = T::from_f64(std_dev);
+    if !std_dev.is_finite() {
+        return Err(invalid("uncertainty", "standard deviation is not finite"));
+    }
     Ok(Uncertain {
         value,
-        std_dev: T::from_f64(std_dev),
+        std_dev,
         warning,
     })
 }

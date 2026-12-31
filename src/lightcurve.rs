@@ -763,15 +763,19 @@ pub fn correlation_interval_u<T: Float + MeasuredFloat>(
     let ([lower, upper], warning) =
         crate::numeric_slope::std_devs(f, &["r"], &[r.value().to_f64()], &[r.std_dev().to_f64()])
             .map_err(|_| invalid("uncertainty", "no single finite slope at this input"))?;
+    let (lower, upper) = (T::from_f64(lower), T::from_f64(upper));
+    if !(lower.is_finite() && upper.is_finite()) {
+        return Err(invalid("uncertainty", "standard deviation is not finite"));
+    }
     Ok([
         Uncertain {
             value: plain.lower_error,
-            std_dev: T::from_f64(lower),
+            std_dev: lower,
             warning,
         },
         Uncertain {
             value: plain.upper_error,
-            std_dev: T::from_f64(upper),
+            std_dev: upper,
             warning,
         },
     ])
