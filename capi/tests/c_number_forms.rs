@@ -109,3 +109,42 @@ fn above_float_range_is_checked_and_double_stays_available() {
     assert_eq!(call(rm_spectralest_broken_power_law_f32, a), 1);
     assert_eq!(single, [7.0]);
 }
+
+#[test]
+fn exact_large_integers_and_int32_inputs_are_accepted() {
+    use ricemath_spectral_est_capi::{
+        BrokenPowerLawArgsI64, BrokenPowerLawArgsRatio, Ratio, rm_spectralest_broken_power_law_i64,
+        rm_spectralest_broken_power_law_ratio,
+    };
+    let mut out = [0.0];
+    let mut stage = out;
+    let a = BrokenPowerLawArgsI64 {
+        frequency: 2,
+        amplitude: i64::from(i32::MAX),
+        knee_frequency: 1,
+        slope_low: 0,
+        slope_high: 0,
+        out: buffer(&mut out, &mut stage),
+    };
+    assert_eq!(call(rm_spectralest_broken_power_law_i64, a), 0);
+    assert_eq!(out, [f64::from(i32::MAX)]);
+    let a = BrokenPowerLawArgsI64 {
+        amplitude: 9_007_199_254_740_994,
+        ..a
+    };
+    assert_eq!(call(rm_spectralest_broken_power_law_i64, a), 0);
+    assert_eq!(out, [9_007_199_254_740_994.0]);
+    let a = BrokenPowerLawArgsRatio {
+        frequency: Ratio { num: 2, den: 1 },
+        amplitude: Ratio {
+            num: i64::MIN,
+            den: -1,
+        },
+        knee_frequency: Ratio { num: 1, den: 1 },
+        slope_low: Ratio { num: 0, den: 1 },
+        slope_high: Ratio { num: 0, den: 1 },
+        out: a.out,
+    };
+    assert_eq!(call(rm_spectralest_broken_power_law_ratio, a), 0);
+    assert_eq!(out, [9_223_372_036_854_775_808.0]);
+}
