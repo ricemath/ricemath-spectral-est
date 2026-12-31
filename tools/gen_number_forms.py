@@ -44,7 +44,7 @@ COLUMNS = [
 ]
 HEAD = "\t".join(COLUMNS) + "\n"
 FORM = re.compile(r"_(u|propagate|budget|f32|ratio)$")
-FUNCTION = re.compile(r"^pub (?:const )?fn (\w+)(<[^ (]*>)?\(", re.MULTILINE)
+FUNCTION = re.compile(r"^pub (?:const )?fn (\w+)(<(?:[^(]|\([^()]*\))*?>)?\(", re.MULTILINE)
 WHOLE = {"u8", "u16", "u32", "u64", "u128", "usize", "i8", "i16", "i32", "i64", "i128", "isize"}
 KNOWN = {"Result", "Option", "Error", "Some", "None", "Self"}
 METHODS = {ast.Add: "add", ast.Sub: "sub", ast.Mult: "mul", ast.Div: "div"}
@@ -335,7 +335,7 @@ def body_of(f: Function, form: str) -> tuple[list[str], list[str], list[str]]:
             call = f"widen({p.name}, {work})" if single else f'fill({p.name}, {work}, "{p.name}")'
             lines.append(f"    let ({p.name}_f64, {last}) = number::{call}?;")
             slot = "&mut " if p.kind == "out" else "&"
-            params.append(f"{p.name}: {slot}[{'f32' if single else 'impl ExactNumber'}]]")
+            params.append(f"{p.name}: {slot}[{'f32' if single else 'impl ExactNumber'}]")
             args.append(f"{p.name}_f64")
         elif p.kind == "real":
             params.append(f"{p.name}: {'f32' if single else 'impl ExactNumber'}")
@@ -525,8 +525,11 @@ def tests_of(f: Function, row: dict[str, str]) -> str:
     for p, arg in zip(f.params, args, strict=True):
         if p.kind == "out":
             size = arg.rsplit(";", 1)[-1].strip(" ]")
-            names = f"(mut {p.name}_f64, mut {p.name}_f32)"
-            lines += [f"        let {names} = ([0.0; {size}], [0.0; {size}]);"]
+            if row["f32"] == "rounded":
+                names = f"(mut {p.name}_f64, mut {p.name}_f32)"
+                lines += [f"        let {names} = ([0.0; {size}], [0.0; {size}]);"]
+            else:
+                lines += [f"        let mut {p.name}_f64 = [0.0; {size}];"]
     if row["f32"] == "rounded":
         lines += f32_test(f, args)
     if row["ratio"] != "-":

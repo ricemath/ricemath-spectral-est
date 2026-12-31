@@ -49,18 +49,28 @@ mod window;
 pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
-pub use frames::{analytic_signal, analytic_signal_u, istft, stft, stft_u};
+pub use frames::{
+    analytic_signal, analytic_signal_ratio, analytic_signal_u, istft, istft_ratio, stft,
+    stft_ratio, stft_u,
+};
 pub use multitaper::{
-    MultitaperUncertainty, Tapers, Weighting, multitaper, multitaper_adaptive, multitaper_f_test,
+    MultitaperUncertainty, Tapers, Weighting, multitaper, multitaper_adaptive,
+    multitaper_adaptive_ratio, multitaper_f_test, multitaper_f_test_ratio, multitaper_ratio,
     multitaper_u,
 };
 pub use number::{ExactNumber, Fraction};
-pub use taper::{coherent_gain, dpss, kaiser, noise_bandwidth};
+pub use taper::{
+    coherent_gain, coherent_gain_ratio, dpss, dpss_ratio, kaiser, kaiser_ratio, noise_bandwidth,
+    noise_bandwidth_ratio,
+};
 pub use tone::{naff, tone_frequency, tone_frequency_u};
 pub use uncertainty::{ComplexVariance, Polar, polar};
 pub use uneven::{
-    LombScargle, LombScargleUncertainty, false_alarm_probability, fast_scratch_len, lomb_scargle,
-    lomb_scargle_fast, lomb_scargle_u,
+    LombScargle, LombScargleUncertainty, false_alarm_probability, false_alarm_probability_ratio,
+    fast_scratch_len, lomb_scargle, lomb_scargle_fast, lomb_scargle_fast_ratio, lomb_scargle_ratio,
+    lomb_scargle_u,
 };
-pub use welch::{Detrend, Scaling, Welch, WelchOptions, WelchUncertainty, welch, welch_u};
+pub use welch::{
+    Detrend, Scaling, Welch, WelchOptions, WelchUncertainty, welch, welch_ratio, welch_u,
+};
 pub use window::{CosineWindow, Symmetry, cosine_window};

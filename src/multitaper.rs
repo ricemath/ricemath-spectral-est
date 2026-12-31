@@ -556,3 +556,8 @@ pub fn multitaper_u<T: Float>(
     }
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/multitaper.rs"]
+mod forms;
+pub use forms::*;

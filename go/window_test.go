@@ -2,6 +2,7 @@ package spectralest
 
 import (
 	"errors"
+	"io/fs"
 	"os"
 	"reflect"
 	"regexp"
@@ -141,11 +142,27 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Generated number forms follow their plain function in each language port.
+	generated := make(map[string]bool)
+	sources := os.DirFS("../src/generated")
+	files, err := fs.Glob(sources, "*.rs")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, file := range files {
+		text, err := fs.ReadFile(sources, file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, declaration := range regexp.MustCompile(`(?m)^pub (?:const )?fn (\w+)`).FindAllStringSubmatch(string(text), -1) {
+			generated[declaration[1]] = true
+		}
+	}
 	var found []string
 	for _, use := range regexp.MustCompile(`(?s)pub use ([^;]*);`).FindAllStringSubmatch(string(source), -1) {
 		_, names, _ := strings.Cut(use[1], "::")
 		for _, name := range regexp.MustCompile(`[A-Za-z_][A-Za-z0-9_]*`).FindAllString(names, -1) {
-			if name[0] >= 'a' && name[0] <= 'z' {
+			if name[0] >= 'a' && name[0] <= 'z' && !generated[name] {
 				found = append(found, name)
 			}
 		}

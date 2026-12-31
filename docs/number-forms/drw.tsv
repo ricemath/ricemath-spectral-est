@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+drw_covariance	yes	native	yes	rounded	yes		1.0, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }	
+drw_structure_function	yes	native	yes	rounded	yes		1.0, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }	
+drw_power	yes	native	yes	rounded	yes		0.5, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }	
+bending_power_law	yes	native	-	rounded	yes		1.0f64, 3.0, 1.0, 0.0, 2.0	uncertain: to do
+broken_power_law	yes	native	-	rounded	yes		2.0f64, 3.0, 1.0, 0.0, 1.0	uncertain: to do
+drw_log_likelihood	yes	native	-	rounded	yes		&[0.0, 1.0, 2.0, 3.0], &[1.0, 2.0, 1.5, 3.0], &[0.1; 4], 0.0, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }	uncertain: to do
+drw_fit_mean	yes	native	-	rounded	yes		&[0.0, 1.0, 2.0, 3.0], &[1.0, 2.0, 1.5, 3.0], &[0.1; 4], DampedRandomWalk { std_dev: 1.0, tau: 2.0 }	uncertain: to do
+drw_simulate	yes	native	-	rounded	yes		&[0.0, 1.0, 2.0, 3.0], &[0.1; 4], 0.0, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }, 7, &mut [0.0; 4]	uncertain: the result is a random draw

@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+cross_spectrum_scratch_len	-	native	-	-	-			no real number
+periodogram	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 5.0], 1.0, &[1.0; 4], Scaling::Density, Detrend::None, &mut [0.0; 3], &mut [0.0; 64]	uncertain: to do
+cross_spectrum	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 5.0, 2.0, 4.0, 1.0, 3.0], &[2.0, 1.0, 4.0, 3.0, 1.0, 5.0, 2.0, 2.0], 1.0, &[1.0; 4], WelchOptions::default(), &mut [Complex::ZERO; 3], &mut [0.0; 64]	uncertain: to do
+coherence	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 5.0, 2.0, 4.0, 1.0, 3.0], &[2.0, 1.0, 4.0, 3.0, 1.0, 5.0, 2.0, 2.0], 1.0, &[1.0; 4], WelchOptions::default(), &mut [0.0; 3], &mut [0.0; 64]	uncertain: to do
+transfer_h1	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 5.0, 2.0, 4.0, 1.0, 3.0], &[2.0, 1.0, 4.0, 3.0, 1.0, 5.0, 2.0, 2.0], 1.0, &[1.0; 4], WelchOptions::default(), &mut [Complex::ZERO; 3], &mut [0.0; 64]	uncertain: to do
+transfer_h2	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 5.0, 2.0, 4.0, 1.0, 3.0], &[2.0, 1.0, 4.0, 3.0, 1.0, 5.0, 2.0, 2.0], 1.0, &[1.0; 4], WelchOptions::default(), &mut [Complex::ZERO; 3], &mut [0.0; 64]	uncertain: to do

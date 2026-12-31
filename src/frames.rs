@@ -689,3 +689,8 @@ fn transform<T: Float>(
     }
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/frames.rs"]
+mod forms;
+pub use forms::*;

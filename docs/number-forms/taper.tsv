@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+kaiser	yes	native	-	rounded	yes		5.0, &mut [0.0; 8]	uncertain: the window has no measured input
+coherent_gain	yes	native	-	rounded	yes		&[0.0, 1.0, 1.0, 0.0]	uncertain: to do
+noise_bandwidth	yes	native	-	rounded	yes		&[1.0; 4]	uncertain: to do
+dpss	yes	native	-	rounded	yes		2.0, 2, &mut [0.0; 16], &mut [0.0; 2], &mut [0.0; 512]	uncertain: the window has no measured input
