@@ -21,7 +21,7 @@ def can_run(level: str) -> bool:
     if level == "baseline":
         return True
     if sys.platform.startswith("win"):
-        kernel32 = getattr(ctypes, "windll").kernel32
+        kernel32 = ctypes.WinDLL("kernel32")
         return bool(kernel32.IsProcessorFeaturePresent(WINDOWS_CODE[level]))
     with Path("/proc/cpuinfo").open(encoding="utf-8") as handle:
         for line in handle:
