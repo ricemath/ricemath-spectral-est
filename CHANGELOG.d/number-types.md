@@ -1,0 +1,1 @@
+- New exact input types: `ExactNumber` takes `i32`, `u32`, `i64`, `u64`, an exact `Fraction` or an `(i64, i64)` pair; an integer that `f64` cannot hold is refused, not rounded.

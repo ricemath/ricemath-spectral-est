@@ -2,6 +2,8 @@
 //!
 //! In plain words: this crate tells you which frequencies are in a signal and how much power each one carries. It works on evenly timed samples and on unevenly timed samples, and it gives the uncertainty of each answer.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! # How it fits
 //! - Windows: [`cosine_window`](fn@crate::cosine_window), [`kaiser`](fn@crate::kaiser), [`dpss`](fn@crate::dpss), [`coherent_gain`](fn@crate::coherent_gain) and [`noise_bandwidth`](fn@crate::noise_bandwidth).
 //! - Averaged power spectrum: [`welch`](fn@crate::welch), [`Welch`] and [`welch_u`](fn@crate::welch_u).
@@ -34,6 +36,7 @@ mod float;
 mod frames;
 pub mod lightcurve;
 mod multitaper;
+mod number;
 mod phase;
 mod spread;
 mod taper;
@@ -51,6 +54,7 @@ pub use multitaper::{
     MultitaperUncertainty, Tapers, Weighting, multitaper, multitaper_adaptive, multitaper_f_test,
     multitaper_u,
 };
+pub use number::{ExactNumber, Fraction};
 pub use taper::{coherent_gain, dpss, kaiser, noise_bandwidth};
 pub use tone::{naff, tone_frequency, tone_frequency_u};
 pub use uncertainty::{ComplexVariance, Polar, polar};
