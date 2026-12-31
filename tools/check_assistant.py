@@ -74,8 +74,9 @@ def build(kind: object, value: object) -> object:
 
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
-    if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in value._asdict().items()}
+    as_dict = getattr(value, "_asdict", None)
+    if as_dict is not None:
+        return {k: simple(v) for k, v in as_dict().items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)
@@ -184,6 +185,21 @@ def self_test(data: Entry, questions: list[list[str]], functions: dict[str, Func
     ]
 
 
+def dump(data: Entry) -> str:
+    """Return the JSON text with one line for each group and each function."""
+    rows = {k: v for k, v in data.items() if k not in ("groups", "functions")}
+    head = json.dumps(rows, ensure_ascii=False)[:-1]
+    one = [json.dumps(x, ensure_ascii=False) for x in data["groups"]]
+    many = [json.dumps(x, ensure_ascii=False) for x in data["functions"]]
+    return (
+        f'{head}, "groups": [\n'
+        + ",\n".join(one)
+        + '],\n"functions": [\n'
+        + ",\n".join(many)
+        + "]}\n"
+    )
+
+
 def main() -> None:
     """Run the check that the arguments name."""
     package = importlib.import_module(sys.argv[1])
@@ -195,7 +211,7 @@ def main() -> None:
     if mode == "--write":
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
-        text = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+        text = dump(data)
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)
