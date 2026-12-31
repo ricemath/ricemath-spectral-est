@@ -228,7 +228,7 @@ for tool in python3 node git; do
 done
 python3 -I -c 'import sys,tarfile; tarfile.open(sys.argv[1]).extractall(sys.argv[2], filter="data")' "${pkg_crates[0]}" "$pkg_tmp/unpacked"
 pkg_log="$pkg_tmp/test.log"
-if ! (cd "$pkg_tmp"/unpacked/ricemath-spectral-est-* && env PATH="$pkg_bin" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_TARGET_DIR="$pkg_root/target/package-test" cargo test --offline --config "$pkg_patch") >"$pkg_log" 2>&1; then
+if ! (cd "$pkg_tmp"/unpacked/ricemath-spectral-est-* && env PATH="$pkg_bin" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_TARGET_DIR="$pkg_tmp/target" cargo test --offline --config "$pkg_patch") >"$pkg_log" 2>&1; then
   cat "$pkg_log"
   pkg_clean
   echo "ERROR: the package tests failed" >&2
