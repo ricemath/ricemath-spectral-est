@@ -1,8 +1,8 @@
 name = "ricemath_spectral_est"
 description = "Spectral estimation for evenly and unevenly timed samples"
-long-description = "SpectralEst tells you which frequencies are in a signal and how much power each one has. It works on evenly timed and on unevenly timed samples, and it can say how sure it is of each answer. Main functions: Welch averaging, multitaper spectra, Lomb-Scargle periodograms, tone frequency, STFT and analytic signal. See https://ricemath.com/spectralest."
+long-description = "SpectralEst tells you which frequencies are in a signal and how much power each one has. It works on evenly timed and on unevenly timed samples, and it can say how sure it is of each answer. Main functions: Welch averaging, multitaper spectra, Lomb-Scargle periodograms, tone frequency, STFT and analytic signal. See https://ricemath.com/spectral-est."
 version = "0.1.0"
-website = "https://ricemath.com/spectralest"
+website = "https://ricemath.com/spectral-est"
 licenses = "MIT OR Apache-2.0"
 tags = ["spectrum", "fft", "dsp", "signal", "welch", "multitaper"]
 project-files = ["ricemath_spectral_est.gpr"]

@@ -2,7 +2,7 @@
 # Gate of the Swift package: generator check, build, tests and the example of the page.
 set -euo pipefail
 
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift"; exit 1; }
 cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.."
 
 

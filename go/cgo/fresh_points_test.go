@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	se "ricemath.com/spectralest"
+	se "ricemath.com/spectral-est"
 )
 
 // D5.15: pure Go and cgo answer one shared fresh point per function. The points are the

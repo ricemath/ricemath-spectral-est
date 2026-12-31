@@ -1,0 +1,1 @@
+- Use `ricemath.com/spectral-est` for the Go module, imports, examples and release pages.

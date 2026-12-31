@@ -35,6 +35,6 @@ No workflow stores a registry token. Each uses trusted publishing (OpenID Connec
 
 ## Go
 
-1. The module path is `ricemath.com/spectralest`. The module is in the directory `go/`. Serve the import path `ricemath.com/spectralest` with a `go-import` meta tag that points to this repository and the subdirectory `go`.
+1. The module path is `ricemath.com/spectral-est`. The module is in the directory `go/`. Serve the import path `ricemath.com/spectral-est` with a `go-import` meta tag that points to this repository and the subdirectory `go`.
 2. Push the tag `go/v<version>` (a module in a subdirectory needs the directory name in the tag).
-3. Check: `GOPROXY=https://proxy.golang.org go list -m ricemath.com/spectralest@v<version>` prints the module. Open https://pkg.go.dev/ricemath.com/spectralest. The page shows the licence MIT OR Apache-2.0 when `go/LICENSE-MIT` and `go/LICENSE-APACHE` exist.
+3. Check: `GOPROXY=https://proxy.golang.org go list -m ricemath.com/spectral-est@v<version>` prints the module. Open https://pkg.go.dev/ricemath.com/spectral-est. The page shows the licence MIT OR Apache-2.0 when `go/LICENSE-MIT` and `go/LICENSE-APACHE` exist.
