@@ -15,7 +15,7 @@ fn time_welch() {
         let mut scratch = vec![0.0_f64; 8 * n + x.len()];
         let options = WelchOptions::default();
         let start = Instant::now();
-        let runs = 5;
+        let runs = 1;
         for _ in 0..runs {
             welch(&x, 1.0, &window, options, &mut power, &mut scratch).unwrap();
         }

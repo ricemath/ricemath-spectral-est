@@ -58,6 +58,8 @@ for (const [name, call] of Object.entries(calls)) {
   assert.throws(call, (e) => {
     assert.equal(e.kind, want.kind, `${name} kind`);
     assert.equal(e.argument, want.argument, `${name} argument`);
+    assert.equal(typeof e.reason, 'string', `${name} reason type`);
+    assert.ok(e.reason.length > 0, `${name} reason`);
     if (want.reason !== null) assert.equal(e.reason, want.reason, `${name} reason`);
     return true;
   });

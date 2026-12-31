@@ -85,7 +85,7 @@ Check codes: R = read or grep, C = command output, O = fresh oracle point (route
 | D4.8 | Pure delay of d samples gives `cross_spectrum` phase of the output minus the input and `transfer_h1` phase -2 pi f d; `cross_spectrum(x, x)` is real and equals `periodogram` (closure with `welch`). | spec/cross_spectrum, transfer_function | P |
 | D4.9 | The real part of `analytic_signal(x)` equals `x`; its imaginary part is orthogonal to `x` for even n without DC and Nyquist; its spectrum has no negative frequencies. | spec/analytic_signal | P |
 | D4.10 | `istft(stft(x))` round trip returns `x` where windows overlap-add to a constant. | spec/stft | P |
-| D4.11 | `multitaper` with one taper (K = 1) equals a single tapered periodogram; adaptive weights lie in [0, 1] and the spectrum is within the extremes of the single-taper spectra for white noise. | spec/multitaper* | P |
+| D4.11 | `multitaper` with one taper (K = 1) equals a single tapered periodogram; normalized squared adaptive weights lie in [0, 1] and sum to 1 (raw d_k lies in [0, 1/sqrt(r_k)] for r_k > 0); the spectrum is within the extremes of the single-taper spectra for white noise. | spec/multitaper* | P |
 | D4.12 | `multitaper_f_test` is 0 where no line is present, and rises with the line amplitude for a fixed residual. | spec/multitaper_f_test | P |
 | D4.13 | `lomb_scargle` power is in [0, 1]; invariant to a shift of `t`; invariant to adding a constant when `fit_mean` is true; equal for any order of `frequencies`; a pure sinusoid at frequency f gives power near 1 at f. | spec/lomb_scargle | P |
 | D4.14 | `false_alarm_probability` is non-increasing in `power` and in the number of samples at fixed power, and is in [0, 1]. | spec/false_alarm_probability | P |
