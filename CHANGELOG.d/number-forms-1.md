@@ -1,1 +1,2 @@
 - Number forms for the modules cross, drw, frames, lightcurve, multitaper, taper, tone, uncertainty, uneven, welch and window: `name_ratio` takes integers and exact ratios, and the list is docs/number-forms/MODULE.tsv.
+- The Go API check skips declarations from `src/generated/`. It still checks every plain Rust export.
