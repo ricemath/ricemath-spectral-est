@@ -187,6 +187,11 @@ end
 %! for k = 1:numel(found)
 %!   name = found{k}{1};
 %!   if numel(name) > 4 && strcmp(name(end-3:end), '_f32'), continue; end
+%!   % The forms of this language come with its own task.
+%!   if ~isempty(regexp(name, '_(ratio|i64)$', 'once'))
+%!     base = regexprep(name, '_(ratio|i64)$', '');
+%!     if ~isempty(strfind(header, ['rm_spectralest_' base '('])), continue; end
+%!   end
 %!   if any(strcmp(name, exceptions)), continue; end
 %!   assert(any(strcmp(name, names)), ['not in matlab/: ' name]);
 %!   count = count + 1;
