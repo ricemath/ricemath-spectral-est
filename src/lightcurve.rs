@@ -746,6 +746,9 @@ pub fn correlation_interval<T: Float>(r: T, pairs: usize) -> Result<CorrelationI
 /// assert!(result[0].std_dev > 0.0);
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
+///
+/// # References
+/// Same method as `correlation_interval`; see its references.
 pub fn correlation_interval_u<T: Float + MeasuredFloat>(
     r: Measured<T>,
     pairs: usize,

@@ -538,6 +538,9 @@ pub fn broken_power_law<T: Float>(
 /// assert!(result.std_dev > 0.0);
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
+///
+/// # References
+/// Same method as `bending_power_law`; see its references.
 pub fn bending_power_law_u<T: Float + MeasuredFloat>(
     frequency: Measured<T>,
     amplitude: Measured<T>,
@@ -580,6 +583,9 @@ pub fn bending_power_law_u<T: Float + MeasuredFloat>(
 /// assert!(result.std_dev > 0.0);
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
+///
+/// # References
+/// Same method as `broken_power_law`; see its references.
 pub fn broken_power_law_u<T: Float + MeasuredFloat>(
     frequency: Measured<T>,
     amplitude: Measured<T>,

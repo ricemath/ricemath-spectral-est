@@ -8,9 +8,9 @@ cross	transfer_h2	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 5.0, 2.0, 4.0, 1.0,
 drw	drw_covariance	yes	native	yes	rounded	yes		1.0, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }	
 drw	drw_structure_function	yes	native	yes	rounded	yes		1.0, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }	
 drw	drw_power	yes	native	yes	rounded	yes		0.5, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }	
-drw	bending_power_law	yes	native	-	rounded	yes		1.0f64, 3.0, 1.0, 0.0, 2.0	uncertain: to do
-drw	broken_power_law	yes	native	-	rounded	yes		2.0f64, 3.0, 1.0, 0.0, 1.0	uncertain: to do
-drw	drw_log_likelihood	yes	native	-	rounded	yes		&[0.0, 1.0, 2.0, 3.0], &[1.0, 2.0, 1.5, 3.0], &[0.1; 4], 0.0, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }	uncertain: to do
+drw	bending_power_law	yes	native	yes	rounded	yes		1.0f64, 3.0, 1.0, 0.0, 2.0	
+drw	broken_power_law	yes	native	yes	rounded	yes		2.0f64, 3.0, 1.0, 0.0, 1.0	
+drw	drw_log_likelihood	yes	native	-	rounded	yes		&[0.0, 1.0, 2.0, 3.0], &[1.0, 2.0, 1.5, 3.0], &[0.1; 4], 0.0, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }	uncertain: list input, use Monte Carlo of the caller
 drw	drw_fit_mean	yes	native	-	rounded	yes		&[0.0, 1.0, 2.0, 3.0], &[1.0, 2.0, 1.5, 3.0], &[0.1; 4], DampedRandomWalk { std_dev: 1.0, tau: 2.0 }	uncertain: to do
 drw	drw_simulate	yes	native	-	rounded	yes		&[0.0, 1.0, 2.0, 3.0], &[0.1; 4], 0.0, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }, 7, &mut [0.0; 4]	uncertain: the result is a random draw
 frames	stft	yes	native	yes	rounded	yes		&[1.0, 3.0], &[1.0; 2], 2, &mut [Complex::ZERO; 2], &mut [Complex::ZERO; 4]	
@@ -20,7 +20,7 @@ lightcurve	structure_function	yes	native	-	rounded	yes		&[0.0, 1.0, 2.0, 3.0], &
 lightcurve	interpolated_cross_correlation	yes	native	-	rounded	yes		&[0.0, 1.0, 2.0, 3.0], &[1.0, 2.0, 1.5, 3.0], &[0.0, 1.0, 2.0, 3.0], &[2.0, 1.0, 2.5, 2.0], &[-1.0, 0.0, 1.0], Interpolate::Both, 2, &mut [0.0; 3], &mut [0; 3]	uncertain: to do
 lightcurve	discrete_correlation	yes	native	-	rounded	yes		&[0.0, 1.0, 2.0, 3.0], &[1.0, 2.0, 1.5, 3.0], &[0.1; 4], &[0.0, 1.0, 2.0, 3.0], &[2.0, 1.0, 2.5, 2.0], &[0.1; 4], &[-1.5, -0.5, 0.5, 1.5], &mut [0.0; 3], &mut [0.0; 3], &mut [0; 3], &mut [0.0; 64]	uncertain: to do
 lightcurve	excess_variance	yes	native	-	rounded	yes		&[1.0f64, 3.0, 2.0, 4.0], &[0.1]	uncertain: to do
-lightcurve	correlation_interval	yes	native	-	rounded	yes		0.0f64, 11	uncertain: to do
+lightcurve	correlation_interval	yes	native	yes	rounded	yes		0.0f64, 11	
 multitaper	multitaper	yes	native	yes	rounded	yes		&[1.0, 2.0, 3.0, 5.0, 2.0, 4.0, 1.0, 3.0], 1.0, Tapers { half_bandwidth: 2.0, count: 3 }, &mut [0.0; 5], &mut [0.0; 512]	
 multitaper	multitaper_adaptive	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 5.0, 2.0, 4.0, 1.0, 3.0], 1.0, Tapers { half_bandwidth: 2.0, count: 3 }, &mut [0.0; 5], &mut [0.0; 512]	uncertain: multitaper_u has the weighting Adaptive
 multitaper	multitaper_f_test	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 5.0, 2.0, 4.0, 1.0, 3.0], 1.0, Tapers { half_bandwidth: 2.0, count: 3 }, &mut [0.0; 5], &mut [0.0; 512]	uncertain: to do
@@ -34,6 +34,6 @@ uncertainty	polar	yes	native	-	-	-			uncertain: the variance is an input; ratio:
 uneven	lomb_scargle	yes	native	yes	rounded	yes		&[0.0, 1.0, 2.0, 3.0], &[1.0, 2.0, 1.5, 3.0], &[0.1], &[0.5, 1.3], LombScargle { terms: 1, fit_mean: true }, &mut [0.0; 2]	
 uneven	fast_scratch_len	-	-	-	-	-			no real number
 uneven	lomb_scargle_fast	yes	native	-	rounded	yes		&[0.0, 0.7, 1.9, 2.6, 3.8, 4.4, 5.3, 6.1], &[1.0, 2.0, 1.5, 3.0, 2.0, 1.0, 2.5, 1.5], &[0.1], &[0.1, 0.2, 0.3, 0.4], LombScargle { terms: 1, fit_mean: true }, &mut [0.0; 4], &mut [0.0; 512]	uncertain: to do
-uneven	false_alarm_probability	yes	native	-	rounded	yes		0.5, 11, LombScargle { terms: 1, fit_mean: true }	uncertain: to do
+uneven	false_alarm_probability	yes	native	-	rounded	yes		0.5, 11, LombScargle { terms: 1, fit_mean: true }	uncertain: the power is a test statistic for a false-alarm probability, not a measured value
 welch	welch	yes	native	yes	rounded	yes		&[1.0, 2.0, 3.0, 5.0, 2.0, 4.0, 1.0, 3.0], 1.0, &[1.0; 4], WelchOptions::default(), &mut [0.0; 3], &mut [0.0; 64]	
 window	cosine_window	-	native	-	-	-			no real number

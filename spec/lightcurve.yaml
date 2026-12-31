@@ -7,6 +7,7 @@ functions:
   - discrete_correlation
   - excess_variance
   - correlation_interval
+  - correlation_interval_u
 signatures: |
   pub fn structure_function<T: Float>(
       t: &[T],

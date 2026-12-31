@@ -1,0 +1,12 @@
+["bending_power_law_u"]
+kind = "same-as"
+of = "bending_power_law"
+
+["broken_power_law_u"]
+kind = "same-as"
+of = "broken_power_law"
+
+["correlation_interval_u"]
+kind = "same-as"
+of = "correlation_interval"
+

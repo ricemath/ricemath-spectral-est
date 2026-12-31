@@ -9,7 +9,9 @@ functions:
   - drw_power
   - drw_power_u
   - bending_power_law
+  - bending_power_law_u
   - broken_power_law
+  - broken_power_law_u
   - drw_log_likelihood
   - drw_fit_mean
   - drw_simulate
