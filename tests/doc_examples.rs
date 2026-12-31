@@ -89,7 +89,12 @@ fn target_triple(library: &Path) -> String {
         }
     }
     let profile = library.parent().unwrap().parent().unwrap();
-    let candidate = profile.parent().unwrap().file_name().unwrap().to_string_lossy();
+    let candidate = profile
+        .parent()
+        .unwrap()
+        .file_name()
+        .unwrap()
+        .to_string_lossy();
     if candidate.contains('-') {
         candidate.into_owned()
     } else {
