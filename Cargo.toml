@@ -24,6 +24,7 @@ exclude = [
   "tests/shared_workflows.rs",
   "tests/sverif.rs",
   "tests/third_party_notice_files.rs",
+  "tests/tool_present/",
   "tests/user_pages.rs",
   "tests/validation_report_coverage.rs",
 ]
