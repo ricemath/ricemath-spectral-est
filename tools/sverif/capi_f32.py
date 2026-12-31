@@ -27,9 +27,10 @@ def single(source: str) -> str:
     source = source.replace("n * 2", "n * 6").replace("3 * n", "8 * n")
     source = source.replace("at(&len, 0), 16", "at(&len, 0), 48")
     # Helpers in generated test files use the same test-only lint rules.
-    source = re.sub(r"(?m)^fn ", "#[cfg(test)]\nfn ", source)
     # include_str paths are relative to the generated file.
-    return source.replace('"../../tests/fixtures/', '"../../../tests/fixtures/')
+    return re.sub(r"(?m)^fn ", "#[cfg(test)]\nfn ", source).replace(
+        '"../../tests/fixtures/', '"../../../tests/fixtures/'
+    )
 
 
 def main() -> None:
