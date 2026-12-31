@@ -52,7 +52,10 @@ mod tests {
 
     #[test]
     fn invalid_numbers_are_reported() {
-        assert_eq!(list::<f64>("1,invalid,2").unwrap_err(), "not a number: invalid");
+        assert_eq!(
+            list::<f64>("1,invalid,2").unwrap_err(),
+            "not a number: invalid"
+        );
     }
 
     #[test]
