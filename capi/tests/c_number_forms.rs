@@ -17,3 +17,15 @@ fn shared_forms_have_an_export_or_a_reason() {
         }
     }
 }
+
+#[cfg(test)]
+fn buffer<T>(out: &mut [T], staging: &mut [T]) -> ricemath_spectral_est_capi::Buffer<T> {
+    ricemath_spectral_est_capi::Buffer {
+        data: out.as_mut_ptr(),
+        len: out.len(),
+        staging: staging.as_mut_ptr(),
+    }
+}
+#[cfg(test)]
+#[path = "generated/number_forms.rs"]
+mod examples;
