@@ -850,8 +850,6 @@ static XLOPER12 *invoke_welch_u(XLOPER12 **q, const double *b)
     return call_finish(&call, status, (a.window.len / 2 + 1), 4, columns);
 }
 
-// NOLINTBEGIN(bugprone-macro-parentheses): declarations cannot be parenthesised
-// NOLINTNEXTLINE(bugprone-macro-parentheses): a declaration cannot be parenthesised
 #define XLL_PROTO_Q(cname) XLL_EXPORT XLOPER12 *xll_##cname(XLOPER12 *p0)
 #define XLL_PROTO_QQ(cname) XLL_EXPORT XLOPER12 *xll_##cname(XLOPER12 *p0, XLOPER12 *p1)
 #define XLL_PROTO_BBBBB(cname) XLL_EXPORT XLOPER12 *xll_##cname(double p0, double p1, double p2, double p3, double p4)
@@ -873,7 +871,6 @@ static XLOPER12 *invoke_welch_u(XLOPER12 **q, const double *b)
 #define XLL_PROTO_QQQB(cname) XLL_EXPORT XLOPER12 *xll_##cname(XLOPER12 *p0, XLOPER12 *p1, XLOPER12 *p2, double p3)
 #define XLL_PROTO_QQQQB(cname) XLL_EXPORT XLOPER12 *xll_##cname(XLOPER12 *p0, XLOPER12 *p1, XLOPER12 *p2, XLOPER12 *p3, double p4)
 #define XLL_PROTO_QBQBBB(cname) XLL_EXPORT XLOPER12 *xll_##cname(XLOPER12 *p0, double p1, XLOPER12 *p2, double p3, double p4, double p5)
-// NOLINTEND(bugprone-macro-parentheses)
 
 #define XLL_BODY_Q(cname, ctype) \
     XLL_PROTO_Q(cname) \

@@ -1,1 +1,3 @@
 -src/spread.rs
+src/generated/lightcurve.rs 3
+-excel-xll/src/xll.c
