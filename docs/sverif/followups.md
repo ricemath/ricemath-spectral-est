@@ -46,3 +46,17 @@ After the exact constant-window DC rule, all these tests pass.
 `tests/cross.rs::constant_detrending_removes_dc_for_a_constant_window`
 checks both precisions and retains nonzero-bin controls.
 No oracle value or fixture file changed.
+
+## Focused validation of this repair
+
+- Rust cross: 11 tests pass. SVERIF: 112 tests pass, none ignored.
+- C cross: 3 tests pass. Fresh points with the new f32 replay: 15 pass.
+- C light-curve: 11 tests pass. C core replay: 58 pass.
+- Node core and error replay: both Rust-driven tests pass.
+- Node cross and light-curve scripts: 8 tests pass, none skipped.
+- Python fixture and uncertainty replay: 31 Python tests pass.
+- Pure Go cross fixture tests pass.
+- Regeneration, fixture hashes, number forms, bibliography, format and the
+  lint-standard check pass. No lint exception was added.
+
+The full gate was not run in this author session.
