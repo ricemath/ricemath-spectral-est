@@ -20,7 +20,10 @@ fn find_tool(name: &str) -> Option<PathBuf> {
 fn gate_tools(script: &str) -> Vec<String> {
     let start = script.find("GATE_TOOLS=\"").expect("GATE_TOOLS") + "GATE_TOOLS=\"".len();
     let end = start + script[start..].find('"').expect("closing quote");
-    script[start..end].split_whitespace().map(String::from).collect()
+    script[start..end]
+        .split_whitespace()
+        .map(String::from)
+        .collect()
 }
 
 fn run(script: &Path, bin: &Path, home: &Path) -> (Option<i32>, String) {
@@ -32,7 +35,10 @@ fn run(script: &Path, bin: &Path, home: &Path) -> (Option<i32>, String) {
         .env("HOME", home)
         .output()
         .expect("run gate");
-    (out.status.code(), String::from_utf8_lossy(&out.stdout).into_owned())
+    (
+        out.status.code(),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+    )
 }
 
 #[test]
