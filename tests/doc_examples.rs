@@ -159,10 +159,12 @@ fn run_rust(page: &str, name: &str) -> Option<String> {
         "CARGO_TARGET_{}_RUNNER",
         target.replace('-', "_").to_ascii_uppercase()
     );
-    let mut runner = std::env::var(&runner_key)
-        .map(|command| Command::new(command))
-        .unwrap_or_else(|_| Command::new(binary));
-    if std::env::var_os(&runner_key).is_some() {
+    let runner_command = std::env::var(&runner_key).ok();
+    let mut runner = runner_command
+        .as_deref()
+        .map(Command::new)
+        .unwrap_or_else(|| Command::new(&binary));
+    if runner_command.is_some() {
         runner.arg(&binary);
     }
     let output = runner.output().unwrap();
