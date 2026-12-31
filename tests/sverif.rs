@@ -1,6 +1,6 @@
 //! SVERIF check of release 0.1: fresh oracle points, edges, error paths and properties.
 //! The points come from `tests/sverif/generated/fresh_points.tsv` (made by
-//! `tools/sverif/fresh_points.py`). Findings that fail today are `#[ignore]` with a reason.
+//! `tools/sverif/fresh_points.py`). All checks are active; historical findings are in docs/sverif/report.md.
 #[cfg(test)]
 mod common;
 

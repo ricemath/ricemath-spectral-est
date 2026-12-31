@@ -55,7 +55,8 @@ No oracle value or fixture file changed.
 - Node core and error replay: both Rust-driven tests pass.
 - Node cross and light-curve scripts: 8 tests pass, none skipped.
 - Python fixture and uncertainty replay: 31 Python tests pass.
-- Pure Go cross fixture tests pass.
+- Pure Go cross fixture tests pass. The cgo f32 and f64 cross/DRW fixture tests pass.
+- The active Welch timing sample passes in 11.09 seconds.
 - Regeneration, fixture hashes, number forms, bibliography, format and the
   lint-standard check pass. No lint exception was added.
 
