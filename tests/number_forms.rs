@@ -1,5 +1,6 @@
 //! The exact input numbers through the public types, and the tool that writes the `_f32` and `_ratio` forms.
 
+#[path = "tool_present/mod.rs"]
 mod tool_present;
 
 use ricemath_spectral_est::{ExactNumber, Fraction};
