@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+from fractions import Fraction
 import re
 import shutil
 import subprocess
@@ -245,7 +246,7 @@ def example_tests() -> str:
             for field, kind in fields:
                 if kind.startswith("Buffer<"):
                     size = 512 if field == "work" else 16 if name == "dpss" and field == "out" else 2 if name in ("dpss", "correlation_interval") else 8 if name == "kaiser" else 1
-                    lines += [f"    let mut {field} = [0.0_{scalar_type}; {size}];",
+                    lines += [f"    let mut {field} = [0.0_{"f64" if field == "work" else scalar_type}; {size}];",
                               f"    let mut {field}_stage = {field};",
                               f"    let mut {field}_plain = [0.0_f64; {size}];",
                               f"    let mut {field}_plain_stage = {field}_plain;"]
@@ -254,7 +255,6 @@ def example_tests() -> str:
                 elif kind == "f64":
                     value = inputs[field]
                     if form == "ratio":
-                        from fractions import Fraction
                         exact = Fraction(value)
                         arg = f"Ratio {{ num: {exact.numerator}, den: {exact.denominator} }}"
                     elif form == "i64":

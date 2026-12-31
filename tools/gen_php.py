@@ -223,6 +223,8 @@ def parse(text: str) -> list[Func]:
     pattern = r"int32_t (rm_spectralest_(\w+))\((rm_\w+) a, rm_detail \*detail\);"
     for match in re.finditer(pattern, text):
         full, short, struct = match.groups()
+        if short.endswith(("_ratio", "_i64")) and "rm_spectralest_" + short.rsplit("_", 1)[0] + "(" in text:
+            continue
         single = short.endswith("_f32")
         base = short[:-4] if single else short
         fields = [(ctype, fname) for ctype, fname in structs[struct]]

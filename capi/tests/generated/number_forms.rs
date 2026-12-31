@@ -137,7 +137,7 @@ fn dpss_f32_example() {
     let mut ratios_stage = ratios;
     let mut ratios_plain = [0.0_f64; 2];
     let mut ratios_plain_stage = ratios_plain;
-    let mut work = [0.0_f32; 512];
+    let mut work = [0.0_f64; 512];
     let mut work_stage = work;
     let mut work_plain = [0.0_f64; 512];
     let mut work_plain_stage = work_plain;
