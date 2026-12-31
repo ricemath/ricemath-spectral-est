@@ -21,7 +21,7 @@ pub struct KaiserArgsRatio {
 /// # Errors
 /// Returns the plain status, or 1 for an invalid exact input.
 /// # Safety
-/// Buffers and detail must be valid, aligned, and disjoint, as in the plain form.
+/// Buffers and detail must be valid, aligned, and disjoint.
 /// # Examples
 /// ```
 /// let _export = ricemath_spectral_est_capi::rm_spectralest_kaiser_ratio;
@@ -60,7 +60,7 @@ pub struct KaiserArgsI64 {
 /// # Errors
 /// Returns the plain status, or 1 for an invalid exact input.
 /// # Safety
-/// Buffers and detail must be valid, aligned, and disjoint, as in the plain form.
+/// Buffers and detail must be valid, aligned, and disjoint.
 /// # Examples
 /// ```
 /// let _export = ricemath_spectral_est_capi::rm_spectralest_kaiser_i64;
@@ -102,7 +102,7 @@ pub struct DpssArgsRatio {
 /// # Errors
 /// Returns the plain status, or 1 for an invalid exact input.
 /// # Safety
-/// Buffers and detail must be valid, aligned, and disjoint, as in the plain form.
+/// Buffers and detail must be valid, aligned, and disjoint.
 /// # Examples
 /// ```
 /// let _export = ricemath_spectral_est_capi::rm_spectralest_dpss_ratio;
@@ -159,7 +159,7 @@ pub struct DpssArgsI64 {
 /// # Errors
 /// Returns the plain status, or 1 for an invalid exact input.
 /// # Safety
-/// Buffers and detail must be valid, aligned, and disjoint, as in the plain form.
+/// Buffers and detail must be valid, aligned, and disjoint.
 /// # Examples
 /// ```
 /// let _export = ricemath_spectral_est_capi::rm_spectralest_dpss_i64;
@@ -216,7 +216,7 @@ pub struct FalseAlarmProbabilityArgsRatio {
 /// # Errors
 /// Returns the plain status, or 1 for an invalid exact input.
 /// # Safety
-/// Buffers and detail must be valid, aligned, and disjoint, as in the plain form.
+/// Buffers and detail must be valid, aligned, and disjoint.
 /// # Examples
 /// ```
 /// let _export = ricemath_spectral_est_capi::rm_spectralest_false_alarm_probability_ratio;
@@ -269,7 +269,7 @@ pub struct FalseAlarmProbabilityArgsI64 {
 /// # Errors
 /// Returns the plain status, or 1 for an invalid exact input.
 /// # Safety
-/// Buffers and detail must be valid, aligned, and disjoint, as in the plain form.
+/// Buffers and detail must be valid, aligned, and disjoint.
 /// # Examples
 /// ```
 /// let _export = ricemath_spectral_est_capi::rm_spectralest_false_alarm_probability_i64;
@@ -318,7 +318,7 @@ pub struct CorrelationIntervalArgsRatio {
 /// # Errors
 /// Returns the plain status, or 1 for an invalid exact input.
 /// # Safety
-/// Buffers and detail must be valid, aligned, and disjoint, as in the plain form.
+/// Buffers and detail must be valid, aligned, and disjoint.
 /// # Examples
 /// ```
 /// let _export = ricemath_spectral_est_capi::rm_spectralest_correlation_interval_ratio;
@@ -362,7 +362,7 @@ pub struct CorrelationIntervalArgsI64 {
 /// # Errors
 /// Returns the plain status, or 1 for an invalid exact input.
 /// # Safety
-/// Buffers and detail must be valid, aligned, and disjoint, as in the plain form.
+/// Buffers and detail must be valid, aligned, and disjoint.
 /// # Examples
 /// ```
 /// let _export = ricemath_spectral_est_capi::rm_spectralest_correlation_interval_i64;
@@ -408,7 +408,7 @@ pub struct DrwCovarianceArgsRatio {
 /// # Errors
 /// Returns the plain status, or 1 for an invalid exact input.
 /// # Safety
-/// Buffers and detail must be valid, aligned, and disjoint, as in the plain form.
+/// Buffers and detail must be valid, aligned, and disjoint.
 /// # Examples
 /// ```
 /// let _export = ricemath_spectral_est_capi::rm_spectralest_drw_covariance_ratio;
@@ -457,7 +457,7 @@ pub struct DrwCovarianceArgsI64 {
 /// # Errors
 /// Returns the plain status, or 1 for an invalid exact input.
 /// # Safety
-/// Buffers and detail must be valid, aligned, and disjoint, as in the plain form.
+/// Buffers and detail must be valid, aligned, and disjoint.
 /// # Examples
 /// ```
 /// let _export = ricemath_spectral_est_capi::rm_spectralest_drw_covariance_i64;
@@ -506,7 +506,7 @@ pub struct DrwStructureFunctionArgsRatio {
 /// # Errors
 /// Returns the plain status, or 1 for an invalid exact input.
 /// # Safety
-/// Buffers and detail must be valid, aligned, and disjoint, as in the plain form.
+/// Buffers and detail must be valid, aligned, and disjoint.
 /// # Examples
 /// ```
 /// let _export = ricemath_spectral_est_capi::rm_spectralest_drw_structure_function_ratio;
@@ -555,7 +555,7 @@ pub struct DrwStructureFunctionArgsI64 {
 /// # Errors
 /// Returns the plain status, or 1 for an invalid exact input.
 /// # Safety
-/// Buffers and detail must be valid, aligned, and disjoint, as in the plain form.
+/// Buffers and detail must be valid, aligned, and disjoint.
 /// # Examples
 /// ```
 /// let _export = ricemath_spectral_est_capi::rm_spectralest_drw_structure_function_i64;
@@ -604,7 +604,7 @@ pub struct DrwPowerArgsRatio {
 /// # Errors
 /// Returns the plain status, or 1 for an invalid exact input.
 /// # Safety
-/// Buffers and detail must be valid, aligned, and disjoint, as in the plain form.
+/// Buffers and detail must be valid, aligned, and disjoint.
 /// # Examples
 /// ```
 /// let _export = ricemath_spectral_est_capi::rm_spectralest_drw_power_ratio;
@@ -653,7 +653,7 @@ pub struct DrwPowerArgsI64 {
 /// # Errors
 /// Returns the plain status, or 1 for an invalid exact input.
 /// # Safety
-/// Buffers and detail must be valid, aligned, and disjoint, as in the plain form.
+/// Buffers and detail must be valid, aligned, and disjoint.
 /// # Examples
 /// ```
 /// let _export = ricemath_spectral_est_capi::rm_spectralest_drw_power_i64;
@@ -706,7 +706,7 @@ pub struct BendingPowerLawArgsRatio {
 /// # Errors
 /// Returns the plain status, or 1 for an invalid exact input.
 /// # Safety
-/// Buffers and detail must be valid, aligned, and disjoint, as in the plain form.
+/// Buffers and detail must be valid, aligned, and disjoint.
 /// # Examples
 /// ```
 /// let _export = ricemath_spectral_est_capi::rm_spectralest_bending_power_law_ratio;
@@ -761,7 +761,7 @@ pub struct BendingPowerLawArgsI64 {
 /// # Errors
 /// Returns the plain status, or 1 for an invalid exact input.
 /// # Safety
-/// Buffers and detail must be valid, aligned, and disjoint, as in the plain form.
+/// Buffers and detail must be valid, aligned, and disjoint.
 /// # Examples
 /// ```
 /// let _export = ricemath_spectral_est_capi::rm_spectralest_bending_power_law_i64;
@@ -816,7 +816,7 @@ pub struct BrokenPowerLawArgsRatio {
 /// # Errors
 /// Returns the plain status, or 1 for an invalid exact input.
 /// # Safety
-/// Buffers and detail must be valid, aligned, and disjoint, as in the plain form.
+/// Buffers and detail must be valid, aligned, and disjoint.
 /// # Examples
 /// ```
 /// let _export = ricemath_spectral_est_capi::rm_spectralest_broken_power_law_ratio;
@@ -871,7 +871,7 @@ pub struct BrokenPowerLawArgsI64 {
 /// # Errors
 /// Returns the plain status, or 1 for an invalid exact input.
 /// # Safety
-/// Buffers and detail must be valid, aligned, and disjoint, as in the plain form.
+/// Buffers and detail must be valid, aligned, and disjoint.
 /// # Examples
 /// ```
 /// let _export = ricemath_spectral_est_capi::rm_spectralest_broken_power_law_i64;

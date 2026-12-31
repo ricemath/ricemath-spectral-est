@@ -31,7 +31,10 @@ fn buffer<T>(out: &mut [T], staging: &mut [T]) -> ricemath_spectral_est_capi::Bu
 mod examples;
 
 #[cfg(test)]
-fn call<A>(export: unsafe extern "C" fn(A, *mut ricemath_spectral_est_capi::Detail) -> i32, a: A) -> i32 {
+fn call<A>(
+    export: unsafe extern "C" fn(A, *mut ricemath_spectral_est_capi::Detail) -> i32,
+    a: A,
+) -> i32 {
     // SAFETY: Each test passes initialized live buffers with separate staging and valid lengths.
     unsafe { export(a, core::ptr::null_mut()) }
 }
