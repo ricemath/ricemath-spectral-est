@@ -1,0 +1,1 @@
+- Lint: `tools/lint.sh` lints the languages other than Rust and Python in one script. With no argument it takes only the languages that the branch changed; the gate runs it with `--all`. A missing tool is an error. MATLAB tests now pass `mh_style`.

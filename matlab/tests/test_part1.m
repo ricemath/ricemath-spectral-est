@@ -1,9 +1,9 @@
 function test_part1()
-%TEST_PART1 Octave test blocks of the MEX gateway (part 1).
-%   Run with test('test_part1'). Expected bits come from one run of the Rust core
-%   (wasm/examples/fixture_results.rs, row polar:151).
-%
-%   Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1 Octave test blocks of the MEX gateway (part 1).
+    %   Run with test('test_part1'). Expected bits come from one run of the Rust core
+    %   (wasm/examples/fixture_results.rs, row polar:151).
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
 end
 
 %!function bits = rm_bits(x)

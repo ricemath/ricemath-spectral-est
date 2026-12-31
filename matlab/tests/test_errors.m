@@ -1,9 +1,9 @@
 function test_errors()
-%TEST_ERRORS Octave test blocks: the two output forms for a C status.
-%   The fixture rows hold only success rows (status 0), so each error here comes from an
-%   invalid input. One output throws; two outputs never throw and give err.
-%
-%   Copyright (c) 2026 Kevin J. Rice
+    % TEST_ERRORS Octave test blocks: the two output forms for a C status.
+    %   The fixture rows hold only success rows (status 0), so each error here comes from an
+    %   invalid input. One output throws; two outputs never throw and give err.
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
 end
 
 %!test
