@@ -112,6 +112,17 @@ impl<T: Float> Setup<'_, T> {
             re: 0.0,
             im: 0.0,
         };
+        // For a constant window, sum(w * (x - mean(x))) is exactly zero.
+        // Do not divide floating-point cancellation noise to form a DC ratio.
+        if k == 0
+            && self.options.detrend == Detrend::Constant
+            && self
+                .window
+                .first()
+                .is_some_and(|first| self.window.iter().all(|w| w == first))
+        {
+            return s;
+        }
         for i in 0..self.count {
             let a = self.x.get(i * hop..i * hop + n).unwrap_or(&[]);
             let b = self.y.get(i * hop..i * hop + n).unwrap_or(&[]);

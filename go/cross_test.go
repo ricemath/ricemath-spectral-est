@@ -116,9 +116,7 @@ func TestCoherenceMatchesTheReferenceFile(t *testing.T) {
 			if v < 0 || v > 1 {
 				t.Fatalf("coherence %v outside 0..1", v)
 			}
-			if want[k] != 0 {
-				crossClose(t, v, want[k], 1.0, "coherence")
-			}
+			crossClose(t, v, want[k], 1.0, "coherence")
 		}
 	}
 }
@@ -133,10 +131,8 @@ func TestTransferFunctionsMatchTheReferenceFile(t *testing.T) {
 			}
 			re, im := crossParts(t, c.value)
 			for k, v := range out {
-				if re[k] != 0 || im[k] != 0 {
-					crossClose(t, v.Re, re[k], c.scale, name+" re")
-					crossClose(t, v.Im, im[k], c.scale, name+" im")
-				}
+				crossClose(t, v.Re, re[k], c.scale, name+" re")
+				crossClose(t, v.Im, im[k], c.scale, name+" im")
 			}
 		}
 	}

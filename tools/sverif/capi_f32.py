@@ -5,6 +5,7 @@ No reference value is made or changed by this script.
 """
 
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,6 +21,8 @@ def single(source: str) -> str:
     source = source.replace("f32::from(i)", "<f32 as ricemath_spectral_est::Float>::from_f64(f64::from(i))")
     source = source.replace("1e-14", "1e-5").replace("1e-12", "1e-5")
     source = source.replace("1e-11", "1e-5").replace("1e-10", "1e-5")
+    source = source.replace("n * 2", "n * 6").replace("3 * n", "8 * n")
+    source = source.replace("at(&len, 0), 16", "at(&len, 0), 48")
     # include_str paths are relative to the generated file.
     source = source.replace('"../../tests/fixtures/', '"../../../tests/fixtures/')
     return source
@@ -46,6 +49,7 @@ use ricemath_spectral_est_capi::{
         text += f"#[cfg(test)]\nmod {name} {{\n{single(source)}\n}}\n"
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(text)
+    subprocess.run(["rustfmt", "--edition", "2024", str(OUT)], check=True)
 
 
 if __name__ == "__main__":
