@@ -1,1 +1,245 @@
-//! Tests of `tools/bibliography.py --check`: each failure on a small sample tree.\n\nuse std::fs;\nuse std::path::{Path, PathBuf};\nuse std::process::Command;\n\nconst SRC: &str = "pub struct Complex<T> {\n    pub re: T,\n}\n\nimpl<T> Complex<T> {\n    /// Make one.\n    pub const fn new(re: T) -> Self {\n        Self { re }\n    }\n}\n\n/// Plain.\npub fn alpha() {}\n";\nconst WORKS: &str = "[smith1999]\nkind = \"paper\"\nauthors = [\"Smith, A.\"]\ntitle = \"T\"\nyear = 1999\nchecked = \"no\"\n";\nconst FUNCS: &str = "[\"Complex::new\"]\nkind = \"definition\"\nmethod = \"docs/methods/complex.md#complexnew\"\n\n[\"alpha\"]\nkind = \"published\"\nmethod = \"docs/methods/complex.md#alpha\"\nrefs = [{ work = \"smith1999\", locator = \"Eq. 1\", read = \"direct\", role = \"formula\" }]\n";\nconst METHODS: &str = "# Methods\n\n## Complex::new\n\nText.\n\n## alpha\n\nText.\n";\n\nfn root() -> PathBuf {\n    if !tools_available() {\n        return;\n    }\n    PathBuf::from(env!("CARGO_MANIFEST_DIR"))\n}\n\nfn tools_available() -> bool {\n    if !tools_available() {\n        return;\n    }\n    static NOTICE: std::sync::Once = std::sync::Once::new();\n    let available = root().join("tools").is_dir();\n    if !available {\n        NOTICE.call_once(|| println!("bibliography tests skipped: tools/ is absent"));\n    }\n    available\n}\n\nfn put(dir: &Path, file: &str, text: &str) {\n    if !tools_available() {\n        return;\n    }\n    let path = dir.join(file);\n    fs::create_dir_all(path.parent().unwrap()).unwrap();\n    fs::write(path, text).unwrap();\n}\n\nfn run(dir: &Path, mode: &str) -> (bool, String) {\n    if !tools_available() {\n        return;\n    }\n    let out = Command::new("python3")\n        .arg("-I")\n        .arg(root().join("tools/bibliography.py"))\n        .arg(mode)\n        .arg("--root")\n        .arg(dir)\n        .output()\n        .unwrap();\n    (\n        out.status.success(),\n        String::from_utf8_lossy(&out.stdout).into_owned(),\n    )\n}\n\n/// A good sample tree in its own folder; `--write` has been run, so `--check` passes.\nfn sample(name: &str) -> PathBuf {\n    if !tools_available() {\n        return;\n    }\n    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))\n        .join("bibliography")\n        .join(name);\n    let _ = fs::remove_dir_all(&dir);\n    put(&dir, "src/complex.rs", SRC);\n    put(&dir, "docs/bibliography/works.toml", WORKS);\n    put(&dir, "docs/bibliography/functions.toml", FUNCS);\n    put(&dir, "docs/bibliography/first-gaps.txt", "");\n    put(&dir, "docs/missing-citations.txt", "");\n    put(&dir, "docs/methods/complex.md", METHODS);\n    assert!(run(&dir, "--write").0);\n    let (ok, text) = run(&dir, "--check");\n    assert!(ok, "{text}");\n    dir\n}\n\n/// Change one input of a good sample, run the check, and demand a failure that names `needle`.\nfn fails(name: &str, file: &str, from: &str, to: &str, needle: &str) {\n    if !tools_available() {\n        return;\n    }\n    let dir = sample(name);\n    let path = dir.join(file);\n    let text = fs::read_to_string(&path).unwrap();\n    assert!(text.contains(from), "{file} has no {from:?}");\n    fs::write(&path, text.replacen(from, to, 1)).unwrap();\n    let (ok, text) = run(&dir, "--check");\n    assert!(!ok, "the check passed: {text}");\n    assert!(text.contains(needle), "{needle:?} not in: {text}");\n}\n\n#[test]\nfn a_new_public_function_with_no_entry_fails_and_is_named() {\n    if !tools_available() {\n        return;\n    }\n    // Given a public function with no entry, when the check runs, then it fails and names it.\n    fails(\n        "no_entry",\n        "src/complex.rs",\n        "pub fn alpha() {}",\n        "pub fn alpha() {}\npub fn beta() {}",\n        "beta: no entry",\n    );\n}\n\n#[test]\nfn an_incomplete_function_must_be_in_the_gap_list() {\n    if !tools_available() {\n        return;\n    }\n    // Given a ref with read none, when the check runs, then the function must be in the gap list.\n    fails(\n        "not_in_gap",\n        "docs/bibliography/functions.toml",\n        "read = \"direct\"",\n        "read = \"none\"",\n        "alpha: not complete",\n    );\n}\n\n#[test]\nfn a_gap_name_that_is_not_in_first_gaps_fails() {\n    if !tools_available() {\n        return;\n    }\n    // Given a gap line with a name that is not in first-gaps.txt, when the check runs, then it fails.\n    let dir = sample("not_first");\n    fs::write(\n        dir.join("docs/bibliography/functions.toml"),\n        FUNCS.replace("read = \"direct\"", "read = \"none\""),\n    )\n    .unwrap();\n    fs::write(dir.join("docs/missing-citations.txt"), "alpha\tnot read\n").unwrap();\n    let (ok, text) = run(&dir, "--check");\n    assert!(\n        !ok && text.contains("alpha: not in docs/bibliography/first-gaps.txt"),\n        "{text}"\n    );\n    fs::write(dir.join("docs/bibliography/first-gaps.txt"), "alpha\n").unwrap();\n    assert!(run(&dir, "--write").0);\n    assert!(run(&dir, "--check").0, "a listed gap passes");\n}\n\n#[test]\nfn a_complete_function_in_the_gap_list_fails() {\n    if !tools_available() {\n        return;\n    }\n    // Given a complete function with a gap line, when the check runs, then it fails.\n    let dir = sample("complete_gap");\n    fs::write(dir.join("docs/missing-citations.txt"), "alpha\tnot read\n").unwrap();\n    fs::write(dir.join("docs/bibliography/first-gaps.txt"), "alpha\n").unwrap();\n    let (ok, text) = run(&dir, "--check");\n    assert!(\n        !ok && text.contains("alpha: the function is complete"),\n        "{text}"\n    );\n}\n\n#[test]\nfn an_entry_for_a_name_that_is_not_in_src_fails() {\n    if !tools_available() {\n        return;\n    }\n    fails(\n        "no_fn",\n        "docs/bibliography/functions.toml",\n        "[\"alpha\"]",\n        "[\"gamma\"]",\n        "gamma: the function is not in src/",\n    );\n}\n\n#[test]\nfn a_ref_that_names_no_work_fails() {\n    if !tools_available() {\n        return;\n    }\n    fails(\n        "no_work",\n        "docs/bibliography/functions.toml",\n        "work = \"smith1999\"",\n        "work = \"jones2000\"",\n        "ref names the work 'jones2000'",\n    );\n}\n\n#[test]\nfn a_missing_via_or_heading_fails() {\n    if !tools_available() {\n        return;\n    }\n    fails(\n        "via",\n        "docs/bibliography/functions.toml",\n        "read = \"direct\"",\n        "read = \"via\"",\n        "read via needs `via`",\n    );\n    fails(\n        "heading",\n        "docs/methods/complex.md",\n        "## alpha",\n        "## other",\n        "alpha: write the section",\n    );\n}\n\n#[test]\nfn a_direct_ref_with_no_locator_fails() {\n    if !tools_available() {\n        return;\n    }\n    fails(\n        "locator",\n        "docs/bibliography/functions.toml",\n        "locator = \"Eq. 1\"",\n        "locator = \"missing\"",\n        "a direct ref needs a locator",\n    );\n}\n\n#[test]\nfn a_doc_comment_that_differs_from_write_fails() {\n    if !tools_available() {\n        return;\n    }\n    fails(\n        "differs",\n        "src/complex.rs",\n        "/// Plain.\n",\n        "/// Plain.\n///\n/// # References\n///\n/// - Wrong.\n",\n        "src/complex.rs: differs from the generated text",\n    );\n}\n\n#[test]\nfn check_writes_the_files_that_are_not_in_git_and_does_not_compare_them() {\n    if !tools_available() {\n        return;\n    }\n    // Given an old works.bib, when the check runs, then it passes and writes the file again.\n    let dir = sample("not_compared");\n    let path = dir.join("docs/bibliography/works.bib");\n    let good = fs::read_to_string(&path).unwrap();\n    fs::write(&path, "old\n").unwrap();\n    let (ok, text) = run(&dir, "--check");\n    assert!(ok, "{text}");\n    assert_eq!(fs::read_to_string(&path).unwrap(), good);\n}\n\n#[test]\nfn the_real_repository_passes() {\n    if !tools_available() {\n        return;\n    }\n    // Given the library, when the check runs on it, then it passes.\n    let (ok, text) = run(&root(), "--check");\n    assert!(ok, "{text}");\n}\n
+//! Tests of `tools/bibliography.py --check`: each failure on a small sample tree.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+const SRC: &str = "pub struct Complex<T> {\n    pub re: T,\n}\n\nimpl<T> Complex<T> {\n    /// Make one.\n    pub const fn new(re: T) -> Self {\n        Self { re }\n    }\n}\n\n/// Plain.\npub fn alpha() {}\n";
+const WORKS: &str = "[smith1999]\nkind = \"paper\"\nauthors = [\"Smith, A.\"]\ntitle = \"T\"\nyear = 1999\nchecked = \"no\"\n";
+const FUNCS: &str = "[\"Complex::new\"]\nkind = \"definition\"\nmethod = \"docs/methods/complex.md#complexnew\"\n\n[\"alpha\"]\nkind = \"published\"\nmethod = \"docs/methods/complex.md#alpha\"\nrefs = [{ work = \"smith1999\", locator = \"Eq. 1\", read = \"direct\", role = \"formula\" }]\n";
+const METHODS: &str = "# Methods\n\n## Complex::new\n\nText.\n\n## alpha\n\nText.\n";
+
+fn root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+}
+
+fn tools_available() -> bool {
+    static NOTICE: std::sync::Once = std::sync::Once::new();
+    let available = root().join("tools").is_dir();
+    if !available {
+        NOTICE.call_once(|| println!("bibliography tests skipped: tools/ is absent"));
+    }
+    available
+}
+
+fn put(dir: &Path, file: &str, text: &str) {
+    let path = dir.join(file);
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    fs::write(path, text).unwrap();
+}
+
+fn run(dir: &Path, mode: &str) -> (bool, String) {
+    let out = Command::new("python3")
+        .arg("-I")
+        .arg(root().join("tools/bibliography.py"))
+        .arg(mode)
+        .arg("--root")
+        .arg(dir)
+        .output()
+        .unwrap();
+    (
+        out.status.success(),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+    )
+}
+
+/// A good sample tree in its own folder; `--write` has been run, so `--check` passes.
+fn sample(name: &str) -> PathBuf {
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+        .join("bibliography")
+        .join(name);
+    let _ = fs::remove_dir_all(&dir);
+    put(&dir, "src/complex.rs", SRC);
+    put(&dir, "docs/bibliography/works.toml", WORKS);
+    put(&dir, "docs/bibliography/functions.toml", FUNCS);
+    put(&dir, "docs/bibliography/first-gaps.txt", "");
+    put(&dir, "docs/missing-citations.txt", "");
+    put(&dir, "docs/methods/complex.md", METHODS);
+    assert!(run(&dir, "--write").0);
+    let (ok, text) = run(&dir, "--check");
+    assert!(ok, "{text}");
+    dir
+}
+
+/// Change one input of a good sample, run the check, and demand a failure that names `needle`.
+fn fails(name: &str, file: &str, from: &str, to: &str, needle: &str) {
+    let dir = sample(name);
+    let path = dir.join(file);
+    let text = fs::read_to_string(&path).unwrap();
+    assert!(text.contains(from), "{file} has no {from:?}");
+    fs::write(&path, text.replacen(from, to, 1)).unwrap();
+    let (ok, text) = run(&dir, "--check");
+    assert!(!ok, "the check passed: {text}");
+    assert!(text.contains(needle), "{needle:?} not in: {text}");
+}
+
+#[test]
+fn a_new_public_function_with_no_entry_fails_and_is_named() {
+    if !tools_available() {
+        return;
+    }
+    // Given a public function with no entry, when the check runs, then it fails and names it.
+    fails(
+        "no_entry",
+        "src/complex.rs",
+        "pub fn alpha() {}",
+        "pub fn alpha() {}\npub fn beta() {}",
+        "beta: no entry",
+    );
+}
+
+#[test]
+fn an_incomplete_function_must_be_in_the_gap_list() {
+    if !tools_available() {
+        return;
+    }
+    // Given a ref with read none, when the check runs, then the function must be in the gap list.
+    fails(
+        "not_in_gap",
+        "docs/bibliography/functions.toml",
+        "read = \"direct\"",
+        "read = \"none\"",
+        "alpha: not complete",
+    );
+}
+
+#[test]
+fn a_gap_name_that_is_not_in_first_gaps_fails() {
+    if !tools_available() {
+        return;
+    }
+    // Given a gap line with a name that is not in first-gaps.txt, when the check runs, then it fails.
+    let dir = sample("not_first");
+    fs::write(
+        dir.join("docs/bibliography/functions.toml"),
+        FUNCS.replace("read = \"direct\"", "read = \"none\""),
+    )
+    .unwrap();
+    fs::write(dir.join("docs/missing-citations.txt"), "alpha\tnot read\n").unwrap();
+    let (ok, text) = run(&dir, "--check");
+    assert!(
+        !ok && text.contains("alpha: not in docs/bibliography/first-gaps.txt"),
+        "{text}"
+    );
+    fs::write(dir.join("docs/bibliography/first-gaps.txt"), "alpha\n").unwrap();
+    assert!(run(&dir, "--write").0);
+    assert!(run(&dir, "--check").0, "a listed gap passes");
+}
+
+#[test]
+fn a_complete_function_in_the_gap_list_fails() {
+    if !tools_available() {
+        return;
+    }
+    // Given a complete function with a gap line, when the check runs, then it fails.
+    let dir = sample("complete_gap");
+    fs::write(dir.join("docs/missing-citations.txt"), "alpha\tnot read\n").unwrap();
+    fs::write(dir.join("docs/bibliography/first-gaps.txt"), "alpha\n").unwrap();
+    let (ok, text) = run(&dir, "--check");
+    assert!(
+        !ok && text.contains("alpha: the function is complete"),
+        "{text}"
+    );
+}
+
+#[test]
+fn an_entry_for_a_name_that_is_not_in_src_fails() {
+    if !tools_available() {
+        return;
+    }
+    fails(
+        "no_fn",
+        "docs/bibliography/functions.toml",
+        "[\"alpha\"]",
+        "[\"gamma\"]",
+        "gamma: the function is not in src/",
+    );
+}
+
+#[test]
+fn a_ref_that_names_no_work_fails() {
+    if !tools_available() {
+        return;
+    }
+    fails(
+        "no_work",
+        "docs/bibliography/functions.toml",
+        "work = \"smith1999\"",
+        "work = \"jones2000\"",
+        "ref names the work 'jones2000'",
+    );
+}
+
+#[test]
+fn a_missing_via_or_heading_fails() {
+    if !tools_available() {
+        return;
+    }
+    fails(
+        "via",
+        "docs/bibliography/functions.toml",
+        "read = \"direct\"",
+        "read = \"via\"",
+        "read via needs `via`",
+    );
+    fails(
+        "heading",
+        "docs/methods/complex.md",
+        "## alpha",
+        "## other",
+        "alpha: write the section",
+    );
+}
+
+#[test]
+fn a_direct_ref_with_no_locator_fails() {
+    if !tools_available() {
+        return;
+    }
+    fails(
+        "locator",
+        "docs/bibliography/functions.toml",
+        "locator = \"Eq. 1\"",
+        "locator = \"missing\"",
+        "a direct ref needs a locator",
+    );
+}
+
+#[test]
+fn a_doc_comment_that_differs_from_write_fails() {
+    if !tools_available() {
+        return;
+    }
+    fails(
+        "differs",
+        "src/complex.rs",
+        "/// Plain.\n",
+        "/// Plain.\n///\n/// # References\n///\n/// - Wrong.\n",
+        "src/complex.rs: differs from the generated text",
+    );
+}
+
+#[test]
+fn check_writes_the_files_that_are_not_in_git_and_does_not_compare_them() {
+    if !tools_available() {
+        return;
+    }
+    // Given an old works.bib, when the check runs, then it passes and writes the file again.
+    let dir = sample("not_compared");
+    let path = dir.join("docs/bibliography/works.bib");
+    let good = fs::read_to_string(&path).unwrap();
+    fs::write(&path, "old\n").unwrap();
+    let (ok, text) = run(&dir, "--check");
+    assert!(ok, "{text}");
+    assert_eq!(fs::read_to_string(&path).unwrap(), good);
+}
+
+#[test]
+fn the_real_repository_passes() {
+    if !tools_available() {
+        return;
+    }
+    // Given the library, when the check runs on it, then it passes.
+    let (ok, text) = run(&root(), "--check");
+    assert!(ok, "{text}");
+}
