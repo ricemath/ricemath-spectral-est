@@ -146,5 +146,5 @@ fn exact_large_integers_and_int32_inputs_are_accepted() {
         out: a.out,
     };
     assert_eq!(call(rm_spectralest_broken_power_law_ratio, a), 0);
-    assert_eq!(out, [9_223_372_036_854_775_808.0]);
+    assert_eq!(out, [2.0_f64.powi(63)]);
 }
