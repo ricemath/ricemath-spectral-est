@@ -1,0 +1,1 @@
+- Gate: set JavaScript, Perl and Go tool paths before the missing-tool check. Use the configured JavaScript tool folder when present.
