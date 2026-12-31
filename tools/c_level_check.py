@@ -3,7 +3,9 @@
 Usage: c_level_check.py <baseline|x86-64-v3|x86-64-v4>
 """
 
+import ctypes
 import sys
+from pathlib import Path
 
 # Linux flag names (from /proc/cpuinfo) that a level needs beyond the baseline.
 LINUX_FLAGS = {
@@ -19,10 +21,8 @@ def can_run(level: str) -> bool:
     if level == "baseline":
         return True
     if sys.platform.startswith("win"):
-        import ctypes
-
         return bool(ctypes.windll.kernel32.IsProcessorFeaturePresent(WINDOWS_CODE[level]))
-    with open("/proc/cpuinfo", encoding="utf-8") as handle:
+    with Path("/proc/cpuinfo").open(encoding="utf-8") as handle:
         for line in handle:
             if line.startswith("flags"):
                 have = set(line.split(":", 1)[1].split())
