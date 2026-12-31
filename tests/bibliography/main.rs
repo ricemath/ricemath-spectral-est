@@ -9,10 +9,12 @@ const WORKS: &str = "[smith1999]\nkind = \"paper\"\nauthors = [\"Smith, A.\"]\nt
 const FUNCS: &str = "[\"Complex::new\"]\nkind = \"definition\"\nmethod = \"docs/methods/complex.md#complexnew\"\n\n[\"alpha\"]\nkind = \"published\"\nmethod = \"docs/methods/complex.md#alpha\"\nrefs = [{ work = \"smith1999\", locator = \"Eq. 1\", read = \"direct\", role = \"formula\" }]\n";
 const METHODS: &str = "# Methods\n\n## Complex::new\n\nText.\n\n## alpha\n\nText.\n";
 
+#[cfg(test)]
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
+#[cfg(test)]
 fn tools_available() -> bool {
     static NOTICE: std::sync::Once = std::sync::Once::new();
     let available = root().join("tools").is_dir();
@@ -22,12 +24,14 @@ fn tools_available() -> bool {
     available
 }
 
+#[cfg(test)]
 fn put(dir: &Path, file: &str, text: &str) {
     let path = dir.join(file);
     fs::create_dir_all(path.parent().unwrap()).unwrap();
     fs::write(path, text).unwrap();
 }
 
+#[cfg(test)]
 fn run(dir: &Path, mode: &str) -> (bool, String) {
     let out = Command::new("python3")
         .arg("-I")
@@ -44,6 +48,7 @@ fn run(dir: &Path, mode: &str) -> (bool, String) {
 }
 
 /// A good sample tree in its own folder; `--write` has been run, so `--check` passes.
+#[cfg(test)]
 fn sample(name: &str) -> PathBuf {
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
         .join("bibliography")
@@ -62,6 +67,7 @@ fn sample(name: &str) -> PathBuf {
 }
 
 /// Change one input of a good sample, run the check, and demand a failure that names `needle`.
+#[cfg(test)]
 fn fails(name: &str, file: &str, from: &str, to: &str, needle: &str) {
     let dir = sample(name);
     let path = dir.join(file);
