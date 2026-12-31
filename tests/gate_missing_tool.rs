@@ -12,8 +12,10 @@ const BASE_TOOLS: &[&str] = &["bash", "dirname", "sh", "env"];
 
 #[cfg(test)]
 fn find_tool(name: &str) -> Option<PathBuf> {
-    let path = std::env::var_os("PATH")?;
+    // Package tests remove shell utilities from PATH. Only the test harness uses these fallbacks.
+    let path = std::env::var_os("PATH").unwrap_or_default();
     std::env::split_paths(&path)
+        .chain([PathBuf::from("/bin"), PathBuf::from("/usr/bin")])
         .map(|d| d.join(name))
         .find(|p| p.is_file())
 }
@@ -103,6 +105,7 @@ fn language_tool_paths_are_ready_before_preflight() {
             "perlcritic" | "perltidy" => tmp.join("perl5/bin"),
             "gofumpt" | "goimports" | "staticcheck" | "golangci-lint" => tmp.join("go/bin"),
             "go" => tmp.join(".local/go/bin"),
+            "gnatcheck" => tmp.join(".local/opt/gnatcheck/gate-bin"),
             _ => bin.clone(),
         };
         fs::create_dir_all(&folder).expect("mkdir tool folder");
