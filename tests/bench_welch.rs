@@ -1,11 +1,10 @@
-//! A benchmark by hand: `cargo test --release --test bench_welch -- --ignored --nocapture`.
+//! A timing sample: `cargo test --release --test bench_welch -- --nocapture`.
 //! It prints the time of one `welch` call for each size. It asserts nothing about time.
 
 use ricemath_spectral_est::{WelchOptions, welch};
 use std::time::Instant;
 
 #[test]
-#[ignore = "benchmark by hand"]
 fn time_welch() {
     for n in [256_usize, 1024] {
         let x: Vec<f64> = (0_u32..u32::try_from(n * 64).unwrap())

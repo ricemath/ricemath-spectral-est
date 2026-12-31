@@ -10,6 +10,7 @@ mod cross {
         rm_spectralest_transfer_h1_f32, rm_spectralest_transfer_h2_f32,
     };
 
+    #[cfg(test)]
     fn detail() -> Detail {
         Detail {
             kind: 0,
@@ -18,6 +19,7 @@ mod cross {
         }
     }
 
+    #[cfg(test)]
     fn view(v: &[f32]) -> View<f32> {
         View {
             data: v.as_ptr(),
@@ -25,6 +27,7 @@ mod cross {
         }
     }
 
+    #[cfg(test)]
     fn buffer<T>(out: &mut [T], staging: &mut [T]) -> Buffer<T> {
         Buffer {
             data: out.as_mut_ptr(),
@@ -33,24 +36,29 @@ mod cross {
         }
     }
 
+    #[cfg(test)]
     fn num<T: core::str::FromStr + Default>(t: &str) -> T {
         t.parse().unwrap_or_default()
     }
 
+    #[cfg(test)]
     fn at<T: Copy + Default>(v: &[T], i: usize) -> T {
         v.get(i).copied().unwrap_or_default()
     }
 
+    #[cfg(test)]
     fn list(t: &str) -> Vec<f32> {
         t.split(',').map(num).collect()
     }
 
+    #[cfg(test)]
     fn close(got: f32, want: f32, scale: f32) {
         assert!((got - want).abs() <= 1e-5 * scale, "{got} != {want}");
     }
 
     type CrossFn = unsafe extern "C" fn(CrossArgsF32, *mut Detail) -> i32;
 
+    #[cfg(test)]
     fn replay_complex(name: &str, call: CrossFn) {
         let text = include_str!("../../../tests/fixtures/cross.tsv");
         let mut seen = 0;
@@ -104,6 +112,7 @@ mod cross {
     }
 
     #[test]
+    #[cfg(test)]
     fn cross_spectrum_and_transfer_functions_match_the_reference() {
         replay_complex("cross", rm_spectralest_cross_spectrum_f32);
         replay_complex("h1", rm_spectralest_transfer_h1_f32);
@@ -111,6 +120,7 @@ mod cross {
     }
 
     #[test]
+    #[cfg(test)]
     fn coherence_matches_the_reference_and_one_segment_is_an_error() {
         let text = include_str!("../../../tests/fixtures/cross.tsv");
         for line in text.lines().skip(2) {
@@ -164,6 +174,7 @@ mod cross {
     }
 
     #[test]
+    #[cfg(test)]
     fn periodogram_and_scratch_len_work() {
         let n: usize = 8;
         let x: Vec<f32> = (0..8_i32)
@@ -212,6 +223,7 @@ mod drw {
         rm_spectralest_drw_power_f32, rm_spectralest_drw_simulate_f32,
         rm_spectralest_drw_structure_function_f32,
     };
+    #[cfg(test)]
     fn call<A>(export: unsafe extern "C" fn(A, *mut Detail) -> i32, args: A) -> i32 {
         let mut d = Detail {
             kind: 0,
@@ -222,6 +234,7 @@ mod drw {
         unsafe { export(args, &raw mut d) }
     }
 
+    #[cfg(test)]
     fn view<T>(v: &[T]) -> View<T> {
         View {
             data: v.as_ptr(),
@@ -229,6 +242,7 @@ mod drw {
         }
     }
 
+    #[cfg(test)]
     fn buffer<T>(out: &mut [T], staging: &mut [T]) -> Buffer<T> {
         Buffer {
             data: out.as_mut_ptr(),
@@ -237,18 +251,22 @@ mod drw {
         }
     }
 
+    #[cfg(test)]
     fn num<T: core::str::FromStr + Default>(t: &str) -> T {
         t.parse().unwrap_or_default()
     }
 
+    #[cfg(test)]
     fn at<T: Copy + Default>(v: &[T], i: usize) -> T {
         v.get(i).copied().unwrap_or_default()
     }
 
+    #[cfg(test)]
     fn list(t: &str) -> Vec<f32> {
         t.split(',').map(num).collect()
     }
 
+    #[cfg(test)]
     fn close(got: f32, want: f32, scale: f32, tol: f32) {
         assert!(
             (got - want).abs() <= tol * scale.max(1.0),
@@ -256,6 +274,7 @@ mod drw {
         );
     }
 
+    #[cfg(test)]
     fn rows(name: &str) -> Vec<(Vec<&'static str>, &'static str, f32)> {
         let mut found = Vec::new();
         for line in include_str!("../../../tests/fixtures/drw.tsv")
@@ -273,6 +292,7 @@ mod drw {
     type ModelFn = unsafe extern "C" fn(DrwModelArgsF32, *mut Detail) -> i32;
 
     #[test]
+    #[cfg(test)]
     fn drw_model_exports_equal_the_oracle() {
         let calls: [(&str, ModelFn); 3] = [
             ("covariance", rm_spectralest_drw_covariance_f32),
@@ -301,6 +321,7 @@ mod drw {
     }
 
     #[test]
+    #[cfg(test)]
     fn drw_likelihood_equals_the_oracle() {
         let mut seen = 0;
         for (a, want, scale) in rows("log_likelihood") {
@@ -323,6 +344,7 @@ mod drw {
     }
 
     #[test]
+    #[cfg(test)]
     fn drw_best_mean_equals_the_oracle() {
         let mut seen = 0;
         for (a, want, scale) in rows("fit_mean") {
@@ -346,6 +368,7 @@ mod drw {
     }
 
     #[test]
+    #[cfg(test)]
     fn drw_simulation_equals_the_oracle_and_the_rust_function() {
         let mut found = 0;
         for (a, want, _) in rows("simulate") {
