@@ -1,8 +1,5 @@
 //! The exact input numbers through the public types, and the tool that writes the `_f32` and `_ratio` forms.
 
-#[path = "tool_present/mod.rs"]
-mod tool_present;
-
 use ricemath_spectral_est::{ExactNumber, Fraction};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -39,7 +36,7 @@ fn tool(root: &Path, args: &[&str]) -> (bool, String) {
 #[test]
 fn the_check_finds_a_new_function_and_an_open_cell() {
     let here = Path::new(env!("CARGO_MANIFEST_DIR"));
-    if !tool_present::tool_present("python3", "--version") || !here.join("tools").is_dir() {
+    if !python3_present() || !here.join("tools").is_dir() {
         return;
     }
     let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms");
@@ -77,4 +74,19 @@ fn the_check_finds_a_new_function_and_an_open_cell() {
         "{message}"
     );
     fs::remove_dir_all(&root).unwrap();
+}
+
+#[cfg(test)]
+fn python3_present() -> bool {
+    let starts = Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok_and(|output| output.status.success());
+    if !starts {
+        let _ = std::io::Write::write_fmt(
+            &mut std::io::stderr(),
+            format_args!("SKIP: python3 is not installed\n"),
+        );
+    }
+    starts
 }
