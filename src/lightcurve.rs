@@ -51,6 +51,11 @@ fn len_f64(n: usize) -> f64 {
     n as f64
 }
 
+#[expect(clippy::cast_precision_loss, reason = "the count is far below 2^53")]
+fn count_f64(n: u64) -> f64 {
+    n as f64
+}
+
 fn invalid(name: &'static str, reason: &'static str) -> Error {
     Error::InvalidInput { name, reason }
 }
@@ -220,11 +225,7 @@ pub fn structure_function<T: Float>(
         if *p == 0 {
             continue;
         }
-        #[expect(
-            clippy::cast_precision_loss,
-            reason = "the pair count is far below 2^53"
-        )]
-        let count = *p as f64;
+        let count = count_f64(*p);
         if let [sd2, sabs, sn] = c {
             let noise = sn / count;
             let v = match estimator {
@@ -376,8 +377,7 @@ fn pass_generic<T: Float>(
     if n < min_pairs {
         return None;
     }
-    #[expect(clippy::cast_precision_loss, reason = "the count is far below 2^53")]
-    let (mu, mv) = (su / n as f64, sv / n as f64);
+    let (mu, mv) = (su / len_f64(n), sv / len_f64(n));
     let (mut suu, mut svv, mut suv) = (0.0, 0.0, 0.0);
     for (u, v) in pairs() {
         suu += (u - mu) * (u - mu);
@@ -521,8 +521,7 @@ pub fn discrete_correlation<T: Float>(
             let u = x * (bj.to_f64() - bbar) / scale;
             if let (Some(p), Some(w)) = (pairs.get_mut(k), work.get_mut(2 * k..2 * k + 2)) {
                 *p += 1;
-                #[expect(clippy::cast_precision_loss, reason = "the count is far below 2^53")]
-                let count = *p as f64;
+                let count = count_f64(*p);
                 if let [mean, m2] = w {
                     // Welford update of the mean and of the sum of squares about the mean.
                     let delta = u - *mean;
@@ -543,8 +542,7 @@ pub fn discrete_correlation<T: Float>(
         if *p < 2 {
             continue;
         }
-        #[expect(clippy::cast_precision_loss, reason = "the count is far below 2^53")]
-        let count = *p as f64;
+        let count = count_f64(*p);
         if let [mean, m2] = w {
             *c = T::from_f64(*mean);
             *e = T::from_f64(libm::sqrt(m2 / (count * (count - 1.0))));
