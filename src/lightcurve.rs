@@ -299,7 +299,7 @@ fn check_series<T: Float>(
 /// - Gap: Gaskell and Peterson 1987 was not read; the procedure is defined in the section only
 #[expect(
     clippy::too_many_arguments,
-    reason = "the signature is the one of the task: two series, lags, mode and outputs"
+    reason = "the public API requires nine separate arguments and must keep its signature"
 )]
 pub fn interpolated_cross_correlation<T: Float>(
     t_a: &[T],
@@ -474,7 +474,7 @@ fn series_moments<T: Float>(name: &'static str, y: &[T], s: &[T]) -> Result<(f64
 /// - Gap: Edelson and Krolik 1988 was not read; the procedure is defined in the section only
 #[expect(
     clippy::too_many_arguments,
-    reason = "the signature is the one of the task: two series with noise, bins and outputs"
+    reason = "the public API requires eleven separate arguments and must keep its signature"
 )]
 pub fn discrete_correlation<T: Float>(
     t_a: &[T],

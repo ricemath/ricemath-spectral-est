@@ -40,14 +40,24 @@ pub(crate) fn grid_len(count: usize) -> Result<usize, Error> {
         })
 }
 
-/// The integer part of a nonnegative finite number below the grid length.
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "the argument is a floored, nonnegative grid position below the grid length"
-)]
+/// The integer part, with the same saturation as a float-to-integer conversion.
 fn index(x: f64) -> usize {
-    x as usize
+    let bits = x.to_bits();
+    let exponent = u32::try_from((bits >> 52) & 0x7ff).unwrap_or(0);
+    if x.is_nan() || x.is_sign_negative() || exponent < 1023 {
+        return 0;
+    }
+    let power = exponent - 1023;
+    if power >= usize::BITS {
+        return usize::MAX;
+    }
+    let significand = (bits & ((1_u64 << 52) - 1)) | (1_u64 << 52);
+    let integer = if power < 52 {
+        significand >> (52 - power)
+    } else {
+        significand << (power - 52)
+    };
+    usize::try_from(integer).unwrap_or(usize::MAX)
 }
 
 fn real(n: usize) -> f64 {
