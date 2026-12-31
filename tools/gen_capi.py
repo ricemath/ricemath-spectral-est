@@ -367,6 +367,17 @@ def formatted_forms(source: str) -> str:
     ).stdout
 
 
+def binding_header() -> str:
+    """Keep existing language bindings; their number forms come with their own tasks."""
+    text = header()
+    pattern = r"int32_t (rm_spectralest_\w+)_(ratio|i64)\((rm_\w+) a, rm_detail \*detail\);\n"
+    for match in list(re.finditer(pattern, text)):
+        if match[1] + "(" in text:
+            text = text.replace(match[0], "")
+            text = re.sub(r"typedef struct \{[^{}]*\} " + match[3] + r";\n", "", text)
+    return text.replace("typedef struct { int64_t num; int64_t den; } rm_ratio;\n", "")
+
+
 def main() -> None:
     """Write the header, or reject a stale committed header."""
     parser = argparse.ArgumentParser(description=__doc__)
