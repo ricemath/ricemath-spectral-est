@@ -53,6 +53,8 @@ A second example gives a result for [welch](#welch). Four samples that all equal
 
 The library works with `f32` and `f64`. It is <abbr title="The crate does not need the Rust standard library, so it can run on a small chip.">`no_std`</abbr> and it does not allocate memory: you give it each buffer. Results are <abbr title="The same bits on every computer, because the library uses libm for each sine, cosine and square root.">bit-identical</abbr> on every platform.
 
+**Number types.** Each function `name` takes `f64`. The form `name_f32` takes `f32` and rounds the result one time. The form `name_u` takes measured numbers that carry an uncertainty. The form `name_ratio` takes integers and exact ratios. A ratio gives an exact result when the formula has only addition, subtraction, multiplication, division and whole powers. An integer of 64 bits that `f64` cannot hold is an error, not a rounded value. The file `docs/number-forms.tsv` has the list of the forms of each function. For example, `kaiser(0.0, &mut w)` fills a window `w` of four points with `[1.0, 1.0, 1.0, 1.0]`, and `kaiser_ratio(0, &mut w)` gives the same values from the integer 0.
+
 ## Words to know
 
 - [Sample](https://en.wikipedia.org/wiki/Sampling_%28signal_processing%29): one measured value of a signal at one time.

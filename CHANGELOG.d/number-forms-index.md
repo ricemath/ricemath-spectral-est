@@ -1,0 +1,1 @@
+- Number forms: each public function has a list of its forms in docs/number-forms/MODULE.tsv, joined into docs/number-forms.tsv. The gate checks the list with `--check --complete`, so a new public function without a line fails the gate.

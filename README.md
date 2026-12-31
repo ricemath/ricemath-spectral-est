@@ -61,6 +61,8 @@ Public data types: `Complex`, `ComplexVariance`, `CorrelationInterval`, `CosineW
 
 The sealed primitive trait also provides `Float::from_f64`, `Float::to_f64`, `Float::is_finite`, `Float::round`, `Float::sqrt`, `Float::cos`, `Float::ln`, `Float::exp`, `Float::sin_cos`, `Float::atan2`, `Float::hypot`.
 
+**Number types.** Each function `name` takes `f64`. The form `name_f32` takes `f32` and rounds the result one time. The form `name_u` takes measured numbers that carry an uncertainty. The form `name_ratio` takes integers and exact ratios. A ratio gives an exact result when the formula has only addition, subtraction, multiplication, division and whole powers. An integer of 64 bits that `f64` cannot hold is an error, not a rounded value. The file `docs/number-forms.tsv` has the list of the forms of each function. For example, `kaiser(0.0, &mut w)` fills a window `w` of four points with `[1.0, 1.0, 1.0, 1.0]`, and `kaiser_ratio(0, &mut w)` gives the same values from the integer 0.
+
 
 The guide [docs/pages/functions.md](docs/pages/functions.md) has a section for each function. The public functions and types are:
 
