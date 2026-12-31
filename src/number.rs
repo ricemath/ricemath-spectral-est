@@ -212,6 +212,14 @@ mod tests {
     }
 
     #[test]
+    fn a_pair_and_a_fraction_are_equal() {
+        // Given the pair (1, 3) and the Fraction 1/3, when both are read, then they are equal.
+        let third = Fraction::new(1, 3);
+        assert_eq!((1_i64, 3_i64).to_fraction(), third);
+        assert_eq!(ratio((1_i64, 3_i64), "x"), Ok(third.unwrap()));
+    }
+
+    #[test]
     fn exact_arithmetic_and_its_limits() {
         let of = |n, d| Fraction::new(n, d).unwrap();
         assert_eq!(of(1, 3).checked_add(of(1, 6)), Some(of(1, 2)));
