@@ -9,13 +9,31 @@ functions:
   - drw_power
   - drw_power_u
   - bending_power_law
+  - bending_power_law_u
   - broken_power_law
+  - broken_power_law_u
   - drw_log_likelihood
   - drw_fit_mean
   - drw_simulate
   - DampedRandomWalk::from_driving_amplitude
   - DampedRandomWalk::from_sf_infinity
 signatures: |
+  pub fn bending_power_law_u<T: Float + MeasuredFloat>(
+      frequency: Measured<T>,
+      amplitude: Measured<T>,
+      bend_frequency: Measured<T>,
+      slope_low: Measured<T>,
+      slope_high: Measured<T>,
+  ) -> Result<Uncertain<T>, Error>
+
+  pub fn broken_power_law_u<T: Float + MeasuredFloat>(
+      frequency: Measured<T>,
+      amplitude: Measured<T>,
+      break_frequency: Measured<T>,
+      slope_low: Measured<T>,
+      slope_high: Measured<T>,
+  ) -> Result<Uncertain<T>, Error>
+
   pub fn drw_covariance<T: Float>(lag: T, walk: DampedRandomWalk<T>) -> Result<T, Error>
 
   pub fn drw_covariance_u<T: Float>(

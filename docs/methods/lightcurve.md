@@ -61,3 +61,17 @@ All sums use `f64`. Times and samples must be finite.
 **Range and errors:** `r` not finite or `|r| >= 1`; `pairs` below 4.
 
 **Source:** Alexander 2013, Eq. 5 to 8.
+
+## correlation_interval_u
+
+Call `correlation_interval` for the value. Keep its result bits.
+Use the first-order rule `s^2 = sum((df/dx_i * s_i)^2)` for independent inputs.
+Use the checked central differences in `src/numeric_slope.rs` for each field.
+Do not vary an input with zero standard deviation.
+Reject a slope when the two sides or the two step widths disagree.
+Return a warning if an input at two standard deviations leaves the domain.
+The inputs and errors of the plain function still apply.
+
+Precision: the slopes use `f64`. The rule is a local approximation.
+A measured input must have a finite, non-negative standard deviation.
+See the tested example in the function documentation.

@@ -37,6 +37,7 @@ mod frames;
 pub mod lightcurve;
 mod multitaper;
 mod number;
+mod numeric_slope;
 mod phase;
 mod spread;
 mod taper;

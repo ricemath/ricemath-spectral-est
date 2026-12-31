@@ -899,6 +899,13 @@ assert!((r.mean - 2.5).abs() < 1e-12);
 
 ### correlation_interval
 
+**Measured inputs:** `correlation_interval_u(Measured<T>, pairs)` returns two
+`Uncertain<T>` fields: lower error, then upper error. It preserves the plain
+value bits. See its tested Rust documentation example.
+
+Precision: checked central differences in `f64` give a first-order local
+uncertainty. The inputs must be independent. Invalid slopes return an error.
+
 **In plain words:** The lower and upper error of a correlation coefficient, found from the number of pairs behind it.
 
 **Call:** `correlation_interval(r, pairs) -> Result<CorrelationInterval<T>, Error>`. `|r| < 1`, `pairs >= 4`.
@@ -961,6 +968,14 @@ assert_eq!(drw_power(0.0, walk).unwrap(), 8.0);
 **Sources:** Kelly et al. 2009, Eq. 2 (formula; read directly). Method: docs/methods/drw.md#drw_power.
 
 ### bending_power_law and broken_power_law
+
+**Measured inputs:** `bending_power_law_u` and `broken_power_law_u` take five
+`Measured<T>` inputs. Each returns `Uncertain<T>` and preserves the plain
+value bits. Each function has a tested example in its Rust documentation.
+
+Precision: checked central differences in `f64` give a first-order local
+uncertainty. The inputs must be independent. An uncertain input at a sharp
+break has no single slope and returns an error.
 
 **In plain words:** `bending_power_law(frequency, amplitude, bend_frequency, slope_low, slope_high)` is `amplitude x^(-slope_low) / (1 + x^(slope_high - slope_low))` with `x = frequency / bend_frequency`; at the bend it is `amplitude / 2`. `broken_power_law` is `amplitude x^(-slope_low)` for `x <= 1` and `amplitude x^(-slope_high)` above. A positive slope is a falling spectrum.
 
