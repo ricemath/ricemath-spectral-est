@@ -234,7 +234,10 @@ def parse_header(text: str) -> list[Func]:
     funcs = []
     for match in FUNC.finditer(text):
         name = match.group(1)
-        if name.endswith(("_ratio", "_i64")) and "rm_spectralest_" + name.rsplit("_", 1)[0] + "(" in text:
+        if (
+            name.endswith(("_ratio", "_i64"))
+            and "rm_spectralest_" + name.rsplit("_", 1)[0] + "(" in text
+        ):
             continue
         single = name.endswith("_f32")
         struct = match.group(2)
