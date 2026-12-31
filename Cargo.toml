@@ -13,6 +13,7 @@ repository = "https://github.com/ricemath/ricemath-spectral-est"
 # Tests that read repository files or start python3, node or git stay out of the package; the gate runs them.
 exclude = [
   "docs/sources/",
+  "vendor/",
   "tests/bibliography/",
   "tests/binfmt_version.rs",
   "tests/c_release_workflow.rs",
@@ -44,6 +45,11 @@ required-features = ["python-replay"]
 # are bit-identical on every platform). No dev-dependency.
 [dependencies]
 libm = "=0.2.16"
+# The shared number crate: its checked copy is in vendor/generated/num-core/ (never edited here).
+num_core = { package = "ricemath-core", version = "0.1.3" }
+
+[patch.crates-io]
+ricemath-core = { path = "vendor/generated/num-core" }
 
 [lints]
 workspace = true
