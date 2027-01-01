@@ -117,13 +117,16 @@ fn checker_rejects_bad_texts_and_accepts_function_pages() {
 
 #[test]
 fn gate_runs_the_plain_words_check_before_success() {
-    // Given the gate part, when the gate is joined, then the check comes before its success line.
+    // Given the gate part, when the gate runs, then it loads the part before its success line.
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let command = "python3 -I tools/check_plain_words.py";
     let part = std::fs::read_to_string(root.join("tools/gate.d/96-plain-words.sh")).unwrap();
     assert!(part.lines().any(|line| line == command));
     let gate = std::fs::read_to_string(root.join("tools/gate.sh")).unwrap();
-    let check = gate.find(command).expect("gate must run the check");
+    let check = gate
+        .find("for part in tools/gate.d/[0-9][0-9]-*.sh; do")
+        .expect("gate must load numbered parts");
+    assert!(gate[check..].contains("(. \"./$part\")"));
     let success = gate.rfind("GATE GREEN").expect("gate must name success");
     assert!(check < success);
 }
