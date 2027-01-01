@@ -63,7 +63,7 @@ check(
 );
 // Given a reason line for it, then the check passes.
 check(
-    missingFunctions($probe, $source, ['probe_bulk_call' => 'test']) === [],
+    missingFunctions($probe, $source, $reasons + ['probe_bulk_call' => 'test']) === [],
     'a reason line does not close a function',
 );
 preg_match_all('/\brm_spectralest_(\w+)\s*\(/', $header, $all);

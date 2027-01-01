@@ -36,6 +36,7 @@ a reason is "not written yet", and when an entry is not needed.
 | excel-xll | `welch_new` | Not in the add-in: a cell function has no state. Use `WELCH` on the whole range. |
 | excel-xll | `welch_push` | Not in the add-in: a cell function has no state. Use `WELCH` on the whole range. |
 | excel-xll | `welch_finish` | Not in the add-in: a cell function has no state. Use `WELCH` on the whole range. |
+<<<<<<< HEAD
 | wasm | `*_batch` | Use the scalar calls for each row. The table-call API is for Rust, C and Python. |
 | go | `*_batch` | Use the scalar calls for each row. The table-call API is for Rust, C and Python. |
 | ada | `*_batch` | Use the scalar calls for each row. The table-call API is for Rust, C and Python. |
@@ -48,3 +49,40 @@ a reason is "not written yet", and when an entry is not needed.
 | matlab | `*_batch` | Use the scalar calls for each row. The table-call API is for Rust, C and Python. |
 | excel | `*_batch` | Use the scalar calls for each row. The table-call API is for Rust, C and Python. |
 | excel-xll | `*_batch` | Use the scalar calls for each row. The table-call API is for Rust, C and Python. |
+=======
+
+| python | `*_ratio` | The forms of this language come with its own task. |
+| python | `*_i64` | The forms of this language come with its own task. |
+| wasm | `*_ratio` | The forms of this language come with its own task. |
+| wasm | `*_i64` | The forms of this language come with its own task. |
+| go | `*_ratio` | The forms of this language come with its own task. |
+| go | `*_i64` | The forms of this language come with its own task. |
+| fortran | `*_ratio` | The forms of this language come with its own task. |
+| fortran | `*_i64` | The forms of this language come with its own task. |
+| cobol | `*_ratio` | The forms of this language come with its own task. |
+| cobol | `*_i64` | The forms of this language come with its own task. |
+| java | `*_ratio` | The forms of this language come with its own task. |
+| java | `*_i64` | The forms of this language come with its own task. |
+| r | `*_ratio` | The forms of this language come with its own task. |
+| r | `*_i64` | The forms of this language come with its own task. |
+| csharp | `*_ratio` | The forms of this language come with its own task. |
+| csharp | `*_i64` | The forms of this language come with its own task. |
+| perl | `*_ratio` | The forms of this language come with its own task. |
+| perl | `*_i64` | The forms of this language come with its own task. |
+| kotlin | `*_ratio` | The forms of this language come with its own task. |
+| kotlin | `*_i64` | The forms of this language come with its own task. |
+| php | `*_ratio` | The forms of this language come with its own task. |
+| php | `*_i64` | The forms of this language come with its own task. |
+| swift | `*_ratio` | The forms of this language come with its own task. |
+| swift | `*_i64` | The forms of this language come with its own task. |
+| ada | `*_ratio` | The forms of this language come with its own task. |
+| ada | `*_i64` | The forms of this language come with its own task. |
+| matlab | `*_ratio` | The forms of this language come with its own task. |
+| matlab | `*_i64` | The forms of this language come with its own task. |
+| excel | `*_ratio` | The forms of this language come with its own task. |
+| excel | `*_i64` | The forms of this language come with its own task. |
+| excel-xll | `*_ratio` | The forms of this language come with its own task. |
+| excel-xll | `*_i64` | The forms of this language come with its own task. |
+| vb | `*_ratio` | The forms of this language come with its own task. |
+| vb | `*_i64` | The forms of this language come with its own task. |
+>>>>>>> db04346d5032d9f034abe41dd5c561bf89696b03

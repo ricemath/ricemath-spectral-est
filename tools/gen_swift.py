@@ -234,6 +234,11 @@ def parse_header(text: str) -> list[Func]:
     funcs = []
     for match in FUNC.finditer(text):
         name = match.group(1)
+        if (
+            name.endswith(("_ratio", "_i64"))
+            and "rm_spectralest_" + name.rsplit("_", 1)[0] + "(" in text
+        ):
+            continue
         single = name.endswith("_f32")
         struct = match.group(2)
         funcs.append(Func(name.removesuffix("_f32"), single, structs[struct], struct))
@@ -558,6 +563,10 @@ def tsv_text() -> str:
     lines = ["# A C function that this package has no call for: function, tab, reason."]
     for name, reason in SKIPPED.items():
         lines += [f"rm_spectralest_{name}\t{reason}", f"rm_spectralest_{name}_f32\t{reason}"]
+    text = HEADER.read_text(encoding="utf-8")
+    for name in re.findall(r"int32_t (rm_spectralest_\w+)\(", text):
+        if name.endswith(("_ratio", "_i64")) and name.rsplit("_", 1)[0] + "(" in text:
+            lines.append(name + "\tthe forms of this language come with its own task")
     return "\n".join(lines) + "\n"
 
 

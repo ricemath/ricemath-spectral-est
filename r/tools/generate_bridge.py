@@ -6,7 +6,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 capi = runpy.run_path(str(ROOT / 'tools/gen_capi.py'))
-header = capi['header']()
+# The forms of this language come with its own task.
+header = capi['binding_header']()
 structs = {name: [(typ, field.strip())
                   for typ, names in re.findall(r'(\w+)\s+([\w, ]+);', body)
                   for field in names.split(',')]

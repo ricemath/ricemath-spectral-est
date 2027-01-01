@@ -1,0 +1,1 @@
+- Add generated C scalar ratio and integer forms with checked inputs. State sample array storage limits.

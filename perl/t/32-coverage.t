@@ -26,6 +26,12 @@ close $fh or croak 'cannot close header';
 my %have  = map { $_ => 1 } @Math::RiceMath::SpectralEst::EXPORT_OK;
 my $count = 0;
 for my $name ( sort keys %c_name ) {
+
+    # The forms of this language come with its own task.
+    my $base = $name;
+    if ( $base =~ s/_(ratio|i64)$//x && exists $c_name{$base} ) {
+        next;
+    }
     next if exists $EXCEPTION{$name};
     $count++;
     ok( $have{$name},         "the module has $name" );

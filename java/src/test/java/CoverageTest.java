@@ -30,6 +30,11 @@ public final class CoverageTest {
         while (m.find()) {
             String name = m.group(1).replaceAll("_f32$", "");
             seen++;
+            // The forms of this language come with its own task.
+            if ((name.endsWith("_ratio") || name.endsWith("_i64"))
+                && header.contains("rm_spectralest_" + name.replaceAll("_(ratio|i64)$", "") + "(")) {
+                continue;
+            }
             if (viaClass.contains(name)) {
                 continue;
             }
