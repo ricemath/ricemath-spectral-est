@@ -33,11 +33,18 @@ def camel(name: str) -> str:
     return re.sub(r"_([a-z])", lambda m: m[1].upper(), name)
 
 
+def qualify(text: str, names: set[str]) -> str:
+    """Qualify types from the plain declaration module."""
+    return re.sub(r"\b\w+\b", lambda m: "Plain." + m[0] if m[0] in names else m[0], text)
+
+
 def outputs() -> dict[Path, str]:
     """Build wrappers and declarations from the two source lists."""
     source = (JS / "index.d.ts").read_text()
     signatures: dict[str, list[tuple[str, str]]] = {}
-    for name, params, result in re.findall(r"^export function (\w+)\((.*)\): (.*);$", source, re.M):
+    for name, params, result in re.findall(
+        r"^export function (\w+)\((.*)\): (.*);$", source, re.MULTILINE
+    ):
         signatures.setdefault(name, []).append((params, result))
     names = set(re.findall(r"export (?:interface|type) (\w+)", source))
     types = HEADER + "import type * as Plain from './index.js';\n"
@@ -65,7 +72,9 @@ def outputs() -> dict[Path, str]:
             real = [p.split(":", 1)[0].rstrip("?") not in WHOLE for p in params]
             arguments = ", ".join(
                 f"convert(args[{i}], '{suffix}', '{p.split(':', 1)[0].rstrip('?')}')"
-                if real[i] else f"args[{i}]" for i, p in enumerate(params)
+                if real[i]
+                else f"args[{i}]"
+                for i, p in enumerate(params)
             )
             call = f"plain.{name}({arguments})"
             if suffix == "F32":
@@ -79,12 +88,12 @@ def outputs() -> dict[Path, str]:
                 declared = []
                 for param in split(params_text):
                     key, type_ = param.split(":", 1)
-                    type_ = re.sub(r"\b\w+\b", lambda m: "Plain." + m[0] if m[0] in names else m[0], type_.strip())
+                    type_ = qualify(type_.strip(), names)
                     if suffix == "Ratio" and key.rstrip("?") not in WHOLE:
                         type_ = f"Exact<{type_}>"
                     declared.append(f"{key}: {type_}")
-                result = re.sub(r"\b\w+\b", lambda m: "Plain." + m[0] if m[0] in names else m[0], result)
-                types += f"export function {name}{suffix}({', '.join(declared)}): {result};\n"
+                result_type = qualify(result, names)
+                types += f"export function {name}{suffix}({', '.join(declared)}): {result_type};\n"
     return {JS / "number-forms.js": code, JS / "number-forms.d.ts": types}
 
 

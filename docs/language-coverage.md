@@ -69,3 +69,11 @@ a reason is "not written yet", and when an entry is not needed.
 | excel-xll | `*_i64` | The forms of this language come with its own task. |
 | vb | `*_ratio` | The forms of this language come with its own task. |
 | vb | `*_i64` | The forms of this language come with its own task. |
+
+| wasm | `*_u_f32` | The F32 function uses the stdDev option for uncertainty. The three DRW uncertainty functions keep their U ending and have no single-precision entry in the form table. |
+| wasm | `drw_from_driving_amplitude_f32` | This convenience conversion has no row in docs/number-forms.tsv. Use drwFromDrivingAmplitude and round its fields with Math.fround. |
+| wasm | `drw_from_sf_infinity_f32` | This convenience conversion has no row in docs/number-forms.tsv. Use drwFromSfInfinity and round its fields with Math.fround. |
+| wasm | `fast_scratch_len_f32` | The function returns a buffer count. The form table has no f32 form for this function. |
+| wasm | `welch_new_f32` | WelchStream keeps a float64 archive in the current C buffer layout. It cannot store a float32 stream. |
+| wasm | `welch_push_f32` | WelchStream keeps a float64 archive in the current C buffer layout. It cannot store a float32 stream. |
+| wasm | `welch_finish_f32` | WelchStream keeps a float64 archive in the current C buffer layout. It cannot store a float32 stream. |
