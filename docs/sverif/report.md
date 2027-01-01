@@ -2282,3 +2282,28 @@ sources only. It makes no new claim to have read absent upstream papers.
 The missing paper texts and their recorded hashes remain in PROVENANCE.md.
 Their absence prevents a new direct-source audit in this offline run.
 The earlier R2 public-name and formula audits remain the available proof.
+
+## Recheck 4
+
+Base commit 0f4c5515a064f7a27942c8318effa5825a71cf78. Date 2026-12-31. Grade: **B**.
+This recheck ran each command again. It did not take the word repaired as proof.
+
+| Check | Command | Result |
+|---|---|---|
+| SVERIF suite | `cargo test --offline --test sverif` | 112 passed, 0 failed, 0 ignored. |
+| No ignored SVERIF test | `grep -c "#\[ignore" tests/sverif.rs` | 0 |
+| No lint exception | `grep -rn '#\[allow' src tests capi` | no output |
+| Oracle tool | `python3 -I -c 'import mpmath'` | works (1.3.0); no other interpreter needed |
+| C f32 replay generation | `python3 -I tools/sverif/capi_f32.py --check` | generated file matches |
+| C fresh points | `cargo test --offline -p ricemath-spectral-est-capi --test fresh_points` | 15 passed |
+| Shared fresh-point functions | `grep -n "fn " capi/tests/fresh_points.rs` | only kaiser, polar, false_alarm_probability, drw_power |
+
+Closed findings F1, F2, F3, F5 and F6 keep their closure: their named tests are in the 112 passing tests.
+F4 / D4.11, D5.4, D5.6, D5.7 and D5.14 are closed: their focused tests pass (D5.4 by the capi run above).
+F4 / D5.15 is open at B. Four functions have the shared point. The other numerical public functions have none. The missing work is test work in this repository. No source that we may not use blocks it.
+The SKIPPED source reads of dod.md stay a limit: the paper texts are absent offline. They keep their grade and reason, and no direct-source claim is made.
+The whole gate was not run in this session. The merge tests must run `tools/gate.sh` and require GATE GREEN.
+
+The grade is the lowest grade of the open findings: only D5.15 is open, at B.
+
+SVERIF: B 2026-12-31 0f4c5515a064f7a27942c8318effa5825a71cf78
