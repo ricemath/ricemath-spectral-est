@@ -17,9 +17,9 @@ pub fn stft_ratio(
     scratch: &mut [Complex<f64>],
     work: &mut [f64],
 ) -> Result<usize, Error> {
-    let (x_f64, work) = number::fill(x, work, "x")?;
-    let (window_f64, _work) = number::fill(window, work, "window")?;
-    super::stft(x_f64, window_f64, hop, out, scratch)
+    let (x, work) = number::fill(x, work, "x")?;
+    let (window, _work) = number::fill(window, work, "window")?;
+    super::stft(x, window, hop, out, scratch)
 }
 
 /// [`istft`](super::istft) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
@@ -35,8 +35,8 @@ pub fn istft_ratio(
     scratch: &mut [Complex<f64>],
     work: &mut [f64],
 ) -> Result<usize, Error> {
-    let (window_f64, _work) = number::fill(window, work, "window")?;
-    super::istft(x, window_f64, hop, out, scratch)
+    let (window, _work) = number::fill(window, work, "window")?;
+    super::istft(x, window, hop, out, scratch)
 }
 
 /// [`analytic_signal`](super::analytic_signal) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
@@ -50,8 +50,8 @@ pub fn analytic_signal_ratio(
     scratch: &mut [Complex<f64>],
     work: &mut [f64],
 ) -> Result<(), Error> {
-    let (x_f64, _work) = number::fill(x, work, "x")?;
-    super::analytic_signal(x_f64, out, scratch)
+    let (x, _work) = number::fill(x, work, "x")?;
+    super::analytic_signal(x, out, scratch)
 }
 
 #[cfg(test)]

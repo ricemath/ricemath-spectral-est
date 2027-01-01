@@ -1,3 +1,6 @@
+#ifndef EXCEL_XLL_TESTS_DOCS_H
+#define EXCEL_XLL_TESTS_DOCS_H
+
 /* Document examples use the exported functions and the same calls as Excel. */
 enum { DOC_LINE = 16384, DOC_ARGS = 7, DOC_CELLS = 512 };
 
@@ -170,3 +173,5 @@ static void check_docs(HMODULE xll)
     for (int row = 0; row < g_call_total && row < MAX_CALLS; row++) { check(named[row], g_calls[row].name); }
     (void)fclose(file);
 }
+
+#endif /* EXCEL_XLL_TESTS_DOCS_H */

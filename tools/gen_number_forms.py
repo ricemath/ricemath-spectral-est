@@ -288,7 +288,8 @@ def signature(f: Function, form: str, params: list[str], result: str) -> str:
     )
     if len(params) > (int(found[1]) if found else 7):
         head += (
-            '#[expect(clippy::too_many_arguments, reason = "the plain form has the same inputs")]\n'
+            '#[expect(clippy::too_many_arguments, '
+            'reason = "the public API exceeds eight arguments and must keep its signature")]\n'
         )
     line = f"pub fn {f.name}_{form}({', '.join(params)}) -> {result} {{"
     if len(line) <= WIDTH:
@@ -333,10 +334,11 @@ def body_of(f: Function, form: str) -> tuple[list[str], list[str], list[str]]:
         if p in lists:
             last = f"_{work}" if p is lists[-1] else work
             call = f"widen({p.name}, {work})" if single else f'fill({p.name}, {work}, "{p.name}")'
-            lines.append(f"    let ({p.name}_f64, {last}) = number::{call}?;")
+            binding = f"{p.name}_f64" if single else p.name
+            lines.append(f"    let ({binding}, {last}) = number::{call}?;")
             slot = "&mut " if p.kind == "out" else "&"
             params.append(f"{p.name}: {slot}[{'f32' if single else 'impl ExactNumber'}]")
-            args.append(f"{p.name}_f64")
+            args.append(binding)
         elif p.kind == "real":
             params.append(f"{p.name}: {'f32' if single else 'impl ExactNumber'}")
             exact = f'number::real({p.name}, "{p.name}")?'

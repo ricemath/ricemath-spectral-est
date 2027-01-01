@@ -1,3 +1,6 @@
+#ifndef EXCEL_XLL_TESTS_REPLAY_H
+#define EXCEL_XLL_TESTS_REPLAY_H
+
 /* Fixture replay and independent manifest coverage checks, included by the harness. */
 static void check_manifest(HMODULE xll)
 {
@@ -1179,3 +1182,5 @@ static void check_all_cases(HMODULE xll)
 #include "udf_list.h"
 #undef XLL_UDF
 }
+
+#endif /* EXCEL_XLL_TESTS_REPLAY_H */

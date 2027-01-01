@@ -2,4 +2,5 @@ src/lightcurve.rs
 src/drw.rs
 go/lightcurve.go
 go/drw.go
+examples/validation/fixtures.rs
 src/numeric_slope.rs

@@ -6,12 +6,7 @@
 //! argument the JSON list goes to standard output. The fixtures come from `tests/fixtures/`.
 //! No result is exact here: every fixture is compared with an error limit.
 
-#[expect(
-    clippy::indexing_slicing,
-    clippy::unwrap_used,
-    reason = "the fixture reader is shared with the tests, where these two lints are allowed"
-)]
-#[path = "../tests/common/mod.rs"]
+#[path = "validation/fixtures.rs"]
 mod common;
 
 use common::Row;
@@ -62,11 +57,11 @@ fn float<T: Float>(text: &str) -> Result<T, String> {
     Ok(T::from_f64(num(text)?))
 }
 
-fn floats<T: Float>(text: &str) -> Vec<T> {
-    common::list::<f64>(text)
+fn floats<T: Float>(text: &str) -> Result<Vec<T>, String> {
+    Ok(common::list::<f64>(text)?
         .into_iter()
         .map(T::from_f64)
-        .collect()
+        .collect())
 }
 
 /// The scale of a row; `None` when the column is empty.
@@ -143,7 +138,7 @@ fn cosine_row<T: Float>(r: &Row) -> Rows {
     if cosine_window(window, symmetry, &mut out).is_err() {
         return Ok(None);
     }
-    Ok(pairs(&out, &common::list(r.value), scale_of(r.scale)?))
+    Ok(pairs(&out, &common::list(r.value)?, scale_of(r.scale)?))
 }
 
 fn kaiser_row<T: Float>(r: &Row) -> Rows {
@@ -151,7 +146,7 @@ fn kaiser_row<T: Float>(r: &Row) -> Rows {
     if kaiser(float(arg(&r.args, 0)?)?, &mut out).is_err() {
         return Ok(None);
     }
-    Ok(pairs(&out, &common::list(r.value), scale_of(r.scale)?))
+    Ok(pairs(&out, &common::list(r.value)?, scale_of(r.scale)?))
 }
 
 fn dpss_row<T: Float>(r: &Row, ratios_wanted: bool) -> Rows {
@@ -172,7 +167,7 @@ fn dpss_row<T: Float>(r: &Row, ratios_wanted: bool) -> Rows {
         return Ok(None);
     }
     let result = if ratios_wanted { ratios } else { out };
-    Ok(pairs(&result, &common::list(r.value), scale_of(r.scale)?))
+    Ok(pairs(&result, &common::list(r.value)?, scale_of(r.scale)?))
 }
 
 fn tone_row<T: Float>(r: &Row) -> Rows {
@@ -216,13 +211,13 @@ fn polar_row<T: Float>(r: &Row) -> Rows {
         return Ok(None);
     };
     let got = [p.amplitude, p.amplitude_std_dev, p.phase, p.phase_std_dev];
-    Ok(pairs(&got, &common::list(r.value), scale_of(r.scale)?))
+    Ok(pairs(&got, &common::list(r.value)?, scale_of(r.scale)?))
 }
 
 fn frames_row<T: Float>(r: &Row, is_stft: bool) -> Rows {
     let input = arg(&r.args, if is_stft { 2 } else { 0 })?;
-    let x = floats::<T>(input);
-    let want = common::list::<f64>(r.value);
+    let x = floats::<T>(input)?;
+    let want = common::list::<f64>(r.value)?;
     let mut out = vec![Complex::ZERO; want.len() / 2];
     let done = if is_stft {
         let n: usize = num(arg(&r.args, 0)?)?;
@@ -251,7 +246,7 @@ fn multitaper_row<T: Float>(r: &Row, kind: &str) -> Rows {
         half_bandwidth: float::<T>(arg(&r.args, 1)?)?,
         count: num(arg(&r.args, 2)?)?,
     };
-    let x = floats::<T>(arg(&r.args, 3)?);
+    let x = floats::<T>(arg(&r.args, 3)?)?;
     let n = x.len();
     let mut out = vec![T::ZERO; n / 2 + 1];
     let mut scratch = vec![0.0; tapers.count * (n + 4) + 5 * n];
@@ -263,7 +258,7 @@ fn multitaper_row<T: Float>(r: &Row, kind: &str) -> Rows {
     if done.is_err() {
         return Ok(None);
     }
-    Ok(pairs(&out, &common::list(r.value), scale_of(r.scale)?))
+    Ok(pairs(&out, &common::list(r.value)?, scale_of(r.scale)?))
 }
 
 fn lomb_row<T: Float>(r: &Row) -> Rows {
@@ -271,15 +266,15 @@ fn lomb_row<T: Float>(r: &Row) -> Rows {
         terms: num(arg(&r.args, 0)?)?,
         fit_mean: arg(&r.args, 1)? == "1",
     };
-    let t = floats::<T>(arg(&r.args, 2)?);
-    let y = floats::<T>(arg(&r.args, 3)?);
-    let s = floats::<T>(arg(&r.args, 4)?);
-    let f = floats::<T>(arg(&r.args, 5)?);
+    let t = floats::<T>(arg(&r.args, 2)?)?;
+    let y = floats::<T>(arg(&r.args, 3)?)?;
+    let s = floats::<T>(arg(&r.args, 4)?)?;
+    let f = floats::<T>(arg(&r.args, 5)?)?;
     let mut p = vec![T::ZERO; f.len()];
     if lomb_scargle(&t, &y, &s, &f, options, &mut p).is_err() {
         return Ok(None);
     }
-    Ok(pairs(&p, &common::list(r.value), scale_of(r.scale)?))
+    Ok(pairs(&p, &common::list(r.value)?, scale_of(r.scale)?))
 }
 
 /// The window and the options of a Welch row or a cross row.
@@ -311,7 +306,7 @@ fn welch_setup<T: Float>(args: &[&str]) -> Result<(Vec<T>, WelchOptions), String
 fn welch_row<T: Float>(r: &Row) -> Rows {
     let (window, options) = welch_setup::<T>(&r.args)?;
     let n = window.len();
-    let x = floats::<T>(arg(&r.args, 6)?);
+    let x = floats::<T>(arg(&r.args, 6)?)?;
     let mut power = vec![T::ZERO; n / 2 + 1];
     let rate = float(arg(&r.args, 0)?)?;
     if welch(
@@ -326,7 +321,7 @@ fn welch_row<T: Float>(r: &Row) -> Rows {
     {
         return Ok(None);
     }
-    let want = common::list::<f64>(r.value);
+    let want = common::list::<f64>(r.value)?;
     let spectrum = want.get(power.len()..).unwrap_or_default();
     Ok(pairs(&power, spectrum, scale_of(r.scale)?))
 }
@@ -354,8 +349,8 @@ fn cross_row<T: Float>(function: &str, row: &CrossRow) -> Rows {
     let (args, value, scale_text) = row;
     let (window, options) = welch_setup::<T>(args)?;
     let n = window.len();
-    let x = floats::<T>(arg(args, 6)?);
-    let y = floats::<T>(arg(args, 7)?);
+    let x = floats::<T>(arg(args, 6)?)?;
+    let y = floats::<T>(arg(args, 7)?)?;
     let rate = float(arg(args, 0)?)?;
     let Some(length) = cross_spectrum_scratch_len::<T>(n) else {
         return Ok(None);
@@ -367,7 +362,7 @@ fn cross_row<T: Float>(function: &str, row: &CrossRow) -> Rows {
         if coherence(&x, &y, rate, &window, options, &mut out, &mut scratch).is_err() {
             return Ok(None);
         }
-        let want: Vec<f64> = common::list(value);
+        let want: Vec<f64> = common::list(value)?;
         let kept = out.iter().zip(&want).filter(|(_, w)| **w != 0.0);
         let found = kept.map(|(g, w)| Pair {
             got: g.to_f64(),
@@ -390,8 +385,8 @@ fn cross_row<T: Float>(function: &str, row: &CrossRow) -> Rows {
     let skip = function != "cross";
     Ok(complex_pairs(
         &out,
-        &common::list(re),
-        &common::list(im),
+        &common::list(re)?,
+        &common::list(im)?,
         scale,
         skip,
     ))
@@ -426,7 +421,7 @@ fn drw_row<T: Float>(function: &str, row: &DrwRow) -> Rows {
             tau: float(arg(a, i + 1)?)?,
         })
     };
-    let series = |i: usize| -> Result<Vec<T>, String> { Ok(floats::<T>(arg(a, i)?)) };
+    let series = |i: usize| -> Result<Vec<T>, String> { floats::<T>(arg(a, i)?) };
     let big = scale.max(1.0);
     let single = |got: Result<T, ricemath_spectral_est::Error>, scale: f64| -> Rows {
         let Ok(g) = got else { return Ok(None) };
@@ -454,7 +449,7 @@ fn drw_row<T: Float>(function: &str, row: &DrwRow) -> Rows {
                 return Ok(None);
             };
             let got = [fit.mean, fit.std_err, fit.log_likelihood];
-            Ok(pairs(&got, &common::list(value), Some(big)))
+            Ok(pairs(&got, &common::list(value)?, Some(big)))
         }
         _ => {
             let t = series(0)?;
@@ -464,7 +459,7 @@ fn drw_row<T: Float>(function: &str, row: &DrwRow) -> Rows {
             if drw_simulate(&t, &series(1)?, mean, walk_at(3)?, seed, &mut out).is_err() {
                 return Ok(None);
             }
-            Ok(pairs(&out, &common::list(value), Some(*scale)))
+            Ok(pairs(&out, &common::list(value)?, Some(*scale)))
         }
     }
 }
@@ -540,7 +535,7 @@ fn both_types(name: &str, out: &mut Vec<Record>) -> Result<(), String> {
             rows.iter().map(|r| cross_row::<f32>(name, r)).collect(),
         )
     } else {
-        let rows = common::rows(name);
+        let rows = common::rows(name)?;
         let first = rows.iter().map(|r| fixture_row::<f64>(name, r)).collect();
         (
             first,
