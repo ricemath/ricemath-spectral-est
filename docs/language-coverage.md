@@ -9,7 +9,6 @@ a reason is "not written yet", and when an entry is not needed.
 
 | language | function | other name or reason |
 |---|---|---|
-| python | `*_f32` | The wrapper calls the float64 functions only. |
 | python | `drw_covariance_u` | Folded into `drw_covariance`: pass `std_dev_u` and `tau_u` to get the uncertainty. |
 | python | `drw_power_u` | Folded into `drw_power`: pass `std_dev_u` and `tau_u` to get the uncertainty. |
 | python | `drw_structure_function_u` | Folded into `drw_structure_function`: pass `std_dev_u` and `tau_u` to get the uncertainty. |
@@ -37,8 +36,7 @@ a reason is "not written yet", and when an entry is not needed.
 | excel-xll | `welch_push` | Not in the add-in: a cell function has no state. Use `WELCH` on the whole range. |
 | excel-xll | `welch_finish` | Not in the add-in: a cell function has no state. Use `WELCH` on the whole range. |
 
-| python | `*_ratio` | The forms of this language come with its own task. |
-| python | `*_i64` | The forms of this language come with its own task. |
+| python | `*_i64` | A Python `int` takes the ratio form (`*_ratio` with a denominator of 1), which gives the same result; a second path for the same numbers is not needed. |
 | wasm | `*_ratio` | The forms of this language come with its own task. |
 | wasm | `*_i64` | The forms of this language come with its own task. |
 | go | `*_ratio` | The forms of this language come with its own task. |

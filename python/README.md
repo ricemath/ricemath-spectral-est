@@ -133,7 +133,7 @@ Lists are Python lists. Complex values are Python `complex`. The functions are t
 | `drw_fit_mean(...)` | The best constant mean for a given walk (generalized least squares), its standard error and the log-likelihood there, in O(n) time. |
 | `drw_simulate(...)` | One light curve of the walk at the given times by the exact step, with a fixed generator (`SplitMix64` and Box-Muller), so each language gives the same numbers for one seed. The generator is not for security. `[0.0]` as `std_dev` gives a curve without measurement noise. |
 
-The package uses double precision. The Rust functions for `f32` have no Python name.
+The package uses double precision by default; see Number types for the `f32` and ratio forms.
 
 ### periodogram
 
@@ -404,6 +404,45 @@ print(len(sp.drw_simulate([0.0, 1.0, 2.0], [0.1] * 3, 0.0, 1.0, 2.0, 7)))
 1.0 16.0
 3
 ```
+
+## Number types
+
+Each function keeps one name. The package looks at the types of the real numbers that you give.
+
+| You give | Form | Result |
+| --- | --- | --- |
+| all `float` | plain (float64) | as before |
+| `numpy.float32` in all of them | `f32` | the float32 C function; the result is a Python `float` |
+| `int` or `fractions.Fraction`, and no `float` | ratio | the C ratio function, rounded to float64 |
+| an `int` beside a `float` | plain | the `int` must be exact in a float64 (2**53 at most) |
+
+```python
+import numpy as np
+from fractions import Fraction
+import pyrmathspectralest as sp
+
+print(sp.drw_covariance(0.0, 1.0, 4.0))
+print(sp.drw_covariance(np.float32(0.0), np.float32(1.0), np.float32(4.0)))
+print(sp.drw_covariance(0, 1, Fraction(1, 2)))
+print(sp.drw_covariance(0, 1.0, 4.0))
+```
+
+```text
+1.0
+1.0
+1.0
+1.0
+```
+
+An `int` above 2**53 is an error (`SpectralEstError`), and so is a `bool`. The package does not
+import numpy: it finds a `numpy.float32` by its type name. The ratio form has no exact result
+here, because the C ratio functions round: the result is a `float`.
+
+Functions with no such form: `cosine_window` and `cross_spectrum_scratch_len` (no real number
+argument), `WelchStream` (it keeps float64 blocks between calls), and `drw_from_driving_amplitude`
+and `drw_from_sf_infinity` (the C library has no f32 form of them). There is no ratio form for a
+function that takes a list, a structure or complex numbers: the library has no ratio export for
+them, so the page has no ratio form for them (no ratio form means the call runs in the plain form).
 
 ## Release notes
 
