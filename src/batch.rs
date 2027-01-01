@@ -119,3 +119,8 @@ pub fn drw_power_batch(
 ) -> Result<FirstFailure, Error> {
     run("out", frequencies, out, |f| drw_power(f, walk))
 }
+
+#[rustfmt::skip]
+#[path = "generated/batch.rs"]
+mod forms;
+pub use forms::*;

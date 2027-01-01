@@ -17,6 +17,7 @@ const CASES: [(Plain, Batch); 3] = [
     (drw_power, drw_power_batch),
 ];
 
+#[cfg(test)]
 fn walk() -> DampedRandomWalk<f64> {
     DampedRandomWalk {
         std_dev: 1.5,
@@ -24,6 +25,7 @@ fn walk() -> DampedRandomWalk<f64> {
     }
 }
 
+#[cfg(test)]
 fn input(n: usize) -> Vec<f64> {
     let mut v = 0.001;
     (0..n)
