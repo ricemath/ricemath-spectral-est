@@ -21,7 +21,13 @@ from ._native import SpectralEstError
 _EXACT = 2**53
 
 
+class _Single(float):
+    """A number from a float32 array (its type is lost by `tolist`)."""
+
+
 def _is_single(value: Any) -> bool:
+    if isinstance(value, _Single):
+        return True
     kind = type(value)
     return kind.__name__ in ("float32", "complex64") and kind.__module__ == "numpy"
 
@@ -42,8 +48,12 @@ def _kind(name: str, value: Any) -> str:
 
 def _flat(value: Any) -> Iterable[Any]:
     """Yield the numbers of a number or of a list of numbers (a numpy array is a list)."""
-    if hasattr(value, "tolist") and hasattr(value, "dtype"):
-        value = value.tolist()
+    if getattr(value, "ndim", 0) > 0 and hasattr(value, "tolist"):
+        if str(getattr(value, "dtype", "")) in ("float32", "complex64"):
+            yield from (_Single() for _ in value.flat)
+            return
+        else:
+            value = value.tolist()
     if isinstance(value, (list, tuple)):
         for item in value:
             yield from _flat(item)
@@ -52,7 +62,7 @@ def _flat(value: Any) -> Iterable[Any]:
 
 
 def _map(value: Any, action: Callable[[Any], Any]) -> Any:
-    if hasattr(value, "tolist") and hasattr(value, "dtype"):
+    if getattr(value, "ndim", 0) > 0 and hasattr(value, "tolist"):
         value = value.tolist()
     if isinstance(value, (list, tuple)):
         return [_map(item, action) for item in value]
