@@ -171,3 +171,37 @@ for (const row of table) {
     });
   }
 }
+
+test('ratio inputs check signed range and preserve exactly representable large integers', () => {
+  for (const bad of [-(2n ** 63n) - 1n, 2n ** 63n, 1, null, '1']) {
+    assert.throws(() => api.coherentGainRatio([bad]), api.SpectralEstError);
+  }
+  for (const bad of [{ num: 1n, den: 2n ** 63n }, { num: 2n ** 63n, den: 1n },
+    { num: 1n, den: 0n }, { num: 2n ** 53n + 1n, den: 1n }]) {
+    assert.throws(() => api.coherentGainRatio([bad]), api.SpectralEstError);
+  }
+  assert.equal(api.coherentGainRatio([2n ** 53n]), 2 ** 53);
+  assert.equal(api.coherentGainRatio([-(2n ** 63n)]), -(2 ** 63));
+  assert.equal(api.coherentGainRatio(new BigInt64Array([1n, 2n])), 1.5);
+  assert.equal(api.coherentGainRatio([{ num: 1n, den: -2n }, 1n]), 0.25);
+});
+
+test('f32 applies to array and structure fields without rounding counts', () => {
+  assert.throws(() => api.coherentGainF32([2 ** 128]), api.SpectralEstError);
+  assert.throws(() => api.drwCovarianceF32(1, { stdDev: 1, tau: 2 ** 128 }), api.SpectralEstError);
+  assert.equal(api.crossSpectrumScratchLenF32(2 ** 24 + 1), api.crossSpectrumScratchLen(2 ** 24 + 1));
+  for (const value of [NaN, Infinity, -Infinity]) {
+    assert.throws(() => api.coherentGainF32([value]), api.SpectralEstError);
+  }
+});
+
+test('F32 and Ratio retain uncertainty overloads', () => {
+  const x = [1, 2, 3, 5, 2, 4, 1, 3];
+  const window = [1, 1, 1, 1];
+  const options = { stdDev: 0.125, overlap: 2 };
+  assert.deepEqual(api.welchF32(x, 1, window, options),
+    Object.fromEntries(Object.entries(api.welch(x, 1, window, options))
+      .map(([key, value]) => [key, value.map(Math.fround)])));
+  assert.deepEqual(api.welchRatio(x.map(BigInt), 1n, window.map(BigInt),
+    { stdDev: { num: 1n, den: 8n }, overlap: 2 }), api.welch(x, 1, window, options));
+});
