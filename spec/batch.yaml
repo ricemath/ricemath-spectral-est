@@ -30,6 +30,8 @@ formula: Same scalar formula for each element. No new arithmetic.
 range_note: Equal input and output lengths. Invalid elements give NaN and the first error is returned.
 citations:
   - source: Same method as the scalar functions in spec/drw.yaml.
+    locator: scalar method sections
+    read: none
 validation:
   - route: P
     what: Every batch element has the scalar bits for each required length.
