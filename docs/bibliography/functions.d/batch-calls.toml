@@ -1,0 +1,15 @@
+["drw_covariance_batch"]
+kind = "same-as"
+of = "drw_covariance"
+method = "docs/methods/batch.md#drw_covariance_batch"
+
+["drw_structure_function_batch"]
+kind = "same-as"
+of = "drw_structure_function"
+method = "docs/methods/batch.md#drw_structure_function_batch"
+
+["drw_power_batch"]
+kind = "same-as"
+of = "drw_power"
+method = "docs/methods/batch.md#drw_power_batch"
+

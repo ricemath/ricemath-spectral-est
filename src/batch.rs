@@ -59,7 +59,8 @@ fn run(
 /// ```
 ///
 /// # References
-/// - Method: `docs/methods/drw.md#drw_covariance`
+/// Same method as `drw_covariance`; see its references.
+/// - Method: `docs/methods/batch.md#drw_covariance_batch`
 pub fn drw_covariance_batch(
     lags: &[f64],
     walk: DampedRandomWalk<f64>,
@@ -85,7 +86,8 @@ pub fn drw_covariance_batch(
 /// ```
 ///
 /// # References
-/// - Method: `docs/methods/drw.md#drw_structure_function`
+/// Same method as `drw_structure_function`; see its references.
+/// - Method: `docs/methods/batch.md#drw_structure_function_batch`
 pub fn drw_structure_function_batch(
     lags: &[f64],
     walk: DampedRandomWalk<f64>,
@@ -111,7 +113,8 @@ pub fn drw_structure_function_batch(
 /// ```
 ///
 /// # References
-/// - Method: `docs/methods/drw.md#drw_power`
+/// Same method as `drw_power`; see its references.
+/// - Method: `docs/methods/batch.md#drw_power_batch`
 pub fn drw_power_batch(
     frequencies: &[f64],
     walk: DampedRandomWalk<f64>,
