@@ -158,7 +158,7 @@ def _struct(export: str, schema: Schema) -> Any:
     form = FORM.get()
     found = _STRUCTS.get(key)
     if found is None:
-        fields = []
+        fields: list[tuple[str, Any]] = []
         for name, kind in schema:
             if kind == "f" and form == "ratio":
                 fields.append((name, _Ratio))
@@ -251,8 +251,8 @@ def _scalar(request: Any, name: str, kind: str, value: Any) -> None:
         make = _Complex32 if form == "f32" else _Complex
         setattr(request, name, make(value.real, value.imag))
     elif kind == "cv":
-        make = _ComplexVariance32 if form == "f32" else _ComplexVariance
-        setattr(request, name, make(value[0], value[1], value[2]))
+        make_variance = _ComplexVariance32 if form == "f32" else _ComplexVariance
+        setattr(request, name, make_variance(value[0], value[1], value[2]))
     else:
         setattr(request, name, whole(name, value))
 

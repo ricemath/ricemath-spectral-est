@@ -113,9 +113,9 @@ def _wrap(function: Callable[..., Any], forms: dict[str, list[str]]) -> Callable
             form = "f32"
         elif "ratio" in forms and kinds <= {"int", "fraction"} and kinds:
             form = "ratio"
-        action = (lambda n: lambda v: _exact(n, v)) if form == "ratio" else (lambda n: lambda v: _plain(n, v))
+        action = _exact if form == "ratio" else _plain
         for n, v in values.items():
-            bound.arguments[n] = _map(v, action(n))
+            bound.arguments[n] = _map(v, functools.partial(action, n))
         token = _native.FORM.set("ratio" if form == "ratio" else form)
         try:
             return function(*bound.args, **bound.kwargs)
