@@ -37,3 +37,117 @@ test('f32 rounds inputs and results and rejects overflow', () => {
     Math.fround(api.bendingPowerLaw(Math.fround(x), 3, 1, 0, 2)));
   assert.throws(() => api.bendingPowerLawF32(2 ** 128, 3, 1, 0, 2));
 });
+
+// Parse the small Rust expression vocabulary used by the table examples.
+function split(text) {
+  let depth = 0;
+  let start = 0;
+  const parts = [];
+  for (let i = 0; i < text.length; i++) {
+    if ('([{'.includes(text[i])) depth++;
+    if (')]}'.includes(text[i])) depth--;
+    if (text[i] === ',' && depth === 0) {
+      parts.push(text.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  parts.push(text.slice(start).trim());
+  return parts;
+}
+
+function expression(text) {
+  text = text.replace(/^&(?:mut )?/, '').replace(/f64\b/g, '').trim();
+  if (text.startsWith('[')) {
+    const inner = text.slice(1, -1);
+    const repeat = inner.match(/^(.*); (\d+)$/);
+    return repeat ? Array.from({ length: Number(repeat[2]) }, () => expression(repeat[1])) : split(inner).flatMap(expression);
+  }
+  if (text === 'Complex::ZERO') return [0, 0];
+  if (text.startsWith('Complex::new(')) return split(text.slice(13, -1)).map(expression);
+  if (text.endsWith('::default()')) return {};
+  if (text.includes('{')) {
+    return Object.fromEntries(split(text.slice(text.indexOf('{') + 1, -1)).map(field => {
+      const colon = field.indexOf(':');
+      return [camel(field.slice(0, colon).trim()), expression(field.slice(colon + 1))];
+    }));
+  }
+  const enums = { 'Scaling::Density': 'density', 'Detrend::None': 'none',
+    'StructureEstimator::RootMeanSquare': 'rms', 'Interpolate::Both': 'both' };
+  if (text in enums) return enums[text];
+  if (text === 'true' || text === 'false') return text === 'true';
+  const value = Number(text);
+  assert.ok(Number.isFinite(value), `unparsed example: ${text}`);
+  return value;
+}
+
+function example(row) {
+  const name = row[1];
+  if (!row[8]) {
+    const x = [1, 0, 0, 1, -1, 0, 0, -1];
+    if (name === 'polar') return [{ re: 3, im: 4 }, { re: 0, im: 0, covariance: 0 }];
+    if (name === 'cosine_window') return ['hann', 'periodic', 4];
+    return name === 'naff' ? [x, 1] : [x];
+  }
+  const a = split(row[8]).map(expression);
+  switch (name) {
+    case 'kaiser': return [a[0], a[1].length];
+    case 'dpss': return [a[0], a[1], a[2].length / a[1]];
+    case 'periodogram': return [...a.slice(0, 3), { scaling: a[3], detrend: a[4] }];
+    case 'cross_spectrum': case 'coherence': case 'transfer_h1': case 'transfer_h2':
+      return a.slice(0, 5);
+    case 'welch': return a.slice(0, 4);
+    case 'stft': case 'istft': return a.slice(0, 3);
+    case 'analytic_signal': return a.slice(0, 1);
+    case 'multitaper': case 'multitaper_adaptive': case 'multitaper_f_test':
+      return [a[0], a[1], a[2].halfBandwidth, a[2].count];
+    case 'lomb_scargle': case 'lomb_scargle_fast':
+      return [a[0], a[1], a[3], a[4]];
+    case 'structure_function': return a.slice(0, 5);
+    case 'interpolated_cross_correlation':
+      return [...a.slice(0, 5), { mode: a[5], minPairs: a[6] }];
+    case 'discrete_correlation': return a.slice(0, 7);
+    case 'drw_simulate': return a.slice(0, 5);
+    default: return a;
+  }
+}
+
+const whole = new Set(['length', 'count', 'hop', 'tapers', 'samples', 'pairs', 'seed',
+  'overlap', 'terms', 'fitMean', 'minPairs', 'frames', 'segments']);
+function mapReal(value, operation, key = '') {
+  if (whole.has(key)) return value;
+  if (typeof value === 'number') return operation(value);
+  if (Array.isArray(value) || value instanceof Float64Array) return Array.from(value, item => mapReal(item, operation));
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value)
+    .map(([k, item]) => [k, mapReal(item, operation, k)]));
+  return value;
+}
+
+// Decimal examples become exact fractions from their printed decimal value.
+function exact(value) {
+  const fraction = String(value).split('.');
+  const den = 10n ** BigInt(fraction[1]?.length ?? 0);
+  const num = BigInt(String(value).replace('.', ''));
+  return den === 1n ? num : { num, den };
+}
+
+await api.init();
+
+const declarations = readFileSync(new URL('../js/index.d.ts', import.meta.url), 'utf8');
+for (const row of table) {
+  for (const [column, suffix] of [[3, 'F32'], [5, 'Ratio']]) {
+    if (row[column] === '-') continue;
+    const name = camel(row[1]);
+    test(`${name}${suffix} runs the table example`, async () => {
+      // The wasm file is built by the package step before these tests.
+      if (name === 'cosineWindow') await api.init();
+      const args = example(row);
+      const params = declarations.match(new RegExp(`export function ${name}\\((.*)\\):`))[1];
+      const keys = split(params).map(part => part.split(':')[0].replace('?', ''));
+      const roundedArgs = args.map((arg, i) => mapReal(arg, Math.fround, keys[i]));
+      const exactArgs = args.map((arg, i) => mapReal(arg, exact, keys[i]));
+      const expected = api[name](...(suffix === 'F32' ? roundedArgs : args));
+      const result = api[name + suffix](...(suffix === 'F32' ? args : exactArgs));
+      assert.deepEqual(mapReal(result, x => x), mapReal(expected, suffix === 'F32' ? Math.fround : x => x));
+    });
+  }
+}
