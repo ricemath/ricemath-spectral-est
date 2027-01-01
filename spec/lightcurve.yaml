@@ -7,7 +7,13 @@ functions:
   - discrete_correlation
   - excess_variance
   - correlation_interval
+  - correlation_interval_u
 signatures: |
+  pub fn correlation_interval_u<T: Float + MeasuredFloat>(
+      r: Measured<T>,
+      pairs: usize,
+  ) -> Result<[Uncertain<T>; 2], Error>
+
   pub fn structure_function<T: Float>(
       t: &[T],
       y: &[T],

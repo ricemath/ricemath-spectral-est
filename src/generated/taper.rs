@@ -17,8 +17,8 @@ pub fn kaiser_ratio(beta: impl ExactNumber, out: &mut [f64]) -> Result<(), Error
 /// # Errors
 /// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
 pub fn coherent_gain_ratio(window: &[impl ExactNumber], work: &mut [f64]) -> Result<f64, Error> {
-    let (window_f64, _work) = number::fill(window, work, "window")?;
-    super::coherent_gain(window_f64)
+    let (window, _work) = number::fill(window, work, "window")?;
+    super::coherent_gain(window)
 }
 
 /// [`noise_bandwidth`](super::noise_bandwidth) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
@@ -27,8 +27,8 @@ pub fn coherent_gain_ratio(window: &[impl ExactNumber], work: &mut [f64]) -> Res
 /// # Errors
 /// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
 pub fn noise_bandwidth_ratio(window: &[impl ExactNumber], work: &mut [f64]) -> Result<f64, Error> {
-    let (window_f64, _work) = number::fill(window, work, "window")?;
-    super::noise_bandwidth(window_f64)
+    let (window, _work) = number::fill(window, work, "window")?;
+    super::noise_bandwidth(window)
 }
 
 /// [`dpss`](super::dpss) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.

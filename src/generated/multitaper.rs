@@ -17,8 +17,8 @@ pub fn multitaper_ratio(
     scratch: &mut [f64],
     work: &mut [f64],
 ) -> Result<(), Error> {
-    let (x_f64, _work) = number::fill(x, work, "x")?;
-    super::multitaper(x_f64, number::real(rate, "rate")?, tapers, power, scratch)
+    let (x, _work) = number::fill(x, work, "x")?;
+    super::multitaper(x, number::real(rate, "rate")?, tapers, power, scratch)
 }
 
 /// [`multitaper_adaptive`](super::multitaper_adaptive) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
@@ -34,8 +34,8 @@ pub fn multitaper_adaptive_ratio(
     scratch: &mut [f64],
     work: &mut [f64],
 ) -> Result<(), Error> {
-    let (x_f64, _work) = number::fill(x, work, "x")?;
-    super::multitaper_adaptive(x_f64, number::real(rate, "rate")?, tapers, power, scratch)
+    let (x, _work) = number::fill(x, work, "x")?;
+    super::multitaper_adaptive(x, number::real(rate, "rate")?, tapers, power, scratch)
 }
 
 /// [`multitaper_f_test`](super::multitaper_f_test) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
@@ -51,8 +51,8 @@ pub fn multitaper_f_test_ratio(
     scratch: &mut [f64],
     work: &mut [f64],
 ) -> Result<(), Error> {
-    let (x_f64, _work) = number::fill(x, work, "x")?;
-    super::multitaper_f_test(x_f64, number::real(rate, "rate")?, tapers, f, scratch)
+    let (x, _work) = number::fill(x, work, "x")?;
+    super::multitaper_f_test(x, number::real(rate, "rate")?, tapers, f, scratch)
 }
 
 #[cfg(test)]

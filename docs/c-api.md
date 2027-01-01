@@ -206,3 +206,9 @@ Version 0.1.0.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-spectral-est/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-spectral-est/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Measured forms in Rust
+
+- `bending_power_law_u`: not exported, the C form comes with its own task.
+- `broken_power_law_u`: not exported, the C form comes with its own task.
+- `correlation_interval_u`: not exported, the C form comes with its own task.
