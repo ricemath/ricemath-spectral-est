@@ -83,9 +83,12 @@ fn first_of_two_bad_elements_is_reported() {
     x[3] = f64::NAN;
     x[6] = f64::NAN;
     let mut out = vec![0.0; 10];
-    let got = drw_covariance_batch(&x, walk(), &mut out).unwrap();
-    assert_eq!(got.map(|g| g.0), Some(3));
-    assert!(out[6].is_nan());
+    for (plain, batch) in CASES {
+        let got = batch(&x, walk(), &mut out).unwrap();
+        assert_eq!(got, Some((3, plain(x[3], walk()).unwrap_err())));
+        assert!(out[3].is_nan());
+        assert!(out[6].is_nan());
+    }
 }
 
 #[test]
@@ -106,5 +109,20 @@ fn length_error() {
             batch(&x, walk(), &mut out),
             Err(Error::Length { .. })
         ));
+    }
+}
+
+#[test]
+fn invalid_walk_is_reported_for_each_element() {
+    for (plain, batch) in CASES {
+        let invalid = DampedRandomWalk {
+            std_dev: 0.0,
+            tau: 7.0,
+        };
+        let mut out = [42.0; 3];
+        let got = batch(&[0.0; 3], invalid, &mut out).unwrap();
+        assert_eq!(got, Some((0, plain(0.0, invalid).unwrap_err())));
+        assert!(out.iter().all(|v| v.is_nan()));
+        assert_eq!(batch(&[], invalid, &mut []), Ok(None));
     }
 }

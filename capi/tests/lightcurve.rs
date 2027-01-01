@@ -511,4 +511,29 @@ mod batch_calls {
             }
         }
     }
+    #[test]
+    fn metadata_lengths_are_checked_before_outputs_commit() {
+        for (first_len, error_len) in [(0, 1), (2, 1), (1, 0), (1, 2)] {
+            let x = [0.25];
+            let (mut out, mut stage) = ([42.0], [0.0]);
+            let (mut first, mut first_stage) = ([99; 2], [0; 2]);
+            let (mut error, mut error_stage) = ([detail(); 2], [detail(); 2]);
+            let args = DrwBatchArgs {
+                x: View {
+                    data: x.as_ptr(),
+                    len: 1,
+                },
+                std_dev: 1.5,
+                tau: 7.0,
+                out: buffer(&mut out, &mut stage),
+                first: buffer(&mut first[..first_len], &mut first_stage[..first_len]),
+                error: buffer(&mut error[..error_len], &mut error_stage[..error_len]),
+            };
+            // SAFETY: Buffers are initialized, disjoint and valid for the declared lengths.
+            let status = unsafe { rm_spectralest_drw_power_batch(args, core::ptr::null_mut()) };
+            assert_eq!(status, 2);
+            assert_eq!(out[0].to_bits(), 42.0f64.to_bits());
+            assert_eq!(first, [99; 2]);
+        }
+    }
 }

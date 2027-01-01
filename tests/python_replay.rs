@@ -262,7 +262,7 @@ for name in ('drw_covariance', 'drw_structure_function', 'drw_power'):
                 expected = None
                 for i, x in enumerate(values):
                     try:
-                        want = scalar(x, walk)
+                        want = scalar(x, *walk)
                     except s.SpectralEstError as e:
                         assert math.isnan(out[i])
                         if expected is None:
@@ -279,8 +279,8 @@ for name in ('drw_covariance', 'drw_structure_function', 'drw_power'):
     output = array('d', [42.0] * 4)
     assert batch(memoryview(values)[::2], walk, memoryview(output)[::2]) is None
     assert output[1::2] == array('d', [42.0, 42.0])
-    assert bits(output[0]) == bits(scalar(values[0], walk))
-    assert bits(output[2]) == bits(scalar(values[2], walk))
+    assert bits(output[0]) == bits(scalar(values[0], *walk))
+    assert bits(output[2]) == bits(scalar(values[2], *walk))
     for n in (3, 5):
         out = array('d', [42.0] * n)
         try:
