@@ -10,6 +10,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = (ROOT / 'capi/include/ricemath_spectral_est.h').read_text()
+# The forms of this language come with its own task.
+HEADER = re.sub(r'typedef struct \{[^{}]*\} rm_(?:ratio|\w+args(?:ratio|i64));\n', '', HEADER)
+HEADER = re.sub(r'int32_t (rm_spectralest_\w+)_(ratio|i64)\([^;]+;\n',
+                lambda m: '' if m[1] + '(' in HEADER else m[0], HEADER)
+
 
 SCALARS = {'double': (8, 'COMP-2'), 'float': (4, 'COMP-1'),
            'size_t': (8, 'BINARY-DOUBLE UNSIGNED'), 'uint32_t': (4, 'BINARY-LONG UNSIGNED'),

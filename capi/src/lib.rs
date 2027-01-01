@@ -1,6 +1,10 @@
 //! C exports with caller-owned transactional outputs.
 //! See `docs/c-api.md` for pointer rules and units.
 mod boundary;
+mod number;
+mod number_forms;
+pub use number::Ratio;
+pub use number_forms::*;
 mod stream;
 pub use boundary::{Buffer, Detail, View};
 use boundary::{choice, run};

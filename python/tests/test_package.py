@@ -64,7 +64,10 @@ def public_functions() -> list[str]:
     """The exports of the C header (double precision), the same set as the public Rust functions."""
     header = (ROOT / "capi" / "include" / "ricemath_spectral_est.h").read_text()
     names = re.findall(r"int32_t rm_spectralest_(\w+)\(", header)
-    return [n for n in names if not n.endswith("_f32")]
+    # The forms of this language come with its own task.
+    return [n for n in names if not n.endswith("_f32") and not (
+        n.endswith(("_ratio", "_i64")) and n.rsplit("_", 1)[0] in names
+    )]
 
 
 class Coverage(unittest.TestCase):

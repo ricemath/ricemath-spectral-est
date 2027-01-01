@@ -51,6 +51,9 @@ for m in re.finditer(r"typedef struct \{\n(.*?)\} (rm_\w+);", HEADER, re.DOTALL)
 out += ["internal static unsafe partial class Native", "{"]
 for m in re.finditer(r"int32_t (rm_spectralest_\w+)\((rm_\w+) a, rm_detail \*detail\);", HEADER):
     fn, st = m.group(1), m.group(2)
+    # The forms of this language come with its own task.
+    if fn.endswith(("_ratio", "_i64")) and fn.rsplit("_", 1)[0] + "(" in HEADER:
+        continue
     out += [f'    [LibraryImport(Loader.Library, EntryPoint = "{fn}")]',
             "    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]",
             f"    internal static partial int {fn}({st[3:].capitalize()} a, Detail* detail);", ""]

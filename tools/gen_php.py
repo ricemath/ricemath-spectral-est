@@ -223,6 +223,11 @@ def parse(text: str) -> list[Func]:
     pattern = r"int32_t (rm_spectralest_(\w+))\((rm_\w+) a, rm_detail \*detail\);"
     for match in re.finditer(pattern, text):
         full, short, struct = match.groups()
+        if (
+            short.endswith(("_ratio", "_i64"))
+            and "rm_spectralest_" + short.rsplit("_", 1)[0] + "(" in text
+        ):
+            continue
         single = short.endswith("_f32")
         base = short[:-4] if single else short
         fields = [(ctype, fname) for ctype, fname in structs[struct]]
@@ -384,9 +389,9 @@ def doc_block(func: Func) -> list[str]:
 def method(func: Func) -> list[str]:
     """Return the lines of the PHP method of one function."""
     spec = spec_for(func)
-    params = [
-        f"{php_type(ctype, fname)} ${var}" for ctype, fname, var in inputs(func)
-    ] + [f"int ${name}" for name in spec.extra]
+    params = [f"{php_type(ctype, fname)} ${var}" for ctype, fname, var in inputs(func)] + [
+        f"int ${name}" for name in spec.extra
+    ]
     head = f"    public static function {php_name(func)}("
     out = doc_block(func)
     if len(head) + len(", ".join(params)) + 20 > 100:
@@ -493,10 +498,16 @@ STREAM_ROWS = {
         "rate, window, overlap, detrend, scaling",
         "A stream object. It starts an empty spectrum.",
     ),
-    "welch_push": ("`WelchStream::push`", "a block of samples in the unit of the signal",
-                   "Nothing. The stream adds the block to its sums."),
-    "welch_finish": ("`WelchStream::finish`", "none",
-                     "One-sided power in the unit of the first stream, and the segment count."),
+    "welch_push": (
+        "`WelchStream::push`",
+        "a block of samples in the unit of the signal",
+        "Nothing. The stream adds the block to its sums.",
+    ),
+    "welch_finish": (
+        "`WelchStream::finish`",
+        "none",
+        "One-sided power in the unit of the first stream, and the segment count.",
+    ),
 }
 U_NOTE = "; the `U` forms add `stdDev`, the standard uncertainty of each input"
 
