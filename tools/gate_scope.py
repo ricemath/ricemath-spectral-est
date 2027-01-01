@@ -54,11 +54,16 @@ NEEDS = {
 CORE = re.compile(
     r"(cargo (test|clippy|doc)|SIMD|no_std|ARM64|Microcontroller|(crate|crates\.io) package)\b"
 )
-# Steps that need the packages of all languages together.
-TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
+# Pages and text files that no language step reads; the checks that read them still run.
+TEXT = re.compile(r"(AGENTS\.md|README\.md|docs/.+)")
+# Parts of the gate and lint that belong to one language by a word of their file name.
+PARTS = re.compile(r"tools/(gate\.d|language_gaps|lint)(/|\.|$)")
+# Markers in the set that kept() returns, next to the languages.
+CORE_TOO = "+core"
+TOGETHER_TOO = "+together"
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
 
 
@@ -66,6 +71,13 @@ def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
     if name.startswith(NEUTRAL):
         return ""
+    if name.startswith("tests/"):
+        return CORE_TOO
+    if PARTS.match(name):
+        words = set(re.split(r"[^A-Za-z0-9]+", name.rsplit("/", 1)[-1].lower()))
+        found = [lang for lang, (_, _, stems) in LANGUAGES.items() if words & set(stems)]
+        # A gate part with no language name, or with two, sends the change to the whole gate.
+        return found[0] if len(found) == 1 else None
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -73,7 +85,7 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
-    return None
+    return TOGETHER_TOO if TEXT.fullmatch(name) else None
 
 
 def kept(changed: list[str]) -> set[str] | None:
@@ -81,11 +93,14 @@ def kept(changed: list[str]) -> set[str] | None:
     owners = [owner(name) for name in changed]
     if None in owners or not any(owners):
         return None
-    langs = {str(x) for x in owners if x}
+    marks = {str(x) for x in owners if x and x.startswith("+")}
+    langs = {str(x) for x in owners if x and not x.startswith("+")}
+    if CORE_TOO in marks:
+        marks.add(TOGETHER_TOO)
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
-    return langs
+    return langs | marks
 
 
 def language(title: str) -> str | None:
@@ -167,7 +182,10 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and CORE_TOO not in langs)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -224,9 +242,27 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["tests/x.rs"], {CORE_TOO, TOGETHER_TOO}),
+            (["tests/x.rs", "src/a.rs"], None),
+            (["capi/a.c"], None),
+            (["wasm/a.js"], {"wasm", "excel", "sheets"}),
+            (["excel/a.ts"], {"excel", "wasm"}),
+            (["tools/gate.d/50-wasm-number-forms.sh"], {"wasm", "excel", "sheets"}),
+            (["tools/gate.d/12-number-forms.sh"], None),
+            (["tools/lint/perl.toml"], {"perl"}),
+            (["tools/language_gaps/go.txt"], {"go"}),
+            (["AGENTS.md"], {TOGETHER_TOO}),
+            (["README.md", "docs/x.md"], {TOGETHER_TOO}),
+            (["docs/perl.md", "README.md"], {"perl", TOGETHER_TOO}),
+            (["unknown.bin"], None),
         )
         if kept(files) != want
     ]
+    short, left_out = shorten(text, {CORE_TOO, TOGETHER_TOO})
+    if any(CORE.match(title) for title in left_out) or any(language(t) for t in left_out) is False:
+        errors.append("tests: a Rust step is left out")
+    if not any(language(title) for title in left_out):
+        errors.append("tests: no language step is left out")
     for lang in LANGUAGES:
         short, left_out = shorten(text, {lang})
         if not valid(short):
