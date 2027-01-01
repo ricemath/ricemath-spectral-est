@@ -38,6 +38,9 @@ fn no_function_of_the_task_has_to_do_as_reason() {
             .find(|l| l.split('\t').next() == Some(name))
             .unwrap_or_else(|| panic!("{module}::{name}: line is absent"));
         let reason = line.split('\t').next_back().unwrap_or("");
-        assert!(!reason.contains("to do"), "{module}::{name}: reason has `to do`");
+        assert!(
+            !reason.contains("to do"),
+            "{module}::{name}: reason has `to do`"
+        );
     }
 }
