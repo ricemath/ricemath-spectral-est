@@ -13,7 +13,6 @@ a reason is "not written yet", and when an entry is not needed.
 | python | `drw_covariance_u` | Folded into `drw_covariance`: pass `std_dev_u` and `tau_u` to get the uncertainty. |
 | python | `drw_power_u` | Folded into `drw_power`: pass `std_dev_u` and `tau_u` to get the uncertainty. |
 | python | `drw_structure_function_u` | Folded into `drw_structure_function`: pass `std_dev_u` and `tau_u` to get the uncertainty. |
-| wasm | `*_f32` | The JavaScript package takes `Float32Array` and converts it to float64. It has no float32 call. |
 | java | `*_f32` | The `single` flag of the call adds `_f32` to the C name at run time. |
 | java | `welch_push` | Method `push` of `WelchStream`. |
 | java | `welch_finish` | Method `finish` of `WelchStream`. |
@@ -39,8 +38,7 @@ a reason is "not written yet", and when an entry is not needed.
 
 | python | `*_ratio` | The forms of this language come with its own task. |
 | python | `*_i64` | The forms of this language come with its own task. |
-| wasm | `*_ratio` | The forms of this language come with its own task. |
-| wasm | `*_i64` | The forms of this language come with its own task. |
+| wasm | `*_i64` | Integer inputs use the Ratio ending. It accepts bigint values and checks float64 precision. |
 | go | `*_ratio` | The forms of this language come with its own task. |
 | go | `*_i64` | The forms of this language come with its own task. |
 | fortran | `*_ratio` | The forms of this language come with its own task. |
@@ -71,3 +69,11 @@ a reason is "not written yet", and when an entry is not needed.
 | excel-xll | `*_i64` | The forms of this language come with its own task. |
 | vb | `*_ratio` | The forms of this language come with its own task. |
 | vb | `*_i64` | The forms of this language come with its own task. |
+
+| wasm | `*_u_f32` | The F32 function uses the stdDev option for uncertainty. The three DRW uncertainty functions keep their U ending and have no single-precision entry in the form table. |
+| wasm | `drw_from_driving_amplitude_f32` | This convenience conversion has no row in docs/number-forms.tsv. Use drwFromDrivingAmplitude and round its fields with Math.fround. |
+| wasm | `drw_from_sf_infinity_f32` | This convenience conversion has no row in docs/number-forms.tsv. Use drwFromSfInfinity and round its fields with Math.fround. |
+| wasm | `fast_scratch_len_f32` | The function returns a buffer count. The form table has no f32 form for this function. |
+| wasm | `welch_new_f32` | WelchStream keeps a float64 archive in the current C buffer layout. It cannot store a float32 stream. |
+| wasm | `welch_push_f32` | WelchStream keeps a float64 archive in the current C buffer layout. It cannot store a float32 stream. |
+| wasm | `welch_finish_f32` | WelchStream keeps a float64 archive in the current C buffer layout. It cannot store a float32 stream. |

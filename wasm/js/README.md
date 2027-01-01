@@ -44,11 +44,48 @@ Float64Array(4) [ 0, 0.5, 1, 0.5 ]
 - A list of samples is a `number[]` or a typed array. A `Float32Array` is copied to doubles.
 - A complex list is one array of interleaved numbers: `re0, im0, re1, im1, ...`.
 - Results are `Float64Array` values. No function returns an integer that can be above 2^53,
-  so the package has no `bigint`. A count argument takes a whole number from 0 to 4294967295
+  in the plain forms. A count argument takes a whole number from 0 to 4294967295
   (a `bigint` in that range is also accepted).
-- The package computes in double precision only.
+- The plain forms compute in double precision.
 - Memory is given back after each call, also after an error. `memoryBytes()` shows the size of the
   wasm memory: it does not grow from call to call.
+
+## Number types
+
+The plain functions take JavaScript numbers. The `F32` ending rounds each real input with
+`Math.fround`. It rounds each real result too. The calculation uses the existing double-precision
+binding. Lists keep their current result type and contain single-precision values.
+Counts, flags and names keep their current types. A non-finite input or an input outside the
+single-precision range gives a `SpectralEstError`.
+
+```js
+coherentGain([0, 1, 1, 0]);             // 0.5
+coherentGainF32([0, 1, 1, 0]);          // 0.5
+coherentGainRatio([0n, 1n, 1n, 0n]);    // 0.5
+coherentGainRatio([0n, { num: 2n, den: 2n }, 1n, 0n]); // 0.5
+```
+
+The `Ratio` ending takes a `bigint` or `{ num, den }` for each real input, including list
+items and real fields of a structure. Both parts must be signed 64-bit `bigint` values.
+Inputs can mix the two forms. A zero denominator is an error. A ratio is rounded once to a
+JavaScript number. An integer that a JavaScript number cannot hold exactly is an error;
+this includes `2n ** 53n + 1n`. Integer inputs use this same ending. There is no `I64` ending.
+The present form table has only rounded ratio results, so each real result is a number,
+or a list or structure of numbers. It has no exact ratio result.
+
+The form table in `docs/number-forms.tsv` controls the generated bindings. A dash means no form.
+`toneFrequency`, `naff` and `polar` have no ratio form: their inputs are complex.
+`cosineWindow` has no ratio form because its inputs are names and a length.
+`fastScratchLen` has no forms. `crossSpectrumScratchLen` has only the F32 ending.
+They count buffer slots and keep whole-number arguments and results.
+`drwFromDrivingAmplitude` and `drwFromSfInfinity` are convenience conversions with no row in the
+form table. They keep their plain names. The three explicit DRW `U` functions also keep their
+plain names. Other uncertainty calls use the existing `stdDev` option on the form.
+`WelchStream` keeps a double-precision C archive. Its methods have no number form.
+
+The wrapper converts lists and structures in JavaScript. The Rust library still uses caller
+buffers and adds no allocation. The fast Lomb-Scargle call still needs an equally spaced grid.
+Rounding decimal grid values to single precision can break that rule and give an input error.
 
 ## Errors
 

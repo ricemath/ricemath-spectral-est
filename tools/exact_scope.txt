@@ -6,3 +6,5 @@ capi/src/number.rs
 capi/src/number_forms.rs
 examples/validation/fixtures.rs
 src/numeric_slope.rs
+wasm/js/number-forms-runtime.js
+wasm/js/number-forms.js

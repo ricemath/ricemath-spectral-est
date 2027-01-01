@@ -1,0 +1,1 @@
+- Add generated JavaScript F32 and Ratio forms, checked integer conversion, type declarations and table-example coverage.
