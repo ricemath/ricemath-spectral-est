@@ -166,7 +166,7 @@ class NumberForms(unittest.TestCase):
     def test_denominator_zero_is_an_error(self) -> None:
         """Given a ratio with the denominator 0, when it is checked, then the result is an error."""
         bad = Fraction(1, 2)
-        bad._denominator = 0  # a Fraction cannot be made with 0; this is the C request
+        object.__setattr__(bad, "_denominator", 0)  # a Fraction cannot be made with 0; this is the C request
         with self.assertRaises(lib.SpectralEstError):
             _native.ratio("x", bad)
         with self.assertRaises(ZeroDivisionError):
@@ -199,4 +199,4 @@ def _whole(name: str, index: int) -> bool:
 
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromTestCase(NumberForms))

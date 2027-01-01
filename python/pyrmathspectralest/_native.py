@@ -240,6 +240,51 @@ def _wide_scratch(export: str) -> bool:
     return export.removeprefix(_PREFIX).startswith(("welch", "periodogram", "cross_spectrum", "coherence", "transfer"))
 
 
+def _scalar(request: Any, name: str, kind: str, value: Any) -> None:
+    form = FORM.get()
+    if kind == "f" and form == "ratio":
+        setattr(request, name, ratio(name, value))
+    elif kind == "f":
+        number = real(name, value)
+        setattr(request, name, _single(name, number) if form == "f32" else number)
+    elif kind == "c":
+        make = _Complex32 if form == "f32" else _Complex
+        setattr(request, name, make(value.real, value.imag))
+    elif kind == "cv":
+        make = _ComplexVariance32 if form == "f32" else _ComplexVariance
+        setattr(request, name, make(value[0], value[1], value[2]))
+    else:
+        setattr(request, name, whole(name, value))
+
+
+def _buffer(request: Any, export: str, name: str, t: str, value: Any, keep: list[Any]) -> tuple[str, Any, str]:
+    if isinstance(value, ctypes.Array):
+        data = value
+        count = len(value) // _WIDTH[t]
+    else:
+        count = whole(name, value)
+        if FORM.get() == "f32" and name == "scratch" and t == "f" and _wide_scratch(export):
+            count *= 3  # these f32 forms need three times the float64 work numbers
+        data = _zeros(t, count * _WIDTH[t])
+    staging = _zeros(t, count * _WIDTH[t])
+    keep.extend((data, staging))
+    setattr(request, name, _Buffer(ctypes.cast(data, ctypes.c_void_p), count, ctypes.cast(staging, ctypes.c_void_p)))
+    return (name, data, t)
+
+
+def _fill(
+    request: Any, export: str, name: str, kind: str, value: Any, keep: list[Any], outputs: list[tuple[str, Any, str]]
+) -> None:
+    if kind[0] == "V":
+        data = _array(kind[1], value)
+        keep.append(data)
+        setattr(request, name, _View(ctypes.cast(data, ctypes.c_void_p), len(value) // _WIDTH[kind[1]]))
+    elif kind[0] == "B":
+        outputs.append(_buffer(request, export, name, kind[1], value, keep))
+    else:
+        _scalar(request, name, kind, value)
+
+
 def call(export: str, schema: Schema, values: dict[str, Any]) -> dict[str, list[Any]]:
     """Run one export. Kinds: f u z c cv, ``V<t>`` view, ``B<t>`` buffer (t: f z c v p t).
 
@@ -257,43 +302,7 @@ def call(export: str, schema: Schema, values: dict[str, Any]) -> dict[str, list[
     keep: list[Any] = []
     outputs: list[tuple[str, Any, str]] = []
     for name, kind in schema:
-        value = values[name]
-        if kind == "f" and form == "ratio":
-            setattr(request, name, ratio(name, value))
-        elif kind == "f":
-            number = real(name, value)
-            setattr(request, name, _single(name, number) if form == "f32" else number)
-        elif kind in ("u", "z", "q"):
-            setattr(request, name, whole(name, value))
-        elif kind == "c":
-            make = _Complex32 if form == "f32" else _Complex
-            setattr(request, name, make(value.real, value.imag))
-        elif kind == "cv":
-            make = _ComplexVariance32 if form == "f32" else _ComplexVariance
-            setattr(request, name, make(value[0], value[1], value[2]))
-        elif kind[0] == "V":
-            data = _array(kind[1], value)
-            keep.append(data)
-            view = _View(ctypes.cast(data, ctypes.c_void_p), len(value) // _WIDTH[kind[1]])
-            setattr(request, name, view)
-        else:
-            t = kind[1]
-            if isinstance(value, ctypes.Array):
-                data = value
-                count = len(value) // _WIDTH[t]
-            else:
-                count = whole(name, value)
-                if form == "f32" and name == "scratch" and t == "f" and _wide_scratch(export):
-                    count *= 3  # these f32 forms need three times the float64 work numbers
-                data = _zeros(t, count * _WIDTH[t])
-            staging = _zeros(t, count * _WIDTH[t])
-            keep.extend((data, staging))
-            setattr(
-                request,
-                name,
-                _Buffer(ctypes.cast(data, ctypes.c_void_p), count, ctypes.cast(staging, ctypes.c_void_p)),
-            )
-            outputs.append((name, data, t))
+        _fill(request, export, name, kind, values[name], keep, outputs)
     detail = _Detail()
     status = _function(export)(request, ctypes.byref(detail))
     if status != 0:
