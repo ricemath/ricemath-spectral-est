@@ -246,7 +246,7 @@ def self_test() -> int:
             (["tests/x.rs", "src/a.rs"], None),
             (["capi/a.c"], None),
             (["wasm/a.js"], {"wasm", "excel", "sheets"}),
-            (["excel/a.ts"], {"excel", "wasm"}),
+            (["excel/a.ts"], {"excel", "wasm", "xll"}),
             (["tools/gate.d/50-wasm-number-forms.sh"], {"wasm", "excel", "sheets"}),
             (["tools/gate.d/12-number-forms.sh"], None),
             (["tools/lint/perl.toml"], {"perl"}),
