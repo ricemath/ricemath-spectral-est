@@ -21,8 +21,6 @@ typedef struct { const double *data; size_t len; } rm_view_f64;
 typedef struct { double *data; size_t len; double *staging; } rm_buffer_f64;
 typedef struct { const float *data; size_t len; } rm_view_f32;
 typedef struct { float *data; size_t len; float *staging; } rm_buffer_f32;
-typedef struct { const rm_detail *data; size_t len; } rm_view_detail;
-typedef struct { rm_detail *data; size_t len; rm_detail *staging; } rm_buffer_detail;
 typedef struct { const size_t *data; size_t len; } rm_view_usize;
 typedef struct { size_t *data; size_t len; size_t *staging; } rm_buffer_usize;
 typedef struct { const uint64_t *data; size_t len; } rm_view_u64;
@@ -713,14 +711,6 @@ typedef struct {
     uint64_t seed;
     rm_buffer_f32 out;
 } rm_drwsimulateargsf32;
-typedef struct {
-    rm_view_f64 x;
-    double std_dev;
-    double tau;
-    rm_buffer_f64 out;
-    rm_buffer_usize first;
-    rm_buffer_detail error;
-} rm_drwbatchargs;
 int32_t rm_spectralest_cosine_window(rm_cosinewindowargs a, rm_detail *detail);
 int32_t rm_spectralest_polar(rm_polarargs a, rm_detail *detail);
 int32_t rm_spectralest_kaiser(rm_kaiserargs a, rm_detail *detail);
@@ -825,9 +815,6 @@ int32_t rm_spectralest_drw_from_sf_infinity_f32(rm_drwwalkargsf32 a, rm_detail *
 int32_t rm_spectralest_drw_log_likelihood_f32(rm_drwlikelihoodargsf32 a, rm_detail *detail);
 int32_t rm_spectralest_drw_fit_mean_f32(rm_drwfitmeanargsf32 a, rm_detail *detail);
 int32_t rm_spectralest_drw_simulate_f32(rm_drwsimulateargsf32 a, rm_detail *detail);
-int32_t rm_spectralest_drw_covariance_batch(rm_drwbatchargs a, rm_detail *detail);
-int32_t rm_spectralest_drw_structure_function_batch(rm_drwbatchargs a, rm_detail *detail);
-int32_t rm_spectralest_drw_power_batch(rm_drwbatchargs a, rm_detail *detail);
 #ifdef __cplusplus
 }
 #endif

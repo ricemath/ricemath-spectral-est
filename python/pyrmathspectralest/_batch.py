@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ctypes
+import sys
 from typing import Any
 
 from . import _native
@@ -19,7 +20,8 @@ class _Args(ctypes.Structure):
 
 def _view(name: str, value: Any, *, writable: bool = False) -> memoryview:
     view = memoryview(value)
-    if view.ndim != 1 or view.format not in ("d", "@d", "=d") or view.itemsize != 8:
+    native = "<d" if sys.byteorder == "little" else ">d"
+    if view.ndim != 1 or view.format not in ("d", "@d", "=d", native) or view.itemsize != 8:
         raise TypeError(f"{name} must be a one-dimensional buffer of native doubles")
     if writable and view.readonly:
         raise TypeError(f"{name} must be writable")
@@ -55,8 +57,9 @@ def _call(name: str, x: Any, walk: Walk, out: Any) -> tuple[int, SpectralEstErro
     if target.c_contiguous:
         target.cast("B")[:] = memoryview(result).cast("B")
     else:
-        for i, value in enumerate(result):
-            target[i] = value
+        raw = memoryview(result).cast("B")
+        for i in range(n):
+            target[i:i + 1].cast("B")[:] = raw[8 * i:8 * (i + 1)]
     return (first.value, issue) if issue is not None else None
 
 

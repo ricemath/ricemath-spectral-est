@@ -27,6 +27,7 @@ This run measured no speed. No speed is stated here. No SIMD kernel exists.
 
 For the whole-array algorithms: `welch`, `stft` and `multitaper` are sums of products over an array, so a SIMD sum is a candidate, but a fixed sum order is needed to keep the bits. They stay as they are in this task.
 
+Include `ricemath_spectral_est_batch.h` for the C table calls.
 The C calls have the prefix `rm_spectralest_` and take `rm_drwbatchargs`.
 `x` and `out` have the same length. `std_dev` and `tau` describe one walk for the table.
 `first` and `error` each have one element, with separate staging storage.
