@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+drw_covariance_batch	yes	rounded	-	rounded	yes		&[0.0, 1.0], DampedRandomWalk { std_dev: 1.0, tau: 2.0 }, &mut [0.0; 2]	uncertain: use the scalar _u form for each row
+drw_structure_function_batch	yes	rounded	-	rounded	yes		&[0.0, 1.0], DampedRandomWalk { std_dev: 1.0, tau: 2.0 }, &mut [0.0; 2]	uncertain: use the scalar _u form for each row
+drw_power_batch	yes	rounded	-	rounded	yes		&[0.0, 1.0], DampedRandomWalk { std_dev: 1.0, tau: 2.0 }, &mut [0.0; 2]	uncertain: use the scalar _u form for each row

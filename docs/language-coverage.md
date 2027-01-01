@@ -35,6 +35,18 @@ a reason is "not written yet", and when an entry is not needed.
 | excel-xll | `welch_new` | Not in the add-in: a cell function has no state. Use `WELCH` on the whole range. |
 | excel-xll | `welch_push` | Not in the add-in: a cell function has no state. Use `WELCH` on the whole range. |
 | excel-xll | `welch_finish` | Not in the add-in: a cell function has no state. Use `WELCH` on the whole range. |
+| wasm | `*_batch` | Use the scalar calls for each row. The table-call API is for Rust, C and Python. |
+| go | `*_batch` | Use the scalar calls for each row. The table-call API is for Rust, C and Python. |
+| ada | `*_batch` | Use the scalar calls for each row. The table-call API is for Rust, C and Python. |
+| r | `*_batch` | Use the scalar calls for each row. The table-call API is for Rust, C and Python. |
+| java | `*_batch` | Use the scalar calls for each row. The table-call API is for Rust, C and Python. |
+| csharp | `*_batch` | Use the scalar calls for each row. The table-call API is for Rust, C and Python. |
+| fortran | `*_batch` | Use the scalar calls for each row. The table-call API is for Rust, C and Python. |
+| cobol | `*_batch` | Use the scalar calls for each row. The table-call API is for Rust, C and Python. |
+| perl | `*_batch` | Use the scalar calls for each row. The table-call API is for Rust, C and Python. |
+| matlab | `*_batch` | Use the scalar calls for each row. The table-call API is for Rust, C and Python. |
+| excel | `*_batch` | Use the scalar calls for each row. The table-call API is for Rust, C and Python. |
+| excel-xll | `*_batch` | Use the scalar calls for each row. The table-call API is for Rust, C and Python. |
 
 | python | `*_ratio` | The forms of this language come with its own task. |
 | python | `*_i64` | The forms of this language come with its own task. |

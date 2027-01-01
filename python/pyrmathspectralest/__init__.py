@@ -13,6 +13,7 @@ from collections.abc import Sequence
 from typing import NamedTuple
 
 from . import _native
+from ._batch import drw_covariance_batch, drw_power_batch, drw_structure_function_batch
 from ._lightcurve import (
     CorrelationInterval,
     DiscreteCorrelation,
@@ -69,13 +70,16 @@ __all__ = [
     "discrete_correlation",
     "dpss",
     "drw_covariance",
+    "drw_covariance_batch",
     "drw_fit_mean",
     "drw_from_driving_amplitude",
     "drw_from_sf_infinity",
     "drw_log_likelihood",
     "drw_power",
+    "drw_power_batch",
     "drw_simulate",
     "drw_structure_function",
+    "drw_structure_function_batch",
     "excess_variance",
     "false_alarm_probability",
     "fast_scratch_len",

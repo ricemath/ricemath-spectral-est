@@ -283,6 +283,12 @@ const MEMBERS: Record<string, string[]> = {
  * `WelchStream` keeps a state between calls (see docs/excel.md).
  */
 const NOT_MEMBERS = new Set(['SpectralEstError', 'init', 'initSync', 'memoryBytes', 'WelchStream']);
+/** The table-call API is for Rust, C and Python. Other bindings use scalar calls. */
+const BATCH_SCALARS: Record<string, string> = {
+  drwCovarianceBatch: 'drwCovariance',
+  drwStructureFunctionBatch: 'drwStructureFunction',
+  drwPowerBatch: 'drwPower',
+};
 /** Cells use numbers. They cannot carry bigint ratios or request float32 precision. */
 const NUMBER_FORM_REASON = 'Excel cells use float64; number forms have no cell signature.';
 const numberForms = new Set<string>(
@@ -295,6 +301,7 @@ const numberForms = new Set<string>(
       const base = (cells[1] ?? '').replace(/_([a-z])/g, (_match: string, c: string) =>
         c.toUpperCase(),
       );
+      if (base in BATCH_SCALARS) return [];
       return [
         [3, 'F32'],
         [5, 'Ratio'],
@@ -306,6 +313,26 @@ const numberForms = new Set<string>(
 
 /** Wrapper functions that the wrapper does not give. A test fails when this list changes. */
 const MISSING_IN_WRAPPER: string[] = [];
+
+await test('batch number forms use the documented scalar wrapper calls', (): void => {
+  const coverage = readFileSync(
+    new URL('../../docs/language-coverage.md', import.meta.url),
+    'utf8',
+  );
+  assert.ok(
+    coverage.includes(
+      '| wasm | `*_batch` | Use the scalar calls for each row. The table-call API is for Rust, C and Python. |',
+    ),
+  );
+  for (const [batch, scalar] of Object.entries(BATCH_SCALARS)) {
+    assert.ok(scalar in wasm, `${scalar} is absent from the wrapper`);
+    assert.ok(MEMBERS[scalar]?.length, `${scalar} has no custom function`);
+    for (const suffix of ['', 'F32', 'Ratio']) {
+      assert.ok(!(batch + suffix in wasm), `${batch + suffix} now needs Excel coverage`);
+      assert.ok(!numberForms.has(batch + suffix));
+    }
+  }
+});
 
 await test('every wrapper member has a custom function and every id is declared', (): void => {
   const source = readFileSync(new URL('../src/functions.ts', import.meta.url), 'utf8');

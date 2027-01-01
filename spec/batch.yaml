@@ -1,0 +1,45 @@
+name: batch
+module: batch
+status: implemented
+functions:
+  - drw_covariance_batch
+  - drw_structure_function_batch
+  - drw_power_batch
+signatures: |
+  pub fn drw_covariance_batch(
+      lags: &[f64],
+      walk: DampedRandomWalk<f64>,
+      out: &mut [f64],
+  ) -> Result<FirstFailure, Error>
+
+  pub fn drw_structure_function_batch(
+      lags: &[f64],
+      walk: DampedRandomWalk<f64>,
+      out: &mut [f64],
+  ) -> Result<FirstFailure, Error>
+
+  pub fn drw_power_batch(
+      frequencies: &[f64],
+      walk: DampedRandomWalk<f64>,
+      out: &mut [f64],
+  ) -> Result<FirstFailure, Error>
+
+summary: Apply each scalar walk function to a table with caller-owned output.
+fixture: none
+formula: Same scalar formula for each element. No new arithmetic.
+range_note: Equal input and output lengths. Invalid elements give NaN and the first error is returned.
+citations:
+  - source: Same method as the scalar functions in spec/drw.yaml.
+    locator: scalar method sections
+    read: none
+validation:
+  - route: P
+    what: Every batch element has the scalar bits for each required length.
+    test: tests/batch.rs::each_length_has_plain_bits
+  - route: P
+    what: Invalid elements leave the other elements unchanged.
+    test: tests/batch.rs::bad_element_only_is_nan_and_first_is_reported
+  - route: P
+    what: All result-length errors are rejected.
+    test: tests/batch.rs::length_error
+types: Fixed f64 table inputs and outputs. The number forms use caller-owned work.

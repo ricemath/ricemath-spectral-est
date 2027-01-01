@@ -59,7 +59,8 @@ def outputs() -> dict[Path, str]:
     code = HEADER + "import * as plain from './index.js';\n"
     code += "import { convert, rounded } from './number-forms-runtime.js';\n"
     with (ROOT / "docs/number-forms.tsv").open() as stream:
-        rows = list(csv.DictReader(stream, delimiter="\t"))
+        # Table calls are for Rust, C and Python; see docs/language-coverage.md.
+        rows = [row for row in csv.DictReader(stream, delimiter="\t") if row["module"] != "batch"]
     for row in rows:
         name = camel(row["function"])
         for column, suffix in (("f32", "F32"), ("ratio", "Ratio")):
