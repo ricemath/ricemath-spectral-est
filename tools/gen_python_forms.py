@@ -39,6 +39,12 @@ def strings(node: ast.AST) -> set[str]:
     return {n.value for n in ast.walk(node) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
 
 
+def has_real(node: ast.FunctionDef) -> bool:
+    """Tell whether a function has a parameter whose type holds real or complex numbers."""
+    words = ("float", "Reals", "omplex", "complex")
+    return any(a.annotation is not None and any(w in ast.unparse(a.annotation) for w in words) for a in node.args.args)
+
+
 def calls(base: set[str]) -> dict[str, set[str]]:
     """Return, for each public function, the C export names that it or its helpers use."""
     defs: dict[str, ast.FunctionDef] = {}
@@ -49,7 +55,7 @@ def calls(base: set[str]) -> dict[str, set[str]]:
                 defs[node.name] = node
     found: dict[str, set[str]] = {}
     for name, node in defs.items():
-        if name.startswith("_"):
+        if name.startswith("_") or not has_real(node):
             continue
         nodes = [node] + [
             defs[n.func.id]

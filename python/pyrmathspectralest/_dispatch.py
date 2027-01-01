@@ -23,7 +23,7 @@ _EXACT = 2**53
 
 def _is_single(value: Any) -> bool:
     kind = type(value)
-    return kind.__name__ == "float32" and kind.__module__ == "numpy"
+    return kind.__name__ in ("float32", "complex64") and kind.__module__ == "numpy"
 
 
 def _kind(name: str, value: Any) -> str:
@@ -31,7 +31,7 @@ def _kind(name: str, value: Any) -> str:
         raise SpectralEstError("input", name, "must be a real number, not a bool")
     if _is_single(value):
         return "f32"
-    if isinstance(value, float):
+    if isinstance(value, (float, complex)):
         return "float"
     if isinstance(value, Fraction):
         return "fraction"
@@ -62,7 +62,7 @@ def _map(value: Any, action: Callable[[Any], Any]) -> Any:
 def _plain(name: str, value: Any) -> Any:
     kind = _kind(name, value)
     if kind == "f32":
-        return float(value)
+        return complex(value) if type(value).__name__ == "complex64" else float(value)
     if kind == "fraction":
         return float(value)
     if kind == "int":
@@ -82,7 +82,7 @@ def _wrap(function: Callable[..., Any], forms: dict[str, list[str]]) -> Callable
     real = [
         p.name
         for p in signature.parameters.values()
-        if isinstance(p.annotation, str) and ("float" in p.annotation or "Reals" in p.annotation)
+        if isinstance(p.annotation, str) and ("float" in p.annotation or "Reals" in p.annotation or "omplex" in p.annotation or "complex" in p.annotation)
         and "StdDev" not in p.annotation
     ]
 

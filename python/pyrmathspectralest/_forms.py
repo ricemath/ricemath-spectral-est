@@ -25,14 +25,8 @@ FORMS: dict[str, dict[str, list[str]]] = {
         "f32": ["correlation_interval_f32"],
         "ratio": ["correlation_interval_ratio"],
     },
-    "cosine_window": {
-        "f32": ["cosine_window_f32"],
-    },
     "cross_spectrum": {
         "f32": ["cross_spectrum_f32"],
-    },
-    "cross_spectrum_scratch_len": {
-        "f32": ["cross_spectrum_scratch_len_f32"],
     },
     "discrete_correlation": {
         "f32": ["discrete_correlation_f32"],
