@@ -422,38 +422,19 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-<<<<<<< HEAD
-    for name, expected in (
-        ("ricemath_spectral_est.h", header()),
-        ("ricemath_spectral_est_batch.h", batch_header()),
-    ):
-        path = ROOT / "capi/include" / name
+    outputs = {
+        ROOT / "capi/include/ricemath_spectral_est.h": header(),
+        ROOT / "capi/include/ricemath_spectral_est_batch.h": batch_header(),
+        ROOT / "capi/src/number_forms.rs": formatted_forms(number_forms()),
+        ROOT / "capi/tests/generated/number_forms.rs": formatted_forms(example_tests()),
+    }
+    for path, expected in outputs.items():
         if args.check:
             if not path.is_file() or path.read_text(encoding="utf-8") != expected:
                 parser.exit(1, "C header differs: run python3 -I tools/gen_capi.py\n")
         else:
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(expected, encoding="utf-8")
-=======
-    path = ROOT / "capi/include/ricemath_spectral_est.h"
-    expected = header()
-    forms = ROOT / "capi/src/number_forms.rs"
-    generated = formatted_forms(number_forms())
-    tests = ROOT / "capi/tests/generated/number_forms.rs"
-    test_text = formatted_forms(example_tests())
-    if args.check:
-        if (
-            path.read_text(encoding="utf-8") != expected
-            or forms.read_text() != generated
-            or not tests.exists()
-            or tests.read_text() != test_text
-        ):
-            parser.exit(1, "C header differs: run python3 -I tools/gen_capi.py\n")
-    else:
-        path.write_text(expected, encoding="utf-8")
-        forms.write_text(generated)
-        tests.parent.mkdir(exist_ok=True)
-        tests.write_text(test_text)
->>>>>>> db04346d5032d9f034abe41dd5c561bf89696b03
 
 
 if __name__ == "__main__":

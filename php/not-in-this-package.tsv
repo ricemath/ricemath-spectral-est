@@ -17,3 +17,6 @@ bending_power_law_ratio	the forms of this language come with its own task
 bending_power_law_i64	the forms of this language come with its own task
 broken_power_law_ratio	the forms of this language come with its own task
 broken_power_law_i64	the forms of this language come with its own task
+drw_covariance_batch	Use the scalar calls for each row. The table-call API is for Rust, C and Python.
+drw_structure_function_batch	Use the scalar calls for each row. The table-call API is for Rust, C and Python.
+drw_power_batch	Use the scalar calls for each row. The table-call API is for Rust, C and Python.
