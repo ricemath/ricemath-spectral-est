@@ -1,0 +1,1 @@
+- Add `bending_power_law_u`, `broken_power_law_u` and `correlation_interval_u` for measured inputs. Record reasons for the likelihood and false-alarm test.

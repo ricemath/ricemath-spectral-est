@@ -19,9 +19,9 @@ pub fn periodogram_ratio(
     scratch: &mut [f64],
     work: &mut [f64],
 ) -> Result<(), Error> {
-    let (x_f64, work) = number::fill(x, work, "x")?;
-    let (window_f64, _work) = number::fill(window, work, "window")?;
-    super::periodogram(x_f64, number::real(rate, "rate")?, window_f64, scaling, detrend, power, scratch)
+    let (x, work) = number::fill(x, work, "x")?;
+    let (window, _work) = number::fill(window, work, "window")?;
+    super::periodogram(x, number::real(rate, "rate")?, window, scaling, detrend, power, scratch)
 }
 
 /// [`cross_spectrum`](super::cross_spectrum) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
@@ -39,10 +39,10 @@ pub fn cross_spectrum_ratio(
     scratch: &mut [f64],
     work: &mut [f64],
 ) -> Result<usize, Error> {
-    let (x_f64, work) = number::fill(x, work, "x")?;
-    let (y_f64, work) = number::fill(y, work, "y")?;
-    let (window_f64, _work) = number::fill(window, work, "window")?;
-    super::cross_spectrum(x_f64, y_f64, number::real(rate, "rate")?, window_f64, options, out, scratch)
+    let (x, work) = number::fill(x, work, "x")?;
+    let (y, work) = number::fill(y, work, "y")?;
+    let (window, _work) = number::fill(window, work, "window")?;
+    super::cross_spectrum(x, y, number::real(rate, "rate")?, window, options, out, scratch)
 }
 
 /// [`coherence`](super::coherence) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
@@ -60,10 +60,10 @@ pub fn coherence_ratio(
     scratch: &mut [f64],
     work: &mut [f64],
 ) -> Result<usize, Error> {
-    let (x_f64, work) = number::fill(x, work, "x")?;
-    let (y_f64, work) = number::fill(y, work, "y")?;
-    let (window_f64, _work) = number::fill(window, work, "window")?;
-    super::coherence(x_f64, y_f64, number::real(rate, "rate")?, window_f64, options, out, scratch)
+    let (x, work) = number::fill(x, work, "x")?;
+    let (y, work) = number::fill(y, work, "y")?;
+    let (window, _work) = number::fill(window, work, "window")?;
+    super::coherence(x, y, number::real(rate, "rate")?, window, options, out, scratch)
 }
 
 /// [`transfer_h1`](super::transfer_h1) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
@@ -81,10 +81,10 @@ pub fn transfer_h1_ratio(
     scratch: &mut [f64],
     work: &mut [f64],
 ) -> Result<usize, Error> {
-    let (x_f64, work) = number::fill(x, work, "x")?;
-    let (y_f64, work) = number::fill(y, work, "y")?;
-    let (window_f64, _work) = number::fill(window, work, "window")?;
-    super::transfer_h1(x_f64, y_f64, number::real(rate, "rate")?, window_f64, options, out, scratch)
+    let (x, work) = number::fill(x, work, "x")?;
+    let (y, work) = number::fill(y, work, "y")?;
+    let (window, _work) = number::fill(window, work, "window")?;
+    super::transfer_h1(x, y, number::real(rate, "rate")?, window, options, out, scratch)
 }
 
 /// [`transfer_h2`](super::transfer_h2) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
@@ -102,10 +102,10 @@ pub fn transfer_h2_ratio(
     scratch: &mut [f64],
     work: &mut [f64],
 ) -> Result<usize, Error> {
-    let (x_f64, work) = number::fill(x, work, "x")?;
-    let (y_f64, work) = number::fill(y, work, "y")?;
-    let (window_f64, _work) = number::fill(window, work, "window")?;
-    super::transfer_h2(x_f64, y_f64, number::real(rate, "rate")?, window_f64, options, out, scratch)
+    let (x, work) = number::fill(x, work, "x")?;
+    let (y, work) = number::fill(y, work, "y")?;
+    let (window, _work) = number::fill(window, work, "window")?;
+    super::transfer_h2(x, y, number::real(rate, "rate")?, window, options, out, scratch)
 }
 
 #[cfg(test)]

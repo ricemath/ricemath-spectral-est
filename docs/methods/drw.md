@@ -121,3 +121,31 @@ All sums use `f64`. `sigma` is `std_dev`, `tau` is the damping time; both finite
 **Range and errors:** `Error::Length` for a wrong `out` or `std_dev` length; `Error::InvalidInput` for an empty, not finite or not strictly increasing `t`, a `mean` not finite, a `std_dev` negative or not finite, or an invalid walk.
 
 **Source:** Section 2.6 of Kozlowski 2016 for the step. The generator has no source that was read; the function is in the gap list.
+
+## bending_power_law_u
+
+Call `bending_power_law` for the value. Keep its result bits.
+Use the first-order rule `s^2 = sum((df/dx_i * s_i)^2)` for independent inputs.
+Use the checked central differences in `src/numeric_slope.rs` for each field.
+Do not vary an input with zero standard deviation.
+Reject a slope when the two sides or the two step widths disagree.
+Return a warning if an input at two standard deviations leaves the domain.
+The inputs and errors of the plain function still apply.
+
+Precision: the slopes use `f64`. The rule is a local approximation.
+A measured input must have a finite, non-negative standard deviation.
+See the tested example in the function documentation.
+
+## broken_power_law_u
+
+Call `broken_power_law` for the value. Keep its result bits.
+Use the first-order rule `s^2 = sum((df/dx_i * s_i)^2)` for independent inputs.
+Use the checked central differences in `src/numeric_slope.rs` for each field.
+Do not vary an input with zero standard deviation.
+Reject a slope when the two sides or the two step widths disagree.
+Return a warning if an input at two standard deviations leaves the domain.
+The inputs and errors of the plain function still apply.
+
+Precision: the slopes use `f64`. The rule is a local approximation.
+A measured input must have a finite, non-negative standard deviation.
+See the tested example in the function documentation.

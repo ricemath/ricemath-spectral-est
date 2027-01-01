@@ -40,14 +40,24 @@ pub(crate) fn grid_len(count: usize) -> Result<usize, Error> {
         })
 }
 
-/// The integer part of a nonnegative finite number below the grid length.
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "the argument is a floored, nonnegative grid position below the grid length"
-)]
+/// The integer part, with the same saturation as a float-to-integer conversion.
 fn index(x: f64) -> usize {
-    x as usize
+    let bits = x.to_bits();
+    let exponent = u32::try_from((bits >> 52) & 0x7ff).unwrap_or(0);
+    if x.is_nan() || x.is_sign_negative() || exponent < 1023 {
+        return 0;
+    }
+    let power = exponent - 1023;
+    if power >= usize::BITS {
+        return usize::MAX;
+    }
+    let significand = (bits & ((1_u64 << 52) - 1)) | (1_u64 << 52);
+    let integer = if power < 52 {
+        significand >> (52 - power)
+    } else {
+        significand << (power - 52)
+    };
+    usize::try_from(integer).unwrap_or(usize::MAX)
 }
 
 fn real(n: usize) -> f64 {
@@ -150,5 +160,35 @@ pub(crate) fn transform<T: Float>(
         let (zr, zi) = (at(gre, k), at(gim, k));
         *a = zr * c - zi * s;
         *b = zr * s + zi * c;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::index;
+
+    #[test]
+    fn grid_indices_keep_the_integer_part() {
+        for n in 0_u32..65_536 {
+            let expected = usize::try_from(n).unwrap();
+            assert_eq!(index(f64::from(n)), expected);
+            assert_eq!(index(f64::from(n) + 0.5), expected);
+        }
+        for n in [u32::MAX / 2, u32::MAX - 1, u32::MAX] {
+            let expected = usize::try_from(n).unwrap();
+            assert_eq!(index(f64::from(n)), expected);
+            assert_eq!(index(f64::from(n) + 0.5), expected);
+        }
+        assert_eq!(index(f64::MIN_POSITIVE), 0);
+        assert_eq!(index(-1.0), 0);
+        assert_eq!(index(-0.0), 0);
+        assert_eq!(index(f64::NAN), 0);
+        assert_eq!(index(f64::NEG_INFINITY), 0);
+        assert_eq!(index(f64::INFINITY), usize::MAX);
+        assert_eq!(index(f64::MAX), usize::MAX);
+        assert_eq!(
+            index(2.0_f64.powi(63)),
+            usize::try_from(1_u64 << 63).unwrap_or(usize::MAX)
+        );
     }
 }

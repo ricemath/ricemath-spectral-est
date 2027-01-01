@@ -148,7 +148,7 @@ macro_rules! impl_float {
     clippy::cast_possible_truncation,
     reason = "the narrowing to f32 is the purpose of this function"
 )]
-fn f32_from_f64(v: f64) -> f32 {
+pub(crate) const fn f32_from_f64(v: f64) -> f32 {
     v as f32
 }
 

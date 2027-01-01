@@ -1,0 +1,1 @@
+- Remove 9 of 15 lint exceptions; 6 remain for fixed public argument counts and the shared f64-to-f32 conversion. Keep public signatures and result bits.

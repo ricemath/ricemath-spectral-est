@@ -30,7 +30,7 @@ for (const r of rows('cosine_window')) {
   close(lib.cosineWindow(camel(r.args[0]), r.args[1], Number(r.args[2])), list(r.value), 8 * EPS * r.scale, 'window');
 }
 for (const r of rows('kaiser')) {
-  close(lib.kaiser(Number(r.args[0]), Number(r.args[1])), list(r.value), 128 * EPS * r.scale, 'kaiser');
+  close(lib.kaiser(Number(r.args[0]), Number(r.args[1])), list(r.value), 8 * EPS * r.scale, 'kaiser');
 }
 for (const name of ['dpss', 'dpss_ratios']) {
   for (const r of rows(name)) {

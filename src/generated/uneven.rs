@@ -18,11 +18,11 @@ pub fn lomb_scargle_ratio(
     power: &mut [f64],
     work: &mut [f64],
 ) -> Result<(), Error> {
-    let (t_f64, work) = number::fill(t, work, "t")?;
-    let (y_f64, work) = number::fill(y, work, "y")?;
-    let (std_dev_f64, work) = number::fill(std_dev, work, "std_dev")?;
-    let (frequencies_f64, _work) = number::fill(frequencies, work, "frequencies")?;
-    super::lomb_scargle(t_f64, y_f64, std_dev_f64, frequencies_f64, options, power)
+    let (t, work) = number::fill(t, work, "t")?;
+    let (y, work) = number::fill(y, work, "y")?;
+    let (std_dev, work) = number::fill(std_dev, work, "std_dev")?;
+    let (frequencies, _work) = number::fill(frequencies, work, "frequencies")?;
+    super::lomb_scargle(t, y, std_dev, frequencies, options, power)
 }
 
 /// [`lomb_scargle_fast`](super::lomb_scargle_fast) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
@@ -40,11 +40,11 @@ pub fn lomb_scargle_fast_ratio(
     scratch: &mut [f64],
     work: &mut [f64],
 ) -> Result<(), Error> {
-    let (t_f64, work) = number::fill(t, work, "t")?;
-    let (y_f64, work) = number::fill(y, work, "y")?;
-    let (std_dev_f64, work) = number::fill(std_dev, work, "std_dev")?;
-    let (frequencies_f64, _work) = number::fill(frequencies, work, "frequencies")?;
-    super::lomb_scargle_fast(t_f64, y_f64, std_dev_f64, frequencies_f64, options, power, scratch)
+    let (t, work) = number::fill(t, work, "t")?;
+    let (y, work) = number::fill(y, work, "y")?;
+    let (std_dev, work) = number::fill(std_dev, work, "std_dev")?;
+    let (frequencies, _work) = number::fill(frequencies, work, "frequencies")?;
+    super::lomb_scargle_fast(t, y, std_dev, frequencies, options, power, scratch)
 }
 
 /// [`false_alarm_probability`](super::false_alarm_probability) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.

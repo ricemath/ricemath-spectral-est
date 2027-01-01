@@ -1,3 +1,5 @@
+#![cfg(unix)] // The shell based gate is supported on Unix.
+
 //! Runs the self-test of the review gate scope program, `tools/gate_scope.py`.
 //! The test starts python3 and reads the gate file. In the crate package python3 is a stub that
 //! exits 127, and the test then skips with a message.

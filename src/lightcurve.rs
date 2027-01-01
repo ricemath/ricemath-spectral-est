@@ -13,6 +13,8 @@
 //! - [`discrete_correlation`]: derived from the definition of the covariance, without
 //!   interpolation (`read: none`, `locator: missing`).
 
+use num_core::measured::{Measured, MeasuredFloat, Uncertain};
+
 use crate::{Error, Float};
 
 /// The estimator of [`structure_function`].
@@ -299,7 +301,7 @@ fn check_series<T: Float>(
 /// - Gap: Gaskell and Peterson 1987 was not read; the procedure is defined in the section only
 #[expect(
     clippy::too_many_arguments,
-    reason = "the signature is the one of the task: two series, lags, mode and outputs"
+    reason = "the public API requires nine separate arguments and must keep its signature"
 )]
 pub fn interpolated_cross_correlation<T: Float>(
     t_a: &[T],
@@ -474,7 +476,7 @@ fn series_moments<T: Float>(name: &'static str, y: &[T], s: &[T]) -> Result<(f64
 /// - Gap: Edelson and Krolik 1988 was not read; the procedure is defined in the section only
 #[expect(
     clippy::too_many_arguments,
-    reason = "the signature is the one of the task: two series with noise, bins and outputs"
+    reason = "the public API requires eleven separate arguments and must keep its signature"
 )]
 pub fn discrete_correlation<T: Float>(
     t_a: &[T],
@@ -725,6 +727,60 @@ pub fn correlation_interval<T: Float>(r: T, pairs: usize) -> Result<CorrelationI
         lower_error: T::from_f64((libm::tanh(zbar - sz) - r).abs()),
         upper_error: T::from_f64((libm::tanh(zbar + sz) - r).abs()),
     })
+}
+
+/// [`correlation_interval`] with first-order uncertainty from independent measured `r`.
+/// Returns the lower and upper error fields, in that order.
+///
+/// Precision: slopes use checked central differences in `f64`. The value fields
+/// have the same bits as the plain function. This is a local approximation.
+/// For `f32`, input rounding is retained and the standard deviation is rounded to `f32`.
+///
+/// # Errors
+/// Returns the plain input error, or `Error::InvalidInput` for `uncertainty`
+/// if no finite slope exists or the standard deviation overflows.
+///
+/// # Examples
+/// ```
+/// use num_core::measured::Measured;
+/// use ricemath_spectral_est::lightcurve::correlation_interval_u;
+/// let result = correlation_interval_u(Measured::new(0.5_f64, 0.001)?, 20)?;
+/// assert!(result[0].std_dev > 0.0);
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
+///
+/// # References
+/// Same method as `correlation_interval`; see its references.
+pub fn correlation_interval_u<T: Float + MeasuredFloat>(
+    r: Measured<T>,
+    pairs: usize,
+) -> Result<[Uncertain<T>; 2], Error> {
+    let plain = correlation_interval(r.value(), pairs)?;
+    let f = |x: &[f64; 1]| {
+        let [r] = *x;
+        correlation_interval(r, pairs)
+            .ok()
+            .map(|p| [p.lower_error, p.upper_error])
+    };
+    let ([lower, upper], warning) =
+        crate::numeric_slope::std_devs(f, &["r"], &[r.value().to_f64()], &[r.std_dev().to_f64()])
+            .map_err(|_| invalid("uncertainty", "no single finite slope at this input"))?;
+    let (lower, upper) = (T::from_f64(lower), T::from_f64(upper));
+    if !(lower.is_finite() && upper.is_finite()) {
+        return Err(invalid("uncertainty", "standard deviation is not finite"));
+    }
+    Ok([
+        Uncertain {
+            value: plain.lower_error,
+            std_dev: lower,
+            warning,
+        },
+        Uncertain {
+            value: plain.upper_error,
+            std_dev: upper,
+            warning,
+        },
+    ])
 }
 
 #[rustfmt::skip]

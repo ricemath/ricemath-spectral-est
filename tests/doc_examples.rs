@@ -72,7 +72,38 @@ fn collect_libraries(folder: &Path, depth: usize, libraries: &mut Vec<PathBuf>) 
 }
 
 #[cfg(test)]
-fn run_rust(page: &str, name: &str) -> String {
+fn compiler_host() -> String {
+    let output = Command::new("rustc").arg("-vV").output().unwrap();
+    let text = String::from_utf8(output.stdout).unwrap();
+    text.lines()
+        .find_map(|line| line.strip_prefix("host: "))
+        .unwrap()
+        .to_owned()
+}
+
+#[cfg(test)]
+fn target_triple(library: &Path) -> String {
+    if let Ok(target) = std::env::var("CARGO_BUILD_TARGET") {
+        if !target.is_empty() {
+            return target;
+        }
+    }
+    let profile = library.parent().unwrap().parent().unwrap();
+    let candidate = profile
+        .parent()
+        .unwrap()
+        .file_name()
+        .unwrap()
+        .to_string_lossy();
+    if candidate.contains('-') {
+        candidate.into_owned()
+    } else {
+        compiler_host()
+    }
+}
+
+#[cfg(test)]
+fn run_rust(page: &str, name: &str) -> Option<String> {
     let executable = std::env::current_exe().unwrap();
     let profile = executable
         .ancestors()
@@ -89,12 +120,27 @@ fn run_rust(page: &str, name: &str) -> String {
                 .starts_with("libricemath_spectral_est-")
         })
         .unwrap();
+    let target = target_triple(library);
+    let host = compiler_host();
+    let linker_key = format!(
+        "CARGO_TARGET_{}_LINKER",
+        target.replace('-', "_").to_ascii_uppercase()
+    );
+    let linker = std::env::var(&linker_key).ok();
+    if target != host && linker.is_none() {
+        println!("SKIP: {target} guide examples need {linker_key} for cross-linking");
+        return None;
+    }
     let work = std::env::temp_dir().join(format!("guide-examples-{}-{name}", std::process::id()));
     std::fs::create_dir_all(&work).unwrap();
     let source = work.join("example.rs");
     let binary = work.join(format!("example{}", std::env::consts::EXE_SUFFIX));
     std::fs::write(&source, block(page, "rust")).unwrap();
     let mut compiler = Command::new("rustc");
+    compiler.arg("--target").arg(&target);
+    if let Some(linker) = linker {
+        compiler.arg("-C").arg(format!("linker={linker}"));
+    }
     for path in &libraries {
         compiler
             .arg("-L")
@@ -114,14 +160,25 @@ fn run_rust(page: &str, name: &str) -> String {
         "{}",
         String::from_utf8_lossy(&built.stderr)
     );
-    let output = Command::new(binary).output().unwrap();
+    let runner_key = format!(
+        "CARGO_TARGET_{}_RUNNER",
+        target.replace('-', "_").to_ascii_uppercase()
+    );
+    let runner_command = std::env::var(&runner_key).ok();
+    let mut runner = runner_command
+        .as_deref()
+        .map_or_else(|| Command::new(&binary), Command::new);
+    if runner_command.is_some() {
+        runner.arg(&binary);
+    }
+    let output = runner.output().unwrap();
     assert!(
         output.status.success(),
         "{}",
         String::from_utf8_lossy(&output.stderr)
     );
     std::fs::remove_dir_all(work).unwrap();
-    String::from_utf8(output.stdout).unwrap()
+    Some(String::from_utf8(output.stdout).unwrap())
 }
 
 #[test]
@@ -130,12 +187,10 @@ fn rust_guide_examples_match_the_page_results() {
     let Some(pages) = guides() else { return };
     for path in pages {
         let page = std::fs::read_to_string(&path).unwrap();
-        assert_eq!(
-            run_rust(&page, path.file_stem().unwrap().to_str().unwrap()),
-            block(&page, "output"),
-            "{}",
-            path.display()
-        );
+        let Some(actual) = run_rust(&page, path.file_stem().unwrap().to_str().unwrap()) else {
+            return;
+        };
+        assert_eq!(actual, block(&page, "output"), "{}", path.display());
     }
 }
 
@@ -148,5 +203,8 @@ fn wrong_guide_result_is_rejected() {
     let wrong_number = expected.replacen('0', "9", 1);
     assert_ne!(expected, wrong_number);
     let wrong = page.replace(expected, &wrong_number);
-    assert_ne!(run_rust(&wrong, "wrong-result"), block(&wrong, "output"));
+    let Some(actual) = run_rust(&wrong, "wrong-result") else {
+        return;
+    };
+    assert_ne!(actual, block(&wrong, "output"));
 }
