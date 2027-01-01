@@ -281,6 +281,19 @@ The library does not allocate conversion arrays.
 - `welch_ratio`: Sample arrays need caller-owned conversion storage, which this binding does not have.
 - `welch_i64`: Sample arrays need caller-owned conversion storage, which this binding does not have.
 
+The C table calls take `double` arrays. Their other Rust number forms need
+caller-owned conversion storage, which the C batch request does not have.
+
+- `drw_covariance_batch_f32`: The C batch request has no conversion storage. Use the Rust form with its work buffer.
+- `drw_covariance_batch_ratio`: The C batch request has no conversion storage. Use the Rust form with its work buffer.
+- `drw_covariance_batch_i64`: The C batch request has no conversion storage. Use the Rust form with its work buffer.
+- `drw_structure_function_batch_f32`: The C batch request has no conversion storage. Use the Rust form with its work buffer.
+- `drw_structure_function_batch_ratio`: The C batch request has no conversion storage. Use the Rust form with its work buffer.
+- `drw_structure_function_batch_i64`: The C batch request has no conversion storage. Use the Rust form with its work buffer.
+- `drw_power_batch_f32`: The C batch request has no conversion storage. Use the Rust form with its work buffer.
+- `drw_power_batch_ratio`: The C batch request has no conversion storage. Use the Rust form with its work buffer.
+- `drw_power_batch_i64`: The C batch request has no conversion storage. Use the Rust form with its work buffer.
+
 The index has no ratio or integer form for `tone_frequency`, `naff`,
 `polar`, or `cosine_window`. Complex inputs have no ratio representation here.
 Work-length helpers take counts and have no real input.
