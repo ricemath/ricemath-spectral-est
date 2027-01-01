@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+
 import pyrmathspectralest as lib
 from pyrmathspectralest import _native
 from pyrmathspectralest._forms import FORMS

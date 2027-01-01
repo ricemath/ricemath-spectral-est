@@ -20,7 +20,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "python/pyrmathspectralest"
 OUT = PACKAGE / "_forms.py"
-HEADER = ROOT / "capi/include/ricemath_spectral_est.h"
 LIST = ROOT / "docs/number-forms.tsv"
 SOURCES = ("__init__.py", "_lightcurve.py")
 PREFIX = "rm_spectralest_"
