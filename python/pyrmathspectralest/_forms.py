@@ -83,9 +83,12 @@ FORMS: dict[str, dict[str, list[str]]] = {
         "f32": ["lomb_scargle_f32", "lomb_scargle_u_f32"],
     },
     "lomb_scargle_fast": {
-        "f32": ["lomb_scargle_fast_f32"],
+        "f32": ["fast_scratch_len_f32", "lomb_scargle_fast_f32"],
     },
     "multitaper": {
+        "f32": ["multitaper_adaptive_f32", "multitaper_f32", "multitaper_u_f32"],
+    },
+    "multitaper_adaptive": {
         "f32": ["multitaper_adaptive_f32", "multitaper_f32", "multitaper_u_f32"],
     },
     "multitaper_f_test": {

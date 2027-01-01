@@ -11,7 +11,6 @@ a reason is "not written yet", and when an entry is not needed.
 |---|---|---|
 | python | `cosine_window_f32` | The function has no real number argument, so the types of the arguments cannot choose a form; the result is the same. |
 | python | `cross_spectrum_scratch_len_f32` | The function has no real number argument, so the types of the arguments cannot choose a form. |
-| python | `fast_scratch_len_f32` | The function has no real number argument, so the types of the arguments cannot choose a form. |
 | python | `welch_new_f32` | `WelchStream` keeps float64 blocks between calls; a float32 stream would need a second archive type. |
 | python | `welch_push_f32` | `WelchStream` keeps float64 blocks between calls; a float32 stream would need a second archive type. |
 | python | `welch_finish_f32` | `WelchStream` keeps float64 blocks between calls; a float32 stream would need a second archive type. |

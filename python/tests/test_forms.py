@@ -52,6 +52,7 @@ EXAMPLES: dict[str, tuple[Any, ...]] = {
     "lomb_scargle": (T4, V4, [0.5, 1.3]),
     "lomb_scargle_fast": (T8, V8, [0.125, 0.25, 0.375, 0.5]),
     "multitaper": (X8, 1.0, 2.0, 3),
+    "multitaper_adaptive": (X8, 1.0, 2.0, 3),
     "multitaper_f_test": (X8, 1.0, 2.0, 3),
     "naff": ([complex(math.cos(0.3 * k), math.sin(0.3 * k)) for k in range(16)], 1),
     "noise_bandwidth": (W4,),

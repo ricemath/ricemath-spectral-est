@@ -98,6 +98,8 @@ def _wrap(function: Callable[..., Any], forms: dict[str, list[str]]) -> Callable
 
     @functools.wraps(function)
     def wrapper(*args: Any, **kwargs: Any) -> Any:
+        if _native.FORM.get() != "f64":  # a call from another function of the package keeps its form
+            return function(*args, **kwargs)
         try:
             bound = signature.bind(*args, **kwargs)
         except TypeError:

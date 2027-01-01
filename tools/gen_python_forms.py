@@ -60,7 +60,7 @@ def calls(base: set[str]) -> tuple[dict[str, set[str]], dict[str, ast.FunctionDe
         nodes = [node] + [
             defs[n.func.id]
             for n in ast.walk(node)
-            if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in defs and n.func.id.startswith("_")
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in defs and n.func.id != name
         ]
         used: set[str] = set()
         for one in nodes:
