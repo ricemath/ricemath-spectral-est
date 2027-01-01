@@ -315,7 +315,10 @@ const numberForms = new Set<string>(
 const MISSING_IN_WRAPPER: string[] = [];
 
 await test('batch number forms use the documented scalar wrapper calls', (): void => {
-  const coverage = readFileSync(new URL('../../docs/language-coverage.md', import.meta.url), 'utf8');
+  const coverage = readFileSync(
+    new URL('../../docs/language-coverage.md', import.meta.url),
+    'utf8',
+  );
   assert.ok(
     coverage.includes(
       '| wasm | `*_batch` | Use the scalar calls for each row. The table-call API is for Rust, C and Python. |',

@@ -61,6 +61,9 @@ def outputs() -> dict[Path, str]:
     with (ROOT / "docs/number-forms.tsv").open() as stream:
         rows = list(csv.DictReader(stream, delimiter="\t"))
     for row in rows:
+        # Table calls are for Rust, C and Python; see docs/language-coverage.md.
+        if row["module"] == "batch":
+            continue
         name = camel(row["function"])
         for column, suffix in (("f32", "F32"), ("ratio", "Ratio")):
             if row[column] == "-":

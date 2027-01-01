@@ -4,9 +4,27 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import * as api from '../js/index.js';
 
-const table = readFileSync(new URL('../../docs/number-forms.tsv', import.meta.url), 'utf8')
+const allRows = readFileSync(new URL('../../docs/number-forms.tsv', import.meta.url), 'utf8')
   .trim().split('\n').slice(1).map(line => line.split('\t'));
+// Table calls are for Rust, C and Python; see docs/language-coverage.md.
+const table = allRows.filter(row => row[0] !== 'batch');
 const camel = name => name.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+
+test('batch forms use the documented scalar calls', () => {
+  const coverage = readFileSync(new URL('../../docs/language-coverage.md', import.meta.url), 'utf8');
+  assert.ok(coverage.includes('| wasm | `*_batch` | Use the scalar calls for each row. The table-call API is for Rust, C and Python. |'));
+  const batches = allRows.filter(row => row[0] === 'batch');
+  assert.equal(batches.length, 3);
+  for (const row of batches) {
+    const name = camel(row[1]);
+    const scalar = name.replace(/Batch$/, '');
+    assert.notEqual(scalar, name);
+    for (const suffix of ['', 'F32', 'Ratio']) {
+      assert.equal(api[name + suffix], undefined, name + suffix);
+      assert.equal(typeof api[scalar + suffix], 'function', scalar + suffix);
+    }
+  }
+});
 
 test('every table form has a public function and declaration', () => {
   const types = readFileSync(new URL('../js/number-forms.d.ts', import.meta.url), 'utf8');
