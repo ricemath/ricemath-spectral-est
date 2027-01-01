@@ -6,7 +6,7 @@ import { convert, rounded } from './number-forms-runtime.js';
  * @param {...any} args @returns {any}
  */
 export function crossSpectrumScratchLenF32(...args) {
-  return rounded(plain.crossSpectrumScratchLen(convert(args[0], 'F32', 'n')));
+  return rounded(plain.crossSpectrumScratchLen(args[0]));
 }
 
 /** F32 form of periodogram. Invalid real inputs throw SpectralEstError.
@@ -237,14 +237,14 @@ export function analyticSignalRatio(...args) {
  * @param {...any} args @returns {any}
  */
 export function structureFunctionF32(...args) {
-  return rounded(plain.structureFunction(convert(args[0], 'F32', 't'), convert(args[1], 'F32', 'y'), convert(args[2], 'F32', 'stdDev'), convert(args[3], 'F32', 'lagEdges'), convert(args[4], 'F32', 'estimator')));
+  return rounded(plain.structureFunction(convert(args[0], 'F32', 't'), convert(args[1], 'F32', 'y'), convert(args[2], 'F32', 'stdDev'), convert(args[3], 'F32', 'lagEdges'), args[4]));
 }
 
 /** Ratio form of structureFunction. Invalid real inputs throw SpectralEstError.
  * @param {...any} args @returns {any}
  */
 export function structureFunctionRatio(...args) {
-  return plain.structureFunction(convert(args[0], 'Ratio', 't'), convert(args[1], 'Ratio', 'y'), convert(args[2], 'Ratio', 'stdDev'), convert(args[3], 'Ratio', 'lagEdges'), convert(args[4], 'Ratio', 'estimator'));
+  return plain.structureFunction(convert(args[0], 'Ratio', 't'), convert(args[1], 'Ratio', 'y'), convert(args[2], 'Ratio', 'stdDev'), convert(args[3], 'Ratio', 'lagEdges'), args[4]);
 }
 
 /** F32 form of interpolatedCrossCorrelation. Invalid real inputs throw SpectralEstError.
@@ -482,5 +482,5 @@ export function welchRatio(...args) {
  * @param {...any} args @returns {any}
  */
 export function cosineWindowF32(...args) {
-  return rounded(plain.cosineWindow(convert(args[0], 'F32', 'window'), convert(args[1], 'F32', 'symmetry'), args[2]));
+  return rounded(plain.cosineWindow(args[0], args[1], args[2]));
 }

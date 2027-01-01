@@ -53,14 +53,14 @@ function single(value, name) {
  * @param {any} value @param {string} mode @param {string} name @returns {any}
  */
 export function convert(value, mode, name) {
-  if (value === undefined || value === null || typeof value === 'string' || typeof value === 'boolean') return value;
+  if (value === undefined) return value;
   const scalar = mode === 'F32' ? single : ratio;
   if (Array.isArray(value) || ArrayBuffer.isView(value)) {
     return Array.from(/** @type {ArrayLike<any>} */ (value), item => convert(item, mode, name));
   }
-  if (typeof value === 'object' && !('num' in value || 'den' in value)) {
+  if (value !== null && typeof value === 'object' && !('num' in value || 'den' in value)) {
     return Object.fromEntries(Object.entries(value).map(([key, item]) => [key,
-      ['overlap', 'terms', 'fitMean', 'count', 'minPairs'].includes(key) ? item : convert(item, mode, name + '.' + key)]));
+      ['overlap', 'terms', 'fitMean', 'count', 'minPairs', 'mode', 'weighting', 'scaling', 'detrend'].includes(key) ? item : convert(item, mode, name + '.' + key)]));
   }
   return scalar(value, name);
 }

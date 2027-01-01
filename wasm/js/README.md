@@ -76,7 +76,8 @@ or a list or structure of numbers. It has no exact ratio result.
 The form table in `docs/number-forms.tsv` controls the generated bindings. A dash means no form.
 `toneFrequency`, `naff` and `polar` have no ratio form: their inputs are complex.
 `cosineWindow` has no ratio form because its inputs are names and a length.
-`fastScratchLen` and `crossSpectrumScratchLen` count buffer slots and need no real number forms.
+`fastScratchLen` has no forms. `crossSpectrumScratchLen` has only the F32 ending.
+They count buffer slots and keep whole-number arguments and results.
 `drwFromDrivingAmplitude` and `drwFromSfInfinity` are convenience conversions with no row in the
 form table. They keep their plain names. The three explicit DRW `U` functions also keep their
 plain names. Other uncertainty calls use the existing `stdDev` option on the form.

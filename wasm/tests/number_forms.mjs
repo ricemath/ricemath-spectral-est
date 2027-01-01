@@ -85,6 +85,7 @@ function example(row) {
   if (!row[8]) {
     const x = [1, 0, 0, 1, -1, 0, 0, -1];
     if (name === 'polar') return [{ re: 3, im: 4 }, { re: 0, im: 0, covariance: 0 }];
+    if (name === 'cross_spectrum_scratch_len') return [4];
     if (name === 'cosine_window') return ['hann', 'periodic', 4];
     return name === 'naff' ? [x, 1] : [x];
   }
@@ -111,7 +112,7 @@ function example(row) {
   }
 }
 
-const whole = new Set(['length', 'count', 'hop', 'tapers', 'samples', 'pairs', 'seed',
+const whole = new Set(['length', 'count', 'hop', 'tapers', 'samples', 'pairs', 'seed', 'n',
   'overlap', 'terms', 'fitMean', 'minPairs', 'frames', 'segments']);
 function mapReal(value, operation, key = '') {
   if (whole.has(key) && typeof value === 'number') return value;
