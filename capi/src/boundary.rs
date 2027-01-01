@@ -163,7 +163,7 @@ fn validate(regions: &[Region]) -> Result<(), Failure> {
     }
     Ok(())
 }
-unsafe fn report(detail: *mut Detail, result: Result<(), Failure>) -> i32 {
+pub(crate) unsafe fn report(detail: *mut Detail, result: Result<(), Failure>) -> i32 {
     let (kind, name, reason) = match result {
         Ok(()) => (0, "", ""),
         Err(e) => (e.kind, e.name, e.reason),

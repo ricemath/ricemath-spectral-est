@@ -26,6 +26,7 @@ def export_source() -> str:
     return "\n".join(
         expand_precisions("capi/src/lib.rs", "precision")
         + expand_precisions("capi/src/lightcurve.rs", "precision_lc")
+        + [(ROOT / "capi/src/batch.rs").read_text(encoding="utf-8")]
     )
 
 
@@ -88,6 +89,7 @@ def header() -> str:
     types = [
         "f64",
         "f32",
+        "Detail",
         "usize",
         "u64",
         "Complex<f64>",
