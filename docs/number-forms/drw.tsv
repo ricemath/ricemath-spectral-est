@@ -5,5 +5,5 @@ drw_power	yes	native	yes	rounded	yes		0.5, DampedRandomWalk { std_dev: 1.0, tau:
 bending_power_law	yes	native	yes	rounded	yes		1.0f64, 3.0, 1.0, 0.0, 2.0	
 broken_power_law	yes	native	yes	rounded	yes		2.0f64, 3.0, 1.0, 0.0, 1.0	
 drw_log_likelihood	yes	native	-	rounded	yes		&[0.0, 1.0, 2.0, 3.0], &[1.0, 2.0, 1.5, 3.0], &[0.1; 4], 0.0, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }	uncertain: list input, use Monte Carlo of the caller
-drw_fit_mean	yes	native	-	rounded	yes		&[0.0, 1.0, 2.0, 3.0], &[1.0, 2.0, 1.5, 3.0], &[0.1; 4], DampedRandomWalk { std_dev: 1.0, tau: 2.0 }	uncertain: to do
+drw_fit_mean	yes	native	-	rounded	yes		&[0.0, 1.0, 2.0, 3.0], &[1.0, 2.0, 1.5, 3.0], &[0.1; 4], DampedRandomWalk { std_dev: 1.0, tau: 2.0 }	uncertain: list input, use Monte Carlo of the caller
 drw_simulate	yes	native	-	rounded	yes		&[0.0, 1.0, 2.0, 3.0], &[0.1; 4], 0.0, DampedRandomWalk { std_dev: 1.0, tau: 2.0 }, 7, &mut [0.0; 4]	uncertain: the result is a random draw
