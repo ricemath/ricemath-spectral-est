@@ -285,8 +285,8 @@ const MEMBERS: Record<string, string[]> = {
 const NOT_MEMBERS = new Set(['SpectralEstError', 'init', 'initSync', 'memoryBytes', 'WelchStream']);
 /** Cells use numbers. They cannot carry bigint ratios or request float32 precision. */
 const NUMBER_FORM_REASON = 'Excel cells use float64; number forms have no cell signature.';
-const numberForms = new Set(
-  readFileSync(new URL('../../docs/number-forms.tsv', import.meta.url), 'utf8')
+const numberForms = new Set<string>(
+  String(readFileSync(new URL('../../docs/number-forms.tsv', import.meta.url), 'utf8'))
     .trim()
     .split('\n')
     .slice(1)
