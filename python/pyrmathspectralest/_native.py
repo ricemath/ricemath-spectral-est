@@ -236,6 +236,10 @@ def _double_fields(export: str) -> set[str]:
     return found
 
 
+def _wide_scratch(export: str) -> bool:
+    return export.removeprefix(_PREFIX).startswith(("welch", "periodogram", "cross_spectrum", "coherence", "transfer"))
+
+
 def call(export: str, schema: Schema, values: dict[str, Any]) -> dict[str, list[Any]]:
     """Run one export. Kinds: f u z c cv, ``V<t>`` view, ``B<t>`` buffer (t: f z c v p t).
 
@@ -279,6 +283,8 @@ def call(export: str, schema: Schema, values: dict[str, Any]) -> dict[str, list[
                 count = len(value) // _WIDTH[t]
             else:
                 count = whole(name, value)
+                if form == "f32" and name == "scratch" and t == "f" and _wide_scratch(export):
+                    count *= 3  # these f32 forms need three times the float64 work numbers
                 data = _zeros(t, count * _WIDTH[t])
             staging = _zeros(t, count * _WIDTH[t])
             keep.extend((data, staging))
