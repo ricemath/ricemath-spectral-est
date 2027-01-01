@@ -207,7 +207,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-<<<<<<< HEAD
 ## Number types
 
 Use the plain name for `double` and the `_f32` ending for `float`.
@@ -285,10 +284,9 @@ The library does not allocate conversion arrays.
 The index has no ratio or integer form for `tone_frequency`, `naff`,
 `polar`, or `cosine_window`. Complex inputs have no ratio representation here.
 Work-length helpers take counts and have no real input.
-=======
+
 ## Measured forms in Rust
 
 - `bending_power_law_u`: not exported, the C form comes with its own task.
 - `broken_power_law_u`: not exported, the C form comes with its own task.
 - `correlation_interval_u`: not exported, the C form comes with its own task.
->>>>>>> 0f4c5515a064f7a27942c8318effa5825a71cf78
