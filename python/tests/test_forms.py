@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import math
 import unittest
+from array import array
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
@@ -20,6 +21,7 @@ from pyrmathspectralest._forms import FORMS
 ROOT = Path(__file__).resolve().parents[2]
 X8 = [1.0, 2.0, 3.0, 5.0, 2.0, 4.0, 1.0, 3.0]
 Y8 = [2.0, 1.0, 4.0, 3.0, 1.0, 5.0, 2.0, 2.0]
+BATCH = ("drw_covariance_batch", "drw_structure_function_batch", "drw_power_batch")
 T4 = [0.0, 1.0, 2.0, 3.0]
 V4 = [1.0, 2.0, 1.5, 3.0]
 W4 = [1.0, 1.0, 1.0, 1.0]
@@ -124,10 +126,40 @@ class NumberForms(unittest.TestCase):
             if not hasattr(lib, name):
                 continue
             if row["f32"] != "-" and name not in FORMS:
-                self.assertIn(name, ("cosine_window", "cross_spectrum_scratch_len"))
+                self.assertIn(name, ("cosine_window", "cross_spectrum_scratch_len", *BATCH))
+                if name in BATCH:
+                    self.assertIn(f"`{name}`", page)
+                    self.assertIn("buffers of native doubles", page)
             if row["ratio"] != "-" and "ratio" not in FORMS.get(name, {}):
                 self.assertIn("no ratio form", page, f"{name}: the page gives no reason")
         self.assertIn("Number types", page)
+
+    def test_batch_forms_require_native_doubles(self) -> None:
+        """Given batch calls, when buffers hold other number forms, then they fail before writes."""
+        walk = lib.Walk(1.5, 7.0)
+        for name in BATCH:
+            batch = getattr(lib, name)
+            scalar = getattr(lib, name.removesuffix("_batch"))
+            with self.subTest(name=name):
+                self.assertNotIn(name, FORMS)
+                for values in ([], [0.0, 0.25, 2.0]):
+                    source = array("d", values)
+                    output = array("d", [42.0] * len(values))
+                    self.assertIsNone(batch(source, walk, output))
+                    self.assertEqual(list(output), [scalar(x, *walk) for x in source])
+                for source in (
+                    np.array([1.0], dtype=np.float32),
+                    np.array([1], dtype=np.int64),
+                    np.array([Fraction(1, 2)], dtype=object),
+                ):
+                    output = array("d", [42.0])
+                    with self.assertRaises(TypeError):
+                        batch(source, walk, output)
+                    self.assertEqual(output, array("d", [42.0]))
+                output_f32 = array("f", [42.0])
+                with self.assertRaises(TypeError):
+                    batch(array("d", [1.0]), walk, output_f32)
+                self.assertEqual(output_f32, array("f", [42.0]))
 
     def test_f32_form_of_each_function(self) -> None:
         """Given numpy.float32 arguments, when a function runs, then it equals the plain result."""

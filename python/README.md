@@ -444,6 +444,11 @@ and `drw_from_sf_infinity` (the C library has no f32 form of them). There is no 
 function that takes a list, a structure or complex numbers: the library has no ratio export for
 them, so the page has no ratio form for them (no ratio form means the call runs in the plain form).
 
+`drw_covariance_batch`, `drw_structure_function_batch` and `drw_power_batch` take buffers of native doubles.
+They have no f32 form and no ratio form in Python. Their C exports accept only double precision.
+The input and output buffers must hold native doubles, even when the values fit in another type.
+A buffer with another element type raises `TypeError` and leaves the output unchanged.
+
 ## Release notes
 
 Version 0.1.0.
