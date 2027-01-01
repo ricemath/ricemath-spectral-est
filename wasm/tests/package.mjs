@@ -19,7 +19,7 @@ test("package.json names the package and its files", () => {
 test("npm pack lists every file of the package", { skip: !existsSync(join(jsDir, "ricemath_spectral_est.wasm")) }, () => {
   const out = execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], { cwd: jsDir, encoding: "utf8" });
   const names = JSON.parse(out)[0].files.map((f) => f.path);
-  for (const want of ["index.js", "index.d.ts", "ricemath_spectral_est.wasm", "package.json"]) {
+  for (const want of ["index.js", "index.d.ts", "number-forms.js", "number-forms.d.ts", "number-forms-runtime.js", "ricemath_spectral_est.wasm", "package.json"]) {
     assert.ok(names.includes(want), `${want} is not in the package`);
   }
 });

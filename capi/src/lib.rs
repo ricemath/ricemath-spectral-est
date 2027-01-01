@@ -63,6 +63,9 @@ macro_rules! c_export {
     };
 }
 
+mod batch;
+pub use batch::*;
+
 // The light-curve and damped-random-walk exports use the two macros above.
 mod lightcurve;
 pub use lightcurve::*;

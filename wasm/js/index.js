@@ -817,3 +817,5 @@ export function naff(x, count) {
 }
 
 export * from './lightcurve.js';
+
+export * from './number-forms.js';

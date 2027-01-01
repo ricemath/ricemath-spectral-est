@@ -14,7 +14,7 @@ import tomllib
 from pathlib import Path
 
 MODULES = (
-    "complex", "cross", "drw", "frames", "lightcurve", "multitaper",
+    "batch", "complex", "cross", "drw", "frames", "lightcurve", "multitaper",
     "taper", "tone", "uncertainty", "uneven", "welch", "window",
 )  # fmt: skip
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}

@@ -1,0 +1,3 @@
+- Batch calls: `drw_covariance_batch`, `drw_structure_function_batch` and `drw_power_batch` in module `batch` write a table into a slice of the caller, with the bits of the plain function. `docs/benchmarks.md` says where SIMD may help.
+- Register batch number forms and add C and Python buffer calls.
+- Keep both batch headers and C number forms in the generator. State why PHP uses scalar calls for tables.
