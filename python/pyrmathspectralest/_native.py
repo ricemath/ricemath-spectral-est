@@ -6,15 +6,21 @@ and drops the buffers. Nothing is shared between calls, so calls are safe from m
 
 from __future__ import annotations
 
+import contextvars
 import ctypes
 import os
 import sys
 from collections.abc import Iterable, Sequence
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
 KINDS = ("", "input", "length", "overflow", "null", "internal")
 _MAX_SIZE = 2**64 - 1
+_EXACT = 2**53
+_F32_MAX = 3.4028234663852886e38
+# The form of the calls that run now: "f64" (plain), "f32" or "ratio". `_dispatch` sets it.
+FORM: contextvars.ContextVar[str] = contextvars.ContextVar("pyrmathspectralest_form", default="f64")
 
 
 class SpectralEstError(ValueError):
@@ -79,6 +85,42 @@ class _ComplexVariance(ctypes.Structure):
     _fields_ = [("re", ctypes.c_double), ("im", ctypes.c_double), ("covariance", ctypes.c_double)]
 
 
+class _Complex32(ctypes.Structure):
+    _fields_ = [("re", ctypes.c_float), ("im", ctypes.c_float)]
+
+
+class _ComplexVariance32(ctypes.Structure):
+    _fields_ = [("re", ctypes.c_float), ("im", ctypes.c_float), ("covariance", ctypes.c_float)]
+
+
+class _Ratio(ctypes.Structure):
+    _fields_ = [("num", ctypes.c_int64), ("den", ctypes.c_int64)]
+
+
+def ratio(name: str, value: Any) -> _Ratio:
+    """Check an exact ratio (`int` or `Fraction`) for a rounded ratio form and return the C ratio.
+
+    The numerator and the denominator must be exact in a float64 (`2**53` at most), and the
+    denominator is not 0.
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, Fraction)):
+        raise SpectralEstError("input", name, "must be an int or a Fraction")
+    fraction = Fraction(value)
+    num, den = fraction.numerator, fraction.denominator
+    if den == 0:
+        raise SpectralEstError("input", name, "the denominator must not be 0")
+    if abs(num) > _EXACT or abs(den) > _EXACT:
+        raise SpectralEstError("input", name, "the numerator and the denominator must not be above 2**53")
+    return _Ratio(num, den)
+
+
+def _single(name: str, value: float) -> float:
+    """Refuse a finite value that the `f32` type cannot hold."""
+    if abs(value) > _F32_MAX and value - value == 0.0:
+        raise SpectralEstOverflowError("overflow", name, "the value is above the range of f32")
+    return value
+
+
 class _View(ctypes.Structure):
     _fields_ = [("data", ctypes.c_void_p), ("len", ctypes.c_size_t)]
 
@@ -95,6 +137,7 @@ _SCALARS: dict[str, Any] = {
     "c": _Complex,
     "cv": _ComplexVariance,
 }
+_SINGLES: dict[str, Any] = {"f": ctypes.c_float, "c": _Complex32, "cv": _ComplexVariance32}
 # Number of numbers in one element of a buffer or view, and the C number type.
 _WIDTH = {"f": 1, "z": 1, "q": 1, "c": 2, "v": 3, "p": 4, "t": 2}
 
@@ -102,20 +145,32 @@ Schema = Sequence[tuple[str, str]]
 _STRUCTS: dict[tuple[str, ...], Any] = {}
 
 
+def _function(export: str) -> Any:
+    try:
+        return getattr(_LIB, export)
+    except AttributeError:
+        raise SpectralEstError("input", export, "this function has no such number form") from None
+
+
 def _struct(export: str, schema: Schema) -> Any:
     key = (export,)
+    form = FORM.get()
     found = _STRUCTS.get(key)
     if found is None:
         fields = []
         for name, kind in schema:
-            if kind in _SCALARS:
+            if kind == "f" and form == "ratio":
+                fields.append((name, _Ratio))
+            elif form == "f32" and kind in _SINGLES:
+                fields.append((name, _SINGLES[kind]))
+            elif kind in _SCALARS:
                 fields.append((name, _SCALARS[kind]))
             elif kind[0] == "V":
                 fields.append((name, _View))
             else:
                 fields.append((name, _Buffer))
         found = type("_Request_" + export, (ctypes.Structure,), {"_fields_": fields})
-        function = getattr(_LIB, export)
+        function = _function(export)
         function.argtypes = [found, ctypes.POINTER(_Detail)]
         function.restype = ctypes.c_int32
         _STRUCTS[key] = found
@@ -157,10 +212,14 @@ def complexes(name: str, value: Any) -> list[float]:
 
 
 def _ctype(kind: str) -> Any:
+    if FORM.get() == "f32" and kind not in ("z", "q"):
+        return ctypes.c_float
     return {"z": ctypes.c_size_t, "q": ctypes.c_uint64}.get(kind, ctypes.c_double)
 
 
 def _array(kind: str, data: Sequence[float]) -> Any:
+    if FORM.get() == "f32" and kind not in ("z", "q"):
+        data = [_single("input", v) for v in data]
     return (_ctype(kind) * len(data))(*data)
 
 
@@ -174,20 +233,28 @@ def call(export: str, schema: Schema, values: dict[str, Any]) -> dict[str, list[
     A view takes a flat list of numbers. A buffer takes an element count, or a ctypes array
     that stays with the caller. Buffers come back as flat lists.
     """
+    form = FORM.get()
+    if form != "f64":
+        export += "_" + form
     request_type = _struct(export, schema)
     request = request_type()
     keep: list[Any] = []
     outputs: list[tuple[str, Any, str]] = []
     for name, kind in schema:
         value = values[name]
-        if kind == "f":
-            setattr(request, name, real(name, value))
+        if kind == "f" and form == "ratio":
+            setattr(request, name, ratio(name, value))
+        elif kind == "f":
+            number = real(name, value)
+            setattr(request, name, _single(name, number) if form == "f32" else number)
         elif kind in ("u", "z", "q"):
             setattr(request, name, whole(name, value))
         elif kind == "c":
-            setattr(request, name, _Complex(value.real, value.imag))
+            make = _Complex32 if form == "f32" else _Complex
+            setattr(request, name, make(value.real, value.imag))
         elif kind == "cv":
-            setattr(request, name, _ComplexVariance(value[0], value[1], value[2]))
+            make = _ComplexVariance32 if form == "f32" else _ComplexVariance
+            setattr(request, name, make(value[0], value[1], value[2]))
         elif kind[0] == "V":
             data = _array(kind[1], value)
             keep.append(data)
@@ -210,7 +277,7 @@ def call(export: str, schema: Schema, values: dict[str, Any]) -> dict[str, list[
             )
             outputs.append((name, data, t))
     detail = _Detail()
-    status = getattr(_LIB, export)(request, ctypes.byref(detail))
+    status = _function(export)(request, ctypes.byref(detail))
     if status != 0:
         kind_name = KINDS[status] if 0 < status < len(KINDS) else "internal"
         raise make_error(
