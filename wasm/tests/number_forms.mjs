@@ -149,15 +149,20 @@ for (const row of table) {
       try {
         expected = api[name](...(suffix === 'F32' ? roundedArgs : args));
       } catch (error) {
-        // Rounded decimal grids can fail the existing equal-step rule of the fast method.
-        assert.equal(name + suffix, 'lombScargleFastF32', error.message);
-        assert.equal(error.argument, 'frequencies');
-        assert.throws(() => api[name + suffix](...args), other =>
+        // Compare existing binding errors too: the table uses minPairs=2,
+        // while JavaScript requires 3. A rounded decimal grid can also lose equal steps.
+        const grid = name + suffix === 'lombScargleFastF32';
+        assert.ok(grid || name === 'interpolatedCrossCorrelation', error.message);
+        assert.equal(error.argument, grid ? 'frequencies' : 'min_pairs');
+        assert.throws(() => api[name + suffix](...(suffix === 'F32' ? args : exactArgs)), other =>
           other.kind === error.kind && other.argument === error.argument && other.reason === error.reason);
         const valid = [...args];
-        valid[2] = [0.125, 0.25, 0.375, 0.5];
-        assert.deepEqual(Array.from(api.lombScargleFastF32(...valid)),
-          Array.from(api.lombScargleFast(...valid.map((arg, i) => mapReal(arg, Math.fround, keys[i]))), Math.fround));
+        if (grid) valid[2] = [0.125, 0.25, 0.375, 0.5];
+        else valid[5] = { ...valid[5], minPairs: 3 };
+        const realArgs = valid.map((arg, i) => mapReal(arg, Math.fround, keys[i]));
+        const ratioArgs = valid.map((arg, i) => mapReal(arg, exact, keys[i]));
+        assert.deepEqual(mapReal(api[name + suffix](...(suffix === 'F32' ? valid : ratioArgs)), x => x),
+          mapReal(api[name](...(suffix === 'F32' ? realArgs : valid)), suffix === 'F32' ? Math.fround : x => x));
         return;
       }
       const result = api[name + suffix](...(suffix === 'F32' ? args : exactArgs));
