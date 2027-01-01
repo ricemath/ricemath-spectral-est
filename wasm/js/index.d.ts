@@ -114,3 +114,5 @@ export function coherence(x: Reals, y: Reals, rate: number, window: Reals, optio
 export function transferH1(x: Reals, y: Reals, rate: number, window: Reals, options?: TwoSignalOptions): { segments: number; values: Float64Array };
 export function transferH2(x: Reals, y: Reals, rate: number, window: Reals, options?: TwoSignalOptions): { segments: number; values: Float64Array };
 export function crossSpectrumScratchLen(n: number): number;
+
+export * from './number-forms.js';
