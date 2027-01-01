@@ -259,7 +259,7 @@ def self_test() -> int:
         if kept(files) != want
     ]
     short, left_out = shorten(text, {CORE_TOO, TOGETHER_TOO})
-    if any(CORE.match(title) for title in left_out) or any(language(t) for t in left_out) is False:
+    if any(CORE.match(title) for title in left_out) or not any(language(t) for t in left_out):
         errors.append("tests: a Rust step is left out")
     if not any(language(title) for title in left_out):
         errors.append("tests: no language step is left out")
