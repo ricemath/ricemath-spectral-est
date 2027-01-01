@@ -205,3 +205,11 @@ test('F32 and Ratio retain uncertainty overloads', () => {
   assert.deepEqual(api.welchRatio(x.map(BigInt), 1n, window.map(BigInt),
     { stdDev: { num: 1n, den: 8n }, overlap: 2 }), api.welch(x, 1, window, options));
 });
+
+test('fractions round once with ties to even', () => {
+  const unit = 2n ** 53n;
+  assert.equal(api.coherentGainRatio([{ num: unit, den: unit + 1n }]), 1 - 2 ** -53);
+  assert.equal(api.coherentGainRatio([{ num: unit + 1n, den: unit }]), 1);
+  assert.equal(api.coherentGainRatio([{ num: unit + 3n, den: unit }]), 1 + 2 ** -51);
+  assert.equal(api.coherentGainRatio([{ num: -unit, den: unit + 1n }]), -(1 - 2 ** -53));
+});
