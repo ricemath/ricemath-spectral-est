@@ -287,11 +287,20 @@ const NOT_MEMBERS = new Set(['SpectralEstError', 'init', 'initSync', 'memoryByte
 const NUMBER_FORM_REASON = 'Excel cells use float64; number forms have no cell signature.';
 const numberForms = new Set(
   readFileSync(new URL('../../docs/number-forms.tsv', import.meta.url), 'utf8')
-    .trim().split('\n').slice(1).flatMap((line) => {
+    .trim()
+    .split('\n')
+    .slice(1)
+    .flatMap((line) => {
       const cells = line.split('\t');
-      const base = (cells[1] ?? '').replace(/_([a-z])/g, (_match: string, c: string) => c.toUpperCase());
-      return [[3, 'F32'], [5, 'Ratio']].flatMap(([column, suffix]) =>
-        cells[Number(column)] === '-' ? [] : [base + String(suffix)]);
+      const base = (cells[1] ?? '').replace(/_([a-z])/g, (_match: string, c: string) =>
+        c.toUpperCase(),
+      );
+      return [
+        [3, 'F32'],
+        [5, 'Ratio'],
+      ].flatMap(([column, suffix]) =>
+        cells[Number(column)] === '-' ? [] : [base + String(suffix)],
+      );
     }),
 );
 
