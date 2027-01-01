@@ -36,24 +36,30 @@ FORMS: dict[str, dict[str, list[str]]] = {
         "ratio": ["dpss_ratio"],
     },
     "drw_covariance": {
-        "f32": ["drw_covariance_f32"],
+        "f32": ["drw_covariance_f32", "drw_covariance_u_f32"],
         "ratio": ["drw_covariance_ratio"],
     },
     "drw_fit_mean": {
         "f32": ["drw_fit_mean_f32"],
     },
+    "drw_from_driving_amplitude": {
+        "f32": ["drw_from_driving_amplitude_f32"],
+    },
+    "drw_from_sf_infinity": {
+        "f32": ["drw_from_sf_infinity_f32"],
+    },
     "drw_log_likelihood": {
         "f32": ["drw_log_likelihood_f32"],
     },
     "drw_power": {
-        "f32": ["drw_power_f32"],
+        "f32": ["drw_power_f32", "drw_power_u_f32"],
         "ratio": ["drw_power_ratio"],
     },
     "drw_simulate": {
         "f32": ["drw_simulate_f32"],
     },
     "drw_structure_function": {
-        "f32": ["drw_structure_function_f32"],
+        "f32": ["drw_structure_function_f32", "drw_structure_function_u_f32"],
         "ratio": ["drw_structure_function_ratio"],
     },
     "excess_variance": {

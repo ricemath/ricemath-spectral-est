@@ -9,6 +9,12 @@ a reason is "not written yet", and when an entry is not needed.
 
 | language | function | other name or reason |
 |---|---|---|
+| python | `cosine_window_f32` | The function has no real number argument, so the types of the arguments cannot choose a form; the result is the same. |
+| python | `cross_spectrum_scratch_len_f32` | The function has no real number argument, so the types of the arguments cannot choose a form. |
+| python | `fast_scratch_len_f32` | The function has no real number argument, so the types of the arguments cannot choose a form. |
+| python | `welch_new_f32` | `WelchStream` keeps float64 blocks between calls; a float32 stream would need a second archive type. |
+| python | `welch_push_f32` | `WelchStream` keeps float64 blocks between calls; a float32 stream would need a second archive type. |
+| python | `welch_finish_f32` | `WelchStream` keeps float64 blocks between calls; a float32 stream would need a second archive type. |
 | python | `drw_covariance_u` | Folded into `drw_covariance`: pass `std_dev_u` and `tau_u` to get the uncertainty. |
 | python | `drw_power_u` | Folded into `drw_power`: pass `std_dev_u` and `tau_u` to get the uncertainty. |
 | python | `drw_structure_function_u` | Folded into `drw_structure_function`: pass `std_dev_u` and `tau_u` to get the uncertainty. |

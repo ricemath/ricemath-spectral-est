@@ -137,9 +137,8 @@ class NumberForms(unittest.TestCase):
         """Given int or Fraction arguments, when a function runs, then it equals the float call."""
         for name, args in RATIO.items():
             with self.subTest(name=name):
-                floats = [float(a) if isinstance(a, (int, Fraction)) and not isinstance(a, bool) else a for a in args]
-                floats = [a if isinstance(a, float) and i < len(args) and not _whole(name, i) else a for i, a in enumerate(floats)]
-                want = getattr(lib, name)(*[f if not _whole(name, i) else args[i] for i, f in enumerate(floats)])
+                floats = [float(a) if not _whole(name, k) else a for k, a in enumerate(args)]
+                want = getattr(lib, name)(*floats)
                 self.assertEqual(getattr(lib, name)(*args), want)
 
     def test_plain_form_is_unchanged(self) -> None:

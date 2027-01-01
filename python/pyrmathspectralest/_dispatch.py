@@ -41,7 +41,7 @@ def _kind(name: str, value: Any) -> str:
         return "float"
     if isinstance(value, Fraction):
         return "fraction"
-    if isinstance(value, int) or type(value).__module__ == "numpy" and type(value).__name__.startswith(("int", "uint")):
+    if isinstance(value, int) or (type(value).__module__ == "numpy" and type(value).__name__.startswith(("int", "uint"))):
         return "int"
     return "other"
 

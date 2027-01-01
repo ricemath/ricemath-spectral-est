@@ -45,7 +45,7 @@ def has_real(node: ast.FunctionDef) -> bool:
     return any(a.annotation is not None and any(w in ast.unparse(a.annotation) for w in words) for a in node.args.args)
 
 
-def calls(base: set[str]) -> dict[str, set[str]]:
+def calls(base: set[str]) -> tuple[dict[str, set[str]], dict[str, ast.FunctionDef]]:
     """Return, for each public function, the C export names that it or its helpers use."""
     defs: dict[str, ast.FunctionDef] = {}
     for source in SOURCES:
@@ -70,7 +70,7 @@ def calls(base: set[str]) -> dict[str, set[str]]:
                     used.add(bare)
         if used:
             found[name] = used
-    return found
+    return found, defs
 
 
 def columns() -> dict[str, dict[str, str]]:
@@ -89,13 +89,17 @@ def build() -> str:
     base = exports()
     rows = columns()
     table: dict[str, dict[str, list[str]]] = {}
-    for name, used in sorted(calls(base).items()):
-        row = rows.get(name)
-        if row is None:
-            continue
+    found, defs = calls(base)
+    for name, used in sorted(found.items()):
+        row = rows.get(name, {"f32": "native", "ratio": "-"})
+        params = {a.arg for a in defs[name].args.args}
+        if "std_dev_u" in params:
+            with_u = used | {u + "_u" for u in used if u + "_u" in base}
+        else:
+            with_u = used
         forms: dict[str, list[str]] = {}
         for form, column in (("f32", "f32"), ("ratio", "ratio")):
-            names = sorted(f"{u}_{form}" for u in used)
+            names = sorted(f"{u}_{form}" for u in (with_u if form == "f32" else used))
             if row.get(column, "-") != "-" and all(n in base for n in names):
                 forms[form] = names
         if forms:

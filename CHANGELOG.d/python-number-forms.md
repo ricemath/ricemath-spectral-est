@@ -1,0 +1,1 @@
+- Python: the functions take `numpy.float32` (the f32 form) and `int` or `Fraction` (the ratio form) in the same names; `tools/gen_python_forms.py` writes the list of forms.
