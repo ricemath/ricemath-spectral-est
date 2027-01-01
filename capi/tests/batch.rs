@@ -77,12 +77,11 @@ fn exports_match_scalar_bits_and_isolate_errors() {
                 assert_eq!(status, 0);
                 let mut expected = usize::MAX;
                 for (i, (&value, &got)) in x.iter().zip(&out).enumerate() {
-                    match plain(value, walk) {
-                        Ok(want) => assert_eq!(got.to_bits(), want.to_bits()),
-                        Err(_) => {
-                            assert!(got.is_nan());
-                            expected = expected.min(i);
-                        }
+                    if let Ok(want) = plain(value, walk) {
+                        assert_eq!(got.to_bits(), want.to_bits());
+                    } else {
+                        assert!(got.is_nan());
+                        expected = expected.min(i);
                     }
                 }
                 assert_eq!(first, expected);
