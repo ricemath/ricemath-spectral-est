@@ -6,7 +6,7 @@ import { convert, rounded } from './number-forms-runtime.js';
  * @param {...any} args @returns {any}
  */
 export function crossSpectrumScratchLenF32(...args) {
-  return rounded(plain.crossSpectrumScratchLen(args[0]));
+  return plain.crossSpectrumScratchLen(args[0]);
 }
 
 /** F32 form of periodogram. Invalid real inputs throw SpectralEstError.
@@ -482,5 +482,5 @@ export function welchRatio(...args) {
  * @param {...any} args @returns {any}
  */
 export function cosineWindowF32(...args) {
-  return rounded(plain.cosineWindow(args[0], args[1], args[2]));
+  return plain.cosineWindow(args[0], args[1], args[2]);
 }

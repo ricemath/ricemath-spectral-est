@@ -81,7 +81,7 @@ def outputs() -> dict[Path, str]:
                 for i, p in enumerate(params)
             )
             call = f"plain.{name}({arguments})"
-            if suffix == "F32":
+            if suffix == "F32" and row["f64"] != "-":
                 call = f"rounded({call})"
             code += (
                 f"\n/** {suffix} form of {name}. Invalid real inputs throw SpectralEstError.\n"
