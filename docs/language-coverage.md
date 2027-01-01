@@ -13,7 +13,6 @@ a reason is "not written yet", and when an entry is not needed.
 | python | `drw_covariance_u` | Folded into `drw_covariance`: pass `std_dev_u` and `tau_u` to get the uncertainty. |
 | python | `drw_power_u` | Folded into `drw_power`: pass `std_dev_u` and `tau_u` to get the uncertainty. |
 | python | `drw_structure_function_u` | Folded into `drw_structure_function`: pass `std_dev_u` and `tau_u` to get the uncertainty. |
-| wasm | `*_f32` | The JavaScript package takes `Float32Array` and converts it to float64. It has no float32 call. |
 | java | `*_f32` | The `single` flag of the call adds `_f32` to the C name at run time. |
 | java | `welch_push` | Method `push` of `WelchStream`. |
 | java | `welch_finish` | Method `finish` of `WelchStream`. |
@@ -39,8 +38,7 @@ a reason is "not written yet", and when an entry is not needed.
 
 | python | `*_ratio` | The forms of this language come with its own task. |
 | python | `*_i64` | The forms of this language come with its own task. |
-| wasm | `*_ratio` | The forms of this language come with its own task. |
-| wasm | `*_i64` | The forms of this language come with its own task. |
+| wasm | `*_i64` | Integer inputs use the Ratio ending. It accepts bigint values and checks float64 precision. |
 | go | `*_ratio` | The forms of this language come with its own task. |
 | go | `*_i64` | The forms of this language come with its own task. |
 | fortran | `*_ratio` | The forms of this language come with its own task. |
