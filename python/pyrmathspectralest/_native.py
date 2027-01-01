@@ -18,6 +18,7 @@ from typing import Any
 KINDS = ("", "input", "length", "overflow", "null", "internal")
 _MAX_SIZE = 2**64 - 1
 _EXACT = 2**53
+_PREFIX = "rm_spectralest_"
 _F32_MAX = 3.4028234663852886e38
 # The form of the calls that run now: "f64" (plain), "f32" or "ratio". `_dispatch` sets it.
 FORM: contextvars.ContextVar[str] = contextvars.ContextVar("pyrmathspectralest_form", default="f64")
@@ -139,7 +140,7 @@ _SCALARS: dict[str, Any] = {
 }
 _SINGLES: dict[str, Any] = {"f": ctypes.c_float, "c": _Complex32, "cv": _ComplexVariance32}
 # Number of numbers in one element of a buffer or view, and the C number type.
-_WIDTH = {"f": 1, "z": 1, "q": 1, "c": 2, "v": 3, "p": 4, "t": 2}
+_WIDTH = {"d": 1, "f": 1, "z": 1, "q": 1, "c": 2, "v": 3, "p": 4, "t": 2}
 
 Schema = Sequence[tuple[str, str]]
 _STRUCTS: dict[tuple[str, ...], Any] = {}
@@ -212,19 +213,27 @@ def complexes(name: str, value: Any) -> list[float]:
 
 
 def _ctype(kind: str) -> Any:
-    if FORM.get() == "f32" and kind not in ("z", "q"):
+    if FORM.get() == "f32" and kind not in ("z", "q", "d"):
         return ctypes.c_float
     return {"z": ctypes.c_size_t, "q": ctypes.c_uint64}.get(kind, ctypes.c_double)
 
 
 def _array(kind: str, data: Sequence[float]) -> Any:
-    if FORM.get() == "f32" and kind not in ("z", "q"):
+    if FORM.get() == "f32" and kind not in ("z", "q", "d"):
         data = [_single("input", v) for v in data]
     return (_ctype(kind) * len(data))(*data)
 
 
 def _zeros(kind: str, length: int) -> Any:
     return (_ctype(kind) * length)()
+
+
+def _double_fields(export: str) -> set[str]:
+    """Return the buffers that stay float64 in a request of the f32 form (the C header says so)."""
+    found = {"work"} if export.startswith(("dpss", "structure_function", "discrete_correlation")) else set()
+    if export.startswith(("multitaper", "lomb_scargle_fast")):
+        found.add("scratch")
+    return found
 
 
 def call(export: str, schema: Schema, values: dict[str, Any]) -> dict[str, list[Any]]:
@@ -236,6 +245,9 @@ def call(export: str, schema: Schema, values: dict[str, Any]) -> dict[str, list[
     form = FORM.get()
     if form != "f64":
         export += "_" + form
+    if form == "f32":
+        doubles = _double_fields(export.removeprefix(_PREFIX))
+        schema = [(n, "Bd" if k == "Bf" and n in doubles else k) for n, k in schema]
     request_type = _struct(export, schema)
     request = request_type()
     keep: list[Any] = []
