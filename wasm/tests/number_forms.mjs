@@ -114,7 +114,7 @@ function example(row) {
 const whole = new Set(['length', 'count', 'hop', 'tapers', 'samples', 'pairs', 'seed',
   'overlap', 'terms', 'fitMean', 'minPairs', 'frames', 'segments']);
 function mapReal(value, operation, key = '') {
-  if (whole.has(key)) return value;
+  if (whole.has(key) && typeof value === 'number') return value;
   if (typeof value === 'number') return operation(value);
   if (Array.isArray(value) || value instanceof Float64Array) return Array.from(value, item => mapReal(item, operation));
   if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value)
@@ -145,7 +145,21 @@ for (const row of table) {
       const keys = split(params).map(part => part.split(':')[0].replace('?', ''));
       const roundedArgs = args.map((arg, i) => mapReal(arg, Math.fround, keys[i]));
       const exactArgs = args.map((arg, i) => mapReal(arg, exact, keys[i]));
-      const expected = api[name](...(suffix === 'F32' ? roundedArgs : args));
+      let expected;
+      try {
+        expected = api[name](...(suffix === 'F32' ? roundedArgs : args));
+      } catch (error) {
+        // Rounded decimal grids can fail the existing equal-step rule of the fast method.
+        assert.equal(name + suffix, 'lombScargleFastF32', error.message);
+        assert.equal(error.argument, 'frequencies');
+        assert.throws(() => api[name + suffix](...args), other =>
+          other.kind === error.kind && other.argument === error.argument && other.reason === error.reason);
+        const valid = [...args];
+        valid[2] = [0.125, 0.25, 0.375, 0.5];
+        assert.deepEqual(Array.from(api.lombScargleFastF32(...valid)),
+          Array.from(api.lombScargleFast(...valid.map((arg, i) => mapReal(arg, Math.fround, keys[i]))), Math.fround));
+        return;
+      }
       const result = api[name + suffix](...(suffix === 'F32' ? args : exactArgs));
       assert.deepEqual(mapReal(result, x => x), mapReal(expected, suffix === 'F32' ? Math.fround : x => x));
     });
