@@ -7,5 +7,8 @@ target-version = "py310"
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "D", "ANN", "RUF", "C4", "PIE", "RET"]
 ignore = ["D203", "D213", "D107", "E501", "ANN401", "RUF012"]
 
+[lint.isort]
+known-first-party = ["pyrmathspectralest"]
+
 [lint.per-file-ignores]
 "**/tests/*" = ["D101", "D102", "D103", "D400", "D401", "D415", "B007"]

@@ -9,7 +9,11 @@ a reason is "not written yet", and when an entry is not needed.
 
 | language | function | other name or reason |
 |---|---|---|
-| python | `*_f32` | The wrapper calls the float64 functions only. |
+| python | `cosine_window_f32` | The function has no real number argument, so the types of the arguments cannot choose a form; the result is the same. |
+| python | `cross_spectrum_scratch_len_f32` | The function has no real number argument, so the types of the arguments cannot choose a form. |
+| python | `welch_new_f32` | `WelchStream` keeps float64 blocks between calls; a float32 stream would need a second archive type. |
+| python | `welch_push_f32` | `WelchStream` keeps float64 blocks between calls; a float32 stream would need a second archive type. |
+| python | `welch_finish_f32` | `WelchStream` keeps float64 blocks between calls; a float32 stream would need a second archive type. |
 | python | `drw_covariance_u` | Folded into `drw_covariance`: pass `std_dev_u` and `tau_u` to get the uncertainty. |
 | python | `drw_power_u` | Folded into `drw_power`: pass `std_dev_u` and `tau_u` to get the uncertainty. |
 | python | `drw_structure_function_u` | Folded into `drw_structure_function`: pass `std_dev_u` and `tau_u` to get the uncertainty. |
@@ -48,8 +52,7 @@ a reason is "not written yet", and when an entry is not needed.
 | excel | `*_batch` | Use the scalar calls for each row. The table-call API is for Rust, C and Python. |
 | excel-xll | `*_batch` | Use the scalar calls for each row. The table-call API is for Rust, C and Python. |
 
-| python | `*_ratio` | The forms of this language come with its own task. |
-| python | `*_i64` | The forms of this language come with its own task. |
+| python | `*_i64` | A Python `int` takes the ratio form (`*_ratio` with a denominator of 1), which gives the same result; a second path for the same numbers is not needed. |
 | wasm | `*_i64` | Integer inputs use the Ratio ending. It accepts bigint values and checks float64 precision. |
 | go | `*_ratio` | The forms of this language come with its own task. |
 | go | `*_i64` | The forms of this language come with its own task. |

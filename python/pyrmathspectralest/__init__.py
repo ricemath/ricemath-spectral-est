@@ -12,7 +12,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import NamedTuple
 
-from . import _native
+from . import _dispatch, _native
 from ._batch import drw_covariance_batch, drw_power_batch, drw_structure_function_batch
 from ._lightcurve import (
     CorrelationInterval,
@@ -874,3 +874,6 @@ class WelchStream:
     def finish(self) -> list[float]:
         """Return the power spectrum of all the samples that were pushed."""
         return self._run("rm_spectralest_welch_finish", [])
+
+
+_dispatch.install(globals())
