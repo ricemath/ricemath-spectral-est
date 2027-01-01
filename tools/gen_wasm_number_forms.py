@@ -62,7 +62,7 @@ def outputs() -> dict[Path, str]:
         rows = list(csv.DictReader(stream, delimiter="\t"))
     for row in rows:
         name = camel(row["function"])
-        for column, suffix in [("f32", "F32"), ("ratio", "Ratio")]:
+        for column, suffix in (("f32", "F32"), ("ratio", "Ratio")):
             if row[column] == "-":
                 continue
             if row[column] == "exact":
